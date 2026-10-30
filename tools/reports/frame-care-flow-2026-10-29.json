@@ -1,0 +1,60 @@
+{
+  "date":"2026-10-29",
+  "scope":"Client-only care completion exit and in-place frame photo flow; Love Note transition explanation only",
+  "diagnosis":{
+    "loveNote":"Compose entries intentionally use animation:none to avoid the previously measured native keyboard/card contention. Read entries retain normal card transitions. Sliding + autofocus is technically possible but synchronous keyboard readiness across devices is not guaranteed; no Love Note transition was changed this task.",
+    "care":"leaveCompletedCare cleared careCelebration before native router.back(). The supplied short clip visibly shows the card disappear and the bare 100% scene linger before the page slides out.",
+    "frame":"Home closed the native frame sheet, waited a fixed 320ms before picking, presented a separate crop Modal, then reopened the frame after cancel/save."
+  },
+  "changes":[
+    "Keep care celebration, scrim and final pose intact through the native page pop; same exit token prevents a second Done/Back from popping the source room.",
+    "A small frame-only controller retains the existing native PhotoFrameSheet throughout picking/cropping/saving. No timeout or close/reopen path.",
+    "Present the actual system library from the retained sheet and embed the existing 201:290 crop UI in that same native modal.",
+    "Use the existing uploadRoomPhoto and durable shared frame outbox. Save waits only for cropping/reliable local acceptance, not cloud upload; the shared room photo projection updates the existing preview.",
+    "Cancel/failure stays in the original frame. Double taps are locked; account change clears the private crop immediately; close/blur/relationship/unmount invalidate late picker callbacks.",
+    "Photo History keeps its existing seven-day visibility paragraph and Join Plus button; only the lower thirty-day deletion paragraph is removed. No retention, quota or Plus rule changed."
+  ],
+  "validation":{
+    "domain":{"passed":1440,"failed":0,"cancelled":0,"log":"/private/tmp/burrow-frame-care-domain-delivery.log"},
+    "focused":{"passed":82,"failed":0,"log":"/private/tmp/burrow-frame-care-unit-final.log","overlapsDomain":true},
+    "mobileTypes":{"passed":true,"log":"/private/tmp/burrow-frame-care-types-final.log"},
+    "diffCheck":true,
+    "native":{
+      "device":"Dedicated Novame Home Edge QA, iOS 26.2 Simulator",
+      "bundle":"com.novame.framecareqa",
+      "build":"Production/minified JS + native Hermes in an existing copied ad-hoc QA binary",
+      "actualComponents":["RoomInteractionScreen","GardenCareInteraction","CareQuestCelebration","native-stack card navigation","CoinWalletProvider/CoinRewardSurface","FramePhotoFlow","PhotoFrameSheet","FramePhotoCropper","RoomPhoto","expo-image-picker","expo-image-manipulator"],
+      "boundaries":"Synthetic actor/partner, in-memory business data, blocked API. Care enqueue is a synthetic local reward adapter using the real wallet presentation, not a production command. Frame helper/encoding are real; outbox/cache adapter writes the synthetic selected JPEG to the isolated App documents. No real account, production transaction or user photo uploaded.",
+      "passed":[
+        "All four actual care routes completed via native long press: own carrot/water, partner leaf/fertilizer.",
+        "Each displayed the existing correct title/body/icon and Done returned exactly to its source.",
+        "Recorded exit frames show the completed card and final scene still visible while the whole page slides right; no explicit card-clear frame.",
+        "Actual iOS library opened over the retained frame, selected the repository icon JPEG fixture, showed embedded crop, and returned to the same sheet with the cropped photo visible.",
+        "Opening the actual library again and cancelling retained the same existing frame/photo; closing the sheet left the source interactive.",
+        "Exactly one synthetic local frame save was recorded."
+      ],
+      "performance":{
+        "method":"UI-thread frame callback intervals in -100..+1000ms windows around completion/Done dispatch; one run per action. No concurrent builds or test suites during these care windows. Screen recording and accessibility automation were active; not an independent compositor/GPU or device benchmark.",
+        "completion":[
+          {"action":"carrot","samples":62,"p95Ms":16.67,"maxMs":58.46,"over50ms":1},
+          {"action":"water","samples":61,"p95Ms":16.67,"maxMs":55.30,"over50ms":2},
+          {"action":"leaf","samples":67,"p95Ms":16.67,"maxMs":16.67,"over50ms":0},
+          {"action":"fertilizer","samples":63,"p95Ms":16.67,"maxMs":59.70,"over50ms":1}
+        ],
+        "exit":[
+          {"action":"carrot","samples":57,"p95Ms":33.33,"maxMs":64.63,"over50ms":2},
+          {"action":"water","samples":58,"p95Ms":27.58,"maxMs":67.94,"over50ms":2},
+          {"action":"leaf","samples":56,"p95Ms":33.33,"maxMs":66.01,"over50ms":3},
+          {"action":"fertilizer","samples":46,"p95Ms":40.92,"maxMs":150.13,"over50ms":3}
+        ],
+        "limit":"The explicit hide-before-pop defect is fixed, but residual slow frames remain in this small instrumented sample, especially native exit. Zero stutter/all-device smoothness is NOT claimed; timing alone does not establish the remaining slow-frame cause. No unrelated global navigation/animation contract was changed to hide these results."
+      },
+      "artifacts":"outputs/frame-care-flow-2026-10-29/",
+      "initialQaCorrection":"The first synthetic fixture omitted required photoUsage.doll metadata and failed on opening care. Fixture was corrected and final checks rerun; this was not used as evidence of production failure or silently counted as a successful run.",
+      "limits":["One native run per care action, not a 20-run P95 benchmark.","No Android native, physical-device, cloud photo upload, production two-account or payment verification in this task.","Existing Love Note keyboard transition was not re-measured or changed.","Failure/identity/back safety are component regressions; not every failure was reproduced through native UI."],
+      "cleanup":"Dedicated simulator restored to shutdown; recordings stopped."
+    }
+  },
+  "release":{"apiNeeded":false,"migrationNeeded":false,"deployed":false,"appPublished":false,"activation":"Metro reload or a later client build","calendar291":"Unrelated candidate remains un-deployed awaiting separate authorization."},
+  "developmentBaseline":"docs/burrow-development-standards.md v1.53"
+}

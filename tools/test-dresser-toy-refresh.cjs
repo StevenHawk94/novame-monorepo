@@ -6,14 +6,14 @@ const file='apps/mobile/src/lib/burrow-art-assets.ts';
 const imports=Object.fromEntries([...fs.readFileSync(file,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)].map(m=>[m[2],path.resolve(path.dirname(file),m[2])]));
 const art=load(file,imports),toys=art.BURROW_ART.couple_dolls;
 test('all 33 supplied toys are bundled exactly once; 29 existing identities retain ordinal/file and four new items append',()=>{
- const folder='apps/mobile/assets/burrow-webp/room decoration/interative toys on dresser';
+ const folder='apps/mobile/assets/burrow-webp/room decoration/plushie';
  assert.equal(toys.length,33);assert.equal(new Set(toys.map(t=>t.source)).size,33);
  assert.deepEqual(Array.from(toys,t=>path.basename(t.source)).sort(),fs.readdirSync(folder).filter(n=>n.endsWith('.webp')).sort());
  const original=fs.readFileSync('supabase/migrations/20261004000155_burrow_named_art_and_wallpapers.sql','utf8');
  const rows=[...original.matchAll(/\('([^']+)', 'couple_dolls', 'couple_doll', (\d+), '([^']+)', '([^']+)'\)/g)];
  assert.equal(rows.length,29);
  for(const [,id,ordinal,name,source] of rows){const item={stable_id:id,category:'couple_dolls',metadata:{artOrdinal:Number(ordinal),starter:Number(ordinal)===1}};
-  assert.equal(art.burrowArtForItem(item).name,name);assert.equal(toys[Number(ordinal)-1].source,path.resolve('apps/mobile/assets',source));}
+  assert.equal(art.burrowArtForItem(item).name,name);assert.equal(toys[Number(ordinal)-1].source,path.resolve('apps/mobile/assets',source.replace('/interative toys on dresser/','/plushie/')));}
  assert.deepEqual(Array.from(toys.slice(29),t=>t.name),['Racing Ace','Rockstar','Skater Boy','Y2K Idol']);
 });
 test('actual decoded WebPs match refreshed dimensions/alpha bounds and every face opening remains transparent',()=>{

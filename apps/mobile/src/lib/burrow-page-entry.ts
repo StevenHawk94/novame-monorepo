@@ -1,6 +1,6 @@
 import { router, type Href } from 'expo-router';
 import type { MajorUpdateBootstrap } from './app-major-update-api';
-import { getBurrowSnapshot, refreshBurrow } from './burrow-store';
+import { getBurrowSnapshot, refreshBurrow,burrowClock } from './burrow-store';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { withDeadline } from './async-lifecycle';
 import { cachedReleaseRoom, fetchReleaseRoom, releaseRoomScope } from './release-room-api';
@@ -67,7 +67,8 @@ export function burrowPageIsReady(entry: BurrowPageEntry = {}) {
   if(entry.kind==='letter'&&unreadBurrowUpdateIds(data,'letters').length&&!loveNotesReady(data))return false;
   if(entry.kind==='visit'&&(!friendVisitReady(data,false)||(data.partner&&!data.pairAccessVerified)))return false;
   if (entry.kind === 'release') {
-    const status = cachedReleaseRoom(scope, data.economicTimezone || data.profile.timezone_name || 'UTC', data.hasPlus);
+    const status = cachedReleaseRoom(scope, data.economicTimezone || data.profile.timezone_name || 'UTC', data.hasPlus,data.economicCalendar,
+      Date.parse(data.serverNow)+Math.max(0,burrowClock()-getBurrowSnapshot().receivedAt));
     if (!status || (data.partner && status.monsters.some(m => m.partnerTamedCount === null))) return false;
   }
   if (entry.kind === 'game') {

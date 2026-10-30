@@ -21,12 +21,27 @@ import { notificationContentVersion, notificationScope } from '@/lib/notificatio
 import {observeBunnyIdentity,syncBunnyIdentity} from '@/lib/bunny-identity';
 import {pauseAdventureNudges,resumeAdventureNudges} from '@/lib/adventure-nudge';
 import {notifyPlushieTouchSignal} from '@/lib/plushie-touch-signals';
+import {createEconomicDayRefresh} from '@/lib/economic-day-refresh';
+import {deviceTimezone} from '@/lib/burrow-local-day';
 
 export function BurrowSyncGate() {
   const enabled=useMajorUpdateEnabled();
-  const {data}=useBurrowSnapshot();
+  const {data,receivedAt}=useBurrowSnapshot();
   const {pending:entering}=useHomeEntry();
   const scope=data?releaseRoomScope(data):'';
+  useEffect(()=>{
+    if(!enabled||!data)return;
+    const controller=createEconomicDayRefresh({now:burrowClock,read:()=>{
+      const latest=getBurrowSnapshot();if(!latest.data)return null;
+      return{scope:`${sessionEpoch()}:${releaseRoomScope(latest.data)}`,localDate:latest.data.localDate,
+        timezone:latest.data.economicTimezone??latest.data.profile.timezone_name??'UTC',calendar:latest.data.economicCalendar,
+        deviceTimezone:latest.data.economicCalendar?.version===2?deviceTimezone()??undefined:undefined,
+        serverNow:latest.data.serverNow,receivedAt:latest.receivedAt};
+    },refresh:after=>refreshBurrowAfterCurrent({after,silent:true}),schedule:(fn,ms)=>setTimeout(fn,ms),cancel:t=>clearTimeout(t as ReturnType<typeof setTimeout>)});
+    const activate=(state:string)=>{if(state==='active')controller.start();else controller.stop();};
+    activate(AppState.currentState);const sub=AppState.addEventListener('change',activate);
+    return()=>{controller.stop();sub.remove();};
+  },[enabled,scope,data?.localDate,data?.economicTimezone,data?.economicCalendar,data?.profile.timezone_name,data?.serverNow,receivedAt]);
   useLayoutEffect(()=>{if(enabled&&data?.bunnyIdentity)observeBunnyIdentity(data.bunnyIdentity);},[enabled,data?.bunnyIdentity]);
   useEffect(()=>{
     if(!enabled||!data?.profile.id)return;

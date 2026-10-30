@@ -14,3 +14,4 @@ export * from './app-major-update';
 export * from './release-room';
 export * from './plushie-touch';
 export * from './room-care';
+export * from './notification-preferences';

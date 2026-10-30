@@ -21,7 +21,7 @@ import { useBurrowEnvironment } from '@/lib/use-burrow-environment';
 import { RoomPhotoPlaceholder } from './room-photo-placeholder';
 import { DollPhotoPreview } from './doll-photo-preview';
 import { toyPhotoFor } from '@/lib/burrow-toy-photos';
-import { dollFaceRect, framePhotoRect } from '@/lib/burrow-doll-face';
+import { framePhotoRect } from '@/lib/burrow-doll-face';
 import { burrowArtFor, burrowArtForItem, HOME_BACKGROUND_FLOOR, HOME_WINDOW_LANDSCAPES } from '@/lib/burrow-art-assets';
 import { WindowArtwork } from './window-artwork';
 import { HOME_ART_HEIGHT, HOME_ART_WIDTH, HOME_ART_PLACEMENTS as art, HOME_DOLL_PLACEMENT as dollPlacement, HOME_FRAME_PLACEMENT, homeAnchoredBox as anchoredBox, homeArtLayout, homeTabBarHeight, homeBackgroundLayout } from '@/lib/burrow-home-layout';
@@ -130,9 +130,8 @@ export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, 
           <Image source={asset.source} contentFit="fill" style={styles.fill} />
           <View style={[styles.framePhoto, framePhotoRect(asset)]}>{frame ? <RoomPhoto photo={frame} /> : <RoomPhotoPlaceholder kind="frame" />}</View>
         </View>; })()}
-      {dollArt&&(previewOnly?<View pointerEvents="none" style={anchoredBox(dollArt, dollPlacement, scale)}>
-        <View style={[styles.dollPhoto,dollFaceRect(dollArt)]}>{doll ? <RoomPhoto photo={doll} /> : <RoomPhotoPlaceholder kind="doll" />}</View><Image source={dollArt.source} contentFit="fill" style={styles.fill} />
-      </View>:partnerName!==undefined?<DollPhotoPreview asset={dollArt} photo={doll} style={anchoredBox(dollArt,dollPlacement,scale)}
+      {dollArt&&(previewOnly?<DollPhotoPreview asset={dollArt} photo={doll} style={anchoredBox(dollArt,dollPlacement,scale)}/>
+      :partnerName!==undefined?<DollPhotoPreview asset={dollArt} photo={doll} style={anchoredBox(dollArt,dollPlacement,scale)}
         disabled={busy} onEditPhoto={canEditToy?pull.guard(toyPhotoAction):undefined} label={`Change ${partnerName}'s plushie photo`}/>:<Pressable
         accessibilityRole="button" accessibilityLabel="Open Plushie" disabled={busy}
         onPress={pull.guard(toyAction)} style={anchoredBox(dollArt,dollPlacement,scale)}>

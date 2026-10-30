@@ -84,10 +84,13 @@ export function homeAnchoredBox(asset: { width: number; height: number; bounds: 
   const edge = placement.category === 'couple_dolls' || placement.category === 'shelf_decor'
     ? (placement.anchor === 'top' ? 0 : asset.height)
     : (placement.anchor === 'top' ? top : bottom);
+  // One category-wide 90% scale, anchored to the existing visible bottom-right.
+  // Never normalize individual lamp silhouettes or change the source image.
+  const factor=placement.category==='lamps'?.9:1;
   return { position: 'absolute' as const,
-    left: canvasLeft * scale,
-    top: (placement.anchorY - edge * ratio) * scale,
-    width: asset.width * ratio * scale, height: asset.height * ratio * scale };
+    left: (canvasLeft+right*ratio*(1-factor)) * scale,
+    top: (placement.anchorY - edge * ratio*factor) * scale,
+    width: asset.width * ratio * factor * scale, height: asset.height * ratio * factor * scale };
 }
 
 export function homeArtLayout(width: number, height: number, tabBarHeight: number, preview = false) {

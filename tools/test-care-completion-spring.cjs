@@ -57,7 +57,8 @@ test('one finite preattached native clock drives the entire scene; hiding cancel
  const x=harness();x.props.visible=false;x.render();assert.equal(x.confetti.clocks.length,1);assert.equal(x.confetti.animations.length,0);
  x.props.visible=true;x.render();assert.equal(x.confetti.animations[0].config.duration,900);assert.equal(x.confetti.animations[0].config.useNativeDriver,true);
  x.h.unmount();assert.equal(x.confetti.animations[0].stopped,true);
- const screen=fs.readFileSync('apps/mobile/app/(main)/room-interaction.tsx','utf8');assert.match(screen,/isCare&&<CareQuestCelebration key=\{careScope\} visible=\{!!careCelebration\}/);
+ const screen=fs.readFileSync('apps/mobile/app/(main)/room-interaction.tsx','utf8');assert.match(screen,/isCare&&\(preparedCareScope===careScope\|\|!!careCelebration\)&&<CareQuestCelebration key=\{careScope\} visible=\{!!careCelebration\}/);
+ assert.match(screen,/afterUiSettles\(\(\)=>setPreparedCareScope\(careScope\)\)/,'prepare the same small success tree outside the native entrance');
  assert.ok(screen.indexOf('enqueueRoomCare(data,ownerId,which)')<screen.indexOf('setCareCelebration(which)'));
 });
 test('precomputed native confetti preserves original 36 trajectories, dimensions and spring physics within subpixel precision',()=>{

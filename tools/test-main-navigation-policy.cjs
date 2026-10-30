@@ -13,10 +13,14 @@ function layout() {
     '@/lib/rating-navigation':{ratingNavigationListeners:()=>({})},
     '@/lib/use-reflect-settlement-recovery':{useReflectSettlementRecovery(){}},
     '@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},
+    '@/lib/burrow-store':{getBurrowSnapshot:()=>({data:null})},
+    '@/lib/burrow-attention':{unreadBurrowUpdateIds:()=>[]},
     '@/lib/main-navigation-options':policy,
     '@/lib/page-edge-gesture':edge,
     '@/lib/auth':{},'@/lib/onboarding':{},'@/lib/avatar-upload-queue':{},
   };
+  imports['@/components/burrow/plushie-touch-sync-gate']={PlushieTouchSyncGate:'PlushieTouchSyncGate'};
+  imports['@/components/burrow/burrow-toast-host']={BurrowToastHost:'BurrowToastHost'};
   // Components remain JSX nodes: this test inspects the real layout's options,
   // including per-route functions, without mounting cameras/session gates.
   for(const [path,name] of [['rating/official-rating-gate','OfficialRatingGate'],['main/home-entry-gate','HomeEntryGate'],['burrow/burrow-environment-gate','BurrowEnvironmentGate'],

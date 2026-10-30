@@ -45,6 +45,7 @@ test('bootstrap delivers pending daily status and fails closed while the migrati
   }};
   const {GET}=load('apps/api/src/app/api/vnext/bootstrap/route.js',{
     '@/lib/economic-calendar-contract.mjs':load('apps/api/src/lib/economic-calendar-contract.mjs'),
+    '@/lib/device-economic-calendar.mjs':load('apps/api/src/lib/device-economic-calendar.mjs'),
     '@/lib/burrow-friend-visits.mjs':load('apps/api/src/lib/burrow-friend-visits.mjs'),
     'next/server':{NextResponse:{json}},'@/lib/app-major-update':{authenticatedUserId:async()=> 'me',appMajorUpdateServiceClient:()=>db,commandStatus:()=>200},
     '@/lib/burrow-unpaired-bootstrap.mjs':{},'@/lib/adventure-bootstrap.mjs':{settleBootstrapAdventure:async(_db,_id,snapshot)=>snapshot},

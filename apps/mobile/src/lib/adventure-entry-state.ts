@@ -1,12 +1,12 @@
 import type {MajorUpdateBootstrap} from './app-major-update-api';
 import type {AdventureDelivery} from './adventure-delivery-queue';
-import {burrowLocalDay} from './burrow-local-day';
+import {burrowEconomicDay} from './burrow-local-day';
 
 export const adventureScope=(data:MajorUpdateBootstrap)=>`${data.profile.id}:${data.partner?.id??'solo'}:${data.pairVersion??''}`;
-/** Only the server-anchored clock and fixed economic timezone define this day.
+/** Only the server-anchored clock and economic calendar define this day.
  * This is an Adventure presentation/intent date, never a reset of other quotas. */
 export function adventureDay(data:MajorUpdateBootstrap,now:number){
-  try{return burrowLocalDay(now,data.economicTimezone??data.profile.timezone_name);}catch{return data.localDate;}
+  try{return burrowEconomicDay(data,now);}catch{return data.localDate;}
 }
 export function adventureJourneyDay(data:MajorUpdateBootstrap){
   const a=data.activeAdventure;

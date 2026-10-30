@@ -8,10 +8,11 @@ import { FRAME_PHOTO_ASPECT, positionedFrameCrop, type PhotoCrop } from '@/lib/r
 
 type Asset = { uri: string; width: number; height: number };
 
-export function FramePhotoCropper({ asset, onCancel, onConfirm }: {
+export function FramePhotoCropper({ asset, onCancel, onConfirm, embedded = false }: {
   asset: Asset;
   onCancel: () => void;
   onConfirm: (crop: PhotoCrop) => Promise<void>;
+  embedded?: boolean;
 }) {
   const window = useWindowDimensions();
   const previewWidth = Math.max(160, Math.min(window.width - 64, (window.height - 300) * FRAME_PHOTO_ASPECT, 330));
@@ -46,8 +47,7 @@ export function FramePhotoCropper({ asset, onCancel, onConfirm }: {
     try { await onConfirm(geometry.crop); }
     catch { confirming.current = false; setError(true); setBusy(false); }
   }
-  return <Modal visible transparent animationType="fade" presentationStyle="overFullScreen" onRequestClose={() => { if (!busy) onCancel(); }}>
-    <View style={styles.scrim}>
+  const content = <View style={styles.scrim}>
       <View style={styles.sheet}>
         <Text style={styles.title}>Crop for your frame</Text>
         <Text style={styles.hint}>Drag to position your photo.</Text>
@@ -66,8 +66,11 @@ export function FramePhotoCropper({ asset, onCancel, onConfirm }: {
         <Pressable accessibilityRole="button" accessibilityState={{disabled:busy,busy}} disabled={busy} onPress={() => void confirm()} style={[styles.save, busy && styles.disabled]}><Text style={styles.saveText}>Use This Crop</Text></Pressable>
         <Pressable accessibilityRole="button" disabled={busy} onPress={onCancel} style={styles.cancel}><Text style={styles.cancelText}>Cancel</Text></Pressable>
       </View>
-    </View>
-  </Modal>;
+    </View>;
+  // The frame flow keeps its original native sheet/controller alive. Its
+  // cropper is a layer in that same window, not a second modal presentation.
+  return embedded ? <View style={StyleSheet.absoluteFill}>{content}</View>
+    : <Modal visible transparent animationType="fade" presentationStyle="overFullScreen" onRequestClose={() => { if (!busy) onCancel(); }}>{content}</Modal>;
 }
 
 const styles = StyleSheet.create({

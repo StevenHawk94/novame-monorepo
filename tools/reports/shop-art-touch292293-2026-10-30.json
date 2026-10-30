@@ -1,0 +1,105 @@
+{
+  "date": "2026-10-30",
+  "status": "production_database_api_admin_released",
+  "authority": "User authorized refreshed Cabinets/Light String art, Plushie folder rename, migration 292 plus necessary new migrations and all pending reviewed API/Admin changes. Explicit confirmation keeps two starter defaults free, other current styles 200 coins/non-Plus, same-name identities retained, new styles assigned new IDs, missing styles retired with original art and purchase history retained.",
+  "catalog": {
+    "release": "c7099eb8e64ca5a97ceb8545e3e00f547741d1d30fea6cdc03e2f8796dd7bfdb",
+    "approval": "catalog/approvals/shop-art-refresh-2026-10-30.json",
+    "currentCabinets": 59,
+    "currentLightStrings": 25,
+    "freeNonPlusDefaults": ["Default-Blush", "Default-Classic"],
+    "paidNonPlusStyles": 82,
+    "paidPriceCoins": 200,
+    "newIdentities": 75,
+    "newlyRetiredWithHistoricalArt": 29,
+    "plushiePathOnlyChanges": 33,
+    "sourceProductsIncludingRetired": 630,
+    "activeProducts": 542,
+    "currentClientSupportedIdentities": 571,
+    "supportedClientVersions": 9,
+    "existingClientSetsUnchanged": 8,
+    "scope": "Current Cabinets/Light String asset/status/pricing and Plushie asset paths only. Other category prices, Plus flags, product titles and existing purchase identities remain unchanged. New retired items retain bundled originals and Admin previews; previously removed retired art is not restored.",
+    "geometry": "Shared original canvas proportions remain Cabinets 500x330 and Light String 625x187; no per-item size overrides added. All current assets decode and alpha bounds match measured data.",
+    "delivery": "Mobile art stays bundled, Admin previews are hashed local public files. No R2 upload, deletion or change. Existing installed clients require updated source/assets through Metro reload or a later authorized build. Vercel deployment does not replace installed App assets."
+  },
+  "database": {
+    "migration292": {
+      "file": "supabase/migrations/20261029000292_touch_note_v3.sql",
+      "sha256": "abeda1c24e1d5bf82e20e8c78d0a5366a28e06e0fc79d3cccf150dd22e07ed78",
+      "applied": true,
+      "protectedSets": 181,
+      "protectedDataUnchanged": true,
+      "existingPermissionsUnchanged": true,
+      "unrelatedFunctionsUnchanged": true,
+      "contract": "New 30-second v3 recordings; legacy 60-second immutable intents/checkpoints retained. Incoming history per recipient: Free one, entitled Plus ten. Existing success-only quota charge, phone-zone calendar, economic isolation, photos and wallets unchanged. No migration-time deletion of existing messages. New readers deny anon/authenticated execution and remain service-accessible."
+    },
+    "migration293": {
+      "file": "supabase/migrations/20261030000293_shop_art_refresh.sql",
+      "sha256": "317c17dd413ffae05abdb95c87b6341a47378aacf11315927d83427aee1bf363",
+      "applied": true,
+      "protectedSets": 181,
+      "protectedDataUnchanged": true,
+      "permissionsUnchanged": true,
+      "guard": "Repeatable-read bounded transaction with full captured catalog-row and active-release compare-and-swap, new-ID collision checks and exact postconditions. Uses existing price-audit trigger once for changed prices; does not invoke broad publish RPC or reroll unstarted Adventure reservations. Wallets, inventory, receipts, photos, rewards, existing client capabilities, function permissions and unrelated business rows unchanged."
+    },
+    "postRelease": "Both migration ledger source hashes, actual current catalog pointer, all 84 styles and new reader permissions independently verified. Existing migrations were not replayed.",
+    "privateEvidenceDirectory": "/private/tmp/burrow-shop293.N4fLoN",
+    "verificationNote": "Two read-only verifier assumptions were corrected after successful guarded application (SQL parenthesis and a validator service-role privilege default). Neither caused or required any production data correction."
+  },
+  "validation": {
+    "domain": {"passed": 1508, "failed": 0, "log": "/private/tmp/burrow-shop293-domain-final.log"},
+    "mobileTypes": {"passed": true, "log": "/private/tmp/burrow-shop293-types-final.log"},
+    "apiBuild": {"passed": true, "includesNativeRuntimeGuard": true, "log": "/private/tmp/burrow-shop293-api-build.log"},
+    "adminBuild": {"passed": true, "log": "/private/tmp/burrow-shop293-admin-build.log"},
+    "catalogSyncCheck": {"passed": true, "log": "/private/tmp/burrow-shop293-catalog-check.log"},
+    "assetReferences": {"passed": 7, "failed": 0},
+    "materialRegression": {"passed": 21, "failed": 0},
+    "newMaterialTests": {"passed": 4, "failed": 0},
+    "isolated292": {"passed": 8, "failed": 0, "rehearsedActualPreReleaseFunctionDefinitions": true, "log": "/private/tmp/burrow-shop293-touch292-reviewed-db.log"},
+    "isolated293": {"assertions": 3916, "styles": 84, "syntheticFreePlusPurchases": 168, "passed": true, "log": "/private/tmp/burrow-shop293-db-verified.log", "coverage": "Real isolated SQL purchases, exact debit, repeat-intent idempotence, retired identity support, old support sets unchanged, stale catalog price compare-and-swap rejection and no partial changes or Adventure rerolls."},
+    "historical279": {"assertions": 3137, "products": 496, "passed": true},
+    "historical283": {"assertions": 4971, "products": 496, "passed": true},
+    "historical286287": {"passed": true, "protectedDataAndReplayGuards": true, "log": "/private/tmp/burrow-shop293-photo286copy287-final.log"},
+    "historical289": {"passed": 7, "failed": 0, "log": "/private/tmp/burrow-shop293-adventure289-final.log"},
+    "notification290AndCalendar291": {"passed": 24, "failed": 0, "log": "/private/tmp/burrow-shop293-290291-final.log"},
+    "historicalFixturePolicy": "Tests for immutable old catalog migrations use an explicit public pre-refresh fixture; old financial, copy, security and rollback assertions remain. Runtime catalog remains the new approved release. Counts overlap and must not be added as unique test cases.",
+    "native": {
+      "device": "Novame Home Edge QA / iOS 26.2 / D352C5DA-70B9-4875-96C0-0BA7EEF38CEC",
+      "app": "com.novame.coreentryqa; isolated release Hermes QA shell, no real account",
+      "productionBundlePassed": true,
+      "bundledAssets": 855,
+      "actualUi": "Real HomeArtScene/native decoder and Plushie face mask inspected with Copper, Ivory, Blush and new Bauhaus cabinets, Classic/Heart light strings. Art is visible with correct shared anchors; camera placeholder does not spill out. All 84 current art files independently decoded/geometry-checked outside simulator.",
+      "limits": "Not all 84 combinations inspected natively; no Android, physical haptic, real-user purchase or two-device end-to-end claim. No new FPS claim. Existing simulator lifecycle/entitlement, SDK network and ImageIO fallback warnings remain in native logs; do not interpret this as zero-error native validation. Task simulator restored to shutdown."
+    }
+  },
+  "deployment": {
+    "api": {
+      "id": "dpl_DoKDpJE8rpgJg5TXw2Zcc9HEQHhp",
+      "domain": "https://api.soulsayit.com",
+      "ready": true,
+      "verifiedAt": "2026-10-30T10:03:19.507Z",
+      "uploadedFilesByteVerified": 297,
+      "baselineSourceComparisonAvailable": true,
+      "changedFiles": ["apps/api/src/app/api/notifications/register/route.js", "apps/api/src/app/api/vnext/plushie-touch/route.js", "apps/api/src/lib/push-notifications.js", "packages/domain/src/generated/shop-catalog-release.json", "packages/domain/src/plushie-touch.ts"],
+      "removedFiles": [],
+      "unauthenticatedChecks": "bootstrap, command, room-photo, room-photo cleanup and separate Touch v3 GET all reject with 401",
+      "unchangedEnabledCrons": 10
+    },
+    "admin": {
+      "id": "dpl_EfpaHGoK9YJ26wvEN5E43DnrAL5C",
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "ready": true,
+      "verifiedAt": "2026-10-30T10:03:22.775Z",
+      "uploadedFilesByteVerified": 983,
+      "baselineSourceComparisonAvailable": false,
+      "baselineLimit": "Previous deployment source expired from Vercel retention; Git metadata matched the preceding repository HEAD, but no full old/new Admin source comparison is claimed.",
+      "loginHttpStatus": 200,
+      "publicArtFilesByteVerifiedAgainstLocal": 146,
+      "publicArtVerifiedAt": "2026-10-30T10:04:01.677Z"
+    },
+    "scope": "Minimal reviewed API/Admin source snapshots exclude credentials, private database evidence, local outputs and mobile-only artifacts. Formal domains promoted only after candidate verification. No store App, announcement or forced-update publication.",
+    "privateEvidenceDirectory": "/private/tmp/burrow-photo286.cuPMOu"
+  },
+  "recovery": "Private preflight evidence retained. No automatic rollback executed. Presentation rollback must preserve newly granted ownership/receipts; protocol rollback after new v3 messages must retain compatible reads rather than blindly restoring old functions. No historical user photos, inventories, wallets or messages deleted by this deployment.",
+  "documentation": "docs/burrow-development-standards.md version 1.56; catalog/README.md; historical local-only reports remain records of their earlier turns and are superseded for release status by this report."
+}

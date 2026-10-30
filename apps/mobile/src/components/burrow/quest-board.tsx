@@ -8,6 +8,8 @@ import { setNextCoinRewardOrigin, type CoinRewardPoint } from '@/lib/coin-reward
 import { QuestClaimConfetti } from './quest-claim-confetti';
 import { QuestProgress } from './quest-progress';
 import { QuestAction } from './quest-action';
+import {dailyQuestPlaceholders} from '@/lib/quest-progress-model';
+import {questProgress} from '@/lib/quest-progress-store';
 
 const dailyOrder = ['write_adventure_record', 'send_affection', 'play_game', 'water_partner_flower', 'feed_partner_bunny', 'interact_with_toy'] as const;
 type DailyId = typeof dailyOrder[number];
@@ -94,10 +96,9 @@ export function QuestBoard({ data, busy, onGo, onClaim, onSpecialClaim }: {
   // An older API snapshot can be empty on the first visit. Keep the complete
   // board visible while its real assignments are being created/refreshed.
   const assigned = data.quests.quests;
-  const rotation = dailyOrder.slice(2)[Math.abs(Math.floor(Date.parse(`${data.localDate}T12:00:00Z`) / 86_400_000)) % 4];
-  const shown = assigned.length ? assigned : [dailyOrder[0], dailyOrder[1], rotation].map(questId => ({
-    assignmentId: `pending:${questId}`, questId, target: 1, progress: 0, completedAt: null, claimedAt: null,
-  }));
+  const shown = assigned.length ? assigned : questProgress.project({...data,
+    quests:{...data.quests,quests:dailyQuestPlaceholders(data.localDate)},
+  }).quests.quests;
   const specials = specialOrder.map(id => data.specialQuests.find(q => q.questId === id) ?? {
     questId: id, stage: 1, target: id === 'friends_met' ? 2 : id === 'items_collected' ? 10 : 5,
     progress: id === 'items_collected' ? data.inventory.filter(item => item.source !== 'starter').length
@@ -113,12 +114,13 @@ export function QuestBoard({ data, busy, onGo, onClaim, onSpecialClaim }: {
       const done = !!quest.completedAt || quest.progress >= quest.target;
       const claimed = !!quest.claimedAt || localClaims.has(quest.assignmentId);
       const pending = quest.assignmentId.startsWith('pending:');
-      return <Pressable key={id} accessibilityRole="button" accessibilityLabel={`${dailyCopy[id] ?? id}, ${claimed ? 'reward collected' : done ? 'collect reward' : 'open'}`}
-        disabled={claimed} onPress={event => done && !pending ? claim(quest.assignmentId,()=>onClaim(quest),event?.nativeEvent?{x:event.nativeEvent.pageX,y:event.nativeEvent.pageY}:undefined) : onGo(id)}
+      const syncing=pending&&done;
+      return <Pressable key={id} accessibilityRole="button" accessibilityLabel={`${dailyCopy[id] ?? id}, ${claimed ? 'reward collected' : syncing ? 'completion syncing' : done ? 'collect reward' : 'open'}`}
+        disabled={claimed||syncing} onPress={event => {if(claimed||syncing)return;return done && !pending ? claim(quest.assignmentId,()=>onClaim(quest),event?.nativeEvent?{x:event.nativeEvent.pageX,y:event.nativeEvent.pageY}:undefined) : onGo(id);}}
         style={({ pressed }) => [styles.dailyCard, claimed && styles.doneCard, pressed && styles.pressed]}>
         {({pressed})=><><Image source={BURROW_QUEST_ICONS[id]} contentFit="contain" style={styles.dailyIcon} />
         <Text numberOfLines={2} style={[styles.dailyTitle, claimed && styles.claimedTitle]}>{dailyCopy[id] ?? id}</Text>
-        {!claimed&&<QuestAction ready={done&&!pending} arrow={!done||pending} pressed={pressed}/>}
+        {!claimed&&<QuestAction ready={done&&!pending} arrow={!done} syncing={syncing} pressed={pressed}/>}
         {confetti(quest.assignmentId)}
         </>}
       </Pressable>;

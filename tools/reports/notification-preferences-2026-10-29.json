@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-29",
+  "status": "implemented_locally_verified_and_server_released_after_followup_authorization",
+  "authorization": "Original implementation turn: user approved the notification redesign and explicitly selected foreground content/redpoints only, normal background push; implement, test and deliver. A later user message explicitly authorized migration 290 and corresponding API deployment; release evidence is in quest-clock-preview-notification290-2026-10-29.json. No App release or Git commit was requested in that follow-up.",
+  "implemented": [
+    "Onboarding, explicit Menu pairing and passive pairing-success dismissal feed one account-scoped once-only invitation controller; no cold-restoration prompt or repeat after Not Now.",
+    "Shared OS authorization/Settings-return flow and eight-category preference screen for invitation and Menu. Game invites/results share a switch. Adventure invitations/Nudge are included.",
+    "Independent default 20:00 daily reminder with hour, every minute and AM/PM selection; disabling preserves time. Notification clock and immutable economic eligibility remain distinct.",
+    "Account-owned managed cache, immutable durable Save intents, original-key retry, revision conflict review and identity/epoch guards; normal Save does not wait for the network.",
+    "Notification-only migration candidate 290 and authenticated preferences API. Old v1/v2 device registrations cannot overwrite account choices; v3 registration acknowledges only a deployed preferences capability.",
+    "Delivery-time category and existing relationship/readiness/protocol/expiry checks. New gift, due Adventure and partner Adventure-log sources are bounded, fail-open notification sidecars, not replacements for business writers.",
+    "Per-category prospective activation cutoffs prevent old queues and delayed repairs from replaying on re-enable without resetting unchanged categories. Daily log event keys remain once per author economic date.",
+    "Foreground presentation disables banner/list/sound/badge; a coalesced authenticated refresh hint does not navigate, mark read or change redpoint eligibility. Background messages retain normal sound/channel policy.",
+    "Development baseline updated to v1.47, section 5.5, with approval basis, compatibility and release boundaries. Earlier unrelated sign-in copy edits remain intact."
+  ],
+  "verification": {
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1357, "failed": 0},
+    "newMigrationDatabase": {"command": "BURROW_PGLITE_PATH=<isolated PGlite module> node --test tools/test-notification-preferences290-database.mjs", "passed": 10, "failed": 0, "scope": "Disposable PostgreSQL, real security/personal-room migrations plus 254 and candidate 290; business data/functions/grants preservation, private preferences, validation/idempotency/CAS, eight switches, economic/date/DST behavior, committed gift/log sources, due frozen Adventure content, no claim/settlement, sidecar repair and prospective re-enable filtering."},
+    "legacyNotificationDatabase": {"command": "PGLITE_MODULE=<isolated PGlite module> node --test tools/test-system-notifications254-database.cjs", "passed": 13, "failed": 0, "scope": "Existing 254 notification contract, exercised separately; not a claim of all later production migration combinations."},
+    "focused": {"passed": 37, "failed": 0, "additionalFinalGateTests": 4, "note": "Overlaps domain gate and other focused runs; do not add counts as independent coverage."},
+    "mobileTypeCheck": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "apiBuild": {"command": "pnpm --filter @novame/api build", "exitCode": 0, "includes": ["shop release verification", "Next compilation/type checks", "avatar runtime check"]},
+    "patchWhitespace": {"command": "git diff --check", "exitCode": 0}
+  },
+  "nativeVerification": {
+    "environment": "Dedicated Novame Home Edge QA simulator, iOS 26.2, minified non-dev isolated native App copy. No real accounts, wallet operations or production business API calls.",
+    "verified": [
+      "Actual success-dismissal invitation, final yellow bell/red badge, Not Now dismissal and no repeat on a second success event.",
+      "Actual OS permission dialog and allow -> shared preferences page; already-granted Menu entry skips a second permission dialog.",
+      "Eight category controls, Select all independent of daily reminder, minute 29 selection and immediate Save return; re-entry shows saved choices and no residual overlay.",
+      "Phone and constrained 320x568 top-of-page rendering; labels wrap within rows.",
+      "Shared foreground presentation policy exercised by simctl push: JS received count increased 0 -> 1 with no visible system banner.",
+      "Background synthetic alerts confirmed in this bundle's actual OS delivered-notifications list as QA Notification and QA Background Notification. This is local simulator delivery, not Expo/APNs network delivery."
+    ],
+    "seams": [
+      "Business transport uses a synthetic revision/idempotency adapter. Secure storage uses a test-only in-memory adapter because ad-hoc QA signing cannot access the production Keychain entitlement; the production encrypted store was not changed.",
+      "Real client preference/invitation controllers, modal coordinator, native permission and notification modules, shared presentation policy, native controls and fonts are used. Storage durability/retry/identity behavior is additionally covered by controller tests; SQL transactions are covered separately.",
+      "The isolated native host's bundled SDKs may initialize independently of the blocked business API adapter; this is not described as a fully network-disabled native binary."
+    ],
+    "limitations": [
+      "CUA drag/scroll attempts did not produce a reliable native scroll displacement. The full touch-scrolling gesture, complete bottom-of-page visual layout and wheel inertia are not marked as passed; semantic controls/time conversion/save were verified independently.",
+      "No physical iPhone/iPad vibration, sound/Focus behavior, Android permission/channel behavior or real Expo -> APNs/FCM delivery was exercised.",
+      "No live two-device account synchronization or production latest Touch/Nudge migration chain was executed. Existing delegate code is preserved by wrapping; production release still requires protected schema/ACL/data preflight."
+    ],
+    "artifacts": [
+      "outputs/notification-preferences-2026-10-29/invitation.png",
+      "outputs/notification-preferences-2026-10-29/preferences.png",
+      "outputs/notification-preferences-2026-10-29/preferences-compact.png",
+      "outputs/notification-preferences-2026-10-29/foreground-silent.png",
+      "outputs/notification-preferences-2026-10-29/background-delivered.png"
+    ]
+  },
+  "release": {
+    "productionMigrationApplied": true,
+    "apiDeployed": true,
+    "followupReleaseEvidence": "tools/reports/quest-clock-preview-notification290-2026-10-29.json",
+    "appPublished": false,
+    "gitCommitted": false,
+    "candidateMigration": "supabase/migrations/20261029000290_notification_preferences.sql",
+    "requiredOrderAfterSeparateAuthorization": [
+      "Read-only production preflight and protected-data/function/ACL snapshot; validate migration applicability to the current notification wrapper chain.",
+      "Apply migration 290 in a protected transaction, verify notification-only changes and schema reload.",
+      "Deploy reviewed corresponding API and verify v3 capability plus legacy registrations without changing account choices.",
+      "Reload/build the new mobile client, then verify real device foreground/background push, OS Settings return, touch scrolling and real account synchronization."
+    ],
+    "compatibility": "Ship server capability before the new client. Until then, new settings stay in the durable local queue and do not imply a successful server sync. Offline saves likewise take effect server-side after synchronization. Keep preference/receipt data during rollback; do not drop it or reset business tables.",
+    "unchanged": ["economic domains and exceptions", "Store verification", "Plus ownership/sharing", "wallets", "inventory", "rewards/quotas", "room ownership", "unread consumption", "content preparation", "startup priorities"]
+  }
+}

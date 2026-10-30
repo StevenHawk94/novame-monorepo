@@ -323,9 +323,10 @@ test('selection-only Tap records occupy the text column beside the avatar, inclu
   const tree=f.card(event).tree,all=f.nodes(tree);
   const flow=all.find(n=>n.props.style?.flexWrap==='wrap');
   const list=all.find(n=>n.props.children===flow);
-  const column=all.find(n=>n.props.style?.flex===1&&Array.isArray(n.props.children)&&n.props.children.includes(list));
+  const column=all.find(n=>Array.isArray(n.props.style)&&n.props.style[0]?.flex===1&&Array.isArray(n.props.children)&&n.props.children.includes(list));
   assert.ok(column,'selections must live in the text column, not a row below the avatar');
   assert.equal(list.props.style.paddingTop,undefined,'no empty note space above selection-only records');
+  assert.equal(column.props.style[1].paddingTop+26/2,38/2,'first icon row centers on avatar, not its top');
   const bodyRow=all.find(n=>Array.isArray(n.props.style)&&n.props.style[0]?.flexDirection==='row');
   assert.equal(bodyRow.props.style[1].alignItems,'flex-start','multiple icon rows do not vertically center the avatar');
   assert.equal(all.filter(n=>n.type==='Image'&&n.props.style?.width===22).length,count);
@@ -364,8 +365,9 @@ test('text and selections share one column; long, non-English and historical nam
  ];
  const event={...row('adventure_record_saved',{journalKind:'tap_your_day'}),record:{body:'A slow morning, a busy afternoon,\nand a quiet walk home.',items}};
  const all=f.nodes(f.card(event).tree),flow=all.find(n=>n.props.style?.flexWrap==='wrap'),list=all.find(n=>n.props.children===flow);
- const column=all.find(n=>n.props.style?.flex===1&&Array.isArray(n.props.children)&&n.props.children.includes(list));
+ const column=all.find(n=>Array.isArray(n.props.style)&&n.props.style[0]?.flex===1&&Array.isArray(n.props.children)&&n.props.children.includes(list));
  assert.ok(column.props.children.some(n=>n?.props?.children===event.record.body));
+ assert.equal(column.props.style[1].paddingTop+21/2,38/2,'first text line centers on avatar independently of total text height');
  assert.deepEqual(Array.from(flow.props.children,n=>n.props.accessibilityLabel),items.map(item=>item.label));
  assert.ok(f.nodes(flow.props.children[2]).some(n=>n.props.children==='✦'));
  assert.ok(f.nodes(flow.props.children[2]).some(n=>n.props.children==='Historical choice'));

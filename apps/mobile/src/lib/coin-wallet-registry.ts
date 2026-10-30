@@ -1,6 +1,6 @@
 import {useSyncExternalStore} from 'react';
 export type WalletAnchor={x:number;y:number;width:number;height:number};
-export type WalletSlot={owner:object;anchor:WalletAnchor;fontSize:number;onPress:()=>void;disabled:boolean;showAdd?:boolean};
+export type WalletSlot={owner:object;anchor:WalletAnchor;fontSize:number;onPress:()=>void;disabled:boolean;showAdd?:boolean;rightPadding?:number};
 const slots=new Map<object,WalletSlot>(),portals:object[]=[],listeners=new Set<()=>void>();
 let state:{slot:WalletSlot|null;portal:object|null}={slot:null,portal:null};
 const emit=()=>{state={slot:[...slots.values()].at(-1)??null,portal:portals.at(-1)??null};listeners.forEach(fn=>fn());};

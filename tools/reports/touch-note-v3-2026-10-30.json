@@ -1,0 +1,44 @@
+{
+  "date": "2026-10-30",
+  "status": "local_implementation_verified_not_released",
+  "authorization": "User approved the discussed Touch Note copy, 30-second new recordings, matching capture/playback Medium/200ms Light/Soft feedback and per-recipient Free one / Plus ten history. This turn does not authorize a production migration, API deployment or App publication.",
+  "changes": {
+    "copy": "One shared presentation source for exact approved intro, Start with month/day footer, Free exhausted Get Plus and Plus exhausted OK. Existing top chip/icon/title remain. Start acknowledges the account-on-this-device guide; closing it does not. Available acknowledged entries open recording directly; exhausted entries stay on the original page.",
+    "duration": "New v3 clips are exactly 30,000ms active foreground time. Legacy v1/v2 clips, interrupted checkpoints and immutable pending sends retain their original 60,000ms and idempotency key. No migration-time rewrite or truncation.",
+    "countdown": "Playback top-right mm:ss uses actual clip duration and the shared UI playback clock. Stop/background freezes, Continue resumes, Replay resets and finish shows 00:00. Derived text only changes each second, with no per-frame JS/React countdown.",
+    "haptics": "Shared capture/replay timeline: body down Medium, held Light request every 200ms, Squeeze/Bonk Soft. Two pointers share a hold clock. Hearts/counts stay at 500ms; ordinary Plushie retains once-per-tap behavior and existing buttons. Stale generation/inactive/unmounted/>180ms requests are discarded; the final native adapter also drops bunched deliveries (Light minimum 200ms, discrete minimum 140ms), never queues a catch-up burst. OS/device settings remain authoritative; native acknowledgement does not prove physical sensation.",
+    "history": "Current-pair incoming records ranked per recipient: entitled Plus ten each, Free one each, replacement includes unread. Sender cannot read sent history. Lapse prunes irreversibly to each recipient's actual Free allowance; upgrade does not restore deleted rows. Existing domain and temporary-pair entitlement rules remain unchanged.",
+    "quota": "No quota change: Free monthly one / Plus daily one, phone IANA zone with server clock and held-date transition; charge only on committed send. Free-used-today upgrade does not grant a second same-day send.",
+    "protocol": "API negotiates v3 state/read/seen; the original transactional financial send writer is retained. Old v1/v2 readers filter unsupported v3 before seen. Push capability is selected from authoritative stored message protocol and device declaration; unknown protocols are not guessed. New recording requires deployed v3 capability; legacy recovery remains its original protocol."
+  },
+  "validation": {
+    "domain": {"command":"pnpm test:domain-isolation","passed":1504,"failed":0,"log":"/private/tmp/burrow-touch-v3-domain-delivery.log"},
+    "targetedFinalHapticsAndProtocol": {"passed":54,"failed":0,"log":"/private/tmp/burrow-touch-v3-verified-targets.log","note":"Includes real haptic adapter preference and delayed-delivery tests, ordinary/shared controller lifecycle, v3 recorder/playback/API and v1/v2/v3 device push filtering. These overlap the domain gate; counts are not additive unique tests."},
+    "mobileTypes": {"command":"pnpm --filter @novame/mobile type-check","passed":true,"log":"/private/tmp/burrow-touch-v3-types-delivery.log"},
+    "apiBuild": {"passed":true,"log":"/private/tmp/burrow-touch-v3-api-build.log","note":"Includes the repository avatar/native-runtime build guard. This is a build, not a deployment."},
+    "nativeBundle": {"passed":true,"releaseHermes":true,"bundledAssets":600,"log":"/private/tmp/burrow-touch-v3-native-build-delivery.log"},
+    "isolatedDatabase": {
+      "passed":8,"failed":0,"log":"/private/tmp/burrow-touch-v3-db-verified.log",
+      "engine":"Disposable PGlite PostgreSQL 0.5.10, synthetic identities/data only; no production connection",
+      "coverage":["292 leaves all preexisting fixture rows, existing function permissions and unrelated function definitions unchanged; new readers service-only","JS/SQL strict schema, terminal events, two-pointer and bounded count parity for v3 30s plus legacy 60s","phone-zone held-date quota and forged future-date rejection","cross-domain refusal remains","Free one incoming each, successful-send-only charge and duplicate idempotent receipt","Plus ten incoming each / twenty total, unread replacement, sender forbidden, lapse irreversible and upgrade does not restore","old clients cannot read or mark unsupported v3 as seen, modern reader still reads old 60s","push message version, outsider and revoked-relation boundaries"]
+    },
+    "nativeUi": {
+      "device":"Novame Home Edge QA / iOS 26.2 / D352C5DA-70B9-4875-96C0-0BA7EEF38CEC",
+      "application":"com.novame.coreentryqa, isolated release/Hermes QA shell; real TouchNoteEntry, PlushieTouchScreen, recording/playback/countdown, native renderer, domain store and durable draft/outbox; API/session/photo seam uses synthetic fixtures only",
+      "checked":["Exact first-use intro and Free month footer, Start opens actual recording","Body hold plus Squeeze/Bonk; new recording completed after its 30s clock with nine collected touches; persisted send carried version 3 and duration 30000","30s playback to 00:00; Replay reset 00:30; Stop held at 00:29 through a long pause, Continue resumed without reset","Independent legacy v2 fixture displayed 01:00 and finished with 120 touches at 00:00, not truncated to 30s","Free exhausted exact monthly copy/Get Plus; closing stayed on original page; Plus exhausted exact today/tomorrow copy/OK","Plus history exposed ten received rows with new explanation and irreversible-lapse warning","Ordinary 2.6s body hold counted one interaction, not repetitive Touch Note capture behavior; exit returned to interactive original page"],
+      "evidence":"outputs/touch-v3-2026-10-29/native-evidence.json",
+      "evidenceSha256":"9460ff4068a53ec6c0ed792f1aeac28f110f715f8c60bca46b09b735d04e9439",
+      "nativeErrorLog":"/private/tmp/burrow-touch-v3-native-errors.log",
+      "restore":"Dedicated simulator was initially shut down and returned to shut down after checks.",
+      "limitations":"Trace records haptic request attempts, not physical feedback. It exposed bunched JS delivery; final adapter gap guard was added afterward, covered by the final 1504-test regression and rebuilt native bundle, not a second physical-device run. Probe spans mixed UI/idle/tool time and is capped, so no formal FPS/performance improvement is claimed. The QA vibration acknowledgment tested routing only; it is not a claim that a simulator felt vibration. No real account, payment, two-phone end-to-end or Android hardware test."
+    }
+  },
+  "release": {
+    "candidateMigration":"supabase/migrations/20261029000292_touch_note_v3.sql",
+    "candidateSha256":"abeda1c24e1d5bf82e20e8c78d0a5366a28e06e0fc79d3cccf150dd22e07ed78",
+    "migrationApplied":false,"apiDeployed":false,"appPublished":false,"adminDeployed":false,"gitCommitted":false,
+    "order":"Separate explicit release authorization -> read-only production prerequisite/function/data/ACL preflight -> protected atomic migration 292 -> matching API -> enable/reload new client. Old v2 backend must not receive v3 recordings; Metro reload alone is not sufficient until backend v3 is deployed.",
+    "compatibility":"Migration 291 is already released; do not replay it. 292 does not reset dates/usage, alter wallets/economic domains/Plus sharing, touch photos/rewards or prune data during deployment. Existing maintenance/read/send paths apply the new per-recipient retention after release. Legacy readers and immutable send receipts are preserved; current production remains v2/shared-ten until authorized release."
+  },
+  "documentation":"docs/burrow-development-standards.md version 1.55, sections 10.3 and 12.2; original copy-review approval remains intact with explicit later Touch v3 override evidence."
+}

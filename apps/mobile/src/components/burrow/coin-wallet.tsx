@@ -12,20 +12,20 @@ import {CoinWalletFace} from './coin-wallet-face';
 /** A page owns the wallet's position/action, never another copy of its money.
  * Native placement follows its page's navigation animation. A modal promotes
  * the same logical wallet and temporarily hides this face, preserving space. */
-export function CoinWallet({balance,onPress,disabled=false,fontSize,style,onAnchor,showAdd=true}: {
-  balance:number|null;onPress:()=>void;disabled?:boolean;fontSize?:number;style?:StyleProp<ViewStyle>;showAdd?:boolean;
+export function CoinWallet({balance,onPress,disabled=false,fontSize,style,onAnchor,showAdd=true,rightPadding=0}: {
+  balance:number|null;onPress:()=>void;disabled?:boolean;fontSize?:number;style?:StyleProp<ViewStyle>;showAdd?:boolean;rightPadding?:number;
   onAnchor?:(anchor:{x:number;y:number;width:number;height:number})=>void;
 }){
   const viewport=useWindowDimensions(),windowGeometry=useAppWindowGeometry();fontSize??=homeWalletFontSize(viewport.width,viewport.height);
   const focused=useIsFocused(),navigation=useNavigation(),owner=useRef({}).current,view=useRef<View>(null),release=useRef<(()=>void)|undefined>(undefined),generation=useRef(0);
   const model=useWalletMotion(),registry=useCoinWalletRegistry();
   const action=useRef(onPress),notify=useRef(onAnchor);action.current=onPress;notify.current=onAnchor;
-  const m=coinWalletMetrics(fontSize),width=coinWalletWidth(balance??0,fontSize,showAdd);
+  const m=coinWalletMetrics(fontSize),width=coinWalletWidth(balance??0,fontSize,showAdd)+rightPadding;
   const active=useRef(focused);active.current=focused;
   const measure=()=>{const token=generation.current;view.current?.measureInWindow((x,y,width,height)=>{
     if(token!==generation.current||!active.current||width<=0||height<=0)return;
     const anchor={x,y:y+m.touchInset,width,height:m.height};
-    release.current?.();release.current=registerCoinWallet({owner,anchor,fontSize,showAdd,onPress:()=>action.current(),disabled:disabled||balance===null});
+    release.current?.();release.current=registerCoinWallet({owner,anchor,fontSize,showAdd,rightPadding,onPress:()=>action.current(),disabled:disabled||balance===null});
     notify.current?.(anchor);
   });};
   const latestMeasure=useRef(measure);latestMeasure.current=measure;
@@ -35,6 +35,6 @@ export function CoinWallet({balance,onPress,disabled=false,fontSize,style,onAnch
   return <View ref={view} collapsable={false} onLayout={measure}
     testID="coin-wallet-slot" style={[{height:m.touchHeight,marginVertical:-m.touchInset,opacity:registry.portal?0:1},style]}>
     {model&&model.balance!==null?<CoinWalletFace count={model.count} balance={model.balance} fontSize={fontSize} showAdd={showAdd}
-      onPress={()=>action.current()} disabled={disabled||balance===null||!!registry.portal}/>:<View style={{width,height:m.touchHeight}}/>}
+      rightPadding={rightPadding} onPress={()=>action.current()} disabled={disabled||balance===null||!!registry.portal}/>:<View style={{width,height:m.touchHeight}}/>}
   </View>;
 }

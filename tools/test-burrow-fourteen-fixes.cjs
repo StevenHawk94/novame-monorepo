@@ -27,7 +27,7 @@ test('vibration confirmation survives process reload, is account isolated, and i
  assert.equal(restarted.touchVisualOnly(null),false);platform.isPad=true;assert.equal(restarted.touchVisualOnly(null),true);
  platform.OS='android';assert.equal(restarted.touchVisualOnly({hasVibrator:false}),true);assert.equal(restarted.touchVisualOnly({hasVibrator:true}),false);
 });
-function entryHarness({seen=false,remaining=1,meta=true,version=2,sameDomain=true,sendAllowed,sendHasPlus}={}){
+function entryHarness({seen=false,remaining=1,meta=true,version=3,sameDomain=true,sendAllowed,sendHasPlus}={}){
  const h=hooks(),time=clock(),routes=[];let focused=true,scope='A:B:pair';
  const state={scope,meta:meta?{version,sameDomain,remaining,hasPlus:false,sendAllowed,sendHasPlus}:null};
  const {TouchNoteEntry}=load('apps/mobile/src/components/burrow/touch-note-entry.tsx',{
@@ -50,14 +50,14 @@ test('first-use/quota dialogs remain on original Plushie; only explicit Start or
  const returning=entryHarness({seen:true});returning.press('Touch Note');assert.equal(returning.routes.length,1);returning.h.unmount();
 });
 test('quota upgrade returns to original Plushie without auto-recording, and dismissing a pending allowance never navigates late',()=>{
- const q=entryHarness({seen:true,remaining:0});q.press('Touch Note');q.press('Join Plus');assert.equal(q.routes.length,0);q.time.advance(300);
+ const q=entryHarness({seen:true,remaining:0});q.press('Touch Note');q.press('Get Plus');assert.equal(q.routes.length,0);q.time.advance(300);
  assert.equal(q.routes[0],'/(main)/(modals)/subscription-paywall');q.focus(false);q.state.meta={...q.state.meta,remaining:1,hasPlus:true};q.focus(true);
  assert.equal(q.routes.length,1);q.press('Touch Note');assert.equal(q.routes.length,2);q.h.unmount();
  const slow=entryHarness({seen:true,meta:false});slow.press('Touch Note');nodes(slow.render()).find(n=>n.type==='Dialog').props.onClose();slow.render();
  slow.state.meta={version:2,sameDomain:true,remaining:1};slow.render();assert.equal(slow.routes.length,0);slow.h.unmount();
 });
 test('not-ready copy is protocol/domain readiness, distinct from loading and exhausted quota',()=>{
- for(const settings of [{version:1},{sameDomain:false}]){
+ for(const settings of [{version:1},{version:2},{sameDomain:false}]){
   const q=entryHarness(settings);q.press('Touch Note');
   assert.ok(nodes(q.render()).some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));
   assert.equal(q.routes.length,0);q.press('Retry');assert.equal(q.routes.length,0);q.h.unmount();
@@ -65,7 +65,7 @@ test('not-ready copy is protocol/domain readiness, distinct from loading and exh
  const loading=entryHarness({meta:false});loading.press('Touch Note');
  assert.ok(nodes(loading.render()).some(n=>n.props.children==='Checking your allowance…'));loading.h.unmount();
  const quota=entryHarness({remaining:0});quota.press('Touch Note');
- assert.ok(nodes(quota.render()).some(n=>n.props.label==='Join Plus'));
+ assert.ok(nodes(quota.render()).some(n=>n.props.label==='Get Plus'));
  assert.ok(!nodes(quota.render()).some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));quota.h.unmount();
 });
 test('server-approved transport opens only the normal intro/recorder; cross-domain quota and own-Plus copy remain authoritative',()=>{
@@ -73,10 +73,10 @@ test('server-approved transport opens only the normal intro/recorder; cross-doma
  assert.ok(nodes(q.render()).some(n=>n.props.label==='Start'));assert.equal(q.routes.length,0);
  q.press('Start');assert.equal(q.routes.length,1);q.h.unmount();
  const used=entryHarness({sameDomain:false,sendAllowed:true,remaining:0});used.press('Touch Note');
- assert.ok(nodes(used.render()).some(n=>n.props.label==='Join Plus'));assert.equal(used.routes.length,0);used.h.unmount();
+ assert.ok(nodes(used.render()).some(n=>n.props.label==='Get Plus'));assert.equal(used.routes.length,0);used.h.unmount();
  const own=entryHarness({sameDomain:false,sendAllowed:true,sendHasPlus:true,remaining:0});own.press('Touch Note');
  assert.ok(nodes(own.render()).some(n=>n.props.label==='OK'));
- assert.ok(nodes(own.render()).some(n=>n.props.children==='You’ve used today’s send. Your next send is available tomorrow.'));own.h.unmount();
+ assert.ok(nodes(own.render()).some(n=>n.props.children==='You’ve already sent a Touch Note today. Your next one unlocks tomorrow.'));own.h.unmount();
 });
 test('entry label has a bold white outline with one semantic label and non-interactive decorative copies',()=>{
  const {TouchNoteEntryLabel}=load('apps/mobile/src/components/burrow/touch-note-entry-label.tsx',{

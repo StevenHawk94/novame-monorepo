@@ -1,14 +1,28 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),ts=require('typescript');
 const {load,hooks,clock}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props)=>({type,props});
-function hapticHarness(){
+function hapticHarness(globals){
  const calls=[],preferences={haptics:true,sound:true};
  const api=load('apps/mobile/src/lib/haptics.ts',{
   'expo-haptics':{ImpactFeedbackStyle:{Soft:'soft',Light:'light',Medium:'medium',Heavy:'heavy'},NotificationFeedbackType:{Success:'success',Warning:'warning',Error:'error'},
    impactAsync:async style=>{calls.push(style);},notificationAsync:async style=>{calls.push(style);},selectionAsync:async()=>{calls.push('selection');}},
   './interaction-preferences':{getInteractionPreferences:()=>preferences},
- });return {...api,calls,preferences};
+ },globals);return {...api,calls,preferences};
 }
+test('Touch Note maps Medium/Light/Soft explicitly and respects the shared haptics switch',async()=>{
+ const time=clock(0),x=hapticHarness(time.globals);for(const style of ['medium','light','soft']){await x.haptics.touchImpact(style);time.advance(200);}
+ assert.deepEqual(x.calls,['medium','light','soft']);x.preferences.haptics=false;
+ for(const style of ['medium','light','soft'])await x.haptics.touchImpact(style);
+ assert.deepEqual(x.calls,['medium','light','soft']);
+});
+test('delayed UI-to-JS deliveries cannot bunch Light requests closer than 200ms or replay missed slots',async()=>{
+ const time=clock(0),x=hapticHarness(time.globals);await x.haptics.touchImpact('medium');
+ time.advance(210);await x.haptics.touchImpact('light');time.advance(100);await x.haptics.touchImpact('light');
+ assert.deepEqual(x.calls,['medium','light']);time.advance(100);await x.haptics.touchImpact('light');
+ assert.deepEqual(x.calls,['medium','light','light']);time.advance(140);await x.haptics.touchImpact('soft');
+ time.advance(180);await x.haptics.touchImpact('light');assert.equal(x.calls.at(-1),'soft');
+ time.advance(20);await x.haptics.touchImpact('light');assert.equal(x.calls.at(-1),'light');
+});
 test('one valid button activation emits Soft without stacking legacy navigation/selection haptics; async outcomes stay independent',async()=>{
  const x=hapticHarness(),event={nativeEvent:{target:1,timestamp:50}};let actions=0;
  const value=x.withSoftPress(()=>{actions++;void x.haptics.pageOpen();void x.haptics.light();void x.haptics.medium();void x.haptics.heavy();void x.haptics.selection();return 42;},event);

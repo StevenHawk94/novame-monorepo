@@ -26,7 +26,7 @@ export async function GET(request) {
       // The RPC binds every path to the JWT owner; never accept arbitrary paths.
       const urls=new Map((signed.data||[]).map(link=>[link.path,link.signedUrl]))
       return reply({success:true,hasPlus:history.data.hasPlus,nextCursor:history.data.nextCursor,
-        items:items.map(item=>({id:item.id,createdAt:item.created_at,url:urls.get(item.private_path),expiresAt:Date.now()+PHOTO_LINK_SECONDS*1000})).filter(item=>item.url)})
+        items:items.map(item=>({id:item.id,createdAt:item.created_at,updatedAt:item.updated_at??item.created_at,url:urls.get(item.private_path),expiresAt:Date.now()+PHOTO_LINK_SECONDS*1000})).filter(item=>item.url)})
     }
     const id = params.get('id'), version = params.get('version')
     if (!photoUUID(id) || (version && !Number.isFinite(Date.parse(version)))) return reply({ error: 'invalid_request' }, 400)

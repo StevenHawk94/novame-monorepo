@@ -9,7 +9,7 @@ const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='o
 const native={View:'View',Text:'Text',Pressable:'Pressable',ActivityIndicator:'Spinner',FlatList:'FlatList',ScrollView:'ScrollView',Image:'NativeImage',
   StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})};
 const toy={stable_id:'toy',metadata:{slot:'couple_doll'},category:'couple_dolls'};
-function snapshot(){return {profile:{id:'me'},partner:{id:'partner',display_name:'Irina'},pairVersion:'one',wallet:{balance:1000},
+function snapshot(){return {profile:{id:'me'},serverNow:new Date().toISOString(),partner:{id:'partner',display_name:'Irina'},pairVersion:'one',wallet:{balance:1000},
   roomPhotos:[{id:'partner-face',ownerId:'partner',toyId:'toy',kind:'doll'}],inventory:[],hasPlus:false,
   catalog:[],loadouts:[],moments:[],partnerAdventure:null};}
 function partnerHarness(){
@@ -23,7 +23,7 @@ function partnerHarness(){
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':native,
     'expo-router':{router:{back:()=>paths.push('back'),push:path=>paths.push(path)},useFocusEffect:callback=>{focus=callback;h.react.useEffect(()=>{callback();},[callback]);}},
     'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},
-    '@/lib/burrow-store':{useBurrow:()=>({data,loading:false,busy:false})},
+    '@/lib/burrow-store':{burrowClock:()=>0,useBurrow:()=>({data,loading:false,busy:false,receivedAt:0})},
     '@/lib/burrow-presentation':{roomSlots:(_data,owner)=>({couple_doll:toy,owner}),adventureIsAway:()=>false},
     '@/lib/burrow-art-assets':{burrowArtForItem:()=>({source:1})},
     './home-art-scene':{HomeArtScene:'Scene'},'./room-photo':{RoomPhotoEditor:'PhotoEditor'},
@@ -53,10 +53,12 @@ test('Partner Room uses the actual partner owner/photos and carries safe gift/ca
 test('already cared-for partner items show a toast without navigating or another care request',()=>{
   for(const [kind,slot] of [['food','bunny'],['water','vase']]) {
     const h=partnerHarness();
-    h.setData({...h.data(),partnerLastCareAt:{[kind]:new Date().toISOString()}});
+    const lastAt=new Date().toISOString(),nextAt=new Date(Date.now()+12*3600000).toISOString();
+    h.setData({...h.data(),roomCare:{version:2,actorId:'me',partnerId:'partner',pairVersion:'one',
+      own:{},partner:{[kind==='food'?'leaf':'fertilizer']:{lastAt,nextAt}}}});
     h.scene().onSlot(slot);
     assert.equal(h.paths.length,0);
-    assert.deepEqual(h.toasts,[kind==='food'?"Irina's bunny is full and happy.":"Irina's flower is fresh and growing."]);
+    assert.match(h.toasts[0],kind==='food'?/^Irina's bunny was fed recently\. Try again in/:/^Irina's flower was fertilized recently\. Try again in/);
     assert.equal(nodes(h.render()).some(n=>n.type==='CareStatus'),false);
     h.h.unmount();
   }

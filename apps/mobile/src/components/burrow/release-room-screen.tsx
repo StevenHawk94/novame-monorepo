@@ -11,7 +11,7 @@ import LottieView from 'lottie-react-native';
 import Svg, { Path, Rect } from 'react-native-svg';
 import Animated, { cancelAnimation, Easing, ReduceMotion, runOnJS, runOnUI, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { RELEASE_ROOM_MONSTERS, releaseDialogue, releaseVictoryCopy, type ReleaseDialogue, type ReleaseMonsterId } from '@novame/domain';
-import { useBurrow, refreshBurrow } from '@/lib/burrow-store';
+import { useBurrow, refreshBurrow,getBurrowSnapshot,burrowClock } from '@/lib/burrow-store';
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
 import { cachedReleaseRoom, fetchReleaseRoom, releaseRoomScope, releaseStatusCurrent, queueReleaseRoom, ReleaseRoomError, type ReleaseAttempt, type ReleaseRoomStatus } from '@/lib/release-room-api';
 import { releaseLastTamed, releaseRoomLayout, RELEASE_MONSTER_BODY_FRACTION, RELEASE_DIALOGUE_TAIL_HEIGHT } from '@/lib/release-room-layout';
@@ -25,7 +25,7 @@ import { playMonsterImpact, resetMonsterImpact } from '@/lib/monster-impact';
 import { BurrowBackButton } from './burrow-back-button';
 import { BURROW_MOTION } from '@/lib/burrow-motion';
 import {UserAvatar} from '@/components/ui/user-avatar';
-import { burrowLocalDay } from '@/lib/burrow-local-day';
+import { burrowEconomicDay } from '@/lib/burrow-local-day';
 import { SwipeAttackLayer } from '@/components/tame-enemy/swipe-attack-layer';
 import { ReleaseConfetti } from './release-confetti';
 import { Image } from './burrow-image';
@@ -77,10 +77,12 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
  const friendContext=params.friendVisitId??params.friendAdventureId;
  const scope=releaseRoomScope(data),layout=releaseRoomLayout(width,height,insets.top,insets.bottom,fontScale);
  const timezone=data.economicTimezone||data.profile.timezone_name||'UTC';
- const [wallNow,setWallNow]=useState(Date.now);
- const day=burrowLocalDay(wallNow,timezone);
- const [status,setStatus]=useState<ReleaseRoomStatus|null>(()=>cachedReleaseRoom(scope,timezone,data.hasPlus));
- const dailyStatus=status&&releaseStatusCurrent(status,timezone,wallNow)?status:null;
+ const serverTime=()=>{const snapshot=getBurrowSnapshot();return snapshot.data?.profile.id===data.profile.id
+  ?Date.parse(snapshot.data.serverNow)+Math.max(0,burrowClock()-snapshot.receivedAt):Date.parse(data.serverNow);};
+ const [wallNow,setWallNow]=useState(serverTime);
+ const day=burrowEconomicDay(data,wallNow);
+ const [status,setStatus]=useState<ReleaseRoomStatus|null>(()=>cachedReleaseRoom(scope,timezone,data.hasPlus,data.economicCalendar,serverTime()));
+ const dailyStatus=status&&releaseStatusCurrent(status,timezone,wallNow,data.economicCalendar)?status:null;
  const [phase,setPhase]=useState<Phase>('select'),[selected,setSelected]=useState<ReleaseMonsterId|null>(null);
  const [dialogue,setDialogue]=useState<ReleaseDialogue|null>(null),[hits,setHits]=useState(0);
  const [target,setTarget]=useState<LayoutRectangle|null>(null),[checking,setChecking]=useState(false);
@@ -122,8 +124,8 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
   return()=>sub.remove();
  },[shake,white]);
  useEffect(()=>{
-  if(!focused||!foreground)return;setWallNow(Date.now());
-  let timer:ReturnType<typeof setTimeout>;const tick=()=>{setWallNow(Date.now());timer=setTimeout(tick,30000);};
+  if(!focused||!foreground)return;setWallNow(serverTime());
+  let timer:ReturnType<typeof setTimeout>;const tick=()=>{setWallNow(serverTime());timer=setTimeout(tick,30000);};
   timer=setTimeout(tick,30000);return()=>clearTimeout(timer);
  },[focused,foreground]);
  useEffect(()=>{if(!focused||!foreground)request.current++;},[focused,foreground]);
@@ -145,7 +147,7 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
     if(valid()&&!own.signal.aborted&&token===request.current){setStatus(value);setError('');}
    }catch{
     // A transient poll failure keeps the last confirmed counts on screen.
-    if(valid()&&!own.signal.aborted&&token===request.current&&(!knownStatus.current||!releaseStatusCurrent(knownStatus.current,timezone,Date.now())))setError('Could not refresh your progress. Tap Retry to reconnect.');
+    if(valid()&&!own.signal.aborted&&token===request.current&&(!knownStatus.current||!releaseStatusCurrent(knownStatus.current,timezone,serverTime(),data.economicCalendar)))setError('Could not refresh your progress. Tap Retry to reconnect.');
    }finally{
     own.abort();if(statusRead.current===own)statusRead.current=null;
     schedule();
@@ -241,10 +243,10 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
    setCompletion({rewardId:queued.rewardId,tamedCount:queued.tamedCount});phaseRef.current='exploding';setPhase('exploding');setHeartDone(false);
    void queued.confirmed.then(result=>{
     if(epoch!==sessionEpoch())return;void refreshBurrow({silent:true});
-    if(current())setStatus(cachedReleaseRoom(scope,timezone,data.hasPlus)??result.status);
+    if(current())setStatus(cachedReleaseRoom(scope,timezone,data.hasPlus,data.economicCalendar,serverTime())??result.status);
    }).catch(failure=>{
     if(!current()||queued.pending())return; // Ambiguous errors retry silently with the same key.
-    setStatus(cachedReleaseRoom(scope,timezone,data.hasPlus));
+    setStatus(cachedReleaseRoom(scope,timezone,data.hasPlus,data.economicCalendar,serverTime()));
     if(attempt.current?.idempotencyKey===value.idempotencyKey&&phaseRef.current==='exploding'){
      setCompletion(null);noticeError(failure);
     }

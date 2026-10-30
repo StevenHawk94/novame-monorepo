@@ -248,7 +248,7 @@ function screenHarness(kind,{localized=false}={}) {
   const h = hooks(), save = deferred(), marks = [], alerts = [], navigation = [], targets = [], timer = clock(),toyRatings=[];
   let requests = 0, coolingDown = false, epoch = 1, rejectedCode='network_error',reserves=0,diskFails=false,synchronousProjection=()=>{};
   const params = { kind };
-  let data = { profile: { id: 'me' }, roomPhotos: [], localDate: '2026-10-07', toyId: 'default',vase:{stable_id:'vase-1'} };
+  let data = { profile: { id: 'me' },serverNow:new Date(timer.globals.Date.now()).toISOString(), roomPhotos: [], localDate: '2026-10-07', toyId: 'default',vase:{stable_id:'vase-1'} };
   const art = { bounds: [0, 0, 600, 600], width: 600, height: 600, source: 1 };
   const Screen = load('apps/mobile/app/(main)/room-interaction.tsx', {
     ...require('./rating-test-mocks.cjs'),
@@ -268,9 +268,10 @@ function screenHarness(kind,{localized=false}={}) {
     '@/lib/room-care-model':{...load('apps/mobile/src/lib/room-care-model.ts'),currentRoomCare:()=>({version:2})},
     ...require('./burrow-attention-test-mocks.cjs'),
     '@/lib/official-rating-milestones':{recordPhotoToyPlayForRating:(user,toy,photo)=>{if(toy&&photo)toyRatings.push([user,toy,photo]);}},
-    '@/lib/burrow-store': { useBurrow: () => ({ data, loading: false }),
+    '@/lib/burrow-store': { burrowClock:()=>timer.globals.Date.now(),useBurrow: () => ({ data, loading: false,receivedAt:0 }),
       runBurrowAction: (_name,fn,options) => { requests++; fn('key'); return save.promise.then(ok=>{if(!ok)options.onError({body:{error:rejectedCode}});return ok;}); }, getBurrowSnapshot: () => ({ data,error: 'unrelated_error' }) },
     '@/lib/burrow-care-cooldown': { careCoolingDown: () => coolingDown,
+      careEntryMessage:()=> 'Care is syncing. Please try again shortly.',
       beginCareSubmission:()=>{reserves++;return()=>reserves--;},
       careCooldownMessage: which => which === 'food' ? 'Your bunny is happy now.' : 'Your flower is happy now.',
       markCareCompleted: (...args) => marks.push(args) },
@@ -299,6 +300,14 @@ function screenHarness(kind,{localized=false}={}) {
     onProjection(fn){synchronousProjection=fn;},
     coolDown() { coolingDown = true; }, rejectWith(code){rejectedCode=code;},reserves:()=>reserves,changeSession() { epoch++; }, unmount: h.unmount };
 }
+
+for(const partner of [false,true])for(const kind of ['food','water'])test(`${partner?'partner':'own'} ${kind}: Done pops the intact completed scene only once, without clearing the card before transition`,()=>{
+ const h=screenHarness(kind);if(partner){h.data.partner={id:'partner',display_name:'Alex'};h.data.pairVersion='v1';Object.assign(h.params,{ownerId:'partner',actorId:'me',pairVersion:'v1'});h.render();h.render();}
+ h.finish();let tree=nodes(h.render()),card=tree.find(n=>n.type==='CarePopup');assert.equal(card.props.visible,true);
+ card.props.onClose();assert.deepEqual(h.navigation,['back']);tree=nodes(h.render());
+ assert.equal(tree.find(n=>n.type==='CarePopup').props.visible,true,'card stays painted until native page unmount');assert.equal(tree.find(n=>n.type==='Garden').props.complete,true);
+ card.props.onClose();assert.deepEqual(h.navigation,['back'],'double Done cannot pop the source room too');assert.equal(h.requests(),1);h.unmount();
+});
 
 test('Toy review receives only a real saved photo after an actual own-Toy gesture, never just uploading/visiting',()=>{
  const h=screenHarness('toy');assert.equal(h.toyRatings.length,0);
@@ -466,7 +475,7 @@ for (const kind of ['food', 'water']) for (const partner of [false,true]) {
     assert.equal(h.requests(), 1); assert.equal(h.marks.length, 0);
     popup.props.onClose();popup.props.onClose();
     assert.deepEqual(h.navigation,['back']);
-    assert.equal(nodes(h.render()).some(node=>node.type==='CarePopup'&&node.props.visible!==false),false);
+    assert.equal(nodes(h.render()).some(node=>node.type==='CarePopup'&&node.props.visible!==false),true,'keep the card until native page unmount instead of flashing the bare completed scene');
     h.unmount();
     h.save.resolve(true); await flush();
     assert.deepEqual(h.marks, [],'the shared settled observer, not an unmounted page, owns confirmed cooldown');assert.deepEqual(h.navigation,['back']);
@@ -504,7 +513,7 @@ test('failed durable care save cannot display success or coins, restores retry, 
 for(const kind of ['food','water'])for(const partner of [false,true])test(`${kind}: ${partner?'partner':'own'} synchronous reward projection cannot replace the finishing artwork with a cooldown page`,()=>{
  const h=screenHarness(kind);if(partner){h.data.partner={id:'partner',display_name:'Irina'};Object.assign(h.params,{ownerId:'partner',actorId:'me'});h.render();h.render();}
  h.onProjection(()=>{h.coolDown();const during=nodes(h.render());assert.ok(during.some(n=>n.type==='Garden'));
-  assert.equal(during.some(n=>n.type==='CareStatus'),false);assert.equal(during.find(n=>n.type==='CarePopup').props.visible,false,'no completion before enqueue returns');});
+  assert.equal(during.some(n=>n.type==='CareStatus'),false);assert.equal(during.some(n=>n.type==='CarePopup'&&n.props.visible),false,'no completion before enqueue returns, including deferred success-tree preparation');});
  h.finish();const after=nodes(h.render());assert.equal(after.find(n=>n.type==='CarePopup').props.visible,true);assert.equal(h.requests(),1);h.unmount();
 });
 

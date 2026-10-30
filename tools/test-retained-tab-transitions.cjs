@@ -206,12 +206,12 @@ test('a native close has no JS-completion click lock; only the moving outgoing c
   assert.equal(h.scene(tree,'index').props.pointerEvents,'auto');
   assert.equal(tree.props.children[1].props.pointerEvents,'auto');
   assert.equal(h.scene(tree,'shop').props.pointerEvents,'box-only','outgoing children cannot accidentally buy/navigate');
-  const shield=tree.props.children[2],shieldX=h.style(shield).transform[0].translateX;
-  assert.equal(shield.props.pointerEvents,'box-only');assert.equal(shieldX.value,0);
-  close.value.value=399;assert.equal(shieldX.value,0,'even the exposed portion stays protected until the native exit endpoint');
+  assert.equal(tree.props.children[2],undefined,'user-approved removal: no full-screen exit shield');
+  close.value.value=399;
+  assert.equal(h.scene(tree,'index').props.pointerEvents,'auto','new touches in the exposed region need no completion callback');
   // Native driver reaches its endpoint while JS callback is intentionally held.
   close.value.value=400;
-  assert.equal(shieldX.value,400,'native hit protection is offscreen before the delayed JS callback');
+  assert.equal(h.style(h.scene(tree,'shop')).transform[0].translateX.value,400,'the only covering host is offscreen before the delayed JS callback');
   assert.equal(h.scene(tree,'index').props.pointerEvents,'auto');
   h.go(state('burrow',['index','burrow']));h.render();close.done({finished:true});
   assert.equal(h.scene(h.render(),'burrow').props.pointerEvents,'none','old callback cannot unlock the new entrance');

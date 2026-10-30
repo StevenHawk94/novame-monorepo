@@ -1,0 +1,73 @@
+{
+  "status": "local_candidate_verified_awaiting_production_authorization",
+  "date": "2026-10-29",
+  "approval": {
+    "calendar": "User requested daily eligibility according to the phone timezone rather than fixed UTC.",
+    "handoff": "User adopted: changing zones grants no immediate extra allowance; retain the old business date until the next midnight in the new zone.",
+    "productionMigrationAuthorized": false,
+    "apiDeploymentAuthorized": false
+  },
+  "contract": {
+    "clock": "Server timestamps plus a validated phone IANA timezone, never a caller-supplied date or device wall clock.",
+    "sameZoneRetry": "Does not move the held-day boundary.",
+    "repeatedChanges": "Retain the already-held date; next midnight follows the latest authenticated valid device-zone sync. A previously used date does not earn duplicate rewards.",
+    "historicalEvidence": "Private change history retains original event attribution. Client projection receives at most 16 recent periods; older unknown evidence is not guessed. Care proofs include server-attributed lastEconomicDate.",
+    "unchanged": [
+      "Daily/monthly allowance quantities, coin amounts, entitlement verification, economic domains and temporary pair exceptions",
+      "Independent wallets, inventory and room ownership",
+      "Existing Adventure identity, started date, deadline, reserved results and unfinished settlement recovery",
+      "Care 12-hour cooldown, four independent actions and 5-coin rewards",
+      "Memories fixed shared calendar",
+      "Immutable outbox requests, idempotency keys and committed receipts",
+      "Love Note existing 100/day and 5/min technical limits"
+    ]
+  },
+  "implementation": {
+    "candidateMigration": "supabase/migrations/20261029000291_device_economic_calendar.sql",
+    "sha256": "8a378fa39e498fc0b59a9feb226871f1ff9349ca338a50799429128f84499324",
+    "auditedExistingConsumers": 34,
+    "privateSidecars": ["account_economic_calendar_changes", "love_note_economic_usage"],
+    "api": "Authenticated bootstrap X-Burrow-Timezone and activity share sync_device_economic_calendar_v2; invalid zones do not reopen quotas.",
+    "client": "Affection, Adventure, Quests, coin projections and Release status share the held-date-aware helper; foreground checks device-zone changes and server boundaries. Touch metadata refreshes on the minimum calendar/entitlement key.",
+    "coinCalendar": "Uses monotonic elapsed server time, fences older receipt calendars and clears on identity changes.",
+    "releaseGenerator": "At this candidate checkpoint the tool generated guarded SQL only. Subsequent explicit inspect/apply/verify CLI modes require the authorized project, exact reviewed hash, fresh consumer fingerprints and migration 290 baseline; it never applies on import."
+  },
+  "verification": {
+    "domainIsolation": {"passed":1414,"failed":0,"cancelled":0,"durationMs":46147.134,"log":"/private/tmp/burrow-calendar291-domain-delivery.log"},
+    "isolatedPostgres": {
+      "engine":"PGlite, disposable synthetic accounts/data, reviewed schema-only function definitions",
+      "passed":14,"failed":0,"cancelled":0,
+      "log":"/private/tmp/burrow-calendar291-db-delivery.log",
+      "coverage":[
+        "Migration preserves every pre-existing fixture public table and function ACL; unrelated definitions stay identical",
+        "Unexpected consumer definition, wrong reviewed fingerprint and replayed migration abort atomically",
+        "UTC to Beijing handoff, old midnight, exact new midnight, same-zone retries and repeated switches",
+        "New-account initialization, invalid zones and 23/25-hour DST days",
+        "Real Free Affection writer retains slot/reward across hold and reopens after boundary",
+        "Real Plus bonus with synthetic verified-store SQL state cannot pay twice during handoff",
+        "Touch Note Free monthly and Plus daily state retain usage; transport permission is unchanged",
+        "Real Adventure start writer retains old journey and requires settlement before next start",
+        "All four care rewards remain 5 coins, repeats do not pay twice and local midnight does not skip cooldown",
+        "Frame, Release and record readers agree on held date; Plushie remains without a daily upload quota",
+        "Love Note technical limit survives old midnight/deleting letters and reopens even when new midnight precedes old window expiry"
+      ]
+    },
+    "mobileTypecheck":{"command":"pnpm --filter @novame/mobile exec tsc --noEmit","exitCode":0,"log":"/private/tmp/burrow-calendar291-types-delivery2.log"},
+    "apiBuild":{"command":"pnpm --filter @novame/api build","exitCode":0,"log":"/private/tmp/burrow-calendar291-api-build-final.log"},
+    "catalog":{"command":"pnpm catalog:check","exitCode":0,"releaseUnchanged":"5acf169b89ae03ad502a2f18797ae0e03b9aa59005e6e3104165845a63ff20f4","total":555,"active":496},
+    "diffCheck":{"exitCode":0}
+  },
+  "limits": [
+    "Single-engine isolated SQL tests are not multi-connection concurrency stress testing.",
+    "No real payment, production user transaction or physical two-device timezone/travel end-to-end test.",
+    "No visual design changes or new simulator/FPS claim in this calendar follow-up; prior UI/performance evidence and limitations remain separate.",
+    "Legacy clients do not understand held-day metadata and may temporarily mispredict local eligibility; server limits remain authoritative. Full presentation needs the updated client."
+  ],
+  "subsequentRelease": {"authorizedByUser":true,"productionMigrationApplied":true,"apiDeployed":true,"evidence":"tools/reports/core-entry-calendar291-2026-10-29.json","note":"Original candidate verification and authorization status below are historical checkpoints, not the current deployment state."},
+  "release": {
+    "productionWrites":false,"productionMigrationApplied":false,"apiDeployed":false,"appPublished":false,"gitCommitted":false,
+    "order":"Explicit production authorization -> fresh protected inspection -> migration 291 -> corresponding API -> Metro reload or subsequent client build.",
+    "transition":"Deployment itself changes no existing account timezone. The first valid device-zone sync begins the approved hold until next local midnight.",
+    "standards":"docs/burrow-development-standards.md v1.51, section 4.7 and affected daily contracts"
+  }
+}

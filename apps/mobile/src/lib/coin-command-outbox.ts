@@ -7,7 +7,7 @@ import {sessionUserId,subscribeSessionIdentity} from './session-lifecycle';
 import {beginCoinReward,settleCoinReward,failCoinReward,coinRewardDefinitelyRejected,commandCoinRewardPlan,type CoinResponse} from './coin-reward-store';
 import {createCoinOperationQueue,type CoinOperation} from './coin-operation-queue';
 import {captureQuestFact,currentQuestData,guardQuestClaim,questProgress,subscribeQuestProgress} from './quest-progress-store';
-import {questScope} from './quest-progress-model';
+import {questScope,type QuestIntent} from './quest-progress-model';
 import {showBurrowToast} from './burrow-toast';
 import {recordRatingMilestone} from './official-rating-milestones';
 import {configureCarePending} from './burrow-care-cooldown';
@@ -93,8 +93,9 @@ export function submitCoinCommand<T>(action:string,payload:Record<string,unknown
 }
 /** The local durable commit, not a network promise, owns Affection's UI flow.
  * Settlement observers still receive a late receipt or definitive rejection. */
-export function enqueueAffectionCommand(affectionType:string,gestureMetrics:Record<string,number>,idempotencyKey:string){
+export function enqueueAffectionCommand(affectionType:string,gestureMetrics:Record<string,number>,idempotencyKey:string,rolloverFact?:QuestIntent){
  const operation=coinCommandOperation('complete_affection',{affectionType,gestureMetrics,idempotencyKey});
+ if(rolloverFact)operation.quest=rolloverFact;
  if(!operation.quest)throw Error('quest_sync_pending');
  void enqueueCoinOperation(operation).catch(()=>{/* Unknown outcomes remain in the durable retry queue. */});
  return operation.id;

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "release": "5acf169b89ae03ad502a2f18797ae0e03b9aa59005e6e3104165845a63ff20f4",
+  "release": "c7099eb8e64ca5a97ceb8545e3e00f547741d1d30fea6cdc03e2f8796dd7bfdb",
   "appVersion": "1.0.25",
   "legacyRelease": "d7a0c135ed640eb565b0aad9433e75e76b5f7cb4463c68b06c5ca2d26add4fff",
   "categories": [
@@ -4076,6 +4076,579 @@
       "window_frame_valance_pink",
       "window_frame_valance_purple",
       "window_frame_valance_white"
+    ],
+    "c7099eb8e64ca5a97ceb8545e3e00f547741d1d30fea6cdc03e2f8796dd7bfdb": [
+      "burrow_art_cabinets_03",
+      "burrow_art_cabinets_04",
+      "burrow_art_cabinets_06",
+      "burrow_art_cabinets_07",
+      "burrow_art_cabinets_08",
+      "burrow_art_cabinets_09",
+      "burrow_art_cabinets_10",
+      "burrow_art_cabinets_11",
+      "burrow_art_cabinets_12",
+      "burrow_art_cabinets_13",
+      "burrow_art_cabinets_14",
+      "burrow_art_cabinets_15",
+      "burrow_art_cabinets_17",
+      "burrow_art_cabinets_19",
+      "burrow_art_cabinets_20",
+      "burrow_art_cabinets_21",
+      "burrow_art_cabinets_22",
+      "burrow_art_cabinets_23",
+      "burrow_art_couple_dolls_03",
+      "burrow_art_couple_dolls_04",
+      "burrow_art_couple_dolls_05",
+      "burrow_art_couple_dolls_06",
+      "burrow_art_couple_dolls_07",
+      "burrow_art_couple_dolls_08",
+      "burrow_art_couple_dolls_09",
+      "burrow_art_couple_dolls_10",
+      "burrow_art_couple_dolls_11",
+      "burrow_art_couple_dolls_12",
+      "burrow_art_couple_dolls_13",
+      "burrow_art_couple_dolls_14",
+      "burrow_art_couple_dolls_15",
+      "burrow_art_couple_dolls_16",
+      "burrow_art_couple_dolls_17",
+      "burrow_art_couple_dolls_18",
+      "burrow_art_couple_dolls_19",
+      "burrow_art_couple_dolls_20",
+      "burrow_art_couple_dolls_21",
+      "burrow_art_couple_dolls_22",
+      "burrow_art_couple_dolls_23",
+      "burrow_art_couple_dolls_24",
+      "burrow_art_couple_dolls_25",
+      "burrow_art_couple_dolls_26",
+      "burrow_art_couple_dolls_27",
+      "burrow_art_couple_dolls_28",
+      "burrow_art_couple_dolls_29",
+      "burrow_art_couple_dolls_30",
+      "burrow_art_couple_dolls_31",
+      "burrow_art_couple_dolls_32",
+      "burrow_art_couple_dolls_33",
+      "burrow_art_cushions_03",
+      "burrow_art_cushions_04",
+      "burrow_art_cushions_05",
+      "burrow_art_cushions_06",
+      "burrow_art_cushions_07",
+      "burrow_art_cushions_08",
+      "burrow_art_cushions_09",
+      "burrow_art_cushions_10",
+      "burrow_art_cushions_11",
+      "burrow_art_cushions_12",
+      "burrow_art_cushions_13",
+      "burrow_art_cushions_14",
+      "burrow_art_cushions_15",
+      "burrow_art_cushions_16",
+      "burrow_art_cushions_17",
+      "burrow_art_cushions_18",
+      "burrow_art_cushions_19",
+      "burrow_art_cushions_20",
+      "burrow_art_cushions_21",
+      "burrow_art_cushions_22",
+      "burrow_art_cushions_23",
+      "burrow_art_cushions_24",
+      "burrow_art_cushions_25",
+      "burrow_art_cushions_26",
+      "burrow_art_cushions_27",
+      "burrow_art_cushions_28",
+      "burrow_art_cushions_29",
+      "burrow_art_cushions_30",
+      "burrow_art_cushions_31",
+      "burrow_art_cushions_32",
+      "burrow_art_cushions_33",
+      "burrow_art_cushions_34",
+      "burrow_art_cushions_35",
+      "burrow_art_cushions_36",
+      "burrow_art_frames_03",
+      "burrow_art_frames_04",
+      "burrow_art_frames_05",
+      "burrow_art_frames_06",
+      "burrow_art_frames_07",
+      "burrow_art_frames_08",
+      "burrow_art_frames_09",
+      "burrow_art_frames_10",
+      "burrow_art_ladders_01",
+      "burrow_art_ladders_02",
+      "burrow_art_ladders_03",
+      "burrow_art_ladders_04",
+      "burrow_art_ladders_05",
+      "burrow_art_ladders_06",
+      "burrow_art_ladders_07",
+      "burrow_art_ladders_08",
+      "burrow_art_lamps_03",
+      "burrow_art_lamps_04",
+      "burrow_art_lamps_05",
+      "burrow_art_lamps_06",
+      "burrow_art_lamps_07",
+      "burrow_art_lamps_08",
+      "burrow_art_lamps_09",
+      "burrow_art_lamps_10",
+      "burrow_art_lamps_11",
+      "burrow_art_lamps_12",
+      "burrow_art_lamps_13",
+      "burrow_art_lamps_14",
+      "burrow_art_lamps_15",
+      "burrow_art_lamps_16",
+      "burrow_art_lamps_17",
+      "burrow_art_lamps_18",
+      "burrow_art_lamps_19",
+      "burrow_art_lamps_20",
+      "burrow_art_lamps_21",
+      "burrow_art_lamps_22",
+      "burrow_art_lamps_23",
+      "burrow_art_lamps_24",
+      "burrow_art_lamps_25",
+      "burrow_art_light_strings_01",
+      "burrow_art_light_strings_02",
+      "burrow_art_light_strings_03",
+      "burrow_art_light_strings_04",
+      "burrow_art_light_strings_05",
+      "burrow_art_light_strings_06",
+      "burrow_art_light_strings_07",
+      "burrow_art_light_strings_08",
+      "burrow_art_music_players_03",
+      "burrow_art_music_players_04",
+      "burrow_art_music_players_05",
+      "burrow_art_music_players_06",
+      "burrow_art_music_players_07",
+      "burrow_art_music_players_08",
+      "burrow_art_rugs_03",
+      "burrow_art_rugs_04",
+      "burrow_art_rugs_05",
+      "burrow_art_rugs_06",
+      "burrow_art_rugs_07",
+      "burrow_art_rugs_08",
+      "burrow_art_rugs_09",
+      "burrow_art_rugs_10",
+      "burrow_art_rugs_11",
+      "burrow_art_rugs_12",
+      "burrow_art_rugs_13",
+      "burrow_art_rugs_14",
+      "burrow_art_rugs_15",
+      "burrow_art_rugs_16",
+      "burrow_art_rugs_17",
+      "burrow_art_rugs_18",
+      "burrow_art_rugs_19",
+      "burrow_art_rugs_20",
+      "burrow_art_rugs_21",
+      "burrow_art_rugs_22",
+      "burrow_art_rugs_23",
+      "burrow_art_rugs_24",
+      "burrow_art_rugs_25",
+      "burrow_art_rugs_26",
+      "burrow_art_rugs_27",
+      "burrow_art_rugs_28",
+      "burrow_art_rugs_29",
+      "burrow_art_rugs_30",
+      "burrow_art_rugs_31",
+      "burrow_art_rugs_32",
+      "burrow_art_rugs_33",
+      "burrow_art_rugs_34",
+      "burrow_art_rugs_35",
+      "burrow_art_rugs_36",
+      "burrow_art_rugs_37",
+      "burrow_art_rugs_38",
+      "burrow_art_rugs_39",
+      "burrow_art_rugs_40",
+      "burrow_art_rugs_41",
+      "burrow_art_shelves_01",
+      "burrow_art_shelves_02",
+      "burrow_art_shelves_03",
+      "burrow_art_shelves_04",
+      "burrow_art_shelves_05",
+      "burrow_art_shelves_06",
+      "burrow_art_shelves_07",
+      "burrow_art_shelves_08",
+      "burrow_art_tables_03",
+      "burrow_art_tables_04",
+      "burrow_art_tables_05",
+      "burrow_art_tables_06",
+      "burrow_art_tables_07",
+      "burrow_art_tables_08",
+      "burrow_art_tables_09",
+      "burrow_art_tables_10",
+      "burrow_art_tables_11",
+      "burrow_art_tables_12",
+      "burrow_art_tables_13",
+      "burrow_art_tables_14",
+      "burrow_art_tables_15",
+      "burrow_art_tables_16",
+      "burrow_art_tables_17",
+      "burrow_art_tables_18",
+      "burrow_art_tables_19",
+      "burrow_art_tables_20",
+      "burrow_art_tables_21",
+      "burrow_art_tables_22",
+      "burrow_art_tables_23",
+      "burrow_art_tables_24",
+      "burrow_art_vases_03",
+      "burrow_art_vases_04",
+      "burrow_art_vases_05",
+      "burrow_art_vases_06",
+      "burrow_art_vases_07",
+      "burrow_art_vases_08",
+      "burrow_art_vases_09",
+      "burrow_art_vases_10",
+      "burrow_art_vases_11",
+      "burrow_art_vases_12",
+      "burrow_art_vases_13",
+      "burrow_art_vases_14",
+      "burrow_art_vases_15",
+      "burrow_art_vases_16",
+      "burrow_art_wallpapers_01",
+      "burrow_art_wallpapers_03",
+      "burrow_art_wallpapers_05",
+      "burrow_art_wallpapers_15",
+      "burrow_art_wallpapers_16",
+      "burrow_art_wallpapers_19",
+      "burrow_art_wallpapers_27",
+      "burrow_art_wallpapers_29",
+      "burrow_art_wallpapers_33",
+      "burrow_kettle_01_01",
+      "burrow_kettle_01_02",
+      "burrow_kettle_01_03",
+      "burrow_kettle_01_04",
+      "burrow_kettle_01_05",
+      "burrow_kettle_01_06",
+      "burrow_kettle_01_07",
+      "burrow_kettle_01_08",
+      "burrow_kettle_01_09",
+      "burrow_kettle_01_10",
+      "burrow_kettle_01_11",
+      "burrow_kettle_01_12",
+      "burrow_kettle_01_13",
+      "burrow_kettle_01_14",
+      "burrow_kettle_01_15",
+      "burrow_kettle_02_01",
+      "burrow_kettle_02_02",
+      "burrow_kettle_02_05",
+      "burrow_kettle_02_06",
+      "burrow_kettle_02_08",
+      "burrow_kettle_02_09",
+      "burrow_kettle_02_10",
+      "burrow_kettle_02_11",
+      "burrow_kettle_02_12",
+      "burrow_kettle_02_13",
+      "burrow_kettle_02_14",
+      "burrow_kettle_02_15",
+      "burrow_kettle_02_16",
+      "burrow_kettle_03_01",
+      "burrow_kettle_03_02",
+      "burrow_kettle_03_03",
+      "burrow_kettle_03_04",
+      "burrow_kettle_03_06",
+      "burrow_kettle_03_07",
+      "burrow_kettle_03_08",
+      "burrow_kettle_03_09",
+      "burrow_kettle_03_10",
+      "burrow_kettle_03_11",
+      "burrow_kettle_03_12",
+      "burrow_kettle_03_13",
+      "burrow_kettle_03_14",
+      "burrow_kettle_03_15",
+      "burrow_kettle_03_16",
+      "burrow_outfit_01_red_gingham",
+      "burrow_outfit_02_denim_overalls",
+      "burrow_outfit_04_bowtie_vest",
+      "burrow_outfit_05_green_cardigan",
+      "burrow_outfit_06_blue_halfzip",
+      "burrow_outfit_07_halloween_cardigan",
+      "burrow_outfit_08_blue_gift_cardigan",
+      "burrow_outfit_09_beige_cardigan",
+      "burrow_outfit_10_blue_floral_romper",
+      "burrow_outfit_11_christmas_sweater",
+      "burrow_outfit_12_wave_shirt",
+      "burrow_outfit_13_black_sweater_vest",
+      "burrow_outfit_14_pumpkin_sweater",
+      "burrow_outfit_15_reindeer_sweater",
+      "burrow_outfit_16_green_stripe_polo",
+      "burrow_outfit_17_red_jacket_cargo",
+      "burrow_outfit_18_teal_puffer",
+      "burrow_outfit_19_brown_vest",
+      "burrow_outfit_default",
+      "cushion_moss_01",
+      "game:after_dark_01",
+      "game:after_dark_02",
+      "game:after_dark_03",
+      "game:after_dark_04",
+      "game:after_dark_05",
+      "game:after_dark_06",
+      "game:after_dark_07",
+      "game:after_dark_08",
+      "game:after_dark_09",
+      "game:after_dark_10",
+      "game:daily_quirks_01",
+      "game:daily_quirks_02",
+      "game:daily_quirks_03",
+      "game:daily_quirks_04",
+      "game:daily_quirks_05",
+      "game:daily_quirks_06",
+      "game:daily_quirks_07",
+      "game:daily_quirks_08",
+      "game:daily_quirks_09",
+      "game:daily_quirks_10",
+      "game:love_language_01",
+      "game:love_language_02",
+      "game:love_language_03",
+      "game:love_language_04",
+      "game:love_language_05",
+      "game:love_language_06",
+      "game:love_language_07",
+      "game:love_language_08",
+      "game:love_language_09",
+      "game:love_language_10",
+      "game:mind_mood_01",
+      "game:mind_mood_02",
+      "game:mind_mood_03",
+      "game:mind_mood_04",
+      "game:mind_mood_05",
+      "game:mind_mood_06",
+      "game:mind_mood_07",
+      "game:mind_mood_08",
+      "game:mind_mood_09",
+      "game:mind_mood_10",
+      "game:our_story_01",
+      "game:our_story_02",
+      "game:our_story_03",
+      "game:our_story_04",
+      "game:our_story_05",
+      "game:our_story_06",
+      "game:our_story_07",
+      "game:our_story_08",
+      "game:our_story_09",
+      "game:our_story_10",
+      "game:taste_buds_01",
+      "game:taste_buds_02",
+      "game:taste_buds_03",
+      "game:taste_buds_04",
+      "game:taste_buds_05",
+      "game:taste_buds_06",
+      "game:taste_buds_07",
+      "game:taste_buds_08",
+      "game:taste_buds_09",
+      "game:taste_buds_10",
+      "game:what_if_01",
+      "game:what_if_02",
+      "game:what_if_03",
+      "game:what_if_04",
+      "game:what_if_05",
+      "game:what_if_06",
+      "game:what_if_07",
+      "game:what_if_08",
+      "game:what_if_09",
+      "game:what_if_10",
+      "lamp_acorn_01",
+      "placeholder_couple_dolls_01",
+      "placeholder_couple_dolls_02",
+      "placeholder_cushions_02",
+      "placeholder_frames_01",
+      "placeholder_frames_02",
+      "placeholder_lamps_02",
+      "placeholder_music_players_01",
+      "placeholder_music_players_02",
+      "placeholder_plants_02",
+      "placeholder_rugs_02",
+      "placeholder_storage_02",
+      "placeholder_tables_02",
+      "plant_daisy_01",
+      "rug_leaf_01",
+      "shop:cabinets:022f7e2d-d392-468a-83cc-04b5a672d481",
+      "shop:cabinets:03cb9fee-f390-4e42-989f-05c585734440",
+      "shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66",
+      "shop:cabinets:0c205846-82ec-462f-b31e-4487f52e273d",
+      "shop:cabinets:0e705712-ae03-4cfe-b537-79bc964c25ee",
+      "shop:cabinets:0e97ec2b-5035-4333-be7f-661fc1047a51",
+      "shop:cabinets:0fb5c8d1-b2ec-4479-9e54-bf1d6c5f1606",
+      "shop:cabinets:1dd104f7-ce8a-4948-9333-4b42a965b825",
+      "shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3",
+      "shop:cabinets:1f5be4aa-50f7-4ab8-8f22-ba68736e0905",
+      "shop:cabinets:22623dbf-b204-4f5e-989c-947da0643c12",
+      "shop:cabinets:26e58f98-ef90-4717-882a-53940a9edacd",
+      "shop:cabinets:2c2f1132-9e7e-40d8-a642-e3efdc5e8b84",
+      "shop:cabinets:32449fc1-0388-455d-8b70-af83ad8ae88c",
+      "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069",
+      "shop:cabinets:35d73747-21a6-49a1-a78d-6f1a8427fef9",
+      "shop:cabinets:3653a30f-97d9-4387-a586-b1f319a7a159",
+      "shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0",
+      "shop:cabinets:3d42541c-75c5-4822-ad27-9cac0d7163d1",
+      "shop:cabinets:3e4e7f96-1731-4fb7-8905-3565343de2ca",
+      "shop:cabinets:51665115-5b79-44f1-8cb8-b8467720ff57",
+      "shop:cabinets:5211b879-fde8-4818-9a9d-7aa7ee4c706b",
+      "shop:cabinets:59f21a53-8e1f-4c19-9e30-13c568508792",
+      "shop:cabinets:5edc480d-d425-45f4-b864-d0e25ac1579e",
+      "shop:cabinets:5ef39812-9db7-43f6-999c-5b2b5353f79b",
+      "shop:cabinets:627f8d5e-bbff-4a57-967b-2367cad1f63b",
+      "shop:cabinets:667f9b0c-4949-4855-b63e-04d67a57c8f3",
+      "shop:cabinets:72686c0b-2baf-4d05-b8c6-3b91a613d04f",
+      "shop:cabinets:7387a073-7ed4-45ed-95b7-7ba5f267f7c5",
+      "shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f",
+      "shop:cabinets:79b7790c-46b2-49e1-a8fd-01d37c23f6e6",
+      "shop:cabinets:7d5234ed-2c55-407a-b54d-ed245a52ddc2",
+      "shop:cabinets:7dce883f-9296-457e-aa0c-2f991de211f6",
+      "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91",
+      "shop:cabinets:8786031c-6c37-4510-a27e-0f327a1b4c18",
+      "shop:cabinets:8b89c394-ff13-462c-ab3b-72ac4f0fc3ae",
+      "shop:cabinets:94623983-546f-4e5c-b55a-36fd9ec61383",
+      "shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e",
+      "shop:cabinets:9735a087-3abc-468d-b79d-bb130a89255a",
+      "shop:cabinets:98bf7e24-fc1f-4859-af1c-670c7c1e5bb3",
+      "shop:cabinets:99fb8abf-f41d-4bbb-b02b-fc518ed2a52f",
+      "shop:cabinets:9e291472-6a5c-40df-9048-f71823ed0a80",
+      "shop:cabinets:a15dbe93-4cc3-4195-8fff-4515b1af85a1",
+      "shop:cabinets:a72f0eee-b1fa-445b-9768-8a0334410b50",
+      "shop:cabinets:ac1aa0b6-85dc-4094-b95c-dcfbbab31248",
+      "shop:cabinets:afb62d56-d2e8-45ba-9d9d-ad14ab62654f",
+      "shop:cabinets:b1e0233b-1546-492a-a92f-634a6486e869",
+      "shop:cabinets:b20d4a9d-04e7-48fe-a819-5ef95a5cf325",
+      "shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1",
+      "shop:cabinets:b7b1524f-ed55-41ec-ae24-ca7a6fc4ee91",
+      "shop:cabinets:b8a8a65b-3922-44b6-95a0-7f311c0b1fe9",
+      "shop:cabinets:bbc6f4de-a4e3-402b-80a0-7fee1f900580",
+      "shop:cabinets:c6a77ce7-4833-4683-9fcf-d79e8dc258e8",
+      "shop:cabinets:c9937d2b-dd09-4535-be21-353e88201d31",
+      "shop:cabinets:cbf4b8c9-3377-4d62-9690-cf62c58cf2ad",
+      "shop:cabinets:ce8e48d9-faf0-44a2-87e2-656025aaa1e4",
+      "shop:cabinets:d27c7ee8-c3b8-44fe-a886-059f27573762",
+      "shop:cabinets:e04f2f8a-bf40-466d-a337-a38544730ac2",
+      "shop:cabinets:e0a1be4b-a981-4ae8-a446-341bc0b22d3f",
+      "shop:cabinets:e563101e-0609-475d-95e0-a7759e21e630",
+      "shop:cabinets:e88f3377-b239-4dcd-8736-21224b55489f",
+      "shop:cabinets:ebc46b66-5172-4a81-a60f-e78ecefda668",
+      "shop:cabinets:f8cb8659-581e-445d-bf48-e2b286dc2357",
+      "shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1",
+      "shop:light_strings:0c09d22b-5a88-4d1f-bffa-736afa996368",
+      "shop:light_strings:0cff1a91-f39d-48bc-a957-79024f98b81f",
+      "shop:light_strings:2ae2f563-0652-4db0-a749-b83d5d0af9fc",
+      "shop:light_strings:341154ca-6ac8-4606-a971-d49808b2df7b",
+      "shop:light_strings:5c4359b3-6ae8-41fe-85c6-cc592d55f886",
+      "shop:light_strings:612656a6-1d3a-4f15-a420-9638f7f468a2",
+      "shop:light_strings:680b459f-0135-4fdc-adfc-4623ec3af952",
+      "shop:light_strings:6ce4f4b9-a735-45cd-b9bd-87d1672c94ed",
+      "shop:light_strings:8dbd502d-2659-47e8-94a2-8d07fa67f38a",
+      "shop:light_strings:937f4e39-d856-464b-8ba1-4e5701f76cfe",
+      "shop:light_strings:96e85dcb-aa2f-4dbf-82f8-b1ec2d125305",
+      "shop:light_strings:a4a13ca2-97cd-42e2-8cc1-f6b8517efa4f",
+      "shop:light_strings:ab3d1f11-14ee-41b8-90d8-4f701936fca8",
+      "shop:light_strings:b7e7732e-62c5-4a39-ae48-e6c33a43653c",
+      "shop:light_strings:bb388533-32e1-43a0-a746-d1bbf8a676ba",
+      "shop:light_strings:bd44a233-ea66-4511-87c6-5e4528859267",
+      "shop:light_strings:bface0e3-3db3-4536-b036-088f2d7971a3",
+      "shop:light_strings:c79c5450-329c-481b-9808-6e828f01ac8d",
+      "shop:light_strings:d670d23d-e849-4cf6-890d-7b0d9d2cafbb",
+      "shop:light_strings:e987feed-c352-4ea4-b129-be2597d1dcb3",
+      "shop:light_strings:f007464c-e802-40b1-90f0-835c6d229fda",
+      "shop:wallpapers:011a2d4e-53fe-496b-8796-f43933f91378",
+      "shop:wallpapers:0222fe85-da0c-473b-9d0d-cfa02340c088",
+      "shop:wallpapers:083da4bb-d654-4c70-b342-87f2241aab8d",
+      "shop:wallpapers:0a148d2c-6473-45e4-9a41-8acdf1e6cf11",
+      "shop:wallpapers:1390445f-71fd-4af5-bb67-4f0c01b02f7f",
+      "shop:wallpapers:1758757c-be22-409b-8da5-9ec15b8f81fe",
+      "shop:wallpapers:22d365bb-9604-48b8-af7b-0cf34fe18209",
+      "shop:wallpapers:23da520c-7023-4671-ab29-b4a827ec0106",
+      "shop:wallpapers:2ac0b985-608f-4464-9444-b3e7908c65a3",
+      "shop:wallpapers:2e6c44ba-a4ea-4dc8-921f-ac9fec6a710d",
+      "shop:wallpapers:306a5323-a49c-47c0-879e-fc297afdec2a",
+      "shop:wallpapers:316b2195-2c6c-481d-b723-5cd2b02075df",
+      "shop:wallpapers:337cdc38-8dd7-4d06-8881-ee0c7ea32f2d",
+      "shop:wallpapers:3bd23eac-eb57-4503-a2f8-efb01080e769",
+      "shop:wallpapers:43844820-49d6-4d05-811f-efd0925499e5",
+      "shop:wallpapers:5cb36112-d88e-4a62-8b0b-0703c7dcac3c",
+      "shop:wallpapers:714c21f6-6bde-4874-8cf4-3b1d5beeecb4",
+      "shop:wallpapers:778f385a-9e4d-49f7-965d-d6567f3cb1f5",
+      "shop:wallpapers:81b7c9ec-b381-469b-84b7-1e01f5842dd0",
+      "shop:wallpapers:8d2dbd71-c625-4882-881f-39f2afad829e",
+      "shop:wallpapers:8dc317f3-d264-4fc4-9904-e76938e75dfa",
+      "shop:wallpapers:91f0a286-d440-413a-9e5f-e4b98df25262",
+      "shop:wallpapers:9207d75b-4b60-4764-aa23-0a15c85b2fee",
+      "shop:wallpapers:9c5e861a-e647-4c91-9751-4c02f7763281",
+      "shop:wallpapers:a002003d-044a-49e1-8168-774ebb58a78e",
+      "shop:wallpapers:a796f020-ef34-4329-b65c-02d2257a2173",
+      "shop:wallpapers:aaea9242-8560-441d-9a2a-f728e3e83517",
+      "shop:wallpapers:ab56ca83-f6f1-4fc5-9fed-88581a83ecc2",
+      "shop:wallpapers:afad25a1-839c-492b-85c6-02df712bfa4c",
+      "shop:wallpapers:b59c9cd7-7b2d-4469-a2ad-0140ebfe5a6b",
+      "shop:wallpapers:c83083d4-32af-4798-8770-c607c61053a2",
+      "shop:wallpapers:de601bea-7c2c-4478-99e5-9f157217c58f",
+      "shop:wallpapers:eb1f1fc9-c74d-4093-b54d-1369563087da",
+      "storage_burrow_01",
+      "surprise:alarm_clock",
+      "surprise:bat",
+      "surprise:birthday",
+      "surprise:birthday_balloons",
+      "surprise:champagne",
+      "surprise:christmas_elf",
+      "surprise:christmas_ornament",
+      "surprise:christmas_stocking",
+      "surprise:christmas_wreath",
+      "surprise:coffee_mug",
+      "surprise:easter",
+      "surprise:four_leaf_clover",
+      "surprise:fried_egg",
+      "surprise:game_controller",
+      "surprise:ghost",
+      "surprise:gingerbread_man",
+      "surprise:gold_trophy",
+      "surprise:good_night",
+      "surprise:heart",
+      "surprise:ice_cream",
+      "surprise:lollipop",
+      "surprise:love_polaroid",
+      "surprise:nightcap",
+      "surprise:olive_branch",
+      "surprise:party_hat",
+      "surprise:pizza",
+      "surprise:popcorn",
+      "surprise:pumpkin",
+      "surprise:rainbow",
+      "surprise:santa",
+      "surprise:snow_globe",
+      "surprise:snowman",
+      "surprise:spicy_mood",
+      "surprise:white_flag",
+      "surprise:witch_cauldron",
+      "surprise:wrapped_gift",
+      "table_stump_01",
+      "window_frame_cross_dark_wood",
+      "window_frame_cross_green",
+      "window_frame_cross_light_wood",
+      "window_frame_cross_navy",
+      "window_frame_cross_orange",
+      "window_frame_cross_pink",
+      "window_frame_cross_purple",
+      "window_frame_cross_white",
+      "window_frame_curtain_dark_wood",
+      "window_frame_curtain_green",
+      "window_frame_curtain_light_wood",
+      "window_frame_curtain_navy",
+      "window_frame_curtain_orange",
+      "window_frame_curtain_pink",
+      "window_frame_curtain_purple",
+      "window_frame_curtain_white",
+      "window_frame_pattern_clouds",
+      "window_frame_pattern_flowers",
+      "window_frame_pattern_gingham",
+      "window_frame_pattern_hearts",
+      "window_frame_pattern_polka_dots",
+      "window_frame_pattern_rainbow",
+      "window_frame_pattern_stars",
+      "window_frame_pattern_waves",
+      "window_frame_theme_christmas",
+      "window_frame_theme_gingerbread",
+      "window_frame_theme_halloween",
+      "window_frame_theme_mushroom",
+      "window_frame_theme_snowman",
+      "window_frame_theme_sunflower",
+      "window_frame_theme_sweetheart",
+      "window_frame_valance_dark_wood",
+      "window_frame_valance_green",
+      "window_frame_valance_light_wood",
+      "window_frame_valance_navy",
+      "window_frame_valance_orange",
+      "window_frame_valance_pink",
+      "window_frame_valance_purple",
+      "window_frame_valance_white"
     ]
   },
   "products": [
@@ -4117,7 +4690,7 @@
       "description": "A room decoration from the Burrow art collection.",
       "status": "active",
       "seed": {
-        "price": 120,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -4127,7 +4700,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Copper.webp",
+        "file": "burrow-webp/room decoration/cabinets/Copper.webp",
         "ordinal": 3,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_03",
@@ -4147,7 +4720,7 @@
       "category": "cabinets",
       "title": "Art Deco",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 180,
         "plusOnly": false,
@@ -4159,7 +4732,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Art Deco.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_04/original.webp",
         "ordinal": 4,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_04",
@@ -4210,7 +4783,7 @@
       "category": "cabinets",
       "title": "Bubblegum",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -4222,7 +4795,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Bubblegum.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_06/original.webp",
         "ordinal": 6,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_06",
@@ -4242,7 +4815,7 @@
       "category": "cabinets",
       "title": "Lilac",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 100,
         "plusOnly": false,
@@ -4254,7 +4827,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Lilac.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_07/original.webp",
         "ordinal": 7,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_07",
@@ -4274,7 +4847,7 @@
       "category": "cabinets",
       "title": "Blossom",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -4286,7 +4859,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Blossom.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_08/original.webp",
         "ordinal": 8,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_08",
@@ -4306,7 +4879,7 @@
       "category": "cabinets",
       "title": "Cocoa",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 100,
         "plusOnly": false,
@@ -4318,7 +4891,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Cocoa.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_09/original.webp",
         "ordinal": 9,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_09",
@@ -4340,7 +4913,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 500,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -4350,7 +4923,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Cottage.webp",
+        "file": "burrow-webp/room decoration/cabinets/Cottage.webp",
         "ordinal": 10,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_10",
@@ -4370,7 +4943,7 @@
       "category": "cabinets",
       "title": "Harbor",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -4382,7 +4955,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Harbor.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_11/original.webp",
         "ordinal": 11,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_11",
@@ -4402,7 +4975,7 @@
       "category": "cabinets",
       "title": "Honey",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -4414,7 +4987,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Honey.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_12/original.webp",
         "ordinal": 12,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_12",
@@ -4434,7 +5007,7 @@
       "category": "cabinets",
       "title": "Jade",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -4446,7 +5019,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Jade.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_13/original.webp",
         "ordinal": 13,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_13",
@@ -4466,7 +5039,7 @@
       "category": "cabinets",
       "title": "Meadow",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -4478,7 +5051,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Meadow.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_14/original.webp",
         "ordinal": 14,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_14",
@@ -4498,7 +5071,7 @@
       "category": "cabinets",
       "title": "Mint",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -4510,7 +5083,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Mint.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_15/original.webp",
         "ordinal": 15,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_15",
@@ -4563,8 +5136,8 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 150,
-        "plusOnly": true,
+        "price": 200,
+        "plusOnly": false,
         "tradable": true
       },
       "tags": [
@@ -4573,7 +5146,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Moonbeam.webp",
+        "file": "burrow-webp/room decoration/cabinets/Moonbeam.webp",
         "ordinal": 17,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_17",
@@ -4624,7 +5197,7 @@
       "category": "cabinets",
       "title": "Retro",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -4636,7 +5209,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Retro.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_19/original.webp",
         "ordinal": 19,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_19",
@@ -4656,7 +5229,7 @@
       "category": "cabinets",
       "title": "Ripple",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -4668,7 +5241,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Ripple.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_20/original.webp",
         "ordinal": 20,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_20",
@@ -4688,7 +5261,7 @@
       "category": "cabinets",
       "title": "Starlight",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 180,
         "plusOnly": true,
@@ -4700,7 +5273,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Starlight.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_21/original.webp",
         "ordinal": 21,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_21",
@@ -4720,7 +5293,7 @@
       "category": "cabinets",
       "title": "Sunrise",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -4732,7 +5305,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Sunrise.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_22/original.webp",
         "ordinal": 22,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_22",
@@ -4752,7 +5325,7 @@
       "category": "cabinets",
       "title": "Terracotta",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -4764,7 +5337,7 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Terracotta.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_23/original.webp",
         "ordinal": 23,
         "renderer": "bundled",
         "productId": "burrow_art_cabinets_23",
@@ -4796,7 +5369,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Ballerina.webp",
+        "file": "burrow-webp/room decoration/plushie/Ballerina.webp",
         "ordinal": 3,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_03",
@@ -4828,7 +5401,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Baseball Player.webp",
+        "file": "burrow-webp/room decoration/plushie/Baseball Player.webp",
         "ordinal": 4,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_04",
@@ -4860,7 +5433,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Bunny Babe.webp",
+        "file": "burrow-webp/room decoration/plushie/Bunny Babe.webp",
         "ordinal": 5,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_05",
@@ -4892,7 +5465,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Cheerleader.webp",
+        "file": "burrow-webp/room decoration/plushie/Cheerleader.webp",
         "ordinal": 6,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_06",
@@ -4924,7 +5497,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Cowboy.webp",
+        "file": "burrow-webp/room decoration/plushie/Cowboy.webp",
         "ordinal": 7,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_07",
@@ -4956,7 +5529,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Cowgirl.webp",
+        "file": "burrow-webp/room decoration/plushie/Cowgirl.webp",
         "ordinal": 8,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_08",
@@ -4988,7 +5561,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Disco Queen.webp",
+        "file": "burrow-webp/room decoration/plushie/Disco Queen.webp",
         "ordinal": 9,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_09",
@@ -5020,7 +5593,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Farm Girl.webp",
+        "file": "burrow-webp/room decoration/plushie/Farm Girl.webp",
         "ordinal": 10,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_10",
@@ -5052,7 +5625,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Festival Girl.webp",
+        "file": "burrow-webp/room decoration/plushie/Festival Girl.webp",
         "ordinal": 11,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_11",
@@ -5084,7 +5657,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Fitness Coach.webp",
+        "file": "burrow-webp/room decoration/plushie/Fitness Coach.webp",
         "ordinal": 12,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_12",
@@ -5116,7 +5689,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/French Maid.webp",
+        "file": "burrow-webp/room decoration/plushie/French Maid.webp",
         "ordinal": 13,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_13",
@@ -5148,7 +5721,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Gym Bro.webp",
+        "file": "burrow-webp/room decoration/plushie/Gym Bro.webp",
         "ordinal": 14,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_14",
@@ -5180,7 +5753,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Heart Boxers.webp",
+        "file": "burrow-webp/room decoration/plushie/Heart Boxers.webp",
         "ordinal": 15,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_15",
@@ -5212,7 +5785,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Lingerie Babe.webp",
+        "file": "burrow-webp/room decoration/plushie/Lingerie Babe.webp",
         "ordinal": 16,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_16",
@@ -5244,7 +5817,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Lumberjack.webp",
+        "file": "burrow-webp/room decoration/plushie/Lumberjack.webp",
         "ordinal": 17,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_17",
@@ -5276,7 +5849,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Mermaid.webp",
+        "file": "burrow-webp/room decoration/plushie/Mermaid.webp",
         "ordinal": 18,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_18",
@@ -5308,7 +5881,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Prom Queen.webp",
+        "file": "burrow-webp/room decoration/plushie/Prom Queen.webp",
         "ordinal": 19,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_19",
@@ -5340,7 +5913,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Red Riding Hood.webp",
+        "file": "burrow-webp/room decoration/plushie/Red Riding Hood.webp",
         "ordinal": 20,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_20",
@@ -5372,7 +5945,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Retro Waitress.webp",
+        "file": "burrow-webp/room decoration/plushie/Retro Waitress.webp",
         "ordinal": 21,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_21",
@@ -5404,7 +5977,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Rugby Guy.webp",
+        "file": "burrow-webp/room decoration/plushie/Rugby Guy.webp",
         "ordinal": 22,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_22",
@@ -5436,7 +6009,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Sailor Girl.webp",
+        "file": "burrow-webp/room decoration/plushie/Sailor Girl.webp",
         "ordinal": 23,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_23",
@@ -5468,7 +6041,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Sailor Man.webp",
+        "file": "burrow-webp/room decoration/plushie/Sailor Man.webp",
         "ordinal": 24,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_24",
@@ -5500,7 +6073,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Sleepy Head.webp",
+        "file": "burrow-webp/room decoration/plushie/Sleepy Head.webp",
         "ordinal": 25,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_25",
@@ -5532,7 +6105,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Spa Girl.webp",
+        "file": "burrow-webp/room decoration/plushie/Spa Girl.webp",
         "ordinal": 26,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_26",
@@ -5564,7 +6137,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Super Hero.webp",
+        "file": "burrow-webp/room decoration/plushie/Super Hero.webp",
         "ordinal": 27,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_27",
@@ -5596,7 +6169,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Surfer Boy.webp",
+        "file": "burrow-webp/room decoration/plushie/Surfer Boy.webp",
         "ordinal": 28,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_28",
@@ -5628,7 +6201,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Witch.webp",
+        "file": "burrow-webp/room decoration/plushie/Witch.webp",
         "ordinal": 29,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_29",
@@ -5660,7 +6233,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Racing Ace.webp",
+        "file": "burrow-webp/room decoration/plushie/Racing Ace.webp",
         "ordinal": 30,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_30",
@@ -5692,7 +6265,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Rockstar.webp",
+        "file": "burrow-webp/room decoration/plushie/Rockstar.webp",
         "ordinal": 31,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_31",
@@ -5724,7 +6297,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Skater Boy.webp",
+        "file": "burrow-webp/room decoration/plushie/Skater Boy.webp",
         "ordinal": 32,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_32",
@@ -5756,7 +6329,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Y2K Idol.webp",
+        "file": "burrow-webp/room decoration/plushie/Y2K Idol.webp",
         "ordinal": 33,
         "renderer": "bundled",
         "productId": "burrow_art_couple_dolls_33",
@@ -8400,7 +8973,7 @@
       "category": "light_strings",
       "title": "Lantern",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -8412,7 +8985,7 @@
       ],
       "asset": {
         "artCategory": "light_strings",
-        "file": "burrow-webp/room decoration/light string/Lantern.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_light_strings_02/original.webp",
         "ordinal": 2,
         "renderer": "bundled",
         "productId": "burrow_art_light_strings_02",
@@ -8434,8 +9007,8 @@
       "description": "A room decoration from the Burrow art collection.",
       "status": "active",
       "seed": {
-        "price": 180,
-        "plusOnly": true,
+        "price": 200,
+        "plusOnly": false,
         "tradable": true
       },
       "tags": [
@@ -8448,7 +9021,7 @@
         "ordinal": 3,
         "renderer": "bundled",
         "productId": "burrow_art_light_strings_03",
-        "bundledArtHash": "524932f2ad1f817c8d252c0eb37a2314ab804f98a3fa63b6a97e3efb78b5e386"
+        "bundledArtHash": "ce286c249c14050dd30d177995c42a31f73d725ba4a3ed0688b1fe0640753066"
       },
       "metadata": {
         "artName": "Star",
@@ -8466,8 +9039,8 @@
       "description": "A room decoration from the Burrow art collection.",
       "status": "active",
       "seed": {
-        "price": 300,
-        "plusOnly": true,
+        "price": 200,
+        "plusOnly": false,
         "tradable": true
       },
       "tags": [
@@ -8480,7 +9053,7 @@
         "ordinal": 4,
         "renderer": "bundled",
         "productId": "burrow_art_light_strings_04",
-        "bundledArtHash": "5e095dfac966038ca6cb1af2a8ad4ea962378fca8e3059be66d64977e4b10412"
+        "bundledArtHash": "ea5fecef75a3f96cf34a4e7ce09d42e9ea8ae9e5e3bee6f0fd615c832f1cf9d1"
       },
       "metadata": {
         "artName": "Heart",
@@ -8496,7 +9069,7 @@
       "category": "light_strings",
       "title": "Daisy",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -8508,7 +9081,7 @@
       ],
       "asset": {
         "artCategory": "light_strings",
-        "file": "burrow-webp/room decoration/light string/Daisy.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_light_strings_05/original.webp",
         "ordinal": 5,
         "renderer": "bundled",
         "productId": "burrow_art_light_strings_05",
@@ -8544,7 +9117,7 @@
         "ordinal": 6,
         "renderer": "bundled",
         "productId": "burrow_art_light_strings_06",
-        "bundledArtHash": "e42755e3f0a6da06934a696591c9eb9fc39199510433b20f5d08d517d37d2c56"
+        "bundledArtHash": "592a0bd6a8341899307e5b6b637f65b88de1a8e98310eaa6d2f8b2b0b5ee97c2"
       },
       "metadata": {
         "artName": "Mushroom",
@@ -8560,7 +9133,7 @@
       "category": "light_strings",
       "title": "Dewdrop",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -8572,7 +9145,7 @@
       ],
       "asset": {
         "artCategory": "light_strings",
-        "file": "burrow-webp/room decoration/light string/Dewdrop.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_light_strings_07/original.webp",
         "ordinal": 7,
         "renderer": "bundled",
         "productId": "burrow_art_light_strings_07",
@@ -8592,7 +9165,7 @@
       "category": "light_strings",
       "title": "Moon",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -8604,7 +9177,7 @@
       ],
       "asset": {
         "artCategory": "light_strings",
-        "file": "burrow-webp/room decoration/light string/Moon.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_light_strings_08/original.webp",
         "ordinal": 8,
         "renderer": "bundled",
         "productId": "burrow_art_light_strings_08",
@@ -16366,7 +16939,7 @@
       "tags": [],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/Default-Love Bunny.webp",
+        "file": "burrow-webp/room decoration/plushie/Default-Love Bunny.webp",
         "ordinal": 1,
         "renderer": "bundled",
         "symbol": "couple_doll",
@@ -16396,7 +16969,7 @@
       "tags": [],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/interative toys on dresser/BBQ Dad.webp",
+        "file": "burrow-webp/room decoration/plushie/BBQ Dad.webp",
         "ordinal": 2,
         "renderer": "bundled",
         "symbol": "couple_doll",
@@ -16671,7 +17244,7 @@
       "description": "",
       "status": "active",
       "seed": {
-        "price": 50,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -16681,12 +17254,12 @@
       ],
       "asset": {
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Ivory.webp",
+        "file": "burrow-webp/room decoration/cabinets/Ivory.webp",
         "ordinal": 2,
         "renderer": "bundled",
         "symbol": "chest",
         "productId": "placeholder_storage_02",
-        "bundledArtHash": "4b184b760f41440d35b276b60b5e230ebee707e5b8f638f919f7b66db8894aa3"
+        "bundledArtHash": "b3f665902383f545aada963310df75ddd4eda380b413a07b5520339714405e87"
       },
       "metadata": {
         "artName": "Ivory",
@@ -16804,12 +17377,76 @@
       }
     },
     {
+      "id": "shop:cabinets:022f7e2d-d392-468a-83cc-04b5a672d481",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Santa",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Santa.webp",
+        "ordinal": 80,
+        "productId": "shop:cabinets:022f7e2d-d392-468a-83cc-04b5a672d481",
+        "bundledArtHash": "ebe65bf383521ed620559a9f53ba0ee9cec6849d92d1ae4d6a61af2f23a8f9ad"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 80,
+        "artName": "Santa",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:03cb9fee-f390-4e42-989f-05c585734440",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Ocean",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Ocean.webp",
+        "ordinal": 70,
+        "productId": "shop:cabinets:03cb9fee-f390-4e42-989f-05c585734440",
+        "bundledArtHash": "09ffd9d12d617171e65290fc7e09a5eb4c71f090b852c734520dcb02223b88df"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 70,
+        "artName": "Ocean",
+        "catalogManaged": true
+      }
+    },
+    {
       "id": "shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66",
       "type": "decor",
       "category": "cabinets",
       "title": "Orange Lattice",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 300,
         "plusOnly": true,
@@ -16822,7 +17459,7 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/04_Orange_Lattice.webp",
+        "file": "burrow-webp/retired-shop/shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66/original.webp",
         "ordinal": 26,
         "productId": "shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66",
         "bundledArtHash": "9a134c2aa70249d211019e6f89c170ca483cde4bbc8944f982c67fb454f1fbe1"
@@ -16836,12 +17473,172 @@
       }
     },
     {
+      "id": "shop:cabinets:0c205846-82ec-462f-b31e-4487f52e273d",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Lavender Slats",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Lavender_Slats.webp",
+        "ordinal": 61,
+        "productId": "shop:cabinets:0c205846-82ec-462f-b31e-4487f52e273d",
+        "bundledArtHash": "9ca7bce95bd7b61105143751e147920aa50929e7be85329596fda6407ac615e3"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 61,
+        "artName": "Lavender Slats",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:0e705712-ae03-4cfe-b537-79bc964c25ee",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Lemon",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Lemon.webp",
+        "ordinal": 62,
+        "productId": "shop:cabinets:0e705712-ae03-4cfe-b537-79bc964c25ee",
+        "bundledArtHash": "5e4623bc063e5a954a4e86a144f8fb91e34824e06117f5dbe8998cb2965e74c9"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 62,
+        "artName": "Lemon",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:0e97ec2b-5035-4333-be7f-661fc1047a51",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Geometric Blocks",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Geometric_Blocks.webp",
+        "ordinal": 52,
+        "productId": "shop:cabinets:0e97ec2b-5035-4333-be7f-661fc1047a51",
+        "bundledArtHash": "5c328f7b61fb0ad102fa461caf9526feda7aff2afd59bfb352725fe3e1f3c97e"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 52,
+        "artName": "Geometric Blocks",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:0fb5c8d1-b2ec-4479-9e54-bf1d6c5f1606",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Mushroom",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Mushroom.webp",
+        "ordinal": 68,
+        "productId": "shop:cabinets:0fb5c8d1-b2ec-4479-9e54-bf1d6c5f1606",
+        "bundledArtHash": "ce17fae316a2d5a9911d7f432d926103131f8df42423bdaf7db5d421c79b5930"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 68,
+        "artName": "Mushroom",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:1dd104f7-ce8a-4948-9333-4b42a965b825",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Christmas Tree",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Christmas_Tree.webp",
+        "ordinal": 42,
+        "productId": "shop:cabinets:1dd104f7-ce8a-4948-9333-4b42a965b825",
+        "bundledArtHash": "b0e109076e70e8bfa53dc98405a5c5aa4345838e818c501db5ee6ca5c0f99b3f"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 42,
+        "artName": "Christmas Tree",
+        "catalogManaged": true
+      }
+    },
+    {
       "id": "shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3",
       "type": "decor",
       "category": "cabinets",
       "title": "Rustic Walnut",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 500,
         "plusOnly": true,
@@ -16854,7 +17651,7 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Rustic_Walnut.webp",
+        "file": "burrow-webp/retired-shop/shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3/original.webp",
         "ordinal": 33,
         "productId": "shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3",
         "bundledArtHash": "188e2323e2c1c45b00503283de6a07e2f00842ff3ef532c6a5709a61f30e2b8e"
@@ -16873,7 +17670,7 @@
       "category": "cabinets",
       "title": "Mustard Minimal",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 180,
         "plusOnly": false,
@@ -16886,7 +17683,7 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/09_Mustard_Minimal.webp",
+        "file": "burrow-webp/retired-shop/shop:cabinets:1f5be4aa-50f7-4ab8-8f22-ba68736e0905/original.webp",
         "ordinal": 29,
         "productId": "shop:cabinets:1f5be4aa-50f7-4ab8-8f22-ba68736e0905",
         "bundledArtHash": "72c15f6d6ffce77ddee3d892825626482613d0ac17f6ea6265c3b9ab504a23a6"
@@ -16900,10 +17697,10 @@
       }
     },
     {
-      "id": "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069",
+      "id": "shop:cabinets:22623dbf-b204-4f5e-989c-947da0643c12",
       "type": "decor",
       "category": "cabinets",
-      "title": "Brick Red Brass",
+      "title": "Coral Checker",
       "description": "A room decoration from the Burrow art collection.",
       "status": "active",
       "seed": {
@@ -16918,7 +17715,135 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/12_Brick_Red_Brass.webp",
+        "file": "burrow-webp/room decoration/cabinets/Coral_Checker.webp",
+        "ordinal": 45,
+        "productId": "shop:cabinets:22623dbf-b204-4f5e-989c-947da0643c12",
+        "bundledArtHash": "53478371fda0e68357b82d8ac0409c4c1d2f19eaf6d3c979f43fc02acf8a9082"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 45,
+        "artName": "Coral Checker",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:26e58f98-ef90-4717-882a-53940a9edacd",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Terracotta Arch",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Terracotta_Arch.webp",
+        "ordinal": 85,
+        "productId": "shop:cabinets:26e58f98-ef90-4717-882a-53940a9edacd",
+        "bundledArtHash": "7b7ab8a695fefa78dc4aeb7c24ee0afb75c93c33721fea70ee73294372a98823"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 85,
+        "artName": "Terracotta Arch",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:2c2f1132-9e7e-40d8-a642-e3efdc5e8b84",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Gingerbread",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Gingerbread.webp",
+        "ordinal": 55,
+        "productId": "shop:cabinets:2c2f1132-9e7e-40d8-a642-e3efdc5e8b84",
+        "bundledArtHash": "145abdd2f271cedc12535a93afd9d8f1476a726b00500a4066bad026ddf99d90"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 55,
+        "artName": "Gingerbread",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:32449fc1-0388-455d-8b70-af83ad8ae88c",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Mint Lavender",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Mint_Lavender.webp",
+        "ordinal": 65,
+        "productId": "shop:cabinets:32449fc1-0388-455d-8b70-af83ad8ae88c",
+        "bundledArtHash": "74f4f21a1e50cb1ecf63395bf8e1b971644fcbca7bb6ccc39ffdf488f88a06b6"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 65,
+        "artName": "Mint Lavender",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Brick Red Brass",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "retired",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/retired-shop/shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069/original.webp",
         "ordinal": 32,
         "productId": "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069",
         "bundledArtHash": "c02f83c49339657100bc4451f573c5d37ee9b2b206ee4a0dd6521e1f623038f4"
@@ -16932,12 +17857,76 @@
       }
     },
     {
+      "id": "shop:cabinets:35d73747-21a6-49a1-a78d-6f1a8427fef9",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Moon Bat",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Moon_Bat.webp",
+        "ordinal": 66,
+        "productId": "shop:cabinets:35d73747-21a6-49a1-a78d-6f1a8427fef9",
+        "bundledArtHash": "b3daa7a10ff893f6395b7abc60f55b7305c67fb2afa8e1b580e0de69494473bb"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 66,
+        "artName": "Moon Bat",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:3653a30f-97d9-4387-a586-b1f319a7a159",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Rainbow",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Rainbow.webp",
+        "ordinal": 77,
+        "productId": "shop:cabinets:3653a30f-97d9-4387-a586-b1f319a7a159",
+        "bundledArtHash": "3e8a39c282b00fc49166a19e5268c4a2d3d3751648f287ca7c311290c459511a"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 77,
+        "artName": "Rainbow",
+        "catalogManaged": true
+      }
+    },
+    {
       "id": "shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0",
       "type": "decor",
       "category": "cabinets",
       "title": "Olive Arched Glass",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 300,
         "plusOnly": true,
@@ -16950,7 +17939,7 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/06_Olive_Arched_Glass.webp",
+        "file": "burrow-webp/retired-shop/shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0/original.webp",
         "ordinal": 27,
         "productId": "shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0",
         "bundledArtHash": "c3edb54f8e22aee70cd69d02ad92c3e326e311a2b714e39261f52b4550d3fd61"
@@ -16964,12 +17953,364 @@
       }
     },
     {
+      "id": "shop:cabinets:3d42541c-75c5-4822-ad27-9cac0d7163d1",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Mint Diamond",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Mint_Diamond.webp",
+        "ordinal": 64,
+        "productId": "shop:cabinets:3d42541c-75c5-4822-ad27-9cac0d7163d1",
+        "bundledArtHash": "322e125999cd732b00f9bf21fb3ebaee30d2c910c83592b13226a850617227de"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 64,
+        "artName": "Mint Diamond",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:3e4e7f96-1731-4fb7-8905-3565343de2ca",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Dark Walnut",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Dark_Walnut.webp",
+        "ordinal": 49,
+        "productId": "shop:cabinets:3e4e7f96-1731-4fb7-8905-3565343de2ca",
+        "bundledArtHash": "e6d96421001b2fd1b7f86b9239620e974ca856a9aa37b92e26a120e60a10ade7"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 49,
+        "artName": "Dark Walnut",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:51665115-5b79-44f1-8cb8-b8467720ff57",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Gift Box",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Gift_Box.webp",
+        "ordinal": 54,
+        "productId": "shop:cabinets:51665115-5b79-44f1-8cb8-b8467720ff57",
+        "bundledArtHash": "44708f5f0ebaeb2ae8f260c1cae39c0874bc5cae3d2a356f20216f238decf30e"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 54,
+        "artName": "Gift Box",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:5211b879-fde8-4818-9a9d-7aa7ee4c706b",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Lavender Grid",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Lavender_Grid.webp",
+        "ordinal": 60,
+        "productId": "shop:cabinets:5211b879-fde8-4818-9a9d-7aa7ee4c706b",
+        "bundledArtHash": "e93ef2628738e6183241bfdfccbbacdaf5fe8f193fe69184815795a8713bbfb3"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 60,
+        "artName": "Lavender Grid",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:59f21a53-8e1f-4c19-9e30-13c568508792",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Pumpkin",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Pumpkin.webp",
+        "ordinal": 75,
+        "productId": "shop:cabinets:59f21a53-8e1f-4c19-9e30-13c568508792",
+        "bundledArtHash": "a56a4ca5c9a4ad177c9f647de93086c1443ba2f16c01ab28beed576d815bc938"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 75,
+        "artName": "Pumpkin",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:5edc480d-d425-45f4-b864-d0e25ac1579e",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Oak Leaf",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Oak_Leaf.webp",
+        "ordinal": 69,
+        "productId": "shop:cabinets:5edc480d-d425-45f4-b864-d0e25ac1579e",
+        "bundledArtHash": "e6a122074f6317a01a95fd1bd4da8220c2e88c2154055b0e1d17e3338acbca7a"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 69,
+        "artName": "Oak Leaf",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:5ef39812-9db7-43f6-999c-5b2b5353f79b",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Sky Blue",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Sky_Blue.webp",
+        "ordinal": 82,
+        "productId": "shop:cabinets:5ef39812-9db7-43f6-999c-5b2b5353f79b",
+        "bundledArtHash": "1ea8e4448970acbdb5b7906ceb517b5aad71b53550d4138ab128c8a0017f120b"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 82,
+        "artName": "Sky Blue",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:627f8d5e-bbff-4a57-967b-2367cad1f63b",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Blue Gingham",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Blue_Gingham.webp",
+        "ordinal": 36,
+        "productId": "shop:cabinets:627f8d5e-bbff-4a57-967b-2367cad1f63b",
+        "bundledArtHash": "f00db5f8bf79cfd2fe1cd1dfaee9f770941f223d42a191987f6f6c8ae4961f95"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 36,
+        "artName": "Blue Gingham",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:667f9b0c-4949-4855-b63e-04d67a57c8f3",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Sage Slats",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Sage_Slats.webp",
+        "ordinal": 78,
+        "productId": "shop:cabinets:667f9b0c-4949-4855-b63e-04d67a57c8f3",
+        "bundledArtHash": "37caa37e637fdccf5a84efceef56a594adc86fb35d24f112c6bbc54e66f7ae79"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 78,
+        "artName": "Sage Slats",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:72686c0b-2baf-4d05-b8c6-3b91a613d04f",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Birch",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Birch.webp",
+        "ordinal": 35,
+        "productId": "shop:cabinets:72686c0b-2baf-4d05-b8c6-3b91a613d04f",
+        "bundledArtHash": "9348fb7a9bfe4c98c380916231c40855476764f1f4c14675f0159738d1c9e523"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 35,
+        "artName": "Birch",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:7387a073-7ed4-45ed-95b7-7ba5f267f7c5",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Mountain Sunset",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Mountain_Sunset.webp",
+        "ordinal": 67,
+        "productId": "shop:cabinets:7387a073-7ed4-45ed-95b7-7ba5f267f7c5",
+        "bundledArtHash": "87d5cd94c1b74f8642f3434402b469b28dce8d223d38fb35dd40693445b12ccf"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 67,
+        "artName": "Mountain Sunset",
+        "catalogManaged": true
+      }
+    },
+    {
       "id": "shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f",
       "type": "decor",
       "category": "cabinets",
       "title": "Natural Oak Fluted",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 180,
         "plusOnly": false,
@@ -16982,7 +18323,7 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/07_Natural_Oak_Fluted.webp",
+        "file": "burrow-webp/retired-shop/shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f/original.webp",
         "ordinal": 28,
         "productId": "shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f",
         "bundledArtHash": "7e52412e5ca26af501ba43f7f1b09023ad069c449de5bf7ec8b1478997019eb9"
@@ -16996,10 +18337,10 @@
       }
     },
     {
-      "id": "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91",
+      "id": "shop:cabinets:79b7790c-46b2-49e1-a8fd-01d37c23f6e6",
       "type": "decor",
       "category": "cabinets",
-      "title": "Honey Oak",
+      "title": "Botanical Art",
       "description": "A room decoration from the Burrow art collection.",
       "status": "active",
       "seed": {
@@ -17014,7 +18355,103 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/03_Honey_Oak.webp",
+        "file": "burrow-webp/room decoration/cabinets/Botanical_Art.webp",
+        "ordinal": 40,
+        "productId": "shop:cabinets:79b7790c-46b2-49e1-a8fd-01d37c23f6e6",
+        "bundledArtHash": "bcf021eca020a3db3b2865b02fcbe75ef820981fb575f73852573cc949f1b772"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 40,
+        "artName": "Botanical Art",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:7d5234ed-2c55-407a-b54d-ed245a52ddc2",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Lotus",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Lotus.webp",
+        "ordinal": 63,
+        "productId": "shop:cabinets:7d5234ed-2c55-407a-b54d-ed245a52ddc2",
+        "bundledArtHash": "f038deb27859398845a78e6a52c4153bcd1bd6020880490f7cc590f57e570cb2"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 63,
+        "artName": "Lotus",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:7dce883f-9296-457e-aa0c-2f991de211f6",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Blue Oak",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Blue_Oak.webp",
+        "ordinal": 37,
+        "productId": "shop:cabinets:7dce883f-9296-457e-aa0c-2f991de211f6",
+        "bundledArtHash": "f4589e86f9f6af5c9904947dcd5a0a5c1a3148428788123ba4a018dc93699291"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 37,
+        "artName": "Blue Oak",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Honey Oak",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "retired",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/retired-shop/shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91/original.webp",
         "ordinal": 25,
         "productId": "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91",
         "bundledArtHash": "d4889655d6bf2ce6be118b94301d86dbe3834fd2887e4f9bfafdccbae5cce7ba"
@@ -17028,12 +18465,108 @@
       }
     },
     {
+      "id": "shop:cabinets:8786031c-6c37-4510-a27e-0f327a1b4c18",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Pastel Waves",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Pastel_Waves.webp",
+        "ordinal": 72,
+        "productId": "shop:cabinets:8786031c-6c37-4510-a27e-0f327a1b4c18",
+        "bundledArtHash": "83df5f5565ac2a803550d53ff3eaa3a99807c9fc64f2c5e2df61467b39f677d1"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 72,
+        "artName": "Pastel Waves",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:8b89c394-ff13-462c-ab3b-72ac4f0fc3ae",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Pink Heart",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Pink_Heart.webp",
+        "ordinal": 74,
+        "productId": "shop:cabinets:8b89c394-ff13-462c-ab3b-72ac4f0fc3ae",
+        "bundledArtHash": "e23de2c8566c6f86082c4c8de54ce0897d299e13fde6c538185a6e4dc12a0035"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 74,
+        "artName": "Pink Heart",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:94623983-546f-4e5c-b55a-36fd9ec61383",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Cherry Grain",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Cherry_Grain.webp",
+        "ordinal": 41,
+        "productId": "shop:cabinets:94623983-546f-4e5c-b55a-36fd9ec61383",
+        "bundledArtHash": "4ec1c10b3577fc943b589f058a27923bb0915e46bfd531095fd6dd1066cffb60"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 41,
+        "artName": "Cherry Grain",
+        "catalogManaged": true
+      }
+    },
+    {
       "id": "shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e",
       "type": "decor",
       "category": "cabinets",
       "title": "Dark Green Floral",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 500,
         "plusOnly": true,
@@ -17046,7 +18579,7 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/11_Dark_Green_Floral.webp",
+        "file": "burrow-webp/retired-shop/shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e/original.webp",
         "ordinal": 31,
         "productId": "shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e",
         "bundledArtHash": "e594d12689ebac1cdca0f7058bcfddf37904e28cf6c2a699ee2168aa81faa235"
@@ -17060,12 +18593,332 @@
       }
     },
     {
+      "id": "shop:cabinets:9735a087-3abc-468d-b79d-bb130a89255a",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Lavender Checker",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Lavender_Checker.webp",
+        "ordinal": 59,
+        "productId": "shop:cabinets:9735a087-3abc-468d-b79d-bb130a89255a",
+        "bundledArtHash": "90958fc3d860151bac9dae82244d02a991756ec80f76deae46b2595f507da3e2"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 59,
+        "artName": "Lavender Checker",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:98bf7e24-fc1f-4859-af1c-670c7c1e5bb3",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Blue Waves",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Blue_Waves.webp",
+        "ordinal": 39,
+        "productId": "shop:cabinets:98bf7e24-fc1f-4859-af1c-670c7c1e5bb3",
+        "bundledArtHash": "3e7688535ef075cf9849a875ff94536e44e2ebef456ef361f41da91a70e8b68f"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 39,
+        "artName": "Blue Waves",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:99fb8abf-f41d-4bbb-b02b-fc518ed2a52f",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Cobalt",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Cobalt.webp",
+        "ordinal": 43,
+        "productId": "shop:cabinets:99fb8abf-f41d-4bbb-b02b-fc518ed2a52f",
+        "bundledArtHash": "4ffca42010bec47f86ddebd6cbd3424e19e3b8ba020835293f0701d27599b95e"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 43,
+        "artName": "Cobalt",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:9e291472-6a5c-40df-9048-f71823ed0a80",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Tangerine",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Tangerine.webp",
+        "ordinal": 84,
+        "productId": "shop:cabinets:9e291472-6a5c-40df-9048-f71823ed0a80",
+        "bundledArtHash": "e46157e6998aac04170c652644c3f4cfa3ba043c39ecde67b543c74d8ab190b6"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 84,
+        "artName": "Tangerine",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:a15dbe93-4cc3-4195-8fff-4515b1af85a1",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Witch Hat",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Witch_Hat.webp",
+        "ordinal": 87,
+        "productId": "shop:cabinets:a15dbe93-4cc3-4195-8fff-4515b1af85a1",
+        "bundledArtHash": "280200031f885cc4f1533096e32478194bd90cbeced5626e662e419242afc7e0"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 87,
+        "artName": "Witch Hat",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:a72f0eee-b1fa-445b-9768-8a0334410b50",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Walnut Cream",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Walnut_Cream.webp",
+        "ordinal": 86,
+        "productId": "shop:cabinets:a72f0eee-b1fa-445b-9768-8a0334410b50",
+        "bundledArtHash": "de3a4900c5246e74319e526a7fb1da5604bd901c0bf1f5a1685ee1591007f3db"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 86,
+        "artName": "Walnut Cream",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:ac1aa0b6-85dc-4094-b95c-dcfbbab31248",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Cream Oak",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Cream_Oak.webp",
+        "ordinal": 47,
+        "productId": "shop:cabinets:ac1aa0b6-85dc-4094-b95c-dcfbbab31248",
+        "bundledArtHash": "761e6ffdbc2da1dfb206e4a595e36128ac10cb047ec752a2d7968bc58e177dce"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 47,
+        "artName": "Cream Oak",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:afb62d56-d2e8-45ba-9d9d-ad14ab62654f",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Starry Night",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Starry_Night.webp",
+        "ordinal": 83,
+        "productId": "shop:cabinets:afb62d56-d2e8-45ba-9d9d-ad14ab62654f",
+        "bundledArtHash": "202daaa85ef11187ab85ef15851a6f421efb49f49276e9bbe07bc60072ce0174"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 83,
+        "artName": "Starry Night",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:b1e0233b-1546-492a-a92f-634a6486e869",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Golden Grain",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Golden_Grain.webp",
+        "ordinal": 56,
+        "productId": "shop:cabinets:b1e0233b-1546-492a-a92f-634a6486e869",
+        "bundledArtHash": "5b3b310a65184a8596aa2462afb1168d97966aa4837fd7aafc2fc8b627769fc5"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 56,
+        "artName": "Golden Grain",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:b20d4a9d-04e7-48fe-a819-5ef95a5cf325",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Color Block",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Color_Block.webp",
+        "ordinal": 44,
+        "productId": "shop:cabinets:b20d4a9d-04e7-48fe-a819-5ef95a5cf325",
+        "bundledArtHash": "05e2305c111954ba83a6868b09846f38419f7413a169064414898b91da2b27db"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 44,
+        "artName": "Color Block",
+        "catalogManaged": true
+      }
+    },
+    {
       "id": "shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1",
       "type": "decor",
       "category": "cabinets",
       "title": "Forest Green Panel",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 200,
         "plusOnly": true,
@@ -17078,7 +18931,7 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/10_Forest_Green_Panel.webp",
+        "file": "burrow-webp/retired-shop/shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1/original.webp",
         "ordinal": 30,
         "productId": "shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1",
         "bundledArtHash": "350e1f0c528db4ac8346bdb2f479b987148addf75ce25644f65c3ab69d22ea3c"
@@ -17092,12 +18945,460 @@
       }
     },
     {
+      "id": "shop:cabinets:b7b1524f-ed55-41ec-ae24-ca7a6fc4ee91",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Seashell",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Seashell.webp",
+        "ordinal": 81,
+        "productId": "shop:cabinets:b7b1524f-ed55-41ec-ae24-ca7a6fc4ee91",
+        "bundledArtHash": "0a328797b77932d74f9cf2906a1b1416e82a451503df57162bf377d64a17f810"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 81,
+        "artName": "Seashell",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:b8a8a65b-3922-44b6-95a0-7f311c0b1fe9",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Pinecone",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Pinecone.webp",
+        "ordinal": 73,
+        "productId": "shop:cabinets:b8a8a65b-3922-44b6-95a0-7f311c0b1fe9",
+        "bundledArtHash": "60f13605887a21afc59705dd32068de2a449f8c035b712042ca335b8e59a36b0"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 73,
+        "artName": "Pinecone",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:bbc6f4de-a4e3-402b-80a0-7fee1f900580",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Daisy",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Daisy.webp",
+        "ordinal": 48,
+        "productId": "shop:cabinets:bbc6f4de-a4e3-402b-80a0-7fee1f900580",
+        "bundledArtHash": "a000e01a26d8144e56b0b486e7e4bec22f7c0ba90daffd3a0e0cb224e99317ea"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 48,
+        "artName": "Daisy",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:c6a77ce7-4833-4683-9fcf-d79e8dc258e8",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Coral Dots",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Coral_Dots.webp",
+        "ordinal": 46,
+        "productId": "shop:cabinets:c6a77ce7-4833-4683-9fcf-d79e8dc258e8",
+        "bundledArtHash": "7ddd72f9c717c116052c906e009e769852e7621c9f1c60b5876c9374b9e970e5"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 46,
+        "artName": "Coral Dots",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:c9937d2b-dd09-4535-be21-353e88201d31",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Sage",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Sage.webp",
+        "ordinal": 79,
+        "productId": "shop:cabinets:c9937d2b-dd09-4535-be21-353e88201d31",
+        "bundledArtHash": "391dfb1ee794c3d6d9c65ca130e4bc26ef2d99ee67b4958533023f76111530c7"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 79,
+        "artName": "Sage",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:cbf4b8c9-3377-4d62-9690-cf62c58cf2ad",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Blue Pinwheel",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Blue_Pinwheel.webp",
+        "ordinal": 38,
+        "productId": "shop:cabinets:cbf4b8c9-3377-4d62-9690-cf62c58cf2ad",
+        "bundledArtHash": "9557c4782225bcd03a39ec82d04e7ba096a6b2759fc6c582806d4a75f35a9e6a"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 38,
+        "artName": "Blue Pinwheel",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:ce8e48d9-faf0-44a2-87e2-656025aaa1e4",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Bauhaus",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Bauhaus.webp",
+        "ordinal": 34,
+        "productId": "shop:cabinets:ce8e48d9-faf0-44a2-87e2-656025aaa1e4",
+        "bundledArtHash": "43b752aca294c3d8c0ff903d2901a20d6719ca2612b3a64311823c2d3894874c"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 34,
+        "artName": "Bauhaus",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:d27c7ee8-c3b8-44fe-a886-059f27573762",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Pale Ash",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Pale_Ash.webp",
+        "ordinal": 71,
+        "productId": "shop:cabinets:d27c7ee8-c3b8-44fe-a886-059f27573762",
+        "bundledArtHash": "591358050a76e6ff0c26645018f9f1f768cfe5dd8c766622a476f2a96cc23969"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 71,
+        "artName": "Pale Ash",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:e04f2f8a-bf40-466d-a337-a38544730ac2",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Ghost",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Ghost.webp",
+        "ordinal": 53,
+        "productId": "shop:cabinets:e04f2f8a-bf40-466d-a337-a38544730ac2",
+        "bundledArtHash": "40fa2836c41365636498204a07d600aeef957cbb7a4a3cc9084d131114076559"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 53,
+        "artName": "Ghost",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:e0a1be4b-a981-4ae8-a446-341bc0b22d3f",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Golden Triangle",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Golden_Triangle.webp",
+        "ordinal": 57,
+        "productId": "shop:cabinets:e0a1be4b-a981-4ae8-a446-341bc0b22d3f",
+        "bundledArtHash": "1f20ece82d2dd707faf8c56b3241e1a99c46f2840f93d0172efe5d368613267f"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 57,
+        "artName": "Golden Triangle",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:e563101e-0609-475d-95e0-a7759e21e630",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Purple Chevron",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Purple_Chevron.webp",
+        "ordinal": 76,
+        "productId": "shop:cabinets:e563101e-0609-475d-95e0-a7759e21e630",
+        "bundledArtHash": "400585cee87e0ab9cd33706e39a9805d3afef862754b78ea4ad07a0526caceba"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 76,
+        "artName": "Purple Chevron",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:e88f3377-b239-4dcd-8736-21224b55489f",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Fern",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Fern.webp",
+        "ordinal": 51,
+        "productId": "shop:cabinets:e88f3377-b239-4dcd-8736-21224b55489f",
+        "bundledArtHash": "68f2aaa1ecfe5f3a027cd1e70926295a7908ab1066e3b2ef06b09587aa9324e4"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 51,
+        "artName": "Fern",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:ebc46b66-5172-4a81-a60f-e78ecefda668",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Honey Cream",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Honey_Cream.webp",
+        "ordinal": 58,
+        "productId": "shop:cabinets:ebc46b66-5172-4a81-a60f-e78ecefda668",
+        "bundledArtHash": "ecc7df6b9b308091f72d39511362189a1c25cb5faee202974f906a5eed9f96ba"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 58,
+        "artName": "Honey Cream",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:cabinets:f8cb8659-581e-445d-bf48-e2b286dc2357",
+      "type": "decor",
+      "category": "cabinets",
+      "title": "Emerald Tartan",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "cabinets",
+        "file": "burrow-webp/room decoration/cabinets/Emerald_Tartan.webp",
+        "ordinal": 50,
+        "productId": "shop:cabinets:f8cb8659-581e-445d-bf48-e2b286dc2357",
+        "bundledArtHash": "3cde1cbc4f8fedb46b39cde4750ea2bc153ef8132c6b33f6a2957bf575aef658"
+      },
+      "metadata": {
+        "slot": "cabinet",
+        "starter": false,
+        "artOrdinal": 50,
+        "artName": "Emerald Tartan",
+        "catalogManaged": true
+      }
+    },
+    {
       "id": "shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1",
       "type": "decor",
       "category": "cabinets",
       "title": "Sage Vintage",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 300,
         "plusOnly": true,
@@ -17110,7 +19411,7 @@
       "asset": {
         "renderer": "bundled",
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/02_Sage_Vintage.webp",
+        "file": "burrow-webp/retired-shop/shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1/original.webp",
         "ordinal": 24,
         "productId": "shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1",
         "bundledArtHash": "1e645a517d75b1a25c10469c15f6fae4745e1596b76df601c30fddccc06cce51"
@@ -17120,6 +19421,678 @@
         "starter": false,
         "artOrdinal": 24,
         "artName": "Sage Vintage",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:0c09d22b-5a88-4d1f-bffa-736afa996368",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Diamond",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Diamond.webp",
+        "ordinal": 19,
+        "productId": "shop:light_strings:0c09d22b-5a88-4d1f-bffa-736afa996368",
+        "bundledArtHash": "e642e8ea47b0680e84ad12cdb4dc2b384678ada7f33fe91bb8cbd41b12ee69bf"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 19,
+        "artName": "Diamond",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:0cff1a91-f39d-48bc-a957-79024f98b81f",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Christmas Bauble",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Christmas_Bauble.webp",
+        "ordinal": 13,
+        "productId": "shop:light_strings:0cff1a91-f39d-48bc-a957-79024f98b81f",
+        "bundledArtHash": "fed712d9819d9fd5539aea25c48fa6fc5255326a1c226c4cd03fa68746a2373e"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 13,
+        "artName": "Christmas Bauble",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:2ae2f563-0652-4db0-a749-b83d5d0af9fc",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Bat",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Bat.webp",
+        "ordinal": 10,
+        "productId": "shop:light_strings:2ae2f563-0652-4db0-a749-b83d5d0af9fc",
+        "bundledArtHash": "95b3f0af6cfe0c978880109a7c8eb15b605e9e06d0f9b5118bb48640e5f306ae"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 10,
+        "artName": "Bat",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:341154ca-6ac8-4606-a971-d49808b2df7b",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Vintage Bulb",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Vintage_Bulb.webp",
+        "ordinal": 27,
+        "productId": "shop:light_strings:341154ca-6ac8-4606-a971-d49808b2df7b",
+        "bundledArtHash": "07b6e9a6ff89f84975171a6a07f8cdd55fd99a25b60523bfe010bac076b5bdba"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 27,
+        "artName": "Vintage Bulb",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:5c4359b3-6ae8-41fe-85c6-cc592d55f886",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Hexagon",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Hexagon.webp",
+        "ordinal": 23,
+        "productId": "shop:light_strings:5c4359b3-6ae8-41fe-85c6-cc592d55f886",
+        "bundledArtHash": "3cfc678f4ad12e96fce27b39382c8caea36c4929bf7f6c46af7bac9f6b725d41"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 23,
+        "artName": "Hexagon",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:612656a6-1d3a-4f15-a420-9638f7f468a2",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Acorn",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Acorn.webp",
+        "ordinal": 9,
+        "productId": "shop:light_strings:612656a6-1d3a-4f15-a420-9638f7f468a2",
+        "bundledArtHash": "634b60202f2f41f294bcbfef300698f55758dc2bfdbf8025031e29c57bb9e903"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 9,
+        "artName": "Acorn",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:680b459f-0135-4fdc-adfc-4623ec3af952",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Gingerbread Man",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Gingerbread_Man.webp",
+        "ordinal": 22,
+        "productId": "shop:light_strings:680b459f-0135-4fdc-adfc-4623ec3af952",
+        "bundledArtHash": "c84739112694a8fc69f111f459c0b73286ff245e5a094272c420bfa4aad8016e"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 22,
+        "artName": "Gingerbread Man",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:6ce4f4b9-a735-45cd-b9bd-87d1672c94ed",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Christmas Tree",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Christmas_Tree.webp",
+        "ordinal": 15,
+        "productId": "shop:light_strings:6ce4f4b9-a735-45cd-b9bd-87d1672c94ed",
+        "bundledArtHash": "7fc6b0f72d1413fdb816a0dda13d76af255b6c2905e64ece0320825308fb9a85"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 15,
+        "artName": "Christmas Tree",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:8dbd502d-2659-47e8-94a2-8d07fa67f38a",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Cloud",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Cloud.webp",
+        "ordinal": 16,
+        "productId": "shop:light_strings:8dbd502d-2659-47e8-94a2-8d07fa67f38a",
+        "bundledArtHash": "af442b0c8e9e470c8090809702312fc01dcdac07715bbf000ea12a4ee3e2e183"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 16,
+        "artName": "Cloud",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:937f4e39-d856-464b-8ba1-4e5701f76cfe",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Crystal",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Crystal.webp",
+        "ordinal": 18,
+        "productId": "shop:light_strings:937f4e39-d856-464b-8ba1-4e5701f76cfe",
+        "bundledArtHash": "a777a74b6c8d60901216bda5b271ae7e67c15d6bf50980f4c86590fb88e1a125"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 18,
+        "artName": "Crystal",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:96e85dcb-aa2f-4dbf-82f8-b1ec2d125305",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Paper Lantern",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Paper_Lantern.webp",
+        "ordinal": 26,
+        "productId": "shop:light_strings:96e85dcb-aa2f-4dbf-82f8-b1ec2d125305",
+        "bundledArtHash": "ce588bbafa7a7d9adb9859f32405b84a207304ef832ff1a3e24c9e3c9ce61aa8"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 26,
+        "artName": "Paper Lantern",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:a4a13ca2-97cd-42e2-8cc1-f6b8517efa4f",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Flower",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Flower.webp",
+        "ordinal": 20,
+        "productId": "shop:light_strings:a4a13ca2-97cd-42e2-8cc1-f6b8517efa4f",
+        "bundledArtHash": "b4ce2008d6b03cea8ae566ce525bc0f1d914ab17e52a9ced5d1aeba983ad09ca"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 20,
+        "artName": "Flower",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:ab3d1f11-14ee-41b8-90d8-4f701936fca8",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Leaf",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Leaf.webp",
+        "ordinal": 25,
+        "productId": "shop:light_strings:ab3d1f11-14ee-41b8-90d8-4f701936fca8",
+        "bundledArtHash": "23686ec168875fc4e0131a78d7ebf137ebd9cc8a40a3e1b9acbc125912226ed8"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 25,
+        "artName": "Leaf",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:b7e7732e-62c5-4a39-ae48-e6c33a43653c",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Witch Hat",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Witch_Hat.webp",
+        "ordinal": 29,
+        "productId": "shop:light_strings:b7e7732e-62c5-4a39-ae48-e6c33a43653c",
+        "bundledArtHash": "b226789da9931fa97b064a6e82e07abcc0aacdea36459eac095146bde49e6ea5"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 29,
+        "artName": "Witch Hat",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:bb388533-32e1-43a0-a746-d1bbf8a676ba",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Waterdrop",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Waterdrop.webp",
+        "ordinal": 28,
+        "productId": "shop:light_strings:bb388533-32e1-43a0-a746-d1bbf8a676ba",
+        "bundledArtHash": "c13557a72582eedb067cca67d6ac04fcc5c05b98011b2a522a5e7f080fad83fc"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 28,
+        "artName": "Waterdrop",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:bd44a233-ea66-4511-87c6-5e4528859267",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Crescent",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Crescent.webp",
+        "ordinal": 17,
+        "productId": "shop:light_strings:bd44a233-ea66-4511-87c6-5e4528859267",
+        "bundledArtHash": "05e29dbbf8d7411b50608b06b7aa087ad88f9034f8921644f0d825f7be123ddf"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 17,
+        "artName": "Crescent",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:bface0e3-3db3-4536-b036-088f2d7971a3",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Butterfly",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Butterfly.webp",
+        "ordinal": 12,
+        "productId": "shop:light_strings:bface0e3-3db3-4536-b036-088f2d7971a3",
+        "bundledArtHash": "c6498d64af4ee7cd0f84694aac6d3265c44a5fdf142593ea6037c25e5736f942"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 12,
+        "artName": "Butterfly",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:c79c5450-329c-481b-9808-6e828f01ac8d",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Bell",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Bell.webp",
+        "ordinal": 11,
+        "productId": "shop:light_strings:c79c5450-329c-481b-9808-6e828f01ac8d",
+        "bundledArtHash": "0427aaf1bb2dbfaa0e74bb25a82ad368ad7151cc380a4bd95d586c862903ce0e"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 11,
+        "artName": "Bell",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:d670d23d-e849-4cf6-890d-7b0d9d2cafbb",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Ghost",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Ghost.webp",
+        "ordinal": 21,
+        "productId": "shop:light_strings:d670d23d-e849-4cf6-890d-7b0d9d2cafbb",
+        "bundledArtHash": "5145ffcb72441dcd0d143647aa5e571ef35c869bb8b498670f198de5617e922e"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 21,
+        "artName": "Ghost",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:e987feed-c352-4ea4-b129-be2597d1dcb3",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Christmas Stocking",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Christmas_Stocking.webp",
+        "ordinal": 14,
+        "productId": "shop:light_strings:e987feed-c352-4ea4-b129-be2597d1dcb3",
+        "bundledArtHash": "b92fb5cf7d72e11b9ed658f2b0d42f197dbeb530f6d222b18225ba9b57496ec4"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 14,
+        "artName": "Christmas Stocking",
+        "catalogManaged": true
+      }
+    },
+    {
+      "id": "shop:light_strings:f007464c-e802-40b1-90f0-835c6d229fda",
+      "type": "decor",
+      "category": "light_strings",
+      "title": "Jack Lantern",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "light_strings",
+        "file": "burrow-webp/room decoration/light string/Jack_Lantern.webp",
+        "ordinal": 24,
+        "productId": "shop:light_strings:f007464c-e802-40b1-90f0-835c6d229fda",
+        "bundledArtHash": "39455029c71ce04f80478a2397688cd868ca5e4dc3762f13e9f5f039f7c2ac0b"
+      },
+      "metadata": {
+        "slot": "light_string",
+        "starter": false,
+        "artOrdinal": 24,
+        "artName": "Jack Lantern",
         "catalogManaged": true
       }
     },
@@ -18199,7 +21172,7 @@
         "anchorX": 0.55,
         "anchorY": 0.51,
         "artCategory": "cabinets",
-        "file": "burrow-webp/room decoration/Dresser/Default-Blush.webp",
+        "file": "burrow-webp/room decoration/cabinets/Default-Blush.webp",
         "ordinal": 1,
         "renderer": "bundled",
         "symbol": "cabinet",

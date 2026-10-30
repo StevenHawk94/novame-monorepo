@@ -10,8 +10,8 @@ import { BURROW_ART, burrowArtForItem } from '@/lib/burrow-art-assets';
 import { roomSlots } from '@/lib/burrow-presentation';
 import { enqueueRoomCare } from '@/lib/app-major-update-api';
 import {currentRoomCare,roomCareAction,roomCareTitle} from '@/lib/room-care-model';
-import { useBurrow } from '@/lib/burrow-store';
-import { careCoolingDown } from '@/lib/burrow-care-cooldown';
+import { burrowClock, useBurrow } from '@/lib/burrow-store';
+import { careCoolingDown, careEntryMessage } from '@/lib/burrow-care-cooldown';
 import { CareStatusDialog } from '@/components/burrow/care-status-dialog';
 import { TOY_PHOTO_DAILY_LIMIT_MESSAGE, TOY_PHOTO_DAILY_LIMIT_TITLE } from '@/lib/room-photo-errors';
 import { BurrowBackButton } from '@/components/burrow/burrow-back-button';
@@ -25,13 +25,13 @@ import { sessionEpoch } from '@/lib/session-lifecycle';
 import { toyPhotoFor, toyPhotoChangedToday } from '@/lib/burrow-toy-photos';
 import { LoveNoteScreen } from '@/components/burrow/love-note-screen';
 import { usePageBackGesture } from '@/lib/use-page-back-gesture';
-import {usePageEntrySettled} from '@/lib/use-page-entry-settled';
 import { recordToyInteraction, flushToyInteractions } from '@/lib/toy-interaction-records';
 import { recordPhotoToyPlayForRating } from '@/lib/official-rating-milestones';
 import { showBurrowToast } from '@/lib/burrow-toast';
 import { PlushieRoomBackground } from '@/components/burrow/plushie-room-background';
 import { plushieFloorY } from '@/lib/plushie-room-layout';
 import {TouchNoteEntry} from '@/components/burrow/touch-note-entry';
+import {afterUiSettles} from '@/lib/ui-idle';
 
 type Kind='toy'|'food'|'water'|'frame'|'letter';
 const kinds:Kind[]=['toy','food','water','frame','letter'];
@@ -50,8 +50,8 @@ function Button({label,onPress,disabled=false}:{label:string;onPress:()=>void;di
 export default function RoomInteractionScreen(){
   const params=useLocalSearchParams<{kind?:string;ownerId?:string;actorId?:string;pairVersion?:string;compose?:string}>();
   const kind=kinds.includes(params.kind as Kind)?params.kind as Kind:'toy';
-  const entrySettled=usePageEntrySettled(kind==='letter');
-  const {data,loading}=useBurrow(false,kind==='toy'?'plushie':kind==='food'||kind==='water'?'care':undefined);
+  const {data,loading,receivedAt}=useBurrow(false,kind==='toy'?'plushie':kind==='food'||kind==='water'?'care':undefined);
+  const careNow=()=>data?Date.parse(data.serverNow)+Math.max(0,burrowClock()-receivedAt):Date.now();
   const ownerId=params.ownerId??data?.profile.id;
   const targetAllowed=!!data&&(!params.pairVersion||params.pairVersion===data.pairVersion)
     &&((!params.ownerId||params.ownerId===data.profile.id)
@@ -72,8 +72,15 @@ export default function RoomInteractionScreen(){
   const careOperation=useRef<object|null>(null);
   const careExitRequested=useRef(false);
   const isCare=kind==='food'||kind==='water';
+  const [preparedCareScope,setPreparedCareScope]=useState('');
+  useEffect(()=>{
+    if(!isCare)return;
+    // First mount paints only the interactive care scene. The bounded success
+    // tree is prepared in idle time during the 4/5-second hold, not the push.
+    return afterUiSettles(()=>setPreparedCareScope(careScope));
+  },[isCare,careScope]);
   const careBlocked=!!data&&targetAllowed&&!!ownerId&&isCare&&!completed&&!careOperation.current
-    &&careCoolingDown(data,kind,Date.now(),ownerId);
+    &&careCoolingDown(data,kind,careNow(),ownerId);
   const mounted=useRef(true);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;careOperation.current=null;};},[]);
   useEffect(()=>{careOperation.current=null;careExitRequested.current=false;setCareCelebration(null);setCareStatus(null);setCompleted(false);},[careScope]);
@@ -101,7 +108,7 @@ export default function RoomInteractionScreen(){
   useEffect(()=>setPhotoChangeUsed(false),[data?.profile.id,data?.localDate,toyId,ownerId]);
   function finishCare(which:'food'|'water'){
     if(!data||!targetAllowed||!ownerId||careOperation.current||completed)return;
-    if(careCoolingDown(data,which,Date.now(),ownerId)){
+    if(careCoolingDown(data,which,careNow(),ownerId)){
       setCareStatus(which);
       setRetry(n=>n+1);
       return;
@@ -124,7 +131,8 @@ export default function RoomInteractionScreen(){
     careExitRequested.current=true;
     // Navigation never waits on the save; its durable command continues in
     // the shared store without navigating or updating this screen again.
-    setCareCelebration(null);
+    // Keep the completed scene and card intact throughout the native pop.
+    // Clearing it here exposes a blank 100% frame before the page slides out.
     if(router.canGoBack())router.back();else router.replace('/(main)/(tabs)');
   }
   function leaveFullCare(){
@@ -159,7 +167,7 @@ export default function RoomInteractionScreen(){
   if(!data)return <View style={styles.root}><View style={{paddingTop:insets.top+15,paddingHorizontal:18}}><BurrowBackButton onPress={()=>router.back()}/></View><View style={styles.center}>{loading?<ActivityIndicator color="#5C3D2B"/>:<Text style={styles.caption}>Your room could not load. Please try again.</Text>}</View></View>;
   if(!targetAllowed)return <View style={[styles.root,{paddingTop:insets.top+12,paddingHorizontal:18}]}><BurrowBackButton onPress={()=>router.back()}/><View style={styles.center}><Text style={styles.caption}>Your connection changed. Return to the room to try again.</Text></View></View>;
   if(kind==='frame')return <View style={[styles.root,{paddingTop:insets.top}]}><RoomPhotoEditor embedded data={data} ownerId={data.profile.id} kind="frame" onClose={()=>router.back()}/></View>;
-  if(kind==='letter')return <LoveNoteScreen key={`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}:${params.compose??''}`} data={data} compose={params.compose==='1'} autoFocusReady={entrySettled}/>;
+  if(kind==='letter')return <LoveNoteScreen key={`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}:${params.compose??''}`} data={data} compose={params.compose==='1'} autoFocusReady/>;
   const careHeight=Math.max(1,height-insets.top-insets.bottom-68);
   return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.root} keyboardVerticalOffset={0}>
     <View style={[styles.header,kind==='toy'&&styles.plushieHeader,{paddingTop:insets.top+12}]}><BurrowBackButton light={kind==='toy'} onPress={()=>router.back()}/><Text numberOfLines={isCare?2:1} adjustsFontSizeToFit minimumFontScale={isCare?.75:.85} style={[styles.headerTitle,isCare&&styles.careHeaderTitle,kind==='toy'&&styles.plushieHeaderTitle]}>{title}</Text>{kind==='toy'?<Pressable accessibilityRole="button" accessibilityLabel={ownToy?'Plushie menu':'Touch Note History'} accessibilityState={{expanded:toyMenuOpen}} onPress={()=>{if(ownToy)setToyMenuOpen(value=>!value);else router.push({pathname:'/(main)/plushie-touch',params:{mode:'history',pairVersion:data.pairVersion}});}} style={styles.headerAction}><Feather name={ownToy?'more-vertical':'clock'} size={25} color="#FFFFFF"/></Pressable>:<View style={{width:44}}/>}</View>
@@ -198,8 +206,9 @@ export default function RoomInteractionScreen(){
     {/* Prepare only this small visual tree during care, not another page or
         business controller. Inactive means no touch, accessibility or Back
         interception; activation still follows the durable intent above. */}
-    {isCare&&<CareQuestCelebration key={careScope} visible={!!careCelebration} title={kind==='food'?'Yum!':'Ahh!'} message={partnerCare?kind==='food'?`${partnerName}'s bunny is full and happy.`:`${partnerName}'s flower is fresh and growing.`:kind==='food'?'Your bunny is full and happy.':'Your flower is fresh and growing.'} icon={kind==='water'?'heart':undefined} onClose={leaveCompletedCare}/>}
-    {careStatus&&<CareStatusDialog kind={careStatus} partnerName={partnerCare?partnerName:undefined} onClose={leaveFullCare}/>}
+    {isCare&&(preparedCareScope===careScope||!!careCelebration)&&<CareQuestCelebration key={careScope} visible={!!careCelebration} title={kind==='food'?'Yum!':'Ahh!'} message={partnerCare?kind==='food'?`${partnerName}'s bunny is full and happy.`:`${partnerName}'s flower is fresh and growing.`:kind==='food'?'Your bunny is full and happy.':'Your flower is fresh and growing.'} icon={kind==='water'?'heart':undefined} onClose={leaveCompletedCare}/>}
+    {careStatus&&<CareStatusDialog kind={careStatus} partnerName={partnerCare?partnerName:undefined}
+      message={careEntryMessage(data,careStatus,careNow(),ownerId,partnerCare?partnerName:undefined)} onClose={leaveFullCare}/>}
     {photoMode&&targetAllowed&&<RoomPhotoEditor key={`${kind}:${photoMode}:${careScope}:${toyId}`} data={data} ownerId={ownerId!} kind="doll" toyId={toyId} toyAsset={toy} initialSource={photoMode} captureOnly onDailyLimit={()=>setPhotoChangeUsed(true)} onClose={()=>setPhotoMode(null)}/>}
   </KeyboardAvoidingView>;
 }

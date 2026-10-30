@@ -2,6 +2,7 @@ import * as Haptics from 'expo-haptics';
 import { getInteractionPreferences } from './interaction-preferences';
 
 let pressDepth = 0;
+let lastTouchImpact = Number.NEGATIVE_INFINITY;
 const pressedEvents = new WeakSet<object>();
 const perform = (action: () => Promise<void>, legacyPress = false) => {
   if ((legacyPress && pressDepth > 0) || !getInteractionPreferences().haptics) return Promise.resolve();
@@ -23,6 +24,13 @@ export const haptics = {
     if(!getInteractionPreferences().haptics)return false;
     try{await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);return true;}catch{return false;}
   },
+  touchImpact: (style:'medium'|'light'|'soft') => perform(() => {
+    // Worklet requests are spaced on the UI clock, but a busy JS thread may
+    // deliver two of them together. Drop the late slot; never queue a burst.
+    const now=Date.now();if(now-lastTouchImpact<(style==='light'?200:140))return Promise.resolve();
+    lastTouchImpact=now;
+    return Haptics.impactAsync(style==='medium'?Haptics.ImpactFeedbackStyle.Medium:style==='light'?Haptics.ImpactFeedbackStyle.Light:Haptics.ImpactFeedbackStyle.Soft);
+  }),
   /** Page open — user-initiated navigation, matching the bottom tabs. */
   pageOpen: () => perform(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft), true),
 

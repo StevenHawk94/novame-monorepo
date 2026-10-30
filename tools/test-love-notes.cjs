@@ -34,9 +34,9 @@ test('quota messages distinguish minute/day rejections from uncertain connection
 function screenHarness({rows=[],unread=[],compose=false,noteId}={}){
   const h=hooks(),time=clock(),data=snapshot(),paths=[],marks=[],writes=[],clears=[],commands=[],saves=[],backHandlers=[],overlays=new Set(),uiJobs=[];
   let epoch=1,focused=true,readIds=[...unread],draft=null;
-  const feed={rows,focused:true,entryReady:true,loading:false,failed:false,loaded:true,hasMore:false,load(){}};
+  const feed={rows,focused:true,entryReady:true,loading:false,failed:false,loaded:true,hasMore:false,focusCalls:0,inputFocused:false,load(){}};
   const module=load('apps/mobile/src/components/burrow/love-note-screen.tsx',{
-    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+    react:h.react,'react/jsx-runtime':{jsx:(type,props)=>{if(type==='Input'&&props.ref&&!props.ref.current){props.ref.current={focus(){feed.focusCalls++;feed.inputFocused=true;},isFocused:()=>feed.inputFocused};if(props.autoFocus&&!feed.inputFocused)props.ref.current.focus();}return jsx(type,props);},jsxs:jsx},
     'react-native':{View:'View',Text:'Text',Pressable:'Button',ScrollView:'Scroll',SectionList:'SectionList',TextInput:'Input',KeyboardAvoidingView:'KeyboardView',ActivityIndicator:'Spinner',BackHandler:{addEventListener:(name,fn)=>{backHandlers.push(fn);return{remove(){}};}},Platform:{OS:'ios'},StyleSheet:{create:v=>v,hairlineWidth:1,absoluteFillObject:{position:'absolute',top:0,left:0,right:0,bottom:0}}},
     'expo-router':{router:{push:path=>paths.push(path),replace:path=>paths.push(path),back:()=>paths.push('back'),canGoBack:()=>feed.canGoBack!==false}},
     '@react-navigation/native':{usePreventRemove:(enabled,callback)=>{feed.removal={enabled,callback};}},
@@ -46,6 +46,9 @@ function screenHarness({rows=[],unread=[],compose=false,noteId}={}){
     '@/lib/burrow-attention':{attentionScope:()=>`me:them:${data.pairVersion}`,useBurrowAttention(){},unreadBurrowUpdateIds:()=>readIds,
       markBurrowUpdatesSeen:(_data,channel,ids)=>{marks.push({channel,ids:plain(ids)});readIds=readIds.filter(id=>!ids.includes(id));}},
     '@/lib/use-love-notes':{useLoveNotes:(_data,options)=>{feed.enabled=options?.enabled;return {...feed,focused};}},'@/lib/love-note-model':model,
+    // This suite isolates business/focus ownership; the real native geometry
+    // and visibility controller is exercised in test-love-note-editor-layout.
+    '@/lib/use-love-note-editor-layout':{useLoveNoteEditorLayout:()=>({ref:{current:null},onLayout(){},bottomInset:feed.keyboardInset??0,ready:feed.editorReady??true,availableHeight:844})},
     '@/lib/burrow-text-drafts':{readBurrowTextDraft:()=>draft,keepBurrowTextDraft:(scope,target,body)=>{writes.push({scope,target,body});if(draft?.body!==body)draft={body,key:`key-${writes.length}`};return draft;},removeBurrowTextDraft:(...args)=>clears.push(args)},
     '@/lib/burrow-store':{recoverLoveNote:()=>undefined,enqueueLoveNote:(_data,body,key)=>{
       if(feed.localFailure)throw Error('disk_full');
@@ -66,29 +69,36 @@ test('default composer matches header/input/footer and opens native History, not
   const h=screenHarness({rows:[note()]});const tree=nodes(h.render());
   assert.equal(tree.find(n=>n.type==='Input').props.maxLength,500);
   assert.equal(tree.find(n=>n.type==='Input').props.placeholder,'Write something from your heart...');
-  assert.notEqual(tree.find(n=>n.type==='Input').props.autoFocus,true,'automatic focus is coordinated with the native transition, not input mount');
+  assert.equal(tree.find(n=>n.type==='Input').props.autoFocus,true,'native window attachment owns the initial focus');
   assert.equal(h.button(h.render(),'Send Love Note').props.disabled,true);assert.equal(h.feed.enabled,false,'composing must not fetch old letters');
   tree.find(n=>n.props.accessibilityLabel==='Love Note History').props.onPress();
   assert.deepEqual(h.paths,['/(main)/love-note-history']);assert.equal(h.marks.length,0);
   assert.equal(tree.some(n=>n.props.accessibilityRole==='tab'),false);h.h.unmount();
 });
-test('composer opens immediately but requests the keyboard once only after UI settles; typing never reschedules it',()=>{
- const h=screenHarness({compose:true});let focus=0;
- const editor=nodes(h.render()).find(n=>n.type==='Input');editor.props.ref.current={focus:()=>focus++,isFocused:()=>false};
- assert.equal(focus,0);assert.equal(h.uiJobs.length,1);assert.equal(h.feed.enabled,false);
- h.settleUi();assert.equal(focus,1);
- editor.props.onChangeText('Typing is immediate');h.render();h.settleUi();
- assert.equal(focus,1);assert.equal(nodes(h.render()).find(n=>n.type==='Input').props.value,'Typing is immediate');h.h.unmount();
+test('editor is always usable without a blank keyboard preparation mask or native reparenting',()=>{
+ const h=screenHarness({compose:true});h.feed.editorReady=false;
+ const tree=nodes(h.render()),composer=tree.find(n=>n.props.testID==='love-note-composer'),input=tree.find(n=>n.type==='Input');
+ assert.equal(composer.props.style[1].opacity,undefined);assert.notEqual(composer.props.accessibilityElementsHidden,true);
+ assert.ok(!tree.some(n=>n.props.testID==='love-note-editor-preparing'));
+ assert.notEqual(composer.props.pointerEvents,'none');assert.notEqual(input.props.editable,false);
+ assert.equal(composer.props.collapsable,false,'reveal must not flatten/reparent the focused native input');
+ h.feed.editorReady=true;h.feed.keyboardInset=300;
+ const readyTree=nodes(h.render()),shown=readyTree.find(n=>n.props.testID==='love-note-composer');assert.equal(shown.props.style[1].opacity,undefined);assert.equal(shown.props.style[1].paddingBottom,12);assert.ok(!readyTree.some(n=>n.props.testID==='love-note-editor-preparing'));h.h.unmount();
 });
-test('idle JS before a native appearance is not enough to open the keyboard; late content uses the route appearance state',()=>{
- const h=screenHarness({compose:true});h.feed.entryReady=false;let focus=0;
- const editor=nodes(h.render()).find(n=>n.type==='Input');editor.props.ref.current={focus:()=>focus++,isFocused:()=>false};
- h.settleUi();assert.equal(focus,0);assert.equal(h.uiJobs.length,0);
- h.feed.entryReady=true;h.render();h.settleUi();assert.equal(focus,1);h.h.unmount();
+test('composer focuses at commit without waiting for a route/idle timer; typing never refocuses',()=>{
+ const h=screenHarness({compose:true});
+ const editor=nodes(h.render()).find(n=>n.type==='Input');
+ assert.equal(h.feed.focusCalls,1);assert.equal(h.uiJobs.length,0);assert.equal(h.feed.enabled,false);
+ editor.props.onChangeText('Typing is immediate');h.render();h.settleUi();
+ assert.equal(h.feed.focusCalls,1);assert.equal(nodes(h.render()).find(n=>n.type==='Input').props.value,'Typing is immediate');h.h.unmount();
+});
+test('an explicitly inactive composer does not focus; actual write route no longer waits for appearance',()=>{
+ const h=screenHarness({compose:true});h.feed.entryReady=false;
+ h.render();assert.equal(h.feed.focusCalls,0);assert.equal(h.uiJobs.length,0);
+ h.feed.entryReady=true;h.render();assert.equal(h.feed.focusCalls,1);h.h.unmount();
  const route=fs.readFileSync('apps/mobile/app/(main)/room-interaction.tsx','utf8');
- assert.match(route,/const entrySettled=usePageEntrySettled\(kind==='letter'\)/);
- assert.ok(route.indexOf('usePageEntrySettled(kind')<route.indexOf('if(!data)return'));
- assert.match(route,/autoFocusReady=\{entrySettled\}/);
+  assert.doesNotMatch(route,/usePageEntrySettled/);
+  assert.match(route,/autoFocusReady\/>/);
 });
 test('native entry readiness uses actual appearance, resets on blur/closing, and cleans up listeners',()=>{
  const h=hooks(),events=new Map();let focused=true,enabled=true;
@@ -106,20 +116,18 @@ test('native entry readiness uses actual appearance, resets on blur/closing, and
  events.get('gestureCancel')({});assert.equal(render(),true);
  enabled=false;assert.equal(render(),true);assert.equal(events.size,0);h.unmount();assert.equal(events.size,0);
 });
-for(const reason of ['blur','unmount','account','pair'])test(`pending keyboard work cannot refocus a stale composer after ${reason}`,()=>{
- const h=screenHarness({compose:true});let focus=0;
- nodes(h.render()).find(n=>n.type==='Input').props.ref.current={focus:()=>focus++,isFocused:()=>false};
+for(const reason of ['blur','unmount','account','pair'])test(`no queued keyboard work can refocus a stale composer after ${reason}`,()=>{
+ const h=screenHarness({compose:true});h.render();assert.equal(h.feed.focusCalls,1);
  if(reason==='blur'){h.focus(false);h.render();}
  else if(reason==='unmount')h.h.unmount();
  else if(reason==='account')h.changeEpoch();
  else {h.data.pairVersion='two';h.render();}
  if(reason==='pair')h.uiJobs.slice(0,-1).forEach(job=>{if(job.live)job.fn();});else h.settleUi();
- assert.equal(focus,0);h.h.unmount();
+ assert.equal(h.feed.focusCalls,1);assert.equal(h.uiJobs.length,0);h.h.unmount();
 });
 test('received reading pages never queue keyboard work, and an already focused editor is not focused twice',()=>{
  const n=note(),read=screenHarness({rows:[n],unread:[model.loveNoteKey(n)]});read.render();assert.equal(read.uiJobs.length,0);read.h.unmount();
- const h=screenHarness({compose:true});let focus=0;
- nodes(h.render()).find(n=>n.type==='Input').props.ref.current={focus:()=>focus++,isFocused:()=>true};h.settleUi();assert.equal(focus,0);h.h.unmount();
+ const h=screenHarness({compose:true});h.feed.inputFocused=true;h.render();assert.equal(h.feed.focusCalls,0);h.h.unmount();
 });
 test('incoming entry reads one unread note; acknowledgement never jumps to composer or clears other letters',()=>{
   const a=note('a'),b=note('b');const h=screenHarness({rows:[a,b],unread:[model.loveNoteKey(a),model.loveNoteKey(b)]});

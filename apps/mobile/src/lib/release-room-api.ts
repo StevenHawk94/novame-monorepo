@@ -8,7 +8,7 @@ import {coinOperations,enqueueCoinOperation,submitCoinOperation} from './coin-co
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { storage } from './storage';
 import { kReleaseRoomStatus } from '../shared/storage/keys';
-import { burrowLocalDay } from './burrow-local-day';
+import { burrowEconomicDay,type EconomicCalendar } from './burrow-local-day';
 
 export type ReleaseMonsterStatus={id:ReleaseMonsterId;tamedCount:number;lastTamedAt:string|null;partnerTamedCount:number|null;partnerLastTamedAt:string|null};
 export type ReleaseRoomStatus={monsters:ReleaseMonsterStatus[];hasPlus:boolean;dailyLimit:number;tamesToday:number;localDate:string;serverNow:string;partnerId:string|null;pairVersion:string|null};
@@ -52,11 +52,11 @@ function projectedStatus(scope:string,value:ReleaseRoomStatus):ReleaseRoomStatus
  }
  return result;
 }
-export function releaseStatusCurrent(value:ReleaseRoomStatus,timeZone='UTC',now=Date.now()){
- try{return value.localDate===burrowLocalDay(now,timeZone)&&Number.isInteger(value.tamesToday)&&value.tamesToday>=0
+export function releaseStatusCurrent(value:ReleaseRoomStatus,timeZone='UTC',now=Date.now(),calendar?:EconomicCalendar){
+ try{return value.localDate===burrowEconomicDay({localDate:value.localDate,economicTimezone:timeZone,economicCalendar:calendar,profile:{}},now)&&Number.isInteger(value.tamesToday)&&value.tamesToday>=0
   &&[1,2].includes(value.dailyLimit)&&Number.isFinite(Date.parse(value.serverNow));}catch{return false;}
 }
-export function cachedReleaseRoom(scope:string,timeZone?:string,hasPlus?:boolean):ReleaseRoomStatus|null{
+export function cachedReleaseRoom(scope:string,timeZone?:string,hasPlus?:boolean,calendar?:EconomicCalendar,now=Date.now()):ReleaseRoomStatus|null{
  if(!cached||cached.scope!==scope){
   try{
    const saved=JSON.parse(storage.getString(kReleaseRoomStatus.name)??'null');
@@ -66,11 +66,11 @@ export function cachedReleaseRoom(scope:string,timeZone?:string,hasPlus?:boolean
  }
  let value=cached?.scope===scope?cached.value:null;
  if(value&&timeZone&&Number.isFinite(Date.parse(value.serverNow))) {
-  const day=burrowLocalDay(Date.now(),timeZone);
+  const day=burrowEconomicDay({localDate:value.localDate,economicTimezone:timeZone,economicCalendar:calendar,profile:{}},now);
   if(value.localDate<day)value={...value,localDate:day,tamesToday:0};
  }
  if(value&&hasPlus!==undefined&&value.hasPlus!==hasPlus)value={...value,hasPlus,dailyLimit:hasPlus?2:1};
- return value&&(!timeZone||releaseStatusCurrent(value,timeZone))&&(hasPlus===undefined||hasPlus===value.hasPlus)?projectedStatus(scope,value):null;
+ return value&&(!timeZone||releaseStatusCurrent(value,timeZone,now,calendar))&&(hasPlus===undefined||hasPlus===value.hasPlus)?projectedStatus(scope,value):null;
 }
 const matches=(status:ReleaseRoomStatus,data:Identity)=>status.partnerId===(data.partner?.id??null)&&status.pairVersion===(data.pairVersion??null);
 export class ReleaseRoomError extends Error{

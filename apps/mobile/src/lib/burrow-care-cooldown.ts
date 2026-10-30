@@ -23,6 +23,23 @@ export function careCooldownMessage(need: 'food' | 'water', partnerName?: string
   return need === 'food' ? `${owner} bunny is full and happy.` : `${owner} flower is fresh and growing.`;
 }
 
+/** Entry feedback is NOT the success copy. A pending command or missing care
+ * metadata cannot assert that the flower is already healthy/completed today. */
+export function careEntryMessage(data:MajorUpdateBootstrap,need:'food'|'water',now=Date.now(),ownerId=data.profile.id,partnerName?:string){
+  const care=currentRoomCare(data),action=roomCareAction(need,ownerId!==data.profile.id);
+  const status=(ownerId===data.profile.id?care?.own:care?.partner)?.[action];
+  if(!status||pending.has(submissionScope(data,ownerId,need))||v2Pending(data,ownerId,action))
+    return 'Your care is syncing. Please try again shortly.';
+  const left=Date.parse(status.nextAt??'')-now;
+  if(!(left>0))return 'Care is syncing. Please try again shortly.';
+  const minutes=Math.max(1,Math.ceil(left/60000)),hours=Math.floor(minutes/60),rest=minutes%60;
+  const wait=hours?`${hours}h${rest?` ${rest}m`:''}`:`${minutes}m`;
+  const owner=partnerName?.trim()?`${partnerName.trim()}'s`:'Your';
+  const subject=need==='food'?'bunny':'flower';
+  const verb=action==='fertilizer'?'fertilized':need==='water'?'watered':'fed';
+  return `${owner} ${subject} was ${verb} recently. Try again in ${wait}.`;
+}
+
 export function markCareCompleted(ownerId: string, need: 'food' | 'water', at = Date.now()) {
   justCompleted.set(`${ownerId}:${need}`, at);
 }

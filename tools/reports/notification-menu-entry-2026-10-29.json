@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-29",
+  "scope": "Client-only Menu notification permission entry and routed preferences; no production writes",
+  "rootCauses": [
+    "NotificationSetup rendered the pairing invitation card in its checking phase even for a Menu-origin entry.",
+    "Menu rendered preferences inside ScreenOverlay rather than a native card navigation entry."
+  ],
+  "changes": [
+    "Menu mounts the common permission controller without an overlay while checking; only the OS prompt is requested for undetermined permission.",
+    "Granted permission closes the entry controller and pushes the shared preferences route exactly once.",
+    "Denied permission retains the existing Settings guide. Returning from Settings checks permission again under the original session scope.",
+    "Menu blur/unmount or identity change invalidates pending permission navigation; an abandoned check cannot request OS permission later.",
+    "Preferences use the existing MAIN_CARD_OPTIONS horizontal native edge-back contract rather than an inline overlay. Back/unmount does not save a draft.",
+    "The pairing-only invitation keeps its first-pairing receipt/frequency and guide priority; after grant it releases its overlay and opens the same preferences route."
+  ],
+  "validation": {
+    "domainIsolation": {"passed":1419,"failed":0,"cancelled":0,"log":"/private/tmp/burrow-notification-menu-domain-final.log"},
+    "focusedUiAndInvitation": {"passed":15,"failed":0,"log":"/private/tmp/burrow-notification-menu-unit.log","includedInDomainCount":true},
+    "mobileTypecheck": {"passed":true,"log":"/private/tmp/burrow-notification-menu-types-final.log"},
+    "diffCheck": {"passed":true},
+    "native": {
+      "device":"Dedicated Novame Home Edge QA simulator, iOS 26.2",
+      "bundle":"com.novame.notificationmenuqa",
+      "build":"minified production JS, native Hermes QA shell",
+      "realAccountOrBusinessApiWrites":false,
+      "components":"Actual NotificationSetup and NotificationPreferencesScreen, actual notification-settings route; synthetic Menu and in-memory preferences. Native stack reproduces the nested settings group.",
+      "osPermission":"Actual expo-notifications get/requestPermissionsAsync on an isolated bundle; registration API is not called by the QA permission adapter.",
+      "passed":[
+        "Menu Enable displayed the actual iOS notification permission dialog over the Menu, without the custom app invitation card.",
+        "Allow entered the real preferences UI with all eight categories and 8:00 PM initial reminder.",
+        "After permission was granted, another Menu Enable entered preferences without a second OS dialog or custom invitation.",
+        "Changing a category then Back returned to the Menu with zero saves; re-entry had the original category enabled.",
+        "Denied-permission fixture displayed the existing Notifications are off / Open Settings guide; Not Now removed it and left Menu interactive."
+      ],
+      "notVerified":[
+        "Automated Simulator edge drags did not trigger native back on either the settings group or a direct native-card control; a bounded native Pan control was also inconclusive. Native edge-back configuration and route contract pass, but physical side-swipe completion is NOT claimed and needs device/manual verification.",
+        "Actual iOS Settings revocation/return was not exercised; denied and Settings-return branches are covered by lifecycle fixtures.",
+        "Android native permission/back and physical-device behavior were not checked; no FPS claim."
+      ],
+      "qaShellWarnings":["The ad-hoc copied QA binary logged persisted notification-registration Keychain entitlement error -34018 and an unrelated SKAdNetwork conversion warning. No production permission or application-data changes were made to bypass these shell limitations."],
+      "artifacts":"outputs/notification-menu-2026-10-29/",
+      "cleanup":"Dedicated simulator restored to its original shutdown state; no real account data used."
+    }
+  },
+  "release": {
+    "apiDeploymentNeededForThisTask":false,
+    "migrationNeededForThisTask":false,
+    "productionDeploymentPerformed":false,
+    "appPublished":false,
+    "clientActivation":"Metro reload or a later client build",
+    "unrelatedCalendar291":"Still a local candidate awaiting separate production authorization; not deployed in this task."
+  }
+}

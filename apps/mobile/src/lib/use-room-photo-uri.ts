@@ -7,7 +7,7 @@ import {sessionEpoch,subscribeSessionIdentity} from './session-lifecycle';
 type Photo={id:string;updatedAt:string};
 /** Shared private-file resolver for native images, SVG faces and Skia. No
  * rendering component imports, per-cell polling or independent media cache. */
-export function useRoomPhotoResource(photo?:Photo){
+export function useRoomPhotoResource(photo?:Photo, resolveUrl?:()=>Promise<string>, currentResource?:()=>boolean){
  const key=photo?`${photo.id}:${photo.updatedAt}`:'';
  const [resolved,setResolved]=useState<{key:string;uri:string}|null>(()=>{
   const uri=photo?cachedRoomPhotoUri(photo):null;return uri?{key,uri}:null;
@@ -21,7 +21,7 @@ export function useRoomPhotoResource(photo?:Photo){
   const read=()=>{
    const own=++request;if(!photo||AppState.currentState!=='active')return;
    const cached=cachedRoomPhotoUri(photo);if(cached)setResolved({key,uri:cached});
-   void loadRoomPhoto(photo).then(uri=>{if(current(own))setResolved({key,uri});}).catch(()=>{
+   void loadRoomPhoto(photo,resolveUrl,currentResource).then(uri=>{if(current(own))setResolved({key,uri});}).catch(()=>{
     if(current(own))setResolved(null);
     if(current(own)&&failures.current++<2)timer.current=setTimeout(()=>{timer.current=null;if(current(own))read();},1000*failures.current);
    });
@@ -29,7 +29,7 @@ export function useRoomPhotoResource(photo?:Photo){
   read();const identity=subscribeSessionIdentity(()=>{request++;setResolved(null);});
   const app=AppState.addEventListener('change',state=>{if(state==='active')read();else request++;});
   return()=>{live=false;request++;identity();app.remove();if(timer.current)clearTimeout(timer.current);timer.current=null;};
- },[key,retry]));
+ },[key,retry,resolveUrl,currentResource]));
  const onError=()=>{
   if(photo)invalidateRoomPhotoCache(photo);setResolved(null);
   if(failures.current++<2){if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setRetry(n=>n+1),1000*failures.current);}

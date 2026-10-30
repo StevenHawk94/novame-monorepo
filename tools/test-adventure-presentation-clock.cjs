@@ -17,14 +17,14 @@ test('confirmed Free/Plus team never shows 6h/3h plus stale clock seconds and st
   }
  }
 });
-test('pending to confirmed team uses the same monotonic correction and never adds seconds or rewinds',()=>{
+test('pending to confirmed team corrects numeric time once, keeps the path monotonic, then counts real seconds',()=>{
  const c=createAdventurePresentationClock(),duration=21600000;
  c.read(input(0,{endsAt:iso(duration)}));const pending=c.read(input(5000,{endsAt:iso(duration)}));
  const t=team(duration,{startedAt:iso(8000),progressAt:iso(8000),endsAt:iso(duration+8000)});
  let previous=pending;
  for(let elapsed=5000;elapsed<15000;elapsed+=1000){
   const s=c.read(input(elapsed,{pending:false,adventureId:'real',startedAt:iso(8000),endsAt:t.endsAt,team:t}));
-  assert.ok(s.remaining<=previous.remaining);assert.ok(s.progress>=previous.progress);assert.equal(s.lifetime,pending.lifetime);previous=s;
+  assert.equal(s.remaining,duration-(elapsed-5000));assert.ok(s.progress>=previous.progress);assert.equal(s.lifetime,pending.lifetime);previous=s;
  }
 });
 test('optimistic clock moves immediately through slow prepare, finalize and start requests without a server receipt',()=>{
@@ -45,7 +45,7 @@ test('a backwards server-clock correction just before entry cannot create a new 
 test('late start confirmation corrects quietly, reaches the real deadline and does not restart correction each tick',()=>{
  const c=createAdventurePresentationClock();c.read(input(0));c.read(input(17000));
  const confirmed={adventureId:'real',pending:false,startedAt:iso(17000),endsAt:iso(77000)};
- let s=c.read(input(17000,confirmed));near(s.progress,17/60);assert.equal(s.remaining,43000);
+ let s=c.read(input(17000,confirmed));near(s.progress,17/60);assert.equal(s.remaining,60000);
  assert.equal(s.motion.duration,34000);assert.equal(s.motion.afterwards,26000);const revision=s.timeline;
  for(let ms=18000;ms<=51000;ms+=1000){
   const next=c.read(input(ms,confirmed));assert.ok(next.progress>=s.progress);assert.ok(next.remaining<=s.remaining);
@@ -63,11 +63,11 @@ test('receipt and full display can arrive separately; alias IDs never create ano
  assert.equal(receipt.lifetime,a.lifetime);assert.equal(display.lifetime,a.lifetime);
  assert.ok(display.remaining<=receipt.remaining);assert.ok(display.progress>=receipt.progress);
 });
-test('server clock offset corrections and shortened deadlines converge without reversing path or countdown',()=>{
+test('server clock correction never runs the numeric countdown faster; shortened deadlines preserve the path',()=>{
  const c=createAdventurePresentationClock();c.read(input(0,{pending:false,adventureId:'real'}));
  let s=c.read(input(10000,{pending:false,adventureId:'real'}));
  const correction={pending:false,adventureId:'real',now:base+12000};
- s=c.read(input(10000,correction));assert.equal(s.remaining,50000);
+ s=c.read(input(10000,correction));assert.equal(s.remaining,48000);
  const r=c.read(input(14000,{...correction,now:base+16000}));assert.equal(r.remaining,44000);
  assert.ok(r.progress>s.progress);
  const shortened=c.read(input(15000,{pending:false,adventureId:'real',endsAt:iso(40000),now:base+17000}));
@@ -98,7 +98,7 @@ test('eight-hour prediction starts immediately and absorbs a delayed server conf
  const request=input(0,{endsAt:iso(duration)}),before=JSON.stringify(request);c.read(request);
  const s=c.read({...request,now:base+17000,clockNow:27000});assert.equal(s.remaining,duration-17000);near(s.progress,17000/duration);
  const confirmed={adventureId:'real',pending:false,startedAt:iso(17000),endsAt:iso(duration+17000)};
- const after=c.read(input(17000,confirmed));assert.equal(after.remaining,s.remaining);assert.equal(after.lifetime,s.lifetime);
+ const after=c.read(input(17000,confirmed));assert.equal(after.remaining,duration);assert.equal(after.lifetime,s.lifetime);
  const corrected=c.read(input(51000,confirmed));assert.equal(corrected.remaining,duration-34000);
  assert.equal(JSON.stringify(request),before);
 });

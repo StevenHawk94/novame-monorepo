@@ -171,18 +171,20 @@ test('external pairing uses fresh bootstrap rather than cached friends; backgrou
 });
 test('success Continue waits only when the shared bootstrap needs refresh; repeated or stale continuations cannot pop twice',async()=>{
   for(const reason of ['confirmed','offline','unmount']){
-    const h=hooks(),paths=[],request=deferred();let data=snapshot(),refreshes=0;
-    const receipt={self:{userId:'me',name:'Sam'},partner:{userId:'alex',name:'Alex'}};
+    const h=hooks(),paths=[],invitations=[],request=deferred();let data=snapshot(),refreshes=0;
+    const receipt={ownerId:'me',self:{userId:'me',name:'Sam'},partner:{userId:'alex',name:'Alex'}};
     const module=load('apps/mobile/src/components/onboarding/partner-connected-screen.tsx',{
       react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'@react-navigation/native':{useIsFocused:()=>true},
       'expo-router':{router:{canGoBack:()=>true,back:()=>paths.push('back'),replace:path=>paths.push(path)}},
       './partner-pairing-ui':{PairingConnectedPage:'Connected'},'@/lib/partner-pairing':{readPartnerConnection:()=>receipt},
+      '@/lib/notification-invitation':{inviteNotificationsAfterPairing:(...args)=>invitations.push(args)},
       '@/lib/burrow-store':{getBurrowSnapshot:()=>({data}),refreshBurrowAfterCurrent:()=>{refreshes++;return request.promise;}},
       '@/lib/session-lifecycle':{sessionEpoch:()=>1},'@/lib/overlay-presence':{registerOverlay:()=>()=>{}},'react-native':{View:'View',Text:'Text',Pressable:'Button'},
     });
     const render=()=>h.render(module.PartnerConnectedScreen),next=render().props.onContinue;next();next();assert.equal(refreshes,1);
     if(reason==='confirmed')data={...data,partner:{id:'alex'}};else if(reason==='unmount')h.unmount();
     request.resolve();await flush();assert.deepEqual(paths,reason==='confirmed'?['back']:[]);
+    assert.deepEqual(invitations,reason==='confirmed'?[['me','alex']]:[]);
     if(reason==='offline'){assert.equal(render().props.busy,false);assert.ok(render().props.error.includes('Reconnect'));}
     h.unmount();
   }

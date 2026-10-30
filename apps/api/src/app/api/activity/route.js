@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@supabase/supabase-js'
 import { verifyToken } from '@/lib/auth-guard'
+import {canonicalDeviceTimezone,syncDeviceEconomicCalendar} from '@/lib/device-economic-calendar.mjs'
 
 export const runtime = 'edge'
 
@@ -10,8 +11,7 @@ export async function POST(request) {
     const verified = await verifyToken(token)
     if (!verified) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     const body = await request.json().catch(() => ({}))
-    const timezone = typeof body.timezone === 'string' && body.timezone.length <= 100
-      ? body.timezone : null
+    const timezone = canonicalDeviceTimezone(body.timezone)
     const supabase = createClient(
       process.env.NEXT_PUBLIC_SUPABASE_URL,
       process.env.SUPABASE_SERVICE_ROLE_KEY,
@@ -34,6 +34,7 @@ export async function POST(request) {
       ...(timezone ? { timezone_name: timezone } : {}),
     }).eq('id', verified.id)
     if (updateError) throw updateError
+    if(timezone)await syncDeviceEconomicCalendar(supabase,verified.id,timezone)
     return NextResponse.json({ success: true })
   } catch (err) {
     console.warn('[activity] failed:', err && err.message)

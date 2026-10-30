@@ -103,8 +103,9 @@ export interface MajorUpdateBootstrap {
   friendVisitTimezone: string;
   serverNow: string;
   localDate: string;
-  /** Immutable economic clock; profile timezone remains display-only. */
+  /** Server calendar; phone-zone transitions never refill on receipt. */
   economicTimezone?: string;
+  economicCalendar?:import('./burrow-local-day').EconomicCalendar;
   dailyAdventureUsed: boolean;
   specialQuests: { questId: string; stage: number; target: number; progress: number; reward: number }[];
   memoryPrompts: { id: string; prompt: string }[];
@@ -186,6 +187,7 @@ type CommandResponse = CoinResponse & {
   [key: string]: unknown;
 };
 
+import {deviceTimezone} from './burrow-local-day';
 let bootstrapInFlight: Promise<MajorUpdateBootstrap> | null = null;
 subscribeSessionIdentity(() => { bootstrapInFlight = null; });
 
@@ -195,8 +197,11 @@ export function fetchMajorUpdateBootstrap(options?: {
 }): Promise<MajorUpdateBootstrap> {
   if (bootstrapInFlight && !options?.force) return bootstrapInFlight;
   const epoch = sessionEpoch();
+  const timezone=deviceTimezone();
   const request = withDeadline(
-    apiClient.get<{ success: boolean } & MajorUpdateBootstrap>('/api/vnext/bootstrap?friendVisits=2', { signal: options?.signal }),
+    apiClient.get<{ success: boolean } & MajorUpdateBootstrap>('/api/vnext/bootstrap?friendVisits=2', {
+      signal: options?.signal,headers:timezone?{'X-Burrow-Timezone':timezone}:undefined,
+    }),
     HOME_BOOTSTRAP_TIMEOUT_MS,
   ).then((response) => {
     if (epoch !== sessionEpoch()) throw new Error('session_changed');

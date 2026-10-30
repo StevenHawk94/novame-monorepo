@@ -6,6 +6,8 @@ export const kAdventureNudges=defineKey('burrow_adventure_nudges_v1','user');
 export const kPlushieTouch=defineKey('burrow_plushie_touch_v1','user');
 /** First vibration confirmation on this installation, isolated by account. */
 export const kTouchVibrationVerified=defineKey('burrow_touch_vibration_verified_v1','user');
+/** Account-owned preferences, prompt receipt and immutable pending saves. OS permission remains per device. */
+export const kNotificationPreferences=defineKey('burrow_notification_preferences_v1','user');
 
 /**
  * THE key manifest. Every MMKV key in the app, declared exactly once, with an
@@ -174,6 +176,9 @@ export const kStorageMigrated = defineKey('burrow_storage_migrated:v1', 'device'
 export const kAuthStorage = definePrefixKey('burrow_auth:', 'device');
 /** Persistent private frame/Toy photo paths, invalidated by photo version. */
 export const kBurrowRoomPhotoCache = defineKey('burrow_room_photo_cache:v1', 'user', { onClear: deleteBurrowRoomPhotos });
+/** Frame History metadata only; private bytes remain in the shared room cache.
+ * Exact actor/partner/pair scope is checked again before displaying the index. */
+export const kBurrowFrameHistory = defineKey('burrow_frame_history:v1', 'user');
 
 /** Tap Your Day names/groups are private, UUID-scoped local preferences. */
 export const kCustomTapItems = definePrefixKey('custom-tap-items:v1:', 'user');

@@ -40,7 +40,7 @@ export function commandStatus(error) {
       || error === 'record_already_used' || error === 'idempotency_conflict'
       || error === 'game_locked' || error === 'answer_conflict' || error === 'answer_out_of_order' || error === 'interaction_required'
       || error === 'battle_required' || error === 'already_done' || error === 'daily_limit_reached') return 409
-  if (error === 'invalid_request' || error === 'invalid_amount'
+  if (error === 'invalid_request' || error === 'invalid_timezone' || error === 'invalid_amount'
       || error === 'quest_not_assigned' || error === 'not_in_progress'
       || error === 'not_for_sale' || error === 'not_tradable'
       || error === 'record_required' || error === 'invalid_loadout'

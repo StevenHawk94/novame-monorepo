@@ -3,11 +3,11 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { router, useFocusEffect, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useBurrow } from '@/lib/burrow-store';
+import { burrowClock, useBurrow } from '@/lib/burrow-store';
 import { adventureIsAway, roomSlots } from '@/lib/burrow-presentation';
 import { HomeArtScene } from './home-art-scene';
 import { BurrowBackButton } from './burrow-back-button';
-import { careCoolingDown, careCooldownMessage } from '@/lib/burrow-care-cooldown';
+import { careCoolingDown, careEntryMessage } from '@/lib/burrow-care-cooldown';
 import { showBurrowToast } from '@/lib/burrow-toast';
 import { showPartnerPairing } from '@/lib/partner-pairing';
 import { openPreparedBurrow } from '@/lib/burrow-page-entry';
@@ -15,7 +15,7 @@ import {touchSnapshot} from '@/lib/plushie-touch-store';
 import {PlushieTouchBadge} from './plushie-touch-badge';
 
 export function PartnerRoomScreen() {
-  const { data, loading, busy } = useBurrow(false,'partner_room');
+  const { data, loading, busy, receivedAt } = useBurrow(false,'partner_room');
   const insets = useSafeAreaInsets();
   const opening=useRef(false);
   const scope = `${data?.profile.id ?? ''}:${data?.partner?.id ?? ''}:${data?.pairVersion ?? ''}`;
@@ -33,7 +33,8 @@ export function PartnerRoomScreen() {
   const partner = data.partner;
   const openCare = (kind: 'food' | 'water') => {
     if(opening.current)return;
-    if (careCoolingDown(data, kind, Date.now(), partner.id)) { showBurrowToast(careCooldownMessage(kind,partner.display_name?.trim()||'Your person')); return; }
+    const now=Date.parse(data.serverNow)+Math.max(0,burrowClock()-receivedAt);
+    if (careCoolingDown(data, kind, now, partner.id)) { showBurrowToast(careEntryMessage(data,kind,now,partner.id,partner.display_name?.trim()||'Your person')); return; }
     opening.current=true;
     router.push({pathname:'/(main)/room-interaction', params:{kind,ownerId:partner.id,actorId:data.profile.id,pairVersion:data.pairVersion}} as Href);
   };

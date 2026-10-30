@@ -63,6 +63,7 @@ function harness() {
     imports['@/lib/user-error-message'] ??= require('./lifecycle-test-utils.cjs').load('apps/mobile/src/lib/user-error-message.ts');
     const module = { exports: {} };
     const defaults = {
+      '@/lib/notification-invitation':{inviteNotificationsAfterPairing(){}},
       './choose-bunny-page':{ChooseBunnyPage:'ChooseBunnyPage'},
       '@/lib/bunny-identity':{bunnyVariant:()=> 'biscuit',queueBunnySelection(){},syncBunnyIdentity:async()=>{}},
       '@/components/main/burrow-launch-screen': { BurrowLaunchScreen: 'BurrowLaunchScreen' },

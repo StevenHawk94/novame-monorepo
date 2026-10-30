@@ -1,4 +1,14 @@
 {
+  "touchV3Followup": {
+    "date": "2026-10-29",
+    "approval": "User explicitly retained the exact new intro, changed new recordings to 30 seconds and Plus history to ten received per person, then confirmed implementation. Original workbook decisions below remain historical, not rewritten.",
+    "overrides": {
+      "TXT-0856": "Plus keeps the 10 most recent Touch Notes you receive.",
+      "TXT-0857": "Plus keeps the 10 most recent Touch Notes you receive.",
+      "TXT-0886": "Rub, pull, squeeze, and bonk your plushie. Every move is saved as a Touch Note and sent to your partner, so they can see and feel it through vibration in your room, just the way you played.",
+      "TXT-0915": "Rub, pull, squeeze, and bonk your plushie. Every move is saved as a Touch Note and sent to your partner, so they can see and feel it through vibration in your room, just the way you played."
+    }
+  },
   "schema": 1,
   "date": "2026-10-29",
   "sourceWorkbook": {
@@ -10,7 +20,7 @@
     "readVerification": "Imported with artifact-tool; direct OOXML read verified blank cells/annotations after importer represented empty cells as a shared-string index."
   },
   "counts": {
-    "retain-visible-conditional": 1,
+    "removed-visible-clarified": 1,
     "retain": 26,
     "applied": 51,
     "rename-revoked": 1,
@@ -30,8 +40,9 @@
       "row": 156,
       "original": "Your wisdoms and cards will be waiting for you.",
       "decision": "这是老版本app的文案，用户端是否有显示？没有则删除。",
-      "status": "retain-visible-conditional",
-      "reason": "The sign-in page remains reachable from existing-account login and anonymous-auth failure. User authorized deletion only if not visible; retain this sentence, no login flow removed."
+      "status": "removed-visible-clarified",
+      "clarification": "2026-10-29 user corrected the previous condition: delete the legacy sentence if it is still visible on the sign-in page.",
+      "reason": "Confirmed visible in the login mode. Removed only this sentence and its unused style; retain the headline, Apple/Google/email entry, OTP and account recovery. The original workbook decision above is preserved as historical evidence."
     },
     {
       "id": "TXT-0187",

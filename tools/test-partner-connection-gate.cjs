@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,hooks,deferred,flush}=require('./lifecycle-test-utils.cjs');
 function harness({paired=false,route='game-room'}={}){
- const h=hooks(),requests=[],listeners=[];let owner='A',epoch=1,segments=['(main)',route],overlay=false;
+ const h=hooks(),requests=[],listeners=[],invitations=[];let owner='A',epoch=1,segments=['(main)',route],overlay=false;
  let state={pairInvalidated:false,data:{profile:{id:'A',display_name:'Alice',avatar_url:'https://test/self',is_default_avatar:false},partner:null,pairAccessVerified:true}};
  const pair=(version='one')=>{state={pairInvalidated:false,data:{...state.data,profile:{id:owner,display_name:'Alice'},partner:{id:'B',display_name:'Bob',avatar_url:'https://test/bob',is_default_avatar:false},pairVersion:version,pairAccessVerified:true}};};
  if(paired)pair();let dismissedKeyboard=0;
@@ -9,6 +9,7 @@ function harness({paired=false,route='game-room'}={}){
  const api=load('apps/mobile/src/components/main/partner-connection-gate.tsx',{
  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
  '@/lib/overlay-presence':{useOverlayPresent:()=>overlay},
+ '@/lib/notification-invitation':{inviteNotificationsAfterPairing:(...args)=>invitations.push(args)},
  'react-native':{AppState:{currentState:'active',addEventListener:(_,fn)=>{listeners.push(fn);return{remove(){}};}},Keyboard:{dismiss:()=>dismissedKeyboard++}},
  'expo-router':{useSegments:()=>segments,router:new Proxy({},{get(){throw Error('must not navigate');}})},
  'expo-image':{Image:{prefetch:url=>{const d=deferred();requests.push({url,...d});return d.promise;}}},
@@ -17,7 +18,7 @@ function harness({paired=false,route='game-room'}={}){
  '@/lib/session-lifecycle':{sessionUserId:()=>owner,sessionEpoch:()=>epoch},'@/lib/async-lifecycle':{withDeadline:p=>p},
  });
  const render=()=>h.render(api.PartnerConnectionGate);
- return{render,h,requests,pair,listeners,setOverlay:v=>{overlay=v;},get state(){return state;},set state(v){state=v;},get keyboard(){return dismissedKeyboard;},route:r=>{segments=['(main)',r];},switch(){owner='C';epoch++;},async ready(){requests.forEach(r=>r.resolve(true));await flush();}};
+ return{render,h,requests,pair,listeners,invitations,setOverlay:v=>{overlay=v;},get state(){return state;},set state(v){state=v;},get keyboard(){return dismissedKeyboard;},route:r=>{segments=['(main)',r];},switch(){owner='C';epoch++;},async ready(){requests.forEach(r=>r.resolve(true));await flush();}};
 }
 test('pairing during launch announcement waits and resumes without losing its pending success',async()=>{
  const h=harness();h.render();h.setOverlay(true);h.pair();h.render();assert.equal(h.requests.length,0);assert.equal(h.render().props.visible,false);

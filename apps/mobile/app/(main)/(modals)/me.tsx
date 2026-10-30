@@ -15,15 +15,9 @@ import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { PRICING_TIERS } from '@novame/core';
 import {ProfileAvatarEditor} from '@/components/me/profile-avatar-editor';
 import {openOfficialRedeemCode} from '@/lib/redeem-offer';
-import { NotificationTimePicker } from '@/components/notifications/notification-time-picker';
+import { NotificationSetup } from '@/components/notifications/notification-preferences-screen';
 import { appAlert } from '@/components/ui/app-dialog';
-import { GridBackground } from '@/components/ui/grid-background';
 import { haptics } from '@/lib/haptics';
-import {
-  checkNotificationPermission,
-  getNotificationSettings,
-  requestNotificationPermission,
-} from '@/lib/notification-settings';
 import {
   fetchSubscriptionTier,
 } from '@/lib/subscription';
@@ -84,11 +78,8 @@ export default function MeScreen() {
       isDefaultAvatar: burrowData.partner.is_default_avatar ?? undefined,
     } : null,
   } : pairing;
-  const [notificationPermissionBusy, setNotificationPermissionBusy] = useState(false);
   const [notificationPickerOpen, setNotificationPickerOpen] = useState(false);
-  const [notificationPickerSeed, setNotificationPickerSeed] = useState(
-    () => getNotificationSettings(),
-  );
+  useFocusEffect(useCallback(() => () => setNotificationPickerOpen(false), []));
   const metaPrivacy = useMetaPrivacy();
   useEffect(() => subscribePairingStatus(setPairing), []);
 
@@ -173,41 +164,7 @@ export default function MeScreen() {
     router.push(path as never);
   };
 
-  const openNotificationTimePicker = () => {
-    setNotificationPickerSeed(getNotificationSettings());
-    setNotificationPickerOpen(true);
-  };
-
-  const onEnableNotifications = async () => {
-    if (notificationPermissionBusy) return;
-    void haptics.pageOpen();
-    setNotificationPermissionBusy(true);
-    try {
-      const current = await checkNotificationPermission();
-      const result = current === 'granted'
-        ? 'granted'
-        : await requestNotificationPermission();
-
-      if (result === 'granted') {
-        openNotificationTimePicker();
-        return;
-      }
-
-      appAlert(
-        'Notifications Disabled',
-        'Allow notifications in your device settings to choose a daily reminder time.',
-        [
-          { text: 'Not now', style: 'cancel' },
-          { text: 'Open Settings', onPress: () => { void Linking.openSettings(); } },
-        ],
-      );
-    } catch (error) {
-      console.warn('[me] notification permission failed:', error);
-      appAlert('Could not enable notifications', 'Please try again.');
-    } finally {
-      setNotificationPermissionBusy(false);
-    }
-  };
+  const onEnableNotifications = () => setNotificationPickerOpen(true);
 
   const openUrl = async (url: string) => {
     void haptics.pageOpen();
@@ -332,18 +289,13 @@ export default function MeScreen() {
             <MaterialCommunityIcons name="bell" size={30} color="#BB6848" style={styles.cardIcon} />
             <View style={{ flex: 1 }}>
               <Text style={styles.notifTitle}>Enable Notifications</Text>
-              <Text style={styles.notifSub}>Get reminders to collect your memories.</Text>
+              <Text style={styles.notifSub}>Choose updates and adventure reminders.</Text>
             </View>
             <Pressable
               onPress={() => void onEnableNotifications()}
-              disabled={notificationPermissionBusy}
               style={({ pressed }) => [styles.notifBtn, pressed && styles.pressedBtn]}
             >
-              {notificationPermissionBusy ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
-              ) : (
-                <Text style={styles.notifBtnText}>Enable</Text>
-              )}
+              <Text style={styles.notifBtnText}>Enable</Text>
             </Pressable>
           </View>
 
@@ -412,35 +364,11 @@ export default function MeScreen() {
 
         {avatarEditor&&userId&&<ProfileAvatarEditor userId={userId} previousUrl={avatarUrl} onClose={()=>setAvatarEditor(false)}/>}
 
-        <Modal
-          visible={notificationPickerOpen}
-          transparent
-          animationType="fade"
-          statusBarTranslucent
-          onRequestClose={() => setNotificationPickerOpen(false)}
-        >
-          <View style={styles.notificationPickerBackdrop}>
-            <View style={styles.notificationPickerModal}>
-              <GridBackground base="#F2E6CB" line="#E3D2B2" cell={22} lineWidth={1.2} />
-              <Pressable
-                onPress={() => { void haptics.pageClose(); setNotificationPickerOpen(false); }}
-                style={styles.notificationPickerClose}
-                hitSlop={8}
-              >
-                <MaterialIcons name="close" size={20} color="#FFFFFF" />
-              </Pressable>
-              <View style={styles.notificationPickerContent}>
-                <NotificationTimePicker
-                  initialHour={notificationPickerSeed.hour}
-                  initialMin={notificationPickerSeed.min}
-                  showDisable={notificationPickerSeed.enabled}
-                  onSaved={() => setNotificationPickerOpen(false)}
-                  onDisabled={() => setNotificationPickerOpen(false)}
-                />
-              </View>
-            </View>
-          </View>
-        </Modal>
+        {notificationPickerOpen && <NotificationSetup key={userId} overlay
+          onClose={() => setNotificationPickerOpen(false)} onPreferences={() => {
+            setNotificationPickerOpen(false);
+            router.push('/(main)/(modals)/notification-settings');
+          }}/>}
 
         <Modal
           visible={pairedModalStep !== 'closed'}
@@ -618,21 +546,6 @@ const styles = StyleSheet.create({
   notifSub: { color: '#927D6C', fontSize: 12, fontFamily: 'Inter_500Medium', marginTop: 2 },
   notifBtn: { backgroundColor: '#B96646', borderRadius: 22, paddingHorizontal: 17, paddingVertical: 10 },
   notifBtnText: { color: '#FFFFFF', fontSize: 15, fontFamily: 'Inter_800ExtraBold' },
-  notificationPickerBackdrop: {
-    flex: 1, backgroundColor: 'rgba(41,27,18,0.58)',
-    alignItems: 'center', justifyContent: 'center', padding: 22,
-  },
-  notificationPickerModal: {
-    width: '100%', maxWidth: 420, overflow: 'hidden',
-    backgroundColor: '#F2E6CB', borderRadius: 28, padding: 22,
-    shadowColor: '#2A1A10', shadowOpacity: 0.24, shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 }, elevation: 8,
-  },
-  notificationPickerClose: {
-    alignSelf: 'flex-end', width: 38, height: 38, borderRadius: 19,
-    backgroundColor: '#4A3423', alignItems: 'center', justifyContent: 'center',
-  },
-  notificationPickerContent: { alignItems: 'center', paddingTop: 4 },
 
   plusBanner: {
     flexDirection: 'row', alignItems: 'center', gap: 16, minHeight: 82,

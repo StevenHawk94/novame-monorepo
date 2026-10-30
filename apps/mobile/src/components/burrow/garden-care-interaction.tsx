@@ -6,7 +6,7 @@ import Animated,{runOnJS,runOnUI,useAnimatedProps,useDerivedValue,useFrameCallba
 import Svg,{Circle,ClipPath,Defs,Ellipse,G,LinearGradient,Path,RadialGradient,Rect,Stop} from 'react-native-svg';
 import type {RoomCareAction} from '@novame/domain';
 import reference from '@/lib/garden-care-art.json';
-import {createGardenParticles,gardenFrame,gardenFlowerLayout,gardenToolTransform,GARDEN_DURATION} from '@/lib/garden-care-motion';
+import {preparedGardenParticles,gardenFrame,gardenFlowerLayout,gardenToolTransform,GARDEN_DURATION} from '@/lib/garden-care-motion';
 import type {BurrowArtAsset} from '@/lib/burrow-art-assets';
 import {Image} from './burrow-image';
 import {useCareHoldFeedback} from './care-interaction';
@@ -76,7 +76,7 @@ export function GardenCareInteraction({action,flower,onComplete,complete,availab
  const deliver=useCallback(()=>finishRef.current(),[]);
  const alive=useRef(true),finished=useRef(complete);
  const feedback=useCareHoldFeedback(()=>stop());
- const particles=useMemo(()=>createGardenParticles(action),[action]);
+ const particles=useMemo(()=>preparedGardenParticles(action),[action]);
  const landing=flowerLayout.landing;
  const frame=useDerivedValue(()=>gardenFrame(action,elapsed.value,particles,reduced,landing),[action,particles,reduced,landing]);
  const progress=useDerivedValue(()=>elapsed.value/GARDEN_DURATION[action],[action]);
@@ -101,7 +101,8 @@ export function GardenCareInteraction({action,flower,onComplete,complete,availab
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;stop();};},[]);
  useEffect(()=>{if(complete){finished.current=true;stop();runOnUI(()=>{'worklet';elapsed.value=GARDEN_DURATION[action];delivered.value=true;})();}},[complete,action]);
  const label={carrot:'Hold to feed your bunny a carrot',water:'Hold to water your flower',leaf:'Hold to feed your partner’s bunny some greens',fertilizer:'Hold to fertilize your partner’s flower'}[action];
- return <View style={s.root} testID={`garden-care-${action}`} onLayout={event=>{if(event.nativeEvent.layout.height>0)setMeasured(event.nativeEvent.layout.height);}}>
+ return <View style={s.root} testID={`garden-care-${action}`} onLayout={event=>{const next=event.nativeEvent.layout.height;
+  if(next>0&&Math.abs(next-body)>1)setMeasured(next);}}>
   <Text style={s.hint}>Press and Hold</Text>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Release to pause. Hold again to continue."
    disabled={complete} onPressIn={start} onPressOut={stop} onAccessibilityTap={start}

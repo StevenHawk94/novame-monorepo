@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
@@ -8,11 +9,11 @@ import { FRAME_PHOTO_ASPECT } from '@/lib/room-photo-crop';
 
 type Photo = { id: string; updatedAt: string };
 
-export function PhotoFrameSheet({visible=true,photo,onClose,onChoose,onHistory,remaining,limit}:{visible?:boolean;photo?:Photo;onClose:()=>void;onChoose:(source:'camera'|'library')=>void;onHistory:()=>void;remaining?:number;limit?:number}){
+export function PhotoFrameSheet({visible=true,photo,onClose,onChoose,onHistory,remaining,limit,busy=false,editor}:{visible?:boolean;photo?:Photo;onClose:()=>void;onChoose:(source:'camera'|'library')=>void;onHistory:()=>void;remaining?:number;limit?:number;busy?:boolean;editor?:ReactNode}){
   const {height}=useWindowDimensions();
   const frameSize=Math.min(270,Math.max(195,height*.27));
   return <Modal visible={visible} transparent presentationStyle="overFullScreen" animationType="slide" onRequestClose={onClose}>
-    <View style={styles.overlay}>
+    <View style={styles.overlay} pointerEvents={editor?'none':'auto'} accessibilityElementsHidden={!!editor} importantForAccessibility={editor?'no-hide-descendants':'auto'}>
       <Pressable style={StyleSheet.absoluteFillObject} onPress={onClose} accessibilityLabel="Close Photo Frame"/>
       <View style={[styles.sheet,{minHeight:Math.min(height*.69,650)}]} accessibilityViewIsModal>
         <View style={styles.handle}/>
@@ -24,10 +25,11 @@ export function PhotoFrameSheet({visible=true,photo,onClose,onChoose,onHistory,r
           </View>
         </View>
         <Text style={styles.caption}>{photo?'Your photo is in the room':'Add a photo to this frame'}</Text>
-        <Pressable accessibilityRole="button" disabled={remaining===0} onPress={()=>onChoose('library')} style={[styles.primary,remaining===0&&{opacity:.45}]}><Feather name={photo?'camera':'upload'} size={23} color="#FFF"/><Text style={styles.primaryText}>{remaining===0?'Today’s limit reached':photo?'Change Photo':'Upload Photo'}</Text></Pressable>
-        <Pressable accessibilityRole="button" onPress={onHistory} style={styles.secondary}><Text style={styles.secondaryText}>History</Text></Pressable>
+        <Pressable accessibilityRole="button" disabled={busy||remaining===0} onPress={()=>onChoose('library')} style={[styles.primary,(busy||remaining===0)&&{opacity:.45}]}><Feather name={photo?'camera':'upload'} size={23} color="#FFF"/><Text style={styles.primaryText}>{remaining===0?'Today’s limit reached':photo?'Change Photo':'Upload Photo'}</Text></Pressable>
+        <Pressable accessibilityRole="button" disabled={busy} onPress={onHistory} style={styles.secondary}><Text style={styles.secondaryText}>History</Text></Pressable>
       </View>
     </View>
+    {editor}
   </Modal>;
 }
 

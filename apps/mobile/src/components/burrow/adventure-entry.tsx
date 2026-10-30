@@ -38,15 +38,15 @@ export function AdventureEntry({ onWrite, onTap, timeZone, now }: {
         color: environment.period === 'night' ? '#FFFFFF' : '#4c341b' }]}>Start Today’s Adventure</Text>
     </View>
     <View testID="adventure-entry-content" style={[s.content, { paddingHorizontal: layout.side, paddingTop: layout.bannerGap, gap: layout.choiceGap }]}>
-      <AdventureReveal style={[s.heading, { gap: layout.headingGap, marginBottom: layout.headingBottom - layout.choiceGap }]}>
+      <AdventureReveal enabled={false} style={[s.heading, { gap: layout.headingGap, marginBottom: layout.headingBottom - layout.choiceGap }]}>
         <Image source={BURROW_ADVENTURE_ENTRY_ART.compass} contentFit="contain" style={{width:layout.compass,height:layout.compass}}/>
         <Text accessibilityRole="header" style={[s.subtitle,{fontSize:layout.headingFont,lineHeight:layout.headingLine}]}>Log a moment to begin</Text>
       </AdventureReveal>
-      <AdventureReveal delay={180} style={{width:"100%"}}><Pressable accessibilityRole="button" accessibilityLabel="Write Freely" onPress={onWrite} style={({pressed})=>[s.choice,choiceStyle,pressed&&s.pressed]}>
+      <AdventureReveal enabled={false} style={{width:"100%"}}><Pressable accessibilityRole="button" accessibilityLabel="Write Freely" onPress={onWrite} style={({pressed})=>[s.choice,choiceStyle,pressed&&s.pressed]}>
         <View style={s.choiceCopy}><Text style={[s.choiceTitle,titleStyle]}>Write Freely</Text><Text style={[s.choiceText,textStyle]}>Anything worth remembering today</Text></View>
         <Image source={BURROW_ADVENTURE_ENTRY_ART.write} contentFit="contain" style={iconStyle}/>
       </Pressable></AdventureReveal>
-      <AdventureReveal delay={260} style={{width:"100%"}}><Pressable accessibilityRole="button" accessibilityLabel="Tap your day" onPress={onTap} style={({pressed})=>[s.choice,choiceStyle,pressed&&s.pressed]}>
+      <AdventureReveal enabled={false} style={{width:"100%"}}><Pressable accessibilityRole="button" accessibilityLabel="Tap your day" onPress={onTap} style={({pressed})=>[s.choice,choiceStyle,pressed&&s.pressed]}>
         <View style={s.choiceCopy}><Text style={[s.choiceTitle,titleStyle]}>Tap your day</Text><Text style={[s.choiceText,textStyle]}>Choose the moments that tell your day’s story.</Text></View>
         <Image source={BURROW_ADVENTURE_ENTRY_ART.tap} contentFit="contain" style={iconStyle}/>
       </Pressable></AdventureReveal>

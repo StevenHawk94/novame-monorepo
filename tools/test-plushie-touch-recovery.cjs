@@ -4,10 +4,11 @@ const contract=load('packages/domain/src/plushie-touch.ts');
 const model=load('apps/mobile/src/lib/plushie-touch-recorder.ts',{'@novame/domain':contract});
 const jsx={jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
 function find(node,type){if(!node)return;if(Array.isArray(node))return node.map(n=>find(n,type)).find(Boolean);return node.type===type?node:find(node.props?.children,type);}
-function recordingHarness(initial){
+function recordingHarness(initial={version:2,started:false,elapsedMs:0,touches:0,events:[]}){
  const h=hooks(),saved=[],complete=[],errors=[],ui=[],js=[];let app,focused=true,fail=false,tree;
  const rn={AppState:{currentState:'active',addEventListener(_event,fn){app=fn;return{remove(){}};}},View:'View',Text:'Text'};
  const {PlushieTouchRecording}=load('apps/mobile/src/components/burrow/plushie-touch-recording.tsx',{
+  '@novame/domain':contract,
   react:h.react,'react/jsx-runtime':jsx,'react-native':rn,'@react-navigation/native':{useIsFocused:()=>focused},
   'react-native-reanimated':{runOnJS:fn=>(...args)=>js.push(()=>fn(...args)),runOnUI:fn=>(...args)=>ui.push(()=>fn(...args)),useReducedMotion:()=>false,useSharedValue:value=>{const r=h.react.useRef(null);return r.current??={value};}},
   '@/lib/plushie-touch-recorder':model,'./plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Heart',TouchFlyingHearts:'Flying'},
@@ -20,6 +21,12 @@ function recordingHarness(initial){
   input(timestamp,events){find(tree,'Toy').props.inputStart.value=timestamp;find(tree,'Toy').props.onInput(events);},
   app(status){rn.AppState.currentState=status;app(status);flush();},focus(v){focused=v;render();},get elapsed(){return find(tree,'Heart').props.clock.value;}};
 }
+test('new v3 recording completes at exactly 30000 active ms, counts held touches at 500ms and preserves terminal cancellation',()=>{
+ const q=recordingHarness({version:3,started:false,elapsedMs:0,touches:0,events:[]});q.render();q.frame(1234.6);
+ q.input(1234.6,[[0,0,0,500,500]]);q.frame(31234.5);assert.equal(q.complete.length,0);
+ q.frame(31234.6);assert.equal(q.complete.length,1);assert.equal(q.complete[0].version,3);assert.equal(q.complete[0].durationMs,30000);
+ assert.equal(q.complete[0].touches,60);assert.equal(q.complete[0].events.at(-1)[0],30000);assert.ok(contract.validateTouchClip(q.complete[0]));q.h.unmount();
+});
 test('real recording component completes on logical 60000, not a second rounded absolute start; single completion survives rerender',()=>{
  const q=recordingHarness();q.render();q.frame(1234.6);q.input(1234.6,[[0,4,0,0,0]]);q.frame(61234.5);assert.equal(q.complete.length,0);
  assert.ok(q.saved.at(-1).elapsedMs<60000,'fractional checkpoint must not round an unfinished minute into completion');
@@ -45,9 +52,10 @@ test('v2 held contact counts down and each half-second, including final cancella
 function screenHarness(mode='record',options={}){
  const h=hooks(),guards=[],gestures=[],backs=[],writes=[],routes=[],read=[],queued=[];let discarded=0,data={profile:{id:'A'},partner:{id:'B',display_name:'Sam'},pairVersion:'pair',catalog:[{stable_id:'toy'}],roomPhotos:[{id:'photo',ownerId:'A'}]},diskFail=false,scope='A:B:pair',tree;
  const m={id:'msg',sender_id:'B',recipient_id:'A',pair_version:'pair',touches:1,toy:{stable_id:'toy'},clip:{version:2,durationMs:60000,touches:1,events:[[0,4,0,0,0]]},created_at:'2026-10-25',read_at:options.readAt??null};
- const meta={version:2,items:mode==='record'?[]:[m],hasPlus:false,remaining:1,sameDomain:true,...options.meta},state={scope,meta,jobs:[],seen:[],ready:mode==='record'||options.unprepared?[]:['msg']};
+ const meta={version:3,items:mode==='record'?[]:[m],hasPlus:false,remaining:1,sameDomain:true,...options.meta},state={scope,meta,jobs:[],seen:[],ready:mode==='record'||options.unprepared?[]:['msg']};
  const {PlushieTouchScreen}=load('apps/mobile/src/components/burrow/plushie-touch-screen.tsx',{
   '@novame/domain':contract,
+  './touch-note-countdown':{TouchNoteCountdown:'Countdown'},
   '@/lib/haptics':{withSoftPress:action=>action()},
   react:h.react,'react/jsx-runtime':jsx,'react-native':{ActivityIndicator:'Busy',Pressable:'Pressable',ScrollView:'Scroll',Text:'Text',View:'View',StyleSheet:{create:v=>v,absoluteFillObject:{}},BackHandler:{addEventListener:(_event,fn)=>{backs.push(fn);return{remove:()=>backs.push('removed')};}}},
   '@react-navigation/native':{useIsFocused:()=>true,usePreventRemove:v=>guards.push(v)},'expo-router':{router:{canGoBack:()=>true,back(){routes.push('back');},replace(p){routes.push(p);},push(p){routes.push(p);}},useLocalSearchParams:()=>({mode})},

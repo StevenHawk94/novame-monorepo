@@ -6,6 +6,7 @@ import {refreshPlushieTouch,resumePlushieTouch,pausePlushieTouch,setPlushieTouch
 /** Own event subscription, not a second owner of the SDK's shared channel. */
 export function PlushieTouchSyncGate(){
  const scope=useBurrowSelector(s=>!s.pairInvalidated&&s.data?.partner&&s.data.pairVersion?`${s.data.profile.id}:${s.data.partner.id}:${s.data.pairVersion}`:'');
+ const calendarKey=useBurrowSelector(s=>[s.data?.localDate,s.data?.economicTimezone,s.data?.economicCalendar?.holdUntil,s.data?.hasPlus].join('|'));
  const [user,partner,pair]=scope.split(':');
  useLayoutEffect(()=>{setPlushieTouchScope(user&&partner&&pair?{user,partner,pair}:null);},[user,partner,pair]);
  useEffect(()=>{
@@ -16,5 +17,5 @@ export function PlushieTouchSyncGate(){
   const unsubscribe=subscribePlushieTouchSignal(user,queue);
   refresh();const app=AppState.addEventListener('change',s=>{if(s==='active')refresh();else pausePlushieTouch();});
   return()=>{live=false;if(timer)clearTimeout(timer);app.remove();pausePlushieTouch();unsubscribe();};
- },[user,partner,pair]);return null;
+ },[user,partner,pair,calendarKey]);return null;
 }

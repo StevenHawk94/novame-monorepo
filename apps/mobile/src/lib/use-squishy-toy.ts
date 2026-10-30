@@ -8,14 +8,16 @@ import { LEFT_EDGE_BACK_WIDTH } from './page-edge-gesture';
 import { advanceToyMotion, beginToyTouch, cancelToyTouches, createToyMotion, endToyTouch, hitToy, moveToyTouch,
   feedback as toyFeedback,type ToyGeometry, type ToyHit,type ToyMotion } from './squishy-toy-motion';
 import type {TouchEvent} from '@novame/domain';
+import {createTouchHaptics,touchHapticEvent,advanceTouchHaptics,type TouchImpact} from './touch-note-haptics';
 
 export type ToyMotionHandle={hit:(kind:ToyHit)=>void};
-export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onControllerReady,action,interactionScope='toy',onInput,inputStart,inputOffset,onFrame,frameEnabled,readOnly=false}:{
+export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onControllerReady,action,interactionScope='toy',onInput,inputStart,inputOffset,inputDuration=60000,onFrame,frameEnabled,readOnly=false}:{
   geometry:ToyGeometry;left:number;top:number;disabled?:boolean;onInteract?:()=>void;
   onControllerReady?:(handle:ToyMotionHandle|null)=>void;action?:{kind:ToyHit;token:number};
   interactionScope?:string;
   onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;
   inputOffset?:SharedValue<number>;
+  inputDuration?:number;
   onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;readOnly?:boolean;
   frameEnabled?:SharedValue<boolean>;
 }) {
@@ -27,6 +29,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
   const motionGeometry=useRef(geometry);
   const clock=useSharedValue(0);
   const holdAt=useSharedValue(-1);
+  const touchHaptics=useSharedValue(createTouchHaptics());
   const clockReady=useSharedValue(false);
   // This flag is deliberately NOT a Canvas dependency. Stopping a controller
   // must not notify a shader mapper after Fabric has detached its native view.
@@ -39,6 +42,10 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
   const revision=scope.current.revision,identity=useSharedValue(revision);
   const mounted=useRef(true),accepting=useRef(active),interact=useRef(onInteract),ready=useRef(onControllerReady);
   interact.current=onInteract;ready.current=onControllerReady;
+  const touchFeedback=useCallback((effect:TouchImpact,eventRevision:number,generation:number,requestedAt:number)=>{
+    if(mounted.current&&accepting.current&&scope.current.revision===eventRevision&&inputGeneration.current===generation&&Date.now()-requestedAt<=180)
+      void haptics.touchImpact(effect);
+  },[]);
   const record=useCallback((eventRevision:number)=>{if(mounted.current&&accepting.current&&scope.current.revision===eventRevision)interact.current?.();},[]);
   const deliverInput=useCallback((batch:TouchEvent[],eventRevision:number,generation:number)=>{if(mounted.current&&accepting.current&&scope.current.revision===eventRevision&&inputGeneration.current===generation)inputObserver.current?.(batch);},[]);
   const flushInput=useCallback(()=>{'worklet';if(!inputBuffer.value.length)return;const batch=inputBuffer.value;inputBuffer.value=[];lastFlush.value=clock.value;runOnJS(deliverInput)(batch,identity.value,inputGenerationUI.value);},[inputBuffer,lastFlush,clock,deliverInput,identity,inputGenerationUI]);
@@ -46,18 +53,25 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
     'worklet';if(!onInput||!running.value||!clockReady.value)return;
     if(inputStart&&inputStart.value<0){if(![0,4,5].includes(kind))return;inputStart.value=clock.value;}
     const elapsed=inputStart?Math.max(0,Math.round(clock.value-inputStart.value))+(inputOffset?.value??0):0;
-    if(inputStart&&elapsed>=60000)return;
+    if(inputStart&&(elapsed>inputDuration||elapsed===inputDuration&&(kind===0||kind>=4)))return;
+    touchHaptics.modify(s=>{const effect=touchHapticEvent(s,kind,id,clock.value,clock.value);
+      // Button activation already emits Soft once, before its recorded end.
+      if(effect&&kind<4)runOnJS(touchFeedback)(effect,identity.value,inputGenerationUI.value,Date.now());return s;},true);
     const b=geometry.bounds,lo=kind===0?0:-1000,hi=kind===0?1000:2000,
       nx=kind>=4?0:Math.round(Math.max(lo,Math.min(hi,1000*(x-b[0])/Math.max(1,b[2]-b[0])))),
       ny=kind>=4?0:Math.round(Math.max(lo,Math.min(hi,1000*(y-b[1])/Math.max(1,b[3]-b[1]))));
     inputBuffer.value=[...inputBuffer.value,[inputOffset?elapsed:Math.round(clock.value),kind,id,nx,ny]];
     if(kind!==1||inputBuffer.value.length>=16)flushInput();
-  },[onInput,running,clockReady,inputStart,inputOffset,clock,geometry,inputBuffer,flushInput]);
+  },[onInput,running,clockReady,inputStart,inputOffset,inputDuration,clock,geometry,inputBuffer,flushInput,touchHaptics,touchFeedback,identity,inputGenerationUI]);
   const performRecord=useCallback((eventRevision?:number,kind?:ToyHit)=>{
     'worklet';if(running.value&&(eventRevision===undefined||eventRevision===identity.value)){if(kind)emitInput(kind==='squeeze'?4:5,0,0,0);runOnJS(record)(eventRevision??identity.value);}
   },[identity,record,running,emitInput]);
-  const feedback=useCallback((heavy=false)=>{if(mounted.current&&accepting.current)void (heavy?haptics.medium():haptics.light());},[]);
-  const buttonFeedback=useCallback(()=>{if(mounted.current&&accepting.current)void haptics.soft();},[]);
+  const feedback=useCallback((heavy=false)=>{if(!inputObserver.current&&mounted.current&&accepting.current)void (heavy?haptics.medium():haptics.light());},[]);
+  const buttonFeedback=useCallback((eventRevision:number,generation:number,requestedAt:number)=>{
+    if(mounted.current&&accepting.current&&scope.current.revision===eventRevision&&inputGeneration.current===generation&&Date.now()-requestedAt<=180){
+      if(inputObserver.current)void haptics.touchImpact('soft');else void haptics.soft();
+    }
+  },[]);
   useEffect(()=>{const subscription=AppState.addEventListener('change',status=>{
     // Invalidate queued JS deliveries synchronously, before React may batch
     // inactive/active into one render. They cannot reopen a paused pointer.
@@ -75,6 +89,10 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
     clock.value=frame.timestamp;
     clockReady.value=true;
     if(onInput&&clock.value-lastFlush.value>=100)flushInput();
+    if(onInput&&!readOnly){touchHaptics.modify(s=>{
+      if(inputStart&&inputStart.value>=0&&clock.value-inputStart.value+(inputOffset?.value??0)>=inputDuration){s.pointers=[];s.next=-1;return s;}
+      const effect=advanceTouchHaptics(s,clock.value);if(effect)runOnJS(touchFeedback)(effect,identity.value,inputGenerationUI.value,Date.now());return s;
+    },true);}
     // Only Touch Note capture repeats held feedback. Ordinary touches already
     // emit once in beginToyTouch; holding or dragging must not add more bursts.
     if(onInput&&!readOnly&&state.value.touches.length){
@@ -84,14 +102,14 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
     if(onFrame){state.modify(value=>{const advance=onFrame(value,frame);if(advance!==false&&value.active)advanceToyMotion(value,frame.timeSincePreviousFrame??0);return value;},true);return;}
     if(!state.value.active)return; // No Canvas updates while idle.
     state.modify(value=>{advanceToyMotion(value,frame.timeSincePreviousFrame??0);return value;},true);
-  },[clock,clockReady,state,running,onFrame,frameEnabled,onInput,lastFlush,flushInput,readOnly,holdAt,feedback]);
+  },[clock,clockReady,state,running,onFrame,frameEnabled,onInput,lastFlush,flushInput,readOnly,holdAt,feedback,touchHaptics,touchFeedback,identity,inputGenerationUI,inputStart,inputOffset,inputDuration]);
   const frameDriver=useFrameCallback(frameCallback,false);
   useLayoutEffect(()=>{
     accepting.current=active;
     const generation=++inputGeneration.current;
     const geometryChanged=motionGeometry.current!==geometry;motionGeometry.current=geometry;
     runOnUI((enabled:boolean)=>{
-      'worklet';inputGenerationUI.value=generation;running.value=enabled;clockReady.value=false;
+      'worklet';inputGenerationUI.value=generation;running.value=enabled;clockReady.value=false;touchHaptics.value=createTouchHaptics();
       // Replay owns its pause/resume cursor and held pose. Only a geometry
       // change resets it; ordinary user gestures still reset on foreground.
       if(enabled&&(!readOnly||geometryChanged))state.value=createToyMotion(geometry,reduced);
@@ -105,15 +123,15 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
       // or gesture can still run, but only reads this independent stop flag.
       runOnUI(()=>{'worklet';running.value=false;})();
     };
-  },[active,frameDriver,geometry,reduced,state,running,clockReady,inputGenerationUI,readOnly]);
+  },[active,frameDriver,geometry,reduced,state,running,clockReady,inputGenerationUI,readOnly,touchHaptics]);
   useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;accepting.current=false;};},[]);
   const performHit=useCallback((kind:ToyHit)=>{
     'worklet';
     if(disabled||!running.value)return;
     let notify=false;
     state.modify(value=>{value.clock=clock.value;notify=hitToy(value,kind);return value;},true);
-    if(notify)runOnJS(buttonFeedback)();
-  },[state,clock,disabled,buttonFeedback,running]);
+    if(notify){if(onInput)touchHaptics.modify(s=>{s.last=clock.value;return s;},true);runOnJS(buttonFeedback)(identity.value,inputGenerationUI.value,Date.now());}
+  },[state,clock,disabled,buttonFeedback,running,onInput,touchHaptics,identity,inputGenerationUI]);
   const handle=useMemo<ToyMotionHandle>(()=>({hit:kind=>{if(mounted.current&&accepting.current)runOnUI(performHit)(kind);}}),[performHit]);
   useEffect(()=>{
     ready.current?.(handle);

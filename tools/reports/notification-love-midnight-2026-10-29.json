@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-29",
+  "status": "client_repairs_verified_scoped_native_checks_timezone_change_pending",
+  "authorization": "User requested fixes for the notification nested-list error, Love Note blank/shrinking entry, stale midnight gates, and a simulator frame-performance pass. Economic timezone/quota changes and production deployment were not authorized in this turn.",
+  "repairs": {
+    "notifications": {
+      "cause": "Three vertical FlatLists were nested inside the preferences page's vertical plain ScrollView.",
+      "implemented": "Use bounded 12/60/2-row native ScrollView wheels, keep snapping and nested gestures, handle release without momentum, and keep drag-preview state local to the wheel instead of rerendering the complete preferences page on each crossed row. Category permissions, reminder time, defaults, durable Save and notification eligibility remain unchanged."
+    },
+    "loveNote": {
+      "causes": [
+        "The previous implementation deliberately covered the entire composer until keyboardDidShow and delayed focus behind both route appearance and the background-idle scheduler. The user correctly observed this as a blank page.",
+        "RN can retain zero-height or offscreen keyboard frames. Treating those as the incoming keyboard erased the initial compact space and briefly restored a full-height editor."
+      ],
+      "implemented": "Remove the preparation cover and delayed-reveal/focus timers. One enabled, stably parented input paints immediately. Native autoFocus owns initial focus in Fabric didMoveToWindow; only an existing editor returning to focus uses a guarded refocus. Compose entry does not add a competing horizontal card animation; reading entries and other rooms retain normal transitions/back gestures. Keep a bounded compact phone writing surface throughout this route, refining with actual keyboard geometry but not expanding on transitional hide/zero/offscreen/accessory-only frames. An iOS phone with hardware keyboard also retains this compact writing surface. Android resize/tablet floating-keyboard handling, date, drafts, unread priority and send behavior remain unchanged.",
+      "limits": "OS and third-party keyboard presentation still has its own animation/startup cost. This is not a promise of instantaneous keyboard rendering or zero native slow frames."
+    },
+    "midnightClient": {
+      "causes": [
+        "The submit gate independently added cached Affection used counts even when the cached usage date was yesterday.",
+        "New-day Affection could wait for current quest-assignment metadata, and old-day completion receipts could be stamped with their arrival time as if they consumed today's send.",
+        "Navigation treated any nonempty cache as fresh; Home polled the boundary every 30 seconds, and some retained daily pages omitted economicTimezone from their dependencies."
+      ],
+      "implemented": "Count confirmed usage and durable reservations only for the current server-projected fixed-zone day. Capture a new-day completion fact without borrowing an old assignment; preserve immutable keys and the original authoritative command. Old-day receipts/projections cannot consume a new day. Add foreground fixed-zone midnight scheduling with bounded retry and cleanup, independent of Home polling; stale-day navigation refreshes silently. Cache at most eight Intl timezone formatters. Do not fabricate a new global bootstrap day, reset other quotas, bypass unfinished Adventure settlement or alter server reward checks."
+    }
+  },
+  "economicCalendarFinding": {
+    "method": "Read-only transaction against the linked database; direct select of the two previously supplied test accounts and existing calendar rows. No mutating calendar RPC, profile write or migration.",
+    "verifiedAtUtc": "2026-10-29T17:59:12.472516Z",
+    "accounts": [
+      {"code": "24FAGF", "displayTimezone": "Asia/Shanghai", "economicTimezone": "UTC", "economicDateAtVerification": "2026-10-29"},
+      {"code": "88US9W", "displayTimezone": "US/Pacific", "economicTimezone": "UTC", "economicDateAtVerification": "2026-10-29"}
+    ],
+    "meaning": "Shanghai midnight does not reset these UTC-fixed quotas; UTC midnight corresponds to 08:00 in Shanghai. This is an existing product contract, not solely stale client state. The reported account was not newly confirmed, so this finding is explicitly limited to the two prior test accounts.",
+    "decisionPending": "User was asked whether to keep UTC for this delivery or separately analyze a fixed-local-timezone change. No timezone or historical reward/quota data was changed."
+  },
+  "verification": {
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1404, "failed": 0, "cancelled": 0, "exitCode": 0},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "whitespace": {"command": "git diff --check", "exitCode": 0},
+    "catalog": {"exitCode": 0, "releaseUnchanged": true, "release": "5acf169b89ae03ad502a2f18797ae0e03b9aa59005e6e3104165845a63ff20f4", "activeProducts": 496},
+    "native": {
+      "environment": "Dedicated iOS 26.2 simulator, production/minified JS, actual shared screens/native keyboard/navigation/fonts. Synthetic account/data, offline business transport and in-memory storage. No real send, purchase, reward or preference mutation; native SDK initialization is not claimed to be completely network-disabled.",
+      "checked": [
+        "Notifications opens without a runtime error, changing Minute 00 -> 01 selects that row and changes the summary to Every day at 8:01 PM; Save exits. Source/contract tests prove there is no nested VirtualizedList. Full physical drag/fling acceptance was not established through the desktop automation adapter.",
+        "Final love-stable-entry.mp4 was decoded around 23.7-24.9 seconds at 15 samples/second into love-delivery-transition.png: content is visible at entry with a compact paper, does not expand to full height during the transitional keyboard frames, and remains usable when the software keyboard finishes. A native software Q key changes the text/count without dismissing the keyboard. Earlier geometry prototypes still exhibited the full-height counterexample; they are not final acceptance evidence.",
+        "Actual water component progresses to 54%, pauses on release, resumes to 100% and allows navigation afterward; its tool/flower/stream remain visible. The synthetic completion callback does not test actual credited-reward popup/transactions."
+      ],
+      "performance": {
+        "method": "Real Reanimated UI frame callbacks and separate JS RAF in a minified non-development native QA copy. No build/test/video recording during the scripted frame run. Twenty scripted native route opens (850ms on page, 500ms after back), observed only after the run, plus separate manual notification/water samples. Counts are not physical compositor frames.",
+        "finalLove20": {"artifact": "outputs/notification-love-midnight-2026-10-29/love-delivery-frames.json", "scriptedOpens": 20, "ui": {"samples": 1387, "averageFps": 49.27175843611032, "p50Ms": 16.666666507720947, "p95Ms": 24.53862476348877, "over50Ms": 38, "maximumMs": 291.4101667404175}, "js": {"samples": 1686, "averageFps": 59.89331450016754, "p50Ms": 16.66825008392334, "p95Ms": 17.22304105758667, "over50Ms": 1, "maximumMs": 68.68904209136963}, "osKeyboardDidShowEvents": 40, "keyboardEventNote": "OS notifications can occur multiple times per route/keyboard-host transition; this event count is not a count of distinct completed page opens."},
+        "notificationDiagnostic": {"artifact": "outputs/notification-love-midnight-2026-10-29/notification-frames.json", "ui": {"samples": 6863, "averageFps": 58.97318078958598, "p95Ms": 16.666667461395264, "over50Ms": 20, "maximumMs": 325.6931252479553}, "js": {"samples": 6970, "averageFps": 59.87974994973765, "p95Ms": 17.1947078704834, "over50Ms": 2, "maximumMs": 160.8112087249756}, "scope": "Opening, native accessibility observations and attempted scrolling/toggling; not a successful physical-fling performance certification."},
+        "waterDiagnostic": {"artifact": "outputs/notification-love-midnight-2026-10-29/water-frames.json", "ui": {"samples": 4145, "averageFps": 58.628005657708634, "p95Ms": 16.666667461395264, "over50Ms": 6, "maximumMs": 516.666666507721}, "js": {"samples": 4229, "averageFps": 59.81619042695185, "p95Ms": 16.955832958221436, "over50Ms": 1, "maximumMs": 216.02154159545898}, "scope": "Actual hold/pause/resume/completion component, with manual native accessibility observations and idle intervals. Not an isolated continuously-animating-only metric."},
+        "earlierRunsRetained": ["love-20-frames.json", "love-20-quiet-frames.json", "love-20-no-slide-frames.json", "love-20-final-frames.json"],
+        "interpretation": "The explicit blank mask/full-height oscillation was eliminated in final visual evidence. P95 and maximum native intervals are recorded, but average UI FPS did not materially improve across stress prototypes. Residual native slow frames remain, so this is not a zero-jank or all-entry-latency-target pass, nor a causal proof that all remaining cost is the OS keyboard."
+      },
+      "performanceLimits": [
+        "UI-thread callback intervals and JS RAF, not compositor/GPU presentation timestamps, physical-device haptics or an all-App certification.",
+        "Diagnostic keyboard stress runs still contained native slow frames; average FPS is not used to claim zero jank. Intermediate failed/worse runs remain in local artifacts rather than being discarded.",
+        "No build/domain tests ran concurrently during the frame samples. Some manual notification/water samples include native accessibility observations, which can add observer cost; their raw intervals are retained without asserting a precise causal attribution.",
+        "No Android native, physical iPhone/iPad, full production account E2E or arbitrary third-party keyboard guarantee."
+      ],
+      "artifactsDirectory": "outputs/notification-love-midnight-2026-10-29/",
+      "simulatorRestoredToShutdown": true
+    }
+  },
+  "release": {"newMigration": false, "apiDeploymentThisTurn": false, "appPublished": false, "gitCommitted": false, "activation": "Reload Metro or use a later client build. Vercel does not replace installed native UI."},
+  "standards": "docs/burrow-development-standards.md v1.50"
+}

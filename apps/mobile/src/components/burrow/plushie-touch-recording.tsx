@@ -2,7 +2,7 @@ import {useCallback,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {AppState,Text,View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {runOnJS,runOnUI,useSharedValue,useReducedMotion,type FrameInfo} from 'react-native-reanimated';
-import type {TouchClip,TouchEvent} from '@novame/domain';
+import {touchDuration,type TouchClip,type TouchEvent} from '@novame/domain';
 import {createTouchRecorder,type TouchRecordingCheckpoint} from '@/lib/plushie-touch-recorder';
 import type {BurrowArtAsset} from '@/lib/burrow-art-assets';
 import type {MajorUpdateBootstrap} from '@/lib/app-major-update-api';
@@ -17,9 +17,10 @@ export function PlushieTouchRecording({asset,photo,size,scope,onComplete,onInter
  onComplete:(clip:TouchClip)=>void;onInterrupted:()=>void;initial?:TouchRecordingCheckpoint|null;
  onCheckpoint?:(checkpoint:TouchRecordingCheckpoint)=>void;onStatus?:(status:RecordingStatus)=>void;width?:number;height?:number;bottom?:number;
 }){
- const [count,setCount]=useState(initial?.touches??0),[seconds,setSeconds]=useState(Math.ceil((60000-(initial?.elapsedMs??0))/1000));
+ const duration=touchDuration(initial?.version??3);
+ const [count,setCount]=useState(initial?.touches??0),[seconds,setSeconds]=useState(Math.ceil((duration-(initial?.elapsedMs??0))/1000));
  const [started,setStarted]=useState(initial?.started??false),[saveError,setSaveError]=useState(false),focused=useIsFocused(),reduced=useReducedMotion();
- const recorder=useRef(createTouchRecorder(initial,2)),live=useRef(true),accepting=useRef(false),done=useRef(false),elapsedJS=useRef(initial?.elapsedMs??0),savedAt=useRef(-1);
+ const recorder=useRef(createTouchRecorder(initial,3)),live=useRef(true),accepting=useRef(false),done=useRef(false),elapsedJS=useRef(initial?.elapsedMs??0),savedAt=useRef(-1);
  const handlers=useRef({onComplete,onInterrupted,onCheckpoint,onStatus});handlers.current={onComplete,onInterrupted,onCheckpoint,onStatus};
  const feedback=useSharedValue(initial?.touches??0),start=useSharedValue(-1),offset=useSharedValue(initial?.elapsedMs??0),clock=useSharedValue(initial?.elapsedMs??0),
   elapsedUI=useSharedValue(initial?.elapsedMs??0),sent=useSharedValue(false),
@@ -57,28 +58,28 @@ export function PlushieTouchRecording({asset,photo,size,scope,onComplete,onInter
  const tick=useCallback((elapsed:number,finish:boolean)=>{
   if(!live.current||done.current)return;elapsedJS.current=Math.max(elapsedJS.current,Math.floor(elapsed));
   recorder.current.advance(elapsed);setCount(recorder.current.touches);
-  setSeconds(Math.max(0,Math.ceil((60000-elapsed)/1000)));persist(finish);
+  setSeconds(Math.max(0,Math.ceil((duration-elapsed)/1000)));persist(finish);
   if(finish){
    // Completion uses the SAME logical active-time axis as recorded events,
    // not a separately rounded absolute UI start timestamp.
-   const clip=recorder.current.finishElapsed(60000);done.current=true;
+   const clip=recorder.current.finishElapsed(duration);done.current=true;
    if(clip)handlers.current.onComplete(clip);else handlers.current.onInterrupted();
   }
- },[persist]);
+ },[persist,duration]);
  const frame=useCallback((_m:ToyMotion,f:FrameInfo)=>{
   'worklet';if(!enabled.value||sent.value)return;
   if(resuming.value&&start.value<0)start.value=f.timestamp;
   if(start.value<0)return;
-  const elapsed=Math.min(60000,Math.max(elapsedUI.value,offset.value+Math.max(0,f.timestamp-start.value)));
+  const elapsed=Math.min(duration,Math.max(elapsedUI.value,offset.value+Math.max(0,f.timestamp-start.value)));
   elapsedUI.value=elapsed;clock.value=elapsed;
-  if(elapsed>=60000){sent.value=true;runOnJS(tick)(60000,true);}
+  if(elapsed>=duration){sent.value=true;runOnJS(tick)(duration,true);}
   else if(f.timestamp-last.value>=100){last.value=f.timestamp;runOnJS(tick)(elapsed,false);}
- },[clock,enabled,sent,resuming,start,offset,elapsedUI,last,tick,feedback,bursts]);
+ },[clock,enabled,sent,resuming,start,offset,elapsedUI,last,tick,feedback,bursts,duration]);
  const toyTop=height*.27,meterSize=Math.min(width*.39,height*.23);
  return <View testID="touch-recording-stage" style={{width,height}}>
   <View pointerEvents="none" style={{position:'absolute',top:height*.035,alignSelf:'center'}}><TouchHeartMeter count={count} size={meterSize} clock={clock} bursts={bursts} reduced={reduced}/></View>
   <View style={{position:'absolute',top:toyTop,left:0,width,height:height-toyTop}}>
-   <PlushieTouchToy asset={asset} photo={photo} size={size} quality="full" scope={scope} recording onInput={input} inputStart={start} inputOffset={offset} onFrame={frame}
+   <PlushieTouchToy asset={asset} photo={photo} size={size} quality="full" scope={scope} recording onInput={input} inputStart={start} inputOffset={offset} inputDuration={duration} onFrame={frame}
     containerStyle={{width,height:height-toyTop}} actionsStyle={{position:'absolute',top:height-bottom-78-toyTop,left:24,width:width-48}}/>
    {!reduced&&<View pointerEvents="none" style={{position:'absolute',top:0,left:(width-size)/2,width:size,height:size}}><TouchFlyingHearts clock={clock} bursts={bursts} size={size} travelY={height*.035+meterSize/2-toyTop-size*.42}/></View>}</View>
   {saveError&&<Text accessibilityRole="alert" style={{position:'absolute',bottom:bottom+94,left:24,right:24,textAlign:'center',color:'#7D251B',backgroundColor:'#FFF9EF',padding:8,borderRadius:12}}>Your recording is still here. Free up storage to save it; we’ll retry.</Text>}

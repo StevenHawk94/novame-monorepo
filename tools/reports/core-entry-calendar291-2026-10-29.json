@@ -1,0 +1,50 @@
+{
+  "date": "2026-10-29",
+  "status": "requested_entry_cache_changes_verified_and_api_released_with_performance_limits",
+  "authorization": "User requested core-entry performance work, no post-close touch lock, cache-first Photo History and execution of pending migrations/API after checks; user completed official Vercel login.",
+  "changes": {
+    "navigation": "Remove retained-tab full-screen exit shield. Only the translated outgoing host consumes covered touches; exposed destination/footer are live without awaiting the JS completion callback. Stale gesture generations remain fenced.",
+    "entry": "Standard native cards use 300ms; Affection mounts its narrow domain hub; Adventure entry heading/actions no longer wait for reveal delays. Reward/dialogue reveal behavior is unchanged.",
+    "care": "Paint the interactive scene first, prepare bounded completion visuals in idle time, reuse four immutable particle templates and avoid identical layout updates. Per-scene progress remains independent. Done preserves the completed card until native route removal.",
+    "history": "Metadata paints from a managed owner/relationship/version cache, with a 60-second freshness check deferred until idle. Persist at most 60 metadata rows without signed links/private paths/bytes and resume pagination from the last retained row. List and preview use the existing bounded private FILE cache, not signed URLs as image sources. Archive cache misses resolve through the owner history API, not the current-photo RPC.",
+    "privateFiles": "Recover generated private filenames under the current root after iOS container relocation, reject arbitrary URLs/paths/traversal and retain native decode verification, corruption recovery, identity fences and existing cleanup.",
+    "unchanged": "Coin amounts, quotas, economic domains, room ownership, paid verification, care cooldown, retention and Free seven-day history visibility. No new runtime dependency."
+  },
+  "verification": {
+    "domainIsolation": {"passed":1493,"failed":0,"cancelled":0,"durationMs":75028.199667,"log":"/private/tmp/burrow-core-entry-domain-release-final.log"},
+    "mobileTypes": {"exitCode":0,"log":"/private/tmp/burrow-core-entry-types-release-final.log"},
+    "sharedPhotoCacheAndOutbox": {"passed":28,"failed":0,"log":"/private/tmp/burrow-core-entry-shared-cache.log"},
+    "isolatedCalendarDatabase": {"passed":14,"failed":0,"engine":"PGlite synthetic data; real migration and guarded release SQL","log":"/private/tmp/burrow-core-entry-291-db-final.log"},
+    "apiBuild": {"exitCode":0,"nativeAvatarRuntimeCheck":true,"log":"/private/tmp/burrow-core-entry-api-build.log"},
+    "catalog": {"unchangedRelease":"5acf169b89ae03ad502a2f18797ae0e03b9aa59005e6e3104165845a63ff20f4","total":555,"active":496,"log":"/private/tmp/burrow-core-entry-catalog.log"},
+    "diffCheck": {"exitCode":0},
+    "nativeManual": {
+      "simulator":"Novame Home Edge QA / iOS 26.2 / D352C5DA-70B9-4875-96C0-0BA7EEF38CEC",
+      "bundle":"com.novame.coreentryqa",
+      "restoredToShutdown":true,
+      "filteredFatalLog":{"processId":60810,"matches":0,"log":"/private/tmp/burrow-core-entry-native-errors.log","scope":"Last 15 minutes, Unhandled/ReactNativeJS/Fatal filters only; not an assertion that all OS logs are empty."},
+      "data":"Synthetic owner/partner; repository icon photos; no real account, user photo, payment or business transaction.",
+      "observed":["Actual Home artwork and interactive hotspots","Affection tiles and back navigation","Adventure entry and return","All four care holds reach the correct own/partner completion text and Done returns Home","Cached History grid and full preview visibly render despite expired fixture URLs; preview closes to History"],
+      "scope":"Minified release JS/Hermes with actual shared native components/navigation/file cache. Business data/API/haptics/outbox are isolated seams. Home uses actual HomeArtScene, not the full production controller. Retained-tab late-callback/exposed-destination scenarios are additionally exercised in the real component test harness, not claimed as native finger latency measurements."
+    },
+    "nativePerformance": {
+      "sample":"outputs/core-entry-perf-2026-10-29/native-sample-delivery.json",
+      "sampleSha256":"46c6b0aac89ce8ec8f64967f7f8fcc34ca7d1dc05d1b6c2bcd459ca15cc19204",
+      "method":"Affection, Adventure, Digging, Carrot, Water, Leaf, Fertilizer, History: 20 opens/returns each, 160 total. UI runtime frame callback plus JS RAF. Builds/tests stopped during sampling; no screen recording. UI inspection itself and host scheduling remain sources of noise.",
+      "ui":{"intervals":9423,"fps":57.011192900859655,"p95Ms":16.666667461395264,"maxMs":167.02045822143555,"over50Ms":49},
+      "js":{"intervals":8574,"fps":51.85355506378008,"p95Ms":25.04716682434082,"maxMs":364.92566680908203,"over50Ms":302},
+      "byRouteUiFps":{"Affection":54.40842787598237,"Adventure":57.574777688398605,"Digging":56.359223299666304,"Carrot":58.35218093789417,"Water":56.21970920796757,"Leaf":57.870967742380564,"Fertilizer":58.450363196125906,"History":56.8446215130803},
+      "cachedHistory":{"metadataOrArchiveLinkRequests":0,"unexpectedCurrentPhotoSignRequests":0,"opens":20,"note":"Warm managed metadata persisted across isolated app reinstalls and current-root private-file recovery; normal stale metadata may still refresh once in the background without redownloading healthy files."},
+      "interpretation":"Functional delays/cover/cache fixes are verified. This is NOT zero-jank, an all-App/all-device certification or a controlled before/after FPS improvement claim. Earlier repeated samples varied; the final sample retains slow frames, especially Affection and Water. Physical iOS/Android profiling is still needed for a stronger frame-budget guarantee. Native end events overlap; do not infer first-pixel or finger-to-transition-end latency from their route labels."
+    }
+  },
+  "release": {
+    "migration290":"Already applied and source hash verified; not replayed.",
+    "migration291":{"applied":true,"sha256":"8a378fa39e498fc0b59a9feb226871f1ff9349ca338a50799429128f84499324","protectedSets":179,"protectedDataUnchanged":true,"existingPermissionsUnchanged":true,"unrelatedFunctionsUnchanged":true,"deploymentZoneChanges":0,"helperPermissions":"Four helpers deny anon/authenticated; service execute only. Two sidecars have RLS and no direct anon/authenticated read or service write.","privateEvidenceDirectory":"/private/tmp/burrow-calendar291.3F5mYc"},
+    "api":{"deployed":true,"deploymentId":"dpl_Djp5qreF1cjnMq4f8RFD5Pik7WCu","domain":"https://api.soulsayit.com","candidateUrl":"https://novame-monorepo-9zhpsf8y2-soulsayit.vercel.app","verifiedAt":"2026-10-30T05:51:10.804Z","verifiedUploadedSourceFiles":297,"removedSourceFiles":0,"cronsRetained":10,"unauthenticated401":["/api/vnext/bootstrap","/api/vnext/command","/api/vnext/room-photo","/api/cron/room-photo-cleanup","/api/activity","/api/notifications/preferences"],"privateEvidenceDirectory":"/private/tmp/burrow-photo286.GZHRkH","order":"Migration apply and permission verification -> production candidate without domain promotion -> source hashes/READY check -> promote -> formal alias, auth and cron verification"},
+    "calendarTransition":"Deployment grants no immediate extra allowance. First valid phone IANA-zone sync begins the approved held-date transition until the new zone's next midnight. Server timestamps remain authoritative.",
+    "compatibility":"API history adds updatedAt with immutable createdAt fallback and retains legacy signed URL fields. Updated client needed for held-date presentation and UI/cache fixes; reload Metro or use a subsequent app build.",
+    "appPublished":false,"adminDeployed":false,"gitCommitted":false
+  },
+  "limitations":["No claim that every App page or physical device is stutter-free; residual slow frames are recorded above.","Isolated SQL tests are not multi-connection concurrency stress testing.","No real production user write/payment/two-phone travel test was performed.","Shared file-cache budget remains 40 versions; eviction, corrupt/missing files, revoked identity or true cache misses can legitimately require a fresh authorized download."]
+}

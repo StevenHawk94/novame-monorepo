@@ -130,8 +130,8 @@ test('Plus timing repair remains wrapped and once-only; new metadata never retur
 });
 test('withdrawn rename is absent from the real catalog and no unshipped support version remains',async()=>{
  assert.equal((await q("select title from catalog_items where stable_id='burrow_kettle_01_07'"))[0].title,'Rabbit Carrots');
- assert.equal(h.release.release,'5acf169b89ae03ad502a2f18797ae0e03b9aa59005e6e3104165845a63ff20f4');
- assert.equal((await q('select count(*)::int n from burrow_shop_release_support where release=$1',[h.release.release]))[0].n,496);
+ assert.equal(h.release.release,JSON.parse(fs.readFileSync('catalog/approvals/shop-art-refresh-2026-10-30.json')).release);
+ assert.equal((await q('select count(*)::int n from burrow_shop_release_support where release=$1',[h.release.release]))[0].n,h.release.clients[h.release.release].length);
  assert.equal((await q("select count(*)::int n from burrow_shop_release_support where release='68b83c9113fa987a24a94414cdf34dc9a2f1e9e0c6ec1923ed807c28e1050f91'"))[0].n,0);
  assert.equal(fs.existsSync('supabase/migrations/20261029000290_reviewed_copy_client_support.sql'),false);
 });

@@ -7,7 +7,7 @@ import { interactBurrowToyWindow } from './app-major-update-api';
 import { sessionEpoch,sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { createToyInteractionBatcher, type ToyRecordQueue, type ToyRecordScope } from './toy-interaction-batcher';
 import { toyPhotoFor } from './burrow-toy-photos';
-import { burrowLocalDay } from './burrow-local-day';
+import { burrowEconomicDay } from './burrow-local-day';
 import { questProgress } from './quest-progress-store';
 import { coinRewardDefinitelyRejected } from './coin-reward-store';
 import type { ToyRecordBatch } from './toy-interaction-batcher';
@@ -75,6 +75,6 @@ export function recordToyInteraction(toyId?:string){
   const at=Date.parse(data.serverNow)+Math.max(0,burrowClock()-state.receivedAt);
   if(!Number.isFinite(at))return;
   batcher.enqueue(scope,{toyId,photoId:photo.id,occurredAt:new Date(at).toISOString(),
-    localDate:burrowLocalDay(at,data.economicTimezone ?? data.profile.timezone_name)});
+    localDate:burrowEconomicDay(data,at)});
 }
 export function flushToyInteractions(){void batcher.flush();}

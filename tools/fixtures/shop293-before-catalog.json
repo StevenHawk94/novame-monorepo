@@ -1,0 +1,2964 @@
+[
+  {
+    "digest": "fa714a2a849770c09114d6e4b790d6ba",
+    "id": "burrow_art_cabinets_03",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "7517bf8b77ed2b305f3e21beb30b6e2ed7b3e6998ce4a44deff13e39fe45bee3",
+        "file": "burrow-webp/room decoration/Dresser/Copper.webp",
+        "ordinal": 3,
+        "productId": "burrow_art_cabinets_03",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Copper",
+        "artOrdinal": 3,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_cabinets_03",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Copper",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "bb464f59ffad27ab3ab31f9388a7790f",
+    "id": "burrow_art_cabinets_04",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "c58e69da46b9d01c23a7c29dcb766b77e6a4079e1fc8d4b3ab69ad64da41baf1",
+        "file": "burrow-webp/room decoration/Dresser/Art Deco.webp",
+        "ordinal": 4,
+        "productId": "burrow_art_cabinets_04",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Art Deco",
+        "artOrdinal": 4,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_04",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Art Deco",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "4fbb36a314f7ce98e663d3abe35cff72",
+    "id": "burrow_art_cabinets_05",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "f6b59103700bf370b1991bb5d9759a13aecdb503c6b7992858ee88a6bb535ca6",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_05/original.webp",
+        "ordinal": 5,
+        "productId": "burrow_art_cabinets_05",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Powder Blue",
+        "artOrdinal": 5,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_cabinets_05",
+      "status": "retired",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Powder Blue",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "cbb855ec1f2e7c39de2d0abd4fbeda4d",
+    "id": "burrow_art_cabinets_06",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "826e29b3ce299cb0729a5d9baa8eb4c6d3c857d27dcbbb9795c6635911504379",
+        "file": "burrow-webp/room decoration/Dresser/Bubblegum.webp",
+        "ordinal": 6,
+        "productId": "burrow_art_cabinets_06",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Bubblegum",
+        "artOrdinal": 6,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 80,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_06",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Bubblegum",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "409555d2dc19c5c4f0a221367bb6c940",
+    "id": "burrow_art_cabinets_07",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "8a0d42c0d5c691e15dcbd598f1e16ac6be04676ad8eefad398b6cd81cdae14eb",
+        "file": "burrow-webp/room decoration/Dresser/Lilac.webp",
+        "ordinal": 7,
+        "productId": "burrow_art_cabinets_07",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Lilac",
+        "artOrdinal": 7,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 100,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_07",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Lilac",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "b1f55aba6af28076006724e6df972780",
+    "id": "burrow_art_cabinets_08",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "aacf4599201ff610c197cee74f662395d28259f9e6fcf7a2502c650ee2bc9354",
+        "file": "burrow-webp/room decoration/Dresser/Blossom.webp",
+        "ordinal": 8,
+        "productId": "burrow_art_cabinets_08",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Blossom",
+        "artOrdinal": 8,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_cabinets_08",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Blossom",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "0561621322d5982b5d60aca3fe1803b9",
+    "id": "burrow_art_cabinets_09",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "052544a48965725463f8aab055f70bfd7e2a3860c730176e0646059589ac7993",
+        "file": "burrow-webp/room decoration/Dresser/Cocoa.webp",
+        "ordinal": 9,
+        "productId": "burrow_art_cabinets_09",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Cocoa",
+        "artOrdinal": 9,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 100,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_09",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Cocoa",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "b2945c523a95f3a43d41330fa82dcacf",
+    "id": "burrow_art_cabinets_10",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "804d93a196aadb1ab72643d95b593e4fc5775f91152b138ddf61f77a3f271768",
+        "file": "burrow-webp/room decoration/Dresser/Cottage.webp",
+        "ordinal": 10,
+        "productId": "burrow_art_cabinets_10",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Cottage",
+        "artOrdinal": 10,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 500,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_10",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Cottage",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "1e0c0d7085b3f2b7ec46c1d386a739a9",
+    "id": "burrow_art_cabinets_11",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "63a12a2ccaa8c89f813ac55e3053dadea351235c624fd2bdd80c09d8bb288e0f",
+        "file": "burrow-webp/room decoration/Dresser/Harbor.webp",
+        "ordinal": 11,
+        "productId": "burrow_art_cabinets_11",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Harbor",
+        "artOrdinal": 11,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_11",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Harbor",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "e6fe3e2e3916de6ac4f2410b78a0f510",
+    "id": "burrow_art_cabinets_12",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "94a9ecdf093e7e7179c67083a22e7fada4a9d3504bd4e2534e16a84606dabab0",
+        "file": "burrow-webp/room decoration/Dresser/Honey.webp",
+        "ordinal": 12,
+        "productId": "burrow_art_cabinets_12",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Honey",
+        "artOrdinal": 12,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 80,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_12",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Honey",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "2835c8acb8e332cd02958f1854486cce",
+    "id": "burrow_art_cabinets_13",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "8fbe25132606dbfea012f3600cdbf34299a4f8afcbb2bcf50fef58ebe49916c4",
+        "file": "burrow-webp/room decoration/Dresser/Jade.webp",
+        "ordinal": 13,
+        "productId": "burrow_art_cabinets_13",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Jade",
+        "artOrdinal": 13,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_13",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Jade",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "cdfded3a26231c16033dfa394878970f",
+    "id": "burrow_art_cabinets_14",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "8f308f0684ed3f1915aff957eabd69921284ba75651a99773463ca9a7cb1758a",
+        "file": "burrow-webp/room decoration/Dresser/Meadow.webp",
+        "ordinal": 14,
+        "productId": "burrow_art_cabinets_14",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Meadow",
+        "artOrdinal": 14,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_cabinets_14",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Meadow",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "005b12fca9bbc4f9ebfef26867b87238",
+    "id": "burrow_art_cabinets_15",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "d3c59f675a5fb17e147dae779ef5e09b0480ae5647b432eca98e0f546880c961",
+        "file": "burrow-webp/room decoration/Dresser/Mint.webp",
+        "ordinal": 15,
+        "productId": "burrow_art_cabinets_15",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Mint",
+        "artOrdinal": 15,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 50,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_15",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Mint",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "4a8d1e3d7fb0602e886eb101b1d9108c",
+    "id": "burrow_art_cabinets_16",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "3a234202ca2440a2b1ea7838333bbeadc5fb4e900d4a64461d785c64bc0d4dc3",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_16/original.webp",
+        "ordinal": 16,
+        "productId": "burrow_art_cabinets_16",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Monochrome",
+        "artOrdinal": 16,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_cabinets_16",
+      "status": "retired",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Monochrome",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "1fbab7d12bd181b6edcf15d96f6f9a53",
+    "id": "burrow_art_cabinets_17",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "ed51bc4791b508d529f6931caebb71935bb24fba73097203a5ae5392000f146b",
+        "file": "burrow-webp/room decoration/Dresser/Moonbeam.webp",
+        "ordinal": 17,
+        "productId": "burrow_art_cabinets_17",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Moonbeam",
+        "artOrdinal": 17,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_17",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Moonbeam",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "fecd2d90a24e79686349545c1767f82c",
+    "id": "burrow_art_cabinets_18",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "c6c80f4be30731a85a8a218d30fa55a5075a700632afc767bbda12d8deba7619",
+        "file": "burrow-webp/retired-shop/burrow_art_cabinets_18/original.webp",
+        "ordinal": 18,
+        "productId": "burrow_art_cabinets_18",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Oat",
+        "artOrdinal": 18,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_cabinets_18",
+      "status": "retired",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Oat",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "5dbfde2c43dc760381503dd5d5ebc0ce",
+    "id": "burrow_art_cabinets_19",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "0f04c0d62d4647334a680dd6d47d3cb763e75ef5c2bcd8f5cce46cb7680a84f6",
+        "file": "burrow-webp/room decoration/Dresser/Retro.webp",
+        "ordinal": 19,
+        "productId": "burrow_art_cabinets_19",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Retro",
+        "artOrdinal": 19,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_cabinets_19",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Retro",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "6fe8362734c3bb147a5c2c9132f2ca2d",
+    "id": "burrow_art_cabinets_20",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "42c82669324b3d664148e4d8769bd96d2033eb72f2449720da11a6a32ff5bdfc",
+        "file": "burrow-webp/room decoration/Dresser/Ripple.webp",
+        "ordinal": 20,
+        "productId": "burrow_art_cabinets_20",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Ripple",
+        "artOrdinal": 20,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_cabinets_20",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Ripple",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "4cf9afdf03d3e54b2f65dd8ed4f1d453",
+    "id": "burrow_art_cabinets_21",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "6971325482633dacedd5c58c3790c54f01f9eeb0c6bcda3cff51d007dfbe7616",
+        "file": "burrow-webp/room decoration/Dresser/Starlight.webp",
+        "ordinal": 21,
+        "productId": "burrow_art_cabinets_21",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Starlight",
+        "artOrdinal": 21,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_cabinets_21",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Starlight",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "b32fdfce972ba508ca6b2774f9e3e6e1",
+    "id": "burrow_art_cabinets_22",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "910a38d4bd4f4a7f5b979c48daf64b5fe6d7c68fc6a468100e7a46dcd1d79b7b",
+        "file": "burrow-webp/room decoration/Dresser/Sunrise.webp",
+        "ordinal": 22,
+        "productId": "burrow_art_cabinets_22",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Sunrise",
+        "artOrdinal": 22,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_cabinets_22",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Sunrise",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "ef5b94f72725664f369b42668e097c11",
+    "id": "burrow_art_cabinets_23",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "970024854d2a9e28d3975c297decf6c830f540cb59ab01a7aad9bc21f7069f87",
+        "file": "burrow-webp/room decoration/Dresser/Terracotta.webp",
+        "ordinal": 23,
+        "productId": "burrow_art_cabinets_23",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Terracotta",
+        "artOrdinal": 23,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_cabinets_23",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Terracotta",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "934550310aaad8d54c8e3d0b5b663b56",
+    "id": "burrow_art_couple_dolls_03",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "b0726548d7d06970da6c70f6291389b94fb6d9bd2af26157613adce9048262ea",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Ballerina.webp",
+        "ordinal": 3,
+        "productId": "burrow_art_couple_dolls_03",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Ballerina",
+        "artOrdinal": 3,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 200,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_03",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Ballerina",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "3d7efea5de03371e95d9d79eecb6b00c",
+    "id": "burrow_art_couple_dolls_04",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "6645d8e63e039d5a7dbe2edb1d92da21bd26ac0f831c3d2d62d78ea3442fcdd7",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Baseball Player.webp",
+        "ordinal": 4,
+        "productId": "burrow_art_couple_dolls_04",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Baseball Player",
+        "artOrdinal": 4,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 80,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_04",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Baseball Player",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "11ccd8fd961e50027cf6a3aa537478a1",
+    "id": "burrow_art_couple_dolls_05",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "9491e010e6938aabc63e00f55c830e18b5d4690295a4ed405bc00031eb1fc07a",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Bunny Babe.webp",
+        "ordinal": 5,
+        "productId": "burrow_art_couple_dolls_05",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Bunny Babe",
+        "artOrdinal": 5,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 200,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_05",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Bunny Babe",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "9c9e4fc0fcb7f6c6c3047ae62fe98e97",
+    "id": "burrow_art_couple_dolls_06",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "ba57d6c59aeabb0ca24f8a3f900625bd36891fc546e4688ff6e2fe2e5f22c0fa",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Cheerleader.webp",
+        "ordinal": 6,
+        "productId": "burrow_art_couple_dolls_06",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Cheerleader",
+        "artOrdinal": 6,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_06",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Cheerleader",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "8328fe45fad6119e05e921462fda243d",
+    "id": "burrow_art_couple_dolls_07",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "bb56f67e4fdd721e4bbe75ad13ae5a2718fa0803771eabd9e48d2ce3d9a04584",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Cowboy.webp",
+        "ordinal": 7,
+        "productId": "burrow_art_couple_dolls_07",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Cowboy",
+        "artOrdinal": 7,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_couple_dolls_07",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Cowboy",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "5eeb4512737efedbe1a75e038701d636",
+    "id": "burrow_art_couple_dolls_08",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "e7a856787301e03bc1757ab9222eb06bc1e5ce8b49f1f5f330a4e8312fd878ba",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Cowgirl.webp",
+        "ordinal": 8,
+        "productId": "burrow_art_couple_dolls_08",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Cowgirl",
+        "artOrdinal": 8,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_couple_dolls_08",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Cowgirl",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "c477aafb670cf8b001f2b9ddde40c0c4",
+    "id": "burrow_art_couple_dolls_09",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "478e54e2babc12385e6a524ab25091ef3ac19ac4024a471f5d5fced2684e3e2f",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Disco Queen.webp",
+        "ordinal": 9,
+        "productId": "burrow_art_couple_dolls_09",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Disco Queen",
+        "artOrdinal": 9,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 300,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_09",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Disco Queen",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "1313717eb0e10690cbd5e1ee65ddbe7c",
+    "id": "burrow_art_couple_dolls_10",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "7e46cfc66c1dfc231ea693993da502d7e14f0650b1d1d60451f830a016fe2911",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Farm Girl.webp",
+        "ordinal": 10,
+        "productId": "burrow_art_couple_dolls_10",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Farm Girl",
+        "artOrdinal": 10,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_10",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Farm Girl",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "090097e370af6e1e3514cd2586b6c794",
+    "id": "burrow_art_couple_dolls_11",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "d5495fd8f43b34d279c9165f49bacdbd4e94f0ce12310c4f7b36f4d90bd7817c",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Festival Girl.webp",
+        "ordinal": 11,
+        "productId": "burrow_art_couple_dolls_11",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Festival Girl",
+        "artOrdinal": 11,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_couple_dolls_11",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Festival Girl",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "2ab002b411cb3eb486ac40a68095ad07",
+    "id": "burrow_art_couple_dolls_12",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "1316de7eaf6410429635ed72f35c4fd09dc4f1442d53eecb041fce6c46cd42f5",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Fitness Coach.webp",
+        "ordinal": 12,
+        "productId": "burrow_art_couple_dolls_12",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Fitness Coach",
+        "artOrdinal": 12,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 80,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_12",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Fitness Coach",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "b351118338240d7725d8cecee2c2eaa5",
+    "id": "burrow_art_couple_dolls_13",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "cb7eaf4522d4e0ca2fd513134ff9a3f225c7b800f7854e71aab2c21bc7cca0ca",
+        "file": "burrow-webp/room decoration/interative toys on dresser/French Maid.webp",
+        "ordinal": 13,
+        "productId": "burrow_art_couple_dolls_13",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "French Maid",
+        "artOrdinal": 13,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 300,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_13",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "French Maid",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "586a2f10d78b791bfa8eac2487b82b1a",
+    "id": "burrow_art_couple_dolls_14",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "b908253fad5c2d85dbcf5407c51a659c051d860c47b2ca8e57d26563ba9734c9",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Gym Bro.webp",
+        "ordinal": 14,
+        "productId": "burrow_art_couple_dolls_14",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Gym Bro",
+        "artOrdinal": 14,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_14",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Gym Bro",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "6fd0ed01c7cd342c6d2203e5a83bf061",
+    "id": "burrow_art_couple_dolls_15",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "9475d46ca37caf64c786cd8350688579a2210e124bee20efde25c907da5af5aa",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Heart Boxers.webp",
+        "ordinal": 15,
+        "productId": "burrow_art_couple_dolls_15",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Heart Boxers",
+        "artOrdinal": 15,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 100,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_15",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Heart Boxers",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "7d57a319c83d9f738248f1f07cbf88cf",
+    "id": "burrow_art_couple_dolls_16",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "30e9443b8ae07cda834909b628941cbe3e9660c41b37f325110147d8b377aefa",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Lingerie Babe.webp",
+        "ordinal": 16,
+        "productId": "burrow_art_couple_dolls_16",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Lingerie Babe",
+        "artOrdinal": 16,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 300,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_16",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Lingerie Babe",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "4669d385652b7bc2d58aacb52694ffc1",
+    "id": "burrow_art_couple_dolls_17",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "2004c4b870eb03bfad2a489871954cf370e530cdfba072609303bfec28cf6acc",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Lumberjack.webp",
+        "ordinal": 17,
+        "productId": "burrow_art_couple_dolls_17",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Lumberjack",
+        "artOrdinal": 17,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_couple_dolls_17",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Lumberjack",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "e10727b7612a49a1ffa52f22bff26c18",
+    "id": "burrow_art_couple_dolls_18",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "fd970e3bf458243e28d5f195a4d84b243a704806e1b2539f61da35be508ac225",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Mermaid.webp",
+        "ordinal": 18,
+        "productId": "burrow_art_couple_dolls_18",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Mermaid",
+        "artOrdinal": 18,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 500,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_couple_dolls_18",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Mermaid",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "64d7ca80bf118733f814e6ee8aeba558",
+    "id": "burrow_art_couple_dolls_19",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "684aea50af11dc554c2ba7aff7765dd96ba11063ecc712e9506fced8a312b8d5",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Prom Queen.webp",
+        "ordinal": 19,
+        "productId": "burrow_art_couple_dolls_19",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Prom Queen",
+        "artOrdinal": 19,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 500,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_couple_dolls_19",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Prom Queen",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "f5d22025f214e9f6f4f5f1ed21c2bf48",
+    "id": "burrow_art_couple_dolls_20",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "02725e72031c8697e8e67df753b5d8616549168169200a9a1ff651e5e1faeea5",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Red Riding Hood.webp",
+        "ordinal": 20,
+        "productId": "burrow_art_couple_dolls_20",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Red Riding Hood",
+        "artOrdinal": 20,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 200,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_20",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Red Riding Hood",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "2ae207dff95ff44a72562ee238d7ee4a",
+    "id": "burrow_art_couple_dolls_21",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "7077ea6e4019d355f8437dbe5dc08ffe326c119579e01f777a736e0babc2cfff",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Retro Waitress.webp",
+        "ordinal": 21,
+        "productId": "burrow_art_couple_dolls_21",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Retro Waitress",
+        "artOrdinal": 21,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_21",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Retro Waitress",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "0cc117bccac3686400415dcfea092321",
+    "id": "burrow_art_couple_dolls_22",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "3c72dc38899880569ecb3646f0a7236164e62b0b6b88228ef169a5bbfd476587",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Rugby Guy.webp",
+        "ordinal": 22,
+        "productId": "burrow_art_couple_dolls_22",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Rugby Guy",
+        "artOrdinal": 22,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 50,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_22",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Rugby Guy",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "fd5e01f9d4a1660484c738ae91de59a2",
+    "id": "burrow_art_couple_dolls_23",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "59367b585f2e3d7e30868944d77b1ceb0520429453557c5837ab7fdd56bc15ba",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Sailor Girl.webp",
+        "ordinal": 23,
+        "productId": "burrow_art_couple_dolls_23",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Sailor Girl",
+        "artOrdinal": 23,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_couple_dolls_23",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Sailor Girl",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "e5fc683bb89c931af199ec9e874391cd",
+    "id": "burrow_art_couple_dolls_24",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "62109e593e2930ec57dcfbbdd00a375ef699c3e61ec959713bca13f6856a3302",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Sailor Man.webp",
+        "ordinal": 24,
+        "productId": "burrow_art_couple_dolls_24",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Sailor Man",
+        "artOrdinal": 24,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_couple_dolls_24",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Sailor Man",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "45c4245f5c75a2401872d697e1f32530",
+    "id": "burrow_art_couple_dolls_25",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "e17d6c6c0d72867d2a46611b290e0f4023dade5c395d539ccdb8980aa285f741",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Sleepy Head.webp",
+        "ordinal": 25,
+        "productId": "burrow_art_couple_dolls_25",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Sleepy Head",
+        "artOrdinal": 25,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 50,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_25",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Sleepy Head",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "5a43251aef01ad6545e58edfadb472da",
+    "id": "burrow_art_couple_dolls_26",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "3e2c927bd7c8bb71022230603548e4b0c6b9feb2df51d093a8a5eb1de5869aa3",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Spa Girl.webp",
+        "ordinal": 26,
+        "productId": "burrow_art_couple_dolls_26",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Spa Girl",
+        "artOrdinal": 26,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_couple_dolls_26",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Spa Girl",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "862b81f24e7d21c399dc1fb3a85584e6",
+    "id": "burrow_art_couple_dolls_27",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "3293de7e10f0999340880dc9821b41eda4d38d705845dd3ac1f3717f79dc6f2d",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Super Hero.webp",
+        "ordinal": 27,
+        "productId": "burrow_art_couple_dolls_27",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Super Hero",
+        "artOrdinal": 27,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 500,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_27",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Super Hero",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "a92e113d3d5ccd9b4d4e441b38451e5e",
+    "id": "burrow_art_couple_dolls_28",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "7484dc26b7ac43bc68ca4d30ba841845666de9529ceee7b8b0740d770d7a65d4",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Surfer Boy.webp",
+        "ordinal": 28,
+        "productId": "burrow_art_couple_dolls_28",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Surfer Boy",
+        "artOrdinal": 28,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_28",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Surfer Boy",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "3987229d67fee15716f7313f66a5f23b",
+    "id": "burrow_art_couple_dolls_29",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "9e7c48fa8802e8189c2120256f6696599c37ad5f73f39c01e8703cc1469d5de3",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Witch.webp",
+        "ordinal": 29,
+        "productId": "burrow_art_couple_dolls_29",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-04T12:47:40.635495+00:00",
+      "description": "A decoration for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Witch",
+        "artOrdinal": 29,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 500,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_29",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Witch",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "6fe7f938aaddb3d5fdcccd39129aa3ae",
+    "id": "burrow_art_couple_dolls_30",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "e5710c3dd1f23ba4cde81ea9267242438e1850fa80e97cba3f8e6cbd740de60a",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Racing Ace.webp",
+        "ordinal": 30,
+        "productId": "burrow_art_couple_dolls_30",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-15T12:07:58.066482+00:00",
+      "description": "An interactive toy for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Racing Ace",
+        "artOrdinal": 30,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_30",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Racing Ace",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "9414805752301fb48cda40aa85c002fb",
+    "id": "burrow_art_couple_dolls_31",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "174c381a76bbbc58224b1429362269f4d34d5896978f5f91ace06498d2a6c739",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Rockstar.webp",
+        "ordinal": 31,
+        "productId": "burrow_art_couple_dolls_31",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-15T12:07:58.066482+00:00",
+      "description": "An interactive toy for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Rockstar",
+        "artOrdinal": 31,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_31",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Rockstar",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "dfbfefe9a17ac65e95a2b9190be9d7a6",
+    "id": "burrow_art_couple_dolls_32",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "0613d6810f18a8ed4a4b5d71edb27f73b5525c6951217d70c44fe8acdc4ad87a",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Skater Boy.webp",
+        "ordinal": 32,
+        "productId": "burrow_art_couple_dolls_32",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-15T12:07:58.066482+00:00",
+      "description": "An interactive toy for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Skater Boy",
+        "artOrdinal": 32,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_32",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Skater Boy",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "f27cd2a5197abcab07e7b1b9dad5da8b",
+    "id": "burrow_art_couple_dolls_33",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "a89fc3d2a6a6b73ecc2f45b01a8ba7b78e322a198e7c2790b449c01d16a69739",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Y2K Idol.webp",
+        "ordinal": 33,
+        "productId": "burrow_art_couple_dolls_33",
+        "renderer": "bundled"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-10-15T12:07:58.066482+00:00",
+      "description": "An interactive toy for your Burrow.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Y2K Idol",
+        "artOrdinal": 33,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_couple_dolls_33",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "title": "Y2K Idol",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "e1f00e3803cf22e0034863529a81e3ec",
+    "id": "burrow_art_light_strings_01",
+    "row": {
+      "asset": {
+        "artCategory": "light_strings",
+        "bundledArtHash": "d7f3f88db67ba8567c03c7c0d2ce5624e0e5e3b446fa63d6992cb4a45502b2dc",
+        "file": "burrow-webp/room decoration/light string/Default-Classic.webp",
+        "ordinal": 1,
+        "productId": "burrow_art_light_strings_01",
+        "renderer": "bundled"
+      },
+      "category": "light_strings",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Classic",
+        "artOrdinal": 1,
+        "catalogManaged": true,
+        "slot": "light_string",
+        "starter": true
+      },
+      "plus_only": false,
+      "price": 0,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_light_strings_01",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "title": "Classic",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "be083401c7937931670372d22d466ef4",
+    "id": "burrow_art_light_strings_02",
+    "row": {
+      "asset": {
+        "artCategory": "light_strings",
+        "bundledArtHash": "c29e3cae595ba35d07666820b21988a9ca0093fbf0f3745f571a78f1a2497a8b",
+        "file": "burrow-webp/room decoration/light string/Lantern.webp",
+        "ordinal": 2,
+        "productId": "burrow_art_light_strings_02",
+        "renderer": "bundled"
+      },
+      "category": "light_strings",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Lantern",
+        "artOrdinal": 2,
+        "catalogManaged": true,
+        "slot": "light_string",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_light_strings_02",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "title": "Lantern",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "20f517ba07411e58c292ceef0858db95",
+    "id": "burrow_art_light_strings_03",
+    "row": {
+      "asset": {
+        "artCategory": "light_strings",
+        "bundledArtHash": "524932f2ad1f817c8d252c0eb37a2314ab804f98a3fa63b6a97e3efb78b5e386",
+        "file": "burrow-webp/room decoration/light string/Star.webp",
+        "ordinal": 3,
+        "productId": "burrow_art_light_strings_03",
+        "renderer": "bundled"
+      },
+      "category": "light_strings",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Star",
+        "artOrdinal": 3,
+        "catalogManaged": true,
+        "slot": "light_string",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_light_strings_03",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "title": "Star",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "b544430d2bced167ed71a5021c30dcb4",
+    "id": "burrow_art_light_strings_04",
+    "row": {
+      "asset": {
+        "artCategory": "light_strings",
+        "bundledArtHash": "5e095dfac966038ca6cb1af2a8ad4ea962378fca8e3059be66d64977e4b10412",
+        "file": "burrow-webp/room decoration/light string/Heart.webp",
+        "ordinal": 4,
+        "productId": "burrow_art_light_strings_04",
+        "renderer": "bundled"
+      },
+      "category": "light_strings",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Heart",
+        "artOrdinal": 4,
+        "catalogManaged": true,
+        "slot": "light_string",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 300,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_light_strings_04",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "title": "Heart",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "1813da6ca50c3f7b9d06cc9159b24f91",
+    "id": "burrow_art_light_strings_05",
+    "row": {
+      "asset": {
+        "artCategory": "light_strings",
+        "bundledArtHash": "bb68c93d8603fb811138342d8ddb5342dc1279cc47cd65eaf894587fca4ae77a",
+        "file": "burrow-webp/room decoration/light string/Daisy.webp",
+        "ordinal": 5,
+        "productId": "burrow_art_light_strings_05",
+        "renderer": "bundled"
+      },
+      "category": "light_strings",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Daisy",
+        "artOrdinal": 5,
+        "catalogManaged": true,
+        "slot": "light_string",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "burrow_art_light_strings_05",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "title": "Daisy",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "fabe6542c4615fb201c3afbffbdb8e5c",
+    "id": "burrow_art_light_strings_06",
+    "row": {
+      "asset": {
+        "artCategory": "light_strings",
+        "bundledArtHash": "e42755e3f0a6da06934a696591c9eb9fc39199510433b20f5d08d517d37d2c56",
+        "file": "burrow-webp/room decoration/light string/Mushroom.webp",
+        "ordinal": 6,
+        "productId": "burrow_art_light_strings_06",
+        "renderer": "bundled"
+      },
+      "category": "light_strings",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Mushroom",
+        "artOrdinal": 6,
+        "catalogManaged": true,
+        "slot": "light_string",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 200,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_light_strings_06",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "title": "Mushroom",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "7db2adaa6b56e3f885f0cb6b9a505194",
+    "id": "burrow_art_light_strings_07",
+    "row": {
+      "asset": {
+        "artCategory": "light_strings",
+        "bundledArtHash": "b385b616ad2dc1480f7391d2c2ee115bdfcb067bfc4de4f0b990027da5313dab",
+        "file": "burrow-webp/room decoration/light string/Dewdrop.webp",
+        "ordinal": 7,
+        "productId": "burrow_art_light_strings_07",
+        "renderer": "bundled"
+      },
+      "category": "light_strings",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Dewdrop",
+        "artOrdinal": 7,
+        "catalogManaged": true,
+        "slot": "light_string",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 150,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 2,
+      "stable_id": "burrow_art_light_strings_07",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "title": "Dewdrop",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "c06d47e0fac6db9b880d4d884608ecfe",
+    "id": "burrow_art_light_strings_08",
+    "row": {
+      "asset": {
+        "artCategory": "light_strings",
+        "bundledArtHash": "727a661f7caf85579e186c3af458934a72cc3f0374f38b872fb6e86e8d094262",
+        "file": "burrow-webp/room decoration/light string/Moon.webp",
+        "ordinal": 8,
+        "productId": "burrow_art_light_strings_08",
+        "renderer": "bundled"
+      },
+      "category": "light_strings",
+      "created_at": "2026-09-29T16:19:02.948572+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Moon",
+        "artOrdinal": 8,
+        "catalogManaged": true,
+        "slot": "light_string",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 120,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "burrow_art_light_strings_08",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "light_strings"
+      ],
+      "title": "Moon",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "6ab8073d7b2ad14e60583e84db8cd615",
+    "id": "placeholder_couple_dolls_01",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "98f391716aea6e4778f1275c8fd2253c54f41ccbf385cca18f367f06facd0766",
+        "file": "burrow-webp/room decoration/interative toys on dresser/Default-Love Bunny.webp",
+        "ordinal": 1,
+        "productId": "placeholder_couple_dolls_01",
+        "renderer": "bundled",
+        "symbol": "couple_doll"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-09-28T04:29:43.45377+00:00",
+      "description": "",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Love Bunny",
+        "artOrdinal": 1,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": true
+      },
+      "plus_only": false,
+      "price": 0,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "placeholder_couple_dolls_01",
+      "status": "active",
+      "tags": [],
+      "title": "Love Bunny",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  },
+  {
+    "digest": "3e4aef8ee521007d6b82340d4dee243e",
+    "id": "placeholder_couple_dolls_02",
+    "row": {
+      "asset": {
+        "artCategory": "couple_dolls",
+        "bundledArtHash": "066bd0992ca4f2cb09182b6b6920b129c7b075dce2f472a9589d91c9ff25a64d",
+        "file": "burrow-webp/room decoration/interative toys on dresser/BBQ Dad.webp",
+        "ordinal": 2,
+        "productId": "placeholder_couple_dolls_02",
+        "renderer": "bundled",
+        "symbol": "couple_doll"
+      },
+      "category": "couple_dolls",
+      "created_at": "2026-09-28T04:29:43.45377+00:00",
+      "description": "",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "BBQ Dad",
+        "artOrdinal": 2,
+        "catalogManaged": true,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 100,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "placeholder_couple_dolls_02",
+      "status": "active",
+      "tags": [],
+      "title": "BBQ Dad",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "0d1560b7709e92ab825590dac4fcf36b",
+    "id": "placeholder_storage_02",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "4b184b760f41440d35b276b60b5e230ebee707e5b8f638f919f7b66db8894aa3",
+        "file": "burrow-webp/room decoration/Dresser/Ivory.webp",
+        "ordinal": 2,
+        "productId": "placeholder_storage_02",
+        "renderer": "bundled",
+        "symbol": "chest"
+      },
+      "category": "cabinets",
+      "created_at": "2026-09-28T04:29:42.910354+00:00",
+      "description": "",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Ivory",
+        "artOrdinal": 2,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 50,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "placeholder_storage_02",
+      "status": "active",
+      "tags": [
+        "storage",
+        "placeholder"
+      ],
+      "title": "Ivory",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "eb6d687147c559f534fa4f770d3380ef",
+    "id": "shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "9a134c2aa70249d211019e6f89c170ca483cde4bbc8944f982c67fb454f1fbe1",
+        "file": "burrow-webp/room decoration/Dresser/04_Orange_Lattice.webp",
+        "ordinal": 26,
+        "productId": "shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Orange Lattice",
+        "artOrdinal": 26,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 300,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Orange Lattice",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "616fa8cd569432796750b711aa65f855",
+    "id": "shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "188e2323e2c1c45b00503283de6a07e2f00842ff3ef532c6a5709a61f30e2b8e",
+        "file": "burrow-webp/room decoration/Dresser/Rustic_Walnut.webp",
+        "ordinal": 33,
+        "productId": "shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Rustic Walnut",
+        "artOrdinal": 33,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 500,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Rustic Walnut",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "cd0405c0ab17d99b3f9703f3f13ec278",
+    "id": "shop:cabinets:1f5be4aa-50f7-4ab8-8f22-ba68736e0905",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "72c15f6d6ffce77ddee3d892825626482613d0ac17f6ea6265c3b9ab504a23a6",
+        "file": "burrow-webp/room decoration/Dresser/09_Mustard_Minimal.webp",
+        "ordinal": 29,
+        "productId": "shop:cabinets:1f5be4aa-50f7-4ab8-8f22-ba68736e0905",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Mustard Minimal",
+        "artOrdinal": 29,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:1f5be4aa-50f7-4ab8-8f22-ba68736e0905",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Mustard Minimal",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "2bfed0d80a0ef042b85af9ac7dcdef8f",
+    "id": "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "c02f83c49339657100bc4451f573c5d37ee9b2b206ee4a0dd6521e1f623038f4",
+        "file": "burrow-webp/room decoration/Dresser/12_Brick_Red_Brass.webp",
+        "ordinal": 32,
+        "productId": "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Brick Red Brass",
+        "artOrdinal": 32,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 200,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Brick Red Brass",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "52914b02687ae7b8b4dc0cd1aec099fa",
+    "id": "shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "c3edb54f8e22aee70cd69d02ad92c3e326e311a2b714e39261f52b4550d3fd61",
+        "file": "burrow-webp/room decoration/Dresser/06_Olive_Arched_Glass.webp",
+        "ordinal": 27,
+        "productId": "shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Olive Arched Glass",
+        "artOrdinal": 27,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 300,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Olive Arched Glass",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "9a50dc73b7681427729c72f71fc4dcf1",
+    "id": "shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "7e52412e5ca26af501ba43f7f1b09023ad069c449de5bf7ec8b1478997019eb9",
+        "file": "burrow-webp/room decoration/Dresser/07_Natural_Oak_Fluted.webp",
+        "ordinal": 28,
+        "productId": "shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Natural Oak Fluted",
+        "artOrdinal": 28,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 180,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Natural Oak Fluted",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "4999822e545871932a0ad63d7bc26891",
+    "id": "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "d4889655d6bf2ce6be118b94301d86dbe3834fd2887e4f9bfafdccbae5cce7ba",
+        "file": "burrow-webp/room decoration/Dresser/03_Honey_Oak.webp",
+        "ordinal": 25,
+        "productId": "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Honey Oak",
+        "artOrdinal": 25,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": false,
+      "price": 200,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Honey Oak",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "ec1e4516e1ef029131bfc01973122ff7",
+    "id": "shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "e594d12689ebac1cdca0f7058bcfddf37904e28cf6c2a699ee2168aa81faa235",
+        "file": "burrow-webp/room decoration/Dresser/11_Dark_Green_Floral.webp",
+        "ordinal": 31,
+        "productId": "shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Dark Green Floral",
+        "artOrdinal": 31,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 500,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Dark Green Floral",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "7dfe5078a8f7e42046c83db43c1d030a",
+    "id": "shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "350e1f0c528db4ac8346bdb2f479b987148addf75ce25644f65c3ab69d22ea3c",
+        "file": "burrow-webp/room decoration/Dresser/10_Forest_Green_Panel.webp",
+        "ordinal": 30,
+        "productId": "shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Forest Green Panel",
+        "artOrdinal": 30,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 200,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Forest Green Panel",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "b276ead90e6371338f8fe26c19cd7c85",
+    "id": "shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1",
+    "row": {
+      "asset": {
+        "artCategory": "cabinets",
+        "bundledArtHash": "1e645a517d75b1a25c10469c15f6fae4745e1596b76df601c30fddccc06cce51",
+        "file": "burrow-webp/room decoration/Dresser/02_Sage_Vintage.webp",
+        "ordinal": 24,
+        "productId": "shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1",
+        "renderer": "bundled"
+      },
+      "category": "cabinets",
+      "created_at": "2026-10-22T13:27:18.331167+00:00",
+      "description": "A room decoration from the Burrow art collection.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Sage Vintage",
+        "artOrdinal": 24,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": false
+      },
+      "plus_only": true,
+      "price": 300,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 1,
+      "stable_id": "shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1",
+      "status": "active",
+      "tags": [
+        "burrow",
+        "cabinets"
+      ],
+      "title": "Sage Vintage",
+      "tradable": true,
+      "updated_at": "2026-10-28T10:10:20.497244+00:00"
+    }
+  },
+  {
+    "digest": "aa351aa6450a47f696d2370661fd34e2",
+    "id": "storage_burrow_01",
+    "row": {
+      "asset": {
+        "anchorX": 0.55,
+        "anchorY": 0.51,
+        "artCategory": "cabinets",
+        "bundledArtHash": "cbdc2de20349c51f8de81fc8e45da22ed4fa84818af88b5814bbe2cfcc18f871",
+        "file": "burrow-webp/room decoration/Dresser/Default-Blush.webp",
+        "ordinal": 1,
+        "productId": "storage_burrow_01",
+        "renderer": "bundled",
+        "symbol": "cabinet",
+        "widthRatio": 0.26,
+        "zIndex": 28
+      },
+      "category": "cabinets",
+      "created_at": "2026-09-28T04:29:41.428046+00:00",
+      "description": "A little cabinet for important things.",
+      "drop_weight": 0,
+      "is_placeholder": false,
+      "item_type": "decor",
+      "metadata": {
+        "artName": "Blush",
+        "artOrdinal": 1,
+        "catalogManaged": true,
+        "slot": "cabinet",
+        "starter": true
+      },
+      "plus_only": false,
+      "price": 0,
+      "revision_id": "burrow-v1-placeholder",
+      "shop_price_version": 0,
+      "stable_id": "storage_burrow_01",
+      "status": "active",
+      "tags": [
+        "storage",
+        "cabinet"
+      ],
+      "title": "Blush",
+      "tradable": true,
+      "updated_at": "2026-10-22T13:27:18.331167+00:00"
+    }
+  }
+]

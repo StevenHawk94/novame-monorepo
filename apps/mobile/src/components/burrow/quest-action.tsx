@@ -6,7 +6,7 @@ import { useAdventureMotion } from '@/lib/use-adventure-motion';
 
 /** The card owns the touch target and claim lock. Only the visual button moves,
  * so a reminder never moves the hit area or competes with vertical scrolling. */
-export function QuestAction({ready,arrow=false,pressed=false,disabled=false}:{ready:boolean;arrow?:boolean;pressed?:boolean;disabled?:boolean}) {
+export function QuestAction({ready,arrow=false,pressed=false,disabled=false,syncing=false}:{ready:boolean;arrow?:boolean;pressed?:boolean;disabled?:boolean;syncing?:boolean}) {
   const {active,reduced}=useAdventureMotion();
   const offset=useSharedValue(0),depth=useSharedValue(0);
   const shaking=ready&&!disabled&&!pressed&&active&&!reduced;
@@ -29,7 +29,7 @@ export function QuestAction({ready,arrow=false,pressed=false,disabled=false}:{re
     <LinearGradient colors={ready?['#B95428','#A54720']:['#DAD7D1','#C5C1BA']} style={[s.layer,s.base]}/>
     <Animated.View style={[s.layer,s.face,press]}>
       <LinearGradient colors={ready?['#E37D42','#CF602D']:['#F2F0EC','#E8E5DF']} style={StyleSheet.absoluteFillObject}/>
-      <Text style={[s.label,!ready&&s.inactive,arrow&&s.arrowLabel]}>{arrow?'➜':'Claim'}</Text>
+      <Text style={[s.label,!ready&&s.inactive,arrow&&s.arrowLabel,syncing&&{fontSize:11}]}>{syncing?'Syncing…':arrow?'➜':'Claim'}</Text>
     </Animated.View>
   </Animated.View>;
 }

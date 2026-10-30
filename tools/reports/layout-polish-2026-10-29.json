@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-29",
+  "status": "client_changes_implemented_and_scoped_checks_passed",
+  "authorization": "User confirmed the preceding six-item UI plan and requested execution. No new production migration, API/Admin deployment, App publication or Git commit was requested for this turn.",
+  "changes": {
+    "loveNote": "Retain one enabled native input and the existing transition-settled focus owner. Measure the page/keyboard intersection, reserve the final editor height and cover only the unready composer until keyboardDidShow; removing this local surface does not reparent the input. A bounded 1200ms recovery after route readiness permits hardware-keyboard/IME use without permanent concealment. Add a full English month/day/year date on the right of To, using the existing profile timezone; preserve history formatting, unread priority, drafts and send behavior.",
+    "floorLamps": "Uniform 0.9 scale for the lamps category in the shared room geometry; retain original aspect ratios and visible right/bottom anchors. No individual product scale or source image edits.",
+    "moments": "Only adventure_record_saved journal cards align the first 21px text line or 26px icon row to the center of the existing 38px avatar. Other events and subsequent content retain their flow.",
+    "garden": "Fertilizer tool scale 0.8 -> 0.56 (30% smaller); water tool scale 0.72 -> 0.576 (20% smaller). Recompute translation around the same transformed outlet, preserving particle/jet contact with the current flower crown, flower placement, four-second hold, pause/resume and final pouring angle.",
+    "tapYourDay": "Change only the Add button background to #C15E3D; keep its white label and existing action.",
+    "plushieShopWallet": "Add right internal padding equal to 8% of the original wallet width only in Plushies Shop. Shared face, measured slot, reward portal and coin arrival anchor use the same padding; equal header side lanes retain title centering. Other wallets keep their previous geometry."
+  },
+  "verification": {
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1393, "failed": 0, "exitCode": 0},
+    "specialized": {"passed": 114, "failed": 0, "note": "These tests overlap the domain gate; counts are not additive."},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "catalog": {"command": "pnpm catalog:check", "exitCode": 0, "releaseUnchanged": true, "release": "5acf169b89ae03ad502a2f18797ae0e03b9aa59005e6e3104165845a63ff20f4", "activeProducts": 496},
+    "native": {
+      "environment": "Dedicated iOS 26.2 simulator; final minified non-development QA copy with actual screens, navigation, native keyboard, shared renderers and fonts. Synthetic account/records, offline business transport and memory-only storage; no real account, purchase, reward or send operations. The dedicated simulator was restored to shutdown after inspection.",
+      "verified": [
+        "Love Note first opening automatically presents the software keyboard. The recorded opening shows the local preparation surface, then the editor at its final keyboard-adjusted size rather than a visible full-height editor shrinking. The date is visible at right. Tapping the actual software q key updates text/count while preserving the keyboard and layout.",
+        "The host automation typeText method suppressed the Simulator software keyboard after inserting a synthetic string. Re-enabling the software keyboard and tapping its native key worked; this host-input observation is not represented as a phone keyboard regression or as physical-device certification.",
+        "Actual GardenCareInteraction renders smaller watering can and fertilizer bag with streams/grains landing on the displayed flower crown. A roughly 1.9-second hold reached 48%/45%, release paused at that progress. The fertilizer scene also fit a constrained 568px parent height.",
+        "Actual Moments timeline renders text, icons-only and mixed synthetic Adventure records with the first content centered on the avatar.",
+        "Actual shared HomeArtPreview shows the lamp at the new uniform scale; actual Plushies Shop shows the widened trailing wallet spacing at a large balance with a centered title."
+      ],
+      "artifacts": [
+        "outputs/layout-polish-2026-10-29/love-note-final.png",
+        "outputs/layout-polish-2026-10-29/love-note-open-transition.png",
+        "outputs/layout-polish-2026-10-29/moments-alignment.png",
+        "outputs/layout-polish-2026-10-29/water-paused.png",
+        "outputs/layout-polish-2026-10-29/fertilizer-paused.png",
+        "outputs/layout-polish-2026-10-29/fertilizer-compact.png",
+        "outputs/layout-polish-2026-10-29/floor-lamp.png",
+        "outputs/layout-polish-2026-10-29/plushie-wallet.png"
+      ],
+      "limitations": [
+        "Not a physical iPhone/iPad or Android check, real-account end-to-end test, arbitrary third-party keyboard certification or frame-rate certification.",
+        "The compact check constrains the parent height; it is not a separate small-screen hardware/device simulation. All flower variants and lamp anchors have deterministic geometry tests, but native visual inspection used representative assets.",
+        "The orange Add button was verified by source/test inspection, not a complete native Tap Your Day flow. Garden QA uses a synthetic completion callback, not an actual credited-reward popup.",
+        "Earlier diagnostic prototypes and videos are not final acceptance evidence. The long accepted-entry recording includes later host-input and keyboard-toggle diagnostics; only its first-opening sequence supports the opening-layout observation. Native SDK initialization is not claimed to be completely network-disabled."
+      ]
+    }
+  },
+  "unchanged": ["economy", "Plus eligibility", "quotas", "reward amounts", "care cooldowns", "room ownership", "unread rules", "notification eligibility", "startup priority", "catalog/source images"],
+  "release": {"newMigrationRequired": false, "apiDeployedThisTurn": false, "adminDeployedThisTurn": false, "appPublished": false, "gitCommitted": false, "clientActivation": "Reload Metro or use a later client build; Vercel cannot replace installed native UI.", "rollback": "Revert only these client presentation changes; no data migration or business-data rollback is required."},
+  "standards": "docs/burrow-development-standards.md v1.49"
+}

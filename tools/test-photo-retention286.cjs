@@ -34,5 +34,6 @@ test('unlimited metadata suppresses stale daily hints without removing pending-c
  assert.doesNotMatch(editor,/Today’s photo change for this toy is used/);
  assert.match(editor,/!toyPhotoChangedToday\(data, toyId, ownerId\)/);
  const bootstrap=fs.readFileSync('apps/api/src/app/api/vnext/bootstrap/route.js','utf8');assert.match(bootstrap,/doll\?\.unlimited === true \? \{ dollChangeUsed: false, dollPhotoChangesUsed: \[\], dollPhotoChangeTargetsUsed: \[\]/);
- const history=fs.readFileSync('apps/mobile/app/(main)/frame-photo-history.tsx','utf8');assert.match(history,/except the current photo in your frame/);
+ const history=fs.readFileSync('apps/mobile/app/(main)/frame-photo-history.tsx','utf8');assert.match(history,/Photos older than 7 days are hidden/);
+ assert.doesNotMatch(history,/Free photos older than 30 days/,'only the second explanation was removed; actual retention is still covered by SQL tests');
 });

@@ -116,3 +116,30 @@ test('switching accounts during native file verification cannot publish the old 
  h.changeAccount();gate.resolve();await assert.rejects(request,/session_changed/);
  assert.equal(cache.cachedRoomPhotoUri(photo),null);assert.equal(h.files.size,0);
 });
+test('archived frame versions use an authorized link adapter once, then reopen from the SAME durable private file cache',async()=>{
+ const h=harness(),photo={id:'archive-id-not-a-room-photo',updatedAt:'immutable-created-at'},cache=h.open();let links=0;
+ const resolve=async()=>{links++;return 'https://private.invalid/owner-history-link';};
+ const uri=await cache.loadRoomPhoto(photo,resolve);assert.equal(links,1);assert.equal(h.signs,0);assert.equal(h.downloads,1);
+ assert.equal(await h.open().loadRoomPhoto(photo,async()=>{throw Error('offline-expired-link');}),uri);
+ assert.equal(h.downloads,1,'native file verification does not redownload photos on repeat History opens');
+});
+test('revoking a history relationship during file validation cannot publish its newly downloaded file',async()=>{
+ const h=harness(),cache=h.open(),gate=deferred();let allowed=true;h.validationGate(gate.promise);
+ const photo={id:'private-history',updatedAt:'one'},request=cache.loadRoomPhoto(photo,async()=> 'https://private.invalid/history',()=>allowed);
+ await flush();allowed=false;gate.resolve();await assert.rejects(request,/session_changed/);
+ assert.equal(cache.cachedRoomPhotoUri(photo),null);assert.equal(h.files.size,0);
+});
+test('relocated iOS containers reuse private files for current photos and archive history without signing or downloading',async()=>{
+ const h=harness(),photo={id:'archive-relocated',updatedAt:'one'},cache=h.open();
+ const uri=await cache.loadRoomPhoto(photo),key=cache.roomPhotoVersionKey(photo);
+ h.values.set('room-photo-cache',JSON.stringify({[key]:uri.replace('file:///private/documents/','file:///old-container/Documents/')}));
+ const restarted=h.open();assert.equal(restarted.cachedRoomPhotoUri(photo),uri);
+ assert.equal(await restarted.loadRoomPhoto(photo,async()=>{throw Error('offline');}),uri);
+ assert.equal(h.downloads,1);assert.equal(h.signs,1);
+});
+test('cache relocation cannot recover arbitrary paths, URLs, traversal or non-generated filenames',()=>{
+ const h=harness(),photo={id:'invalid-path',updatedAt:'one'},key='invalid-path:one';
+ for(const uri of ['https://bad.invalid/burrow-room-photos/12345678.jpg','file:///outside/secret.jpg','file:///old/burrow-room-photos/../12345678.jpg','file:///old/burrow-room-photos/user.jpg']){
+  h.values.set('room-photo-cache',JSON.stringify({[key]:uri}));assert.equal(h.open().cachedRoomPhotoUri(photo),null);
+ }
+});

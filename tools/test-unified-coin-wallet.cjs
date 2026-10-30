@@ -56,6 +56,24 @@ test('wallet expands actual touch bounds while preserving flow height, visible t
  assert.equal(anchors.at(-1).anchor.y,20);assert.equal(anchors.at(-1).anchor.height,m.height);assert.equal(notifications.at(-1).y,20);
  h.unmount();
 });
+test('Plushie-only 8% trailing space reaches the same wallet face without changing default wallets',()=>{
+ const jsx=(type,props)=>({type,props});
+ const {CoinWalletFace}=load('apps/mobile/src/components/burrow/coin-wallet-face.tsx',{
+  '@/lib/burrow-motion':motion,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Pressable:'Pressable',View:'View',StyleSheet:{create:x=>x}},
+  './coin-ui':{CoinIcon:'Coin',CoinAddIcon:'Add'},'./animated-coin-balance':{AnimatedCoinBalance:'Number'},'@/lib/coin-wallet-layout':layout,
+ });
+ for(const n of [0,9,999,99999,-99]){
+  const extra=layout.coinWalletWidth(n,18,false)*.08,m=layout.coinWalletMetrics(18);
+  const face=CoinWalletFace({count:{value:n},balance:n,showAdd:false,fontSize:18,rightPadding:extra,onPress(){}});
+  assert.equal(face.props.children.props.style.at(-1).paddingRight,m.padding+extra);
+  const original=CoinWalletFace({count:{value:n},balance:n,showAdd:false,fontSize:18,onPress(){}});
+  assert.equal(original.props.children.props.style.at(-1),false);
+ }
+ const fs=require('node:fs'),shop=fs.readFileSync('apps/mobile/src/components/burrow/toy-collection-screen.tsx','utf8');
+ assert.match(shop,/walletRightPadding=shop\?coinWalletWidth\(data.wallet.balance,walletFontSize,false\)\*\.08:0/);
+ assert.match(shop,/showAdd=\{false\} rightPadding=\{walletRightPadding\}/);
+ assert.match(fs.readFileSync('apps/mobile/src/components/burrow/coin-reward-banner.tsx','utf8'),/rightPadding=\{rightPadding\}/,'portal shares the same appearance');
+});
 test('deferred rewards never alter visible wallet before the scene beat; concurrent claims share the correct baseline',()=>{
  const h=storeHarness(),a=h.beginCoinReward('heart','heart',10,true);
  assert.equal(h.getCoinRewardSnapshot().balance,110);assert.equal(h.getCoinRewardSnapshot().displayBalance,100);

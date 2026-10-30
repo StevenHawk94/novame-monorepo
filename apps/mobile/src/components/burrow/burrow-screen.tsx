@@ -33,7 +33,7 @@ import { useCoinPurchaseConfirmation } from '@/lib/use-coin-purchase-confirmatio
 import { ScreenOverlay } from '@/components/ui/screen-overlay';
 import { careCoolingDown } from '@/lib/burrow-care-cooldown';
 import { showBurrowToast } from '@/lib/burrow-toast';
-import { careCooldownMessage } from '@/lib/burrow-care-cooldown';
+import { careEntryMessage } from '@/lib/burrow-care-cooldown';
 import { ROOM_TITLE_STYLE } from '@/lib/room-header-typography';
 import { adventureHasArrived, adventureIsAway, careProgress, roomNeedDisplay, roomSlots } from '@/lib/burrow-presentation';
 import { markHomeEntryAsset } from '@/lib/home-entry-readiness';
@@ -56,11 +56,9 @@ import { AdventureProgressScreen } from './adventure-progress-screen';
 import { CollectionRoomScreen } from './collection-room-screen';
 import { prefetchAdventureRewards } from '@/lib/adventure-prefetch';
 import {useAdventureTeamPrefetch} from '@/lib/use-adventure-team-prefetch';
-import { pickRoomPhoto, uploadRoomPhoto } from './room-photo';
 import { toyPhotoFor } from '@/lib/burrow-toy-photos';
 import { invalidateRoomPhotoCache } from '@/lib/burrow-room-photo-cache';
-import { PhotoFrameSheet } from './photo-frame-sheet';
-import { FramePhotoCropper } from './frame-photo-cropper';
+import { FramePhotoFlow } from './frame-photo-flow';
 import { InteractiveDoll } from './interactive-doll';
 import { MemoryPhotos } from './memory-photos';
 import { BurrowHistory } from './burrow-history';
@@ -69,7 +67,7 @@ import { AdventureReady } from './adventure-record-completion';
 import { startPendingAdventureJournal } from '@/lib/adventure-journal-jobs';
 import { AdventureEntry } from './adventure-entry';
 import { AdventureStageTransition } from './adventure-stage-transition';
-import { burrowLocalDay } from '@/lib/burrow-local-day';
+import { burrowEconomicDay } from '@/lib/burrow-local-day';
 import { AffectionHub } from './affection-hub';
 import { BURROW_BACKGROUNDS, burrowArtFor, burrowArtForItem } from '@/lib/burrow-art-assets';
 import { SeasonalWindowArtwork } from './window-artwork';
@@ -175,7 +173,6 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   const [draft,setDraft]=useState<Record<string,MajorUpdateCatalogItem>|null>(null);
   const [editingMemory,setEditingMemory]=useState<string|null>(null);
   const [frameSheetOpen,setFrameSheetOpen]=useState(false);
-  const [frameCropAsset,setFrameCropAsset]=useState<{uri:string;width:number;height:number}|null>(null);
   const [inboxOpen,setInboxOpen]=useState(false);
   const [letterOpen,setLetterOpen]=useState(false);
   const [letterText,setLetterText]=useState('');
@@ -186,15 +183,18 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   const toyPhotoTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   useEffect(()=>()=>{if(toyPhotoTimer.current)clearTimeout(toyPhotoTimer.current);},[]);
   const [pullRefreshing,setPullRefreshing]=useState(false);
-  const modalOpen=frameSheetOpen||!!frameCropAsset||toyOpen||!!selected||inboxOpen||letterOpen||!!careKind||nappingOpen;
+  const modalOpen=frameSheetOpen||toyOpen||!!selected||inboxOpen||letterOpen||!!careKind||nappingOpen;
   useEffect(()=>{if(modalOpen)return registerOverlay({});},[modalOpen]);
   const openHomeInteraction=(kind:'toy'|'food'|'water'|'frame'|'letter',compose=false)=>{
     if(!burrowPageIsReady()){enterBurrowPage({},()=>openHomeInteraction(kind,compose));return;}
-    const current=getBurrowSnapshot().data;
+    const snapshot=getBurrowSnapshot(),current=snapshot.data;
     if(kind==='letter'&&requirePartner(current))return;
-    if(current&&(kind==='food'||kind==='water')&&careCoolingDown(current,kind)){
-      showBurrowToast(careCooldownMessage(kind));
-      return;
+    if(current&&(kind==='food'||kind==='water')){
+      const careNow=Date.parse(current.serverNow)+Math.max(0,burrowClock()-snapshot.receivedAt);
+      if(careCoolingDown(current,kind,careNow)){
+        showBurrowToast(careEntryMessage(current,kind,careNow));
+        return;
+      }
     }
     openPreparedBurrow({pathname:'/(main)/room-interaction',params:{kind,...(kind==='letter'&&compose?{compose:'1'}:{})}} as Href);
   };
@@ -229,7 +229,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   const now=data&&Number.isFinite(Date.parse(data.serverNow))?Date.parse(data.serverNow)+Math.max(0,renderClock-receivedAt):Date.now();
   let bonusDayCurrent=false;
   if(section==='home'&&data?.dailyPlusBonus) {
-    try { bonusDayCurrent=burrowLocalDay(now,data.economicTimezone ?? data.profile.timezone_name)===data.localDate; } catch { /* Wait for a fresh, valid server day. */ }
+    try { bonusDayCurrent=burrowEconomicDay(data,now)===data.localDate; } catch { /* Wait for a fresh, valid server day. */ }
   }
   const attention=useBurrowAttention(data,now,section==='home'?'home':section==='burrow'?'rooms':section==='affection'?'affection':'none');
   // Opening/returning never consumes the pending-reward badge. The shared
@@ -238,9 +238,9 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   useEffect(()=>{
     if(!focused||section!=='home'||!data||loading||busy||AppState.currentState!=='active'||clock<midnightRetry.current)return;
     try {
-      if(burrowLocalDay(now,data.economicTimezone ?? data.profile.timezone_name)!==data.localDate){
+      if(burrowEconomicDay(data,now)!==data.localDate){
         midnightRetry.current=clock+60_000;
-        void refreshBurrow();
+        void refreshBurrow({silent:true});
       }
     } catch { /* Invalid profile timezone must not start a refresh loop. */ }
   },[focused,section,data,loading,busy,clock,now]);
@@ -309,22 +309,6 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
     setToyOpen(false);
     if(toyPhotoTimer.current)clearTimeout(toyPhotoTimer.current);
     toyPhotoTimer.current=setTimeout(()=>{openHomeInteraction('toy');toyPhotoTimer.current=null;},380);
-  }
-  function chooseFramePhoto(source:'camera'|'library'){
-    if(!data)return;
-    setFrameSheetOpen(false);
-    // Dismiss the native sheet before invoking the system camera/library UI.
-    setTimeout(()=>{void (async()=>{
-      try{
-        const asset=await pickRoomPhoto(source,'frame');
-        if(asset)setFrameCropAsset(asset);
-        else setFrameSheetOpen(true);
-      }catch(error){
-        Alert.alert('Photo not saved',error instanceof Error&&error.message==='camera_permission_denied'
-          ? 'Allow camera access in Settings, then try again.':'Please choose a photo and try again.');
-        setFrameSheetOpen(true);
-      }
-    })();},320);
   }
   async function buy(item:MajorUpdateCatalogItem,gift=false){
     if(!data||purchaseLock.current)return;
@@ -549,13 +533,9 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
         <Action secondary label="Done" onPress={()=>setToyOpen(false)}/>
       </View></View>
     </ScreenOverlay>
-    {data&&(section==='home'||frameSheetOpen)&&<PhotoFrameSheet visible={frameSheetOpen} photo={data.roomPhotos?.find(photo=>photo.ownerId===data.profile.id&&photo.kind==='frame')}
-      onClose={()=>setFrameSheetOpen(false)} onChoose={chooseFramePhoto}
-      remaining={data.photoUsage?.frame.remaining} limit={data.photoUsage?.frame.limit}
+    {data&&(section==='home'||frameSheetOpen)&&<FramePhotoFlow key={`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`} data={data} visible={frameSheetOpen} active={focused}
+      onClose={()=>setFrameSheetOpen(false)}
       onHistory={()=>{setFrameSheetOpen(false);requestAnimationFrame(()=>router.push('/(main)/frame-photo-history' as Href));}}/>}
-    {frameCropAsset&&data&&<FramePhotoCropper asset={frameCropAsset}
-      onCancel={()=>{setFrameCropAsset(null);setFrameSheetOpen(true);}}
-      onConfirm={async crop=>{await uploadRoomPhoto(data,data.profile.id,'frame',frameCropAsset,crop);setFrameCropAsset(null);setFrameSheetOpen(true);}}/>}
     <Modal visible={inboxOpen&&!!data} transparent animationType="slide" onRequestClose={()=>setInboxOpen(false)}>
       <View style={s.scrim}><ScrollView style={s.sheet} contentContainerStyle={{gap:16,paddingBottom:35}}>{data&&<>
         <Text accessibilityRole="header" style={s.cardTitle}>A little love arrived</Text>

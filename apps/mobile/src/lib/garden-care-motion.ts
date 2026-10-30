@@ -44,7 +44,7 @@ export function gardenFlowerLayout(flower?:BurrowArtAsset){
 }
 export function gardenToolTransform(action:RoomCareAction){
  'worklet';
- const scale=action==='water'?.72:.8;
+ const scale=action==='water'?.72*.8:.8*.7;
  const outlet=action==='water'?gardenWaterOutlet(52,0):{x:245,y:150+70*Math.cos(Math.PI/6)};
  return {scale,x:190-outlet.x*scale,y:205-outlet.y*scale};
 }
@@ -104,6 +104,16 @@ export function createGardenParticles(action:RoomCareAction,seed=321){
   }
  }
  return rows.sort((a,b)=>a.born-b.born);
+}
+// Four deterministic, immutable templates only. Reusing their identities also
+// lets Reanimated reuse its shareable graph instead of cloning ~1,200 water
+// particles onto the UI runtime on EVERY warm page entry. Per-scene elapsed,
+// holding, masks and completion remain independent; never cache live frames.
+const particleTemplates=new Map<RoomCareAction,readonly Readonly<Particle>[]>();
+export function preparedGardenParticles(action:RoomCareAction){
+ let rows=particleTemplates.get(action);
+ if(!rows){rows=Object.freeze(createGardenParticles(action).map(row=>Object.freeze(row)));particleTemplates.set(action,rows);}
+ return rows;
 }
 /** Fixed 16 opacity/color paths replace hundreds of individually updated SVG
  * nodes. Pour trajectories converge on the displayed bouquet; food keeps its

@@ -51,9 +51,10 @@ function Collection({ data, shop }: { data: MajorUpdateBootstrap; shop: boolean 
   const { width, height } = useWindowDimensions();
   const contentWidth = Math.min(width, 540);
   const walletFontSize=homeWalletFontSize(width,height);
+  const walletRightPadding=shop?coinWalletWidth(data.wallet.balance,walletFontSize,false)*.08:0;
   // Equal side lanes center the title on the screen, not in the space left by
   // an asymmetric back button and wallet. Shrink the title on narrow phones.
-  const headerSideWidth=shop?Math.max(44,coinWalletWidth(data.wallet.balance,walletFontSize,false)):44;
+  const headerSideWidth=shop?Math.max(44,coinWalletWidth(data.wallet.balance,walletFontSize,false)+walletRightPadding):44;
   const owned = toyCollectionItems(data), available = toyShopItems(data);
   const current = roomSlots(data, data.profile.id).couple_doll?.stable_id;
   const [selected, setSelected] = useState<string | null>(() => owned.some(item => item.stable_id === current) ? current! : owned[0]?.stable_id ?? null);
@@ -137,7 +138,7 @@ function Collection({ data, shop }: { data: MajorUpdateBootstrap; shop: boolean 
       <View style={{width:headerSideWidth}}><BurrowBackButton light onPress={goBack}/></View>
       <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.6}
         style={s.title}>{shop ? 'Plushies Shop' : 'Plushies Collection'}</Text>
-      <View style={{width:headerSideWidth,alignItems:'flex-end'}}>{shop&&<CoinWallet balance={data.wallet.balance} fontSize={walletFontSize} showAdd={false} onPress={()=>router.push('/(main)/coin-shop')}/>}</View></View>
+      <View style={{width:headerSideWidth,alignItems:'flex-end'}}>{shop&&<CoinWallet balance={data.wallet.balance} fontSize={walletFontSize} showAdd={false} rightPadding={walletRightPadding} onPress={()=>router.push('/(main)/coin-shop')}/>}</View></View>
     <View style={[s.body, { maxWidth: 540 }]}>
       {!shop ? <>
         <FlatList style={s.collectionGrid} data={cells} numColumns={3} keyExtractor={(item,index)=>item?.stable_id??`empty:${index}`}

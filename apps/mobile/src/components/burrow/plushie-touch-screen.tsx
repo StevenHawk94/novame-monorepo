@@ -5,9 +5,9 @@ import {Image} from './burrow-image';
 import {useIsFocused,usePreventRemove} from '@react-navigation/native';
 import {router,useLocalSearchParams} from 'expo-router';
 import {Feather} from '@expo/vector-icons';
-import {useReducedMotion} from 'react-native-reanimated';
+import {useReducedMotion,useSharedValue} from 'react-native-reanimated';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {touchSendAllowed,touchSendHasPlus,type TouchClip} from '@novame/domain';
+import {touchDuration,touchSendAllowed,touchSendHasPlus,type TouchClip} from '@novame/domain';
 import {useAppViewport} from '@/lib/app-viewport';
 import {useBurrow} from '@/lib/burrow-store';
 import {roomSlots} from '@/lib/burrow-presentation';
@@ -29,11 +29,13 @@ import {PlushieTouchPlayback} from './plushie-touch-playback';
 import {PlushieTouchToy} from './plushie-touch-toy';
 import {TouchHeartMeter} from './plushie-touch-heart';
 import {TouchNoteButton as Action,TouchNoteDialog,TouchNoteIcon,touchNoteStyles as t} from './touch-note-ui';
+import {touchNoteEntryCopy} from '@/lib/touch-note-presentation';
+import {TouchNoteCountdown} from './touch-note-countdown';
 
 type Composer={clip:TouchClip|null;initial:TouchRecordingCheckpoint|null;phase:'guide'|'recording'|'preview';toyId?:string;photoId?:string;jobKey?:string};
 export function restoreTouchComposer():Composer{
- const draft=touchDraft(),recording=touchRecording(),finished=recording?.checkpoint.elapsedMs===60000;
- const clip=draft?.clip??(finished?createTouchRecorder(recording!.checkpoint).finishElapsed(60000):null);
+ const draft=touchDraft(),recording=touchRecording(),duration=touchDuration(recording?.checkpoint.version??3),finished=recording?.checkpoint.elapsedMs===duration;
+ const clip=draft?.clip??(finished?createTouchRecorder(recording!.checkpoint).finishElapsed(duration):null);
  return {clip,initial:recording?.checkpoint??null,toyId:draft?.toyId??recording?.toyId,photoId:draft?.photoId??recording?.photoId,jobKey:draft?.recoveryKey,
   phase:clip||finished?'preview':recording?.checkpoint.started||touchGuideSeen()?'recording':'guide'};
 }
@@ -43,7 +45,8 @@ export function PlushieTouchScreen(){
  const scope=`${data?.profile.id??''}:${data?.partner?.id??''}:${data?.pairVersion??''}`;
  const valid=!!data?.partner&&!!data.pairVersion&&state.scope===scope&&(!pairVersion||pairVersion===data.pairVersion);
  const [composer,setComposer]=useState(restoreTouchComposer),{clip,initial,phase}=composer;
- const [status,setStatus]=useState<RecordingStatus>({started:initial?.started??false,seconds:Math.ceil((60000-(initial?.elapsedMs??0))/1000),count:initial?.touches??0});
+ const [status,setStatus]=useState<RecordingStatus>({started:initial?.started??false,seconds:Math.ceil((touchDuration(initial?.version??3)-(initial?.elapsedMs??0))/1000),count:initial?.touches??0});
+ const playbackClock=useSharedValue(0);
  const [attempt,setAttempt]=useState(0),[history,setHistory]=useState(mode==='history'),[discard,setDiscard]=useState(false);
  const [entryDismissed,setEntryDismissed]=useState(false);
  const [selected,setSelected]=useState<string|null>(messageId??null),[playState,setPlayState]=useState<'idle'|'playing'|'paused'|'finished'>('idle');
@@ -64,12 +67,13 @@ export function PlushieTouchScreen(){
  const photo=data&&owner?(!inbox&&composer.photoId?data.roomPhotos.find(p=>p.id===composer.photoId&&p.ownerId===owner):toyPhotoFor(data.roomPhotos,owner,toyId)):undefined;
  const bodyHeight=Math.max(300,height-insets.top-68),size=Math.min(width*.94,bodyHeight*.43,420),toyTop=bodyHeight*.27;
  const locked=valid&&!inbox&&phase==='recording'&&status.started&&!!toy&&!!photo;
- const quota=state.meta?.remaining??0,quotaReady=state.meta?.version===2&&touchSendAllowed(state.meta),sendPlus=touchSendHasPlus(state.meta);
+ const quota=state.meta?.remaining??0,quotaReady=!!state.meta&&state.meta.version>=(clip?.version??initial?.version??3)&&touchSendAllowed(state.meta),sendPlus=touchSendHasPlus(state.meta);
  const canRecord=status.started||!!initial?.started||!!quota&&quotaReady&&!photo?.id.startsWith('local-');
  const recording=!inbox&&phase==='recording'&&!!toy&&!!photo&&canRecord;
  const pending=state.jobs.some(j=>j.state==='queued');
  const quotaDialog=valid&&!inbox&&phase!=='preview'&&!status.started&&!!state.meta&&!quota&&!pending;
  const guide=valid&&!inbox&&phase==='guide'&&!quotaDialog;
+ const entryCopy=touchNoteEntryCopy(quotaDialog,sendPlus);
  const playing=inbox&&playState!=='idle'&&!!message;
  const name=data?.partner?.display_name?.trim()||'Your person',count=clip?.touches??status.count;
  const messageUnread=!!message&&!message.read_at&&!rows.find(m=>m.id===message.id)?.read_at&&!state.seen.includes(message.id);
@@ -88,7 +92,7 @@ export function PlushieTouchScreen(){
  useEffect(()=>{let live=true;void touchCapabilities().then(c=>{if(live){setCaps(c);setQuality(touchInitialQuality(c,reduced));}});return()=>{live=false;};},[scope,reduced]);
  useEffect(()=>{pinTouchMessage(playing?message?.id??null:null);return()=>pinTouchMessage(null);},[playing,message?.id]);
  useEffect(()=>{
-  const restored=restoreTouchComposer();setComposer(restored);setStatus({started:restored.initial?.started??false,seconds:Math.ceil((60000-(restored.initial?.elapsedMs??0))/1000),count:restored.initial?.touches??0});
+  const restored=restoreTouchComposer();setComposer(restored);setStatus({started:restored.initial?.started??false,seconds:Math.ceil((touchDuration(restored.initial?.version??3)-(restored.initial?.elapsedMs??0))/1000),count:restored.initial?.touches??0});
   setPlayState('idle');setActiveMessage(null);setSelected(messageId??null);setHistory(mode==='history');setError(null);setDiscard(false);leaving.current=false;
   hapticConfirmed.current=touchVibrationVerified(data?.profile.id);setHapticDialog(false);setHapticTested(false);setHapticHelp(false);
  },[scope,messageId,mode]);
@@ -110,7 +114,7 @@ export function PlushieTouchScreen(){
  const complete=useCallback((c:TouchClip)=>{
   setComposer(v=>({...v,clip:c,phase:'preview',toyId,photoId:photo?.id,jobKey:undefined}));setStatus(v=>({...v,seconds:0,count:c.touches}));
   try{if(!toyId||!photo)throw Error();saveTouchDraft(toyId,photo.id,c,scope);try{discardTouchRecording();}catch{}setError(null);}
-  catch{setError('Your minute is complete and still here. Free up storage, then tap Send to retry saving.');}
+  catch{setError('Your recording is complete and still here. Free up storage, then tap Send to retry saving.');}
  },[toyId,photo?.id,scope]);
  const incomplete=useCallback(()=>{setComposer(v=>({...v,phase:'preview'}));setStatus(v=>({...v,seconds:0}));setError('This recording could not be completed. Your saved progress is still available.');},[]);
  function send(){try{
@@ -156,7 +160,7 @@ export function PlushieTouchScreen(){
     <Text style={s.historyCount}>{m.touches??touchMessage(m.id)?.clip.touches??'—'} Touches</Text><Text style={s.date}>{new Date(m.created_at).toLocaleDateString('en-GB',{year:'2-digit',month:'numeric',day:'numeric'}).split('/').reverse().join('.')}</Text>
    </Pressable>;})}
    {!rows.length&&<Text style={t.copy}>No Touch Notes yet.</Text>}
-   <Text style={[t.copy,{marginTop:8}]}>Plus keeps your 10 most recent Touch Notes together. You can only view the notes you received.</Text>
+   <Text style={[t.copy,{marginTop:8}]}>Plus keeps the 10 most recent Touch Notes you receive.</Text>
    <Text style={s.retention}>When Plus ends, only each person’s latest received note is kept. Deleted notes cannot be restored by upgrading.</Text>
    {(error||state.error)&&<Text accessibilityRole="alert" style={s.error} onPress={event=>withSoftPress(()=>void refreshPlushieTouch(),event)}>{error??state.error}</Text>}
   </ScrollView>
@@ -165,11 +169,11 @@ export function PlushieTouchScreen(){
  return <View style={[s.root,{paddingTop:insets.top}]}>
   <View style={s.header}>{header?<Text accessibilityRole="header" style={s.instruction}>{header}</Text>:<>
    <BurrowBackButton light onPress={exit}/><Text numberOfLines={1} style={s.title}>{inbox?`${name}’s Plushie`:'Your Plushie'}</Text>
-   {inbox&&!playing?<Pressable accessibilityRole="button" accessibilityLabel="Touch Note History" onPress={()=>setHistory(true)} style={s.icon}><Feather name="clock" size={26} color="#FFF9EF"/></Pressable>:<View style={s.icon}/>}
+   {playing&&message?<TouchNoteCountdown duration={message.clip.durationMs} elapsed={playbackClock}/>:inbox?<Pressable accessibilityRole="button" accessibilityLabel="Touch Note History" onPress={()=>setHistory(true)} style={s.icon}><Feather name="clock" size={26} color="#FFF9EF"/></Pressable>:<View style={s.icon}/>}
   </>}{header&&!locked&&phase!=='preview'&&<Pressable accessibilityRole="button" accessibilityLabel="Back from touch" onPress={exit} style={s.smallBack}><Feather name="chevron-left" size={23} color="#FFF9EF"/></Pressable>}</View>
   <View style={{flex:1}}><PlushieRoomBackground wallpaper={slots.wallpaper} width={width} height={bodyHeight} floorY={bodyHeight*.56} bottomInset={insets.bottom}/>
    {!valid?<View style={s.center}><Text style={s.sceneCopy}>Your connection changed. Return to the room to continue.</Text></View>:inbox?<>
-    {playing&&message?<><PlushieTouchPlayback key={`${message.id}:${replay}`} message={message} size={size} width={width} height={bodyHeight} initialQuality={quality} paused={playState!=='playing'}
+    {playing&&message?<><PlushieTouchPlayback key={`${message.id}:${replay}`} message={message} progress={playbackClock} size={size} width={width} height={bodyHeight} initialQuality={quality} paused={playState!=='playing'}
       onQuality={q=>setQuality(q==='full'?'full':'standard')} onPause={reason=>{setPlayState('paused');if(reason)setError(reason);}} onFinish={()=>setPlayState('finished')}/>
      <View style={[s.bottom,{bottom:insets.bottom+24}]}><Action label={playState==='playing'?'Stop':playState==='paused'?'Continue':'Replay'} onPress={()=>{
       setError(null);if(playState==='playing')setPlayState('paused');else if(playState==='paused'){if(!touchVisualOnly(caps)&&!getInteractionPreferences().haptics){setHapticDialog(true);return;}setPlayState('playing');}
@@ -194,9 +198,9 @@ export function PlushieTouchScreen(){
   </View>
   <TouchNoteDialog visible={focused&&!entryDismissed&&(guide||quotaDialog)} onClose={defaultPage}>
    <Text style={t.chip}>Touch Note</Text><TouchNoteIcon size={80}/><Text style={t.heading}>Let your partner feel your touch</Text>
-   <Text style={t.copy}>Every rub, pull, squeeze, and bonk on your plushie will be packed into a Touch Note, matching the rhythm and intensity of your touch. Send a little love they can feel in the palm of their hand.</Text>
-   <Action dark label={quotaDialog?sendPlus?'OK':'Join Plus':'Start'} disabled={!quotaDialog&&!quotaReady} onPress={quotaDialog?sendPlus?defaultPage:joinPlus:startRecording}/>
-   <Text style={t.hint}>{quotaDialog?sendPlus?'You’ve used today’s send. Your next send is available tomorrow.':'You’ve used this month’s Free send. Join Plus for one send per day. If you already sent today, your next send is available tomorrow.':sendPlus?'You have 1 send available today.':'You have 1 send available this month.'}</Text>
+   <Text style={t.copy}>{entryCopy.body}</Text>
+   <Action dark label={entryCopy.button} disabled={!quotaDialog&&!quotaReady} onPress={quotaDialog?sendPlus?defaultPage:joinPlus:startRecording}/>
+   {!!entryCopy.footer&&<Text style={t.hint}>{entryCopy.footer}</Text>}
   </TouchNoteDialog>
   <TouchNoteDialog visible={focused&&discard} onClose={()=>setDiscard(false)}><TouchNoteIcon size={80}/><Text style={t.heading}>Your recording won’t be saved</Text><Text style={t.copy}>Are you sure you want to close and leave?</Text><Action dark label="Yes" onPress={discardRecording}/></TouchNoteDialog>
   <TouchNoteDialog visible={focused&&hapticDialog} onClose={()=>setHapticDialog(false)}><TouchNoteIcon size={80}/><Text style={t.heading}>{touchVisualOnly(caps)?'Vibration is unavailable':'Feel their touch'}</Text>

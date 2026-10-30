@@ -1,0 +1,64 @@
+{
+  "date": "2026-10-29",
+  "status": "repairs_verified_migration290_and_api_released",
+  "authorization": "User approved the three repairs and explicitly authorized migration 290 and corresponding API deployment after verification. No App store release or additional business-rule migration.",
+  "repairs": {
+    "quests": {
+      "causes": ["The retained Quests page did not observe roomCare/economicTimezone, so confirmed own-care state could leave an older task card unchanged.", "Missing assignments used a fixed-zero placeholder and a date rotation different from the server's 2026-01-01 origin.", "A still-active 12-hour cooldown could cross midnight, but its entry message reused the success text, implying today's quest had already completed."],
+      "implemented": "Project confirmed own carrot/water timestamps for the current identity, pair and economic day; canonical fallback rotation; disabled Syncing state until a real assignment exists; distinct pending/cooldown feedback using shared server-clock projection. Existing durable fact/dependent-claim path and server reward checks remain authoritative.",
+      "unchanged": ["12-hour cooldown", "economic calendar", "own/helper task attribution", "daily coin rewards", "wallet limits", "server claim idempotency"]
+    },
+    "adventureClock": {
+      "cause": "The presentation clock smoothed server/deadline differences through the same value used by the numeric countdown, making displayed seconds run faster or slower while correcting drift.",
+      "implemented": "Separate numeric real-time anchor from path smoothing. Correct numbers once for authoritative samples/deadline changes, then decrease 1:1; keep path monotonic and pending floor. Never mutate server deadlines, arrival, reward or quota facts."
+    },
+    "decoratePreview": {
+      "cause": "The preview-only branch drew the pale camera/photo rectangle without the shared closed-face mask; BBQ Dad had 545 exterior transparent source pixels inside that rectangle.",
+      "implemented": "Use the existing DollPhotoPreview masked renderer for both with-photo and no-photo Decorate previews, retaining original placement and image bytes.",
+      "coverage": "All 33 Plushie products exercised through the actual HomeArtScene preview branch in component/pixel-contract tests; 3 representative products visually checked in native runtime."
+    }
+  },
+  "verification": {
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1366, "failed": 0},
+    "focusedFinal": {"passed": 34, "failed": 0, "note": "Clock/digging, quest-care and preview tests overlap the domain gate; counts are not additive."},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "catalog": {"command": "pnpm catalog:check", "exitCode": 0, "release": "5acf169b89ae03ad502a2f18797ae0e03b9aa59005e6e3104165845a63ff20f4", "activeProducts": 496},
+    "apiBuild": {"command": "pnpm --filter @novame/api build", "exitCode": 0, "avatarRuntimeVerified": true},
+    "migrationDatabase": {"passed": 10, "failed": 0, "scope": "Disposable PostgreSQL fixture, real notification migrations and the exact protected release transaction; not a full production-history or multi-connection concurrency simulation."},
+    "native": {
+      "environment": "Dedicated iOS 26.2 simulator, minified non-development isolated App copy; no real accounts or business API operations. Restored simulator to its original shutdown state after inspection.",
+      "verified": ["BBQ Dad, Gym Bro and Cowgirl switch through the actual Decorate preview with camera placeholder clipped inside the face and no pale neck spill.", "Actual QuestBoard shows disabled Syncing for confirmed care without assignment, then Claim after assignment; click changes to collected/disabled. Yesterday's care stays incomplete with navigation arrow.", "Actual full-screen AdventureProgressScreen renders visible countdown/path; +/-2s authoritative-clock probes keep the page and character mounted.", "After correction, two native AX reads showed 05:57:11 -> 05:56:41. Their observed elapsed-time bounds were 28.387-30.674 seconds (including capture latency); the 30-second numeric change is consistent. Exact 1:1 timing is additionally asserted by deterministic clock tests."],
+      "seams": ["Test-only in-memory storage replaces encrypted Keychain/MMKV because ad-hoc QA signing cannot access the production Keychain entitlement; production encrypted storage was not changed.", "Synthetic owner/pair/bootstrap and offline transport are used. Shared controllers/renderers/navigation/native modules/fonts are real; bundled native SDK initialization is not described as fully network-disabled."],
+      "artifacts": ["outputs/quest-clock-preview-2026-10-29/preview-bbq-dad.png", "outputs/quest-clock-preview-2026-10-29/quest-syncing.png", "outputs/quest-clock-preview-2026-10-29/quest-claim.png", "outputs/quest-clock-preview-2026-10-29/adventure-clock.png"],
+      "limitations": ["Not physical iPhone/iPad, Android, real two-account production E2E, exact live-frame timing or a frame-rate certification.", "No physical push delivery, device haptics or Focus validation in this repair run; earlier notification native evidence and limits remain in the notification report."]
+    }
+  },
+  "release": {
+    "migration": "20261029000290_notification_preferences",
+    "migrationSha256": "3a5d87034714858038460128aeb696225e8c48f7fd46315121f0bf8a88326b30",
+    "migrationApplied": true,
+    "protectedBusinessDataSets": 175,
+    "protectedDataUnchanged": true,
+    "existingTablePermissionsUnchanged": true,
+    "unrelatedFunctionsUnchanged": true,
+    "legacyNotificationContextPreserved": true,
+    "privateTablesVerified": 3,
+    "serviceOnlyRpcPermissionsVerified": true,
+    "userSettingsWrittenByMigration": 0,
+    "additionalMigrationsRequired": [],
+    "apiCandidate": "dpl_5C5UCKbyjUqLa9f5M2nWAco5Yutm",
+    "apiPromoted": true,
+    "apiDomain": "https://api.soulsayit.com",
+    "apiVerifiedAt": "2026-10-29T15:46:28.286Z",
+    "candidateSourceFilesVerified": 296,
+    "baselineSourceComparison": "Previous Git deployment source listing was unavailable. Exact production baseline Git SHA matched local HEAD 7bd9f5936c2fca1691b7ec72cc45b45dee903108; every exposed candidate source file was hashed against the API-only snapshot before promotion.",
+    "shopSupportPreflight": {"versions": 8, "currentProducts": 496, "releaseUnchanged": true},
+    "allExistingCronsRetained": true,
+    "liveAuthenticationChecks": ["GET /api/vnext/bootstrap -> 401", "POST /api/vnext/command -> 401", "POST /api/vnext/room-photo -> 401", "GET /api/cron/room-photo-cleanup -> 401", "GET /api/notifications/preferences -> 401", "POST /api/notifications/preferences -> 401"],
+    "appPublished": false,
+    "adminDeployed": false,
+    "gitCommitted": false,
+    "clientActivation": "Reload Metro or install a later client build. Vercel deployment does not replace installed native UI.",
+    "compatibility": "Migration -> API -> new client capability. Keep notification preference/receipt data on rollback; no business-data rollback or new user choice writes. Existing economic, Plus, rewards, quotas, room ownership and unread contracts remain unchanged."
+  }
+}

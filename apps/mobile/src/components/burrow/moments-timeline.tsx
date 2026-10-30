@@ -55,6 +55,7 @@ const MomentCard = memo(function MomentCard({ row, data, timezone }: { row: Even
     ? row.record.body : momentDescription(row, data.profile.id, data.partner?.display_name?.trim() || 'Your person',data.catalog);
   const items = useMemo(() => orderedTapDayItems(kind === 'log-day' ? row.record?.items ?? [] : []), [kind, row.record?.items]);
   const hasDescription = !!description.trim();
+  const journal=row.event_type==='adventure_record_saved';
   const selections = items.length > 0 && <View style={styles.items}><View style={styles.itemFlow}>{items.map(item => {
     // Use the same complete map as the picker, including all five people.
     // Keep the base map only as a compatibility fallback for historical IDs.
@@ -72,9 +73,9 @@ const MomentCard = memo(function MomentCard({ row, data, timezone }: { row: Even
     <Image source={BURROW_MOMENT_ICONS[kind]} contentFit="contain" style={styles.eventIcon} accessibilityLabel={`${kind} icon`} />
     <View style={styles.eventCard}>
       <Text style={styles.time}>{timeLabel(row.created_at, timezone).toUpperCase()}</Text>
-      <View style={items.length ? [styles.eventBody, styles.eventBodyWithItems] : styles.eventBody}>
+      <View style={[styles.eventBody,(items.length>0||journal)&&styles.eventBodyWithItems]}>
         <View style={styles.avatar}><MomentAvatar key={person?.id ?? 'unknown'} person={person} otherUserId={me?data.partner?.id:data.profile.id}/></View>
-        <View style={styles.eventTextColumn}>
+        <View style={[styles.eventTextColumn,journal&&{paddingTop:hasDescription?(38-21)/2:(38-26)/2}]}>
           {hasDescription && <Text style={styles.description}>{description}</Text>}
           {selections}
         </View>

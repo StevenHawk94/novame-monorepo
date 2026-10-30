@@ -149,6 +149,7 @@ test('parent detail route does not install a competing navigation guard; the mou
     '@react-navigation/native':{useIsFocused:()=>true,usePreventRemove:value=>blocked=value},'@novame/domain':{SHOP_CATEGORIES:['outfits']},
     '@/components/burrow/burrow-screen':{BurrowScreen:'BurrowScreen'},'@/components/burrow/game-room-screen':{GameRoomScreen:'GameRoomScreen'},'@/lib/use-major-update':{useMajorUpdateEnabled:()=>enabled},
     '@/components/burrow/couple-journal-screen':{CoupleJournalScreen:'CoupleJournalScreen'},
+    '@/components/burrow/affection-hub':{AffectionHub:'AffectionHub'},
     '@/lib/burrow-store':{useBurrowSelector:selector=>selector({data:{profile:{id:'me'},...data},busy,error})},'@/lib/burrow-presentation':presentation,
   }).default;
   Detail();assert.equal(blocked,undefined);data={activeAdventure:adventure('interaction_required')};Detail();assert.equal(blocked,undefined);

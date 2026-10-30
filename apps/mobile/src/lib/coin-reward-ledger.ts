@@ -4,6 +4,7 @@ export type CoinWalletState = {
   localDate: string;
   timezone: string;
   serverNow: string;
+  economicCalendar?:import('./burrow-local-day').EconomicCalendar;
   credits: { key: string; amount: number; reason?: string }[];
   spends?: string[];
 };

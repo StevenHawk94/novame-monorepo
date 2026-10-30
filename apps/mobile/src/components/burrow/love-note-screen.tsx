@@ -1,5 +1,5 @@
-import {useEffect,useRef,useState} from 'react';
-import { ActivityIndicator, BackHandler, KeyboardAvoidingView, Platform, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import {useEffect,useLayoutEffect,useRef,useState} from 'react';
+import { ActivityIndicator, BackHandler, ScrollView, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {router} from 'expo-router';
 import {Feather,MaterialIcons} from '@expo/vector-icons';
@@ -7,24 +7,24 @@ import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {type MajorUpdateBootstrap} from '@/lib/app-major-update-api';
 import {attentionScope,markBurrowUpdatesSeen,unreadBurrowUpdateIds,useBurrowAttention} from '@/lib/burrow-attention';
 import {useLoveNotes} from '@/lib/use-love-notes';
-import {loveNoteBody,loveNoteDate,loveNoteKey,loveNoteSections,notesForTab,oldestUnreadLoveNote,type LoveNote,type LoveNoteTab} from '@/lib/love-note-model';
+import {loveNoteBody,loveNoteDate,loveNoteToday,loveNoteKey,loveNoteSections,notesForTab,oldestUnreadLoveNote,type LoveNote,type LoveNoteTab} from '@/lib/love-note-model';
+import {useLoveNoteEditorLayout} from '@/lib/use-love-note-editor-layout';
 import {keepBurrowTextDraft,readBurrowTextDraft,removeBurrowTextDraft} from '@/lib/burrow-text-drafts';
 import {enqueueLoveNote,recoverLoveNote} from '@/lib/burrow-store';
 import {sessionEpoch} from '@/lib/session-lifecycle';
-import {afterUiSettles} from '@/lib/ui-idle';
 import {dismissToRetainedTab} from '@/lib/retained-tab-navigation';
 import {BurrowBackButton} from './burrow-back-button';
 
-function Header({history=false,canOpenHistory=false,onBack}:{history?:boolean;canOpenHistory?:boolean;onBack?:()=>void}){
+function Header({history=false,canOpenHistory=false,compact=false,onBack}:{history?:boolean;canOpenHistory?:boolean;compact?:boolean;onBack?:()=>void}){
   const insets=useSafeAreaInsets();
-  return <View style={[styles.header,{paddingTop:insets.top+10}]}>
+  return <View style={[styles.header,{paddingTop:insets.top+(compact?6:10)},compact&&{paddingBottom:8}]}>
     <BurrowBackButton onPress={onBack??(()=>router.back())}/>
     <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8} style={styles.headerTitle}>{history?'Love Note History':'Love Note'}</Text>
     {canOpenHistory?<Pressable accessibilityRole="button" accessibilityLabel="Love Note History" onPress={()=>router.push('/(main)/love-note-history')} style={styles.headerAction}><MaterialIcons name="history" size={32} color="#4C2B22"/></Pressable>:<View style={styles.headerAction}/>}
   </View>;
 }
-function Action({label,onPress,disabled=false,spinning=false,acknowledged=false}:{label:string;onPress:()=>void;disabled?:boolean;spinning?:boolean;acknowledged?:boolean}){
-  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[styles.action,disabled&&styles.actionDisabled,pressed&&!disabled&&{opacity:.85}]}>
+function Action({label,onPress,disabled=false,spinning=false,acknowledged=false,compact=false}:{label:string;onPress:()=>void;disabled?:boolean;spinning?:boolean;acknowledged?:boolean;compact?:boolean}){
+  return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress} style={({pressed})=>[styles.action,compact&&{minHeight:48},disabled&&styles.actionDisabled,pressed&&!disabled&&{opacity:.85}]}>
     {spinning?<ActivityIndicator accessibilityLabel="Sending love note" color="#FFFAF2"/>:<>{!acknowledged&&<Feather name="send" size={23} color="#FFFAF2"/>}<Text style={styles.actionText}>{label}</Text></>}
   </Pressable>;
 }
@@ -42,6 +42,8 @@ export function LoveNoteScreen({data,compose=false,noteId,autoFocusReady=false}:
   // reading page with the composer; arrivals must not overwrite a typed draft.
   const [selection,setSelection]=useState<string|null|undefined>(()=>noteId??(compose?null:oldestUnreadLoveNote(notes.rows,unread,notes.loaded&&!notes.hasMore)?.id??(unread.length?undefined:null)));
   const note=notes.rows.find(row=>row.id===selection);
+  const editorLayout=useLoveNoteEditorLayout(selection===null,notes.focused,scope);
+  const compactEditor=selection===null&&editorLayout.availableHeight<500;
   // A received letter is a normal native page: swipe pops its original route,
   // without interception or a History detour. Explicit History details still
   // pop back to the History page that opened them.
@@ -51,18 +53,17 @@ export function LoveNoteScreen({data,compose=false,noteId,autoFocusReady=false}:
   const [sent,setSent]=useState(false),[error,setError]=useState<string|null>(null);
   const [spinning,setSpinning]=useState(false);
   const input=useRef<TextInput|null>(null),feedbackTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
+  const focusState=useRef({focused:notes.focused,editing:selection===null,allowed:autoFocusReady});
   const request=useRef(false),mounted=useRef(true),current=useRef(scope);current.current=scope;
   const success=useRef<{scope:string;epoch:number}|null>(null),closing=useRef(false);
   useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;if(feedbackTimer.current!==null)clearTimeout(feedbackTimer.current);};},[]);
-  useEffect(()=>{
+  useLayoutEffect(()=>{
+    const before=focusState.current;focusState.current={focused:notes.focused,editing:selection===null,allowed:autoFocusReady};
     if(!autoFocusReady||!notes.focused||selection!==null)return;
-    // Native autoFocus on mount overlaps the card slide with keyboard-driven
-    // layout. Use one focus owner after the existing transition scheduler has
-    // released the UI, not a guessed animation-length timeout or network wait.
-    const epoch=sessionEpoch();
-    return afterUiSettles(()=>{
-      if(mounted.current&&current.current===scope&&epoch===sessionEpoch()&&!input.current?.isFocused())input.current?.focus();
-    },{delayMs:0});
+    // Fabric autoFocus takes first responder in didMoveToWindow, after native
+    // attachment. Do not race it with an early JS focus command. Only refocus
+    // an existing editor on return/late focus; a new editor owns native focus.
+    if(before.editing&&(!before.focused||!before.allowed)&&current.current===scope&&!input.current?.isFocused())input.current?.focus();
   },[autoFocusReady,notes.focused,selection,scope]);
   useEffect(()=>{
     if(selection!==undefined)return;
@@ -114,11 +115,12 @@ export function LoveNoteScreen({data,compose=false,noteId,autoFocusReady=false}:
     return()=>{back.remove();};
   },[sent,scope]);
   const name=data.partner?.display_name?.trim()||'your person';
-  return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.root}>
+  // Paint a usable editor immediately, without a blank preparation surface.
+  return <View ref={editorLayout.ref} onLayout={editorLayout.onLayout} style={[styles.root,{paddingBottom:editorLayout.bottomInset}]}>
     <View style={styles.root}>
     {/* Stable native editor parent; inline feedback never adds a touch-blocking overlay. */}
     <View style={styles.root} collapsable={false}>
-    <Header canOpenHistory={selection===null} onBack={!compose&&!noteId&&selection!==null?closeRead:undefined}/>
+    <Header compact={compactEditor} canOpenHistory={selection===null} onBack={!compose&&!noteId&&selection!==null?closeRead:undefined}/>
     {selection!==null?<View style={[styles.readPage,{paddingBottom:Math.max(insets.bottom,20)}]}>
       {note?<>
         <View style={styles.from}><Text style={styles.fromTitle}>{received?'From':'To'} {name} ❤️</Text><Text style={styles.date}>{loveNoteDate(note.created_at,data.profile.timezone_name,true)}</Text></View>
@@ -128,9 +130,9 @@ export function LoveNoteScreen({data,compose=false,noteId,autoFocusReady=false}:
       </>:<View style={styles.unavailable}>
         {notes.loading||(!notes.failed&&(!notes.loaded||notes.hasMore))?<ActivityIndicator color="#4C2B22"/>:<><Text style={styles.helper}>{notes.failed?'Couldn’t load your note. Please try again.':'This note is no longer available.'}</Text>{notes.failed&&<Pressable accessibilityRole="button" onPress={()=>void notes.load(notes.hasMore)} style={styles.retry}><Text style={styles.helper}>Retry</Text></Pressable>}<Pressable accessibilityRole="button" onPress={writeBack} style={styles.retry}><Text style={styles.helper}>Write a Love Note</Text></Pressable></>}
       </View>}
-    </View>:<View style={[styles.composePage,{paddingBottom:Math.max(insets.bottom,20)}]}>
-      <Text style={styles.to}>To <Text style={{color:'#4C2B22'}}>{name} ❤️</Text></Text>
-      <TextInput ref={input} accessibilityLabel="Love note" multiline maxLength={500} value={body} textAlignVertical="top" placeholder="Write something from your heart..." placeholderTextColor="#79685A" style={[styles.paper,styles.input]} onChangeText={text=>{
+    </View>:<View collapsable={false} testID="love-note-composer" style={[styles.composePage,{paddingBottom:editorLayout.bottomInset>0?12:Math.max(insets.bottom,20)},compactEditor&&{gap:8,paddingTop:8,paddingBottom:8}]}>
+      <View style={styles.toRow}><Text numberOfLines={1} style={[styles.to,{flex:1}]}>To <Text style={{color:'#4C2B22'}}>{name} ❤️</Text></Text><Text style={styles.composeDate}>{loveNoteToday(Date.now(),data.profile.timezone_name)}</Text></View>
+      <TextInput ref={input} autoFocus={autoFocusReady&&notes.focused} accessibilityLabel="Love note" multiline maxLength={500} value={body} textAlignVertical="top" placeholder="Write something from your heart..." placeholderTextColor="#79685A" style={[styles.paper,styles.input]} onChangeText={text=>{
         // Keep the keyboard up. Only the short accepted-feedback stage freezes input.
         if(request.current||closing.current)return;
         success.current=null;setBody(text);setSent(false);setError(null);
@@ -138,11 +140,11 @@ export function LoveNoteScreen({data,compose=false,noteId,autoFocusReady=false}:
       }}/>
       <View style={styles.counter}><Text style={styles.helper}>500 characters max</Text><Text style={styles.helper}>{body.length} / 500</Text></View>
       {error&&<Text accessibilityRole="alert" style={styles.error}>{error}</Text>}
-      <Action label={sent?(data.partner?'Love Note Sent ✓':'Love Note Saved ✓'):data.partner?'Send Love Note':'Save Love Note'} onPress={send} disabled={sent||!body.trim()} spinning={spinning} acknowledged={sent}/>
+      <View style={compactEditor?{marginTop:0}:undefined}><Action compact={compactEditor} label={sent?(data.partner?'Love Note Sent ✓':'Love Note Saved ✓'):data.partner?'Send Love Note':'Save Love Note'} onPress={send} disabled={sent||!body.trim()} spinning={spinning} acknowledged={sent}/></View>
     </View>}
     </View>
     </View>
-  </KeyboardAvoidingView>;
+  </View>;
 }
 
 export function LoveNoteHistoryScreen({data}:{data:MajorUpdateBootstrap}){
@@ -171,6 +173,7 @@ export function LoveNoteHistoryScreen({data}:{data:MajorUpdateBootstrap}){
 }
 
 const styles=StyleSheet.create({
+  toRow:{flexDirection:'row',alignItems:'center',gap:8},composeDate:{fontSize:12,color:'#7B6253',textAlign:'right',flexShrink:0},
   root:{flex:1,backgroundColor:'#FFFAF2'},header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',paddingHorizontal:18,paddingBottom:16,borderBottomWidth:StyleSheet.hairlineWidth,borderBottomColor:'#DDD6CB'},headerTitle:{flex:1,textAlign:'center',fontSize:23,fontWeight:'800',color:'#3F271B',paddingHorizontal:6},headerAction:{width:44,height:44,alignItems:'center',justifyContent:'center'},
   composePage:{flex:1,paddingHorizontal:18,paddingTop:16,gap:15},to:{fontSize:20,color:'#7B6253'},paper:{flex:1,borderWidth:1.2,borderColor:'#BFA68C',borderRadius:9,backgroundColor:'#FFFCF8'},input:{paddingHorizontal:20,paddingTop:22,paddingBottom:20,fontSize:18,lineHeight:27,color:'#3F271B'},counter:{flexDirection:'row',justifyContent:'space-between'},helper:{fontSize:13,color:'#7B6253',lineHeight:20},action:{minHeight:60,borderRadius:32,backgroundColor:'#4C2B22',flexDirection:'row',justifyContent:'center',alignItems:'center',gap:14,paddingHorizontal:16},actionDisabled:{backgroundColor:'#9C8980'},actionText:{fontSize:17,fontWeight:'800',color:'#FFFAF2'},error:{fontSize:14,color:'#A13B24',lineHeight:20},
   readPage:{flex:1,paddingHorizontal:18,paddingTop:20,gap:16},from:{alignItems:'center',gap:5,marginBottom:4},fromTitle:{fontSize:21,fontWeight:'800',color:'#3F271B'},date:{fontSize:15,color:'#7B6253'},paperContent:{padding:20},body:{fontSize:18,lineHeight:27,color:'#3F271B'},unavailable:{flex:1,alignItems:'center',justifyContent:'center',gap:14},retry:{padding:14,alignItems:'center'},nextNote:{fontSize:16,fontWeight:'700',color:'#4C2B22'},

@@ -25,7 +25,7 @@ import {
 import { ThemeProvider } from '@/theme';
 import { supabase } from '@/lib/supabase';
 import { getCurrentSession } from '@/lib/auth';
-import { observeSessionIdentity } from '@/lib/session-lifecycle';
+import { observeSessionIdentity,sessionUserId } from '@/lib/session-lifecycle';
 import { hasSeenIntro, isAnonymousOnboardingAuthHandoffActive } from '@/lib/onboarding';
 import { initIAP, cleanupIAP, reconcileAvailablePurchases } from '@/lib/iap';
 import { fetchSubscriptionTier } from '@/lib/subscription';
@@ -53,7 +53,7 @@ import { hideSplashOnce } from '@/lib/splash';
 import { BURROW_LAUNCH_BACKGROUND } from '@/lib/burrow-onboarding-design';
 import { beginHomeEntry, observeHomeEntryAppState } from '@/lib/home-entry-readiness';
 import { openPreparedBurrow } from '@/lib/burrow-page-entry';
-import { getBurrowSnapshot,observeBurrowAppState } from '@/lib/burrow-store';
+import { getBurrowSnapshot,observeBurrowAppState,scheduleBurrowRefresh } from '@/lib/burrow-store';
 import {systemNotificationDestination} from '@/lib/system-notification-routing';
 import { captureAnalysisLaunchInactivity } from '@/lib/analysis-refresh-policy';
 import { touchActivity } from '@/lib/activity';
@@ -72,8 +72,11 @@ import {
 import {
   reconcileDailyReminderSchedule,
   syncRemoteNotificationRegistration,
-  getNotificationSettings,
 } from '@/lib/notification-settings';
+import {foregroundNotificationPresentation} from '@/lib/notification-presentation';
+import {syncNotificationPreferences} from '@/lib/notification-preferences';
+import {NotificationInvitationGate} from '@/components/notifications/notification-invitation-gate';
+import {NOTIFICATION_EVENT_CATEGORY} from '@novame/domain';
 import { emitHomeRefresh } from '@/lib/home-refresh-signal';
 import { MetaPrivacyProvider } from '@/components/privacy/meta-privacy-provider';
 import { stageForegroundJobs } from '@/lib/ui-idle';
@@ -81,16 +84,7 @@ import { CoinRewardBanner,CoinWalletProvider } from '@/components/burrow/coin-re
 import { CoinPurchaseHost } from '@/components/burrow/coin-purchase-host';
 
 Notifications.setNotificationHandler({
-  handleNotification: async notification => {
-    const data=notification.request.content.data;
-    const snapshot=getBurrowSnapshot().data;
-    const suppressed=data?.type==='adventure_reminder'&&(!getNotificationSettings().enabled||!!snapshot?.activeAdventure||snapshot?.dailyAdventureUsed===true);
-    return ({
-    shouldPlaySound: !suppressed,
-    shouldSetBadge: false,
-    shouldShowBanner: !suppressed,
-    shouldShowList: !suppressed,
-  });},
+  handleNotification: async () => foregroundNotificationPresentation(),
 });
 
 // Per expo-splash-screen official docs: call preventAutoHideAsync in
@@ -250,7 +244,8 @@ function RootLayout() {
     let active = true;
     const openNotification = (response: Notifications.NotificationResponse | null) => {
       if (!active || !response) return;
-      const data = response.notification.request.content.data as { type?: unknown; route?: unknown; reflectId?: unknown; sessionId?: unknown;surpriseId?:unknown } | null;
+      const data = response.notification.request.content.data as { type?: unknown; route?: unknown; reflectId?: unknown; sessionId?: unknown;surpriseId?:unknown;recipientUserId?:unknown } | null;
+      if(data?.recipientUserId&&data.recipientUserId!==sessionUserId())return;
       const destination=systemNotificationDestination(data);
       if(destination){
         const id=response.notification.request.identifier;
@@ -287,9 +282,17 @@ function RootLayout() {
 
     openNotification(Notifications.getLastNotificationResponse());
     const responseSubscription = Notifications.addNotificationResponseReceivedListener(openNotification);
+    const receivedSubscription = Notifications.addNotificationReceivedListener(notification => {
+      const data=notification.request.content.data;
+      if(AppState.currentState!=='active'||!sessionUserId()||!Object.hasOwn(NOTIFICATION_EVENT_CATEGORY,String(data?.type))||(data?.recipientUserId&&data.recipientUserId!==sessionUserId()))return;
+      // Hint only. Authenticated bootstrap and preparation still own unread /
+      // openability. Receipt never navigates, marks read, or plays feedback.
+      scheduleBurrowRefresh();
+    });
     return () => {
       active = false;
       responseSubscription.remove();
+      receivedSubscription.remove();
     };
   }, [fontsLoaded, isReady]);
 
@@ -423,7 +426,7 @@ function RootLayout() {
           } },
           // Google Play can complete a pending purchase in the background.
           { delayMs: 420, run: () => { void reconcileAvailablePurchases(); } },
-          { delayMs: 650, run: () => { void syncRemoteNotificationRegistration(); } },
+          { delayMs: 650, run: () => { void syncNotificationPreferences();void syncRemoteNotificationRegistration(); } },
           { delayMs: 900, run: () => { void reconcileDailyReminderSchedule(); } },
           // Cold start already launches this probe above. Only a genuine
           // background -> foreground transition should launch another one.
@@ -633,6 +636,7 @@ function RootLayout() {
                   <AppDialogHost />
                   <CoinRewardBanner />
                   <CoinPurchaseHost />
+                  <NotificationInvitationGate />
                   </CoinWalletProvider>
                 </MetaPrivacyProvider>}
               </ErrorBoundary>

@@ -1,10 +1,12 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
 function harness({failures=new Set(),hangs=new Set(),globals={}}={}){
-  const care=deferred(),calls=[];let auth='me',careError=false;
+  const care=deferred(),calls=[],rpcArgs=[];let auth='me',careError=false;
   const snapshot={profile:{id:'me',timezone_name:'America/Los_Angeles'},economicTimezone:'UTC',partner:null,localDate:'2026-10-15',wallet:{balance:1}};
-  const db={rpc:async(name)=>{
+  const db={rpc:async(name,args)=>{
     calls.push(name);
+    rpcArgs.push({name,args});
+    if(name==='sync_device_economic_calendar_v2')return{data:{version:2,timezone:args.p_timezone,localDate:'2026-10-15'}};
     if(hangs.has(name))return new Promise(()=>{});
     if(failures.has(name))return {error:Error('read failed: '+name)};
     if(name==='burrow_bootstrap_v1'||name==='burrow_bootstrap_v2')return {data:snapshot};
@@ -27,9 +29,17 @@ function harness({failures=new Set(),hangs=new Set(),globals={}}={}){
     '@/lib/adventure-bootstrap.mjs':{settleBootstrapAdventure:async(_db,_id,data)=>data},
     '@/lib/burrow-friend-visits.mjs':{projectFriendVisitBootstrap:data=>data},
     '@/lib/economic-calendar-contract.mjs':load('apps/api/src/lib/economic-calendar-contract.mjs'),
+    '@/lib/device-economic-calendar.mjs':load('apps/api/src/lib/device-economic-calendar.mjs'),
   },{console:{error(){}},...globals});
-  return {route,care,calls,snapshot,setAuth:v=>auth=v,setCareError:v=>careError=v};
+  return {route,care,calls,rpcArgs,snapshot,setAuth:v=>auth=v,setCareError:v=>careError=v};
 }
+test('phone zone is synced after auth and before core, under JWT actor only; invalid zones do not fall back to a reset',async()=>{
+ const h=harness();h.care.resolve();
+ assert.equal((await h.route.GET({headers:{get:key=>key==='x-burrow-timezone'?'Asia/Shanghai':null},userId:'someone-else'})).status,200);
+ assert.deepEqual(h.calls.slice(0,2),['sync_device_economic_calendar_v2','burrow_bootstrap_v1']);
+ assert.deepEqual(JSON.parse(JSON.stringify(h.rpcArgs[0].args)),{p_user:'me',p_timezone:'Asia/Shanghai'});
+ const bad=harness();assert.equal((await bad.route.GET({headers:{get:key=>key==='x-burrow-timezone'?'not/a-zone':null}})).status,400);assert.equal(bad.calls.length,0);
+});
 test('bootstrap starts all independent reads before care completes, then returns one atomic model',async()=>{
   const h=harness(),read=h.route.GET({});await flush();
   for(const expected of ['daily_plus_bonus_state_v1','adventure_collection_v2','wallet','burrow_photo_usage_v1','care:food','care:water','attention'])assert.ok(h.calls.includes(expected),expected);

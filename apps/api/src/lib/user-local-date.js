@@ -1,5 +1,5 @@
 /**
- * Reward/day boundaries must come from the immutable economic timezone, not
+ * Reward/day boundaries must come from the server economic calendar, not
  * a caller supplied YYYY-MM-DD. Otherwise changing a device clock can reopen
  * daily rewards. The client date remains useful for display only.
  */

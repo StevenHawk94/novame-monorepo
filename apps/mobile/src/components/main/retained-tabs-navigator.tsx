@@ -21,7 +21,6 @@ import { AnimatedTabScene } from './retained-tab-scene';
 type Transition = {
   from: string; to: string; direction: 'open' | 'close'; offset: Animated.Value; width: number;
 };
-const emptyScene=()=>null;
 
 /**
  * Same TabRouter/cache lifetime as bottom-tabs, with a retained card compositor.
@@ -54,7 +53,6 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
   const mounted = useRef(new Set<string>());
   const painted = useRef(new Set<string>());
   const offsets = useRef(new Map<string, Animated.Value>());
-  const exitShields = useRef(new Map<string,{width:number;offset:Animated.AnimatedInterpolation<number>}>());
   const transitionRef = useRef<Transition | null>(null);
   const dragging = useRef(false);
   const touchStartX = useRef<number | null>(null);
@@ -73,8 +71,6 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
   // position before the entrance runs: the apparent second entrance.
   for (const route of state.routes) {
     if (!offsets.current.has(route.key)) offsets.current.set(route.key, new Animated.Value(0));
-    if(exitShields.current.get(route.key)?.width!==width)exitShields.current.set(route.key,{width,
-      offset:offsets.current.get(route.key)!.interpolate({inputRange:[0,Math.max(0,width-.001),width],outputRange:[0,0,width],extrapolate:'clamp'})});
   }
 
   // Allocate the entrance value synchronously, BEFORE making a retained scene
@@ -218,7 +214,6 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
   // forwarding them to its children. Once it is offscreen the already-enabled
   // destination works immediately, even if JS hasn't received transitionEnd.
   const destination = gestureDestination ?? selected;
-  const closingCover=transition?.direction==='close'?transition.from:gestureDestination?selected:null;
   const destinationInteractive = focused && (!transition || transition.direction === 'close');
   const footerInteractive = destinationInteractive && (destination === home || state.routes.find(route=>route.key===destination)?.name === 'quests');
   return <NavigationContent><View style={styles.root}>
@@ -247,13 +242,8 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
       style={[styles.footer, { height: footerHeight }]}>
       <BottomTabBar state={state} navigation={navigation} descriptors={descriptors} insets={insets} retainedHome />
     </View>
-    {/* Keep FULL-screen accidental-touch protection throughout the exit. Its
-        hit box moves offscreen at the native endpoint, not after a JS callback
-        or timer. Even newly exposed portions cannot receive an early tap. */}
-    {closingCover&&<AnimatedTabScene key={'exit-shield:'+closingCover} collapsable={false}
-      pointerEvents="box-only" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
-      style={[styles.scene,{zIndex:100,transform:[{translateX:exitShields.current.get(closingCover)!.offset}]}]}
-      renderScene={emptyScene}/>}
+    {/* No full-screen exit shield. The translated outgoing host alone consumes
+        covered taps; exposed destinations are live even before JS completion. */}
   </View></NavigationContent>;
 }
 

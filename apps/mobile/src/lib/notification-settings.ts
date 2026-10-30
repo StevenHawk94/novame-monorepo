@@ -5,6 +5,8 @@ import Constants from 'expo-constants';
 import { storage } from './storage';
 import { apiClient } from './api';
 import { supabase } from './supabase';
+import {syncNotificationPreferences} from './notification-preferences';
+import {sessionEpoch,sessionUserId} from './session-lifecycle';
 
 /**
  * Per-device reminder preference and durable registration reconciliation.
@@ -138,25 +140,31 @@ async function registerRemoteNotification(
   const preference=getNotificationSettings();
   if (!options?.force&&!preference.remotePending && Date.now() - lastRemoteRegistrationAt < 6 * 60 * 60_000) return true;
   if (await checkNotificationPermission() !== 'granted') return false;
+  const epoch=sessionEpoch(),owner=sessionUserId();
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user?.id;
   if (!userId) return false;
+  if(epoch!==sessionEpoch()||userId!==owner||userId!==sessionUserId())return false;
   const projectId = Constants.expoConfig?.extra?.eas?.projectId
     ?? Constants.easConfig?.projectId;
   if (!projectId) return false;
+  setNotificationSettings({...getNotificationSettings(),remotePending:true});
   try {
     await ensureAndroidNotificationChannel();
     const token = await Notifications.getExpoPushTokenAsync({ projectId });
+    if(epoch!==sessionEpoch()||userId!==sessionUserId())return false;
     const registration=await apiClient.post<{success?:boolean;notificationVersion?:number}>('/api/notifications/register', {
       userId,
       token: token.data,
       platform: Platform.OS,
-      notificationVersion:2,
+      notificationVersion:3,
       adventureVersion:5,
-      plushieTouchVersion:2,
+      plushieTouchVersion:3,
       dailyReminderEnabled:preference.enabled,
     });
-    if(registration.notificationVersion!==2)return false;
+    if(epoch!==sessionEpoch()||userId!==sessionUserId())return false;
+    if(registration.notificationVersion!==3)return false;
+    void syncNotificationPreferences();
     const latest=getNotificationSettings();
     if(latest.enabled===preference.enabled)setNotificationSettings({...latest,remotePending:false});
     lastRemoteRegistrationAt = Date.now();

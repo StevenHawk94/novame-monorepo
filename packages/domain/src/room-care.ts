@@ -11,6 +11,6 @@ export function roomCareRewardKey(action:RoomCareAction, day:string) {
   return action==='leaf'?`room-need-reward:food:${day}`:action==='fertilizer'?`room-need-reward:water:${day}`
     :`room-care-reward:${action}:${day}`;
 }
-export type RoomCareStatus = {lastAt:string|null;nextAt:string|null};
+export type RoomCareStatus = {lastAt:string|null;nextAt:string|null;lastEconomicDate?:string|null};
 export type RoomCareState = {version:2;actorId:string;partnerId:string|null;pairVersion:string|null;
   own:Record<RoomCareAction,RoomCareStatus>;partner:Record<RoomCareAction,RoomCareStatus>|null};

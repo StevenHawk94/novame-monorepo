@@ -3,6 +3,17 @@ const{load,hooks}=require('./lifecycle-test-utils.cjs'),{motionHarness}=require(
 const domain=load('packages/domain/src/room-care.ts'),motion=load('apps/mobile/src/lib/garden-care-motion.ts');
 const model=load('apps/mobile/src/lib/room-care-model.ts');
 const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
+test('warm care entries share four immutable seeded particle templates, not live per-scene clocks or geometry',()=>{
+ const templates=domain.ROOM_CARE_ACTIONS.map(action=>motion.preparedGardenParticles(action));
+ assert.equal(new Set(templates).size,4);
+ for(const [i,action]of domain.ROOM_CARE_ACTIONS.entries()){
+  const shared=templates[i],before=JSON.stringify(shared);assert.ok(Object.isFrozen(shared));assert.ok(shared.every(Object.isFrozen));
+  for(let n=0;n<20;n++)assert.equal(motion.preparedGardenParticles(action),shared);
+  const independent=motion.createGardenParticles(action);assert.equal(JSON.stringify(independent),before);
+  for(const ms of [0,900,1800,4000,5000])assert.equal(JSON.stringify(motion.gardenFrame(action,ms,shared)),JSON.stringify(motion.gardenFrame(action,ms,independent)));
+  assert.equal(JSON.stringify(shared),before,'scenes cannot mutate a shared template');
+ }
+});
 test('four action/target meanings and ledger keys remain distinct; helper keys keep legacy retry protection',()=>{
  assert.equal(domain.roomCareAction('food',false),'carrot');assert.equal(domain.roomCareAction('water',false),'water');
  assert.equal(domain.roomCareAction('food',true),'leaf');assert.equal(domain.roomCareAction('water',true),'fertilizer');
@@ -102,6 +113,13 @@ test('all current flower variants are centered with uncropped original ratio and
     assert.ok(+y+Math.max(+rx,+ry)<f.landing.y+4,'bounded landing, including droplet radius');
    }
   }
+ }
+});
+test('approved tool reductions retain the final outlet so all existing landing trajectories remain aligned',()=>{
+ for(const action of ['water','fertilizer']){
+  const t=motion.gardenToolTransform(action),o=action==='water'?motion.gardenWaterOutlet(52,0):{x:245,y:150+70*Math.cos(Math.PI/6)};
+  assert.ok(Math.abs(t.scale-(action==='water'?.72*.8:.8*.7))<1e-10);
+  assert.ok(Math.abs(t.x+o.x*t.scale-190)<1e-10);assert.ok(Math.abs(t.y+o.y*t.scale-205)<1e-10);
  }
 });
 test('watering/fertilizing render the supplied real flower below their tools without changing the food layouts',()=>{

@@ -5,7 +5,7 @@ const fields: Record<RetainedPage, readonly (keyof MajorUpdateBootstrap)[]> = {
     'activeAdventure','adventureResult','adventurePlan','dailyAdventureUsed','readyRecordId','roomNeeds','lastCareAt','sharedRoom',
     'dailyPlusBonus','affectionInbox','affectionInboxGroups','affectionUsage','memoryEntries','gifts','giftCatalog','musicTrackId','roomCare'],
   burrow: ['friendVisit','friendVisitsVersion','friends','discoveries','friendContent','adventureCollection','unread','activeAdventure','moments','roomPhotos','catalog','pairAccessVerified'],
-  quests: ['quests','specialQuests','activeAdventure','dailyAdventureUsed','readyRecordId','inventory','catalog','wallet'],
+  quests: ['quests','specialQuests','activeAdventure','dailyAdventureUsed','readyRecordId','inventory','catalog','wallet','roomCare','economicTimezone'],
   shop: ['catalog','catalogComplete','inventory','loadouts','roomPhotos','adventureCollection','wallet','activeAdventure','partnerAdventure','gifts','giftCatalog','photoUsage','dollChangeUsed','dollPhotoChangesUsed','dollPhotoChangeTargetsUsed'],
   moments: ['moments','catalog','pairAccessVerified'],
   collection: ['catalog','catalogComplete','inventory','gifts','giftCatalog','loadouts','roomPhotos','adventureCollection','wallet','activeAdventure','partnerAdventure','photoUsage','dollChangeUsed','dollPhotoChangesUsed','dollPhotoChangeTargetsUsed'],
@@ -22,7 +22,7 @@ const fields: Record<RetainedPage, readonly (keyof MajorUpdateBootstrap)[]> = {
 export function retainedPageChanged(before: MajorUpdateBootstrap | null, next: MajorUpdateBootstrap | null, page: RetainedPage) {
   if (before === next) return false;
   if (!before || !next) return true;
-  if(['profile','partner','pairVersion','pairAccessVerified','localDate','hasPlus',...fields[page]]
+  if(['profile','partner','pairVersion','pairAccessVerified','localDate','economicTimezone','economicCalendar','hasPlus',...fields[page]]
     .some(key => before[key as keyof MajorUpdateBootstrap] !== next[key as keyof MajorUpdateBootstrap]))return true;
   const channels=page==='home'?['letters'] as const:page==='burrow'?['games','journal'] as const:page==='game'?['games'] as const:page==='moments'?['moments'] as const:[];
   return channels.length>0&&(before.attention?.scope!==next.attention?.scope||

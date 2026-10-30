@@ -40,6 +40,10 @@ function format(at:string,timezone:string|null|undefined,options:Intl.DateTimeFo
 export function loveNoteDate(at:string,timezone?:string|null,year=false){
   return `${format(at,timezone,{month:'short',day:'numeric',...(year?{year:'numeric' as const}:{})})} · ${format(at,timezone,{hour:'numeric',minute:'2-digit',hour12:true})}`;
 }
+/** Composer display date only; never replace a note's server-created timestamp. */
+export function loveNoteToday(at:number,timezone?:string|null){
+  return format(new Date(at).toISOString(),timezone,{month:'long',day:'numeric',year:'numeric'});
+}
 export function loveNoteSections(rows:LoveNote[],timezone?:string|null){
   const groups=new Map<string,{title:string;data:LoveNote[]}>();
   for(const row of rows){

@@ -9,6 +9,7 @@ export const MAIN_CARD_OPTIONS: NativeStackNavigationOptions = {
   headerShown: false,
   presentation: 'card',
   animation: 'slide_from_right',
+  animationDuration: 300,
   ...HORIZONTAL_EDGE_BACK_OPTIONS,
   // Every screen paints its own background; don't flash a shared brown cover
   // between the mounted previous screen and the incoming cached screen.
@@ -31,6 +32,14 @@ export const MAIN_SHEET_OPTIONS: NativeStackNavigationOptions = {
   gestureEnabled: true, gestureDirection: 'vertical', fullScreenGestureEnabled: false,
   contentStyle: { backgroundColor: 'transparent' },
 };
+
+/** A compose entry already presents an OS keyboard animation. Running another
+ * native horizontal card transition against it stalls UIKit on repeated opens.
+ * Read entries and every other room retain the normal card/edge-back behavior. */
+export function roomInteractionOptions(params?:Record<string,unknown>,hasUnread=true):NativeStackNavigationOptions{
+  return {contentStyle:{backgroundColor:'#FFFAF2'},
+    ...(params?.kind==='letter'&&(params.compose==='1'||!hasUnread)?{animation:'none' as const}:{})};
+}
 
 export function isRetainedBurrowAlias(params?: Record<string, unknown>): boolean {
   const section = params?.section;

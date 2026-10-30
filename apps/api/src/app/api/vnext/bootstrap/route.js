@@ -11,6 +11,7 @@ import {personalRooms} from '@/lib/personal-room-contract.mjs'
 import {projectEconomicCalendar} from '@/lib/economic-calendar-contract.mjs'
 import {readCharacterState} from '@/lib/bunny-adventure-contract.mjs'
 import {careV2Capable,readRoomCare} from '@/lib/room-care-contract.mjs'
+import {syncDeviceEconomicCalendar} from '@/lib/device-economic-calendar.mjs'
 
 // Regional Fluid compute reuses the Node runtime/JWKS and outbound connections
 // instead of fanning this database-heavy read across global edge isolates.
@@ -67,6 +68,8 @@ export async function GET(request) {
     // The core RPC owns the reciprocal pairing lock and authorization. Optional
     // reads must not substitute for that core or grant transaction permissions.
     const db = appMajorUpdateServiceClient()
+    const deviceZone=request.headers?.get?.('x-burrow-timezone')
+    if(deviceZone)await timing.read('calendar',()=>syncDeviceEconomicCalendar(db,userId,deviceZone))
     const { data, error } = await timing.read('core', () => db
       .rpc(personalRooms(request)?'burrow_bootstrap_v2':'burrow_bootstrap_v1', { p_user_id: userId }))
     if (error) throw error
@@ -143,6 +146,6 @@ export async function GET(request) {
     })
   } catch (error) {
     console.error('[vnext/bootstrap] unexpected:', error?.message || error)
-    return NextResponse.json({ error: 'Internal error' }, { status: 500, headers: timing.headers() })
+    return NextResponse.json({ error: error?.message==='invalid_timezone'?'invalid_timezone':'Internal error' }, { status: error?.message==='invalid_timezone'?400:500, headers: timing.headers() })
   }
 }

@@ -4,11 +4,11 @@ import {AppModal as Modal} from '@/components/layout/app-modal';
 import { careCooldownMessage } from '@/lib/burrow-care-cooldown';
 
 /** A calm, centered room message for care that is already complete. */
-export function CareStatusDialog({ kind, onClose, partnerName }: { kind: 'food' | 'water'; onClose: () => void; partnerName?:string }) {
+export function CareStatusDialog({ kind, onClose, partnerName, message }: { kind: 'food' | 'water'; onClose: () => void; partnerName?:string;message?:string }) {
   return <Modal transparent animationType="fade" presentationStyle="overFullScreen" onRequestClose={onClose}>
     <View style={s.overlay}>
       <View accessibilityViewIsModal style={s.card}>
-        <Text accessibilityRole="header" style={s.message}>{careCooldownMessage(kind,partnerName)}</Text>
+        <Text accessibilityRole="header" style={s.message}>{message??careCooldownMessage(kind,partnerName)}</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="OK" onPress={onClose} style={s.button}>
           <Text style={s.buttonText}>OK</Text>
         </Pressable>

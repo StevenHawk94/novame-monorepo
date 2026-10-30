@@ -7,8 +7,8 @@ const pages={
  '设置菜单':['apps/mobile/app/(main)/(modals)/me.tsx'],
  '绑定账号':[base+'auth/connect-account-view.tsx'],
  'Plushie 收藏与购买':[base+'burrow/toy-collection-screen.tsx'],
- 'Touch Note 录制 / 播放 / 历史':[base+'burrow/plushie-touch-screen.tsx'],
- 'Touch Note 入口':[base+'burrow/touch-note-entry.tsx'],
+ 'Touch Note 录制 / 播放 / 历史':[base+'burrow/plushie-touch-screen.tsx','apps/mobile/src/lib/touch-note-presentation.ts'],
+ 'Touch Note 入口':[base+'burrow/touch-note-entry.tsx','apps/mobile/src/lib/touch-note-presentation.ts'],
  'Tap Your Day':['apps/mobile/app/(main)/reflect-guided.tsx'],
  'Adventure 发起页':[base+'burrow/adventure-entry.tsx'],
  'Game Room 历史':[base+'burrow/game-history-screen.tsx'],
@@ -30,7 +30,7 @@ const strings=new Map(originals.map(file=>{const root=ts.createSourceFile(file,s
  function visit(n){if(ts.isStringLiteral(n)||ts.isNoSubstitutionTemplateLiteral(n)||ts.isJsxText(n))out.push(norm(n.text));ts.forEachChild(n,visit);}visit(root);return[file,out];}));
 test('all 101 annotated workbook rows are accounted for; blank/unreviewed suggestions are not auto-approved',()=>{
  assert.equal(audit.entries.length,101);assert.equal(new Set(audit.entries.map(x=>x.id)).size,101);
- assert.deepEqual(audit.counts,{'retain-visible-conditional':1,retain:26,applied:51,'rename-revoked':1,'retired-ui':2,'already-removed':1,'previously-updated':19});
+ assert.deepEqual(audit.counts,{'removed-visible-clarified':1,retain:26,applied:51,'rename-revoked':1,'retired-ui':2,'already-removed':1,'previously-updated':19});
  assert.equal(audit.sourceWorkbook.modified,false);assert.match(audit.sourceWorkbook.sha256,/^[a-f0-9]{64}$/);
 });
 for(const entry of audit.entries.filter(e=>e.status==='applied'&&!/[\u3400-\u9fff{}]/.test(e.decision)&&!['TXT-0705','TXT-3724','TXT-4352'].includes(e.id))){
@@ -45,7 +45,7 @@ for(const entry of audit.entries.filter(e=>e.status==='applied'&&!/[\u3400-\u9ff
    'TXT-3968':'Plus 权益与方案','TXT-3991':'Plus 权益与方案','TXT-4056':'订阅支付回执','TXT-4094':'Moments 时间线','TXT-4399':'burrow-store','TXT-0632':'房间公共控制页',
   }[entry.id];
   const candidates=originalRowPage==='Memories Room 问答与历史'?[base+'burrow/couple-journal-screen.tsx']:pages[originalRowPage]??originals;
-  const expected=entry.id==='TXT-0719'?'Fit the face inside your plushie’s face opening.':entry.decision;
+  const expected=audit.touchV3Followup?.overrides[entry.id]??(entry.id==='TXT-0719'?'Fit the face inside your plushie’s face opening.':entry.decision);
   assert.ok(candidates.some(p=>strings.get(p)?.includes(norm(expected))),entry.id+': '+expected);
  });
 }
@@ -77,10 +77,14 @@ test('singular update count and platform-aware rating feedback are presentation-
  const rating=source(base+'rating/rating-prompt-sheet.tsx');assert.ok(rating.includes("Platform.OS === 'ios' ? 'iOS version: ' : 'Android version: '"));
  assert.ok(norm(rating).includes('Would you mind taking a moment to rate us? Every rating helps Burrow reach more people.'));
 });
-test('retired AI page cannot disclose obsolete copy, silently mark consent, forward a next target or invoke AI; conditional login copy remains visible',()=>{
+test('retired AI page cannot disclose obsolete copy, silently mark consent, forward a next target or invoke AI; clarified legacy login sentence is removed',()=>{
  const retired=source('apps/mobile/app/(main)/ai-consent.tsx');assert.ok(retired.includes('<Redirect href="/(main)/(tabs)" />'));
  assert.doesNotMatch(retired,/markAiConsent|Gemini|DeepSeek|useLocalSearchParams|apiClient|fetch\(/);
- assert.ok(source('apps/mobile/app/(auth)/sign-in.tsx').includes('Your wisdoms and cards will be waiting for you.'));
+ const login=source('apps/mobile/app/(auth)/sign-in.tsx');
+ assert.doesNotMatch(login,/Your wisdoms and cards will be waiting for you\.|styles\.subheadline\}/);
+ assert.ok(login.includes('Keep your journey safe and ready to continue.'));
+ for(const entry of ['Sign in with Apple','Continue with Google','Continue with Email','Send Code','Verify','Resend code'])assert.ok(login.includes(entry));
+ assert.equal(audit.entries.find(e=>e.id==='TXT-0151').status,'removed-visible-clarified');
 });
 test('visible Plushie terms include system permission overlays and accessibility; internal protocol names are preserved',()=>{
  const config=JSON.parse(source('apps/mobile/app.json')).expo,ios=config.ios.infoPlist;
@@ -90,12 +94,15 @@ test('visible Plushie terms include system permission overlays and accessibility
  assert.ok(source(base+'burrow/interactive-doll.tsx').includes('Play with our plushies'));
  assert.ok(source('apps/mobile/src/lib/burrow-toy-photos.ts').includes("kind === 'doll'"));
 });
-test('withdrawn product rename leaves the whole catalog and all published capability sets unchanged',()=>{
+test('withdrawn product rename stays withdrawn; later explicitly approved art refresh cannot change other products or historical capabilities',()=>{
  const manifest=JSON.parse(source('catalog/burrow-shop-products.json'));
  const p=manifest.products.find(p=>p.id==='burrow_kettle_01_07');assert.equal(p.title,'Rabbit Carrots');
- assert.equal(crypto.createHash('sha256').update(JSON.stringify(manifest)).digest('hex'),'d7c69593f28a39eb21ee7e15b2e9a7ca5a992b1766ad677887a97c00cf7ddfad');
+ const refresh=JSON.parse(source('catalog/approvals/shop-art-refresh-2026-10-30.json'));
+ for(const before of refresh.baselineProducts){const row=manifest.products.find(p=>p.id===before.id),changed=refresh.products.find(p=>p.id===before.id);
+  assert.ok(row);assert.equal(crypto.createHash('sha256').update(JSON.stringify(row)).digest('hex'),changed?.hash??before.hash,before.id);
+ }
  const release=JSON.parse(source('catalog/generated/shop-catalog-release.json'));
- assert.equal(release.release,'5acf169b89ae03ad502a2f18797ae0e03b9aa59005e6e3104165845a63ff20f4');
+ assert.equal(release.release,refresh.release);for(const [key,ids]of Object.entries(refresh.oldClients))assert.deepEqual(release.clients[key],ids,key);
  assert.equal(release.clients['68b83c9113fa987a24a94414cdf34dc9a2f1e9e0c6ec1923ed807c28e1050f91'],undefined);
  assert.equal(audit.entries.find(e=>e.id==='TXT-3724').status,'rename-revoked');
  assert.equal(fs.existsSync('supabase/migrations/20261029000290_reviewed_copy_client_support.sql'),false);

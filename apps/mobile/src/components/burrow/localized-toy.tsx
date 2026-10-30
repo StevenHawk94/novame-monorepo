@@ -104,14 +104,14 @@ function ToyHeartLayer({state,left,top,width,height,scale}:{
 }
 
 export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,
- quality='full',onInput,inputStart,inputOffset,onFrame,frameEnabled,readOnly=false,hideHearts=false,retainTexture=true,actionsStyle,containerStyle}:{
+ quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,retainTexture=true,actionsStyle,containerStyle}:{
   asset:BurrowArtAsset;photo?:DollPhoto;size:number;artStyle:StyleProp<ViewStyle>;action?:DollAction;
   onInteract:()=>void;onControllerReady?:(handle:ToyMotionHandle|null)=>void;
   showActions?:boolean;
   fillStage?:boolean;
   onStageLayout?:(height:number)=>void;
   interactionScope?:string;
-  quality?:TouchQuality;onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;
+  quality?:TouchQuality;onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;inputDuration?:number;
   inputOffset?:SharedValue<number>;actionsStyle?:StyleProp<ViewStyle>;containerStyle?:StyleProp<ViewStyle>;
   onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;readOnly?:boolean;hideHearts?:boolean;retainTexture?:boolean;
   frameEnabled?:SharedValue<boolean>;
@@ -157,7 +157,7 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
     headX:padding+(faceBounds[0]+faceBounds[2])/2,headTop:padding+asset.bounds[1],
     headWidth:faceBounds[2]-faceBounds[0],scale,bounds:asset.bounds.map(n=>n+padding)}),
     [asset.bounds[0],asset.bounds[1],asset.bounds[2],asset.bounds[3],padding,scale,faceBounds[0],faceBounds[2]]);
-  const {state,gesture,handle,performHit,record,identity}=useSquishyToy({geometry,left:canvasLeft,top:canvasTop,onInteract,onControllerReady,action,interactionScope,onInput,inputStart,inputOffset,onFrame,frameEnabled,readOnly});
+  const {state,gesture,handle,performHit,record,identity}=useSquishyToy({geometry,left:canvasLeft,top:canvasTop,onInteract,onControllerReady,action,interactionScope,onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly});
 
   useEffect(()=>{
     if(quality!=='full'){setTexture(null);return;}

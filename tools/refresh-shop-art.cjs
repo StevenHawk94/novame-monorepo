@@ -5,7 +5,7 @@ const {execFileSync}=require('node:child_process'),{createRequire}=require('node
 const root=path.resolve(__dirname,'..'),assetRoot=path.join(root,'apps/mobile/assets');
 const req=createRequire(path.join(root,'apps/api/package.json'));
 const sharp=req(req.resolve('sharp',{paths:[path.dirname(req.resolve('next/package.json'))]}));
-const directories={cabinets:'burrow-webp/room decoration/Dresser',wallpapers:'burrow-webp/room decoration/wallpaper'};
+const defaultDirectories={cabinets:'burrow-webp/room decoration/cabinets',wallpapers:'burrow-webp/room decoration/wallpaper'};
 const title=file=>path.basename(file,'.webp').replace(/^\d+[. _-]*/,'').replace(/^Default[ _-]*/i,'').replaceAll('_',' ').trim();
 const normal=value=>value.toLowerCase().replace(/[^a-z0-9]/g,'');
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex');
@@ -16,7 +16,7 @@ async function geometry(file){
  assert.ok(x1>x0&&y1>y0,'Empty artwork: '+file);
  return {width:info.width,height:info.height,bounds:[x0,y0,x1,y1]};
 }
-async function refresh({apply=false,price=150}={}){
+async function refresh({apply=false,price=150,directories=defaultDirectories,resetPrices=false}={}){
  assert.ok(Number.isSafeInteger(price)&&price>0&&price<=1000000);
  const source=path.join(root,'catalog/burrow-shop-products.json'),manifest=JSON.parse(fs.readFileSync(source));
  const prior=JSON.parse(fs.readFileSync(path.join(root,'packages/domain/src/generated/shop-catalog-release.json')));
@@ -40,6 +40,7 @@ async function refresh({apply=false,price=150}={}){
    }else kept.push({id:product.id,previousTitle:product.title,title:name,renamedFile:product.art.file!==relative});
    assert.ok(!seen.has(product.id),'Ambiguous style name: '+name);seen.add(product.id);
    product.title=name;product.asset={...product.asset,file:relative};product.metadata={...product.metadata,artName:name};
+   if(resetPrices)product.seed={...product.seed,price:product.metadata.starter?0:price,plusOnly:false};
    product.art={file:relative,...await geometry(path.join(assetRoot,relative))};
    if(category==='wallpapers'){
     product.art.thumbnail='burrow-webp/wallpaper-thumbnails/'+file;

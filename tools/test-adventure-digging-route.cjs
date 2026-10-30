@@ -200,9 +200,9 @@ test('the same ongoing page visibly counts down before every receipt and silentl
  near(interim.props.progress,5.5/60);journal={id:'job'};
  data.activeAdventure={id:'real-adventure',started_at:iso(5000),ends_at:iso(65000)};
  let all=render(6000),route=all.find(n=>n.type==='Route');assert.equal(route.key,key);assert.equal(route.props.pending,false);near(route.props.progress,6/60);
- assert.equal(route.props.remaining,54000);assert.ok(all.some(n=>n.type==='Text'&&n.props.children==='00:00:54'));
+ assert.equal(route.props.remaining,59000);assert.ok(all.some(n=>n.type==='Text'&&n.props.children==='00:00:59'));
  const timeline=route.props.timeline;route=render(7000).find(n=>n.type==='Route');assert.equal(route.props.timeline,timeline);assert.equal(route.key,key);
- near(route.props.remaining,53500); // 5-second skew is absorbed at half speed, never a jump back to :59.
+ near(route.props.remaining,58000); // Correct once to the receipt, then one real second is one displayed second.
  data.profile={id:'other'};route=render(7000).find(n=>n.type==='Route');assert.notEqual(route.key,key,'different account never retains the old animation');h.unmount();
 });
 test('a server correction runs the two clock segments on the UI thread without restarting the decorative loop',()=>{

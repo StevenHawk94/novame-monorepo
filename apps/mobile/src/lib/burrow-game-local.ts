@@ -10,7 +10,7 @@ import { localGameSession } from './burrow-game-room-content';
 import { cacheGameOverview, cacheGameSession, getCachedGameOverview, getCachedGameSession } from './burrow-game-room-cache';
 import { captureQuestFact, questProgress } from './quest-progress-store';
 import type { QuestIntent } from './quest-progress-model';
-import { burrowLocalDay } from './burrow-local-day';
+import { burrowEconomicDay } from './burrow-local-day';
 
 export type LocalGame = { id: string; owner: string; scope: string; createdAt: string; session: GameSession;
   sessionId?: string; submitted: boolean; confirmed: boolean; error?: string; blocked?: boolean;
@@ -97,7 +97,7 @@ export function saveLocalGameAnswer(id:string,phase:'own'|'guess',index:number,c
 }
 export function reconcileLocalGame(remote:GameSession,scope:string) {
   if(remote.completedAt){const quest=captureQuestFact('play_game'),data=getBurrowSnapshot().data;
-    if(quest&&data&&quest.scope===scope&&burrowLocalDay(Date.parse(remote.completedAt),data.economicTimezone ?? data.profile.timezone_name)===quest.day)
+    if(quest&&data&&quest.scope===scope&&burrowEconomicDay(data,Date.parse(remote.completedAt))===quest.day)
       questProgress.fact(`game:${remote.id}`,quest,'confirmed');}
   const job=readLocalGame(remote.id,scope);
   if(!job)return remote;

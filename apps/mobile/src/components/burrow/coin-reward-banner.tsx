@@ -114,7 +114,8 @@ export function CoinRewardSurface({portal}:{portal?:object}){
  useEffect(()=>{if(model?.batch)preparedOrigin.value=model.batch.flight.origin??fallbackOrigin;},[model?.batch?.id,model?.batch?.flight.id,fallbackOrigin,preparedOrigin]);
  const count=model?.count;
  const showAdd=slot?.showAdd??true;
- const target=useDerivedValue(()=>({x:width-right-coinWalletWidth(count?.value??0,fontSize,showAdd)+m.padding+m.iconSize/2,y:top+m.height/2}));
+ const rightPadding=slot?.rightPadding??0;
+ const target=useDerivedValue(()=>({x:width-right-coinWalletWidth(count?.value??0,fontSize,showAdd)-rightPadding+m.padding+m.iconSize/2,y:top+m.height/2}));
  const persistentWallet=!!slot,fade=model?.pulse;
  const temporaryWalletStyle=useAnimatedStyle(()=>({opacity:persistentWallet?1:model?.batch?(fade?.value??1):0}));
  if(!model||model.balance===null||registry.portal!==(portal??null))return null;
@@ -131,7 +132,7 @@ export function CoinRewardSurface({portal}:{portal?:object}){
     origin={fallbackOrigin} preparedOrigin={preparedOrigin} target={target} elapsed={model.elapsed}/>)}</View>}
   {(!!portal||!slot)&&<Animated.View pointerEvents={slot||model.batch?'auto':'none'} accessibilityElementsHidden={!slot&&!model.batch}
    importantForAccessibility={!slot&&!model.batch?'no-hide-descendants':'auto'} style={[{position:'absolute',right,top:top-m.touchInset,height:m.touchHeight},temporaryWalletStyle]}>
-   <CoinWalletFace count={model.count} balance={model.balance} fontSize={fontSize} showAdd={showAdd} disabled={!slot&&!model.batch||!!portal||slot?.disabled}
+   <CoinWalletFace count={model.count} balance={model.balance} fontSize={fontSize} showAdd={showAdd} rightPadding={rightPadding} disabled={!slot&&!model.batch||!!portal||slot?.disabled}
     onPress={slot?.onPress??(()=>router.push('/(main)/coin-shop'))}/>
   </Animated.View>}
  </View>;

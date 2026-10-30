@@ -3,6 +3,7 @@ import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session
 import { CoinRewardLedger, type CoinWallet, type CoinWalletState } from './coin-reward-ledger';
 import { coinArrivalTiming } from './burrow-motion';
 import {ROOM_CARE_ACTIONS,roomCareRewardKey,type RoomCareAction} from '@novame/domain';
+import {burrowEconomicDay} from './burrow-local-day';
 
 export type CoinRewardPoint = { x: number; y: number };
 export type CoinRewardBatch = { id: number; earned: number; from: number; revision: number; celebration: number; origin?: CoinRewardPoint;
@@ -17,6 +18,8 @@ export type CoinResponse = {
   applied?: boolean;
 };
 let ledger = new CoinRewardLedger();
+let calendarReceivedAt=0;
+let rewardCalendar:CoinWalletState|null=null;
 let state: State = { balance: null, displayBalance: null, batch: null };
 let serial = 0;
 let foreground = true;
@@ -51,11 +54,17 @@ export const useCoinBalance = (active=true) => useSyncExternalStore(active?subsc
 export const useCoinRewardBusy = () => useSyncExternalStore(subscribe, () => !!state.batch, () => !!state.batch);
 export const coinRewardIncluded=(key:string)=>ledger.has(key);
 export const coinRewardClock = () => typeof performance !== 'undefined' ? performance.now() : Date.now();
-subscribeSessionIdentity(() => { ledger = new CoinRewardLedger(); deliveries.clear(); nextOrigin = null; publish(null); });
+subscribeSessionIdentity(() => { ledger = new CoinRewardLedger();rewardCalendar=null;calendarReceivedAt=0; deliveries.clear(); nextOrigin = null; publish(null); });
 
 /** A true snapshot is the only source of authority. Never persist projections. */
 export function syncCoinWallet(wallet: CoinWallet, coinState?: CoinWalletState, startedAt = coinRewardClock()) {
-  if (coinState) ledger.sync(coinState);
+  if (coinState) {
+    ledger.sync(coinState);
+    if(ledger.context===coinState&&Number.isFinite(Date.parse(coinState.serverNow))
+      &&(!rewardCalendar||Date.parse(coinState.serverNow)>Date.parse(rewardCalendar.serverNow))){
+      rewardCalendar=coinState;calendarReceivedAt=coinRewardClock();
+    }
+  }
   else ledger.syncLegacy(wallet, startedAt);
   publish();
 }
@@ -95,16 +104,16 @@ export function setCoinRewardForeground(active: boolean) {
 }
 
 function localDay() {
-  const context = ledger.context;
+  const context = rewardCalendar;
   if (!context) return null;
   try {
-    return new Intl.DateTimeFormat('en-CA', { timeZone: context.timezone, year: 'numeric', month: '2-digit', day: '2-digit' })
-      .formatToParts(new Date()).reduce((parts, part) => { parts[part.type] = part.value; return parts; }, {} as Record<string, string>);
+    return burrowEconomicDay({localDate:context.localDate,economicTimezone:context.timezone,economicCalendar:context.economicCalendar,profile:{}},
+      Date.parse(context.serverNow)+Math.max(0,coinRewardClock()-calendarReceivedAt));
   } catch { return null; }
 }
 export function dailyCoinRewardKey(prefix: string) {
-  const parts = localDay();
-  return parts ? `${prefix}:${parts.year}-${parts.month}-${parts.day}` : null;
+  const day = localDay();
+  return day ? `${prefix}:${day}` : null;
 }
 export function beginCoinReward(id: string, key: string | null, amount: number, deferred = false, quiet = false): Ticket {
   const origin = nextOrigin && coinRewardClock() - nextOrigin.at < 2000 ? nextOrigin.point : undefined;

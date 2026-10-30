@@ -2834,6 +2834,381 @@
       "category": "wallpapers",
       "type": "decor",
       "slot": "wallpaper"
+    },
+    "shop:cabinets:022f7e2d-d392-468a-83cc-04b5a672d481": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:03cb9fee-f390-4e42-989f-05c585734440": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:0c205846-82ec-462f-b31e-4487f52e273d": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:0e705712-ae03-4cfe-b537-79bc964c25ee": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:0e97ec2b-5035-4333-be7f-661fc1047a51": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:0fb5c8d1-b2ec-4479-9e54-bf1d6c5f1606": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:1dd104f7-ce8a-4948-9333-4b42a965b825": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:22623dbf-b204-4f5e-989c-947da0643c12": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:26e58f98-ef90-4717-882a-53940a9edacd": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:2c2f1132-9e7e-40d8-a642-e3efdc5e8b84": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:32449fc1-0388-455d-8b70-af83ad8ae88c": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:35d73747-21a6-49a1-a78d-6f1a8427fef9": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:3653a30f-97d9-4387-a586-b1f319a7a159": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:3d42541c-75c5-4822-ad27-9cac0d7163d1": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:3e4e7f96-1731-4fb7-8905-3565343de2ca": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:51665115-5b79-44f1-8cb8-b8467720ff57": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:5211b879-fde8-4818-9a9d-7aa7ee4c706b": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:59f21a53-8e1f-4c19-9e30-13c568508792": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:5edc480d-d425-45f4-b864-d0e25ac1579e": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:5ef39812-9db7-43f6-999c-5b2b5353f79b": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:627f8d5e-bbff-4a57-967b-2367cad1f63b": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:667f9b0c-4949-4855-b63e-04d67a57c8f3": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:72686c0b-2baf-4d05-b8c6-3b91a613d04f": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:7387a073-7ed4-45ed-95b7-7ba5f267f7c5": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:79b7790c-46b2-49e1-a8fd-01d37c23f6e6": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:7d5234ed-2c55-407a-b54d-ed245a52ddc2": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:7dce883f-9296-457e-aa0c-2f991de211f6": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:8786031c-6c37-4510-a27e-0f327a1b4c18": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:8b89c394-ff13-462c-ab3b-72ac4f0fc3ae": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:94623983-546f-4e5c-b55a-36fd9ec61383": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:9735a087-3abc-468d-b79d-bb130a89255a": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:98bf7e24-fc1f-4859-af1c-670c7c1e5bb3": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:99fb8abf-f41d-4bbb-b02b-fc518ed2a52f": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:9e291472-6a5c-40df-9048-f71823ed0a80": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:a15dbe93-4cc3-4195-8fff-4515b1af85a1": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:a72f0eee-b1fa-445b-9768-8a0334410b50": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:ac1aa0b6-85dc-4094-b95c-dcfbbab31248": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:afb62d56-d2e8-45ba-9d9d-ad14ab62654f": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:b1e0233b-1546-492a-a92f-634a6486e869": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:b20d4a9d-04e7-48fe-a819-5ef95a5cf325": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:b7b1524f-ed55-41ec-ae24-ca7a6fc4ee91": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:b8a8a65b-3922-44b6-95a0-7f311c0b1fe9": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:bbc6f4de-a4e3-402b-80a0-7fee1f900580": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:c6a77ce7-4833-4683-9fcf-d79e8dc258e8": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:c9937d2b-dd09-4535-be21-353e88201d31": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:cbf4b8c9-3377-4d62-9690-cf62c58cf2ad": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:ce8e48d9-faf0-44a2-87e2-656025aaa1e4": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:d27c7ee8-c3b8-44fe-a886-059f27573762": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:e04f2f8a-bf40-466d-a337-a38544730ac2": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:e0a1be4b-a981-4ae8-a446-341bc0b22d3f": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:e563101e-0609-475d-95e0-a7759e21e630": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:e88f3377-b239-4dcd-8736-21224b55489f": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:ebc46b66-5172-4a81-a60f-e78ecefda668": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:cabinets:f8cb8659-581e-445d-bf48-e2b286dc2357": {
+      "category": "cabinets",
+      "type": "decor",
+      "slot": "cabinet"
+    },
+    "shop:light_strings:0c09d22b-5a88-4d1f-bffa-736afa996368": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:0cff1a91-f39d-48bc-a957-79024f98b81f": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:2ae2f563-0652-4db0-a749-b83d5d0af9fc": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:341154ca-6ac8-4606-a971-d49808b2df7b": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:5c4359b3-6ae8-41fe-85c6-cc592d55f886": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:612656a6-1d3a-4f15-a420-9638f7f468a2": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:680b459f-0135-4fdc-adfc-4623ec3af952": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:6ce4f4b9-a735-45cd-b9bd-87d1672c94ed": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:8dbd502d-2659-47e8-94a2-8d07fa67f38a": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:937f4e39-d856-464b-8ba1-4e5701f76cfe": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:96e85dcb-aa2f-4dbf-82f8-b1ec2d125305": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:a4a13ca2-97cd-42e2-8cc1-f6b8517efa4f": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:ab3d1f11-14ee-41b8-90d8-4f701936fca8": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:b7e7732e-62c5-4a39-ae48-e6c33a43653c": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:bb388533-32e1-43a0-a746-d1bbf8a676ba": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:bd44a233-ea66-4511-87c6-5e4528859267": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:bface0e3-3db3-4536-b036-088f2d7971a3": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:c79c5450-329c-481b-9808-6e828f01ac8d": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:d670d23d-e849-4cf6-890d-7b0d9d2cafbb": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:e987feed-c352-4ea4-b129-be2597d1dcb3": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
+    },
+    "shop:light_strings:f007464c-e802-40b1-90f0-835c6d229fda": {
+      "category": "light_strings",
+      "type": "decor",
+      "slot": "light_string"
     }
   }
 }

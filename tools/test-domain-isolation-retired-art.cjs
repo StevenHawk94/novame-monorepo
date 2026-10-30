@@ -16,7 +16,9 @@ test('removed retired art stays empty even for stale active-status caches and ov
 });
 test('deleted retired originals/thumbnails have no mobile registry or Admin preview reference',()=>{
  const art=fs.readFileSync('apps/mobile/src/lib/generated/shop-product-art.ts','utf8');
- assert.doesNotMatch(art,/retired-shop\//);
+ const model=load('apps/mobile/src/lib/generated/shop-product-art.ts',Object.fromEntries([...art.matchAll(/require\((['"])(.*?)\1\)/g)].map(([,q,p])=>[p,path.resolve('apps/mobile/src/lib/generated',p)])));
  const admin=require('../apps/admin/src/generated/shop-art.json');
- for(const p of manifest.products.filter(p=>ledger.identities[p.id]?.retiredArtRemoved))assert.equal(admin.products[p.id].preview,null);
+ for(const p of manifest.products.filter(p=>ledger.identities[p.id]?.retiredArtRemoved)){assert.equal(admin.products[p.id].preview,null);assert.equal(model.SHOP_PRODUCT_ART[p.id],undefined);}
+ const approved=require('../catalog/approvals/shop-art-refresh-2026-10-30.json');
+ for(const id of approved.retiredIds){assert.ok(model.SHOP_PRODUCT_ART[id]);assert.ok(admin.products[id].preview,'new retirement must preserve historical artwork');}
 });

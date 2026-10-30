@@ -22,9 +22,10 @@ function load(file, imports = {}, globals = {}) {
       // behavior. Dedicated interaction-feedback tests exercise the real adapters.
       if(['./haptics','@/lib/haptics'].includes(name)&&Object.hasOwn(imports,name))return {
         withSoftPress:action=>action(),...imports[name],
-        haptics:{soft:imports[name].haptics?.light??(()=>Promise.resolve()),...imports[name].haptics},
+        haptics:{soft:imports[name].haptics?.light??(()=>Promise.resolve()),touchImpact:style=>(imports[name].haptics?.[style]??imports[name].haptics?.touchPulse??(()=>Promise.resolve()))(),...imports[name].haptics},
       };
       if(Object.hasOwn(imports,name))return imports[name];
+      if(['./touch-note-haptics','@/lib/touch-note-haptics','./touch-note-presentation','@/lib/touch-note-presentation'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
       if(name==='@novame/domain')return load('packages/domain/src/room-care.ts');
       if(['./room-care-model','@/lib/room-care-model'].includes(name))return load('apps/mobile/src/lib/room-care-model.ts');
       if(name==='./burrow-care-cooldown')return load('apps/mobile/src/lib/burrow-care-cooldown.ts');

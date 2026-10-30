@@ -39,7 +39,7 @@ import { saveRoomPhoto } from './app-major-update-api';
 import { kPlushiePhotoOutbox, kFramePhotoOutbox } from '../shared/storage/keys';
 import { showBurrowToast } from './burrow-toast';
 import { configureQuestProgress, questProgress } from './quest-progress-store';
-import { burrowLocalDay } from './burrow-local-day';
+import { burrowEconomicDay } from './burrow-local-day';
 import {adventureDay} from './adventure-entry-state';
 import {readAdventureDeliveryRows} from './adventure-delivery-state';
 import { coinOperations, enqueueAffectionCommand } from './coin-command-outbox';
@@ -94,7 +94,7 @@ const confirmedAdventures = new Map<string, number>();
 const confirmedAdventureInteractions = new Map<string, { after: number; treasureClaimed: boolean }>();
 const localVisitAnswers = new Map<string,{scope:string;confirmedAt?:number}>();
 const receivedAffections = new Map<string,{scope:string;confirmedAt?:number}>();
-let confirmedAffection: { senderId: string; at: string; after: number;usage?:MajorUpdateBootstrap['affectionUsage'] } | null = null;
+let confirmedAffection: { senderId: string; at: string; after: number;day:string;usage?:MajorUpdateBootstrap['affectionUsage'] } | null = null;
 let musicSelection: { id: string | null; token: number; after: number } | null = null;
 let musicToken = 0;
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
@@ -114,10 +114,14 @@ const publish = (patch: Partial<State>) => {
         unread:{...receivedData.unread,affection:Math.max(0,receivedData.unread.affection-removed)}};
     }
     const affectionData=patch.data;
+    let affectionDay=affectionData.localDate;
+    try{affectionDay=burrowEconomicDay(affectionData,Date.parse(affectionData.serverNow)+Math.max(0,burrowClock()-(patch.receivedAt??state.receivedAt)));}catch{/* Incomplete legacy display metadata does not break publication. */}
     const pendingAffection=coinOperations.pending().filter(row=>row.payload.action==='complete_affection'
-      &&row.quest?.scope===questScope(affectionData).scope&&row.quest.day===affectionData.localDate
-      &&!affectionData.affectionUsage?.keys?.includes(String(row.payload.idempotencyKey))).length;
-    if(affectionData.affectionUsage)patch.data={...affectionData,affectionUsage:{...affectionData.affectionUsage,pending:pendingAffection}};
+      &&row.quest?.scope===questScope(affectionData).scope&&row.quest.day===affectionDay
+      &&!(affectionData.affectionUsage?.localDate===affectionDay&&affectionData.affectionUsage.keys?.includes(String(row.payload.idempotencyKey)))).length;
+    const affectionUsage=affectionData.affectionUsage?.localDate===affectionDay?affectionData.affectionUsage:pendingAffection>0
+      ?{localDate:affectionDay,used:0,limit:affectionData.hasPlus?6:1,remaining:affectionData.hasPlus?6:1}:affectionData.affectionUsage;
+    if(affectionUsage)patch.data={...affectionData,affectionUsage:{...affectionUsage,pending:pendingAffection}};
     try{photoOutbox.receive({userId:patch.data.profile.id,partnerId:patch.data.partner?.id??'',pairVersion:patch.data.pairVersion??''});
       patch={...patch,data:photoOutbox.project(patch.data)};
     }catch{console.warn('[plushie-photo/local]','outbox_unavailable');}
@@ -142,7 +146,7 @@ configureQuestProgress(() => {
   // A stale pre-midnight assignment cannot be projected into a new day. The
   // existing background read supplies that day's real server assignments.
   const now=Date.parse(data.serverNow)+Math.max(0,burrowClock()-state.receivedAt);
-  return Number.isFinite(now)&&burrowLocalDay(now,data.economicTimezone ?? data.profile.timezone_name)===data.localDate?data:null;
+  return Number.isFinite(now)&&burrowEconomicDay(data,now)===data.localDate?data:null;
 }, () => {
   if (state.data) publish({ data: questProgress.project(state.data) });
 });
@@ -594,15 +598,17 @@ export function confirmDailyPlusBonusLocally(userId: string, bonus: DailyPlusBon
 }
 /** A successful send closes today's Free entry immediately, even before the
  * coalesced background read. Never call on tap or an uncertain timeout. */
-export function confirmBurrowAffectionLocally(senderId: string,usage?:MajorUpdateBootstrap['affectionUsage']) {
+export function confirmBurrowAffectionLocally(senderId: string,usage?:MajorUpdateBootstrap['affectionUsage'],intentDay?:string) {
   if (!state.data || state.data.profile.id !== senderId || senderId !== sessionUserId()) return;
   const after = burrowClock();
   const serverNow = Date.parse(state.data.serverNow) + Math.max(0, after - state.receivedAt);
   if (!Number.isFinite(serverNow)) return;
+  const day=burrowEconomicDay(state.data,serverNow);
+  if((usage?.localDate??intentDay)&&(usage?.localDate??intentDay)!==day)return;
   const at = new Date(Math.max(serverNow, Date.parse(state.data.lastAffectionAt ?? '') || 0)).toISOString();
   const currentUsage=state.data.affectionUsage;
   if(currentUsage&&usage?.localDate===currentUsage.localDate&&usage.used<currentUsage.used)usage=currentUsage;
-  confirmedAffection = { senderId, at, after,usage };
+  confirmedAffection = { senderId, at, after,day,usage };
   publish({ data: { ...state.data, lastAffectionAt: at,...(usage?{affectionUsage:usage}:{}) } });
   persistWhenIdle();
 }
@@ -614,11 +620,16 @@ export function enqueueBurrowAffection(type:AffectionType,metrics:Record<string,
   if(!data.partner)throw Error('not_paired');
   if(questScope(data).scope!==questScope(scope).scope)throw Error('pair_changed');
   const now=Date.parse(data.serverNow)+Math.max(0,burrowClock()-state.receivedAt);
+  const day=burrowEconomicDay(data,now);
   const pending=coinOperations.pending().filter(row=>row.payload.action==='complete_affection'
-    &&row.quest?.scope===questScope(data).scope&&row.quest.day===data.localDate
-    &&!data.affectionUsage?.keys?.includes(String(row.payload.idempotencyKey))).length;
-  if(freeAffectionUsedToday(data,now)||(data.affectionUsage?.used??0)+pending>=(data.hasPlus?6:1))throw Error('daily_limit_reached');
-  const operation=enqueueAffectionCommand(type,metrics,key);
+    &&row.quest?.scope===questScope(data).scope&&row.quest.day===day
+    &&!(data.affectionUsage?.localDate===day&&data.affectionUsage.keys?.includes(String(row.payload.idempotencyKey)))).length;
+  const used=data.affectionUsage?.localDate===day?data.affectionUsage.used:0;
+  if(freeAffectionUsedToday(data,now)||used+pending>=(data.hasPlus?6:1))throw Error('daily_limit_reached');
+  // A real midnight must not wait for today's assignment read. This captures
+  // only a completion fact (no old assignment/claim), with the original pair
+  // and server-projected day. The wire command still uses server quota checks.
+  const operation=enqueueAffectionCommand(type,metrics,key,data.localDate===day?undefined:{...questScope(data),day,questId:'send_affection'});
   publish({data:{...data}});return operation;
 }
 // Receipt handling outlives the originating page and the first failed attempt.
@@ -641,7 +652,7 @@ coinOperations.subscribeSettled(({operation,receipt,error})=>{
   const data=state.data;
   if(!data||data.profile.id!==operation.owner||data.profile.id!==sessionUserId()
     ||state.pairInvalidated||operation.quest?.scope!==questScope(data).scope)return;
-  if(receipt)confirmBurrowAffectionLocally(operation.owner,(receipt as {affectionUsage?:MajorUpdateBootstrap['affectionUsage']}).affectionUsage);
+  if(receipt)confirmBurrowAffectionLocally(operation.owner,(receipt as {affectionUsage?:MajorUpdateBootstrap['affectionUsage']}).affectionUsage,operation.quest?.day);
   if(error)showBurrowToast('Your affection could not be sent. Please try again.');
   scheduleBurrowRefresh();
 });
@@ -1036,6 +1047,7 @@ export function refreshBurrow({ silent = false }: { silent?: boolean } = {}) {
       if (confirmedAffection) {
         const receipt = confirmedAffection;
         if (data.profile.id !== receipt.senderId || startedAt >= receipt.after
+          ||adventureDay(data,Date.parse(data.serverNow)+Math.max(0,burrowClock()-receivedAt))!==receipt.day
           || Date.parse(data.lastAffectionAt ?? '') >= Date.parse(receipt.at)) confirmedAffection = null;
         else data = { ...data, lastAffectionAt: receipt.at,...(receipt.usage?{affectionUsage:receipt.usage}:{}) };
       }
@@ -1133,7 +1145,12 @@ export function refreshBurrow({ silent = false }: { silent?: boolean } = {}) {
 
 /** Navigation only fills an empty cache. SyncGate owns resume/periodic reads. */
 export function refreshBurrowIfStale() {
-  if (state.data) return Promise.resolve();
+  if (state.data) {
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(state.data.localDate??''))return Promise.resolve();
+    const now=Date.parse(state.data.serverNow)+Math.max(0,burrowClock()-state.receivedAt);
+    try{if(burrowEconomicDay(state.data,now)===state.data.localDate)return Promise.resolve();}
+    catch{return Promise.resolve();}
+  }
   return refreshBurrow({ silent: !!state.data });
 }
 

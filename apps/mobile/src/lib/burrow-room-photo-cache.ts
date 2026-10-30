@@ -34,7 +34,22 @@ function verifyPhotoFile(uri: string, epoch: number): Promise<void> {
 export const roomPhotoVersionKey = (photo: RoomPhotoVersion) => `${photo.id}:${photo.updatedAt}`;
 
 function index(): Index {
-  try { return JSON.parse(storage.getString(kBurrowRoomPhotoCache.name) || '{}') as Index; }
+  try {
+    const saved = JSON.parse(storage.getString(kBurrowRoomPhotoCache.name) || '{}') as Index;
+    // iOS may relocate the app's data container on an update. Reuse only our
+    // generated leaf names under the CURRENT private root, never an old or
+    // caller-controlled absolute directory. File validation still runs below.
+    const next: Index = {};
+    for (const [key, uri] of Object.entries(saved)) {
+      if (typeof uri !== 'string' || !uri.startsWith('file:///')) continue;
+      const leaf = BURROW_ROOM_PHOTO_DIRECTORY && uri.startsWith(BURROW_ROOM_PHOTO_DIRECTORY)
+        ? uri.slice(BURROW_ROOM_PHOTO_DIRECTORY.length)
+        : uri.match(/\/burrow-room-photos\/([^/]+)$/)?.[1];
+      if (leaf && /^[a-f0-9]{8}(?:-[a-z0-9]+-\d+)?\.jpg$/.test(leaf) && BURROW_ROOM_PHOTO_DIRECTORY)
+        next[key] = BURROW_ROOM_PHOTO_DIRECTORY + leaf;
+    }
+    return next;
+  }
   catch { return {}; }
 }
 function persist(key: string, uri: string) {
@@ -99,11 +114,12 @@ export function adoptRoomPhotoPreview(photo:RoomPhotoVersion,preview:RoomPhotoVe
 }
 
 /** Single-flight download uses a fresh signed link only on a cache miss. */
-export function loadRoomPhoto(photo: RoomPhotoVersion): Promise<string> {
+export function loadRoomPhoto(photo: RoomPhotoVersion, resolveUrl?: () => Promise<string>, current: () => boolean = () => true): Promise<string> {
   const key = roomPhotoVersionKey(photo);
   const existing = inflight.get(key);
   if (existing) return existing;
   const epoch = sessionEpoch();
+  const valid = () => epoch === sessionEpoch() && current();
   const task = (async () => {
     const cached = cachedRoomPhotoUri(photo);
     if (cached) {
@@ -111,18 +127,20 @@ export function loadRoomPhoto(photo: RoomPhotoVersion): Promise<string> {
       if ((await FileSystem.getInfoAsync(cached)).exists) {
         try {
           await verifyPhotoFile(cached, epoch);
-          if (epoch !== sessionEpoch()) throw Error('session_changed');
+          if (!valid()) throw Error('session_changed');
           return cached;
         }
-        catch (error) { if (epoch !== sessionEpoch()) throw error; }
+        catch (error) { if (!valid()) throw error; }
       }
-      if (epoch !== sessionEpoch()) throw Error('session_changed');
+      if (!valid()) throw Error('session_changed');
       invalidateRoomPhotoCache(photo);
     }
     // A local intent is never an addressable cloud photo/permission token.
     if(photo.id.startsWith('local-plushie-')||photo.id.startsWith('local-frame-'))throw Error('photo_local_unavailable');
-    const signedUrl = await fetchRoomPhoto(photo.id, photo.updatedAt);
-    if (epoch !== sessionEpoch()) throw new Error('session_changed');
+    // Archived frame IDs are authorized by their owner-scoped history API,
+    // not the current-photo RPC. They still use this ONE private file cache.
+    const signedUrl = await (resolveUrl ? resolveUrl() : fetchRoomPhoto(photo.id, photo.updatedAt));
+    if (!valid()) throw new Error('session_changed');
     const basePath = filePath(key);
     if (!basePath) { memory.set(key, signedUrl); return signedUrl; }
     // A failed image decode can be cached by Expo Image/Skia against its URI.
@@ -133,16 +151,16 @@ export function loadRoomPhoto(photo: RoomPhotoVersion): Promise<string> {
     const temporary = `${path}.${epoch}.download`;
     await FileSystem.deleteAsync(temporary, { idempotent: true });
     const response = await FileSystem.downloadAsync(signedUrl, temporary);
-    if (response.status < 200 || response.status >= 300 || epoch !== sessionEpoch()) {
+    if (response.status < 200 || response.status >= 300 || !valid()) {
       await FileSystem.deleteAsync(temporary, { idempotent: true });
-      throw new Error(epoch !== sessionEpoch() ? 'session_changed' : 'photo_download_failed');
+      throw new Error(!valid() ? 'session_changed' : 'photo_download_failed');
     }
     await FileSystem.deleteAsync(path, { idempotent: true });
     await FileSystem.moveAsync({ from: temporary, to: path });
-    if (epoch !== sessionEpoch()) { await FileSystem.deleteAsync(path, { idempotent: true }); throw new Error('session_changed'); }
+    if (!valid()) { await FileSystem.deleteAsync(path, { idempotent: true }); throw new Error('session_changed'); }
     try {
       await verifyPhotoFile(path, epoch);
-      if (epoch !== sessionEpoch()) throw Error('session_changed');
+      if (!valid()) throw Error('session_changed');
     }
     catch (error) { await FileSystem.deleteAsync(path, { idempotent: true }); throw error; }
     persist(key, path);

@@ -16,8 +16,8 @@ import {showBurrowToast} from './burrow-toast';
 type Scope={user:string;partner:string;pair:string};
 export type TouchSummary={id:string;sender_id:string;recipient_id:string;pair_version:string;toy_id:string;created_at:string;expires_at:string|null;read_at:string|null;touches?:number;toy?:MajorUpdateCatalogItem};
 export type TouchMessage=TouchSummary&{clip:TouchClip;toy:MajorUpdateCatalogItem;photo:MajorUpdateBootstrap['roomPhotos'][number]|null};
-type Meta={version:1|2;userId:string;partnerId:string;pairVersion:string;serverNow:string;localDate:string;hasPlus:boolean;remaining:number;sameDomain:boolean;sendAllowed?:boolean;sendHasPlus?:boolean;items:TouchSummary[]};
-type Payload={action:'send';protocol?:2;partnerId:string;pairVersion:string;localDate:string;key:string;toyId:string;photoId:string;clip:TouchClip};
+type Meta={version:1|2|3;userId:string;partnerId:string;pairVersion:string;serverNow:string;localDate:string;hasPlus:boolean;remaining:number;sameDomain:boolean;sendAllowed?:boolean;sendHasPlus?:boolean;items:TouchSummary[]};
+type Payload={action:'send';protocol?:2|3;partnerId:string;pairVersion:string;localDate:string;key:string;toyId:string;photoId:string;clip:TouchClip};
 type Job={scope:Scope;payload:Payload;state:'queued'|'committed'|'blocked';error?:string};
 type State={scope:string;meta:Meta|null;prepared:Record<string,TouchMessage>;ready:string[];seen:string[];jobs:Job[];error:string|null};
 const empty=():State=>({scope:'',meta:null,prepared:{},ready:[],seen:[],jobs:[],error:null});
@@ -42,7 +42,7 @@ export function setPlushieTouchScope(next:Scope|null){
  context=next;generation++;pinned=null;pausePlushieTouch();reading=null;draining=null;preparing.clear();
  let restored=empty();
  if(next)try{const v=JSON.parse(storage.getString(kPlushieTouch.name)??'null');if(v?.scope===key(next)&&Array.isArray(v.jobs)&&Array.isArray(v.seen)
-  &&[1,2].includes(v.meta?.version)&&Array.isArray(v.meta.items)){
+  &&[1,2,3].includes(v.meta?.version)&&Array.isArray(v.meta.items)){
    restored={...restored,scope:key(next),meta:{...v.meta,items:v.meta.items.filter((m:TouchSummary)=>incoming(m,next))},seen:v.seen.filter((s:unknown)=>typeof s==='string').slice(-70),
     jobs:v.jobs.filter((j:Job)=>j.scope&&key(j.scope)===key(next)&&validateTouchClip(j.payload?.clip)&&['queued','committed','blocked'].includes(j.state)).slice(-4)};
   }}catch{}
@@ -88,9 +88,9 @@ export async function prepareTouchMessage(id:string):Promise<void>{
  if(hit&&state.ready.includes(id)&&(!hit.photo||photos.some(p=>p.id===hit.photo!.id&&p.updatedAt===hit.photo!.updatedAt)))return;
  const pending=preparing.get(id);if(pending)return pending;
  const task=(async()=>{
-  const response=await apiClient.get<{version:1|2;userId:string;partnerId:string;pairVersion:string;message:TouchMessage}>(`/api/vnext/plushie-touch?pair=${s.pair}&v=2&id=${id}`);
+  const response=await apiClient.get<{version:1|2|3;userId:string;partnerId:string;pairVersion:string;message:TouchMessage}>(`/api/vnext/plushie-touch?pair=${s.pair}&v=3&id=${id}`);
   const m=response.message;
-  if(![1,2].includes(response.version)||response.userId!==s.user||response.partnerId!==s.partner||response.pairVersion!==s.pair||!m||m.id!==id
+  if(![1,2,3].includes(response.version)||response.userId!==s.user||response.partnerId!==s.partner||response.pairVersion!==s.pair||!m||m.id!==id
    ||!incoming(m,s)||!validateTouchClip(m.clip))throw Error('touch_not_ready');
   const art=burrowArtForItem(m.toy,'couple_dolls');if(!art)throw Error('touch_asset_unavailable');
   await prepareBurrowImage(art.source,1024);
@@ -107,9 +107,9 @@ export function refreshPlushieTouch():Promise<void>{
  const s=context,own=generation;if(!s||!live(s,own)||AppState.currentState!=='active')return Promise.resolve();if(reading)return reading;
  const task=(async()=>{
   try{
-   const meta=await apiClient.get<Meta>(`/api/vnext/plushie-touch?pair=${s.pair}&v=2`);
+   const meta=await apiClient.get<Meta>(`/api/vnext/plushie-touch?pair=${s.pair}&v=3`);
    if(!live(s,own))return;
-   if(![1,2].includes(meta.version)||meta.userId!==s.user||meta.partnerId!==s.partner||meta.pairVersion!==s.pair||!Array.isArray(meta.items))throw Error('touch_not_ready');
+   if(![1,2,3].includes(meta.version)||meta.userId!==s.user||meta.partnerId!==s.partner||meta.pairVersion!==s.pair||!Array.isArray(meta.items))throw Error('touch_not_ready');
    // Read receipts are monotonic within this identity + relationship. A stale
    // metadata response or prepared detail must not turn a played note unread.
    const items=meta.items.filter(m=>incoming(m,s)).map(m=>({...m,read_at:m.read_at??state.meta?.items.find(old=>old.id===m.id)?.read_at??state.prepared[m.id]?.read_at??null}));
@@ -138,9 +138,9 @@ export function queuePlushieTouch(toyId:string,photoId:string,clip:TouchClip,exp
  if(recoveryKey&&!recovered)throw Error('touch_not_ready');
  if(recovered){emit({...state,jobs:state.jobs.map(j=>j===recovered?{...j,state:'queued',error:undefined}:j),meta:{...state.meta,remaining:0}});try{discardTouchDraft();}catch{}void resumePlushieTouch();return recovered.payload.key;}
  if(!state.meta.remaining)throw Error('touch_quota_used');
- if(clip.version===2&&state.meta.version!==2)throw Error('touch_not_ready');
+ if(clip.version>state.meta.version)throw Error('touch_not_ready');
  const immutableClip:TouchClip={...clip,events:clip.events.map(e=>[...e])};
- const payload:Payload={action:'send',...(clip.version===2?{protocol:2 as const}:{}),partnerId:s.partner,pairVersion:s.pair,localDate:state.meta.localDate,key:randomUUID(),toyId,photoId,clip:immutableClip};
+ const payload:Payload={action:'send',...(clip.version>=2?{protocol:clip.version as 2|3}:{}),partnerId:s.partner,pairVersion:s.pair,localDate:state.meta.localDate,key:randomUUID(),toyId,photoId,clip:immutableClip};
  const job:Job={scope:{...s},payload,state:'queued'};
  emit({...state,jobs:[...state.jobs.filter(j=>j.state==='blocked').slice(-1),job],meta:{...state.meta,remaining:0}});
  try{discardTouchDraft();}catch{}
@@ -175,7 +175,7 @@ export function resumePlushieTouch():Promise<void>{
    }
    for(const id of state.seen){
     if(!live(s,own)||AppState.currentState!=='active')return;
-    try{await apiClient.post('/api/vnext/plushie-touch',{action:'seen',protocol:2,pairVersion:s.pair,messageId:id});
+    try{await apiClient.post('/api/vnext/plushie-touch',{action:'seen',protocol:3,pairVersion:s.pair,messageId:id});
      if(live(s,own)){const read_at=state.prepared[id]?.read_at??new Date().toISOString();emit({...state,seen:state.seen.filter(k=>k!==id),
       prepared:state.prepared[id]?{...state.prepared,[id]:{...state.prepared[id],read_at}}:state.prepared,
       meta:state.meta?{...state.meta,items:state.meta.items.map(m=>m.id===id?{...m,read_at}:m)}:null});}}

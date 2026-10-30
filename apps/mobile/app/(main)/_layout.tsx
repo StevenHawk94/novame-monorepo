@@ -16,7 +16,8 @@ import {syncLocalProfileAvatar,onProfileAvatarCommitted} from '@/lib/profile-ava
 import { syncAccountProfile } from '@/lib/account-profile-local';
 import {sessionUserId} from '@/lib/session-lifecycle';
 import {invalidateMeStats,fetchMeStats} from '@/lib/me-stats';
-import {scheduleBurrowRefresh} from '@/lib/burrow-store';
+import {scheduleBurrowRefresh,getBurrowSnapshot} from '@/lib/burrow-store';
+import {unreadBurrowUpdateIds} from '@/lib/burrow-attention';
 import { BurrowMusicGate } from '@/components/burrow/burrow-music';
 import { AdventureArrivalGate } from '@/components/burrow/adventure-arrival-gate';
 import { BurrowSyncGate } from '@/components/burrow/burrow-sync-gate';
@@ -25,7 +26,7 @@ import { GameSyncGate } from '@/components/burrow/game-sync-gate';
 import {PlushieTouchSyncGate} from '@/components/burrow/plushie-touch-sync-gate';
 import { BurrowPageEntryOverlay } from '@/components/burrow/burrow-page-entry-overlay';
 import { SurpriseArrivalGate } from '@/components/burrow/surprise-arrival-gate';
-import { MAIN_CARD_OPTIONS, MAIN_ADVENTURE_INPUT_OPTIONS, MAIN_TAB_OPTIONS, burrowDetailOptions } from '@/lib/main-navigation-options';
+import { MAIN_CARD_OPTIONS, MAIN_ADVENTURE_INPUT_OPTIONS, MAIN_TAB_OPTIONS, burrowDetailOptions,roomInteractionOptions } from '@/lib/main-navigation-options';
 import { useMajorUpdateEnabled } from '@/lib/use-major-update';
 import {burrowDestinationId} from '@/lib/burrow-destination-model';
 
@@ -77,7 +78,10 @@ export default function MainLayout() {
             name="(tabs)"
             options={MAIN_TAB_OPTIONS}
           />
-          <Stack.Screen name="room-interaction" options={{ contentStyle: { backgroundColor: '#FFFAF2' } }} />
+          <Stack.Screen name="room-interaction" options={({route})=>{
+            const data=getBurrowSnapshot().data;
+            return roomInteractionOptions(route.params as Record<string,unknown>|undefined,!data||unreadBurrowUpdateIds(data,'letters').length>0);
+          }} />
           <Stack.Screen name="plushie-touch" options={{ contentStyle: { backgroundColor: '#502B1E' } }} />
           <Stack.Screen name="love-note-history" options={{ contentStyle: { backgroundColor: '#FFFAF2' } }} />
           <Stack.Screen name="love-note-detail" options={{ contentStyle: { backgroundColor: '#FFFAF2' } }} />

@@ -29,7 +29,7 @@ export async function drainPushNotificationOutbox(supabase, limit = 50) {
       .in('status', ['pending', 'retry']).select('id').maybeSingle()
     if (!claimed) continue
     try {
-      const context=await supabase.rpc('system_notification_context_v1',{p_user:row.recipient_user_id,p_type:row.event_type,p_payload:row.payload??{}})
+      const context=await supabase.rpc('system_notification_context_v1',{p_user:row.recipient_user_id,p_type:row.event_type,p_payload:{...row.payload,_queuedAt:row.created_at}})
       if(context.error)throw context.error
       if(row.event_type==='game_invite'&&row.payload?.nudge===true){
         const eligible=await supabase.rpc('burrow_game_nudge_eligible_v1',{p_user:row.recipient_user_id,p_session:row.payload.sessionId})
@@ -42,10 +42,15 @@ export async function drainPushNotificationOutbox(supabase, limit = 50) {
       }
       let tokenQuery=supabase.from('device_push_tokens')
         .select('id,expo_push_token,platform').eq('user_id', row.recipient_user_id).eq('enabled', true)
-      if(!['game_ready','game_invite'].includes(row.event_type))tokenQuery=tokenQuery.gte('notification_version',2)
-      if(row.event_type==='adventure_reminder')tokenQuery=tokenQuery.eq('adventure_reminder_enabled',true)
+      if(['gift_received','adventure_completed','partner_daily_moment'].includes(row.event_type))tokenQuery=tokenQuery.gte('notification_version',3)
+      else if(!['game_ready','game_invite'].includes(row.event_type))tokenQuery=tokenQuery.gte('notification_version',2)
+      if(row.event_type==='adventure_reminder'&&!context.data.preferencesConfigured)tokenQuery=tokenQuery.eq('adventure_reminder_enabled',true)
       if(row.event_type==='adventure_invite')tokenQuery=tokenQuery.gte('adventure_version',5)
-      if(row.event_type==='plushie_touch')tokenQuery=tokenQuery.gte('plushie_touch_version',context.data?.touchVersion===2?2:1)
+      if(row.event_type==='plushie_touch'){
+        const required=context.data?.touchVersion
+        if(![1,2,3].includes(required))throw Error('unsupported_touch_version')
+        tokenQuery=tokenQuery.gte('plushie_touch_version',required)
+      }
       const {data:tokens,error:tokenError}=await tokenQuery
       if (tokenError) throw tokenError
       if (!tokens?.length) {
@@ -63,7 +68,7 @@ export async function drainPushNotificationOutbox(supabase, limit = 50) {
         title:copy.title,body:copy.body,
         sound: 'default',
         channelId: row.event_type==='adventure_reminder'?'daily-reminders-v2':'partner-updates',
-        data:copy.data,
+        data:{...copy.data,recipientUserId:row.recipient_user_id},
         ...(row.expires_at?{ttl:Math.max(1,Math.floor((Date.parse(row.expires_at)-Date.now())/1000))}:{}),
       }))
       const response = await fetch(EXPO_PUSH_URL, {

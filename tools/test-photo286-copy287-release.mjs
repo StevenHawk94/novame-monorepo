@@ -3,7 +3,8 @@ import fs from 'node:fs';import assert from 'node:assert/strict';import {randomU
 import {personalRoomTestDb} from './personal-room-test-db.mjs';
 import {photo286Transaction} from './release-photo-retention286.mjs';
 import {copy287Transaction} from './release-copy-support287.mjs';
-const {db,query:q,rpc,migrate,release}=await personalRoomTestDb();
+import {preShop293Release} from './shop293-test-baseline.mjs';
+const {db,query:q,rpc,migrate,release}=await personalRoomTestDb({release:preShop293Release()});
 const sql=n=>fs.readFileSync('supabase/migrations/'+n+'.sql','utf8');
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222';
 try{

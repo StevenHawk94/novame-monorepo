@@ -131,7 +131,7 @@ export async function unpairedBurrowBootstrap(db, userId) {
   return {
     unpaired: true,
     rollout: { enabled: true, contentRevision },
-    serverNow: timestamp, localDate: day, economicTimezone: calendar.timezone,
+    serverNow: timestamp, localDate: day, economicTimezone: calendar.timezone, economicCalendar:calendar.version===2?calendar:undefined,
     profile: person, partner: null, hasPlus,
     wallet: { balance: balance?.carrot_balance ?? 0, version: balance?.version ?? 0 },
     roomNeeds: {

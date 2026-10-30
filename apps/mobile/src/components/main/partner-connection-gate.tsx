@@ -8,6 +8,7 @@ import { getBurrowSnapshot, useBurrowSnapshot } from '@/lib/burrow-store';
 import { sessionEpoch, sessionUserId } from '@/lib/session-lifecycle';
 import { withDeadline } from '@/lib/async-lifecycle';
 import {useOverlayPresent} from '@/lib/overlay-presence';
+import {inviteNotificationsAfterPairing} from '@/lib/notification-invitation';
 
 type Connection = { owner: string; epoch: number; scope: string; self: PairingPerson; partner: PairingPerson };
 /** Presentation only: never navigate, replace a route, or discard its inputs. */
@@ -72,7 +73,7 @@ export function PartnerConnectionGate() {
   }, [owner, epoch, scope, pairInvalidated, data?.pairAccessVerified, inline, overlay]);
   const visible = !!prompt && active && prompt.owner === owner && prompt.epoch === epoch
     && prompt.scope === scope && !pairInvalidated && !!data?.pairAccessVerified;
-  const close = () => setPrompt(null);
+  const close = () => {setPrompt(null);if(visible&&prompt)inviteNotificationsAfterPairing(prompt.owner,prompt.partner.userId);};
   return <ScreenOverlay visible={visible} onRequestClose={close}>
     {prompt && <PairingConnectedPage self={prompt.self} partner={prompt.partner} onContinue={close} />}
   </ScreenOverlay>;

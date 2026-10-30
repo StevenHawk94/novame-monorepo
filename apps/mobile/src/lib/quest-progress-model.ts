@@ -1,4 +1,26 @@
 import type { MajorUpdateBootstrap, MajorUpdateQuest } from './app-major-update-api';
+import {currentRoomCare} from './room-care-model';
+import {burrowEconomicDay} from './burrow-local-day';
+
+const rotatingDailyQuests = ['play_game','water_partner_flower','feed_partner_bunny','interact_with_toy'] as const;
+/** Same date origin as assign_daily_quests_v1; placeholders never authorize a claim. */
+export function dailyQuestPlaceholders(day:string):MajorUpdateQuest[]{
+  const offset=Math.floor((Date.parse(`${day}T12:00:00Z`)-Date.parse('2026-01-01T12:00:00Z'))/86_400_000);
+  const rotation=rotatingDailyQuests[((offset%4)+4)%4];
+  return (['write_adventure_record','send_affection',rotation] as const).map(questId=>({
+    assignmentId:`pending:${questId}`,questId,target:1,progress:0,completedAt:null,claimedAt:null,
+  }));
+}
+/** A confirmed own-care timestamp is independent of a stale quest read. Never
+ * infer today's action from a full meter, a helper, yesterday, or an old pair. */
+export function ownCareQuestCompleted(data:MajorUpdateBootstrap,questId:string){
+  const action=questId==='water_partner_flower'?'water':questId==='feed_partner_bunny'?'carrot':null;
+  const proof=action&&currentRoomCare(data)?.own[action],lastAt=proof&&proof.lastAt;
+  if(!lastAt||!Number.isFinite(Date.parse(lastAt)))return false;
+  if(proof&&proof.lastEconomicDate!==undefined)return proof.lastEconomicDate===data.localDate;
+  try{return burrowEconomicDay(data,Date.parse(lastAt))===data.localDate;}
+  catch{return false;}
+}
 
 export type QuestScope = { scope: string; day: string };
 export type QuestIntent = QuestScope & { questId: string; assignmentId?: string; verified?: boolean; stage?: number };
@@ -79,7 +101,7 @@ export function createQuestProgress(deps: { load: () => unknown; save: (value: u
     const shown = data.quests.quests.find(q => q.assignmentId === assignmentId);
     if (!shown || assignmentId.startsWith('pending:') || !done(shown)) throw Error('not_completed');
     const base = originals.get(shown) ?? shown;
-    return { ...capture(data,shown.questId), assignmentId, verified: done(base) };
+    return { ...capture(data,shown.questId), assignmentId, verified: done(base)||ownCareQuestCompleted(data,shown.questId) };
   }
   function observe(data: MajorUpdateBootstrap) {
     const ctx=questScope(data);let changed=false;
@@ -117,7 +139,7 @@ export function createQuestProgress(deps: { load: () => unknown; save: (value: u
     let changed = false;
     const quests = data.quests.quests.map(shown => {
       const base = originals.get(shown) ?? shown;
-      const active = [...facts.values()].some(r => same(r,ctx) && r.questId === base.questId && r.status !== 'rejected');
+      const active = ownCareQuestCompleted(data,base.questId)||[...facts.values()].some(r => same(r,ctx) && r.questId === base.questId && r.status !== 'rejected');
       const claimed = [...claims.values()].some(r => same(r,ctx) && r.assignmentId === base.assignmentId && r.status !== 'rejected');
       const next = active || claimed ? { ...base,
         ...(active ? { progress: Math.max(base.progress,base.target), completedAt: base.completedAt ?? `${ctx.day}T12:00:00Z` } : {}),

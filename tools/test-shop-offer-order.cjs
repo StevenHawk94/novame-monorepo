@@ -23,17 +23,20 @@ test('all approved room categories and Game/Surprise offers obey the same orderi
   }
  }
 });
-test('all 496 source/generated seeds exactly match the final workbook cells, not the earlier suggested ratios',()=>{
+test('original workbook values stay exact except the explicitly approved Cabinets/Light String refresh; new styles use its 200/non-Plus defaults',()=>{
  const approved=require('../catalog/approvals/pricing-2026-10-28.json');
  const manifest=require('../catalog/burrow-shop-products.json');
  const generated=require('../catalog/generated/shop-catalog-release.json');
  assert.equal(approved.records.length,496);assert.equal(new Set(approved.records.map(p=>p.id)).size,496);
  assert.equal(approved.records.filter(p=>p.plusOnly).length,153);
- assert.deepEqual(manifest.products.filter(p=>p.status==='active').map(p=>p.id).sort(),approved.records.map(p=>p.id).sort());
+ const refresh=require('../catalog/approvals/shop-art-refresh-2026-10-30.json');
+ assert.deepEqual(manifest.products.filter(p=>p.status==='active').map(p=>p.id).sort(),[...approved.records.map(p=>p.id).filter(id=>!refresh.retiredIds.includes(id)),...refresh.newIds].sort());
  for(const p of approved.records)for(const catalog of [manifest,generated]){
   const row=catalog.products.find(r=>r.id===p.id);
-  assert.equal(row.seed.price,p.price,p.id);assert.equal(row.seed.plusOnly,p.plusOnly,p.id);
+  const override=refresh.products.find(r=>r.id===p.id);
+  assert.equal(row.seed.price,override?.price??p.price,p.id);assert.equal(row.seed.plusOnly,override?.plusOnly??p.plusOnly,p.id);
  }
+ for(const p of manifest.products.filter(p=>refresh.newIds.includes(p.id))){assert.equal(p.seed.price,200);assert.equal(p.seed.plusOnly,false);}
  const values=approved.records.map(({id,price,plusOnly})=>({id,price,plusOnly})).sort((a,b)=>a.id.localeCompare(b.id));
  assert.equal(crypto.createHash('sha256').update(JSON.stringify(values)).digest('hex'),approved.release.approvedValuesSha256);
 });

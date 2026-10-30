@@ -31,8 +31,9 @@ test('transport failure keeps retry state, not sent, and no extra background mes
 function settings({legacy=true,apiFailure=false,oldServer=false}={}){
  let saved=legacy?JSON.stringify({enabled:true,hour:9,min:15,identifier:'old',scheduleVersion:2}):null;
  const calls=[],scheduled=[{identifier:'old',content:{body:'How was your day? your companion wants to hear about your life moments.'}},{identifier:'other-feature',content:{body:'Other reminder'}}];
- let post=async body=>{calls.push(['register',body]);if(apiFailure)throw Error('offline');return{success:true,notificationVersion:oldServer?undefined:2};};
+ let post=async body=>{calls.push(['register',body]);if(apiFailure)throw Error('offline');return{success:true,notificationVersion:oldServer?undefined:3};};
  const api=load('apps/mobile/src/lib/notification-settings.ts',{
+ './notification-preferences':{syncNotificationPreferences:async()=>true},'./session-lifecycle':{sessionEpoch:()=>1,sessionUserId:()=> 'me'},
  'expo-notifications':{getPermissionsAsync:async()=>({granted:true}),getAllScheduledNotificationsAsync:async()=>scheduled,cancelScheduledNotificationAsync:async id=>calls.push(['cancel',id]),getExpoPushTokenAsync:async()=>({data:'ExpoPushToken[test]'})},'react-native':{Platform:{OS:'ios'}},'expo-constants':{__esModule:true,default:{expoConfig:{extra:{eas:{projectId:'project'}}}}},
  './storage':{storage:{getString:()=>saved,set:(_key,value)=>{saved=value;}}},'./api':{apiClient:{post:(_url,body)=>post(body)}},'./supabase':{supabase:{auth:{getSession:async()=>({data:{session:{user:{id:'me'}}}})}}},
  });return{api,calls,state:()=>JSON.parse(saved),post:fn=>post=fn};
@@ -44,11 +45,11 @@ test('migrates only old reminder IDs, fixes 8pm, preserves opt-in and registers 
 });
 test('offline/older-server registration remains pending for retry; disabling does not disable other remote notifications',async()=>{
  for(const options of [{apiFailure:true},{oldServer:true}]){const h=settings(options);await h.api.reconcileDailyReminderSchedule();assert.equal(h.state().remotePending,true);}
- const h=settings();await h.api.cancelDailyReminder();const body=h.calls.filter(c=>c[0]==='register').at(-1)[1];assert.equal(body.dailyReminderEnabled,false);assert.equal(body.notificationVersion,2);assert.equal(h.state().enabled,false);
+ const h=settings();await h.api.cancelDailyReminder();const body=h.calls.filter(c=>c[0]==='register').at(-1)[1];assert.equal(body.dailyReminderEnabled,false);assert.equal(body.notificationVersion,3);assert.equal(h.state().enabled,false);
 });
 test('serialized registration makes newer opt-out win over delayed opt-in',async()=>{
- const h=settings(),first=deferred(),bodies=[];h.post(body=>{bodies.push(body);return bodies.length===1?first.promise:Promise.resolve({success:true,notificationVersion:2});});
- const enabling=h.api.scheduleDailyReminder(20,0);await flush();const disabling=h.api.cancelDailyReminder();first.resolve({success:true,notificationVersion:2});await enabling;await disabling;
+ const h=settings(),first=deferred(),bodies=[];h.post(body=>{bodies.push(body);return bodies.length===1?first.promise:Promise.resolve({success:true,notificationVersion:3});});
+ const enabling=h.api.scheduleDailyReminder(20,0);await flush();const disabling=h.api.cancelDailyReminder();first.resolve({success:true,notificationVersion:3});await enabling;await disabling;
  assert.equal(bodies.at(-1).dailyReminderEnabled,false);assert.equal(h.state().remotePending,false);
 });
 test('partner-reflect campaign compatibility facade never queues, fetches or assigns a paywall',async()=>{

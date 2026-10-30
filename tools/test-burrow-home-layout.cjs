@@ -152,7 +152,7 @@ test('bookshelf gifts keep identical source-canvas placement without per-gift bo
  }
 });
 
-test('all decor variants use one category canvas scale instead of enlarging narrow silhouettes; defaults retain their geometry',()=>{
+test('all decor variants use one category canvas scale; approved lamps shrink 10% about their original visible bottom-right',()=>{
  const fs=require('node:fs'),path=require('node:path'),file='apps/mobile/src/lib/burrow-art-assets.ts';
  const {BURROW_ART,burrowArtForItem}=load(file,Object.fromEntries([...fs.readFileSync(file,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)]
   .map(m=>[m[2],path.resolve(path.dirname(file),m[2])])));
@@ -165,13 +165,18 @@ test('all decor variants use one category canvas scale instead of enlarging narr
    const baseline=homeAnchoredBox(first,placement,scale);
    if(placement.canvasWidth==null){
     const oldRatio=placement.visibleWidth/refWidth;
-    assert.ok(Math.abs(baseline.width-first.width*oldRatio*scale)<1e-8,placement.category+' default width');
-    assert.ok(Math.abs(baseline.left-(placement.x-first.bounds[0]*oldRatio)*scale)<1e-8,placement.category+' default x');
+    const factor=placement.category==='lamps'?.9:1;
+    assert.ok(Math.abs(baseline.width-first.width*oldRatio*factor*scale)<1e-8,placement.category+' default width');
+    assert.ok(Math.abs(baseline.left-(placement.x-first.bounds[0]*oldRatio+first.bounds[2]*oldRatio*(1-factor))*scale)<1e-8,placement.category+' default x');
    }
    for(const asset of all){
     const box=homeAnchoredBox(asset,placement,scale);
     assert.ok(Math.abs(box.width-baseline.width)<1e-8,asset.name+' canvas width');
-    assert.ok(Math.abs(box.left-baseline.left)<1e-8,asset.name+' canvas x');
+    if(placement.category==='lamps'){
+     const oldRatio=placement.visibleWidth/refWidth,oldLeft=placement.x-first.bounds[0]*oldRatio;
+     assert.ok(Math.abs(box.left+asset.bounds[2]*box.width/asset.width-(oldLeft+asset.bounds[2]*oldRatio)*scale)<1e-8,asset.name+' visible right fixed');
+     assert.ok(Math.abs(box.top+asset.bounds[3]*box.height/asset.height-placement.anchorY*scale)<1e-8,asset.name+' visible bottom fixed');
+    }else assert.ok(Math.abs(box.left-baseline.left)<1e-8,asset.name+' canvas x');
     assert.ok(Math.abs(box.width/box.height-asset.width/asset.height)<1e-8,asset.name+' aspect');
     if(asset.height===first.height)assert.ok(Math.abs(box.height-baseline.height)<1e-8,asset.name+' same source height');
    }

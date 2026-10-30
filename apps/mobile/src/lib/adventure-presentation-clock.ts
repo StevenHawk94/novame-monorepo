@@ -2,7 +2,7 @@ import { ADVENTURE_FREE_DURATION_MS } from './adventure-duration';
 import {teamProgress,type AdventureTeam} from './cooperative-adventure';
 /** Display-only clock. Never write its predictions into Bootstrap, arrival,
  * notifications or reward commands. The durable Start intent supplies the
- * initial dates; a confirmed server deadline gently corrects this one clock. */
+ * initial dates. Numeric time is always 1:1; ONLY path motion absorbs drift. */
 type Input = { identity: string; adventureId: string; pending: boolean;
   startedAt: string; endsAt: string; now: number; clockNow: number;team?:AdventureTeam|null };
 type Phase = { at: number; from: number; to: number; correctionMs: number };
@@ -12,7 +12,8 @@ const PENDING_REMAINING_MS = 1000;
 
 export function createAdventurePresentationClock() {
   let state: { identity: string; realId?: string; duration: number; pending: boolean;
-    authoritative: string; serverDeadlineClock?: number; phase: Phase; revision: number; lastClock: number;teamTiming?:string;teamEnd?:number;lastProgress?:number } | undefined;
+    authoritative: string; serverDeadlineClock?: number; countdownAt:number; countdownRemaining:number;
+    phase: Phase; revision: number; lastClock: number;teamTiming?:string;teamEnd?:number;lastProgress?:number } | undefined;
   let lifetime = 0;
   function remainingAt(phase: Phase, now: number) {
     const elapsed = Math.max(0, now - phase.at);
@@ -46,6 +47,7 @@ export function createAdventurePresentationClock() {
         const initialRemaining = rawRemaining;
         state = { identity: input.identity, realId, duration, pending: input.pending, authoritative,
           serverDeadlineClock: input.pending ? undefined : deadlineClock,
+          countdownAt:input.clockNow,countdownRemaining:initialRemaining,
           phase: { at: input.clockNow, from: initialRemaining, to: initialRemaining, correctionMs: 0 },
           revision: 0, lastClock: input.clockNow };
       }
@@ -56,6 +58,14 @@ export function createAdventurePresentationClock() {
       const current = Math.max(state.pending ? floor : 0, remainingAt(state.phase, clock));
       const timing=team?`${team.id}:${team.progressAt}:${team.progressFraction}:${team.endsAt}`:undefined;
       const accelerated=!!timing&&!!state.teamTiming&&timing!==state.teamTiming&&teamEnd<(state.teamEnd??teamEnd);
+      const corrected=!input.pending&&(state.pending||authoritative!==state.authoritative
+        ||Math.abs(deadlineClock-(state.serverDeadlineClock??deadlineClock))>1500||accelerated);
+      if(corrected){
+        // One explicit correction on a new authoritative time sample, then
+        // one real second consumes one displayed second. Never speed up the
+        // numbers to hide clock drift or a delayed Start receipt.
+        state.countdownAt=clock;state.countdownRemaining=rawRemaining;
+      }
       if(accelerated){
         // A join or verified Plus upgrade shortens the remaining segment. Its
         // progress anchor, not (now-start)/(new end-start), preserves position.
@@ -63,10 +73,8 @@ export function createAdventurePresentationClock() {
         state.authoritative=authoritative;state.serverDeadlineClock=deadlineClock;state.pending=false;state.revision++;
       }else if (!input.pending && (state.pending || authoritative !== state.authoritative
         || Math.abs(deadlineClock - (state.serverDeadlineClock ?? deadlineClock)) > 1500)) {
-        // Catch up or slow down without adding seconds back to the visible
-        // counter or moving the cursor backwards. Small drift is absorbed over
-        // at least a second; larger drift uses <= half-speed correction. Both
-        // counter and path converge to the SAME actual server deadline.
+        // Smooth the character/path ONLY, without rewinding its progress.
+        // Numeric time uses its independent real-time anchor above.
         const correctionMs = Math.min(rawRemaining, Math.max(1000, 2 * Math.abs(rawRemaining - current)));
         state.phase = { at: clock, from: current, to: Math.max(0, rawRemaining - correctionMs), correctionMs };
         state.authoritative = authoritative;
@@ -75,14 +83,16 @@ export function createAdventurePresentationClock() {
         state.revision++;
       }
       if(timing){state.teamTiming=timing;state.teamEnd=teamEnd;}
-      const remaining = Math.min(maximum,Math.max(state.pending ? floor : 0, remainingAt(state.phase, clock)));
+      const remaining = Math.min(maximum,Math.max(state.pending ? floor : 0,
+        state.countdownRemaining-Math.max(0,clock-state.countdownAt)));
+      const pathRemaining=Math.min(maximum,Math.max(state.pending?floor:0,remainingAt(state.phase,clock)));
       const frozenDuration=state.duration;
       const progressFor=(left:number)=>team?teamProgress(team,teamEnd-left):clamp(1-left/frozenDuration);
-      const progress = Math.max(state.lastProgress??0,progressFor(remaining));
+      const progress = Math.max(state.lastProgress??0,progressFor(pathRemaining));
       state.lastProgress=progress;
       const correctionLeft = Math.max(0, state.phase.at + state.phase.correctionMs - clock);
       const motion: AdventureProgressMotion = state.pending
-        ? { target: progressFor(floor), duration: Math.max(0, remaining - floor), afterwards: 0 }
+        ? { target: progressFor(floor), duration: Math.max(0, pathRemaining - floor), afterwards: 0 }
         : correctionLeft > 0
           ? { target: Math.max(progress,progressFor(state.phase.to)), duration: correctionLeft, afterwards: state.phase.to }
           : { target: 1, duration: remaining, afterwards: 0 };

@@ -35,6 +35,19 @@ manifest download or startup download of the Shop catalog.
   updates alpha bounds and rebuilds Wallpaper thumbnails. Missing old art must
   match the prior release fingerprint before it can be archived from Git.
   Existing compatibility ordinals are retained; new ones are appended, not reused.
+- The 2026-10-30 authoring folders are `room decoration/cabinets` and
+  `room decoration/plushie`; Plushie artwork bytes are unchanged. The approved
+  Cabinets/Light String refresh uses the existing `refresh` helper with an
+  explicit two-directory scope, `price:200` and `resetPrices:true`; do not run
+  the default Wallpaper scope as part of it. Same-name/default IDs remain,
+  75 new styles have UUID IDs, and 29 missing old styles retain verified
+  historical artwork after retirement. Unlike the earlier 28 removed-art
+  exceptions, these newly retired previews remain available in the archive.
+  Both starters remain free; other current styles are 200/non-Plus. Approval
+  is in `approvals/shop-art-refresh-2026-10-30.json`. Guarded migration 293
+  publishes this narrow delta and capability set without invoking the broad
+  publication RPC or rerolling any Adventure reservations. Existing Admin
+  edits after the captured review baseline abort the entire batch.
 - A new game also needs its real questions in the existing game-content source.
   The pipeline cannot invent questions. A new render category is a feature
   change, not a routine product addition.

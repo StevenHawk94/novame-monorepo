@@ -1,5 +1,5 @@
 import type { MajorUpdateBootstrap } from './app-major-update-api';
-import { burrowLocalDay } from './burrow-local-day';
+import { burrowEconomicDay } from './burrow-local-day';
 import {adventureEntryState} from './adventure-entry-state';
 
 /** Entry decisions use the cached server clock and the owner's timezone, not
@@ -11,13 +11,13 @@ export function adventureFinishedToday(data: MajorUpdateBootstrap | null, now: n
 export function freeAffectionUsedToday(data: MajorUpdateBootstrap | null, now: number) {
   if (!data) return false;
   try{
-    if(data.affectionUsage?.localDate===burrowLocalDay(now,data.economicTimezone ?? data.profile.timezone_name))
+    if(data.affectionUsage?.localDate===burrowEconomicDay(data,now))
       return data.affectionUsage.used+(data.affectionUsage.pending??0)>=(data.hasPlus?6:1);
   }catch{}
   if(data.hasPlus||!data.lastAffectionAt)return false;
   const sentAt = Date.parse(data.lastAffectionAt);
   if (!Number.isFinite(sentAt) || !Number.isFinite(now)) return false;
   try {
-    return burrowLocalDay(sentAt, data.economicTimezone ?? data.profile.timezone_name) === burrowLocalDay(now, data.economicTimezone ?? data.profile.timezone_name);
+    return burrowEconomicDay(data,sentAt) === burrowEconomicDay(data,now);
   } catch { return false; }
 }

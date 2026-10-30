@@ -223,9 +223,6 @@ export default function AuthScreen() {
           <Text style={styles.headline}>
             Keep your journey safe and ready to continue.
           </Text>
-          <Text style={styles.subheadline}>
-            Your wisdoms and cards will be waiting for you.
-          </Text>
           <View style={styles.buttonGroup}>
             {/* Sign in with Apple — HIG-compliant white variant (iOS only;
                 Android would render a dead control) */}
@@ -419,12 +416,6 @@ function makeStyles(
     ...t.title2,
     fontFamily: 'Inter_700Bold',
     marginBottom: scale(12),
-  },
-  subheadline: {
-    color: 'rgba(255,255,255,0.4)',
-    ...t.subheadline,
-    fontFamily: 'Inter_400Regular',
-    marginBottom: scale(36),
   },
   subheadlineSmall: {
     color: 'rgba(255,255,255,0.4)',

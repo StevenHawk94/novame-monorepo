@@ -17,7 +17,7 @@ if(Platform.OS==='web'||(globalThis as {SkiaApi?:unknown}).SkiaApi||TurboModuleR
  try{Full=require('./localized-toy').LocalizedToy;}catch{}
 }
 export type TouchToyProps={asset:BurrowArtAsset;photo?:MajorUpdateBootstrap['roomPhotos'][number];size:number;quality:TouchQuality;
- scope:string;recording?:boolean;onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;inputOffset?:SharedValue<number>;
+ scope:string;recording?:boolean;onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;inputOffset?:SharedValue<number>;inputDuration?:number;
  actionsStyle?:StyleProp<ViewStyle>;containerStyle?:StyleProp<ViewStyle>;onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;frameEnabled?:SharedValue<boolean>};
 const noop=()=>{};
 export function PlushieTouchToy(p:TouchToyProps){
@@ -25,7 +25,7 @@ export function PlushieTouchToy(p:TouchToyProps){
   left:(p.size-p.asset.width*scale)/2,top:(p.size-p.asset.height*scale)/2,width:p.asset.width*scale,height:p.asset.height*scale};
  if(p.quality==='light'&&!p.recording&&!p.onFrame)return <DollPhotoPreview asset={p.asset} photo={p.photo} artStyle={artStyle} style={{width:p.size,height:p.size}}/>;
  if(p.quality==='full'&&Full)return <Full asset={p.asset} photo={p.photo} size={p.size} artStyle={artStyle} onInteract={noop}
-  quality="full" readOnly={!p.recording} showActions={p.recording} onInput={p.onInput} inputStart={p.inputStart} inputOffset={p.inputOffset} onFrame={p.onFrame} frameEnabled={p.frameEnabled} actionsStyle={p.actionsStyle} containerStyle={p.containerStyle}
+  quality="full" readOnly={!p.recording} showActions={p.recording} onInput={p.onInput} inputStart={p.inputStart} inputOffset={p.inputOffset} inputDuration={p.inputDuration} onFrame={p.onFrame} frameEnabled={p.frameEnabled} actionsStyle={p.actionsStyle} containerStyle={p.containerStyle}
   interactionScope={p.scope} hideHearts retainTexture={false}/>;
  return <NativeTouchToy {...p} artStyle={artStyle}/>;
 }
@@ -33,7 +33,7 @@ function NativeTouchToy(p:TouchToyProps&{artStyle:{left:number;top:number;width:
  const scale=p.artStyle.width/p.asset.width,face=dollFaceBounds(p.asset);
  const geometry=useMemo(()=>({baseX:(p.asset.bounds[0]+p.asset.bounds[2])/2,baseY:p.asset.bounds[3],headX:(face[0]+face[2])/2,headTop:p.asset.bounds[1],
   headWidth:face[2]-face[0],scale,bounds:[...p.asset.bounds]}),[p.asset,scale]);
- const c=useSquishyToy({geometry,left:p.artStyle.left,top:p.artStyle.top,onFrame:p.onFrame,frameEnabled:p.frameEnabled,onInput:p.onInput,inputStart:p.inputStart,inputOffset:p.inputOffset,
+ const c=useSquishyToy({geometry,left:p.artStyle.left,top:p.artStyle.top,onFrame:p.onFrame,frameEnabled:p.frameEnabled,onInput:p.onInput,inputStart:p.inputStart,inputOffset:p.inputOffset,inputDuration:p.inputDuration,
   interactionScope:p.scope,readOnly:!p.recording});
  return <View style={p.containerStyle}><GestureDetector gesture={c.gesture}><View collapsable={false} style={{width:p.size,height:p.size,alignSelf:'center'}}>
   {p.quality==='light'?<DollPhotoPreview asset={p.asset} photo={p.photo} artStyle={p.artStyle} style={{width:p.size,height:p.size}}/>
