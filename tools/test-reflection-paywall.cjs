@@ -53,6 +53,9 @@ function gateHarness({ slowStore = false, navigation, initialAdventure = null } 
   const time = clock();
   const slots = [], effects = [], timers = new Map(), pushes = [], resolvers = [];
   const env = { route: ['(main)', 'reflect-typing'], busy: false, dialog: false, modal: undefined, tier: 'free' };
+  const pairingReturn=load('apps/mobile/src/lib/pairing-notification-return.ts',{
+    './session-lifecycle':{sessionUserId:()=>env.owner??'A',sessionEpoch:()=>1,subscribeSessionIdentity:()=>()=>{}},
+  });
   let cursor = 0, dirty = false, nextTimer = 0, ratingListener, paywallListener, adventureListener, adventurePending=initialAdventure, appListener, reviews = 0, checks = 0;
   const adventureConsumed=[];
   let milestoneRequest=null,milestoneListener;const ratingsConsumed=[];
@@ -71,6 +74,7 @@ function gateHarness({ slowStore = false, navigation, initialAdventure = null } 
     },
   };
   const { OfficialRatingGate } = load('apps/mobile/src/components/rating/official-rating-gate.tsx', {
+    '@/lib/pairing-notification-return':pairingReturn,
     '@/lib/official-rating-milestones':{
       canPresentRatingInline:()=>env.inlineReady!==false,
       peekRatingMilestone:()=>milestoneRequest,
@@ -116,7 +120,7 @@ function gateHarness({ slowStore = false, navigation, initialAdventure = null } 
     } while (dirty);
   }
   render();
-  return { timers, pushes, adventureConsumed,ratingsConsumed,reviews: () => reviews, checks: () => checks,
+  return { timers, pushes, adventureConsumed,ratingsConsumed,pairingReturn,reviews: () => reviews, checks: () => checks,
     set(next) { Object.assign(env, next); render(); },
     queue({ paywall = false, rating = false } = {}) { if (paywall) paywallListener(); if (rating) ratingListener(); render(); },
     adventure(id='journey') { adventurePending=id;adventureListener();render(); },
@@ -135,6 +139,17 @@ test('paywall waits for Done dismissal and native transitions, then opens once f
   h.set({ busy: false }); assert.equal(h.timers.size, 1);
   h.frame(); assert.deepEqual(h.pushes, ['/(main)/(modals)/reflection-plus-paywall']);
   h.set({ route: ['(main)', 'reflect'] }); assert.equal(h.timers.size, 0); h.unmount();
+});
+test('passive matching on Affection tab cannot release a waiting promotional paywall on Not Now; next natural page may show it',()=>{
+ const h=gateHarness();h.set({route:['(main)','(tabs)','love'],overlay:true});h.queue({paywall:true});assert.equal(h.timers.size,0);
+ // Exact same completion boundary used by the real pairing controller.
+ h.pairingReturn.deferPairingReturnPromotion('(main)/(tabs)/love');h.set({overlay:false});assert.equal(h.timers.size,0);assert.deepEqual(h.pushes,[]);
+ h.set({route:['(main)','(tabs)','index']});assert.equal(h.timers.size,1);h.frame();assert.equal(h.pushes[0],'/(main)/(modals)/reflection-plus-paywall');h.unmount();
+});
+test('inline matching adopts its actual return page before resuming promotions, without consuming the original offer',()=>{
+ const h=gateHarness();h.set({route:['(main)','pair-partner'],overlay:true});h.queue({paywall:true});
+ h.pairingReturn.deferPairingReturnPromotion('(main)/pair-partner');h.set({route:['(main)','(tabs)','love'],overlay:false});assert.equal(h.timers.size,0);
+ h.set({route:['(main)','(tabs)','index']});assert.equal(h.timers.size,1);h.frame();assert.equal(h.pushes.length,1);h.unmount();
 });
 test('when both cadences are due, paywall is first and rating follows dismissal on the picker', async () => {
   const h = gateHarness(); h.set({ route: ['(main)', '(tabs)', 'index'] });

@@ -68,6 +68,7 @@ function harness(options = {}) {
   const appState=state=>{app.currentState=state;appListeners.forEach(fn=>fn());};
   const coin=()=>{
     const {useCoinFlightFeedback}=load('apps/mobile/src/lib/use-coin-flight-feedback.ts',{
+      './coin-haptics':{coinHaptics:{start:()=>false,stop(){}}},
       react:coinHooks.react,'react-native':{AppState:app},'expo-audio':nativeAudio,
       './interaction-preferences':preferences,'./burrow-audio-focus':focus,
       './session-lifecycle':{subscribeSessionIdentity:fn=>{identities.push(fn);return()=>{};}},

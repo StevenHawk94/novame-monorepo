@@ -9,7 +9,7 @@ const state=(selected,trail=[selected],preloaded=[])=>({index:routes.findIndex(r
   history:trail.map(key=>({type:'route',key})),preloadedRouteKeys:preloaded});
 
 function harness(initial=state('index')) {
-  const h=hooks(),animations=[],events=[];let current=initial,focused=true,helpers=null;
+  const h=hooks(),animations=[],events=[],entry=load('apps/mobile/src/lib/home-entry-readiness.ts');let current=initial,focused=true,helpers=null;
   const jsx=(type,props,key)=>({type,props,key});
   const navigation={canGoBack:()=>current.history.length>1,goBack(){current=state(current.history.at(-2).key,current.history.slice(0,-1).map(it=>it.key));},navigate:name=>current=state(name),emit:event=>events.push(event)};
   const descriptors=Object.fromEntries(routes.map(route=>[route.key,{render:()=>({screen:route.key})}]));
@@ -24,14 +24,27 @@ function harness(initial=state('index')) {
     'expo-router':{withLayoutContext:fn=>fn},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34,left:0,right:0})},
     '@/lib/burrow-home-layout':{homeTabBarHeight:()=>92},'@/lib/retained-tab-layers':api,'./bottom-tab-bar':{BottomTabBar:'BottomTabBar'},
     '@/lib/page-edge-gesture':edge,
+    '@/lib/home-entry-readiness':entry,
   },{requestAnimationFrame:fn=>{fn();return 1;},cancelAnimationFrame(){}});
   const render=()=>h.render(()=>component.RetainedTabs({})).props.children;
   const scenes=tree=>tree.props.children[0].filter(Boolean);
   const scene=(tree,key)=>scenes(tree).find(item=>item.key===key);
   const style=item=>Object.assign({},...item.props.style);
   const finish=()=>{const job=animations.at(-1);job.value.setValue(job.options.toValue);job.done({finished:true});return render();};
-  return {render,scene,style,scenes,finish,animations,events,navigation,current:()=>current,renewNavigation:()=>helpers={...navigation},go:next=>current=next,focus:next=>focused=next,unmount:h.unmount};
+  return {render,scene,style,scenes,finish,animations,events,navigation,entry,current:()=>current,renewNavigation:()=>helpers={...navigation},go:next=>current=next,focus:next=>focused=next,unmount:h.unmount};
 }
+
+test('Splash input readiness follows actual Home hit testing, revokes on blur and observes a new attempt without rerendering',()=>{
+  const h=harness();h.entry.setHomeEntryExperience('burrow');h.entry.beginHomeEntry();
+  h.focus(false);let tree=h.render();assert.equal(h.scene(tree,'index').props.pointerEvents,'none');
+  assert.ok(!h.entry.getHomeEntryState().ready.includes('tabs-input'));
+  h.focus(true);tree=h.render();assert.equal(h.scene(tree,'index').props.pointerEvents,'auto');
+  assert.ok(h.entry.getHomeEntryState().ready.includes('tabs-input'));
+  h.focus(false);h.render();assert.ok(!h.entry.getHomeEntryState().ready.includes('tabs-input'));
+  h.focus(true);h.render();h.entry.timeoutHomeEntry(h.entry.getHomeEntryState().attempt);
+  h.entry.beginHomeEntry();assert.ok(h.entry.getHomeEntryState().ready.includes('tabs-input'),'no image/readiness React subscription on navigator');
+  h.unmount();assert.ok(!h.entry.getHomeEntryState().ready.includes('tabs-input'));
+});
 
 test('warm Burrow keeps one native AnimatedProps graph through preload, entry, exit and re-entry',()=>{
   const h=harness(state('index',['index'],['burrow']));let tree=h.render();

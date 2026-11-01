@@ -23,6 +23,48 @@ test('first wallet is authoritative; a missing baseline cannot invent a total', 
   assert.equal(ledger.begin('one', 'daily-quest:one', 10), 0);
   assert.equal(ledger.balance, null);
 });
+test('three queued +5 claims keep immediate ledger but reveal only +5, +5, +5 at each round landing',()=>{
+ const store=harness(),h=hooks(),m=motionHarness(h,store.time),jsx=(type,props)=>({type,props});
+ const {useCoinWalletController}=load('apps/mobile/src/components/burrow/coin-reward-banner.tsx',{
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Platform:{OS:'ios'},StyleSheet:{create:x=>x},AccessibilityInfo:{isReduceMotionEnabled:async()=>false,addEventListener:()=>({remove(){}}),announceForAccessibility(){}}},
+  'react-native-reanimated':m.reanimated,'react-native-safe-area-context':{},'react-native-screens':{},'expo-router':{},'./coin-ui':{},'./coin-wallet-face':{},
+  '@/lib/use-coin-flight-feedback':{useCoinFlightFeedback:()=>fx},'@/lib/burrow-motion':motionModel,'@/lib/coin-reward-store':{coinRewardClock:()=>store.time.globals.Date.now()},
+ },store.time.globals);
+ const starts=[],fx={start:(...args)=>starts.push(args),stop(){}};
+ const render=()=>h.render(()=>useCoinWalletController(store.snapshot().batch,store.snapshot().displayBalance,store.finishCoinRewardBatch));
+ const controller=render();
+ for(let i=0;i<3;i++){store.beginCoinReward('wave'+i,'wave'+i,5);render();}
+ assert.equal(store.snapshot().balance,1245,'Wallet eligibility includes all grants immediately');
+ assert.equal(store.snapshot().batch.pendingFlightAmount,10);assert.equal(controller.count.value,1230);
+ for(let round=1;round<=3;round++){
+  store.time.advance(899);assert.equal(controller.count.value,1230+(round-1)*5,'No advance before first arrival');
+  store.time.advance(301);assert.equal(controller.count.value,1230+round*5,'Only this flight is counted');
+  if(round<3)controller.count.value-=.3; // native old final frame can trail the JS handoff
+  render();assert.equal(controller.count.value,1230+round*5,'Handoff settles the prior round exactly');
+ }
+ assert.equal(starts.length,3);h.unmount();
+});
+test('queued amounts follow authoritative credits and rejection; concurrent spending is never hidden by the display queue',()=>{
+ const h=harness();h.beginCoinReward('a','a',5);const b=h.beginCoinReward('b','b',5);h.beginCoinReward('c','c',5);
+ const target=()=>h.snapshot().displayBalance-h.snapshot().batch.pendingFlightAmount;
+ assert.equal(target(),1235);h.settleCoinReward(b,{reward:3});assert.equal(target(),1235);
+ assert.equal(h.snapshot().batch.pendingFlightAmount,8);
+ h.syncCoinWallet(state(1243,2,[['a',5],['b',3],['c',5]]).wallet,state(1243,2,[['a',5],['b',3],['c',5]]));assert.equal(target(),1235);
+ h.projectCoinSpend('buy',100);assert.equal(h.snapshot().balance,1143);assert.equal(target(),1135);
+ h.rejectCoinSpend('buy');h.time.advance(1200);assert.equal(target(),1238);h.time.advance(1200);assert.equal(target(),1243);
+ const rejected=harness();rejected.beginCoinReward('a','a',5);const failed=rejected.beginCoinReward('b','b',5);rejected.beginCoinReward('c','c',5);
+ rejected.failCoinReward(failed,{status:400,body:{error:'not_claimable'}});
+ assert.equal(rejected.snapshot().batch.pendingFlightAmount,5);assert.equal(rejected.snapshot().displayBalance-rejected.snapshot().batch.pendingFlightAmount,1235);
+});
+test('Reduce Motion drains only queued decoration and does not postpone or replay earned coins',()=>{
+ const h=harness();h.beginCoinReward('one','one',5);h.beginCoinReward('two','two',10);
+ assert.equal(h.snapshot().batch.pendingFlightCount,1);
+ h.setCoinRewardReducedMotion(true);assert.equal(h.snapshot().batch.pendingFlightCount,0);
+ assert.equal(h.time.timers.size,0);assert.equal(h.snapshot().balance,1245);
+ h.beginCoinReward('three','three',15);assert.equal(h.snapshot().batch.pendingFlightCount,0);
+ assert.equal(h.time.timers.size,0);assert.equal(h.snapshot().balance,1260);
+ h.setCoinRewardReducedMotion(false);h.time.advance(10000);assert.equal(h.time.timers.size,0);
+});
 test('prepared visit 5/10 rewards project immediately; restart restores silently and the server receipt cannot double count',()=>{
  for(const amount of [5,10]){
   const h=harness(),key=`friend-visit:prepared-${amount}`;
@@ -99,10 +141,10 @@ test('rapid rewards merge the same banner and preserve its original count start'
   assert.ok(h.snapshot().batch.revision > first.revision);
   h.finishCoinRewardBatch(first.id, first.revision);
   assert.ok(h.snapshot().batch, 'an old exit callback cannot close a newer reward');
-  const last = h.snapshot().batch; h.finishCoinRewardBatch(last.id, last.revision);
+  const last = h.snapshot().batch;h.time.advance(2400); h.finishCoinRewardBatch(last.id, last.revision);
   assert.equal(h.snapshot().batch, null);
 });
-test('rapid taps reuse a bounded flight and its frozen origin; only a landed flight may restart',()=>{
+test('rapid taps queue independent flights while preserving the current flight and frozen origin',()=>{
   const h=harness();h.setNextCoinRewardOrigin({x:20,y:300});h.beginCoinReward('a','a',10);
   const flight=h.snapshot().batch.flight;
   for(let i=0;i<30;i++){
@@ -110,8 +152,28 @@ test('rapid taps reuse a bounded flight and its frozen origin; only a landed fli
     assert.equal(h.snapshot().batch.flight,flight,'never remount coins in midair, regardless of tap count');
   }
   assert.equal(flight.origin.x,20);assert.equal(h.snapshot().balance,1540);assert.equal(h.snapshot().batch.earned,310);
-  h.time.advance(motionModel.coinArrivalTiming(0).flightEnd-300);h.setNextCoinRewardOrigin({x:200,y:500});h.beginCoinReward('next','next',15);
-  assert.notEqual(h.snapshot().batch.flight,flight);assert.equal(h.snapshot().batch.flight.origin.x,200);
+  assert.equal(h.snapshot().batch.pendingFlightCount,30);
+  h.time.advance(motionModel.coinArrivalTiming(0).flightEnd-300);
+  assert.notEqual(h.snapshot().batch.flight,flight);assert.equal(h.snapshot().batch.flight.origin.x,50,'FIFO keeps the next claim, not the last tap');
+  assert.equal(h.snapshot().batch.pendingFlightCount,29);
+});
+test('three quests play at 0/1200/2400 with one wallet and no hold gap; background discards queued visuals only',()=>{
+ const h=harness(),base=h.time.globals.Date.now();const tickets=[];
+ for(let i=0;i<3;i++){h.setNextCoinRewardOrigin({x:10+i,y:100});tickets.push(h.beginCoinReward('q'+i,'q'+i,10));h.time.advance(100);}
+ const id=h.snapshot().batch.id;assert.equal(h.snapshot().balance,1260);assert.equal(h.snapshot().batch.pendingFlightCount,2);
+ h.finishCoinRewardBatch(id,h.snapshot().batch.revision);assert.ok(h.snapshot().batch,'queued flights keep the temporary wallet visible');
+ h.time.advance(900);assert.equal(h.snapshot().batch.flight.startedAt,base+1200);assert.equal(h.snapshot().batch.flight.origin.x,11);
+ h.time.advance(1200);assert.equal(h.snapshot().batch.flight.startedAt,base+2400);assert.equal(h.snapshot().batch.pendingFlightCount,0);
+ h.setCoinRewardForeground(false);h.time.advance(10000);assert.equal(h.snapshot().batch,null);assert.equal(h.snapshot().balance,1260);
+ h.setCoinRewardForeground(true);assert.equal(h.snapshot().batch,null);
+});
+test('rejected queued reward is removed, while uncertain failures and duplicate receipts cannot create new flights',()=>{
+ const h=harness();h.beginCoinReward('a','a',10);const b=h.beginCoinReward('b','b',10),c=h.beginCoinReward('c','c',10);
+ h.failCoinReward(b,{status:400,body:{error:'not_claimable'}});assert.equal(h.snapshot().batch.pendingFlightCount,1);
+ h.failCoinReward(c,{status:503});assert.equal(h.snapshot().batch.pendingFlightCount,1);
+ h.settleCoinReward(c,{reward:10});assert.equal(h.snapshot().batch.pendingFlightCount,1);
+ h.time.advance(1200);assert.equal(h.snapshot().batch.flight.id,3);assert.equal(h.snapshot().balance,1250);
+ h.switchAccount();h.time.advance(10000);assert.equal(h.snapshot().batch,null);
 });
 test('identical visible receipts reuse React snapshots but still notify the durable wallet subscriber',()=>{
   const h=harness();let notices=0;h.subscribeCoinWallet(()=>notices++);

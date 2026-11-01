@@ -13,6 +13,7 @@ import { toyPhotoFor } from '@/lib/burrow-toy-photos';
 import { dollFaceRect, framePhotoRect } from '@/lib/burrow-doll-face';
 import {PlushieFaceMask} from './plushie-face-mask';
 import {homeAnchoredBox} from '@/lib/burrow-home-layout';
+import {currentFramePhotoFor} from '@/lib/current-room-photo';
 
 type Placement = { category: string; slot: string; x: number; y: number; width: number; anchor: 'top' | 'bottom'; canvasWidth?: number };
 const ROOM_WIDTH = 360;
@@ -51,8 +52,9 @@ export function RoomSceneArt({ slots, away, shared = false, sleeping, photos = [
 }) {
   const [width, setWidth] = useState(ROOM_WIDTH);
   const scale = width / ROOM_WIDTH;
-  const photo = photos.find(item => item.kind === 'frame');
-  const doll = toyPhotoFor(photos, photos.find(item => item.kind === 'doll')?.ownerId ?? '', slots.couple_doll?.stable_id);
+  const photoOwner=ownerId??photos[0]?.ownerId??'';
+  const photo = currentFramePhotoFor(photos,photoOwner);
+  const doll = toyPhotoFor(photos,photoOwner,slots.couple_doll?.stable_id);
   const frameArt = burrowArtForItem(slots.frame, 'frames');
   const dollArt = burrowArtForItem(slots.couple_doll, 'couple_dolls');
   const framePlacement: Placement = { category: 'frames', slot: 'frame', x: 261, y: 221, width: 47, canvasWidth: 500 * 47 / 304, anchor: 'top' };
@@ -72,16 +74,16 @@ export function RoomSceneArt({ slots, away, shared = false, sleeping, photos = [
     {shared && <View pointerEvents="none" style={[styles.sharedBed, { left: 65 * scale, top: 340 * scale, width: 200 * scale, height: 70 * scale }]} />}
     {frameArt && <View pointerEvents="none" style={artStyle(frameArt, framePlacement, scale)}>
       <Image source={frameArt.source} contentFit="fill" style={styles.fill} />
-      <View style={[styles.framePhoto, framePhotoRect(frameArt)]}>{photo ? <RoomPhoto photo={photo} /> : <RoomPhotoPlaceholder kind="frame" />}</View>
+      <View style={[styles.framePhoto, framePhotoRect(frameArt)]}>{photo ? <RoomPhoto photo={photo} room/> : <RoomPhotoPlaceholder kind="frame" />}</View>
     </View>}
     {dollArt && dollBox && (onSlot?<InteractiveDoll asset={dollArt} photo={doll} disabled={busy} showEmptyPhotoDecoration
       onInteract={()=>onSlot('couple_doll')} onEditPhoto={()=>onSlot('doll_photo')}
       style={dollBox}
       artStyle={{position:'absolute',left:0,top:0,width:dollBox.width,height:dollBox.height}} />
       :<View pointerEvents="none" style={dollBox}>
-        <View style={[styles.dollPhoto, dollFaceRect(dollArt)]}><PlushieFaceMask asset={dollArt} photo={doll} placeholder/></View>
+        <View style={[styles.dollPhoto, dollFaceRect(dollArt)]}><PlushieFaceMask asset={dollArt} photo={doll} placeholder room/></View>
         <Image source={dollArt.source} contentFit="fill" style={styles.fill} />
-        {doll&&<View style={[styles.dollPhoto,dollFaceRect(dollArt)]}><PlushieFaceMask asset={dollArt} photo={doll} edgeOnly/></View>}
+        {doll&&<View style={[styles.dollPhoto,dollFaceRect(dollArt)]}><PlushieFaceMask asset={dollArt} photo={doll} edgeOnly room/></View>}
       </View>)}
     <BunnyActor outfit={slots.outfit} ownerId={ownerId} pose={shared && sleeping?.mine ? 'sleeping' : away ? 'away' : 'idle'} />
     {shared && <BunnyActor partner outfit={partnerOutfit} ownerId={partnerOwnerId} pose={sleeping?.partner ? 'sleeping' : 'idle'} />}

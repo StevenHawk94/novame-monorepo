@@ -15,6 +15,7 @@ import { useHomeEntry } from '@/lib/use-home-entry';
 import { consumeAdventurePaywall, peekAdventurePaywall, subscribeAdventurePaywall } from '@/lib/adventure-paywall';
 import { canPresentRatingInline, consumeRatingMilestone, peekRatingMilestone, subscribeRatingMilestones, type RatingMilestone } from '@/lib/official-rating-milestones';
 import { useCoinRewardBusy } from '@/lib/coin-reward-store';
+import {pairingReturnPromotionBlocked,releasePairingReturnPromotion} from '@/lib/pairing-notification-return';
 
 let requestInFlight = false;
 
@@ -68,12 +69,14 @@ export function OfficialRatingGate() {
     && !activeModal
     && !overlayPresent
     && !rewarding;
+  const pairingReturn=pairingReturnPromotionBlocked(routeKey);
   const eligibility = useRef({ paywall: false, rating: false });
   eligibility.current = {
-    paywall: idle && tier === 'free' && (atTabs || atReflectPicker) && !presentingPaywall.current,
-    rating: idle && tier !== null && (atTabs || atReflectPicker || !!atMilestoneSurface)
+    paywall: idle && !pairingReturn && tier === 'free' && (atTabs || atReflectPicker) && !presentingPaywall.current,
+    rating: idle && !pairingReturn && tier !== null && (atTabs || atReflectPicker || !!atMilestoneSurface)
       && !(tier === 'free' && (pendingPaywall || adventurePaywall)) && !presentingPaywall.current,
   };
+  useEffect(()=>{releasePairingReturnPromotion(routeKey);},[routeKey]);
 
   useEffect(() => subscribeOfficialRatingRequest(() => setPending(true)), []);
   useEffect(() => subscribeRatingMilestones(() => setMilestone(peekRatingMilestone())), []);
@@ -115,7 +118,7 @@ export function OfficialRatingGate() {
       if (!atHome || !eligibility.current.paywall) return;
       const frame = requestAnimationFrame(() => {
         if (!mounted.current || AppState.currentState !== 'active' || !eligibility.current.paywall
-          || isNavigationTransitionBusy() || isOverlayPresent() || peekAdventurePaywall() !== adventurePaywall) return;
+          || isNavigationTransitionBusy() || isOverlayPresent() || pairingReturnPromotionBlocked(routeKey) || peekAdventurePaywall() !== adventurePaywall) return;
         presentingPaywall.current = true;
         try {
           router.push('/(main)/(modals)/subscription-paywall' as never);
@@ -132,7 +135,7 @@ export function OfficialRatingGate() {
     if (tier === 'free' && pendingPaywall) {
       if (!eligibility.current.paywall) return;
       const frame = requestAnimationFrame(() => {
-        if (!mounted.current || AppState.currentState !== 'active' || !eligibility.current.paywall || isNavigationTransitionBusy() || isOverlayPresent()) return;
+        if (!mounted.current || AppState.currentState !== 'active' || !eligibility.current.paywall || isNavigationTransitionBusy() || isOverlayPresent() || pairingReturnPromotionBlocked(routeKey)) return;
         presentingPaywall.current = true;
         try {
           router.push({
@@ -163,7 +166,7 @@ export function OfficialRatingGate() {
         });
     });
     return () => cancelAnimationFrame(frame);
-  }, [appState, pending, milestone, pendingPaywall, adventurePaywall, requestingRating, routeKey, transitionBusy, dialogVisible, tier, activeModal, overlayPresent, rewarding, homeEntry.pending, homeEntry.resumeRequired]);
+  }, [appState, pending, milestone, pendingPaywall, adventurePaywall, requestingRating, routeKey, transitionBusy, dialogVisible, tier, activeModal, overlayPresent, rewarding, pairingReturn, homeEntry.pending, homeEntry.resumeRequired]);
 
   return null;
 }

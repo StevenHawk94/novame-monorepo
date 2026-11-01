@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-30",
+  "authorization": "User confirmed the final seven-item release UI plan and asked to implement. No new production migration, Vercel deployment or App release authorized in this turn.",
+  "status": "Implemented locally; regression gates passed. Native QA scope and remaining physical-device checks are explicitly limited below.",
+  "changes": [
+    "Shared single-flight five-minute in-memory store pricing/trial display snapshot starts after IAP initialization, without extending Splash. All Paywalls consume the same snapshot. Unknown eligibility displays View plans; benefits-to-plans does not await the store; purchase remains blocked until pricing is known. Identity/background/purchase invalidate display data. Original real payment and receipt verification remain intact.",
+    "Surprise row cards stretch equally, reserve at least two name lines, and use a shared fixed bottom offer slot that scales with accessibility text. Longer future names can stretch the row; no price, offer order or Plus rights changed.",
+    "Friend visit welcome/waiting uses actual container height and separately measured title/body/button/badge/padding. Ordinary dialogue/choice measurement and Adventure layout are kept separate and retain their existing readable-scroll fallback.",
+    "Coin feedback uses the original batch clock: one Light request at each of seven actual arrivals, 900 through 1200ms at 50ms spacing. Launch sound remains once and mixed over BGM. Late slots skip, background stops, no balance-hold haptics or receipt-triggered replay.",
+    "Own Plushie with a valid photo shows Touch Note even without loaded partner data. Solo click uses the existing pairing controller before any quota/draft/record path. No automatic recording after pairing; all original validity checks remain.",
+    "Initial avatar palette is derived only from immutable account UUID, not late pairing role. Native initial remains underneath photo loading/failure. Existing local-upload and expo-image memory-disk caching are reused; account/URI guards reject late callbacks.",
+    "Connection success owns notification invitation as a child flow before continuation. Not Now completes once; granted/seen skip; unknown checks have a 2500ms bound and never late-prompt. Native root settings works in onboarding and Main, returns to source focus, then continues once. Scoped Android Back shares the success close handler and does not capture the settings child. No global startup-priority, category or permission changes."
+  ],
+  "automated": {
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1616, "failed": 0, "skipped": 0},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "catalog": {"command": "pnpm catalog:check", "exitCode": 0, "release": "820c2e8f360291bab390f9d0ce7100b892eafb3fc75946185f0a7d6b33efc269", "products": 630, "active": 542},
+    "diffCheck": {"command": "git diff --check", "exitCode": 0},
+    "paymentProtection": "Existing frozen real payment-body assertions retained; only the explicitly approved display-only strict eligibility option is normalized when comparing the historical helper hash. Purchase products, StoreKit/Play offer selection at payment, receipt verification and recovery were not replaced."
+  },
+  "native": {
+    "environment": "Isolated iPhone 16e simulator, iOS 26.2, existing compiled RN/Expo/Hermes host with current production components in minified non-dev JS. Synthetic owner/partner, store pricing and permission/service boundaries; no authenticated business commands or actual store payments.",
+    "evidenceDirectory": "outputs/release-ui-polish-2026-10-30/",
+    "screenshots": 14,
+    "viewportBudgets": ["320x568", "390x844"],
+    "scenes": ["visit welcome", "visit waiting", "ordinary dialogue", "choice page", "Surprise picker", "known-trial Paywall", "unknown-eligibility Paywall"],
+    "actualCardMeasurements": "All eight measured friend cards were within the native canvas, with approximately 16pt bottom inset. Small-screen choices retain the existing explicit scroll-to-read fallback; this turn does not assert all choices fit without scrolling.",
+    "surpriseMeasurements": "Eight measured native grid rows had matching offer-slot vertical positions within 0.1pt, including one- and two-line names.",
+    "connectionFlow": "Actual native success Continue kept success underneath invitation. Not Now returned to source. Synthetic granted permission entered the actual native notification preferences screen with eight categories and 8 PM default; native Back returned to source without another invitation. Repeated fixture resets tested independent flows, not production repeated-prompt eligibility.",
+    "frameSamples": [
+      {"scene": "visit welcome", "intervals": 361, "durationMs": 6016.6667, "fps": 60.0, "over50ms": 0, "maxMs": 16.667},
+      {"scene": "Surprise cold presentation", "intervals": 352, "durationMs": 6000, "fps": 58.667, "over50ms": 1, "maxMs": 152.199},
+      {"scene": "synthetic navigation source", "intervals": 360, "durationMs": 6001.1895, "fps": 59.988, "over50ms": 0, "maxMs": 17.856}
+    ],
+    "limitations": [
+      "Short isolated UI-thread frame samples, not whole-app or all-device performance certification. One cold Surprise interval exceeded 50ms; do not claim zero stutter.",
+      "Simulator does not validate real haptic intensity/coin sound volume, StoreKit trial eligibility, real purchase sheet or actual APNs permission/push delivery. These real platform boundaries were not bypassed in production code.",
+      "Native Back and source restoration were verified. Two computer-use edge-drag attempts did not commit a pop in the simulator; native gesture options and return lifecycle are covered in code tests, but successful physical edge-swipe is not claimed here.",
+      "The matrix used the real Arlo art with a synthetic frozen conversation; it is not a new all-15-character/all-story screenshot audit. Existing full friend regression gates passed.",
+      "Native host was bundled before the final scoped Android Back listener and synchronous continuation-exception guard; those final guards passed the complete domain suite and mobile type check, but Android native Back is not device-certified."
+    ]
+  },
+  "compatibility": {
+    "apiChangesThisTurn": false,
+    "databaseMigrationRequired": false,
+    "deployed": false,
+    "appReleased": false,
+    "activation": "Metro reload or next authorized client build. Vercel alone cannot update installed native UI.",
+    "preserved": ["store payment verification", "wallet/rewards", "quotas", "economy isolation", "room/photo ownership", "notification eligibility/categories", "original startup priority", "ordinary Adventure/dialogue rules"],
+    "unrelatedExistingWorkingTreeChanges": "Preserved; no blanket commit, reset or deployment."
+  },
+  "standards": "docs/burrow-development-standards.md v1.66"
+}

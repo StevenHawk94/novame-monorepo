@@ -8,6 +8,7 @@ import {usePlushieTouches,touchGuideSeen,acknowledgeTouchGuide,touchDraft,touchR
 import {TouchNoteButton,TouchNoteDialog,TouchNoteIcon,touchNoteStyles as t} from './touch-note-ui';
 import {TouchNoteEntryLabel} from './touch-note-entry-label';
 import {touchNoteEntryCopy} from '@/lib/touch-note-presentation';
+import {requirePartner} from '@/lib/partner-pairing';
 
 /** Entry dialogs belong to the existing Plushie, not the recording route. */
 export function TouchNoteEntry({scope,pairVersion}:{scope:string;pairVersion?:string}){
@@ -27,6 +28,9 @@ export function TouchNoteEntry({scope,pairVersion}:{scope:string;pairVersion?:st
   if(!available)setIntent('quota');else if(!touchGuideSeen())setIntent('guide');else open();
  },[intent,meta,focused,ready,available]);
  function press(){
+  // Presentation is available with a personal photo, but no recording/allowance
+  // logic runs until the shared relationship controller admits this account.
+  if(requirePartner())return;
   setError('');
   if(touchDraft()||touchRecording()){open();return;}
   if(available&&touchGuideSeen()){open();return;}

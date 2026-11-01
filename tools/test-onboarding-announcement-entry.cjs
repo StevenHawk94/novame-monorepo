@@ -1,14 +1,17 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {load,clock,deferred,flush}=require('./lifecycle-test-utils.cjs');
-function harness({disk=new Map([['pending','true']]),user='A',remaining=5000}={}){
+function harness({disk=new Map([['pending','true']]),user='A',remaining=5000,cold=false}={}){
  const time=clock(),calls=[],requests=[],owners=new Set(),identities=[];let owner=user;
+ const budget={startedAt:0,deadlineAt:remaining,settled:false,cold};
  const api=load('apps/mobile/src/lib/onboarding-announcement-entry.ts',{
   react:{useSyncExternalStore:(_s,get)=>get()},'./storage':{storage:{getString:k=>disk.get(k),remove:k=>disk.delete(k)}},
   '../shared/storage/keys':{kOnboardingAnnouncementPending:{name:'pending'}},
-  './announcements-api':{prepareUnreadAnnouncement:id=>{const d=deferred();requests.push(d);calls.push(id);return d.promise;}},
+  './launch-notices':{prepareLaunchNotices:async(_budget,id)=>{const d=deferred();requests.push(d);calls.push(id);let timer;
+   try{return {update:{required:false,message:null},announcement:await Promise.race([d.promise,new Promise(resolve=>{timer=time.globals.setTimeout(()=>resolve(null),remaining);})])};}
+   finally{time.globals.clearTimeout(timer);}}},
   './session-lifecycle':{sessionUserId:()=>owner,subscribeSessionIdentity:fn=>identities.push(fn)},
   './overlay-presence':{registerOverlay:o=>{owners.add(o);return()=>owners.delete(o);}},
-  './home-entry-readiness':{homeEntryRemainingMs:()=>remaining},
+  './home-entry-readiness':{currentHomeVisualBudget:()=>budget},
  },{...time.globals,requestAnimationFrame:fn=>time.globals.setTimeout(fn,0)});
  return {api,time,calls,requests,owners,disk,state:()=>api.useOnboardingAnnouncementEntry(),switch:id=>{owner=id;identities.forEach(fn=>fn());}};
 }
@@ -27,7 +30,7 @@ test('paid onboarding with account linking waits for first Home and uses the lin
 test('no announcement, failed lookup, and hung lookup all release Home without late popup injection',async()=>{
  for(const outcome of ['empty','error','timeout']){
   const h=harness();h.api.beginOnboardingAnnouncement();
-  if(outcome==='empty')h.requests[0].resolve(null);else if(outcome==='error')h.requests[0].reject(Error('offline'));else h.time.advance(2500);
+  if(outcome==='empty')h.requests[0].resolve(null);else if(outcome==='error')h.requests[0].reject(Error('offline'));else h.time.advance(5000);
   await flush();assert.equal(h.state().phase,'idle');h.time.advance(0);assert.equal(h.owners.size,0);
   if(outcome==='timeout'){h.requests[0].resolve({id:'late'});await flush();assert.equal(h.state().phase,'idle');}
  }
@@ -47,6 +50,10 @@ test('account changes revoke pending private content; returning users and cold-s
 test('no auth identity defers the handoff rather than consuming the first-Home flag',()=>{
  const h=harness({user:null});h.api.beginOnboardingAnnouncement();assert.equal(h.disk.get('pending'),'true');assert.equal(h.calls.length,0);
  h.switch('A');h.api.beginOnboardingAnnouncement();assert.deepEqual(h.calls,['A']);
+});
+test('a returning first Home never races the cold root check or consumes a force-blocked handoff',()=>{
+ const h=harness({cold:true});h.api.beginOnboardingAnnouncement();
+ assert.equal(h.calls.length,0);assert.equal(h.state().phase,'idle');assert.equal(h.disk.get('pending'),'true');
 });
 test('real onboarding completion arms once; retrying completion cannot re-arm an already consumed handoff',()=>{
  const disk=new Map();

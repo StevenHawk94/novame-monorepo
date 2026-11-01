@@ -1,0 +1,81 @@
+{
+  "date": "2026-10-30",
+  "scope": [
+    "One shared pairing-success presentation journal for explicit pairing, Onboarding handoff and passive connection gate",
+    "Normal native Love Note slide entry, manual input focus, fixed per-visit writing height and overflow scrolling"
+  ],
+  "preserved": [
+    "Pairing transaction and private access verification; notification invitation eligibility and startup ordering",
+    "Unread-first reading, read consumption, History and normal return destination",
+    "Drafts, 500-character cap, durable send intent, outbox, quotas and one-second inline send feedback",
+    "All unrelated dirty workspace changes"
+  ],
+  "rootCauses": [
+    "Pairing success previously depended on transient component scope and an unconsumed explicit receipt; a complete later Home bootstrap or a temporary solo snapshot could be treated as another event",
+    "Composer explicitly disabled native entry animation and automatically focused; keyboard frame updates also changed the active paper geometry"
+  ],
+  "pairingFix": {
+    "key": "managed user key burrow_partner_connection_presented_v1",
+    "scope": "owner + partner + authoritative pair version, maximum 32 bounded presentation entries",
+    "handoff": "An unknown Onboarding version binds once to the first authoritative version; pending receipts are consumed even when that generation is already recorded",
+    "consume": "Continue only consumes its exact receipt; an old callback cannot consume a new rematch receipt",
+    "failure": "Tiny synchronous best-effort persistence; disk failure retains runtime suppression and never prevents navigation. Cold restoration does not announce an old pair.",
+    "notAuthorization": true
+  },
+  "layoutFix": {
+    "entry": "Inherits normal native slide_from_right card options; autoFocus=false; no focus timer or keyboard-ready mask",
+    "budgets": "Compact phone 42%; standard 40% capped 340pt; tall 39% capped 360pt; tablet 40% capped 420pt",
+    "fixedDuringVisit": "Real keyboard frames calibrate the next visit only. Current writing height survives show/hide and Android same-width adjustResize; unexpected overlap enables local scrolling instead of shrinking paper.",
+    "noAddedGlobalLockOrNetworkWait": true
+  },
+  "verification": {
+    "domainIsolation": "pnpm test:domain-isolation: 1597 passed, 0 failed, 0 skipped; final run 111243.669125ms",
+    "mobileTypecheck": "pnpm --filter @novame/mobile exec tsc --noEmit: passed",
+    "diffCheck": "git diff --check: passed",
+    "native": {
+      "environment": "Dedicated iOS 26.2 simulator, Release/minified Hermes QA host, real LoveNoteScreen/layout and native stack; isolated synthetic identity, no real service writes",
+      "artifacts": "outputs/connection-love-2026-10-30/",
+      "unhandledLogs": "Final isolated process query found no matching Unhandled/Exception/ReactNativeJS entries; not a claim about every OS log",
+      "cleanup": "QA process terminated and dedicated simulator restored to its original shutdown state",
+      "manual": [
+        "Entry visibly shows paper/date/count/Send without keyboard or caret",
+        "Tap then software keyboard and actual text input; paper and button bounds remain unchanged",
+        "Back returns to source; source probe and another entry accept clicks",
+        "No automatic keyboard events during the final 20 navigation cycles"
+      ],
+      "performance": {
+        "cycles": 20,
+        "entryDispatches": 20,
+        "entryTransitionEnds": 20,
+        "uiFrameIntervals": 1943,
+        "uiAverageFps": 59.54034729286628,
+        "uiP95Ms": 16.666667461395264,
+        "uiOver34Ms": 3,
+        "uiOver50Ms": 1,
+        "uiMaxMs": 65.29616689682007,
+        "jsFrameIntervals": 1955,
+        "jsAverageFps": 59.9905474999927,
+        "jsP95Ms": 17.047249794006348,
+        "jsMaxMs": 33.80175018310547,
+        "entryDispatchToTransitionEndMeanMs": 528.3608457326889,
+        "entryDispatchToTransitionEndMaxMs": 622.8117079734802,
+        "notes": "Transition-end durations measure the whole native animation, not button response or first paint. No concurrent build or domain suite ran during final sampling. The diagnostic run used too-short intervals and is not the accepted 20-cycle result. No statistical old-versus-new or zero-slow-frame claim."
+      },
+      "limitations": [
+        "Not real-device, Android native, third-party keyboard, floating tablet keyboard or production two-account end-to-end certification",
+        "Other viewport budgets and resize/epoch/stale-keyboard cases are covered by code-level tests, not an all-device screenshot matrix",
+        "CUA edge drags did not establish a native swipe completion; existing edge-gesture options remain unchanged and are tested; actual header Back was verified",
+        "One UI interval still exceeded 50ms; this is not a zero-jank guarantee"
+      ]
+    }
+  },
+  "release": {
+    "client": "Metro reload or later client build required",
+    "apiChangesRequired": false,
+    "newMigrationRequired": false,
+    "productionDeploymentPerformed": false,
+    "appReleased": false,
+    "gitCommitCreated": false,
+    "standardsVersion": "1.63"
+  }
+}

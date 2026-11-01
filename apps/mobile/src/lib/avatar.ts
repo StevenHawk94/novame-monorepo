@@ -28,15 +28,11 @@ export function configureAvatarPairRole(ownerId:string,partnerId:string|undefine
 }
 export function initialAvatar(userId:string|null|undefined,name?:string|null,otherUserId?:string|null){
  const person=pair&&userId===pair.self.id?pair.self:pair&&userId===pair.partner?.id?pair.partner:null;
- const other=otherUserId??(person?(userId===pair?.self.id?pair?.partner?.id:pair?.self.id):undefined);
  const text=(name?.trim()||person?.display_name?.trim()||'?').normalize('NFC');
  const initial=Array.from(text)[0]?.toLocaleUpperCase()||'?';
- if(person&&pair?.partner&&initiatorId){
-  const initiator=userId===initiatorId;
-  return {initial,backgroundColor:initiator?'#FFC547':'#83513E',color:initiator?'#61320C':'#FFF9F0'};
- }
- let index=hash(userId||text)%palette.length;
- if(userId&&other&&other!==userId&&hash(other)%palette.length===index&&userId>other)index=(index+1)%palette.length;
+ // An account's colour never depends on late pairing/initiator metadata.
+ // Keep the compatibility role API, but it cannot recolour an existing avatar.
+ const index=hash(userId||text)%palette.length;
  return {initial,backgroundColor:palette[index],color:'#FFF9F0'};
 }
 export function uploadedAvatarUri(avatarUrl:string|null|undefined,isDefaultAvatar?:boolean|null){

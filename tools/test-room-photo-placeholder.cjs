@@ -63,14 +63,18 @@ test('opened toy/editor never show room decoration; rooms opt in without changin
   assert.ok(!toy.includes('RoomPhotoPlaceholder'));
   assert.match(toy,/if\s*\(\s*!costume\s*\|\|\s*\(\s*photo\s*&&\s*!face\s*\)\s*\)\s*return\s*;/);
   const photo = fs.readFileSync('apps/mobile/src/components/burrow/room-photo.tsx', 'utf8');
-  assert.ok(!photo.includes('RoomPhotoPlaceholder'));
+  assert.match(photo,/if\(!memory\)return/,'private room renderer owns the unified camera/last-good underlay');
+  assert.match(photo,/<RoomPhotoPlaceholder kind=\{circle\?'doll':'frame'\}/);
+  assert.match(photo,/resource\.pendingUri/,'do not remove last-good while replacement is decoding');
   const native = fs.readFileSync('apps/mobile/src/components/burrow/interactive-doll.tsx', 'utf8');
   assert.match(native,/showEmptyPhotoDecoration\s*=\s*false/);
   const home=fs.readFileSync('apps/mobile/src/components/burrow/home-art-scene.tsx','utf8');
   assert.match(home,/<DollPhotoPreview asset=\{dollArt\} photo=\{doll\}/);
   assert.doesNotMatch(home,/InteractiveDoll/,'Home shows static room decoration only');
   const staticToy=fs.readFileSync('apps/mobile/src/components/burrow/doll-photo-preview.tsx','utf8');
-  assert.match(staticToy,/<PlushieFaceMask asset=\{asset\} photo=\{photo\} placeholder/);
+  assert.match(staticToy,/<PlushieFaceMask asset=\{asset\} photo=\{photo\} placeholder room=\{room\}/);
+  assert.match(staticToy,/room=false/,'immutable Touch Note previews must not opt into current-room replacement');
+  assert.doesNotMatch(fs.readFileSync('apps/mobile/src/components/burrow/plushie-touch-toy.tsx','utf8'),/<DollPhotoPreview[^>]*\broom(?:\s|=|\/)/,'message previews keep their immutable photo versions');
   assert.ok(fs.readFileSync('apps/mobile/src/components/burrow/room-scene-art.tsx','utf8').includes('disabled={busy} showEmptyPhotoDecoration'));
   assert.ok(!fs.readFileSync('apps/mobile/src/components/burrow/photo-frame-sheet.tsx', 'utf8').includes('RoomPhotoPlaceholder'));
   const interaction = fs.readFileSync('apps/mobile/app/(main)/room-interaction.tsx', 'utf8');
@@ -78,7 +82,7 @@ test('opened toy/editor never show room decoration; rooms opt in without changin
   assert.match(interaction,/!ownToy\|\|!toyPhoto\?<View[^>]*><DollPhotoPreview/,'empty faces use the existing camera placeholder, not a transparent live toy');
 });
 
-test('Rage Room pushes from right, follows horizontal edge-back and does not let battle capture that edge', () => {
+test('Rage Room pushes from right; only active battle owns the full swipe arena instead of edge-back', () => {
   const layout = fs.readFileSync('apps/mobile/app/(main)/_layout.tsx', 'utf8');
   assert.match(layout,/<Stack.Screen name="tame-enemy" options=\{MAIN_CARD_OPTIONS\}/);
   const options=load('apps/mobile/src/lib/main-navigation-options.ts',{
@@ -89,5 +93,7 @@ test('Rage Room pushes from right, follows horizontal edge-back and does not let
   assert.equal(options.fullScreenGestureEnabled,false);assert.equal(options.gestureResponseDistance.end,24);
   assert.equal(options.animationMatchesGesture,true);
   const battle = fs.readFileSync('apps/mobile/src/components/tame-enemy/swipe-attack-layer.tsx', 'utf8');
-  assert.ok(battle.includes('.hitSlop({ left: -24 })'));
+  assert.doesNotMatch(battle,/hitSlop/);
+  const room=fs.readFileSync('apps/mobile/src/components/burrow/release-room-screen.tsx','utf8');
+  assert.match(room,/usePageBackGesture\(phase\s*!==\s*'battle'\)/);
 });

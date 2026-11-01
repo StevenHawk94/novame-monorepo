@@ -6,11 +6,11 @@ const overlay=load('apps/mobile/src/components/burrow/surprise-playback-overlay.
  '@expo/vector-icons':{Feather:'Icon'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:59,bottom:34})},
  '@/components/ui/screen-overlay':{ScreenOverlay:'ScreenOverlay'},'./surprise-rain':{SurpriseRain:'Rain'},
 });
-test('all playback modes use exactly one 50%-black scrim and transparent native rain',()=>{
+test('all playback modes use exactly one 80%-black scrim and transparent native rain',()=>{
  let closed=0;
  for(const uri of [undefined,'draft-photo.jpg','received-photo.jpg']){
   const tree=overlay.SurprisePlaybackSurface({frame:'heart',uri,playing:true,onClose:()=>closed++,children:jsx('Audio',{})});
-  assert.equal(tree.props.style.backgroundColor,'rgba(0,0,0,0.5)');assert.equal(tree.props.accessibilityViewIsModal,true);
+  assert.equal(tree.props.style.backgroundColor,'rgba(0,0,0,0.8)');assert.equal(tree.props.accessibilityViewIsModal,true);
   const rain=nodes(tree).find(n=>n.type==='Rain');assert.equal(rain.props.transparent,true);assert.equal(rain.props.uri,uri);
   assert.equal(nodes(tree).filter(n=>n.props.style?.backgroundColor).length,1);
   const close=nodes(tree).find(n=>n.type==='Button');assert.equal(close.props.style[1].top,71);close.props.onPress();

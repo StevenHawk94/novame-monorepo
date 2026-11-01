@@ -5,6 +5,15 @@ const jsx=(type,props)=>({type,props}),nodes=x=>Array.isArray(x)?x.flatMap(nodes
   ...(x.type==='PlaybackOverlay'?nodes([jsx('Rain',{frame:x.props.frame,uri:x.props.uri,playing:x.props.playing,transparent:true}),
     jsx('Button',{accessibilityLabel:x.props.closeLabel,onPress:x.props.onClose})]):[])]:[];
 const ids=Object.keys(require('../apps/mobile/src/lib/surprise-frame-geometry.json'));
+test('row cards stretch with two-line minimum names and one equal-height footer for prices/Plus, including future longer names',()=>{
+ const h=harness({seen:true}),tree=h.render();
+ const cards=nodes(tree).filter(n=>n.type==='Button'&&n.props.accessibilityLabel?.endsWith(' frame'));
+ assert.ok(cards.every(n=>n.props.style({pressed:false})[0].alignSelf==='stretch'));
+ const labels=nodes(tree).filter(n=>n.type==='Text'&&n.props.style?.fontSize===13);
+ assert.ok(labels.every(n=>n.props.style.minHeight===36&&n.props.style.flexGrow===1&&!n.props.numberOfLines));
+ const offers=nodes(tree).filter(n=>n.props.testID==='surprise-offer-slot');
+ assert.equal(offers.length,36);assert.equal(new Set(offers.map(n=>n.props.style[1].height)).size,1);assert.ok(offers[0].props.style[1].height>=34);h.h.unmount();
+});
 function harness(options={}){
   const h=hooks(),timer=clock(),listeners=[],selected=[],continues=[],acknowledged=[];
   const {SurpriseFramePicker}=load('apps/mobile/src/components/burrow/surprise-frame-picker.tsx',{
@@ -68,7 +77,7 @@ test('every selectable frame card uses the requested contrast background, withou
  const selected=cards.filter(n=>n.props.accessibilityState.selected);assert.equal(selected.length,1);
  assert.equal(selected[0].props.style({pressed:false})[1].borderColor,'#FFFFFF');
  assert.match(fs.readFileSync('apps/admin/src/app/admin/_components/ShopPricingTab.tsx','utf8'),/row.category==='surprises'\?\{backgroundColor:'#c69063'\}/);
- assert.match(fs.readFileSync('apps/mobile/src/components/burrow/surprise-playback-overlay.tsx','utf8'),/rgba\(0,0,0,0\.5\)/);
+ assert.match(fs.readFileSync('apps/mobile/src/components/burrow/surprise-playback-overlay.tsx','utf8'),/rgba\(0,0,0,0\.8\)/);
  h.h.unmount();
 });
 test('all frame cards use Shop coin/Plus rendering; Plus members see normal prices and Surprise is never Owned',()=>{

@@ -34,7 +34,13 @@ test('purchase, restore and offer selection stay frozen except approved coin wor
     // User approved silent recovery isolation on 2026-10-24; executable cases
     // live in test-coin-iap-isolation.cjs rather than hiding this body change.
     handlePurchaseUpdate:'d0b4668fb33d13a665deb424b75b1063a066c5621e9304285df6235b3aaeecf1'};
-  for(const [name,hash] of Object.entries(before))assert.equal(crypto.createHash('sha256').update(functionNode(name).body.getText(iapAst)).digest('hex'),hash,name);
+  for(const [name,hash] of Object.entries(before)){
+    // Approved strict display-only probe; reversing exactly this guard must
+    // recover the original purchase helper. Default purchase behavior is frozen.
+    let body=functionNode(name).body.getText(iapAst);
+    if(name==='isIOSIntroTrialEligible')body=body.replace('    if(requireKnown)throw error;\n','');
+    assert.equal(crypto.createHash('sha256').update(body).digest('hex'),hash,name);
+  }
   const purchaseBody=functionNode('purchaseSubscription').body.getText(iapAst);
   assert.equal(purchaseBody.split('Please finish your coin purchase first.').length-1,2);
   // Preserve the original frozen body too: reversing ONLY the two approved
@@ -51,7 +57,9 @@ function pricingModel(platform,products,eligible=true){
   return {get:exports.pricing,groups};
 }
 for(const eligible of [true,false,new Error('store offline')])test(`iOS pricing and trial eligibility remain store-owned (${String(eligible)})`,async()=>{
-  const h=pricingModel('ios',[iosProduct(1,'week'),{id:'novame.plus.monthly',displayPrice:'$9.99',price:9.99,currency:'USD'}],eligible),p=await h.get();
+  const h=pricingModel('ios',[iosProduct(1,'week'),{id:'novame.plus.monthly',displayPrice:'$9.99',price:9.99,currency:'USD'}],eligible);
+  if(eligible instanceof Error){await assert.rejects(h.get(),/store offline/);return;}
+  const p=await h.get();
   assert.equal(p.yearly.displayPrice,'$69.99');assert.equal(p.monthlyAnnualized,'$119.88');assert.equal(p.yearlyPerMonth,'$5.83');
   assert.equal(p.yearlyTrialEligible,eligible===true);assert.equal(presentation.trialDurationText(p.yearlyTrialDuration),eligible===true?'1 week':null);assert.deepEqual(h.groups,['group']);
 });
@@ -165,11 +173,11 @@ test('all trial promises depend on eligibility AND a valid dynamic duration, inc
   assert.ok(h.button('Manage Subscription',{phase:'plans',isPaid:true}));assert.doesNotMatch(copy(h.render({phase:'plans',isPaid:true})),/Free Trial/);
 });
 test('unknown prices never promise a trial or allow purchase; pending operations disable navigation and checkout',()=>{
-  const h=page();assert.ok(h.button('Continue',{pricing:null}));assert.equal(h.button('Start My Plan',{phase:'plans',pricing:null}).props.disabled,true);
+  const h=page();assert.ok(h.button('View plans',{pricing:null}));assert.equal(h.button('Start My Plan',{phase:'plans',pricing:null}).props.disabled,true);
   for(const busy of ['purchasing','restoring','closing','openingPlans']){
     assert.equal(h.button('Close Plus offer',{[busy]:true}).props.disabled,true);assert.equal(h.button('Start Free Trial',{phase:'plans',[busy]:true}).props.disabled,true);
   }
-  assert.ok(h.button('Retry prices',{pricing:null,priceError:true}));
+  assert.ok(h.button('View plans',{pricing:null,priceError:true}));assert.match(copy(h.render({phase:'plans',pricing:null,priceError:true})),/Retry prices/);
 });
 test('restoration and legal controls are available in both platforms; platform-specific disclosure is accurate',()=>{
   for(const platform of ['ios','android']){
@@ -215,8 +223,8 @@ for(const platform of ['ios','android'])test(`${platform}: every main entry star
   h.render().onContinue();await flush();h.render().onPurchase();await flush();assert.ok(h.calls.includes('novame.plus.monthly'));assert.equal(h.render().purchasing,false);
   h.render().onSelectPlan('yearly');h.render().onPurchase();await flush();assert.ok(h.calls.includes('novame.plus.yearly'));h.h.unmount();assert.equal(h.calls.filter(c=>c==='offComplete').length,1);
 });
-test('failed store loading stays on benefits without a purchasable placeholder; restore and purchase callbacks retain original routing',async()=>{
-  const bad=controller({pricing:null});bad.render().onContinue();await flush();assert.equal(bad.render().phase,'benefits');assert.equal(bad.alerts[0][0],'Prices unavailable');bad.h.unmount();
+test('unknown store state opens plans immediately without allowing checkout; restore and purchase callbacks retain original routing',async()=>{
+  const bad=controller({pricing:null});bad.render().onContinue();assert.equal(bad.render().phase,'plans');assert.equal(bad.render().openingPlans,false);await flush();assert.equal(bad.alerts.length,0);bad.h.unmount();
   const good=controller({restore:{restored:true,tier:'plus'}});good.render().onRestore();await flush();assert.equal(good.alerts[0][0],'Restored');good.alerts[0][2][0].onPress();assert.ok(good.calls.includes('back'));good.h.unmount();
   const buy=controller({outcome:{kind:'completed'}});buy.render().onPurchase();await flush();assert.equal(buy.render().purchasing,true,'only verified completion may close');buy.complete();assert.equal(buy.render().purchasing,false);assert.ok(buy.calls.includes('refresh'));assert.ok(buy.calls.includes('back'));buy.h.unmount();
   const pending=controller({outcome:{kind:'completed'}});pending.render().onPurchase();await flush();pending.fail();assert.equal(pending.render().purchasing,false);assert.equal(pending.alerts.at(-1)[0],'Payment Pending');pending.h.unmount();

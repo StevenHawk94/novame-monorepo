@@ -1,4 +1,7 @@
 import { router } from 'expo-router';
+import {useEffect} from 'react';
+import {useIsFocused} from '@react-navigation/native';
+import {registerOverlay} from '@/lib/overlay-presence';
 import { StyleSheet, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,6 +9,8 @@ import { CarrotShop } from '@/components/burrow/carrot-shop';
 import { useBurrowSnapshot } from '@/lib/burrow-store';
 
 export default function CoinShopModal() {
+  const focused=useIsFocused();
+  useEffect(()=>focused?registerOverlay({}):undefined,[focused]);
   const insets = useSafeAreaInsets();
   const { data } = useBurrowSnapshot();
   const close = () => { if (router.canGoBack()) router.back(); else router.replace('/(main)/(tabs)'); };

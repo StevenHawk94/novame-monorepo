@@ -33,12 +33,9 @@ export const MAIN_SHEET_OPTIONS: NativeStackNavigationOptions = {
   contentStyle: { backgroundColor: 'transparent' },
 };
 
-/** A compose entry already presents an OS keyboard animation. Running another
- * native horizontal card transition against it stalls UIKit on repeated opens.
- * Read entries and every other room retain the normal card/edge-back behavior. */
+/** Writing starts unfocused: the keyboard no longer competes with card entry. */
 export function roomInteractionOptions(params?:Record<string,unknown>,hasUnread=true):NativeStackNavigationOptions{
-  return {contentStyle:{backgroundColor:'#FFFAF2'},
-    ...(params?.kind==='letter'&&(params.compose==='1'||!hasUnread)?{animation:'none' as const}:{})};
+  return {...(params?.kind==='letter'&&params.compose==='1'?{animationTypeForReplace:'push' as const}:{}),contentStyle:{backgroundColor:'#FFFAF2'}};
 }
 
 export function isRetainedBurrowAlias(params?: Record<string, unknown>): boolean {

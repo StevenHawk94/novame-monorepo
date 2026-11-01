@@ -30,6 +30,15 @@ test('last tame timestamps use the viewer timezone and never invent a last time 
  assert.match(layout.releaseLastTamed('2026-10-14T01:00:00Z','America/Los_Angeles',Date.parse('2026-10-14T02:00:00Z')),/^Today, 6:00 PM$/);
 });
 async function fight(h){await flush();h.press('View Overthinking');h.press('Start');await flush();h.render();const hit=h.find(n=>n.type==='Swipe').props.onHit;for(let i=0;i<25;i++)hit();h.render();}
+test('only active Tame battle disables gesture exit; prep/dialogue restore it without changing button visibility',async()=>{
+ const h=screenHarness();await flush();h.render();assert.equal(h.backPolicies.at(-1),true);
+ h.press('View Overthinking');assert.equal(h.backPolicies.at(-1),true);
+ assert.ok(h.all().some(n=>n.type==='Pressable'&&typeof n.props.onPress==='function'),'prep header return remains available');
+ h.press('Start');assert.equal(h.backPolicies.at(-1),false);
+ const hit=h.find(n=>n.type==='Swipe').props.onHit;for(let n=0;n<19;n++)hit();h.render();assert.equal(h.backPolicies.at(-1),false);
+ assert.equal(h.all().some(n=>n.type==='Pressable'),false,'battle keeps its existing button-free arena');
+ hit();h.render();assert.equal(h.backPolicies.at(-1),true);assert.equal(h.calls.length,0,'gesture policy cannot settle or grant rewards');h.h.unmount();
+});
 test('room shows eight correctly named monsters, top-anchored proportional background, and current-couple statistics',async()=>{
  const snap=status();snap.monsters.find(m=>m.id==='overthinking').tamedCount=7;snap.monsters.find(m=>m.id==='overthinking').partnerTamedCount=10;
  const h=screenHarness({status:snap});await flush();

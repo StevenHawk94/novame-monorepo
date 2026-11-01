@@ -13,17 +13,21 @@ function harness(options = {}) {
   let h = hooks(); const time = clock(), products = deferred(), checkout = deferred(), calls = [];
   let purchase = { busy: false, message: null }, subscriptionBusy = false;
   let cache = options.cachedPrices ?? {};
+  let quote={pricing:Object.keys(cache).length?cache:null,status:Object.keys(cache).length?'ready':'idle'};
   const priceModule = {
+    coinStorePrices:{read:()=>quote,subscribe:()=>()=>{}},
     cachedCoinPrices: () => cache,
     loadCoinPrices: async force => {
       if (!force && Object.keys(cache).length) return cache;
+      quote={pricing:force?null:quote.pricing,status:'loading'};
       calls.push('products');
-      const rows = await products.promise;
+      let rows;try{rows=await products.promise;}catch(error){quote={pricing:null,status:'error'};throw error;}
       cache = Object.fromEntries(rows.filter(p => PRODUCTS.includes(p.id) && p.displayPrice).map(p => [p.id, p.displayPrice]));
+      quote={pricing:cache,status:'ready'};
       return cache;
     },
   };
-  const react = Object.fromEntries(['useState', 'useRef', 'useEffect'].map(k => [k, (...args) => h.react[k](...args)]));
+  const react = {...Object.fromEntries(['useState', 'useRef', 'useEffect'].map(k => [k, (...args) => h.react[k](...args)])),useSyncExternalStore:(_sub,read)=>read()};
   const api = load('apps/mobile/src/components/burrow/carrot-shop.tsx', {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': { ActivityIndicator: 'ActivityIndicator', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View',
@@ -49,6 +53,7 @@ function harness(options = {}) {
   };
   render();
   return { render, all, labelled, packs, pressText, calls, products, checkout, time,
+    setQuote:next=>{quote=next;cache=next.pricing??{};},
     setPurchase: state => { purchase = state; }, setSubscriptionBusy: value => { subscriptionBusy = value; },
     async ready(rows = PRODUCTS.map((id, i) => ({ id, displayPrice: ['€2,99', '€4,99', '€9,99'][i] }))) {
       products.resolve(rows); await flush(); render();
@@ -68,6 +73,15 @@ test('three compact cards use store-localized prices; each card directly opens i
     assert.deepEqual(h.calls.filter(x => Array.isArray(x)&&x[0]==='buy'), [['buy', PRODUCTS[i]]]);
     h.checkout.resolve(); await flush(); h.unmount();
   }
+});
+test('a mounted shop uses the new shared currency and an old rendered purchase callback cannot buy a stale quote',async()=>{
+ const h=harness();await h.ready();const old=h.packs()[0];
+ const next=Object.fromEntries(PRODUCTS.map(id=>[id,'£3.49']));
+ h.setQuote({pricing:next,status:'ready'});old.props.onPress();await flush();
+ assert.equal(h.calls.filter(x=>Array.isArray(x)&&x[0]==='buy').length,0);
+ assert.ok(h.packs()[0].props.accessibilityLabel.includes('£3.49'));
+ h.packs()[0].props.onPress();await flush();assert.equal(h.calls.filter(x=>Array.isArray(x)&&x[0]==='buy').length,1);
+ h.checkout.resolve();await flush();h.unmount();
 });
 test('Burrow Coins explains quests and unlocks with the requested exact copy',()=>{
  const h=harness();assert.ok(h.all().some(n=>n.props?.children==='Complete quests to earn coins and unlock new items, gifts and games!'));h.unmount();
@@ -183,16 +197,18 @@ test('small screen stays scrollable, refunded balances are explained and close w
   h.labelled('Close coin shop').props.onPress(); assert.ok(h.calls.includes('close')); h.unmount();
 });
 test('transparent route preserves underlying page and replaces itself with subscription paywall', () => {
-  const calls = [];
+  const calls = [],h=hooks();let overlays=0;
   const route = load('apps/mobile/app/(main)/coin-shop.tsx', {
+    react:h.react,'@react-navigation/native':{useIsFocused:()=>true},'@/lib/overlay-presence':{registerOverlay:()=>{overlays++;return()=>overlays--;}},
     'react/jsx-runtime': { jsx, jsxs: jsx }, 'expo-router': { router: { canGoBack: () => true, back: () => calls.push('back'), replace: x => calls.push(x) } },
     'react-native': { Pressable: 'Pressable', View: 'View', StyleSheet: { create: x => x, absoluteFill: {} } },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 44, bottom: 34 }) },
     '@/components/burrow/carrot-shop': { CarrotShop: 'CarrotShop' }, '@/lib/burrow-store': { useBurrowSnapshot: () => ({ data: null }) },
   });
-  const tree = nodes(route.default()); const card = tree.find(n => n.type === 'CarrotShop');
+  const tree = nodes(h.render(route.default)); const card = tree.find(n => n.type === 'CarrotShop');assert.equal(overlays,1,'incoming pairing waits until the native shop window closes');
   assert.equal(card.props.balance, 0); card.props.onTryPlus(); card.props.onClose();
   assert.deepEqual(calls, ['/(main)/(modals)/subscription-paywall', 'back']);
   assert.match(fs.readFileSync('apps/mobile/app/(main)/_layout.tsx', 'utf8'), /name="coin-shop" options=\{\{ presentation: 'transparentModal'/);
   assert.match(fs.readFileSync('apps/mobile/app/(main)/burrow-detail.tsx', 'utf8'), /section==='carrot_shop'.*Redirect href="\/\(main\)\/coin-shop"/);
+  h.unmount();assert.equal(overlays,0);
 });

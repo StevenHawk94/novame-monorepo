@@ -42,7 +42,7 @@ export function PartnerRoomScreen() {
     if(!toyId||opening.current)return;
     opening.current=true;
     const touches=touchSnapshot();
-    const unread=touches.scope===`${data.profile.id}:${partner.id}:${data.pairVersion}`?touches.meta?.items.find(m=>m.recipient_id===data.profile.id&&!m.read_at&&!touches.seen.includes(m.id)&&touches.ready.includes(m.id)):undefined;
+    const unread=touches.scope===`${data.profile.id}:${partner.id}:${data.pairVersion}`?touches.meta?.items.find(m=>m.recipient_id===data.profile.id&&m.sender_id===partner.id&&m.pair_version===data.pairVersion&&!m.read_at&&!touches.seen.includes(m.id)):undefined;
     if(unread){router.push({pathname:'/(main)/plushie-touch',params:{mode:'inbox',pairVersion:data.pairVersion,messageId:unread.id}});return;}
     router.push({pathname:'/(main)/room-interaction',params:{kind:'toy',ownerId:partner.id,actorId:data.profile.id,pairVersion:data.pairVersion}} as Href);
   };

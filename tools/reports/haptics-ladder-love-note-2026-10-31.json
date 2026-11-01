@@ -1,0 +1,34 @@
+{
+  "date": "2026-10-31",
+  "scope": "Fix missing coin Light slots; route Home ladder to the existing Partner Room gate; size Love Note reading paper to content with the composer minimum; remove the reading route when replying.",
+  "findings": [
+    "Coin animation still uses seven particles independent of the wallet amount. Feedback timers use a fractional monotonic anchor, but native timer delays have integer resolution. An early callback consumed its index without sending Light. The final callback was also dropped by age>duration for even sub-millisecond normal delivery jitter.",
+    "Home's ladder hotspot invoked onBurrows, and its parent passed openBurrow('burrow'). The existing openBurrow('partner_room') already performs requirePartner and private-page preparation, so no new authorization path is necessary.",
+    "The received-letter ScrollView inherited flex:1 and filled the available page. The new measured fixed-height reader also needed explicit flexGrow:0/flexShrink:0 because RN ScrollView's base flexGrow survives a flex:0 shorthand; this was caught and corrected in native visual QA.",
+    "Write Back pushed a second route, leaving the received note beneath the composer. Replacing the current read route removes it from both button-back and native-pop destinations."
+  ],
+  "implementation": [
+    "Early coin timers reschedule the same slot with ceil/minimum 1ms. Every landing, including the last, shares the existing <25ms lateness tolerance. Truly missed slots still skip without catch-up bursts. Keep seven particles, 900ms flight, 50ms stagger, loaded-sound behavior, reward amounts and lifecycle cleanup unchanged.",
+    "Only Home's ladder callback changes to openBurrow('partner_room'), and its accessibility label describes the destination. Original current-relationship checks, pairing invitation and room cache/preparation remain authoritative.",
+    "Read paper uses native text-line and page/from/footer measurements. Minimum follows the existing compact/regular composer envelope; cap preserves From/date, optional Next Note, reply button and safe area. Text is untruncated at its original font and scrolls internally beyond the cap. No hidden editor, keyboard trigger, per-frame work or history-list change.",
+    "Write Back/Write Another replace the current reader with compose:'1' using the native push replacement direction. Existing normal edge-return settings remain; no preventRemove interceptor or extra return timer. History-origin replies return to History, not the just-read detail; Home-origin replies return to Home."
+  ],
+  "verification": {
+    "beforeFix": "Executable early/fractional timer test and reply replace assertion failed before implementation.",
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1643, "failed": 0, "skipped": 0},
+    "targeted": {"command": "node --test tools/test-partner-pairing.cjs tools/test-interaction-feedback.cjs tools/test-love-notes.cjs tools/test-love-note-editor-layout.cjs", "passed": 87, "failed": 0},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "diffCheck": "git diff --check clean",
+    "coverage": "Early/fractional and final timer jitter; seven bounded requests, missed-slot skip, muted/background/identity cleanup; real Home ladder callback and shared paired/unpaired routing; compact/regular/tall/tablet geometry bounds, Next Note footer allowance, short/medium/long reader and internal-scroll state, RN ScrollView explicit growth override; reply replace while unread remains, existing draft/send/read/History and native gesture option regressions."
+  },
+  "native": {
+    "environment": "Isolated iPhone 16e iOS 26.2 simulator, existing RN/Expo/Hermes host, minified non-dev JS. Actual LoveNoteScreen, editor geometry hook, native-stack transitions and actual coin feedback hook/expo-haptics calls. Synthetic account/history/storage seams; no production reward, purchase, pairing or message writes.",
+    "coinRequests": {"rounds": 10, "LightPerRound": [7,7,7,7,7,7,7,7,7,7], "total": 70, "styles": ["light"], "evidence": "outputs/haptics-ladder-love-note-2026-10-31/coin-request-series.json"},
+    "reader": {"shortPaperHeight": 211.99998474121094, "composerInputHeight": 212.3333282470703, "longPaperHeight": 528.3333129882812, "longBodyHeight": 1107, "unit": "native logical points", "replyButtonVisible": true},
+    "navigation": "Actual Write Back click changed [home,read] to [home,/(main)/room-interaction]; actual native Back returned directly to the source Home, without the read route. Composer opened unfocused as before.",
+    "evidenceDirectory": "outputs/haptics-ladder-love-note-2026-10-31/",
+    "limits": "The simulator verifies native Light requests, not seven physically distinct sensations; hardware/system coalescing remains a real-device check. This is not full-app FPS, Android, physical-device, real-account cold start or production end-to-end certification. Automated CUA edge-drag/scroll attempts did not establish a committed gesture on this Simulator; native stack destination, Back, displayed bounded geometry and executable scroll-enabled/edge-policy assertions were verified. Ladder uses executable production callback/shared gate tests, not a newly recorded whole-Home native scenario."
+  },
+  "release": {"clientOnly": true, "migrationRequired": false, "apiDeploymentRequired": false, "productionWrites": false, "deployed": false, "appReleased": false, "activation": "Metro reload or later authorized client build"},
+  "standards": "docs/burrow-development-standards.md v1.69"
+}

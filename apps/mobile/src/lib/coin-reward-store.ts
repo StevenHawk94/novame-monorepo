@@ -7,7 +7,8 @@ import {burrowEconomicDay} from './burrow-local-day';
 
 export type CoinRewardPoint = { x: number; y: number };
 export type CoinRewardBatch = { id: number; earned: number; from: number; revision: number; celebration: number; origin?: CoinRewardPoint;
-  flight: { id: number; startedAt: number; origin?: CoinRewardPoint } };
+  pendingFlightCount?: number; pendingFlightAmount?: number;
+  flight: { id: number; startedAt: number; amount?: number; origin?: CoinRewardPoint } };
 type State = { balance: number | null; displayBalance: number | null; batch: CoinRewardBatch | null };
 type Ticket = { id: string; key: string | null; predicted: number; epoch: number; batchId: number | null; duplicate: boolean; deferred: boolean; origin?: CoinRewardPoint };
 export type CoinResponse = {
@@ -23,17 +24,47 @@ let rewardCalendar:CoinWalletState|null=null;
 let state: State = { balance: null, displayBalance: null, batch: null };
 let serial = 0;
 let foreground = true;
+let reducedMotion = false;
 let reconcile = () => {};
 export function setCoinRewardReconciler(refresh: () => void) { reconcile = refresh; }
 const listeners = new Set<() => void>();
 const deliveries = new Map<string, { key:string|null; amount: number; from: number | null; confirmed: boolean; released: boolean; batchId?:number; origin?: CoinRewardPoint }>();
 let nextOrigin: { point: CoinRewardPoint; at: number } | null = null;
+// Presentation only: never delay durable claims or restore celebrations.
+let flightTimer: ReturnType<typeof setTimeout> | undefined;
+const pendingFlights: {id:number;amount:number;rewardId?:string;key?:string|null;origin?:CoinRewardPoint}[] = [];
+function clearFlights() { clearTimeout(flightTimer); flightTimer=undefined; pendingFlights.length=0; }
+function scheduleFlight() {
+  clearTimeout(flightTimer); flightTimer=undefined;
+  const batch=state.batch;if(!batch)return;
+  const remaining=coinArrivalTiming(0).flightEnd-(coinRewardClock()-batch.flight.startedAt);
+  flightTimer=setTimeout(()=>{
+    flightTimer=undefined;
+    if(state.batch?.id!==batch.id||!foreground)return;
+    if(coinRewardClock()-state.batch.flight.startedAt<coinArrivalTiming(0).flightEnd){scheduleFlight();return;}
+    const next=pendingFlights.shift();if(!next)return;
+    publish({...state.batch,flight:{id:next.id,amount:next.amount,origin:next.origin,startedAt:coinRewardClock()},pendingFlightCount:pendingFlights.length});
+    scheduleFlight();
+  },Math.max(1,Math.ceil(remaining)));
+}
 /** Capture a claim's screen location once, never measure during a flight. */
 export function setNextCoinRewardOrigin(point: CoinRewardPoint) {
   nextOrigin = Number.isFinite(point.x) && Number.isFinite(point.y) ? { point, at: coinRewardClock() } : null;
 }
 const subscribe = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
 function publish(batch = state.batch) {
+  if(!batch)clearFlights();
+  else {
+    // This is a visual withholding amount, never a second wallet. A queued
+    // receipt can correct its own future round without moving today's flight.
+    for(const flight of pendingFlights){
+      const credit=flight.key?ledger.context?.credits.find(credit=>credit.key===flight.key):undefined;
+      const pending=flight.rewardId?ledger.pending.get(flight.rewardId):undefined;
+      flight.amount=Math.max(0,credit?.amount??pending?.amount??flight.amount);
+    }
+    const amount=pendingFlights.reduce((sum,flight)=>sum+flight.amount,0);
+    if(batch.pendingFlightAmount!==amount)batch={...batch,pendingFlightAmount:amount};
+  }
   const balance = ledger.balance;
   const displayBalance=visibleBalance();
   // Receipts can advance the confirmed wallet without changing the projected
@@ -81,20 +112,25 @@ export function rejectCoinSpend(key:string){ledger.rejectSpend(key);publish();if
 function visibleBalance(){
   return ledger.visibleBalance(deliveries);
 }
-function announce(amount: number, from: number | null, origin?: CoinRewardPoint) {
+function announce(amount: number, from: number | null, origin?: CoinRewardPoint, rewardId?:string, key?:string|null) {
   if (!foreground || amount <= 0 || from === null) return;
   const batch = state.batch;
   const now = coinRewardClock(), celebration = (batch?.celebration ?? 0) + 1;
-  // Rapid claims form one bounded stream, not a new particle tree per tap.
-  // Never remove/restart coins already in the air. The task card still responds
-  // to every tap; another flight starts only after this one has landed.
-  const flight = batch && now - batch.flight.startedAt < coinArrivalTiming(0).flightEnd
-    ? batch.flight : { id: celebration, startedAt: now, origin };
-  publish(batch ? { ...batch, earned: batch.earned + amount, revision: batch.revision + 1, celebration, origin, flight }
-    : { id: ++serial, earned: amount, from, revision: 1, celebration, origin, flight });
+  // One independent flight per reward, reusing seven prepared native nodes.
+  const flying=!reducedMotion&&!!batch&&(now-batch.flight.startedAt<coinArrivalTiming(0).flightEnd||pendingFlights.length>0);
+  if(flying)pendingFlights.push({id:celebration,origin,rewardId,key,amount});
+  const flight=flying?batch!.flight:{id:celebration,amount,startedAt:now,origin};
+  publish(batch?{...batch,earned:batch.earned+amount,revision:batch.revision+1,celebration,origin,flight,pendingFlightCount:pendingFlights.length}
+    :{id:++serial,earned:amount,from,revision:1,celebration,origin,flight,pendingFlightCount:0});
+  if(!reducedMotion&&!flightTimer)scheduleFlight();
+}
+/** Accessibility changes discard only queued decoration, never wallet intents. */
+export function setCoinRewardReducedMotion(value:boolean) {
+  reducedMotion=value;
+  if(value){clearFlights();if(state.batch?.pendingFlightCount)publish({...state.batch,pendingFlightCount:0});}
 }
 export function finishCoinRewardBatch(id: number, revision: number) {
-  if (state.batch?.id === id && state.batch.revision === revision) publish(null);
+  if (state.batch?.id === id && state.batch.revision === revision && !state.batch.pendingFlightCount) publish(null);
 }
 /** Backgrounding discards presentation, not in-flight monetary operations. */
 export function hideCoinRewardBanner() { publish(null); }
@@ -123,7 +159,7 @@ export function beginCoinReward(id: string, key: string | null, amount: number, 
   const predicted = !duplicate && key ? ledger.begin(id, key, amount) : 0;
   if(quiet&&!duplicate)ledger.presented.add(id);
   if (deferred && !duplicate) deliveries.set(id, { key, amount: predicted, from, confirmed: false, released: false, origin });
-  if (predicted) { ledger.presented.add(id); if (!deferred&&!quiet) announce(predicted, from, origin); else publish(); }
+  if (predicted) { ledger.presented.add(id); if (!deferred&&!quiet) announce(predicted, from, origin,id,key); else publish(); }
   return { id, key, predicted, duplicate, epoch: sessionEpoch(), batchId: predicted && !deferred ? state.batch?.id ?? null : null, deferred, origin };
 }
 export function releaseCoinReward(id: string, quiet = false) {
@@ -135,7 +171,7 @@ export function releaseCoinReward(id: string, quiet = false) {
   // The scene owns the celebration beat, not the network. A later receipt
   // reconciles this SAME operation; it must never replay its celebration.
   ledger.presented.add(id);
-  if(!quiet)announce(delivery.amount,from,delivery.origin);
+  if(!quiet)announce(delivery.amount,from,delivery.origin,id,delivery.key);
   delivery.batchId=state.batch?.id;
   publish();
   if(delivery.confirmed)deliveries.delete(id);
@@ -151,6 +187,8 @@ export function settleCoinReward(ticket: Ticket, response: CoinResponse) {
   const replayAmount = response.applied === false
     ? response.coinState?.credits.find(credit => credit.key === key)?.amount : undefined;
   const actual = ticket.predicted && replayAmount !== undefined ? replayAmount : amount;
+  const queued=pendingFlights.find(flight=>flight.rewardId===ticket.id);
+  if(queued){queued.amount=actual;queued.key=key;}
   if (key !== ticket.key) ledger.pending.delete(ticket.id);
   if (ticket.key || !response.coinState) ledger.settle(ticket.id, key, actual, coinRewardClock());
   if (response.coinState) ledger.sync(response.coinState);
@@ -170,7 +208,7 @@ export function settleCoinReward(ticket: Ticket, response: CoinResponse) {
   publish(batch);
   if (amount > 0 || ticket.predicted) reconcile();
   if (!ticket.predicted && amount > 0 && !ledger.presented.has(ticket.id)) {
-    ledger.presented.add(ticket.id); announce(amount, from ?? ledger.balance, ticket.origin);
+    ledger.presented.add(ticket.id); announce(amount, from ?? ledger.balance, ticket.origin,ticket.id,key);
   }
 }
 export function failCoinReward(ticket: Ticket, failure?:unknown) {
@@ -178,9 +216,12 @@ export function failCoinReward(ticket: Ticket, failure?:unknown) {
   if(failure!==undefined&&!coinRewardDefinitelyRejected(failure)){reconcile();return;}
   ledger.fail(ticket.id, coinRewardClock());
   const deliveryBatchId=deliveries.get(ticket.id)?.batchId;
+  const queued=pendingFlights.findIndex(flight=>flight.rewardId===ticket.id);
+  if(queued>=0)pendingFlights.splice(queued,1);
   deliveries.delete(ticket.id);
   ledger.presented.delete(ticket.id);
   let batch = state.batch;
+  if(batch&&queued>=0)batch={...batch,pendingFlightCount:pendingFlights.length};
   if (ticket.predicted && batch?.id === (deliveryBatchId??ticket.batchId)) {
     batch = { ...batch, earned: Math.max(0, batch.earned - ticket.predicted), revision: batch.revision + 1 };
     if (!batch.earned) batch = null;

@@ -1,0 +1,27 @@
+{
+  "date": "2026-11-01",
+  "status": "implemented and locally verified; not published",
+  "authorization": "User accepted contextual recovery: no large Home banner for recoverable reads with a usable current-account cache, local loading/retry for missing destinations, recovery for no cache or sustained failures, and unchanged transaction handling.",
+  "changes": {
+    "transientMetadata": "errorOrigin distinguishes read/action even for the same timeout code; syncFailures saturates at two, resets on successful sync, identity change or relationship invalidation, and is not persisted.",
+    "homeOnly": "First recoverable read failure with a current-account room hides the large Refresh card; two consecutive failed reads show an inline We’ll keep trying / Retry notice. No modal, global shield, timer or network probe added. Narrow selector observes recovery display only.",
+    "retained": "Original diagnostic error codes, global read state, other pages’ error rendering, fatal/auth recovery, command error display, 12s read cutoff, 2s-to-60s retry backoff and 15s cancellable destination wait remain unchanged. Retry on a cached-room notice uses the existing silent read controller. No cached data grants new relationship authorization.",
+    "testFixture": "The additional existing page-entry suite initially had five fixture failures from its missing production burrowClock dependency. Supplied its fake monotonic clock/receivedAt in the two test seams without removing assertions or changing runtime entry behavior."
+  },
+  "automated": {
+    "targeted": {"passed": 85, "failed": 0, "log": "/private/tmp/burrow-home-retry-targeted-final.log"},
+    "domainIsolation": {"passed": 1757, "failed": 0, "log": "/private/tmp/burrow-home-retry-domain.log"},
+    "mobileTypecheck": "passed: tsc --noEmit",
+    "catalogCheck": "passed: unchanged 74b95183db350d90292be24b6d8538536177fac66a3a2be7aed1ad5368db6920",
+    "diffCheck": "passed",
+    "coverage": ["cached foreground read timeout", "automatic silent retry and success clearing", "diagnostic preservation", "late timed-out response fencing", "no-cache recovery", "authentication failure remains visible", "identity revocation clears metadata", "same-code command timeout not suppressed and immutable key retained", "finite destination spinner and retry/cancel", "no extra global overlay or hot timer"]
+  },
+  "native": {
+    "environment": "Dedicated iPhone 13 Pro Max iOS 26.2 simulator; existing Debug native QA shell with dev:false minified Hermes JavaScript. Real HomeArtScene and HomeSyncFeedback; synthetic store/session/read outcomes only, no production API calls or real payment.",
+    "fixture": "outputs/home-read-feedback-2026-11-01/",
+    "observed": ["first cached timeout: complete artwork and no error card", "repeat failures: small horizontal notice above room with Retry", "Home Affection hotspot navigates successfully while notice remains", "return to Home and press Retry: notice disappears", "no-cache state retains visible error and Refresh", "command timeout with cached room retains error card"],
+    "limits": "Scoped iOS native visibility/navigation check, not all devices, physical network loss, real payment, full-app FPS or Android native certification. State/retry/authorization regressions were exercised in the real store and entry controllers with deferred transport and fake time."
+  },
+  "release": {"api": false, "database": false, "appBuildOrSubmit": false, "activation": "Metro reload or later updated client; no new native module or deployment required"},
+  "standards": "docs/burrow-development-standards.md v1.82, sections 3.2 and 11"
+}

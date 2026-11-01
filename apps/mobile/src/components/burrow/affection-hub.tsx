@@ -22,6 +22,8 @@ import { AffectionHeartBurst, AFFECTION_BURST_DURATION } from './affection-heart
 import { requirePartner } from '@/lib/partner-pairing';
 import { useBurrowAttention } from '@/lib/burrow-attention';
 import {groupAffectionInbox,affectionReceivedCopy,type AffectionGroup} from '@/lib/affection-inbox';
+import { useSceneSounds } from '@/lib/use-scene-sounds';
+import { UpdateBadge, tabUpdateBadgeSize } from './update-badge';
 
 const order: AffectionType[] = ['cuddle', 'kiss', 'miss_you', 'hug', 'spicy', 'gratitude'];
 
@@ -29,6 +31,8 @@ export function ReceiveModal({ visible, messages, partnerName, onClose, onReceiv
   visible: boolean; messages: AffectionGroup[]; partnerName: string;
   onClose: () => void; onReceive: (ids: string[]) => void;
 }) {
+  const sounds=useSceneSounds();
+  useEffect(()=>{if(!visible)sounds.stop();},[visible,sounds.stop]);
   const [selected,setSelected]=useState<AffectionType|undefined>(()=>messages[0]?.affection_type);
   const [frozen,setFrozen]=useState<AffectionGroup|null>(null);
   const accepted=useRef(new Set<string>()),locked=useRef(false);
@@ -52,6 +56,7 @@ export function ReceiveModal({ visible, messages, partnerName, onClose, onReceiv
     void haptics.medium().catch(() => {});
     onReceive(batch.ids);
     burst.setValue(0);
+    sounds.play('clink');
     Animated.timing(burst, { toValue: 1, duration: AFFECTION_BURST_DURATION, useNativeDriver: true }).start(({ finished }) => {
       if (!finished||version!==generation.current) return;
       const next=live.current.find(g=>g.ids.some(id=>!accepted.current.has(id)));
@@ -136,7 +141,7 @@ export const AffectionHub=memo(function AffectionHub({ data, loading, initialInb
     <Image source={BURROW_BACKGROUNDS.affectionSend} contentFit="cover" contentPosition="top" style={StyleSheet.absoluteFillObject}/>
     <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top + 14, paddingBottom: insets.bottom + 30 }]} showsVerticalScrollIndicator={false}>
       <View style={styles.top}><BurrowBackButton onPress={() => router.back()}/>
-        {data && updates.affection > 0 && <Pressable accessibilityRole="button" accessibilityLabel={`${updates.affection} unread affection`} onPress={() => setInbox(true)} style={styles.inboxBadge}><Text style={styles.inboxBadgeText}>{updates.affection}</Text></Pressable>}
+        {data && updates.affection > 0 && <Pressable accessibilityRole="button" accessibilityLabel={`${updates.affection} unread affection`} onPress={() => setInbox(true)} style={styles.inboxBadge}><UpdateBadge count={updates.affection} exact size={tabUpdateBadgeSize(width)} style={styles.inboxIndicator}/></Pressable>}
       </View>
       <Text style={styles.title}>Send a little love</Text>
       <Text style={styles.subtitle}>What do you want to send to {data?.partner?.display_name ?? 'your person'}?</Text>
@@ -156,8 +161,8 @@ const styles = StyleSheet.create({
   scroll: { flex: 1 },
   content: { width: '100%', maxWidth: 560, alignSelf: 'center', paddingHorizontal: 20, flexGrow: 1 },
   top: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 50 },
-  inboxBadge: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#E94754', alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFF7F1' },
-  inboxBadgeText: { color: '#FFF', fontWeight: '800', fontSize: 18 },
+  inboxBadge: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  inboxIndicator: { position:'relative',top:0,right:0 },
   title: { color: '#FFF8F1', fontSize: 29, fontWeight: '800', marginTop: 24 },
   subtitle: { color: '#FFF3E9', fontSize: 18, lineHeight: 25, marginTop: 9, marginBottom: 22 },
   loading: { minHeight: 250, justifyContent: 'center' },

@@ -11,6 +11,7 @@ function harness(){
   '@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},'./notification-preferences-screen':{NotificationSetup:'Setup'},
   '@/lib/notification-invitation':{getNotificationInvitation:()=>invitation,subscribeNotificationInvitation:()=>()=>{},closeNotificationInvitation:()=>{closed++;invitation=null;}},
   '@/lib/notification-preferences':{getNotificationPreferences:()=>({promptSeen:seen}),markNotificationPromptSeen:()=>{marked++;seen=true;},syncNotificationPreferences:()=>request.promise},
+  '@/lib/notification-settings':{checkNotificationPermission:async()=> 'undetermined'},
   '@/lib/modal-coordinator':{useActiveModalSlot:()=>activeSlot,ownsModalSlot:key=>key===slotOwner,requestModalSlot:(kind,key)=>{if(!activeSlot){activeSlot=kind;slotOwner=key;}},releaseModalSlot:(kind,key)=>{if(key===slotOwner){activeSlot=undefined;slotOwner=undefined;}}},
   '@/lib/burrow-store':{getBurrowSnapshot:()=>snapshot,subscribeBurrowSnapshot:()=>()=>{}},
   '@/lib/session-lifecycle':{sessionUserId:()=> 'A',sessionEpoch:()=>1},

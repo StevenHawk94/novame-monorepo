@@ -1,0 +1,99 @@
+{
+  "date": "2026-10-31",
+  "version": "1.0.27",
+  "status": "complete_vercel_migration_ios_build_and_apple_upload_android_aab_finished",
+  "authority": "User authorized pending Vercel release, iOS EAS production build and upload to Apple App Store Connect, and Android production AAB build for manual download. Separately approved identical 571-item version-only registration after isolated validation. No App Review, public App release, Google Play submission, test exception, catalogue price or economic change.",
+  "baselineAudit": {
+    "api": {"id": "dpl_BqAtmemGpNHdev2XZrnwnbAtmwTC", "pendingSourceDifferencesBeforeVersionBump": []},
+    "admin": {"id": "dpl_5HYFxWtynynKgy2ENh5HpqfNEYkp", "pendingSourceDifferencesBeforeVersionBump": []},
+    "note": "Existing dirty API/Admin functionality already matched production; only new version compatibility metadata required deployment. Git dirty alone was not treated as proof of unpublished functionality."
+  },
+  "validation": {
+    "domainPassed": 1721,
+    "domainFailed": 0,
+    "versionTargetedPassed": 45,
+    "nativeBrandingAndPodsTargetedPassed": 20,
+    "isolated297Passed": 5,
+    "isolated297IncludesExactProductionWrapper": true,
+    "mobileTypeCheck": "passed",
+    "catalogCheck": "passed",
+    "cleanIosPrebuildFromArchiveCopy": "passed; current AppIcon pixels and per-pod modular headers verified",
+    "appleAndAndroidAutolinking": "both include CoinHaptics and MonsterAudio",
+    "actualIosArtifact": {
+      "downloaded": true,
+      "version": "1.0.27",
+      "build": "57",
+      "bundleId": "com.novame.app",
+      "primaryIcon": "AppIcon",
+      "compiledIconVisualCheck": "new sleeping bunny in burrow on brown background, verified from actual IPA icon",
+      "coinHapticsAndMonsterAudioClassesPresent": true,
+      "notInstalledOnUserDevice": true
+    },
+    "scriptSyntaxAndDiffCheck": "passed",
+    "archive": {
+      "platforms": ["ios", "android"],
+      "files": 2724,
+      "bytes": 50451028,
+      "assetReferences": 2384,
+      "version": "1.0.27",
+      "sourceManifest": "ebc1d19f636cf81b048719934fd9ad9b9de96d1cece471376f8a998b1d0c5e06",
+      "actualEasArchiveInspection": true,
+      "rootIgnoreApplied": true,
+      "easProjectRoot": "repository root explicitly set",
+      "generatedNativeDirectoriesExcluded": true,
+      "credentialsEnvironmentFilesPrivateOutputsExcluded": true,
+      "newNativeModuleSourcesAndBrandingIncluded": true,
+      "iosAndroidArchivesIdentical": true,
+      "compressedUploadMegabytes": 42.6,
+      "reverifiedAgainstCurrentSourceImmediatelyBeforeBuild": true
+    }
+  },
+  "migration297": {
+    "applied": true,
+    "independentlyVerified": true,
+    "sourceRelease": "820c2e8f360291bab390f9d0ce7100b892eafb3fc75946185f0a7d6b33efc269",
+    "targetRelease": "74b95183db350d90292be24b6d8538536177fac66a3a2be7aed1ad5368db6920",
+    "registeredProducts": 571,
+    "sameSupportedSet": true,
+    "protectedSets": 184,
+    "protectedDataUnchanged": true,
+    "functionsAndPermissionsUnchanged": true,
+    "previousVersionsAndActiveReleaseUnchanged": true,
+    "all11ClientSupportSetsReverified": true,
+    "sha256": "d721722178ed964010bba9a0512a6f4f719527c1b257c78f26b92f034847f3c3",
+    "fullCataloguePublication": false,
+    "testAccountPermissionsChanged": false
+  },
+  "vercel": {
+    "api": {
+      "id": "dpl_DE94UZHnGyDPgtm1tXHaNm47nkzz",
+      "domain": "https://api.soulsayit.com",
+      "ready": true,
+      "sourceFilesVerified": 300,
+      "changed": ["packages/domain/src/generated/shop-catalog-release.json"],
+      "sensitiveUnauthenticatedSmokeStatuses": [401, 401, 401],
+      "unchangedCronCount": 10,
+      "verifiedAt": "2026-10-31T15:25:03.184Z"
+    },
+    "admin": {
+      "id": "dpl_CNhpMeKQNYwnm2VYvJVnMd6jTi96",
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "ready": true,
+      "sourceFilesVerified": 985,
+      "changed": ["apps/admin/src/generated/shop-art.json", "packages/domain/src/generated/shop-catalog-release.json"],
+      "loginStatus": 200,
+      "verifiedAt": "2026-10-31T15:24:01.831Z"
+    }
+  },
+  "eas": {
+    "ios": {"requested": true, "id": "b8df76df-f9e6-432e-b04d-c988fff83080", "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/b8df76df-f9e6-432e-b04d-c988fff83080", "version": "1.0.27", "buildNumber": "57", "status": "FINISHED", "buildCompletedAt": "2026-10-31T15:33:55.919Z", "autoSubmitToApple": true, "submissionId": "bbf4a1c9-00ad-49e4-8481-b55e76a6e769", "submissionStatus": "FINISHED", "submissionBoundToExactBuild": true, "appleUploadComplete": true, "appleAppId": "6763723281", "error": null},
+    "android": {"requested": true, "id": "ad11ba82-6198-4bb3-8e8e-c0968056e9f9", "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/ad11ba82-6198-4bb3-8e8e-c0968056e9f9", "version": "1.0.27", "versionCode": "17", "status": "FINISHED", "buildCompletedAt": "2026-10-31T15:48:30.108Z", "format": "AAB", "artifact": "https://expo.dev/artifacts/eas/wS-8WK5hlLC275AvZNjG_LoE-2Qm-ZNuMqiw7z-JJY8.aab", "artifactDownloadHttpStatus": 200, "error": null, "googlePlaySubmit": false},
+    "remoteVersionSourceAndAutoIncrementPreserved": true
+  },
+  "evidenceDirectory": "/private/tmp/burrow-release127.Brq3pz",
+  "limits": [
+    "Exact builds and bound iOS submission were independently queried to FINISHED before final delivery; queue/auto-submit scheduling was not treated as success.",
+    "No physical-device notification icon, haptics, store transaction or all-device performance claim from this release validation.",
+    "Apple upload is not App Review submission, processing completion, TestFlight availability or public release. Android AAB build is not Google Play upload."
+  ]
+}

@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PropsWithChildren } from 'react';
-import { AppState, BackHandler, Image as NativeImage, Platform, ActivityIndicator, Text, StyleSheet, View } from 'react-native';
+import { AppState, BackHandler, Image as NativeImage, Platform, Text, StyleSheet, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { Image as ExpoImage, type ImageProps } from 'expo-image';
 import { BurrowLaunchScreen } from './burrow-launch-screen';
@@ -201,7 +201,7 @@ export function HomeEntryGate({ children }: PropsWithChildren) {
           <View style={styles.status}>
             {entry.failed ? <><Text style={styles.copy}>Couldn’t prepare your room. Please try again.</Text>
               <Pressable accessibilityRole="button" onPress={()=>{retryHomeEntry();void refreshBurrow({silent:true});}} style={styles.retry}>
-                <Text style={styles.copy}>Retry</Text></Pressable></> : <ActivityIndicator color="#FFF2DF"/>}
+                <Text style={styles.copy}>Retry</Text></Pressable></> : null}
           </View>
         </View>
       ) : null}

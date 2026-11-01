@@ -2,6 +2,14 @@ const {test}=require('node:test'),assert=require('node:assert/strict'),fs=requir
 const {load,hooks,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props)=>({type,props}),plain=value=>JSON.parse(JSON.stringify(value));
 const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
+test('Home ladder dispatches the shared Partner Room route, not the Burrow tab',()=>{
+ const source=fs.readFileSync('apps/mobile/src/components/burrow/burrow-screen.tsx','utf8');
+ const ast=ts.createSourceFile('screen.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);let callback;
+ const walk=node=>{if(ts.isJsxAttribute(node)&&node.name.text==='onBurrows')callback=node.initializer.expression.getText(ast);ts.forEachChild(node,walk);};walk(ast);
+ assert.ok(callback);const calls=[];vm.runInNewContext(`(${callback})()`,{openBurrow:value=>calls.push(value)});
+ assert.deepEqual(calls,['partner_room']);
+ const room=fs.readFileSync('apps/mobile/src/components/burrow/home-art-scene.tsx','utf8');assert.match(room,/accessibilityLabel="Visit your partner’s room"/);
+});
 const snapshot=()=>({profile:{id:'me',display_name:'Sam',avatar_url:'default-1'},partner:null,pairVersion:undefined});
 const partner={userId:'alex',displayName:'Alex',avatarUrl:'https://example.test/alex.jpg',isDefaultAvatar:false};
 test('one shared gate is repeatable until paired; confirmed success receipts cannot cross account epochs',()=>{
@@ -15,7 +23,24 @@ test('one shared gate is repeatable until paired; confirmed success receipts can
   data={...data,partner:{id:'alex'}};assert.equal(api.requirePartner(),false);assert.equal(paths.length,6);
   assert.equal(api.rememberPartnerConnection({userId:'other',name:'Other'},{userId:'alex',name:'Alex'}),false);
   assert.equal(api.rememberPartnerConnection({userId:'me',name:'Sam'},{userId:'alex',name:'Alex'}),true);assert.equal(api.readPartnerConnection().partner.name,'Alex');
+  const first=api.readPartnerConnection();assert.equal(api.rememberPartnerConnection({userId:'me',name:'Sam'},{userId:'alex',name:'Alex'}),false,'an unversioned handoff cannot present twice');
+  api.consumePartnerConnection(first);assert.equal(api.readPartnerConnection(),null);
+  assert.equal(api.rememberPartnerConnection({userId:'me',name:'Sam'},{userId:'alex',name:'Alex'},'first-generation'),false,'the first authoritative version binds the already presented handoff');
+  assert.equal(api.rememberPartnerConnection({userId:'me',name:'Sam'},{userId:'alex',name:'Alex'},'new-generation'),true);
+  api.consumePartnerConnection(first);assert.equal(api.readPartnerConnection().pairVersion,'new-generation','an old Continue cannot consume the new receipt');
   owner='other';epoch++;listeners.forEach(fn=>fn());assert.equal(api.readPartnerConnection(),null);
+});
+test('a newly confirmed rematch never inherits the invalidated previous relationship version',()=>{
+ let invalid=false;const data={profile:{id:'me'},partner:{id:'alex'},pairVersion:'old'};
+ const api=load('apps/mobile/src/lib/partner-pairing.ts',{
+  'expo-router':{router:{}},'./burrow-store':{getBurrowSnapshot:()=>({data,pairInvalidated:invalid})},
+  './session-lifecycle':{sessionUserId:()=> 'me',sessionEpoch:()=>1,subscribeSessionIdentity(){}},
+ });
+ const self={userId:'me',name:'Sam'},other={userId:'alex',name:'Alex'};
+ assert.equal(api.rememberPartnerConnection(self,other),true);api.consumePartnerConnection(api.readPartnerConnection());
+ invalid=true;assert.equal(api.rememberPartnerConnection(self,other),true);
+ assert.equal(api.readPartnerConnection().pairVersion,undefined,'stale access scope cannot identify a new handoff');
+ assert.equal(api.rememberPartnerConnection(self,other,'new'),false,'authoritative version binds this handoff, not another success page');
 });
 test('rooms reveal first; closing their child prompt does not create an immediate reopen loop',()=>{
   const h=hooks(),jobs=[],calls=[];let data=snapshot(),focused=false,epoch=1;
@@ -53,15 +78,15 @@ test('Partner Room blocks before entry; Moments opens its page first; Home envel
 test('Moments footer navigates first without opening an invitation over Home',()=>{
   const file='apps/mobile/src/components/main/bottom-tab-bar.tsx',calls=[];let paired=false;
   const globals={majorUpdate:true,burrowData:snapshot(),requirePartner:()=>{if(paired)return false;calls.push('pair');return true;},
-    uiWorkPriority:{action(){}},
-    stopPreloading:{current:()=>calls.push('cancel-preload')},yieldDownloadQueueForInteraction:()=>{},haptics:{pageOpen:()=>{}},
+    uiWorkPriority:{action(){calls.push('prioritize-input');}},
+    yieldDownloadQueueForInteraction:()=>{},haptics:{pageOpen:()=>{}},
     routesByName:new Map([['friends',{key:'friends-key',name:'friends'}]]),state:{key:'tabs'},CommonActions:{navigate:name=>({type:'NAVIGATE',name})},
     navigation:{emit:()=>{calls.push('event');return {defaultPrevented:false};},dispatch:()=>calls.push('navigate')},
   };
   globals.commitTabPress=run(extract(file,'commitTabPress'),globals).callback;
   globals.enterBurrowPage=(_entry,open)=>open();
   const callback=run(extract(file,'handleTabPress'),globals).callback;
-  callback('friends',false);assert.deepEqual(calls,['cancel-preload','event','navigate']);callback('friends',true);assert.equal(calls.at(-1),'event');assert.equal(calls.includes('pair'),false);
+  callback('friends',false);assert.deepEqual(calls,['prioritize-input','event','navigate']);callback('friends',true);assert.equal(calls.at(-1),'event');assert.equal(calls.includes('pair'),false);
 });
 test('all six Affection options prompt while unpaired; paired users enter their selected interaction normally',()=>{
   const h=hooks(),paths=[],labels=['cuddle','kiss','miss_you','hug','spicy','gratitude'];let data={...snapshot(),affectionInbox:[],unread:{affection:0},serverNow:'2026-10-14T00:00:00Z'};
@@ -169,23 +194,27 @@ test('external pairing uses fresh bootstrap rather than cached friends; backgrou
   const h=modalHarness();h.render();assert.equal(h.refreshes.length,1);h.background('background');h.intervals.forEach(fn=>fn());assert.equal(h.refreshes.length,1);
   h.background('active');assert.equal(h.refreshes.length,2);h.setData({...snapshot(),partner:{id:'alex',display_name:'Alex',avatar_url:partner.avatarUrl,is_default_avatar:false},pairVersion:'confirmed'});h.render();assert.deepEqual(h.paths,[]);assert.equal(h.render().type,'Connected');h.h.unmount();assert.equal(h.intervals.size,0);
 });
-test('success Continue waits only when the shared bootstrap needs refresh; repeated or stale continuations cannot pop twice',async()=>{
-  for(const reason of ['confirmed','offline','unmount']){
+test('confirmed success closes without another bootstrap, including offline; repeated or stale continuations cannot pop twice',async()=>{
+  for(const reason of ['confirmed','offline','unmount','identity','unfocused','revoked-settings']){
     const h=hooks(),paths=[],invitations=[],request=deferred();let data=snapshot(),refreshes=0;
-    const receipt={ownerId:'me',self:{userId:'me',name:'Sam'},partner:{userId:'alex',name:'Alex'}};
+    let epoch=1,focused=true;
+    const receipt={ownerId:'me',epoch:1,self:{userId:'me',name:'Sam'},partner:{userId:'alex',name:'Alex'}};
     const module=load('apps/mobile/src/components/onboarding/partner-connected-screen.tsx',{
-      react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'@react-navigation/native':{useIsFocused:()=>true},
+      react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'@react-navigation/native':{useIsFocused:()=>focused,useNavigation:()=>({push(){}})},
+      '@react-navigation/native-stack':{createNativeStackNavigator:()=>({Navigator:'Navigator',Screen:'Screen'})},
+      '@/components/notifications/notification-preferences-screen':{NotificationPreferencesScreen:'Preferences'},
+      '@/lib/pairing-notification-return':{completePairingNotificationReturn(){}},'@/lib/main-navigation-options':{MAIN_CARD_OPTIONS:{}},
       'expo-router':{router:{canGoBack:()=>true,back:()=>paths.push('back'),replace:path=>paths.push(path)}},
-      './partner-pairing-ui':{PairingConnectedPage:'Connected'},'@/lib/partner-pairing':{readPartnerConnection:()=>receipt},
+      './partner-pairing-ui':{PairingConnectedPage:'Connected'},'@/lib/partner-pairing':{readPartnerConnection:()=>receipt,consumePartnerConnection(){}},
       '@/lib/notification-invitation':{inviteNotificationsAfterPairing:(...args)=>invitations.push(args)},
       '@/lib/burrow-store':{getBurrowSnapshot:()=>({data}),refreshBurrowAfterCurrent:()=>{refreshes++;return request.promise;}},
-      '@/lib/session-lifecycle':{sessionEpoch:()=>1},'@/lib/overlay-presence':{registerOverlay:()=>()=>{}},'react-native':{View:'View',Text:'Text',Pressable:'Button'},
+      '@/lib/session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=> 'me'},'@/lib/overlay-presence':{registerOverlay:()=>()=>{}},'react-native':{View:'View',Text:'Text',Pressable:'Button'},
     });
-    const render=()=>h.render(module.PartnerConnectedScreen),next=render().props.onContinue;next();next();assert.equal(refreshes,1);
-    if(reason==='confirmed')data={...data,partner:{id:'alex'}};else if(reason==='unmount')h.unmount();
-    request.resolve();await flush();assert.deepEqual(paths,reason==='confirmed'?['back']:[]);
-    assert.deepEqual(invitations,reason==='confirmed'?[['me','alex']]:[]);
-    if(reason==='offline'){assert.equal(render().props.busy,false);assert.ok(render().props.error.includes('Reconnect'));}
+    const render=()=>h.render(module.PartnerConnectedContent),next=render().props.onContinue;
+    if(reason==='confirmed')data={...data,partner:{id:'alex'}};if(reason==='unmount')h.unmount();if(reason==='identity')epoch++;if(reason==='unfocused'){focused=false;render();}
+    if(reason==='revoked-settings'){const cancel=render().props.onInvalidated;focused=false;render();cancel();render();assert.deepEqual(paths,[]);focused=true;render();}
+    next();next();assert.equal(refreshes,0);request.resolve();await flush();assert.deepEqual(paths,['confirmed','offline','revoked-settings'].includes(reason)?['back']:[]);
+    assert.deepEqual(invitations,[],'notification subflow finishes before this source continuation; never queue a global post-close invitation');
     h.unmount();
   }
 });

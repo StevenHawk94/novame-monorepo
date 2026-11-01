@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js'
+import { PROFILE_NAME_MAX_LENGTH } from '@novame/domain'
 import { verifyToken } from '@/lib/auth-guard'
 
 export const runtime = 'edge'
@@ -10,7 +11,7 @@ const DEFAULT_AVATAR_IDS = new Set([
 
 function getDisplayNameFromEmail(email) {
   if (!email) return null
-  return (email.split('@')[0] || '').slice(0, 15)
+  return (email.split('@')[0] || '').slice(0, PROFILE_NAME_MAX_LENGTH)
 }
 
 function getSupabaseAdmin() {
@@ -130,7 +131,10 @@ export async function POST(request) {
 
     const updates = { updated_at: new Date().toISOString() }
     if (body.displayName !== undefined) {
-      updates.display_name = body.displayName ? String(body.displayName).slice(0, 20) : body.displayName
+      if (body.displayName !== null && (typeof body.displayName !== 'string' || body.displayName.length > PROFILE_NAME_MAX_LENGTH)) {
+        return Response.json({ error: `Name must be ${PROFILE_NAME_MAX_LENGTH} characters or fewer` }, { status: 400 })
+      }
+      updates.display_name = body.displayName
     }
     if (body.birthday !== undefined) updates.birthday = body.birthday
     if (body.defaultAvatarId !== undefined) {

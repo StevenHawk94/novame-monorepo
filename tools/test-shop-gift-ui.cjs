@@ -40,7 +40,7 @@ test('failed local persistence leaves Claim retryable; no accidental replace or 
  assert.ok(render().some(n=>n.props?.accessibilityRole==='alert'));assert.equal(h.claims.length,0);
  h.setError(false);render().find(n=>n.props?.accessibilityLabel==='Claim gift').props.onPress();assert.deepEqual(h.claims,[{id:'1',replace:false}]);
 });
-test('Shop badge counts actual prepared pending gift IDs, not a notification receipt; 12 remains 12',()=>{
+test('Shop badge restores known pending gifts before art is ready; exact IDs drive claims, and 12 remains 12',()=>{
  let ready=false;const api=load('apps/mobile/src/lib/burrow-attention.ts',{
   react:{},'./storage':{storage:{getString(){}}},'../shared/storage/keys':{kBurrowAttention:{keyFor:x=>x}},
   './session-lifecycle':{sessionUserId:()=> 'A',subscribeSessionIdentity(){}},'./burrow-presentation':{adventureHasArrived:()=>false},
@@ -49,9 +49,9 @@ test('Shop badge counts actual prepared pending gift IDs, not a notification rec
  });
  const data={profile:{id:'A'},partner:{id:'B'},pairVersion:'v1',pairAccessVerified:true,serverNow:'2026-10-19',localDate:'2026-10-19',
   gifts:Array.from({length:12},(_,i)=>({id:String(i),sender_id:'B'})),unread:{gifts:12},quests:{quests:[]}};
- assert.equal(api.burrowAttentionCounts(data).tabs.shop,0);ready=true;assert.equal(api.burrowAttentionCounts(data).tabs.shop,12);
+ assert.equal(api.burrowAttentionCounts(data).tabs.shop,12);assert.equal(api.notificationContentReady(data,'gifts'),false);ready=true;assert.equal(api.burrowAttentionCounts(data).tabs.shop,12);
  assert.equal(api.burrowAttentionCounts(data).tabs.index,0);data.gifts.shift();assert.equal(api.burrowAttentionCounts(data).tabs.shop,11);
- data.pairAccessVerified=false;assert.equal(api.burrowAttentionCounts(data).tabs.shop,0);
+ data.pairAccessVerified=false;assert.equal(api.burrowAttentionCounts(data).tabs.shop,12);assert.equal(api.notificationContentReady(data,'gifts'),false,'restored reminder does not open private content or authorize claims');
  const {UpdateBadge}=load('apps/mobile/src/components/burrow/update-badge.tsx',{
   'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{StyleSheet:{create:x=>x},Text:'Text',View:'View'},'@/lib/burrow-attention':api});
  assert.equal(UpdateBadge({count:12,exact:true}).props.children.props.children,'12');

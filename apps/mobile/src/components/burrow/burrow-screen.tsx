@@ -44,6 +44,8 @@ import { useHomeEntry } from '@/lib/use-home-entry';
 import { registerOverlay } from '@/lib/overlay-presence';
 import { RoomSceneArt as RoomScene } from './room-scene-art';
 import { HomeArtScene } from './home-art-scene';
+import { HomeSyncFeedback } from './home-sync-feedback';
+import {useHomeRoomGuide,dismissHomeRoomGuide} from '@/lib/home-room-guide';
 import { DailyPlusBonus } from './daily-plus-bonus';
 import { AdventureNappingDialog } from './adventure-napping-dialog';
 import type { HomeWalletAnchor } from '@/lib/daily-plus-bonus';
@@ -144,6 +146,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   const isTab=asTab||['home','quests','moments'].includes(section);
   const openBurrow=(destination:BurrowSection,extra?:Record<string,string>)=>navigateToBurrow(destination,extra,!isTab);
   const focused = useIsFocused();
+  const roomGuide=useHomeRoomGuide(section==='home');
   const focusedRef = useRef(focused); focusedRef.current = focused;
   const retainedPage=section==='home'?'home':section==='affection'?'affection':section==='adventure'?'adventure':section==='partner_room'?'partner_room':asTab&&['burrow','quests','shop','moments','collection'].includes(section)
     ? section as 'burrow'|'quests'|'shop'|'moments'|'collection' : undefined;
@@ -366,8 +369,8 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
           photos={data.roomPhotos?.filter(photo=>photo.ownerId===owner)}
           sleeping={{mine:data.sharedRoom.mySleeping,partner:data.sharedRoom.partnerSleeping}} onSlot={slot=>{
           if(slot==='bed')act(`sleep:${!data.sharedRoom.mySleeping}`,key=>setRoomSleep(!data.sharedRoom.mySleeping,key));
-          else if(slot==='bunny'&&owner)act(`food:${owner}`,key=>refillRoomNeed(owner,'food',key));
-          else if(slot==='vase'&&owner)act(`water:${owner}`,key=>refillRoomNeed(owner,'water',key));
+          else if(slot==='bunny'&&owner)act(`food:${owner}`,key=>refillRoomNeed(owner,'food',key,now));
+          else if(slot==='vase'&&owner)act(`water:${owner}`,key=>refillRoomNeed(owner,'water',key,now));
           else if(slot==='frame')setFrameSheetOpen(true);
           else if(slot==='couple_doll')setToyOpen(true);
           else if(slot==='doll_photo')openToyPhoto();
@@ -375,8 +378,8 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
           else if(slot==='music_player')Alert.alert('Your person’s radio','Choose background music from the radio in your own room.');
         }} />
         {section!=='our_room'&&<View style={s.row}>
-          <Action label={`🥕 Food ${Math.round(needs.food)}%`} disabled={busy||needs.food>=100} onPress={()=>owner&&act(`food:${owner}`,key=>refillRoomNeed(owner,'food',key))}/>
-          <Action label={`💧 Water ${Math.round(needs.water)}%`} disabled={busy||needs.water>=100} onPress={()=>owner&&act(`water:${owner}`,key=>refillRoomNeed(owner,'water',key))}/>
+          <Action label={`🥕 Food ${Math.round(needs.food)}%`} disabled={busy||needs.food>=100} onPress={()=>owner&&act(`food:${owner}`,key=>refillRoomNeed(owner,'food',key,now))}/>
+          <Action label={`💧 Water ${Math.round(needs.water)}%`} disabled={busy||needs.water>=100} onPress={()=>owner&&act(`water:${owner}`,key=>refillRoomNeed(owner,'water',key,now))}/>
         </View>}
         {section==='home'?<>
           <View style={s.row}><Action label="Send love" onPress={()=>openBurrow('affection')}/><Action secondary label={adventureHasArrived(adventure,now)?'🔴 Adventure · Ready':adventure?'Adventuring…':'Adventure'} onPress={()=>openBurrow('adventure')}/></View>
@@ -496,6 +499,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
         timeZone={data?.profile.timezone_name} now={now}
         balance={data?.wallet.balance??null} slots={homeSlots} photos={homeVisual?.roomPhotos??data?.roomPhotos} ownerId={data?.profile.id??''}
         onWalletAnchor={setWalletAnchor}
+        roomGuide={!!roomGuide} onDismissRoomGuide={()=>{if(roomGuide)dismissHomeRoomGuide(roomGuide);}}
         away={adventureIsAway(adventure,now)} busy={busy} updates={attention}
         pullToPeekEnabled={focused&&!!homeVisual&&!homeEntering&&!modalOpen}
         onToyInteract={()=>openHomeInteraction('toy')} onToyPhoto={()=>openHomeInteraction('toy')}
@@ -507,11 +511,11 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
           openBurrow('adventure');
         }}
         onLetter={()=>openHomeInteraction('letter')}
-        onBurrows={()=>openBurrow('burrow')}
+        onBurrows={()=>openBurrow('partner_room')}
         onSlot={homeSlot}/></View>
       :<>{section!=='burrow'&&section!=='moments'&&section!=='quests'&&!adventureEntry&&!adventureLogged&&!(section==='adventure'&&adventure?.status==='in_progress')&&<View style={[s.header,{paddingVertical:12},section==='shop'&&shopStyles.topHeader]}>{!isTab&&<BurrowBackButton onPress={()=>router.back()}/>}<Text style={[s.heading,['friends_room','game_room','memories_room','collection'].includes(section)&&ROOM_TITLE_STYLE,section==='shop'&&shopStyles.topTitle]}>{titles[section]}</Text>{data&&section!=='friends_room'&&<CoinWallet balance={data.wallet.balance} disabled={section==='carrot_shop'} onPress={()=>openBurrow('carrot_shop')}/>}</View>}
       {!data?<View style={s.loading}>{loading?<ActivityIndicator color="#FFF1DB"/>:<Text style={s.creamCopy}>Your burrow needs a connection to load.</Text>}</View>:<PageScrollView key={section} style={{flex:1}} onLayout={()=>markHomeEntryAsset('burrow-layout',attempt)} contentContainerStyle={section==='burrow'?s.mapContent:[adventureEntry?adventureStyles.entryScroll:section==='quests'?s.mapContent:s.content,{paddingBottom:adventureEntry?insets.bottom:isTab?24:insets.bottom+24}]} {...burrowPageScrollBehavior(section)} refreshControl={section==='burrow'||section==='carrot_shop'||section==='quests'?undefined:<RefreshControl refreshing={pullRefreshing} onRefresh={()=>{setPullRefreshing(true);void refreshBurrow().finally(()=>setPullRefreshing(false));}} tintColor="#FFF1DB"/>}>{content()}</PageScrollView>}</>}
-      {error&&<View style={[s.error,section==='home'&&s.homeError]} accessibilityRole="alert"><Text style={s.body}>{burrowErrorMessage(error)}</Text><Action secondary label="Refresh" disabled={busy||loading} onPress={()=>void refreshBurrow()}/></View>}
+      {section==='home'?(!roomGuide&&<HomeSyncFeedback/>):error&&<View style={s.error} accessibilityRole="alert"><Text style={s.body}>{burrowErrorMessage(error)}</Text><Action secondary label="Refresh" disabled={busy||loading} onPress={()=>void refreshBurrow()}/></View>}
       {busy&&<View style={s.busy} pointerEvents="none"><ActivityIndicator color="#FFF"/><Text style={s.creamCopy}>Saving your little moment…</Text></View>}
       {(section==='burrow'||(adventureEntry&&!isTab))&&<BurrowBackButton onPress={()=>router.canGoBack()?router.back():openBurrow('home')} style={{position:'absolute',top:insets.top+12,left:18,zIndex:10}}/>}
     </View>
@@ -567,7 +571,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
         <Text style={{fontSize:82,textAlign:'center'}}>{careKind==='food'?'🐰':'🌼'}</Text>
         <Text style={s.body}>{careKind==='food'?'A little snack will bring their energy back.':'A gentle watering keeps your flowers bright.'}</Text>
         {displayedCareProgress!==null&&<View style={s.progress}><View style={[s.progressFill,{width:`${Math.round(displayedCareProgress)}%`}]} /></View>}
-        <Action label={careKind==='food'?'Give a little snack':'Water gently'} disabled={busy} onPress={()=>{if(!data||!careKind)return;const kind=careKind;void haptics.light();void runBurrowAction(`${kind}:${data.profile.id}`,key=>refillRoomNeed(data.profile.id,kind,key)).then(ok=>{if(ok)setCareKind(null);});}}/>
+        <Action label={careKind==='food'?'Give a little snack':'Water gently'} disabled={busy} onPress={()=>{if(!data||!careKind)return;const kind=careKind;void haptics.light();void runBurrowAction(`${kind}:${data.profile.id}`,key=>refillRoomNeed(data.profile.id,kind,key,now)).then(ok=>{if(ok)setCareKind(null);});}}/>
         <Action secondary label="Later" disabled={busy} onPress={()=>setCareKind(null)}/>
       </View></View>
     </Modal>

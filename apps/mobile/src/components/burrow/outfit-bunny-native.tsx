@@ -78,7 +78,9 @@ export function NativeOutfitBunny({ outfit, width, height, style, animated = tru
     }); };
     verify();
     return () => { alive = false; cancelAnimationFrame(frame); };
-  }, [!!suite, painted, focused, width, height, canvas]);
+    // A cold surface may miss the bounded initial probe while the guide is
+    // covering it. Recheck on activation; a painted canvas exits above.
+  }, [!!suite, painted, focused, active, width, height, canvas]);
   useEffect(() => {
     let alive = true, changed = false;
     void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (alive && !changed) setReduceMotion(value); }).catch(() => {});
@@ -125,7 +127,7 @@ export function NativeOutfitBunny({ outfit, width, height, style, animated = tru
   // dispose a previously drawn image from a JS commit. The shared preparation
   // cache retains only two outfits, never all 95 layers (~570 MiB).
   return <View pointerEvents="none" style={[{ width, height }, style]}>
-    {!painted && <StaticOutfitBunny outfit={outfit} variant={variant} width={width} height={height} />}
+    {!painted && <StaticOutfitBunny outfit={outfit} variant={variant} width={width} height={height} entryPose />}
     {suite && <Canvas ref={canvas} style={{ position: 'absolute', left: 0, top: 0, width, height }}>
       <Group transform={[{ translateX: fit.x }, { translateY: fit.y }, { scale: fit.scale }]}>
         {layers.map(layer => {

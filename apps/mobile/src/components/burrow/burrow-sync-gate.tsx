@@ -11,7 +11,7 @@ import { configureAvatarPairRole } from '@/lib/avatar';
 import { releaseRoomScope } from '@/lib/release-room-api';
 import { afterUiSettles } from '@/lib/ui-idle';
 import { notifyGameRoomChanged } from '@/lib/burrow-game-room-cache';
-import { prewarmBurrowPages } from '@/lib/burrow-foreground-prewarm';
+import { prewarmBurrowPages, prewarmBurrowMoments } from '@/lib/burrow-foreground-prewarm';
 import { useHomeEntry } from '@/lib/use-home-entry';
 import { notifySurpriseChanged } from '@/lib/surprise-inbox';
 import { friendVisitLocal, warmFriendVisit } from '@/lib/friend-visit-local';
@@ -58,13 +58,18 @@ export function BurrowSyncGate() {
   const visit=data?.friendVisit?.version===2?data.friendVisit:null;
   const contentVersion=useMemo(()=>data?JSON.stringify((['games','journal','letters','moments','visits','adventure','gifts'] as const).map(kind=>notificationContentVersion(data,kind))):'',
     [data?.attention,data?.moments,data?.memoryEntries,data?.localDate,data?.profile.timezone_name,data?.friendVisit,data?.activeAdventure,data?.adventureResult,data?.adventurePlan,data?.gifts,data?.catalog,data?.giftCatalog,data?.partner?.display_name]);
+  const momentsVersion=data?notificationContentVersion(data,'moments'):'';
+  useEffect(()=>{
+    if(!enabled||entering)return;
+    return prewarmBurrowMoments();
+  },[enabled,entering,scope,momentsVersion,data?.pairAccessVerified]);
   useEffect(()=>{
     if(!enabled||!data){notificationReadiness.reset();return;}
     const ownerScope=notificationScope(data);
     // Essential notification I/O starts ahead of optional artwork/catalogue
     // jobs. No screen needs to mount and no click waits on this scheduler.
     const warm=()=>{const latest=getBurrowSnapshot().data;
-      if(AppState.currentState==='active'&&latest&&notificationScope(latest)===ownerScope)void prepareBurrowNotifications(latest);
+      if(AppState.currentState==='active'&&latest&&notificationScope(latest)===ownerScope)void prepareBurrowNotifications(latest,{pendingOnly:true});
     };
     let retry:ReturnType<typeof setInterval>|undefined;
     const activate=(state:string)=>{if(retry)clearInterval(retry);retry=undefined;
@@ -113,7 +118,7 @@ export function BurrowSyncGate() {
           .subscribe(status=>{if(status==='SUBSCRIBED'){onStatus(true);notifyPlushieTouchSignal(session.userId);}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))onStatus(false);});
         return {close:async()=>{await supabase.removeChannel(channel);}};
       },
-      invalidatePair:()=>{invalidateBurrowPair({retainSolo:true});invalidatePairingCache();},
+      invalidatePair:()=>{invalidateBurrowPair({retainSolo:true,revalidate:true});invalidatePairingCache();},
       refresh:async after=>{
         const epoch=sessionEpoch();
         const previous=getBurrowSnapshot().data;

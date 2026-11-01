@@ -19,8 +19,10 @@ import {invalidateMeStats,fetchMeStats} from '@/lib/me-stats';
 import {scheduleBurrowRefresh,getBurrowSnapshot} from '@/lib/burrow-store';
 import {unreadBurrowUpdateIds} from '@/lib/burrow-attention';
 import { BurrowMusicGate } from '@/components/burrow/burrow-music';
+import { useSceneSoundPreparation } from '@/lib/use-scene-sounds';
 import { AdventureArrivalGate } from '@/components/burrow/adventure-arrival-gate';
 import { BurrowSyncGate } from '@/components/burrow/burrow-sync-gate';
+import {BurrowNotificationLaunchGate} from '@/components/burrow/burrow-notification-launch-gate';
 import { PartnerConnectionGate } from '@/components/main/partner-connection-gate';
 import { GameSyncGate } from '@/components/burrow/game-sync-gate';
 import {PlushieTouchSyncGate} from '@/components/burrow/plushie-touch-sync-gate';
@@ -40,6 +42,7 @@ import {burrowDestinationId} from '@/lib/burrow-destination-model';
  */
 export default function MainLayout() {
   const majorUpdate = useMajorUpdateEnabled();
+  useSceneSoundPreparation(majorUpdate);
   useReflectSettlementRecovery();
   useEffect(() => {
     let active = true;
@@ -98,6 +101,7 @@ export default function MainLayout() {
           <Stack.Screen name="insufficient-coins" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="pair-partner" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="partner-connected" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#572B1A' } }} />
+          <Stack.Screen name="pairing-notification-settings" options={MAIN_CARD_OPTIONS} />
           <Stack.Screen name="burrow-detail" getId={burrowDestinationId} options={({ route }) => burrowDetailOptions(route.params as Record<string, unknown>)} />
           <Stack.Screen name="affection-detail" options={{ contentStyle: { backgroundColor: '#ED8390' } }} />
           <Stack.Screen name="game-room" />
@@ -155,6 +159,7 @@ export default function MainLayout() {
         <AdventureArrivalGate />
         <SurpriseArrivalGate />
         <BurrowSyncGate />
+        {majorUpdate&&<BurrowNotificationLaunchGate/>}
         <GameSyncGate />
         {majorUpdate&&<PlushieTouchSyncGate/>}
         {majorUpdate && <PartnerConnectionGate />}

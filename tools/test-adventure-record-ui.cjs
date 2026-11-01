@@ -51,6 +51,7 @@ test('Adventure uses the new natural-ratio banner, local icons and exact copy wi
   assert.deepEqual(nodes(content).filter(n=>n.type==='Text').map(n=>n.props.children),[
     'Log a moment to begin','Write Freely','Anything worth remembering today',
     'Tap your day','Choose the moments that tell your day’s story.',
+    'Finish an adventure to find new decor for your room.',
   ]);
   assert.deepEqual(nodes(content).filter(n=>n.type==='Image').map(n=>n.props.source),['compass-art','write-art','tap-art']);
   nodes(content).filter(n=>n.type==='Image').forEach(n=>assert.equal(n.props.contentFit,'contain'));
@@ -68,6 +69,17 @@ test('Adventure uses the new natural-ratio banner, local icons and exact copy wi
   assert.match(parent,/\(section==='burrow'\|\|\(adventureEntry&&!isTab\)\)&&<BurrowBackButton/,'safe-area back navigation retained; Burrow cards also expose back');
   assert.match(parent,/onWrite=\{\(\)=>\{prefetchAdventureRewards\(data.adventureCollection\?\.enabled\);router.push\('\/\(main\)\/reflect-typing'/);
   assert.match(parent,/onTap=\{\(\)=>\{prefetchAdventureRewards\(data.adventureCollection\?\.enabled\);router.push\('\/\(main\)\/reflect-guided'/);
+});
+
+test('Adventure decor hint follows both actions in normal flow and stays outside their tap targets',()=>{
+ for(const width of [320,390,600,800]){
+  const tree=entryFixture({width})({onWrite(){},onTap(){}}),content=tree.props.children[1];
+  const hint=content.props.children.at(-1);
+  assert.equal(hint.type,'Text');assert.equal(hint.props.children,'Finish an adventure to find new decor for your room.');
+  assert.equal(hint.props.style.fontSize,14);assert.equal(hint.props.style.textAlign,'center');
+  assert.equal(hint.props.style.position,undefined);assert.equal(hint.props.numberOfLines,undefined,'small screens may wrap rather than truncate');
+  assert.ok(nodes(content).filter(n=>n.type==='Button').every(button=>!nodes(button).includes(hint)));
+ }
 });
 
 test('Adventure content follows the banner without consuming tall-screen space; short screens retain scrolling',()=>{
@@ -153,6 +165,15 @@ test('Tap Your Day uses the same fixed soil on selection and note phases without
   assert.match(source,/backgroundColor: ADVENTURE_LOG_BACKGROUND/);
   assert.doesNotMatch(source,/ExpoImage|BURROW_BACKGROUNDS|styles.scrim/);
   assert.match(source,/phase === 'steps'/);assert.match(source,/phase === 'note'/);
+});
+
+test('Write Freely removes sharing copy without changing paired or private draft sharing',()=>{
+ for(const paired of [false,true])for(const shared of [false,true]){
+  const h=journalHarness('ios',paired,{body:'My day',shared}),tree=h.render();
+  assert.equal(nodes(tree).some(n=>n.type==='Text'&&String(n.props.children).includes('Your partner can see this entry')),false);
+  nodes(tree).find(n=>n.type==='Button').props.onPress();
+  assert.equal(h.calls[0].shareToPartner,paired&&shared);h.unmount();
+ }
 });
 
 test('Tap Your Day note page has no sharing row and preserves existing draft privacy',()=>{

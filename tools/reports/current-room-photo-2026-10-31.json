@@ -1,0 +1,67 @@
+{
+  "date": "2026-10-31",
+  "scope": "Current Home/partner-room frame and static Plushie photo visibility, last-good replacement and camera fallback",
+  "approval": {
+    "implementation": "User confirmed the proposed repair, adding that the last successful photo must remain until the new photo is ready, and asked to start implementation.",
+    "productionMigration": false,
+    "apiDeployment": false,
+    "appRelease": false
+  },
+  "diagnosis": [
+    "Read-only production inspection found mutually paired test accounts with all four frame/doll uploads committed and their objects present in burrow-room-photos. No production photo bytes were downloaded or changed.",
+    "The frame uploaded before pairing retained Solo scope; the old frame reader required current-pair scope. The personal doll reader already allowed the current reciprocal partner, explaining asymmetric frame versus Plushie visibility.",
+    "An older DTO may include Solo and current-pair frame rows. Array.find can select an older frame; isolated SQL reproduced two eligible rows and inconsistent current selection.",
+    "Old client private rendering had no target-scoped last-native-displayed pointer. New metadata or a failed new image could remove the old image before replacement was renderable. SVG success and failure handling differs from Expo image rendering."
+  ],
+  "implementation": {
+    "candidateMigration": "supabase/migrations/20261031000298_current_personal_frame_visibility.sql",
+    "candidateMigrationSha256": "7ee57993b1b1460a1f476b4d1aec0fcbc1b411be761ec4bfd6be3236267cb36d",
+    "frameSelection": "One frame per owner, selected from Solo or current reciprocal-pair rows, ordered updated_at DESC then UUID DESC. v2 bootstrap and current-photo reader share the selector. Client selector matches and preserves durable pending local intents.",
+    "access": "Only self/current reciprocal partner can read that current frame. No third-party, one-way, former-partner or partner-history access. Prior-relationship frames are not resurrected. Existing frame History and immutable Touch Note protocols remain separate.",
+    "display": "Current room surfaces explicitly opt in. The same owner/target/scope last-good image remains beneath an invisible new candidate until Expo/SVG native load acknowledgement; failed downloads and bounded retries do not discard it. Same-file cloud receipt adoption does not require a nonexistent second native load event.",
+    "revocation": "Authoritative deletion, verified access revocation, account change or relationship generation change remove display pointers immediately. Cached metadata never grants pairAccessVerified.",
+    "cache": "One existing private byte cache. Managed user metadata key burrow_room_photo_display:v1 stores at most 40 version/target/scope pointers, no signed URLs, storage paths or image bytes. Same-file leases keep visible old versions during replacement; evicted targets release leases. Shared downloads are not cancelled merely because one subscriber unmounts.",
+    "unchanged": "No prices, wallets, inventory, membership, upload quotas, cleanup timings, room ownership, rewards, notification eligibility, launch priority, native dependencies or permanent image assets changed. No new polling/channel/page pool."
+  },
+  "verification": {
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1744, "failed": 0, "log": "/private/tmp/burrow-current-photo-domain-accepted.log"},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0, "log": "/private/tmp/burrow-room-photo-types-accepted.log"},
+    "isolatedSql": {
+      "command": "BURROW_PGLITE_PATH=<existing isolated runtime>/dist/index.js node --test tools/test-current-frame298-database.mjs",
+      "passed": 5,
+      "failed": 0,
+      "beforeFix": "5 failed, including two concrete visibility/selection counterexamples; missing new helper also contributes to baseline failures, not five independent business bugs.",
+      "checks": ["pre-pair Solo frame visible to current reciprocal partner", "newest eligible frame unique for both users", "third/former/one-way rejection", "prior-relationship history not resurrected", "all existing public table JSON rows unchanged by migration", "unrelated RPC definitions/ACL unchanged", "three affected functions service_role-only"],
+      "log": "/private/tmp/burrow-photo-db298-final.log"
+    },
+    "focusedRendererAndHistoryRegression": {"passed": 31, "failed": 0, "overlapsDomainGate": true, "log": "/private/tmp/burrow-photo-immutable-final.log"},
+    "storeAndDisplayIntegration": {"passed": 24, "failed": 0, "overlapsDomainGate": true, "log": "/private/tmp/burrow-photo-store-final.log"},
+    "catalogCheck": {"command": "pnpm catalog:check", "exitCode": 0, "catalogChangedByThisTask": false},
+    "diffCheck": {"command": "git diff --check", "exitCode": 0},
+    "native": {
+      "environment": "Dedicated iPhone 13 Pro Max simulator, iOS 26.2; existing compiled QA host with minified non-development Hermes bundle, not a new App Store build",
+      "data": "Synthetic red/green fixture images and synthetic owner/pair only; real RoomPhoto, DollPhotoPreview, PlushieFaceMask, shared cache, display projection and resource hook. Business API stubbed offline, not production end-to-end sync.",
+      "finalBundleBuildLog": "/private/tmp/burrow-current-photo-native-final.log",
+      "qaSource": "outputs/current-room-photo-2026-10-31/",
+      "observed": ["old cached image visibly rendered by Expo frame and both SVG face surfaces", "failed new version retains old visible image", "successful candidate changes frame and both face surfaces to green", "unrelated native page remains visible/clickable and return preserves photos", "authoritative deletion shows Camera in frame and face, not blank blue", "access revocation clears photos immediately", "kill/relaunch and QA reinstall/container relocation retain the last successful green version while newer requested version is unavailable"],
+      "finalState": {"stage": "failure", "frame": {"requested": "2026-11-01T10:00:00Z", "displayed": "2026-10-31T10:00:00Z"}, "doll": {"requested": "2026-11-01T10:00:00Z", "displayed": "2026-10-31T10:00:00Z"}},
+      "finalSourceHashes": {
+        "room-photo.tsx": "0a66f1bc8c2c620c94cd4fb03ad85b3ee5b5c1dbaaf252e240887885e6c913d5",
+        "doll-photo-preview.tsx": "dfee8429910b98fb942975fa9315f334f36ed784bf47d6cfdf7e0d53484d4a0b",
+        "plushie-face-mask.tsx": "908c57542b5a57acc0b0686dfdb2f1595501b2a2cc2413df1c07bb434581d84a",
+        "room-photo-display.ts": "f115c6ad7f33b612427fcea952e702bd8e67ad8d5c2e43223f430fad104073ac",
+        "use-room-photo-uri.ts": "3efc5c4bd6ba46767b608551d6f56ae2fb7fe6c405b90de57491ce34546defcd",
+        "burrow-room-photo-cache.ts": "50e0f8d8778e75560228a018ec4b347214e54518d9200bb39556657798fb859a"
+      },
+      "limits": "Not physical-device, Android-native or all-device visual/performance certification. No full-app FPS benchmark or production account mutation was performed. Early QA fixture startup failure was a test-bundle __outputs asset-path mismatch, corrected only in ignored QA packaging."
+    }
+  },
+  "activation": {
+    "productionApplied": false,
+    "apiChangesRequired": "No new API route or DTO is required; existing authenticated v2/bootstrap and room-photo route call the replaced RPCs.",
+    "order": "Obtain production authorization, back up affected function definitions/grants, apply only 298 with pre/post protected-state checks, then enable new client by Metro reload or separately authorized release. Do not publish unrelated dirty changes.",
+    "rollback": "Restore captured previous RPC definitions/grants if needed; no photo/data rollback, deletion or re-upload.",
+    "client": "Code is locally complete; not released or deployed by this task. Existing installed production client cannot receive these rendering changes merely from a database/API deployment."
+  },
+  "standards": "docs/burrow-development-standards.md v1.80, section 8.3"
+}

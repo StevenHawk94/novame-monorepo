@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),ts=require('typescript'),{createHash}=require('node:crypto');
-const base=process.argv[2];assert.ok(base?.startsWith('/private/tmp/burrow-eas125-'));const files=[];
+const base=process.argv[2],version=process.argv[3];assert.ok(base?.startsWith('/private/tmp/burrow-eas'));assert.match(version??'',/^\d+\.\d+\.\d+$/,'Supply the approved release version');const files=[];
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())walk(file);else{assert.ok(!entry.isSymbolicLink(),'Unexpected symlink: '+file);files.push(path.relative(base,file));}}}walk(base);
 for(const file of files){
  assert.ok(!/^(\.git|\.vercel|\.pnpm-store|\.turbo|tools|docs|outputs|supabase|apps\/admin)\//.test(file),file);
@@ -12,9 +12,13 @@ for(const file of files){
  assert.deepEqual(fs.readFileSync(path.join(base,file)),fs.readFileSync(file),'Archive bytes differ from current workspace: '+file);
 }
 for(const required of ['package.json','pnpm-lock.yaml','pnpm-workspace.yaml','apps/mobile/app.json','apps/mobile/eas.json','apps/mobile/metro.config.js','apps/api/src/data/burrow-game-room-v1.json',
+ 'apps/mobile/assets/icon.png','apps/mobile/assets/icon-transparent.png','apps/mobile/assets/notification-icon.png','apps/mobile/assets/branding/manifest.json',
+ 'apps/mobile/plugins/with-mobile-branding.js','apps/mobile/plugins/branding-assets.cjs',
+ 'apps/mobile/modules/coin-haptics/ios/CoinHapticsModule.swift','apps/mobile/modules/coin-haptics/android/src/main/java/com/burrow/coinhaptics/CoinHapticsModule.kt',
+ 'apps/mobile/modules/monster-audio/ios/MonsterAudioModule.swift','apps/mobile/modules/monster-audio/android/src/main/java/com/burrow/monsteraudio/MonsterAudioModule.kt',
  'apps/mobile/modules/adventure-video/ios/BurrowAdventureVideoModule.swift','apps/mobile/modules/tiktok-events/ios/TikTokEventsModule.swift',
  'apps/mobile/modules/widget-sync/ios/WidgetSyncModule.swift'])assert.ok(files.includes(required),'Required archive input missing: '+required);
-assert.equal(JSON.parse(fs.readFileSync(path.join(base,'apps/mobile/app.json'),'utf8')).expo.version,'1.0.25');
+assert.equal(JSON.parse(fs.readFileSync(path.join(base,'apps/mobile/app.json'),'utf8')).expo.version,version);
 let resolved=0;
 for(const file of files.filter(f=>f.startsWith('apps/mobile/')&&/\.(tsx?|jsx?|cjs|mjs)$/.test(f))){
  const ast=ts.createSourceFile(file,fs.readFileSync(path.join(base,file),'utf8'),ts.ScriptTarget.Latest,true);
@@ -27,4 +31,4 @@ for(const file of files.filter(f=>f.startsWith('apps/mobile/')&&/\.(tsx?|jsx?|cj
   }ts.forEachChild(node,visit);
  }visit(ast);
 }
-console.log(JSON.stringify({files:files.length,resolvedAssetReferences:resolved,bytes:files.reduce((n,f)=>n+fs.statSync(path.join(base,f)).size,0),version:'1.0.25',rootIgnoreApplied:true,secretsAndLocalOutputsExcluded:true,customNativeModulesIncluded:true,sourceManifest:createHash('sha256').update(files.sort().map(f=>f+':'+createHash('sha256').update(fs.readFileSync(path.join(base,f))).digest('hex')).join('\n')).digest('hex')}));
+console.log(JSON.stringify({files:files.length,resolvedAssetReferences:resolved,bytes:files.reduce((n,f)=>n+fs.statSync(path.join(base,f)).size,0),version,rootIgnoreApplied:true,secretsAndLocalOutputsExcluded:true,customNativeModulesIncluded:true,sourceManifest:createHash('sha256').update(files.sort().map(f=>f+':'+createHash('sha256').update(fs.readFileSync(path.join(base,f))).digest('hex')).join('\n')).digest('hex')}));

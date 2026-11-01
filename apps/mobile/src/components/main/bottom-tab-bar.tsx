@@ -12,12 +12,13 @@ import { useHomeEntry } from '@/lib/use-home-entry';
 import { markHomeEntryAsset } from '@/lib/home-entry-readiness';
 import { yieldDownloadQueueForInteraction } from '@/lib/download-queue';
 import { useBurrowTabAttention } from '@/lib/burrow-tab-attention';
-import { UpdateBadge } from '../burrow/update-badge';
+import { UpdateBadge, tabUpdateBadgeSize } from '../burrow/update-badge';
 import { homeTabBarHeight, HOME_TAB_BAR_TOP_SPACE } from '@/lib/burrow-home-layout';
 import { retainedTabRoot } from '@/lib/retained-tab-layers';
 import { cancelBurrowPageEntry, enterBurrowPage } from '@/lib/burrow-page-entry';
-import { stageForegroundJobs } from '@/lib/ui-idle';
+import { stageSpeculativeJobs } from '@/lib/speculative-preload';
 import { uiWorkPriority } from '@/lib/ui-work-priority';
+import {useHomeRoomGuide,dismissHomeRoomGuide} from '@/lib/home-room-guide';
 
 /** Burrow tabs use only the current neutral/selected artwork below. */
 const BURROW_TABS = [
@@ -38,11 +39,11 @@ export function BottomTabBar({ state, navigation, retainedHome = false }: Bottom
   const { width } = useWindowDimensions();
   const activeRoute = state.routes[state.index];
   const activeRouteName = activeRoute?.name ?? 'index';
+  const roomGuide=useHomeRoomGuide(activeRouteName==='index');
   const underlayRootName = retainedTabRoot(state)?.name ?? 'index';
   const routesByName = new Map<string, (typeof state.routes)[number]>();
   state.routes.forEach((r) => routesByName.set(r.name, r));
   const preloadedTabs = useRef(new Set<string>());
-  const stopPreloading = useRef<(() => void) | null>(null);
   const [appIsActive, setAppIsActive] = useState(AppState.currentState === 'active');
 
   useEffect(() => {
@@ -59,26 +60,23 @@ export function BottomTabBar({ state, navigation, retainedHome = false }: Bottom
     ) return;
     const preloadOrder = ['quests','burrow','shop','friends','collection'];
 
-    const cancel = stageForegroundJobs(preloadOrder.filter(name => !preloadedTabs.current.has(name))
+    const cancel = stageSpeculativeJobs(preloadOrder.filter(name => !preloadedTabs.current.has(name))
       .map((routeName, index) => ({ delayMs: TAB_PRELOAD_START_DELAY_MS + index * TAB_PRELOAD_SETTLE_MS, run: () => {
         try { navigation.preload(routeName); preloadedTabs.current.add(routeName); }
         catch (error) { console.warn('[tabs] background preload skipped:', routeName, error); }
       } })));
-    stopPreloading.current = cancel;
 
     const memorySub = AppState.addEventListener('memoryWarning', cancel);
 
     return () => {
       cancel();
       memorySub.remove();
-      if (stopPreloading.current === cancel) stopPreloading.current = null;
     };
   }, [activeRouteName, appIsActive, homeEntryPending, navigation]);
 
   const commitTabPress = (routeName: string, isFocused: boolean) => {
     // A real user action always outranks speculative background mounting.
     if (!isFocused) {
-      stopPreloading.current?.();
       yieldDownloadQueueForInteraction();
     }
     void haptics.pageOpen();
@@ -115,12 +113,14 @@ export function BottomTabBar({ state, navigation, retainedHome = false }: Bottom
         {
           paddingBottom: insets.bottom,
           backgroundColor: '#FFF2DF',
-          borderTopColor: 'rgba(90,74,50,0.12)',
+          // Keep the exact footer geometry; only suppress its separator while
+          // the adjacent Home/Tab guide surfaces form one continuous scrim.
+          borderTopColor: roomGuide ? 'transparent' : 'rgba(90,74,50,0.12)',
           height: homeTabBarHeight(width, insets.bottom),
         },
       ]}
     >
-      <View key={attempt} style={[styles.row, styles.burrowRow]} onLayout={() => markHomeEntryAsset('tabs-layout', attempt)}>
+      <View key={attempt} accessibilityElementsHidden={!!roomGuide} importantForAccessibility={roomGuide?'no-hide-descendants':'auto'} style={[styles.row, styles.burrowRow]} onLayout={() => markHomeEntryAsset('tabs-layout', attempt)}>
         {tabs.map((tab) => {
           const route = routesByName.get(tab.name);
           if (!route) return null;
@@ -132,6 +132,8 @@ export function BottomTabBar({ state, navigation, retainedHome = false }: Bottom
           return <BurrowTabButton key={route.key} name={tab.name} count={attention.tabs[tab.name] ?? 0} label={tab.label} isFocused={isFocused} attempt={attempt} onPress={() => handleTabPress(tab.name, routeIsFocused)} />;
         })}
       </View>
+      {roomGuide&&<Pressable accessibilityRole="button" accessibilityLabel="Dismiss room introduction" onPress={()=>dismissHomeRoomGuide(roomGuide)}
+        style={[StyleSheet.absoluteFillObject,{top:-StyleSheet.hairlineWidth,backgroundColor:'rgba(0,0,0,0.8)'}]}/>}
     </View>
   );
 }
@@ -151,7 +153,7 @@ function BurrowTabButton({ name, label, isFocused, attempt, onPress, count }: { 
   const scale = width / 900;
   return <Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: isFocused }} onPress={onPress} onLayout={() => markHomeEntryAsset(`tab:${name}`, attempt)} style={styles.burrowTab}>
     {({ pressed }) => <>
-      <View><HomeEntryImage asset={`tab:${name}`} source={isFocused || pressed ? burrowIcons[name].active : burrowIcons[name].inactive} style={[styles.burrowIcon, { width: 64 * scale, height: 64 * scale }]} contentFit="contain" /><UpdateBadge count={count} exact={name==='shop'} size={Math.max(18, 35 * scale)} /></View>
+      <View><HomeEntryImage asset={`tab:${name}`} source={isFocused || pressed ? burrowIcons[name].active : burrowIcons[name].inactive} style={[styles.burrowIcon, { width: 64 * scale, height: 64 * scale }]} contentFit="contain" /><UpdateBadge count={count} exact={name==='shop'} size={tabUpdateBadgeSize(width)} /></View>
       <Text style={[styles.burrowLabel, { fontSize: 23 * scale, lineHeight: 28 * scale }, (isFocused || pressed) && styles.burrowLabelActive]}>{label}</Text>
     </>}
   </Pressable>;

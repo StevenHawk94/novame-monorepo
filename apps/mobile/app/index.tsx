@@ -4,7 +4,7 @@ import { Redirect } from 'expo-router';
 
 import { getCurrentSession } from '@/lib/auth';
 import { hasSeenIntro } from '@/lib/onboarding';
-import { beginHomeEntry, getHomeEntryState } from '@/lib/home-entry-readiness';
+import { beginHomeEntry, getHomeEntryState,releaseColdLaunchBudget,coldLaunchRemainingMs } from '@/lib/home-entry-readiness';
 
 /**
  * Entry router. Home mounts beneath a short paint hand-off; image/network
@@ -32,10 +32,11 @@ type Route = 'main' | 'friends' | 'onboarding' | 'bootstrap' | 'signin';
 const SESSION_RESTORE_TIMEOUT_MS = 2000;
 
 async function getLaunchSession() {
-  return Promise.race([
+  let timer:ReturnType<typeof setTimeout>|undefined;
+  try{return await Promise.race([
     getCurrentSession(),
-    new Promise<null>((resolve) => setTimeout(() => resolve(null), SESSION_RESTORE_TIMEOUT_MS)),
-  ]);
+    new Promise<null>((resolve) => {timer=setTimeout(() => resolve(null), Math.min(SESSION_RESTORE_TIMEOUT_MS,coldLaunchRemainingMs()));}),
+  ]);}finally{if(timer!==undefined)clearTimeout(timer);}
 }
 
 export default function Index() {
@@ -65,6 +66,9 @@ export default function Index() {
         // recovery and always releases its UI within a few seconds.
         setRoute('bootstrap');
       }
+      // Home has adopted the cold budget (or onboarding owns a later, fresh
+      // entry). Never leave a stale reservation for a future navigation.
+      releaseColdLaunchBudget();
     })();
     return () => {
       cancelled = true;

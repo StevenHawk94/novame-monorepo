@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-31",
+  "scope": "Tame Monster slap asset onset cleanup and playback-path audit only. No API, economic, gesture, reward, BGM or other scene-sound changes.",
+  "original": {
+    "asset": "apps/mobile/assets/sound-effect/02_Cartoon_Slap.mp3",
+    "sha256": "fd227bfe8a46c9138d7b6ee6a4277f20f03c2e93f776ed9ecd83da3f319bc994",
+    "decodedDurationMs": 300,
+    "decodedFirstSampleAtMinus40dBMs": 2.2916666666666665,
+    "decodedFirstSampleAtMinus20dBMs": 9.854166666666666,
+    "trailingSilenceAtMinus45dBStartsMs": 170.104,
+    "containerStartSeconds": 0.023021,
+    "interpretation": "Decoded file does not contain a long leading silent section. Container timestamp/codec priming is not evidence of that much audible silence. Playback backend delay must be distinguished from asset onset. Original kept unchanged, with a local backup under outputs/monster-slap-audit-2026-10-31/."
+  },
+  "derived": {
+    "asset": "apps/mobile/assets/sound-effect/02_Cartoon_Slap_Attack.wav",
+    "sha256": "281c6c4937c6a3c7c5b7996d630285224626115c3d6550eb8a52ba78767289e5",
+    "losslessSourceSha256": "179e4b29b0460b040ce23a89925a036ce865b821ca998c26123b8b2590e1639f",
+    "format": "48000 Hz mono PCM16LE WAV",
+    "sourceSampleRange": [109, 8640],
+    "endFadeMs": 3,
+    "bytes": 17140,
+    "durationMs": 177.72916666666666,
+    "firstSampleAtMinus40dBMs": 0,
+    "peakLinear": 0.699951171875,
+    "interpretation": "Tight decoded PCM onset, no gain boost or clipping. Does not guarantee zero hardware output latency or audible onset on all devices. Retains the original transient/body rather than synthesizing a new effect."
+  },
+  "codeAudit": {
+    "existingPool": "Two bounded expo-audio players are prepared while Release Room is focused; not recreated on every hit. Latest valid hit preempts old playback. Unloaded/unavailable cues are skipped, never queued for late replay.",
+    "nativeIOS": "Installed expo-audio 1.1.1 AudioPlayer wraps AVPlayer. AudioModule Function(play) calls AVAudioSession.setActive(true) on each play; pause with keepAudioSessionActive=false schedules conditional deactivation. Rewind uses AVPlayerItem.seek.",
+    "scheduling": "The Promise microtask moves seek after new play dispatch, not onto a background thread. It does not eliminate synchronous native/session work or player start latency.",
+    "gesture": "SwipeAttackLayer uses runOnJS(true), updates React points and rebuilds SVG paths on gesture samples. This is another possible contributor; no audio-on/off native A/B was performed this turn, so sole causation is unproven.",
+    "priorEvidenceLimit": "Previous 20/20 native play-call evidence measures dispatch, not audible output or end-to-end audiovisual synchronization."
+  },
+  "proposalNotImplemented": {
+    "audio": "Page-scoped predecoded short-effect backend: iOS AVAudioEngine/AVAudioPlayerNode PCM buffer, Android SoundPool. Bounded latest-hit voice, no per-hit file load or media seek, existing mix/mute/private-focus/identity rules preserved.",
+    "visual": "Profile sound-on/off with identical continuous swipes, then move trajectory drawing off per-sample React renders if verified necessary. Keep all current qualification thresholds, 110ms hit boundary and 20-hit count.",
+    "release": "Native backend requires explicit confirmation, native rebuild and platform verification. It is not delivered by Metro reload or Vercel. No such native changes made in this turn."
+  },
+  "verification": {
+    "focusedTests": {"passed": 55, "failed": 0},
+    "domainRegression": {"command": "pnpm test:domain-isolation", "exitCode": 0, "passed": 1675, "failed": 0, "boundarySourceFiles": 527, "unsafeNativeImports": 0, "rawStorageKeys": 0},
+    "mobileTypecheck": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "nativeDecode": "macOS AVFoundation AVAudioFile decoded all 8531 PCM frames at 48000 Hz mono. File-format verification only, not the iOS app, audible playback or latency acceptance.",
+    "limitations": "No app-native audio A/B, actual speaker/Bluetooth latency, physical-device audio or continuous-swipe FPS acceptance this turn. Asset cleanup is not a completed jank fix."
+  },
+  "release": {"productionMutation": false, "deployed": false, "appBuiltOrPublished": false, "activation": "New client bundle/build required for the new local asset. No migration/API requirement."},
+  "sources": ["https://developer.android.com/reference/android/media/SoundPool", "https://developer.apple.com/documentation/avfaudio/avaudioplayernode"]
+}

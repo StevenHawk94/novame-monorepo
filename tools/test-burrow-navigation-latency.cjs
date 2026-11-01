@@ -43,7 +43,7 @@ function preloader(){
     react:h.react,'react-native':{AppState:{get currentState(){return foreground;},addEventListener:()=>({remove(){}})}},'@react-navigation/native':{useNavigation:()=>navigation},
     './burrow-attention':{useNotificationContentReady:()=>ready},
     './burrow-store':{getBurrowSnapshot:()=>({data:d})},'./session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=> 'me'},
-    './ui-idle':{stageForegroundJobs:batch=>{const own=batch.map(job=>({...job,live:true}));jobs.push(...own);return()=>own.forEach(job=>job.live=false);}},
+    './speculative-preload':{stageSpeculativeJobs:batch=>{const own=batch.map(job=>({...job,live:true}));jobs.push(...own);return()=>own.forEach(job=>job.live=false);}},
     './burrow-page-entry':{burrowPageIsReady:()=>ready},'./burrow-destination-model':model,
   });
   return {render:(source='home')=>h.render(()=>api.useBurrowDestinationPreload(source,focused,d)),calls,jobs,

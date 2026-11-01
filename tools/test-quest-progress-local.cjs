@@ -113,7 +113,7 @@ test('special milestones project once, survive stale data, serialize stage claim
 });
 
 function outboxHarness(options={}){
-  const time=clock(),calls=[],ratings=[],tickets=new Map(),values=options.values??new Map(),listeners=[];let data=bootstrap(),balance=100,rollbacks=0;
+  const time=clock(),calls=[],ratings=[],tickets=new Map(),values=options.values??new Map(),listeners=[];let data=bootstrap(),balance=100,rollbacks=0,pendingCare;
   const m=model(),progress=m.createQuestProgress({load:()=>JSON.parse(values.get('quests')??'null'),
     save:v=>values.set('quests',JSON.stringify(v)),changed:()=>{data=progress.project(data);listeners.forEach(fn=>fn());}});
   const projectStore={questProgress:progress,currentQuestData:()=>data,subscribeQuestProgress:fn=>{if(options.wake)listeners.push(fn);return()=>{};},
@@ -134,10 +134,23 @@ function outboxHarness(options={}){
     './session-lifecycle':{sessionUserId:()=>data.profile.id,subscribeSessionIdentity(){}},
     './coin-reward-store':coinStore,'./coin-operation-queue':load('apps/mobile/src/lib/coin-operation-queue.ts',{},time.globals),
     './official-rating-milestones':{recordRatingMilestone:(...args)=>ratings.push(args)},
+    './burrow-care-cooldown':{configureCarePending:fn=>{pendingCare=fn;}},
   },time.globals);
   return {api,time,calls,ratings,progress,values,get data(){return data;},get balance(){return balance;},get rollbacks(){return rollbacks;},
-    intent:progress.capture(data,'send_affection')};
+    pendingCare:(...args)=>pendingCare(...args),intent:progress.capture(data,'send_affection')};
 }
+test('daily care midnight captures a fresh unassigned quest fact; yesterday pending intent stays immutable without occupying today',()=>{
+ const delivery=deferred(),h=outboxHarness({send:()=>delivery.promise}),daily={...h.data,roomCare:{cadence:'daily'}};
+ const original={actorId:'a',ownerId:'a',careAction:'water',partnerId:'b',pairVersion:'v1',localDate:'2026-10-22',idempotencyKey:'old-water'};
+ h.api.enqueueRoomCareCommand(original);
+ assert.equal(h.pendingCare(daily,'a','water',Date.parse('2026-10-22T23:59:59Z')),true);
+ assert.equal(h.pendingCare(daily,'a','water',Date.parse('2026-10-23T00:00:00Z')),false);
+ h.api.enqueueRoomCareCommand({...original,localDate:'2026-10-23',idempotencyKey:'new-water'});
+ const rows=h.api.coinOperations.pending(),old=rows.find(r=>r.payload.idempotencyKey==='old-water'),fresh=rows.find(r=>r.payload.idempotencyKey==='new-water');
+ assert.equal(old.payload.localDate,'2026-10-22');assert.equal(old.quest.day,'2026-10-22');
+ assert.equal(fresh.payload.localDate,'2026-10-23');assert.equal(fresh.quest.day,'2026-10-23');assert.equal(fresh.quest.assignmentId,undefined);
+ assert.equal(h.pendingCare(daily,'a','water',Date.parse('2026-10-23T00:00:00Z')),true);
+});
 test('real monetary outbox credits immediately, persists intent before returning, and never sends Claim ahead of its completion',async()=>{
   const delivery=deferred(),h=outboxHarness({send:p=>p.action==='complete_affection'?delivery.promise:{reward:10}});
   const completion=h.api.submitCoinCommand('complete_affection',{idempotencyKey:'a'});

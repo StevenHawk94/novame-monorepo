@@ -61,6 +61,7 @@ export function burrowPageIsReady(entry: BurrowPageEntry = {}) {
   if (!data) return false;
   const scope = releaseRoomScope(data);
   if(entry.kind==='private'&&data.partner&&!data.pairAccessVerified)return false;
+  if(entry.kind==='affection'&&data.partner&&(!data.pairAccessVerified||(data.unread?.affection>0&&!data.affectionInbox.length)))return false;
   if((entry.kind==='journal'||entry.kind==='letter')&&data.partner&&!data.pairAccessVerified)return false;
   if(entry.kind==='journal'&&unreadBurrowUpdateIds(data,'journal').length&&(!cachedCoupleJournal(`${data.profile.id}:${data.pairVersion??'solo'}`)
     ||preparedCoupleJournalVersion(`${data.profile.id}:${data.pairVersion??'solo'}`)!==notificationContentVersion(data,'journal')))return false;
@@ -115,7 +116,8 @@ export function enterBurrowPage(entry: BurrowPageEntry, open: () => void) {
     const token = ++generation;
     publish({ pending: true, error: false });
     const prepare = async () => {
-      if (!currentData()||((entry.kind==='private'||entry.kind==='visit'||entry.kind==='game'||entry.kind==='journal'||entry.kind==='letter')&&currentData()?.partner&&!currentData()?.pairAccessVerified)) await refreshBurrow({ silent: true });
+      if (!currentData()||((entry.kind==='private'||entry.kind==='visit'||entry.kind==='game'||entry.kind==='journal'||entry.kind==='letter'||entry.kind==='affection')&&currentData()?.partner&&!currentData()?.pairAccessVerified)
+        ||entry.kind==='affection'&&!!currentData()?.unread?.affection&&!currentData()?.affectionInbox.length) await refreshBurrow({ silent: true });
       if (!valid(token)) return;
       const data = currentData();
       if (!data) throw new Error('entry_unavailable');

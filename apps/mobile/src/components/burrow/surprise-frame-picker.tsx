@@ -25,6 +25,7 @@ export function SurpriseFramePicker({userId,frame,photoUri,locked,continueTitle,
   const insets=useSafeAreaInsets(),window=useWindowDimensions();
   const previewSize=Math.min(230,window.width*.58,Math.max(110,window.height*.28));
   const thumbnailSize=Math.min(88,(Math.min(window.width,520)-60)/3-3);
+  const offerHeight=Math.max(34,Math.ceil(14*Math.max(1,window.fontScale||1)*1.55+12));
   const [guide,setGuide]=useState(()=>!hasSeenSurpriseGuide(userId));
   const [quickPreview,setQuickPreview]=useState(false);
   const [previewError,setPreviewError]=useState(false);
@@ -67,7 +68,7 @@ export function SurpriseFramePicker({userId,frame,photoUri,locked,continueTitle,
         <Image source={option.source} contentFit="contain" style={{width:thumbnailSize,height:thumbnailSize}}/>
         {frame===option.id&&<View style={s.check}><Feather name="check" size={12} color="#FFFFFF"/></View>}
         <Text style={s.label}>{surpriseFrameName(option.id)}</Text>
-        <View style={s.offer}><ShopItemPrice item={offers![option.id]}
+        <View testID="surprise-offer-slot" style={[s.offer,{height:offerHeight}]}><ShopItemPrice item={offers![option.id]}
           hasPlus={hasPlus} owned={false} fontSize={14} numberColor="#FFFFFF"/></View>
       </Pressable>}/>
     <View style={[s.footer,{paddingBottom:insets.bottom+12}]}>
@@ -99,10 +100,10 @@ const s=StyleSheet.create({
   hint:{fontSize:15,lineHeight:22,textAlign:'center',color:'#FFF0DA'},
   heading:{fontSize:23,fontWeight:'700',color:'#FFF0DA',textAlign:'center'},
   list:{flex:1,minHeight:0},grid:{paddingHorizontal:20,paddingVertical:8,gap:10},gridRow:{justifyContent:'space-between',gap:10},
-  frame:{width:'31%',alignItems:'center',borderWidth:1.5,borderColor:'transparent',borderRadius:17,paddingBottom:8,backgroundColor:'#c69063'},
+  frame:{width:'31%',alignSelf:'stretch',alignItems:'center',borderWidth:1.5,borderColor:'transparent',borderRadius:17,paddingBottom:8,backgroundColor:'#c69063'},
   selected:{borderColor:'#FFFFFF'},check:{position:'absolute',right:5,top:5,backgroundColor:'#4A2917',borderRadius:12,padding:4},
-  label:{color:'#FFFFFF',fontSize:13,lineHeight:18,textAlign:'center',paddingHorizontal:3},
-  offer:{minHeight:28,justifyContent:'center',alignItems:'center',marginTop:2},footerOffer:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},
+  label:{color:'#FFFFFF',fontSize:13,lineHeight:18,textAlign:'center',paddingHorizontal:3,minHeight:36,flexGrow:1},
+  offer:{height:34,justifyContent:'center',alignItems:'center',marginTop:2,flexShrink:0},footerOffer:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10},
   footer:{paddingTop:10,paddingHorizontal:20,gap:8,flexShrink:0},price:{fontSize:11,lineHeight:16,textAlign:'center',color:'#FFFFFF'},
   button:{backgroundColor:'#FFF0DA',minHeight:56,borderRadius:30,alignItems:'center',justifyContent:'center',paddingHorizontal:20},
   buttonText:{fontWeight:'700',fontSize:18,color:'#4A2917',textAlign:'center'},

@@ -48,7 +48,7 @@ test('yesterday cooldown, partner fertilizer, missing metadata and wrong relatio
  }
  const d=state();d.roomCare.own.water={lastAt:'2026-10-28T23:30:00Z',nextAt:'2026-10-29T11:30:00Z'};
  const at=Date.parse('2026-10-29T00:30:00Z');assert.equal(care.careCoolingDown(d,'water',at),true);
- assert.match(care.careEntryMessage(d,'water',at),/watered recently\. Try again in 11h/);
+ assert.equal(care.careEntryMessage(d,'water',at),'Your flower is fresh and growing.','approved copy removes countdown even on legacy cadence');
 });
 test('durable pending completion projects onto placeholders and real assignments, including after restart and before receipt',()=>{
  const d=state();delete d.roomCare;const intent={scope:'me:partner:pair',day:d.localDate,questId:'water_partner_flower'};

@@ -96,7 +96,7 @@ async function fetchPrivacyRegion(): Promise<PrivacyRegion> {
   }
 }
 
-export function MetaPrivacyProvider({ children }: PropsWithChildren) {
+export function MetaPrivacyProvider({ children,startupReady=true }: PropsWithChildren<{startupReady?:boolean}>) {
   const initialReturningUser = useRef(hasSeenIntro()).current;
   const initialChoice = useRef(savedChoice()).current;
   const choiceRef = useRef<MetaPrivacyChoice | null>(initialChoice);
@@ -124,6 +124,10 @@ export function MetaPrivacyProvider({ children }: PropsWithChildren) {
   }, [region]);
 
   useEffect(() => {
+    // Home may now prepare below the launch cover before the version signal.
+    // Keep consent/measurement at their original post-version boundary, not
+    // as a competing surface over a still-undetermined/required update.
+    if(!startupReady)return;
     if (initialChoice === 'granted') initializeAdMeasurement();
     else if (initialChoice === 'denied') disableAdMeasurement();
 
@@ -132,7 +136,7 @@ export function MetaPrivacyProvider({ children }: PropsWithChildren) {
         setPromptMode('required');
       }
     });
-  }, [initialChoice, initialReturningUser, resolveRegion]);
+  }, [initialChoice, initialReturningUser, resolveRegion,startupReady]);
 
   const choose = useCallback((next: MetaPrivacyChoice) => {
     choiceRef.current = next;
@@ -165,7 +169,7 @@ export function MetaPrivacyProvider({ children }: PropsWithChildren) {
   // Never hold the native splash while IP classification is in flight. Ads
   // remains disabled during `checking`/`unknown`; a confirmed EEA/UK response
   // still gates measurement behind the consent surface.
-  const startupBlocking = initialReturningUser
+  const startupBlocking = startupReady && initialReturningUser
     && region === 'eea_uk'
     && choice === null;
 
@@ -181,7 +185,7 @@ export function MetaPrivacyProvider({ children }: PropsWithChildren) {
         <>
           {children}
           <ScreenOverlay
-            visible={promptMode !== null}
+            visible={startupReady && promptMode !== null}
             onRequestClose={promptMode === 'preferences' ? closePreferences : () => {}}
             statusBarTranslucent
             navigationBarTranslucent

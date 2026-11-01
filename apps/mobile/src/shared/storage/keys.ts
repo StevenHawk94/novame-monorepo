@@ -8,6 +8,12 @@ export const kPlushieTouch=defineKey('burrow_plushie_touch_v1','user');
 export const kTouchVibrationVerified=defineKey('burrow_touch_vibration_verified_v1','user');
 /** Account-owned preferences, prompt receipt and immutable pending saves. OS permission remains per device. */
 export const kNotificationPreferences=defineKey('burrow_notification_preferences_v1','user');
+/** Bounded encrypted pending-content acceleration only; never authorization. */
+export const kNotificationContent=definePrefixKey('burrow_notification_content:v1:','user');
+/** Small unread index survives a kill before the deferred full room snapshot. */
+export const kBurrowNotificationIndex=defineKey('burrow_notification_index_v1','user');
+/** Bounded account/pair-generation presentation receipts; never authorization. */
+export const kPartnerConnectionPresented=defineKey('burrow_partner_connection_presented_v1','user');
 
 /**
  * THE key manifest. Every MMKV key in the app, declared exactly once, with an
@@ -176,6 +182,8 @@ export const kStorageMigrated = defineKey('burrow_storage_migrated:v1', 'device'
 export const kAuthStorage = definePrefixKey('burrow_auth:', 'device');
 /** Persistent private frame/Toy photo paths, invalidated by photo version. */
 export const kBurrowRoomPhotoCache = defineKey('burrow_room_photo_cache:v1', 'user', { onClear: deleteBurrowRoomPhotos });
+/** Last displayed versions only; bytes remain in the one private photo cache. */
+export const kBurrowRoomPhotoDisplay = defineKey('burrow_room_photo_display:v1', 'user');
 /** Frame History metadata only; private bytes remain in the shared room cache.
  * Exact actor/partner/pair scope is checked again before displaying the index. */
 export const kBurrowFrameHistory = defineKey('burrow_frame_history:v1', 'user');
@@ -367,6 +375,9 @@ export const kFeatureGuidesPending = defineKey('burrow_feature_guides_pending', 
 
 /** One-time feature walkthrough completion state for the signed-in account. */
 export const kFeatureGuideState = defineKey('burrow_feature_guide_state', 'user');
+
+/** Fresh onboarding → first Home only. Survives its auth handoff, clears on sign-out. */
+export const kHomeRoomGuide = defineKey('burrow_home_room_guide_v1', 'preauth');
 
 /** Partner id whose first visible Reflect bubble guide has been acknowledged. */
 export const kFirstPartnerReflectGuide = defineKey(

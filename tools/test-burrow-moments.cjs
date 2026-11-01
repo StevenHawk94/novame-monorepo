@@ -146,9 +146,9 @@ function timelineFixture(images={}) {
   const h = hooks();
   const jsx = (type, props) => ({ type, props });
   const navigations = [];
-  let historyPage = null;
+  let historyPage = null, historyError = false;
   const component = load('apps/mobile/src/components/burrow/moments-timeline.tsx', {
-    '@/lib/moments-cache':{momentsCache:{subscribe(){return()=>{};},read(){return{page:historyPage,loading:false,refreshing:false,error:false};},more:async()=>{},refresh:async()=>{}}},
+    '@/lib/moments-cache':{momentsCache:{subscribe(){return()=>{};},read(){return{page:historyPage,loading:false,refreshing:false,error:historyError};},more:async()=>{},refresh:async()=>{}}},
     "./burrow-back-button":{BackIcon:'BackIcon',BurrowBackButton:'BackButton'},
     ...require('./burrow-attention-test-mocks.cjs'),
     react: h.react, 'react/jsx-runtime': { jsx, jsxs: jsx },
@@ -177,7 +177,7 @@ function timelineFixture(images={}) {
     const element = nodes(wrapper).find(node => typeof node.type === 'function');
     return { tree: element.type(element.props), wrapper };
   };
-  return { h, data, list, card, nodes, navigations, setHistoryPage(page) { historyPage=page; } };
+  return { h, data, list, card, nodes, navigations, setHistoryPage(page) { historyPage=page; }, setHistoryError(value) { historyError=value; } };
 }
 
 test('real bootstrap/history merge retains complete Adventure bodies and selections for both authors and journal modes',()=>{
@@ -203,6 +203,10 @@ test('history hydration, subsequent bootstrap refreshes, older pages and icon-on
   const f=timelineFixture(),summary=row('adventure_record_saved',{journalKind:'tap_your_day'});
   const record={id:'r',body:'',shared:true,items:[{itemId:'item-0',label:'School'}]};
   f.data.moments=[summary];f.list(); // Summary can arrive before its authorized history read.
+  f.setHistoryError(true);
+  assert.ok(f.nodes(f.list().props.ListFooterComponent).some(n=>n.props.children==='Couldn’t refresh moments · Tap to retry'),
+    'a lightweight summary must not hide failed detail hydration and its retry');
+  f.setHistoryError(false);
   f.setHistoryPage({rows:[{...summary,record}],timezone:'UTC',next:null,hasMore:false});
   for(let refresh=0;refresh<3;refresh++){
     f.data.moments=[{...summary,payload:{...summary.payload}},row('affection_sent',{affectionType:'hug'})];

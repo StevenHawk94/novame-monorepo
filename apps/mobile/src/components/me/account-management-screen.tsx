@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { PROFILE_NAME_MAX_LENGTH } from '@novame/domain';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import DateTimePicker from '@react-native-community/datetimepicker';
@@ -81,6 +82,10 @@ export function AccountManagementScreen() {
             setStatus('Your name cannot be empty.');
             return;
         }
+        if (section === 'name' && input.trim() === name) {
+            setSection(null); setInput(''); setStatus('');
+            return;
+        }
         if ((section === 'email' || section === 'password') && code.trim().length < 6) {
             setStatus('Enter the security code sent to your current email.');
             return;
@@ -96,7 +101,7 @@ export function AccountManagementScreen() {
         if (section === 'name' || section === 'birthday' || section === 'gender') {
             try {
                 const base = profile ?? { id: userId, display_name: name, birthday: null, gender: null };
-                const next = saveAccountProfile(section === 'name' ? { display_name: input.trim().slice(0, 15) }
+                const next = saveAccountProfile(section === 'name' ? { display_name: input.trim().slice(0, PROFILE_NAME_MAX_LENGTH) }
                     : section === 'birthday' ? { birthday: dateKey(birthday) } : { gender }, base);
                 setProfile(next); setName(next.display_name); setSection(null); setInput(''); setStatus('');
                 void haptics.success();
@@ -237,7 +242,7 @@ export function AccountManagementScreen() {
                 setDatePickerOpen(false); if (date)
                 setBirthday(date); }}/>}</>
                 : section === 'gender' ? Object.entries(genders).map(([key, label]) => <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: gender === key }} onPress={() => setGender(key as keyof typeof genders)} style={s.row}><Text style={s.label}>{label}</Text>{gender === key && <MaterialIcons name="check" size={22} color="#B96646"/>}</Pressable>)
-                    : <TextInput accessibilityLabel={section === 'password' ? 'New password' : section === 'name' ? 'Your name' : 'New email'} value={input} onChangeText={setInput} maxLength={section === 'name' ? 15 : undefined} secureTextEntry={section === 'password'} autoCapitalize={section === 'name' ? 'words' : 'none'} keyboardType={section === 'email' ? 'email-address' : 'default'} style={s.input}/>}
+                    : <TextInput accessibilityLabel={section === 'password' ? 'New password' : section === 'name' ? 'Your name' : 'New email'} value={input} onChangeText={setInput} maxLength={section === 'name' ? PROFILE_NAME_MAX_LENGTH : undefined} secureTextEntry={section === 'password'} autoCapitalize={section === 'name' ? 'words' : 'none'} keyboardType={section === 'email' ? 'email-address' : 'default'} style={s.input}/>}
     {(section === 'email' || section === 'password') && <><Text style={s.helper}>Confirm with a security code sent to your current email.{section === 'email' ? ' The new email must also be verified.' : ''}</Text>{action('Send security code', () => void sendCode())}<TextInput accessibilityLabel="Security code" placeholder="Security code" value={code} onChangeText={v => setCode(v.replace(/\D/g, '').slice(0, 8))} keyboardType="number-pad" style={s.input}/></>}
     {action(section === 'email' ? 'Send verification' : 'Save', () => void submit())}
    </View>}

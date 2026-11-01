@@ -20,10 +20,12 @@ import { recordAdventurePaywallCompletion } from '@/lib/adventure-paywall';
 import { markNavigationTransitionPending } from '@/lib/rating-navigation';
 import {useAdventureCompletionGuard} from '@/lib/use-adventure-completion-guard';
 import {useAdventureDeliveryRevision} from '@/lib/adventure-delivery-state';
+import {useSceneSounds} from '@/lib/use-scene-sounds';
 
 /** One mounted flow per journey. The intermediate claim receipt advances the
  * UI immediately; a slow/stale bootstrap must not strand users at the chest. */
 export function AdventureCompletionScreen({ data }: { data: MajorUpdateBootstrap }) {
+  const sounds=useSceneSounds();
   const adventure = data.activeAdventure!, result = data.adventureResult!, meta = result.metadata;
   useAdventureDeliveryRevision();
   const v2 = !!meta?.encounterV2, hasFriend = !!result.friend_id || !!meta?.dialogue;
@@ -99,8 +101,8 @@ export function AdventureCompletionScreen({ data }: { data: MajorUpdateBootstrap
     <Image source={encounter ? BURROW_BACKGROUNDS.adventureFriends : BURROW_BACKGROUNDS.adventureFinish}
       contentFit="cover" contentPosition="center" style={StyleSheet.absoluteFillObject} pointerEvents="none"/>
     <View style={[s.page, !(encounter && v2) && { paddingTop: insets.top + (encounter ? 42 : 12), paddingBottom: encounter ? insets.bottom + 16 : Math.max(16, insets.bottom) }]}>
-      {!encounter ? <AdventureTreasure title={title} item={item} coins={coins} hasFriend={hasFriend} busy={busy} onClaim={claimTreasure}/>
-        : v2 ? <AdventureEncounterCard data={data} presentation={meeting} onComplete={finish}/>
+      {!encounter ? <AdventureTreasure title={title} item={item} coins={coins} hasFriend={hasFriend} busy={busy} onClaim={claimTreasure} onOpen={()=>sounds.play('sparkle')}/>
+        : v2 ? <AdventureEncounterCard data={data} presentation={meeting} onComplete={finish} onGiftOpen={()=>sounds.play('woodland')}/>
         : <AdventureEncounterLayout friendName={meeting.friendName} heading={meeting.heading}>
           {finished ? <ScrollView bounces={false} contentContainerStyle={s.panel}><Text style={s.copy}>{finished}</Text><Pressable accessibilityRole="button" style={s.button} onPress={finish}><Text style={s.buttonText}>Back to Home</Text></Pressable></ScrollView>
             : !legacyInvited ? <ScrollView bounces={false} contentContainerStyle={s.panel}><Text style={s.invite}>Let’s be friends</Text><Text style={s.copy}>{meeting.introduction}</Text><Pressable accessibilityRole="button" style={s.button} onPress={() => setLegacyInvited(true)}><Text style={s.buttonText}>{meeting.talkLabel}</Text></Pressable></ScrollView>

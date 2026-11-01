@@ -14,6 +14,8 @@ import type { AffectionType } from '@novame/domain';
 import { haptics } from '@/lib/haptics';
 import { AffectionSentVisual } from './affection-sent-visual';
 import { Image } from './burrow-image';
+import { SpiceFire, KissLips } from './affection-touch-art';
+import { KISS_OUTWARD_GUIDE_D } from '@/lib/affection-touch-art';
 
 const GESTURE_FINGER=require('../../../assets/burrow-webp/affection page icons/finger.webp');
 
@@ -78,7 +80,6 @@ function Finger({ flip = false }: { flip?: boolean }) {
 
 // Start the contour at its bottom point so Miss You can be traced in one stroke.
 const HEART_D = 'M150 200 C98 166 76 128 76 104 C76 78 100 66 120 72 C136 77 146 90 150 104 C154 90 164 77 180 72 C200 66 224 78 224 104 C224 128 202 166 150 200 Z';
-const LIPS_D = 'M45 130 C80 100 121 104 150 120 C179 104 220 100 255 130 C220 165 180 177 150 171 C120 177 80 165 45 130Z';
 
 export function kissArtScale(progress: number) {
   'worklet';
@@ -120,14 +121,14 @@ function GestureArt({ type, progress, taps }: { type: AffectionType; progress: S
   const left=useAnimatedProps(()=>hugArtPose(progress.value,-1));
   const right=useAnimatedProps(()=>hugArtPose(progress.value,1));
   const main=useAnimatedProps(()=>{
-    const s=type==='spicy'?.82+taps*.034:type==='gratitude'?.6+progress.value*.62:type==='kiss'?kissArtScale(progress.value):1;
+    const base=type==='spicy'?.82+taps*.034:type==='gratitude'?.6+progress.value*.62:type==='kiss'?kissArtScale(progress.value):1;
+    const s=base*(type==='spicy'||type==='kiss'?.7:1);
     return {matrix:[s,0,0,s,150*(1-s),130*(1-s)]};
   });
   return <Svg width="100%" height="100%" viewBox="0 0 300 250" pointerEvents="none">
     <Defs>
       <LinearGradient id="love" x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor="#FF9A9F"/><Stop offset="0.52" stopColor="#F76D80"/><Stop offset="1" stopColor="#EA4B66"/></LinearGradient>
       <LinearGradient id="soft" x1="0" y1="0" x2="0.4" y2="1"><Stop offset="0" stopColor="#FFD9D2"/><Stop offset="1" stopColor="#F7ACA9"/></LinearGradient>
-      <LinearGradient id="lips" x1="0" y1="0" x2="0" y2="1"><Stop offset="0" stopColor="#FF828E"/><Stop offset="1" stopColor="#E94D68"/></LinearGradient>
       <RadialGradient id="gestureGlow" cx="50%" cy="50%" rx="50%" ry="50%"><Stop offset="0" stopColor="#FF8E92" stopOpacity="0.48"/><Stop offset="1" stopColor="#FF8E92" stopOpacity="0"/></RadialGradient>
       <ClipPath id="warmClip"><NativeRect animatedProps={clip} x="0" width="300"/></ClipPath>
     </Defs>
@@ -141,20 +142,17 @@ function GestureArt({ type, progress, taps }: { type: AffectionType; progress: S
         strokeDasharray={`${HEART_PATH_LENGTH} ${HEART_PATH_LENGTH}`} animatedProps={trace}/>
       <NativeCircle cx="150" cy="200" r="6" fill="#F05A75" animatedProps={startDot}/>
     </>:type==='kiss'?<NativeG animatedProps={main}>
-      <Path d={LIPS_D} fill="url(#lips)"/><Path d="M150 153 C136 140 134 133 143 130 C148 129 150 133 150 136 C150 133 153 129 158 130 C167 133 164 140 150 153Z" fill="#FFD1D5"/>
+      <KissLips/>
     </NativeG>:type==='cuddle'?<G transform="translate(150,130) scale(.94) translate(-150,-130)">
       <Path d={HEART_D} fill="url(#soft)"/><Path d={HEART_D} fill="url(#love)" clipPath="url(#warmClip)"/>
-    </G>:<NativeG animatedProps={main}>{heart}{type==='spicy'&&<>
-      <Path d="M145 187 C121 157 143 146 148 125 C161 140 160 146 155 155 C177 141 168 121 174 110 C205 140 188 180 161 192 C166 170 156 161 153 157 C153 173 149 179 145 187Z" fill="#FFB24D"/>
-      <Path d="M151 178 C144 164 151 155 153 147 C158 154 162 161 159 178Z" fill="#FFE499"/>
-    </>}</NativeG>}
+    </G>:<NativeG animatedProps={main}>{type==='spicy'?<SpiceFire taps={taps}/>:heart}</NativeG>}
   </Svg>;
 }
 
 function GestureGuides({ type }: { type: AffectionType }) {
   if (type !== 'kiss' && type !== 'cuddle') return null;
   return <Svg width="100%" height="100%" viewBox="0 0 300 250" pointerEvents="none" style={styles.guide}>
-    {type === 'kiss' ? <Path d="M150 42 V28 M111 53 L102 40 M189 53 L198 40 M52 129 H26 M52 129 L37 118 M52 129 L37 140 M248 129 H274 M248 129 L263 118 M248 129 L263 140" stroke="#F36F7D" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity="0.8"/>
+    {type === 'kiss' ? <Path d={KISS_OUTWARD_GUIDE_D} stroke="#F36F7D" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity="0.8"/>
       : <Path d="M66 40 H234 M66 40 L79 28 M66 40 L79 52 M234 40 L221 28 M234 40 L221 52" stroke="#F36F7D" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" opacity="0.75"/>}
   </Svg>;
 }

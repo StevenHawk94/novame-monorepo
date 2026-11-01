@@ -587,6 +587,7 @@ function hasFreePhase(offer: AndroidOffer): boolean {
 async function isIOSIntroTrialEligible(
   productId: string,
   prefetchedProducts?: ProductSubscription[],
+  requireKnown = false,
 ): Promise<boolean> {
   if (Platform.OS !== 'ios') return false;
   try {
@@ -602,6 +603,7 @@ async function isIOSIntroTrialEligible(
     return Boolean(hasFreeTrial && groupId && await isEligibleForIntroOfferIOS(groupId));
   } catch (error) {
     console.warn('[iap] could not verify introductory-offer eligibility:', error);
+    if(requireKnown)throw error;
     return false;
   }
 }
@@ -709,7 +711,7 @@ export async function fetchStoreSubscriptionPricing(): Promise<StoreSubscription
 
   const yearlyTrialEligible = Platform.OS === 'android'
     ? isAndroidIntroTrialEligible(products, 'novame.plus.yearly')
-    : await isIOSIntroTrialEligible('novame.plus.yearly', products);
+    : await isIOSIntroTrialEligible('novame.plus.yearly', products, true);
 
   return {
     yearly,

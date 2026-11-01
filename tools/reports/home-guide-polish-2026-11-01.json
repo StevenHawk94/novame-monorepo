@@ -1,0 +1,59 @@
+{
+  "date": "2026-11-01",
+  "status": "client_implemented_verified_with_residual_startup_stress_slow_frames_not_published",
+  "authority": "User approved guide-only seam removal, cream rounded text card with dark-brown existing two copy blocks, bunny held still while the guide is visible, existing one-second idle resume after dismissal, and native checks of onboarding-to-guide and guide-dismissal instants. No API, DB, EAS, OTA or store release authorized in this task.",
+  "implementation": {
+    "seam": "Only guide mode makes the existing Tab border transparent; its exact hairline geometry is retained and the existing black Tab scrim covers that border. Normal footer color/border, height, safe area and room geometry are unchanged.",
+    "copy": "Existing two text blocks inside an ordinary #FFF8EE rounded View, #4C341B text, 8% side insets, compact text/padding under 600-point scene height. No new asset, dependency, shadow, blur, text, button or entrance animation. Card pointerEvents remains none; the original guide scrim alone consumes dismissal.",
+    "motion": "Only existing OutfitBunny active is false during guide; animated renderer stays mounted and prepared. Dismissal restores its existing active eligibility, then original scheduleBunnyIdle waits one quiet second. No new animation timer, decoder, screenshot or renderer-switch path; no button waits for the clock.",
+    "renderScope": "Preserve background and two foreground fragments while the independently memoized original bunny changes active. All fragments remain in original drawing order inside the same foreground host. Guide toggles no longer rebuild other artwork JSX; unrelated wallet/clock updates still reuse exact elements. No duplicate room/bunny or whole-app subscriptions.",
+    "unchanged": "Fresh-only receipt, synchronous onboarding handoff, any-tap-no-pass-through, immediate interaction/pull restoration, account/relationship boundaries, startup budgets/priorities, partner room, preview, economy, rewards and notification rules."
+  },
+  "automated": {
+    "domainPassed": 1775,
+    "domainFailed": 0,
+    "domainLog": "/private/tmp/burrow-guide-polish-domain-isolated.log",
+    "mobileTypecheck": "passed: tsc --noEmit",
+    "catalogCheck": "passed, release unchanged: 74b95183db350d90292be24b6d8538536177fac66a3a2be7aed1ad5368db6920",
+    "diffCheck": "passed",
+    "targetedPassed": 85,
+    "targetedFailed": 0,
+    "targetedLog": "/private/tmp/burrow-guide-polish-targeted-isolated.log",
+    "nativeClockCases": "First guide stays stopped through painted canvas and 5 seconds idle; dismissal is stopped at 999ms and running at 1000ms; no extra decoded images or snapshot. Original background/focus/held touch/Reduce Motion/outfit cases retained.",
+    "sourceAndGeometryCases": "Same assets/count/type/key/geometry; non-bunny element reference identity across guide toggles; exact memo references across wallet changes; matching foreground/background pull transform; one-tap dismissal and original preview/partner exclusions."
+  },
+  "native": {
+    "environment": "Dedicated iPhone 13 Pro Max / iOS 26.2 simulator. Existing Debug native QA host with dev:false minified Hermes JS; actual HomeEntryGate, retained navigator, HomeArtScene, BottomTabBar, guide controller, private-independent local assets and native bunny renderer. Account/API/storage and onboarding finish handoff are synthetic; actual production onboarding finish is covered separately by screen-level contract tests, not claimed as production account E2E.",
+    "fixture": "outputs/home-guide-polish-2026-11-01/",
+    "buildLog": "/private/tmp/burrow-guide-polish-native-isolated.log",
+    "sourceHashes": {
+      "src/lib/home-room-guide.ts": "8869470f062eed3bd131b065977ac684a0258643a07695ecabf94da92569bca9",
+      "src/components/burrow/home-art-scene.tsx": "5fe3bdb9c5b7337c8ce061ff3b83fad32224d0d2860f12728e35cf9974b99091",
+      "src/components/main/bottom-tab-bar.tsx": "e1ba4aab473df9df77b98097a93d7a0a362b4cca970982761599c7aef2ed12e0"
+    },
+    "visualAndTouch": ["Full viewport: dark-brown text in cream card, no horizontal white divider, existing items above black scrim", "320x568 app viewport: both text blocks complete, card clear of bunny, no horizontal divider", "Physical card click dismisses; immediately following physical Plushie click opens original synthetic destination", "Physical small-viewport Tab click dismisses only, Home remains selected"],
+    "finalSourceRecheck": "After the final independent-bunny memo split, repeated full-viewport guide visual check and consecutive physical card/Plushie taps again passed. Compact layout styles were unchanged by that memo-only split.",
+    "performance": {
+      "cycles": 20,
+      "conditions": "Fresh QA process, one cold Home followed by nineteen repeated synthetic fresh-handoff/native navigator rebuilds. No concurrent task build or batch tests during sampling. UI thread frame callback and separate JS requestAnimationFrame; not GPU/compositor presentation. Device host and Debug native shell remain validation limits.",
+      "windows": "Entry: JS HomeEntry pending=false through +800ms. Close: dismissal intent through +650ms. Resume: first running=true through +250ms. Anchors are actual controller/layout-side events, not measured first pixels.",
+      "raw": "outputs/home-guide-polish-2026-11-01/native-final.json",
+      "analysis": "/private/tmp/burrow-guide-polish-final-metrics.json",
+      "firstColdHome": {"entryUiFrames": 48, "closeUiFrames": 40, "entryUiP95Ms": 16.667, "closeUiP95Ms": 16.667, "entryUiOver50": 0, "closeUiOver50": 0, "dismissCommitMs": 26, "resumeAfterCommitMs": 1008},
+      "allEntryWindowsUi": {"frames": 914, "p95Ms": 16.667, "maxMs": 83.204, "over50": 11},
+      "allCloseWindowsUi": {"frames": 797, "p95Ms": 16.667, "maxMs": 16.667, "over50": 0},
+      "allResumeWindowsUi": {"frames": 314, "p95Ms": 16.667, "maxMs": 16.667, "over50": 0},
+      "closeCommitMs": {"min": 14, "p50": 24, "p95": 29, "max": 29},
+      "bunny": {"movingWhileGuide": false, "all20Paused": true, "resumeMinMs": 1001, "resumeMaxMs": 1016},
+      "jsEntry": {"frames": 855, "p95Ms": 24.727, "maxMs": 152.246, "over50": 23},
+      "jsClose": {"frames": 732, "p95Ms": 17.203, "maxMs": 83.21, "over50": 20},
+      "wholeHarnessUi": {"frames": 4751, "p95Ms": 16.667, "maxMs": 552.163, "over50": 31},
+      "priorSameTaskComparison": "Before narrowing memo scope, 20 close UI windows also had no >50ms frames; JS close P95 was 21.262ms/max98.888ms and entry JS P95 52.549ms. Final scope reduced unnecessary work; this limited sequential comparison is not randomized causal or cross-device certification.",
+      "residual": "Repeated full navigation/room rebuild stress still contains entry UI and JS slow intervals; a stopped bunny does not prove it caused those intervals. The whole-harness maximum includes startup/navigation/teardown outside the two requested windows. Do not call this all-device/all-stage zero stutter. No unapproved startup-priority, global preload, payment or navigation-rule change was made to suppress residuals."
+    },
+    "qaSetupRepairs": "Initial synthetic handoff incorrectly used replace on a root navigation ref; corrected QA only to dispatch StackActions.replace. Cross-realm assertion object normalization and test-clock setup were corrected without relaxing product guards. Initial build invalidated by a source-comment change was discarded. No production runtime error was hidden or patched outside task scope.",
+    "limits": "Not a fresh production user, real payment/network flow, physical iPhone, Android-native, GPU/compositor trace, all-device or zero-stutter certification. Small view is a 320x568 nested app viewport, not separate small-device hardware. Existing native bunny safe first-draw verification remains; no new snapshot path added."
+  },
+  "release": {"clientOnly": true, "databaseMigration": false, "apiDeployment": false, "newNativeModule": false, "newImageAsset": false, "appBuildOrSubmit": false, "activation": "Metro reload or subsequent client build; Vercel cannot update installed native views."},
+  "standards": "docs/burrow-development-standards.md v1.85, sections 8.2, 8.4 and 11"
+}

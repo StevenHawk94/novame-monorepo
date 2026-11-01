@@ -8,6 +8,7 @@ import { getNotificationPreferences, markNotificationPromptSeen, syncNotificatio
 import { ownsModalSlot, releaseModalSlot, requestModalSlot, useActiveModalSlot } from '@/lib/modal-coordinator';
 import { getBurrowSnapshot,subscribeBurrowSnapshot } from '@/lib/burrow-store';
 import { sessionEpoch, sessionUserId } from '@/lib/session-lifecycle';
+import {checkNotificationPermission} from '@/lib/notification-settings';
 export function NotificationInvitationGate() {
   const invitation = useSyncExternalStore(subscribeNotificationInvitation, getNotificationInvitation, getNotificationInvitation);
   const slot = useActiveModalSlot(), owner = 'notification-pairing-invitation';
@@ -24,10 +25,16 @@ export function NotificationInvitationGate() {
     if(!invitation){shown.current=false;setReady(false);return;}
     if(shown.current)return;
     setReady(false);
-    void syncNotificationPreferences().then(ok => {
-      if (!live || invitation.owner !== sessionUserId() || invitation.epoch !== sessionEpoch()) return;
-      if (getNotificationPreferences()?.promptSeen) closeNotificationInvitation(); else if (ok) setReady(true);
-    });
+    void Promise.all([syncNotificationPreferences(),checkNotificationPermission()]).then(([ok,permission]) => {
+      if (!live || getNotificationInvitation()!==invitation || invitation.owner !== sessionUserId() || invitation.epoch !== sessionEpoch()) return;
+      if (getNotificationPreferences()?.promptSeen) closeNotificationInvitation();
+      else if(permission==='granted') {
+        // OS permission is device-specific. Never ask again or navigate to
+        // preferences merely because the pairing-success page was closed.
+        try{markNotificationPromptSeen();}catch{/* No permission prompt on a disk failure. */}
+        closeNotificationInvitation();
+      }else if(ok)setReady(true);
+    }).catch(()=>{/* An unknown permission is not permission to display an invitation. */});
     return () => { live = false; };
   }, [invitation, active]);
   // Keep the setup mounted while visiting OS Settings. Hiding/unmounting on

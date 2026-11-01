@@ -43,3 +43,11 @@ test('care capability/read is explicit and validates the complete current-identi
  }
  assert.equal(await contract.readRoomCare({rpc:async()=>({error:{code:'PGRST202'}})},A,snapshot),null);
 });
+test('daily care state requires a complete usedDate fact, never infers unused from missing metadata',async()=>{
+ const{readRoomCare}=load('apps/api/src/lib/room-care-contract.mjs');
+ const room=()=>Object.fromEntries(['carrot','water','leaf','fertilizer'].map(k=>[k,{lastAt:null,nextAt:null,usedDate:null}]));
+ const state={version:2,cadence:'daily',actorId:A,partnerId:B,pairVersion:'pair',own:room(),partner:room()},snapshot={partner:{id:B},pairVersion:'pair'};
+ let data=state;const db={rpc:async()=>({data})};assert.equal(await readRoomCare(db,A,snapshot),state);
+ data={...state,cadence:'unknown'};assert.equal(await readRoomCare(db,A,snapshot),null);
+ delete state.partner.leaf.usedDate;data=state;assert.equal(await readRoomCare(db,A,snapshot),null);
+});

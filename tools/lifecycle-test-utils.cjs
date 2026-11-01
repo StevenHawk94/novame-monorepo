@@ -24,9 +24,36 @@ function load(file, imports = {}, globals = {}) {
         withSoftPress:action=>action(),...imports[name],
         haptics:{soft:imports[name].haptics?.light??(()=>Promise.resolve()),touchImpact:style=>(imports[name].haptics?.[style]??imports[name].haptics?.touchPulse??(()=>Promise.resolve()))(),...imports[name].haptics},
       };
+      if(name==='./burrow-cache'&&Object.hasOwn(imports,name))return{persistBurrowNotificationIndex(){},...imports[name]};
+      if(name==='./update-badge'||name==='../burrow/update-badge')return {
+        ...load('apps/mobile/src/components/burrow/update-badge.tsx',{'react-native':{StyleSheet:{create:x=>x},Text:'Text',View:'View'},'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},'@/lib/burrow-attention':{badgeLabel:count=>count>0?(count>9?'9+':String(count)):null}}),
+        ...(imports[name]??{UpdateBadge:'UpdateBadge'}),
+      };
       if(Object.hasOwn(imports,name))return imports[name];
+      // Legacy page fixtures do not own the fresh-onboarding visual guide.
+      // Its dedicated suite injects the real managed state and lifecycle.
+      if(['@/lib/home-room-guide','./home-room-guide'].includes(name))return {armHomeRoomGuide(){},clearHomeRoomGuide(){},useHomeRoomGuide:()=>null,dismissHomeRoomGuide(){}};
+      // Older fixtures do not model native photo acknowledgement or a verified
+      // room DTO. Dedicated room-photo-display tests inject the real modules.
+      if(['./room-photo-display','@/lib/room-photo-display'].includes(name))return {
+        configureRoomPhotoDisplay(){},roomPhotoDisplayKey:()=>'',displayedRoomPhoto:()=>null,
+        markRoomPhotoDisplayed(){},forgetDisplayedRoomPhoto(){},reconcileRoomPhotoFailure(){},subscribeRoomPhotoDisplay:()=>()=>{},
+      };
+      if(['./current-room-photo','@/lib/current-room-photo'].includes(name))return load('apps/mobile/src/lib/current-room-photo.ts');
+      if(['./pairing-presentation-scope','@/lib/pairing-presentation-scope'].includes(name))return load('apps/mobile/src/lib/pairing-presentation-scope.ts',{
+        './session-lifecycle':imports['./session-lifecycle']??imports['@/lib/session-lifecycle'],
+        './burrow-store':{burrowPairGeneration:()=>0,getBurrowSnapshot:()=>({receivedAt:0}),...(imports['./burrow-store']??imports['@/lib/burrow-store'])},
+      });
+      if(['./partner-connection-presented','@/lib/partner-connection-presented'].includes(name)){
+        const values=new Map(),session=imports['./session-lifecycle']??imports['@/lib/session-lifecycle']??{};
+        return load('apps/mobile/src/lib/partner-connection-presented.ts',{
+          './storage':{storage:{getString:k=>values.get(k),set:(k,v)=>values.set(k,v)}},
+          '../shared/storage/keys':{kPartnerConnectionPresented:{name:'pair-presentation'}},
+          './session-lifecycle':{sessionUserId:()=>null,subscribeSessionIdentity(){},...session},
+        });
+      }
       if(['./touch-note-haptics','@/lib/touch-note-haptics','./touch-note-presentation','@/lib/touch-note-presentation'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
-      if(name==='@novame/domain')return load('packages/domain/src/room-care.ts');
+      if(name==='@novame/domain')return {...load('packages/domain/src/room-care.ts'),...load('packages/domain/src/profile-name.ts')};
       if(['./room-care-model','@/lib/room-care-model'].includes(name))return load('apps/mobile/src/lib/room-care-model.ts');
       if(name==='./burrow-care-cooldown')return load('apps/mobile/src/lib/burrow-care-cooldown.ts');
       if(name==='@/lib/room-care-contract.mjs')return load('apps/api/src/lib/room-care-contract.mjs');
@@ -34,6 +61,13 @@ function load(file, imports = {}, globals = {}) {
       if(name==='@/lib/burrow-audio-focus')return load('apps/mobile/src/lib/burrow-audio-focus.ts');
       if(name==='@/components/ui/feedback-pressable')return imports['react-native'];
       if(name==='@/lib/use-coin-flight-feedback')return {useCoinFlightFeedback:()=>coinFeedback};
+      // Legacy page fixtures do not own native audio. The scene-sound suite
+      // injects the real bank/hook and verifies preparation, focus and cleanup.
+      if(name==='@/lib/use-scene-sounds')return {useSceneSounds:()=>({play(){},stop(){},loop(){}}),useSceneSoundPreparation(){}};
+      // Release fixtures that isolate business state do not own native audio;
+      // the retrigger suite injects the actual controller and hook explicitly.
+      if(name==='@/lib/use-monster-attack-sound')return {useMonsterAttackSound:()=>()=>false};
+      if(name==='@/lib/launch-notice-contract.mjs')return load('apps/api/src/lib/launch-notice-contract.mjs');
       if(['./adventure-friend-identity','@/lib/adventure-friend-identity'].includes(name))return load('apps/mobile/src/lib/adventure-friend-identity.ts');
       if(name==='./adventure-friend-identities.json')return require('../apps/mobile/src/lib/adventure-friend-identities.json');
       if(['./friend-text-layout','@/lib/friend-text-layout','./friend-visit-presentation','@/lib/friend-visit-presentation'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
@@ -122,6 +156,7 @@ function load(file, imports = {}, globals = {}) {
         '../../../../packages/domain/src/generated/shop-catalog-release.json':require('../packages/domain/src/generated/shop-catalog-release.json')});
       if(name==='./adventure-duration')return load('apps/mobile/src/lib/adventure-duration.ts');
       if(name==='@/components/main/partner-connection-gate')return{PartnerConnectionGate:'PartnerConnectionGate'};
+      if(name==='@/components/burrow/burrow-notification-launch-gate')return{BurrowNotificationLaunchGate:'BurrowNotificationLaunchGate'};
       if(['./account-profile-local','@/lib/account-profile-local'].includes(name))return {
         accountProfileRevision:()=>0,projectAccountProfile:p=>p,subscribeAccountProfile:()=>()=>{},
         syncAccountProfile:async()=>{},cachedAccountProfile:()=>null,accountProfileSyncError:()=>'',
@@ -139,6 +174,10 @@ function load(file, imports = {}, globals = {}) {
       if(name==='./widget-policy')return{widgetUpdatesEnabled:()=>false};
       if(name==='./system-notification-copy.mjs')return load('apps/api/src/lib/system-notification-copy.mjs');
       if(name==='./burrow-motion')return load('apps/mobile/src/lib/burrow-motion.ts');
+      // Legacy host fixtures bypass only the new user-driven permission child
+      // flow. test-release-ui-readiness exercises the real hook/continuation.
+      if(name==='@/components/notifications/use-pairing-notification-completion')return {usePairingNotificationCompletion:({onComplete})=>({requestClose:onComplete,invitation:null,preferences:false,checking:false})};
+      if(name==='./pairing-completion-page')return {PairingCompletionPage:imports['./partner-pairing-ui']?.PairingConnectedPage??'PairingCompletionPage'};
       if(['./adventure-treasure-reward','@/lib/adventure-treasure-reward'].includes(name))return load('apps/mobile/src/lib/adventure-treasure-reward.ts');
       if(['./adventure-treasure-art','@/lib/adventure-treasure-art'].includes(name))return load('apps/mobile/src/lib/adventure-treasure-art.ts',{'../../assets/burrow-webp/Coin-purchase-page/400.webp':'400.webp'});
       // Avatar persistence is covered with the real module in dedicated tests.
@@ -193,6 +232,9 @@ function load(file, imports = {}, globals = {}) {
       if(name==='@/lib/adventure-presentation-clock')return load('apps/mobile/src/lib/adventure-presentation-clock.ts');
       if(['./notification-content-version','@/lib/notification-content-version','./notification-readiness','@/lib/notification-readiness'].includes(name))
         return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts',{},globals);
+      // Existing unrelated domain fixtures do not own encrypted pending-content
+      // storage. Cold-restart integration tests explicitly inject the real cache.
+      if(['./notification-content-cache','@/lib/notification-content-cache'].includes(name))return{readNotificationContent:()=>null,saveNotificationContent(){},clearNotificationContent(){}};
       // Navigation tests can isolate non-target destinations. Dedicated
       // notification tests exercise the real preparation and cache adapters.
       if(file.endsWith('burrow-page-entry.ts')&&name==='./couple-journal')return{cachedCoupleJournal:()=>null,preparedCoupleJournalVersion:()=>undefined,prepareCoupleJournal:async()=>{}};
@@ -204,6 +246,7 @@ function load(file, imports = {}, globals = {}) {
         './retained-page-model','@/lib/home-design-handoff'].includes(name))
         return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts',{},globals);
       if(name==='@/lib/bunny-idle-scheduling')return load('apps/mobile/src/lib/bunny-idle-scheduling.ts',{},globals);
+      if(name==='@/lib/love-note-editor-layout')return load('apps/mobile/src/lib/love-note-editor-layout.ts',{},globals);
       // The actual RN AnimatedProps graph is covered separately against the
       // installed runtime; lifecycle tests keep the host as a plain element.
       if(name==='./retained-tab-scene')return{AnimatedTabScene:'AnimatedView'};
@@ -232,6 +275,7 @@ function load(file, imports = {}, globals = {}) {
       // Layered artwork has its own pixel/renderer tests; lifecycle tests keep
       // native image/decode boundaries inert unless explicitly provided.
       if(name==='./window-artwork')return{WindowArtwork:'WindowArtwork',SeasonalWindowArtwork:'SeasonalWindowArtwork'};
+      if(name==='./room-photo-placeholder')return{RoomPhotoPlaceholder:'RoomPhotoPlaceholder'};
       if(['./coin-wallet','./coin-wallet-face','@/lib/coin-wallet-layout','./coin-wallet-context','@/lib/coin-wallet-registry',
         '@/components/layout/adaptive-app-frame','./coin-command-outbox','@/lib/coin-command-outbox'].includes(name)){
         coinSeams??=require('./coin-test-imports.cjs')(load,imports);return coinSeams[name];
@@ -261,13 +305,14 @@ function clock(initial = 10000) {
 }
 function hooks() {
   const slots = [], effects = [];
-  let cursor = 0;
+  let cursor = 0, dirty = false;
   const react = {
     createContext(value){return {value,Provider:({children})=>children};},useContext(context){return context.value;},
     memo(component) { return component; },
     useRef(value) { const i = cursor++; return slots[i] ??= { current: value }; },
     useState(initial) { const i = cursor++; slots[i] ??= { value: typeof initial === 'function' ? initial() : initial };
-      return [slots[i].value, value => { slots[i].value = typeof value === 'function' ? value(slots[i].value) : value; }]; },
+      return [slots[i].value, value => { const next=typeof value === 'function' ? value(slots[i].value) : value;
+        if(!Object.is(slots[i].value,next)){slots[i].value=next;dirty=true;} }]; },
     useCallback(fn, deps) { const i=cursor++, old=slots[i];
       if (!old || deps.some((v,n) => v !== old.deps[n])) slots[i] = { deps, fn }; return slots[i].fn; },
     useMemo(factory, deps) { const i=cursor++, old=slots[i];
@@ -280,7 +325,9 @@ function hooks() {
       } },
   };
   react.useLayoutEffect=react.useEffect;
-  return { react, render(fn) { cursor=0; const result=fn(); effects.splice(0).forEach(fn=>fn()); return result; },
+  const render=fn=>{cursor=0;dirty=false;const result=fn();effects.splice(0).forEach(fn=>fn());return result;};
+  return { react, render,
+    settle(fn){let result;for(let i=0;i<25;i++){result=render(fn);if(!dirty)return result;}throw Error('hook effects did not settle');},
     unmount() { slots.forEach(slot=>slot?.cleanup?.()); } };
 }
 const deferred = () => { let resolve, reject; const promise = new Promise((a,b)=>{resolve=a;reject=b;}); return {promise,resolve,reject}; };

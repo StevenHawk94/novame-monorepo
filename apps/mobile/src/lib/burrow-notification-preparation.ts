@@ -5,7 +5,7 @@ import { sessionEpoch, sessionUserId } from './session-lifecycle';
 import { notificationReadiness, type NotificationDestination } from './notification-readiness';
 import { notificationScope, notificationContentVersion } from './notification-content-version';
 import { warmBurrowGameOverview } from './burrow-page-entry';
-import { gameSession } from './burrow-game-room-api';
+import { gameSession,GAME_ROOM_CONTENT_VERSION } from './burrow-game-room-api';
 import { cacheGameSession, getCachedGameOverview, getCachedGameSession, retainNotificationGameSessions } from './burrow-game-room-cache';
 import { reconcileLocalGame } from './burrow-game-local';
 import { prepareCoupleJournal } from './couple-journal';
@@ -14,21 +14,25 @@ import { momentsCache } from './moments-cache';
 import { warmFriendVisit } from './friend-visit-local';
 import { warmAdventureCompletion } from './adventure-prefetch';
 import { warmBurrowPageArt } from './burrow-page-art';
-import { unreadBurrowUpdateIds } from './burrow-attention';
+import { unreadBurrowUpdateIds,pendingNotificationDestinations } from './burrow-attention';
 import { prepareShopGifts } from './shop-gift-preparation';
 import { yieldToUi } from './ui-idle';
+import {readNotificationContent,saveNotificationContent} from './notification-content-cache';
+import type {GameSession} from './burrow-game-room-api';
 
 /** Notification work is independent of screen focus and of optional catalogue
  * warmups. A failed destination cannot hold up another channel's ready badge. */
-export function prepareBurrowNotifications(data:MajorUpdateBootstrap):Promise<unknown>{
+export function prepareBurrowNotifications(data:MajorUpdateBootstrap,{pendingOnly=false}:{pendingOnly?:boolean}={}):Promise<unknown>{
   if(data.profile.id!==sessionUserId()||(data.partner&&!data.pairAccessVerified))return Promise.resolve();
   const scope=notificationScope(data),epoch=sessionEpoch();
+  const pending=pendingOnly?new Set(pendingNotificationDestinations(data)):null;
   const current=(kind:NotificationDestination,version:string)=>{
     const latest=getBurrowSnapshot().data;
     return AppState.currentState==='active'&&epoch===sessionEpoch()&&data.profile.id===sessionUserId()&&!!latest&&notificationScope(latest)===scope
       &&(!latest.partner||latest.pairAccessVerified===true)&&notificationContentVersion(latest,kind)===version;
   };
   const run=(kind:NotificationDestination,work:(valid:()=>boolean)=>Promise<void>)=>{
+    if(pending&&!pending.has(kind))return Promise.resolve();
     const version=notificationContentVersion(data,kind),valid=()=>current(kind,version);
     return notificationReadiness.prepare(scope,kind,version,async()=>{await work(valid);await yieldToUi();},valid);
   };
@@ -37,6 +41,17 @@ export function prepareBurrowNotifications(data:MajorUpdateBootstrap):Promise<un
     run('games',async valid=>{
       if(!data.partner)return;
       await warmBurrowGameOverview({force:true});if(!valid())return;
+      const version=JSON.stringify([notificationContentVersion(data,'games'),GAME_ROOM_CONTENT_VERSION]);
+      const saved=readNotificationContent<GameSession[]>(scope,'games',version,true);
+      if(Array.isArray(saved)&&saved.length<=8)for(const row of saved){
+        const answers=(v:unknown)=>Array.isArray(v)&&v.length<=6&&v.every(n=>Number.isInteger(n)&&n>=0&&n<4);
+        if(row&&typeof row.id==='string'&&typeof row.gameId==='string'&&answers(row.ownAnswers)&&answers(row.guesses)
+          &&Array.isArray(row.questions)&&row.questions.length===6&&row.questions.every(q=>typeof q.self==='string'&&typeof q.partner==='string'&&Array.isArray(q.options)&&q.options.length===4&&q.options.every(o=>typeof o==='string'))
+          &&[row.partnerOwnCount,row.partnerGuessCount].every(n=>Number.isInteger(n)&&n>=0&&n<=6)
+          &&(row.partnerOwnAnswers===null||answers(row.partnerOwnAnswers))&&(row.partnerGuesses===null||answers(row.partnerGuesses))
+          &&(row.result===null||row.result&&['win','lose','tie'].includes(row.result.outcome)&&[row.result.mine,row.result.partner].every(n=>Number.isInteger(n)&&n>=0&&n<=6))
+          &&!getCachedGameSession(row.id,scope))cacheGameSession(reconcileLocalGame(row,scope),Date.now(),scope);
+      }
       const required=unreadBurrowUpdateIds(data,'games').map(id=>({id:id.split(':')[0],result:id.endsWith(':result'),invite:id.endsWith(':invite')}));
       for(const row of getCachedGameOverview(scope)?.sessions??[]){
         if((!row.completedAt||!row.resultViewedAt)&&!required.some(item=>item.id===row.id))required.push({id:row.id,result:!!row.completedAt,
@@ -61,6 +76,7 @@ export function prepareBurrowNotifications(data:MajorUpdateBootstrap):Promise<un
       if(!valid())return;
       const overview=getCachedGameOverview(scope);
       if(required.some(row=>!getCachedGameSession(row.id,scope)||!overview?.sessions.some(round=>round.id===row.id)))throw Error('game_summary_not_ready');
+      if(required.length&&required.length<=8)saveNotificationContent(scope,'games',version,required.map(row=>getCachedGameSession(row.id,scope)));
       void warmBurrowPageArt('game',data,{retain:false}).catch(()=>{});
     }),
     run('journal',async valid=>{await prepareCoupleJournal(data,valid);}),

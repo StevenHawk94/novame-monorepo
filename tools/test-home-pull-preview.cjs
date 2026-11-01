@@ -106,13 +106,21 @@ test('disabled/full-height previews do not activate or intercept ordinary taps',
     x.start();x.move(160);x.end();assert.equal(x.offset(),0);x.result.guard(()=>clicks++)();assert.equal(clicks,1);x.h.unmount();
   }
 });
+test('closing a first-Home guide restores normal taps and pull immediately, without advancing time or adding a guard',()=>{
+ const x=harness({enabled:false});let clicks=0;
+ assert.equal(x.config.enabled,false);x.render({enabled:true});assert.equal(x.config.enabled,true);
+ x.result.guard(()=>clicks++)();assert.equal(clicks,1,'no 120/200ms post-guide lock');assert.equal(x.time.timers.size,0);
+ x.start();x.move(80);assert.ok(x.offset()>0,'normal room peek also resumes');x.h.unmount();
+});
 test('only the room canvas moves; chrome/actions stay fixed; Home explicitly opts in outside overlays',()=>{
   const source=fs.readFileSync('apps/mobile/src/components/burrow/home-art-scene.tsx','utf8');
   assert.match(source,/pullToPeekEnabled=false/);
   assert.match(source,/enabled:pullToPeekEnabled&&!previewOnly&&!partnerRoom&&!busy/);
   const canvas=source.slice(source.indexOf('<Animated.View'),source.indexOf('</Animated.View>'));
   assert.match(canvas,/home-pull-room/);assert.match(canvas,/pull\.animatedStyle/);
-  assert.match(canvas,/\{artwork\}/);
+  assert.match(canvas,/\{artwork.background\}/);
+  const foreground=source.slice(source.indexOf('<Animated.View testID="home-pull-items"'),source.indexOf('</Animated.View>',source.indexOf('<Animated.View testID="home-pull-items"')));
+  assert.match(foreground,/pull\.animatedStyle/);assert.match(foreground,/\{artwork.interactive\}/,'existing foreground moves with the same room transform');
   const artwork=source.slice(source.indexOf('const artwork=useMemo'),source.indexOf('return <GestureDetector'));
   for(const text of ['home-background-rim','home-background-floor','OutfitBunny','HomeLoveLetter'])assert.ok(artwork.includes(text),text);
   for(const text of ['Open menu','Open carrot wallet','onAffection','onAdventure'])assert.ok(!canvas.includes(text),text);

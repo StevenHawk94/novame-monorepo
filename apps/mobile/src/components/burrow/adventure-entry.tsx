@@ -50,6 +50,7 @@ export function AdventureEntry({ onWrite, onTap, timeZone, now }: {
         <View style={s.choiceCopy}><Text style={[s.choiceTitle,titleStyle]}>Tap your day</Text><Text style={[s.choiceText,textStyle]}>Choose the moments that tell your day’s story.</Text></View>
         <Image source={BURROW_ADVENTURE_ENTRY_ART.tap} contentFit="contain" style={iconStyle}/>
       </Pressable></AdventureReveal>
+      <Text style={s.decorHint}>Finish an adventure to find new decor for your room.</Text>
     </View>
   </View>;
 }
@@ -64,4 +65,5 @@ const s=StyleSheet.create({
   pressed:{transform:[{translateY:3}],shadowOffset:{width:0,height:1},elevation:1},choiceCopy:{flex:1},
   choiceTitle:{fontWeight:'800',color:'#17120F'},
   choiceText:{color:'#241A14'},
+  decorHint:{color:'#FFF6E8',fontSize:14,lineHeight:20,textAlign:'center',width:'100%'},
 });

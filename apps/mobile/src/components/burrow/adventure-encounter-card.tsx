@@ -13,8 +13,8 @@ import {FriendTextPanel} from './friend-text-panel';
 import type {FriendTextPage} from '@/lib/friend-text-layout';
 
 /** Live catalogue edits cannot alter a dialogue or gift already reserved by the server. */
-export function AdventureEncounterCard({ data, onComplete, presentation }: {
-  data: MajorUpdateBootstrap; onComplete: () => void; presentation?: AdventureFriendPresentation;
+export function AdventureEncounterCard({ data, onComplete, presentation, onGiftOpen }: {
+  data: MajorUpdateBootstrap; onComplete: () => void; presentation?: AdventureFriendPresentation; onGiftOpen?: () => void;
 }) {
   const result = data.adventureResult!, meta = result.metadata!, adventure = data.activeAdventure!;
   const dialogue = meta.dialogue;
@@ -98,7 +98,7 @@ export function AdventureEncounterCard({ data, onComplete, presentation }: {
   }
   if (giftReady) return <AdventureStageTransition stageKey="friend-gift">
     <AdventureRewardScreen variant="gift" title={gift?.title ?? 'You’ve collected every treasure on this trail.'} item={gift}
-      friendName={friendName} busy={busy} error={error} onClaim={claim}/>
+      friendName={friendName} busy={busy} error={error} onClaim={claim} onOpen={onGiftOpen}/>
   </AdventureStageTransition>;
   return <View style={[s.root, { paddingTop: insets.top + 42, paddingBottom: insets.bottom + 16 }]}>
     <AdventureEncounterLayout friendName={friendName} heading={meeting.heading} answered={reaction !== null} pages={pages}>

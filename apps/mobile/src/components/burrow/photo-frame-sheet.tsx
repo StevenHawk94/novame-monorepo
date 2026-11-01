@@ -21,7 +21,7 @@ export function PhotoFrameSheet({visible=true,photo,onClose,onChoose,onHistory,r
         <View style={[styles.frameArea,{height:frameSize+65}]}>
           <View style={styles.hanger}><View style={styles.cordLeft}/><View style={styles.cordRight}/><View style={styles.pin}/></View>
           <View style={[styles.frame,{width:(frameSize-40)*FRAME_PHOTO_ASPECT+40,height:frameSize}]}>
-            <View style={styles.mat}>{photo?<RoomPhoto photo={photo}/>:<View style={styles.placeholder}><Feather name="image" size={68} color="#B7A396"/><View style={styles.plus}><Feather name="plus" size={26} color="#FFF"/></View></View>}</View>
+            <View style={styles.mat}>{photo?<RoomPhoto photo={photo} room/>:<View style={styles.placeholder}><Feather name="image" size={68} color="#B7A396"/><View style={styles.plus}><Feather name="plus" size={26} color="#FFF"/></View></View>}</View>
           </View>
         </View>
         <Text style={styles.caption}>{photo?'Your photo is in the room':'Add a photo to this frame'}</Text>

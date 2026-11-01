@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { userErrorMessage } from '@/lib/user-error-message';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -6,7 +6,7 @@ import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { CARROT_PRODUCTS, prewarmCarrotPurchase, purchaseCarrots, useCarrotPurchase } from '@/lib/carrot-iap';
-import { cachedCoinPrices, loadCoinPrices } from '@/lib/coin-store-prices';
+import { coinStorePrices, loadCoinPrices } from '@/lib/coin-store-prices';
 import { initIAP, reconcileAvailablePurchases, isSubscriptionPurchaseBusy } from '@/lib/iap';
 import { haptics } from '@/lib/haptics';
 import { CoinPackArt } from './coin-pack-art';
@@ -20,15 +20,15 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
   const mounted = useRef(false);
   const checkout = useRef(false);
   const priceRequest = useRef(0);
-  const [prices, setPrices] = useState<Record<string, string>>(cachedCoinPrices);
-  const [loading, setLoading] = useState(() => !Object.keys(cachedCoinPrices()).length);
+  const quote=useSyncExternalStore(coinStorePrices.subscribe,coinStorePrices.read,coinStorePrices.read);
+  const prices=quote.pricing??{};
+  const loading=!quote.pricing&&(quote.status==='idle'||quote.status==='loading');
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   async function load(force = false) {
     const request = ++priceRequest.current;
     const current = () => mounted.current && request === priceRequest.current;
-    if (!Object.keys(cachedCoinPrices()).length) setLoading(true);
     setError(null);
     prewarmCarrotPurchase(force);
     try {
@@ -36,15 +36,11 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
       if (!current()) return;
       const next = await loadCoinPrices(force);
       if (!current()) return;
-      setPrices(next);
       if (Object.keys(next).length < CARROT_PRODUCTS.length) setError('Some coin packs are unavailable in this store.');
     } catch (e) {
       if (current()) {
-        setPrices(cachedCoinPrices());
         setError(userErrorMessage(e,'The store is unavailable. Please try again.'));
       }
-    } finally {
-      if (current()) setLoading(false);
     }
   }
   useEffect(() => {
@@ -52,11 +48,13 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
     void load();
     return () => { mounted.current = false; priceRequest.current++; };
   }, []);
+  useEffect(()=>{if(mounted.current&&quote.status==='idle')void load();},[quote.status]);
 
   const paymentBusy = starting || purchase.busy;
   const busy = loading || paymentBusy;
   async function buy(id: typeof CARROT_PRODUCTS[number]) {
     if (checkout.current || busy || !prices[id]) return;
+    if (coinStorePrices.read().pricing?.[id]!==prices[id]) { void load(); return; }
     if (isSubscriptionPurchaseBusy()) { setError('Please finish your subscription purchase first.'); return; }
     checkout.current = true;
     setStarting(true);

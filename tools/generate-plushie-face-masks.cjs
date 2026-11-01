@@ -5,6 +5,7 @@ const {load}=require('./lifecycle-test-utils.cjs');
 const root=path.resolve(__dirname,'..'),source=path.join(root,'apps/mobile/src/lib/burrow-art-assets.ts');
 const sharp=createRequire(createRequire(path.join(root,'apps/api/package.json')).resolve('next/package.json'))('sharp');
 const target=path.join(root,'apps/mobile/src/lib/generated/plushie-face-masks.json');
+const {plushieFacePaintBounds}=load('apps/mobile/src/lib/plushie-face-paint-bounds.ts');
 function faceMask(data,width,height,bounds){
  const [l,t,r,b]=bounds,seed=Math.floor((t+b)/2)*width+Math.floor((l+r)/2),face=new Uint8Array(width*height),queue=[seed];
  if(data[seed*4+3]>=16)throw Error('Face center is not transparent');face[seed]=1;
@@ -39,8 +40,9 @@ async function generate(){
  const imports=Object.fromEntries([...fs.readFileSync(source,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)].map(m=>[m[2],path.resolve(path.dirname(source),m[2])]));
  const toys=load('apps/mobile/src/lib/burrow-art-assets.ts',imports).BURROW_ART.couple_dolls,result={};
  for(const toy of toys){const bytes=fs.readFileSync(toy.source),{data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  const shape=faceMask(data,info.width,info.height,toy.photoBounds);
-  result[toy.name]={sourceSha256:crypto.createHash('sha256').update(bytes).digest('hex'),canvas:[toy.width,toy.height],bounds:toy.photoBounds,width:shape.width,height:shape.height,path:shape.path,edgePath:shape.edgePath};
+  const paintBounds=plushieFacePaintBounds(toy),shape=faceMask(data,info.width,info.height,paintBounds);
+  result[toy.name]={sourceSha256:crypto.createHash('sha256').update(bytes).digest('hex'),canvas:[toy.width,toy.height],bounds:toy.photoBounds,
+   ...(paintBounds!==toy.photoBounds?{paintBounds}:{}),width:shape.width,height:shape.height,path:shape.path,edgePath:shape.edgePath};
  }
  return JSON.stringify(result,null,2)+'\n';
 }

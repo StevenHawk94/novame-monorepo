@@ -52,7 +52,10 @@ for(const os of ['ios','android'])test(`hard update wall (${os}) has no dismissa
 });
 test('hard update check and blocking gate remain mounted in the App root, independent of login and Home',()=>{
  const source=readFileSync('apps/mobile/app/_layout.tsx','utf8');
- assert.match(source,/prepareLaunchNotices\(\)\.catch/);
- assert.match(source,/!isReady \|\| !fontsLoaded \|\| !launchNotices/);
- assert.match(source,/launchNotices.update.required\?<ForceUpdateGate[^\n]+\/>:<MetaPrivacyProvider>/);
+ assert.match(source,/prepareLaunchNotices\(coldLaunchBudget\)\.catch/);
+ assert.match(source,/if \(!isReady \|\| !fontsLoaded\) return null/);
+ assert.doesNotMatch(source,/if \(!isReady \|\| !fontsLoaded \|\| !launchNotices\)/,'Home prepares in parallel, not after notice networking');
+ assert.match(source,/launchNotices\?\.update.required\?<ForceUpdateGate[^\n]+\/>:<MetaPrivacyProvider startupReady=\{!!launchNotices\}>/);
+ assert.match(source,/!launchNotices\?<View[^\n]*accessibilityViewIsModal[^\n]*<BurrowLaunchScreen\/>/,'one continuous cover still hides unconfirmed entry');
+ assert.match(source,/launchOverlay.current=registerOverlay/,'automatic business popups cannot overtake the check');
 });

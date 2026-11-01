@@ -546,7 +546,7 @@ for(const kind of ['food','water'])test(`${kind}: partner care submits the partn
   h.data.partner={id:'partner',display_name:'Irina'};
   Object.assign(h.params,{ownerId:'partner',actorId:'me'});
   h.render();h.render();h.finish();
-  assert.deepEqual(h.targets,[['partner',kind]]);
+  assert.deepEqual(h.targets,[['partner',kind,undefined,20000]],'care keeps its target and captures projected server time for the immutable day');
   assert.ok(nodes(h.render()).some(node=>node.type==='CarePopup'&&node.props.visible!==false));
   assert.match(nodes(h.render()).find(node=>node.type==='CarePopup'&&node.props.visible!==false).props.message,/Irina's (bunny|flower)/);
   h.save.resolve(true);await flush();

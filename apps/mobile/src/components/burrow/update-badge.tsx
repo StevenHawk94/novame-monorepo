@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
 import { badgeLabel } from '@/lib/burrow-attention';
+export const tabUpdateBadgeSize = (viewportWidth:number) => Math.max(18,35*viewportWidth/900);
 export function UpdateBadge({count,dot=false,size=23,style,exact=false}:{count:number;dot?:boolean;size?:number;style?:StyleProp<ViewStyle>;exact?:boolean}){
   const label=exact&&count>0?String(Math.floor(count)):badgeLabel(count);if(!label)return null;
   const diameter=dot?12:size;

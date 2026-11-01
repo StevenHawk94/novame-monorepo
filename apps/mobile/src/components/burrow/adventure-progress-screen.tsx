@@ -1,4 +1,5 @@
 import { useRef } from 'react';
+import { useSceneSounds } from '@/lib/use-scene-sounds';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
@@ -34,6 +35,7 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
   const display=clock.current.read({identity:scope,adventureId:journey.id,pending,
     startedAt:journey.started_at,endsAt:journey.ends_at,now,clockNow:burrowClock(),team});
   const {progress,remaining}=display;
+  useSceneSounds(remaining>0);
   const mode=adventureOngoingPresentation({state:coordination,paired:!!data.partner,name:data.partner?.display_name||'your partner',
     hasPlus:data.hasPlus,pending,remaining,now,nudge});
   const {couple}=mode;

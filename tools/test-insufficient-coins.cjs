@@ -3,16 +3,17 @@ const {load,hooks}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props)=>({type,props});
 const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
 function harness(canGoBack=true){
- const h=hooks(),calls=[];
+ const h=hooks(),calls=[];let overlays=0;
  const route=load('apps/mobile/app/(main)/insufficient-coins.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+  '@react-navigation/native':{useIsFocused:()=>true},'@/lib/overlay-presence':{registerOverlay:()=>{overlays++;return()=>overlays--;}},
   'expo-router':{router:{canGoBack:()=>canGoBack,back:()=>calls.push('back'),replace:href=>calls.push(href)}},
   'react-native':{Pressable:'Button',ScrollView:'Scroll',Text:'Text',View:'View',StyleSheet:{create:x=>x,absoluteFill:{}}},
   'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},
  });
  const render=()=>h.render(()=>route.default());
  const action=label=>nodes(render()).find(n=>n.props?.accessibilityLabel===label);
- return {render,action,calls,unmount:h.unmount};
+ return {render,action,calls,get overlays(){return overlays;},unmount:h.unmount};
 }
 test('one cream Oops dialog shows exact copy over the real page with a translucent black scrim',()=>{
  const h=harness(),tree=h.render(),all=nodes(tree);
@@ -21,7 +22,7 @@ test('one cream Oops dialog shows exact copy over the real page with a transluce
  assert.ok(all.some(n=>n.props?.children==='You do not have enough coins.'));
  const card=all.find(n=>n.props?.accessibilityViewIsModal);assert.equal(card.props.style.backgroundColor,'#FFF8EE');
  assert.ok(all.some(n=>n.type==='Scroll'&&n.props.bounces===false));
- assert.equal(h.action('Get More').props.style({pressed:false})[0].backgroundColor,'#673019');h.unmount();
+ assert.equal(h.action('Get More').props.style({pressed:false})[0].backgroundColor,'#673019');assert.equal(h.overlays,1);h.unmount();assert.equal(h.overlays,0);
 });
 test('Get More replaces the prompt with Coin Shop exactly once; it never pushes a second modal or resurfaces on Back',()=>{
  const h=harness(),getMore=h.action('Get More').props.onPress;

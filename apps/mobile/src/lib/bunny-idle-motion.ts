@@ -15,8 +15,9 @@ export function evaluateBunnyMotion(seconds: number, staticPose = false) {
   const active = motion.breathingPhaseSeconds, rest = motion.cycleSeconds - active;
   const breath = !staticPose && t < active ? (1 - Math.cos(t * 2 * Math.PI / active)) / 2 : 0;
   // One breathing phase drives all parts: tallest pose has tight ears;
-  // shortest pose has open ears. The accessibility pose stays undeformed.
-  const opening = staticPose ? 0 : 1 - breath;
+  // The fixed pose is the exact cycle-zero pose, including its open ears.
+  // Paint readiness must never change geometry while the clock is stopped.
+  const opening = 1 - breath;
   const s = Math.max(0, Math.min(1, (t - active) / rest));
   // Squared envelope brings both position and velocity to zero at the
   // rest boundaries, so the tail never snaps or moves during breathing.

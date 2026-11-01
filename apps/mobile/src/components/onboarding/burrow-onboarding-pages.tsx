@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PROFILE_NAME_MAX_LENGTH } from '@novame/domain';
 import {ChooseBunnyPage} from './choose-bunny-page';
 import type {BunnyVariant} from '@/lib/bunny-identity-model';
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -15,7 +16,8 @@ import type { StoreSubscriptionPricing } from '@/lib/iap';
 import { ONBOARDING_ART, ONBOARDING_CREAM as cream, ONBOARDING_INK as ink, ONBOARDING_FEATURES, ONBOARDING_FLOW, onboardingMetrics, onboardingFeatureMetrics, onboardingWelcomeMetrics, type OnboardingStep } from '@/lib/burrow-onboarding-design';
 import { OnboardingImage, OnboardingPage, OnboardingPager } from './onboarding-pager';
 import { PairingCodeSheet, PairingConnectedPage, PairingInviteCard } from './partner-pairing-ui';
-import { inviteNotificationsAfterPairing } from '@/lib/notification-invitation';
+import {PairingCompletionPage} from './pairing-completion-page';
+import type {PairingPresentationScope} from '@/lib/pairing-presentation-scope';
 
 type Partner = { userId?: string; name: string; avatarUrl?: string; isDefaultAvatar?: boolean };
 export type BurrowOnboardingProps = {
@@ -27,7 +29,7 @@ export type BurrowOnboardingProps = {
   photoUri?: string; selfUserId?:string|null; choosePhoto: () => void; savePhoto: () => void; openingPairing: boolean;
   inviteCode: string | null; copied: boolean; copyCode: () => void; shareCode: () => void;
   pairCodeOpen: boolean; openCode: () => void; closeCode: () => void; pairCode: string; setPairCode: (value: string) => void;
-  pairing: boolean; pair: () => void; partner: Partner | null;
+  pairing: boolean; pair: () => void; partner: Partner | null; pairingPresentation?:PairingPresentationScope|null;
   finish: () => void; finishing: boolean;
   pricing: StoreSubscriptionPricing | null; priceError: boolean; retryPrices: () => void;
   tryFree: () => void; openingPlans: boolean; plan: 'yearly' | 'monthly'; setPlan: (value: 'yearly' | 'monthly') => void;
@@ -103,8 +105,8 @@ export function BurrowOnboardingPages(p: BurrowOnboardingProps) {
             <Text style={[st.description, { color: '#9B806A', fontSize: Math.max(15, width * 34 / 900), marginTop: 8 }]}>Your partner will see this name.</Text>
             <Text style={[st.nameLabel, { marginTop: width * .09 }]}>Your name</Text>
             <View style={st.nameInputRow}>
-              <TextInput accessibilityLabel="Your name" value={p.firstName} onChangeText={p.setFirstName} maxLength={20} placeholder="Your name" placeholderTextColor="#B09B87" autoCapitalize="words" autoCorrect={false} returnKeyType="done" onSubmitEditing={p.saveInfo} style={st.nameInput}/>
-              <Text style={st.nameCounter}>{p.firstName.length}/20</Text>
+              <TextInput accessibilityLabel="Your name" value={p.firstName} onChangeText={p.setFirstName} maxLength={PROFILE_NAME_MAX_LENGTH} placeholder="Your name" placeholderTextColor="#B09B87" autoCapitalize="words" autoCorrect={false} returnKeyType="done" onSubmitEditing={p.saveInfo} style={st.nameInput}/>
+              <Text style={st.nameCounter}>{p.firstName.length}/{PROFILE_NAME_MAX_LENGTH}</Text>
             </View>
           </ScrollView>
           {footer(<><Text style={[st.description, st.laterHint]}>You can change this later.</Text><OnboardingButton label="Continue" onPress={p.saveInfo} disabled={!p.validInfo}/></>)}
@@ -148,7 +150,8 @@ export function BurrowOnboardingPages(p: BurrowOnboardingProps) {
         {skip(() => p.go('paywall'))}
       </OnboardingPage>
       <OnboardingPage id="pairing-success" imageCount={0}>
-        <PairingConnectedPage partner={p.partner??{name:'your partner'}} selfPhotoUri={p.photoUri} self={{userId:p.selfUserId??undefined,name:p.firstName}} onContinue={()=>{p.go('paywall');inviteNotificationsAfterPairing(p.selfUserId,p.partner?.userId);}}/>
+        <PairingCompletionPage enabled={p.step==='pairing-success'} partner={p.partner??{name:'your partner'}} selfPhotoUri={p.photoUri} self={{userId:p.selfUserId??undefined,name:p.firstName}}
+          origin="onboarding" onInvalidated={()=>p.go('pairing')} pairVersion={p.pairingPresentation?.pairVersion} confirmedPresentation={p.pairingPresentation} onContinue={()=>p.go('paywall')}/>
       </OnboardingPage>
       <OnboardingPage id="paywall" imageCount={10}>
         <BurrowPaywallPage phase="benefits" imageComponent={OnboardingImage} pricing={p.pricing} priceError={p.priceError} plan={p.plan} onSelectPlan={p.setPlan}

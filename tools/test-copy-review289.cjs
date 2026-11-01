@@ -102,7 +102,12 @@ test('withdrawn product rename stays withdrawn; later explicitly approved art re
   assert.ok(row);assert.equal(crypto.createHash('sha256').update(JSON.stringify(row)).digest('hex'),changed?.hash??before.hash,before.id);
  }
  const release=JSON.parse(source('catalog/generated/shop-catalog-release.json'));
- assert.equal(release.release,refresh.release);for(const [key,ids]of Object.entries(refresh.oldClients))assert.deepEqual(release.clients[key],ids,key);
+ const versionOnly=JSON.parse(source('catalog/approvals/app126-version-capability-2026-10-30.json'));
+ const previous=JSON.parse(source('catalog/approvals/app127-version-capability-2026-10-31.json')),latest=JSON.parse(source('catalog/approvals/app128-version-capability-2026-11-01.json'));
+ assert.equal(latest.previousRelease,previous.release);assert.equal(previous.previousRelease,versionOnly.release);assert.equal(versionOnly.previousRelease,refresh.release);assert.equal(release.release,latest.release);
+ assert.deepEqual(release.clients[release.release],release.clients[refresh.release]);
+ assert.equal(crypto.createHash('sha256').update(source('catalog/burrow-shop-products.json')).digest('hex'),versionOnly.manifestSha256);
+ for(const [key,ids]of Object.entries(refresh.oldClients))assert.deepEqual(release.clients[key],ids,key);
  assert.equal(release.clients['68b83c9113fa987a24a94414cdf34dc9a2f1e9e0c6ec1923ed807c28e1050f91'],undefined);
  assert.equal(audit.entries.find(e=>e.id==='TXT-3724').status,'rename-revoked');
  assert.equal(fs.existsSync('supabase/migrations/20261029000290_reviewed_copy_client_support.sql'),false);

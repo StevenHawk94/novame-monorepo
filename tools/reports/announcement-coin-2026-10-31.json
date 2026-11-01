@@ -1,0 +1,204 @@
+{
+  "date": "2026-10-31",
+  "status": "announcement_api_admin_production_live_coin_client_implemented_verified_requires_new_native_build",
+  "authority": "User approved normal 5s / eligible unread announcement total 10s launch budget, lightweight concurrent checks and compressed images. Explicit authorization limited to announcement-related API/Admin deployment, no migration, announcement publication or App release. User chose each claim as an independent FIFO flight with continuous wallet and no intermediate hold.",
+  "findings": [
+    "Production /api/launch-status was absent (404), causing the already implemented new client to use the serial old API fallback. The local normal5/total10 budget and bounded identity restore remain unchanged.",
+    "The legacy JS feedback drops a Light callback when over25ms late. Seven particles do not guarantee seven accepted requests under JS scheduling pressure.",
+    "An initial native asyncAfter implementation also exhibited timer coalescing: development QA saw 13-16 of21 accepted slots despite smooth UI intervals. Replaced it with a single short-lived strict DispatchSourceTimer, explicit50ms cadence and zero leeway; no claim that OS scheduling/hardware is absolutely deterministic.",
+    "Fast rewards previously merged into one flying stream; approved behavior now gives each new reward its own flight without delaying reliable claim submission or optimistic balance."
+  ],
+  "implementation": {
+    "announcements": {
+      "apiFiles": [
+        "apps/api/src/app/api/launch-status/route.js",
+        "apps/api/src/lib/launch-notice-contract.mjs",
+        "apps/api/src/app/api/announcements/route.js"
+      ],
+      "adminFiles": [
+        "apps/admin/src/lib/announcement-image.ts",
+        "apps/admin/src/app/admin/announcements/page.tsx"
+      ],
+      "policy": "Home preparation runs concurrently under the existing shared absolute budget. Normal total5s; only a timely verified eligible unread announcement extends total to10s. Image ready before deadline presents; timeout enters Home, allows cache download, does not mark read or late-popup.",
+      "compression": "New Admin uploads only: PNG/JPEG/WebP <=8MiB input, aspect-preserving max1200px longest edge, WebP quality.86 then at most one.78 retry above512KiB, small images not enlarged or replaced by larger output. Browser fallback preserves the existing white image frame. PUT MIME matches actual derivative.",
+      "notDone": "No retroactive published image rewrites, no new announcements, no user read-state changes, no qualification or force-update changes."
+    },
+    "coins": {
+      "flight": "Fixed seven existing prepared nodes; 900ms flight,50ms stagger, landings900..1200ms. Each newly earned reward has one FIFO round; next starts after the previous flight ends, wallet remains visible. Final round alone owns1500ms hold +300ms fade.",
+      "ledger": "Original immutable intents, retries, authoritative receipts, projections and immediate task feedback unchanged. Definitive rejection removes only its queued presentation. Ambiguous failures and later receipts do not replay or discard rewards.",
+      "haptics": "Optional native module receives one sequence per flight. iOS reuses Light generator, prepares once and schedules strict short-lived50ms timer; Android matches Expo Light waveform on main Handler. Truly blocked native slots skip rather than catch-up burst. Next round does not cancel predecessor's last pending native impact.",
+      "audio": "Existing locally prepared coin-collect player restarts at each real flight. New round covers old tail; no BGM pause, replacement, ducking or exclusive focus.",
+      "lifecycle": "Background, identity change, hiding and unmount clear presentation/native resources without canceling ledger operations; no old celebration replay. Reduce Motion drains decorative queue and has no coin haptics. Older binaries retain explicit JS fallback; async native rejection does not create late duplicate fallback.",
+      "activation": "New development/native build required to install CoinHaptics. Metro clearing/reload and Vercel deploy alone cannot install a native module."
+    }
+  },
+  "verification": {
+    "domainIsolation": {
+      "command": "pnpm test:domain-isolation",
+      "passed": 1716,
+      "failed": 0,
+      "skipped": 0,
+      "log": "/private/tmp/burrow-announcement-coin-release-domain.log"
+    },
+    "targeted": {
+      "passed": 89,
+      "failed": 0,
+      "note": "Broader targeted run before final MIME assertion; final source assertion/native subset7/7 and final full1716 include all current changes."
+    },
+    "mobileTypes": {
+      "command": "pnpm --filter @novame/mobile exec tsc --noEmit",
+      "exitCode": 0
+    },
+    "adminTypes": {
+      "command": "pnpm --filter @novame/admin exec tsc --noEmit",
+      "exitCode": 0
+    },
+    "builds": {
+      "api": "Local production Next build passed including avatar runtime validation",
+      "admin": "Local Next production build passed; final MIME fallback candidate cloud production build READY",
+      "ios": "Actual app-only iOS26.2 simulator Swift compile including common native sources passed; isolated existing Pods reused, no user native project modified",
+      "android": "./gradlew :coin-haptics:compileDebugKotlin --offline passed",
+      "autolinking": "Expo Apple resolver includes CoinHaptics pod and CoinHapticsModule; Android Gradle recognizes and compiles module"
+    },
+    "browser": {
+      "engine": "Independent no-account headless Chrome, actual image decode/Canvas/WebP encode",
+      "large": {
+        "inputBytes": 4230286,
+        "source": [
+          3600,
+          2400
+        ],
+        "outputBytes": 152506,
+        "output": [
+          1200,
+          800
+        ],
+        "type": "image/webp"
+      },
+      "small": {
+        "source": [
+          400,
+          300
+        ],
+        "inputBytes": 37489,
+        "outputBytes": 9732,
+        "output": [
+          400,
+          300
+        ]
+      },
+      "evidence": "outputs/announcement-coin-2026-10-31/browser-result.json"
+    },
+    "diffCheck": "git diff --check passed"
+  },
+  "native": {
+    "environment": "Dedicated iOS26.2 Novame Home Edge QA simulator, actual RN/Expo/Hermes minified non-dev JS in Debug native host (dev-client overlay visible), real CoinWalletProvider/controller/store/surface and CoinHaptics. Synthetic identity, preferences and wallet only; no real account, purchase, claim or pairing.",
+    "rounds": 30,
+    "nativeLightRequests": 210,
+    "requestsPerRound": [
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7,
+      7
+    ],
+    "intervalMs": {
+      "p50": 49.97812509536743,
+      "p95": 53.955708503723145,
+      "min": 15.207375049591064,
+      "max": 85.46704196929932
+    },
+    "frames": {
+      "sampleDurationMs": 60500,
+      "intervals": 3579,
+      "approxFps": 59.15702479338843,
+      "p50Ms": 16.666666507720947,
+      "p95Ms": 16.666667461395264,
+      "maxMs": 64.61416673660278,
+      "over50Ms": 2
+    },
+    "cleanup": {
+      "beforeCancel": 210,
+      "afterCanceledBeforeArrival": 210,
+      "afterSeparateSequenceWith180msJSStall": 217
+    },
+    "wallet": {
+      "baseline": 1000,
+      "claims": 30,
+      "each": 5,
+      "final": 1150,
+      "displayEvents": 61,
+      "intermediateEmptyBatches": 0,
+      "note": "Ten independent groups of three claims, each group one continuous wallet and three separate flights. Stored snapshots and screenshots show continuity; accounting immediate."
+    },
+    "bgmPlaying": true,
+    "input": "CUA actual click on underlying QA button after all rounds changed visible text to Clickable; overlay did not leave an input lock. Wave screenshots manually inspected for visible wallet/coins.",
+    "evidence": "outputs/announcement-coin-2026-10-31/native-raw.json; native-summary.json; wave-one.png; wave-two.png; wave-three.png",
+    "limits": "Simulator counts native UIKit requests, not seven physically distinct sensations. No physical iPhone/Android or all-device guarantee. Genuinely blocked native queues still skip missed slots instead of catch-up vibration. Sample is focused real-controller QA, not full-app performance certification or production announcement end-to-end with real user."
+  },
+  "release": {
+    "migrationExecuted": false,
+    "announcementPublished": false,
+    "appPublished": false,
+    "gitCommitCreated": false,
+    "api": {
+      "id": "dpl_BqAtmemGpNHdev2XZrnwnbAtmwTC",
+      "domain": "https://api.soulsayit.com",
+      "sourceFilesVerified": 300,
+      "status": "READY / promoted",
+      "unchangedCronCount": 10,
+      "unauthenticatedSensitiveRoutes": 401,
+      "launchStatus": {
+        "versionOnlyStatus": 200,
+        "versionOnlySeconds": 1.78287,
+        "unauthenticatedAnnouncementStatus": "unknown",
+        "unauthenticatedSeconds": 1.62467
+      },
+      "baseline": "dpl_2ZJgvWXefABRCYcK1nqT3rs5W1Q4"
+    },
+    "admin": {
+      "id": "dpl_5HYFxWtynynKgy2ENh5HpqfNEYkp",
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "sourceFilesVerified": 985,
+      "status": "READY / promoted",
+      "loginStatus": 200,
+      "baseline": "dpl_3SFfGSeyNGgExH6r1nD4hnwJSsfS",
+      "initialCompressionCandidate": "dpl_BPua5Bu1xyxzxawEgshCnBSp8Dh3",
+      "finalPatch": "Fallback HTTP Content-Type uses displayImage.type if presign omits the optional field."
+    },
+    "isolation": "Fresh source receipt audit: API differences exactly three announcement files, Admin differences exactly two announcement files relative original production. Candidate full uploaded-source hashes matched snapshots; no mobile files/secrets/build outputs included. Final Admin follow-up changes only upload MIME fallback. Production aliases and cron definitions verified after promotion.",
+    "tool": "tools/release-announcement-vercel.mjs",
+    "receipts": [
+      "/private/tmp/burrow-announcement-release.222lme",
+      "/private/tmp/burrow-announcement-release.O0KMaL"
+    ],
+    "rollback": "Promote recorded previous READY deployment; do not delete legacy endpoints or modify database."
+  },
+  "timingReference": "https://developer.apple.com/documentation/dispatch/dispatchsource/timerflags",
+  "standards": "docs/burrow-development-standards.md v1.74"
+}

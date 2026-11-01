@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-01",
+  "authority": "User explicitly authorized migration 298, other genuinely pending migrations, and deployment of pending Vercel updates. No EAS, OTA, App Store, announcement or force-update publication authorized.",
+  "status": "complete_migration298_applied_and_independently_verified_no_pending_vercel_runtime_changes",
+  "migrationAudit": {
+    "previousLatest": "20261031000297",
+    "currentBurrowPending": ["20261031000298_current_personal_frame_visibility.sql"],
+    "legacyNovaMeUnrecorded": 100,
+    "legacyTreatment": "Historical pre-099 bootstrap/seed/writer scripts were not replayed, repaired or falsely registered; current Burrow 099 through 297 has no missing local migrations."
+  },
+  "validation": {
+    "domainPassed": 1774,
+    "domainFailed": 0,
+    "mobileTypecheck": "passed",
+    "catalogCheck": "passed",
+    "shopCapabilities": {"versions": 11, "currentProducts": 571, "matchesProduction": true},
+    "isolatedSqlPassed": 6,
+    "isolatedSqlFailed": 0,
+    "photoClientTargetedPassed": 43,
+    "diffAndScriptSyntaxCheck": "passed",
+    "exactProductionWrapperTested": true,
+    "productionOldRpcBodiesMatchIsolatedBaseline": true,
+    "cases": ["Solo frame readable by self and current reciprocal partner", "latest eligible frame selected consistently", "third-party, one-way and former partners rejected", "prior relationship frame not resurrected", "protected rows and unrelated functions unchanged", "source receipt recorded, stale precondition rejected before mutation, repeated application rejected"],
+    "testSetupRepairs": "Isolated fixture added synthetic Storage/cron metadata for the expanded guard; corrected SQL set-expression parentheses and test transaction isolation setup before production execution. No application migration body or protection assertions relaxed."
+  },
+  "migration298": {
+    "applied": true,
+    "independentlyVerified": true,
+    "verifiedAt": "2026-11-01T09:16:49.165Z",
+    "latestMigration": "20261031000298",
+    "serviceOnlyFunctions": true,
+    "sha256": "7ee57993b1b1460a1f476b4d1aec0fcbc1b411be761ec4bfd6be3236267cb36d",
+    "protectedSets": 183,
+    "protectedRowsUnchanged": true,
+    "existingPermissionsUnchanged": true,
+    "unrelatedFunctionsUnchanged": true,
+    "changedFunctions": ["burrow_bootstrap_v2(uuid)", "read_room_photo_v1(uuid,uuid)"],
+    "newFunction": "current_burrow_frame_photo_v1(uuid)",
+    "writes": "Only approved function DDL and migration ledger registration. No user photo, file, wallet, inventory, order, quota, economic domain, subscription, content or cron rewrites.",
+    "recoveryEvidence": "/private/tmp/burrow-release298.iFyZC2/database-before.json"
+  },
+  "vercel": {
+    "action": "No redundant deployment: runtime sources already match production exactly; only mobile importer dependency lockfile difference, irrelevant to API/Admin runtime.",
+    "auditDirectory": "/private/tmp/burrow-release298-audit-final",
+    "api": {"id": "dpl_DE94UZHnGyDPgtm1tXHaNm47nkzz", "sourceFiles": 300, "pendingRuntimeFiles": [], "domain": "https://api.soulsayit.com", "state": "READY", "cronCount": 10, "cronCadenceMatchesRepository": true},
+    "admin": {"id": "dpl_CNhpMeKQNYwnm2VYvJVnMd6jTi96", "sourceFiles": 985, "pendingRuntimeFiles": [], "domain": "https://novame-monorepo-admin.vercel.app", "state": "READY", "loginStatus": 200},
+    "smoke": {"bootstrapUnauthenticated": 401, "roomPhotoUnauthenticated": 401, "photoCleanupUnauthenticated": 401, "launchStatus": 200, "unauthenticatedPrivateAnnouncementAbsent": true},
+    "existingLoginRefreshedByCli": true,
+    "newApiCodeRequiredFor298": false
+  },
+  "client": "Current-room last-good photo display, Camera fallback and first-Home guide are local mobile changes. Vercel/database operations cannot update the installed native app; no new app was built or published.",
+  "limits": ["No real-user purchase, photo upload, private photo download or notification send performed.", "Isolated SQL and read-only production checks are not all-device, real paired-device or performance certification."],
+  "standards": "docs/burrow-development-standards.md v1.84"
+}

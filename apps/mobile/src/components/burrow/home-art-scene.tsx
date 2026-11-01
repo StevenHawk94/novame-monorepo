@@ -13,7 +13,7 @@ import {useHomePullPreview} from '@/lib/use-home-pull-preview';
 import type { MajorUpdateBootstrap, MajorUpdateCatalogItem } from '@/lib/app-major-update-api';
 import type { HomeWalletAnchor } from '@/lib/daily-plus-bonus';
 import { RoomPhoto } from './room-photo';
-import { UpdateBadge } from './update-badge';
+import { UpdateBadge, tabUpdateBadgeSize } from './update-badge';
 import { HomeLoveLetter } from './home-love-letter';
 import { OutfitBunny } from './outfit-bunny';
 import { homeBunnyBox } from '@/lib/bunny-idle-motion';
@@ -22,6 +22,7 @@ import { RoomPhotoPlaceholder } from './room-photo-placeholder';
 import { DollPhotoPreview } from './doll-photo-preview';
 import { toyPhotoFor } from '@/lib/burrow-toy-photos';
 import { framePhotoRect } from '@/lib/burrow-doll-face';
+import {currentFramePhotoFor} from '@/lib/current-room-photo';
 import { burrowArtFor, burrowArtForItem, HOME_BACKGROUND_FLOOR, HOME_WINDOW_LANDSCAPES } from '@/lib/burrow-art-assets';
 import { WindowArtwork } from './window-artwork';
 import { HOME_ART_HEIGHT, HOME_ART_WIDTH, HOME_ART_PLACEMENTS as art, HOME_DOLL_PLACEMENT as dollPlacement, HOME_FRAME_PLACEMENT, homeAnchoredBox as anchoredBox, homeArtLayout, homeTabBarHeight, homeBackgroundLayout } from '@/lib/burrow-home-layout';
@@ -32,6 +33,7 @@ import { HOME_ART_HEIGHT, HOME_ART_WIDTH, HOME_ART_PLACEMENTS as art, HOME_DOLL_
 export const DESIGN_WIDTH = HOME_ART_WIDTH;
 export const DESIGN_HEIGHT = HOME_ART_HEIGHT;
 const EMPTY_PHOTOS:MajorUpdateBootstrap['roomPhotos']=[];
+const GUIDE_SLOTS=new Set(['shelf_decor','music_player','ladder','vase']);
 
 type Props = {
   timeZone?: string | null;
@@ -62,9 +64,11 @@ type Props = {
   onDecorate?: () => void;
   onSlot: (slot: string) => void;
   partnerRoom?: { name: string; onBack: () => void; onGift: () => void; onSurprise: () => void; onTouch?:()=>void; touchIndicator?:ReactNode };
+  roomGuide?: boolean;
+  onDismissRoomGuide?: () => void;
 };
 
-export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, slots, photos = EMPTY_PHOTOS, ownerId, away, busy, pullToPeekEnabled=false, onMenu, onCarrots, onAffection, previewOnly = false, previewInteractive = false, previewBottomCrop = 0, initialSize, onToyInteract, onToyPhoto, onAdventure, onLetter, onBurrows, onSlot, partnerRoom }: Props) {
+export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, slots, photos = EMPTY_PHOTOS, ownerId, away, busy, pullToPeekEnabled=false, onMenu, onCarrots, onAffection, previewOnly = false, previewInteractive = false, previewBottomCrop = 0, initialSize, onToyInteract, onToyPhoto, onAdventure, onLetter, onBurrows, onSlot, partnerRoom, roomGuide=false,onDismissRoomGuide }: Props) {
   const window = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [layout, setLayout] = useState(() => initialSize ?? {
@@ -73,7 +77,8 @@ export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, 
   });
   const tabBarHeight = partnerRoom ? 0 : homeTabBarHeight(layout.width, insets.bottom);
   const { scale, artWidth, left: artLeft } = homeArtLayout(layout.width, layout.height, tabBarHeight, previewOnly);
-  const pull=useHomePullPreview({enabled:pullToPeekEnabled&&!previewOnly&&!partnerRoom&&!busy,
+  const guiding=roomGuide&&!previewOnly&&!partnerRoom;
+  const pull=useHomePullPreview({enabled:pullToPeekEnabled&&!previewOnly&&!partnerRoom&&!busy&&!guiding,
     scale,visibleHeight:layout.height+tabBarHeight,scope:ownerId});
   // Parent focus/clock/badge updates must not reconstruct the entire room's
   // element tree. Stable dispatchers still use the latest permission/business
@@ -84,7 +89,7 @@ export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, 
   const toyPhotoAction=useCallback(()=>{const value=actions.current;(value.onToyPhoto??value.onToyInteract)?.();},[]);
   const letterAction=useCallback(()=>actions.current.onLetter(),[]),burrowsAction=useCallback(()=>actions.current.onBurrows(),[]);
   const partnerName=partnerRoom?.name,canEditToy=!!(onToyPhoto||onToyInteract);
-  const frame = photos.find(photo => photo.ownerId === ownerId && photo.kind === 'frame');
+  const frame = currentFramePhotoFor(photos,ownerId);
   const doll = toyPhotoFor(photos, ownerId, slots.couple_doll?.stable_id);
   const dollArt = burrowArtForItem(slots.couple_doll, 'couple_dolls');
   const wallpaper = burrowArtForItem(slots.wallpaper, 'wallpapers') ?? burrowArtFor('wallpapers')!;
@@ -99,7 +104,15 @@ export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, 
   const hotspot = (label: string, slot: string, x: number, y: number, w: number, h: number) =>
     <Pressable key={slot} accessibilityRole="button" accessibilityLabel={label} disabled={busy} onPress={pull.guard(() => slotAction(slot))} style={box(x, y, w, h)} />;
 
-  const artwork=useMemo(()=><>
+  const artwork=useMemo(()=>{
+    const placed=art.map(item=>{
+      const asset=burrowArtForItem(slots[item.slot],item.category);
+      const element=asset&&item.category==='windows'?<WindowArtwork key={item.key} asset={asset}
+        landscape={HOME_WINDOW_LANDSCAPES[environment.season][environment.period]} style={anchoredBox(asset,item,scale)}/>
+        :asset&&<Image key={item.key} source={asset.source} contentFit="fill" style={anchoredBox(asset,item,scale)} pointerEvents="none"/>;
+      return{interactive:GUIDE_SLOTS.has(item.slot),element};
+    });
+    return{background:<>
       <Image source={wallpaper.source} contentFit="fill" pointerEvents="none" style={box(0, DESIGN_HEIGHT - 700 - 1200, 900, 1200)} />
       {/* Keep the old 900x2000 sheet's floor anchor, rim gap and top crop.
           Both periods occupy ONE source canvas; furniture is never repositioned. */}
@@ -110,34 +123,24 @@ export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, 
         style={box(backgroundLayout.floor.x,backgroundLayout.floor.y,backgroundLayout.floor.width,backgroundLayout.floor.height)}/>
       <Image source={rimSource} contentFit="fill" pointerEvents="none" testID="home-background-rim" accessibilityLabel={`${environment.season} ${environment.period??'day'} landscape`}
         style={box(backgroundLayout.rim.x,backgroundLayout.rim.y,backgroundLayout.rim.width,backgroundLayout.rim.height)}/>
-      {art.map(item => {
-        const asset = burrowArtForItem(slots[item.slot], item.category);
-        if (asset && item.category === 'windows') return <WindowArtwork key={item.key} asset={asset}
-          landscape={HOME_WINDOW_LANDSCAPES[environment.season][environment.period]} style={anchoredBox(asset, item, scale)}/>;
-        return asset && <Image key={item.key} source={asset.source} contentFit="fill" style={anchoredBox(asset, item, scale)} pointerEvents="none" />;
-      })}
-      {/* Keep this renderer/resources mounted while away and behind Adventure.
-          Returning Home must reveal a ready bunny, not start a new decoder. */}
-      <View pointerEvents="none" accessibilityElementsHidden={bunnyAway} importantForAccessibility={bunnyAway ? 'no-hide-descendants' : 'auto'}
-        style={[homeBunnyBox(scale), { opacity: bunnyAway ? 0 : 1 }]}>
-        <OutfitBunny outfit={slots.outfit} ownerId={ownerId} width={homeBunnyBox(scale).width} height={homeBunnyBox(scale).height}
-          animated={!previewOnly && !partnerRoom} staticComposite={previewOnly} active={!bunnyAway}/>
-      </View>
-
+      {placed.filter(item=>!item.interactive).map(item=>item.element)}
+    </>,interactiveStart:<>
+      {placed.filter(item=>item.interactive).map(item=>item.element)}
+    </>,interactive:<>
       {/* User photos are private and never embedded in the bundled reference art. */}
       {(() => { const asset = burrowArtForItem(slots.frame, 'frames');
         return asset && <View pointerEvents="none" style={anchoredBox(asset, HOME_FRAME_PLACEMENT, scale)}>
           <Image source={asset.source} contentFit="fill" style={styles.fill} />
-          <View style={[styles.framePhoto, framePhotoRect(asset)]}>{frame ? <RoomPhoto photo={frame} /> : <RoomPhotoPlaceholder kind="frame" />}</View>
+          <View style={[styles.framePhoto, framePhotoRect(asset)]}>{frame ? <RoomPhoto photo={frame} room /> : <RoomPhotoPlaceholder kind="frame" />}</View>
         </View>; })()}
-      {dollArt&&(previewOnly?<DollPhotoPreview asset={dollArt} photo={doll} style={anchoredBox(dollArt,dollPlacement,scale)}/>
-      :partnerName!==undefined?<DollPhotoPreview asset={dollArt} photo={doll} style={anchoredBox(dollArt,dollPlacement,scale)}
+      {dollArt&&(previewOnly?<DollPhotoPreview asset={dollArt} photo={doll} room style={anchoredBox(dollArt,dollPlacement,scale)}/>
+      :partnerName!==undefined?<DollPhotoPreview asset={dollArt} photo={doll} room style={anchoredBox(dollArt,dollPlacement,scale)}
         disabled={busy} onEditPhoto={canEditToy?pull.guard(toyPhotoAction):undefined} label={`Change ${partnerName}'s plushie photo`}/>:<Pressable
         accessibilityRole="button" accessibilityLabel="Open Plushie" disabled={busy}
         onPress={pull.guard(toyAction)} style={anchoredBox(dollArt,dollPlacement,scale)}>
         {/* Home is only an entry point: no pan responder, press deformation,
             hearts, haptics or interaction task receipt before opening Toy. */}
-        <DollPhotoPreview asset={dollArt} photo={doll} style={styles.fill} />
+        <DollPhotoPreview asset={dollArt} photo={doll} room style={styles.fill} />
       </Pressable>)}
       <HomeLoveLetter scale={scale} count={!previewOnly&&!partnerRoom?updates?.letter??0:0}/>
       {dollArt&&partnerRoom?.touchIndicator&&<View pointerEvents="none" style={anchoredBox(dollArt,dollPlacement,scale)}>{partnerRoom.touchIndicator}</View>}
@@ -164,10 +167,18 @@ export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, 
       {!partnerRoom&&<>{hotspot('Open room photo', 'frame', 635, 760, 125, 205)}
       {hotspot('Choose music', 'music_player', 670, 600, 125, 135)}
       <Pressable accessibilityRole="button" accessibilityLabel="Love letters" accessibilityHint={`${updates?.letter??0} unread notes`} onPress={pull.guard(letterAction)} style={box(550, 1245, 85, 65)} />
-      <Pressable accessibilityRole="button" accessibilityLabel="Explore our burrows" onPress={pull.guard(burrowsAction)} style={box(755, 915, 145, 365)} />
+      <Pressable accessibilityRole="button" accessibilityLabel="Visit your partner’s room" onPress={pull.guard(burrowsAction)} style={box(755, 915, 145, 365)} />
       </>}</>}
-    </>,[scale,slots,photos,ownerId,bunnyAway,busy,previewOnly,previewInteractive,partnerName,canEditToy,
+    </>};},[scale,slots,photos,ownerId,bunnyAway,busy,previewOnly,previewInteractive,partnerName,canEditToy,
       environment.season,environment.period,updates?.letter,pull.guard,slotAction,toyAction,toyPhotoAction,letterAction,burrowsAction]);
+
+  // Pause only the same bunny's clock, not the static/dynamic renderer or its
+  // resources. A guide toggle must not rebuild all the other room art nodes.
+  const bunny=useMemo(()=><View pointerEvents="none" accessibilityElementsHidden={bunnyAway} importantForAccessibility={bunnyAway?'no-hide-descendants':'auto'}
+    style={[homeBunnyBox(scale),{opacity:bunnyAway?0:1}]}>
+    <OutfitBunny outfit={slots.outfit} ownerId={ownerId} width={homeBunnyBox(scale).width} height={homeBunnyBox(scale).height}
+      animated={!previewOnly} staticComposite={previewOnly} active={!bunnyAway&&!guiding}/>
+  </View>,[scale,slots.outfit,ownerId,bunnyAway,previewOnly,guiding]);
 
   return <GestureDetector gesture={pull.gesture}><View collapsable={false} style={styles.root} onLayout={event => {
     const { width, height } = event.nativeEvent.layout;
@@ -176,11 +187,14 @@ export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, 
     {!previewOnly&&<StatusBar hidden />}
     {!previewOnly&&<><Image source={wallpaper.source} contentFit="cover" contentPosition="top"
       pointerEvents="none" style={styles.backgroundFill} /><View pointerEvents="none" style={styles.backgroundMask} /></>}
-    <Animated.View testID="home-pull-room" pointerEvents="box-none" style={[styles.canvas, { left: artLeft, width: artWidth, height: DESIGN_HEIGHT * scale, bottom: previewOnly ? -previewBottomCrop * scale : -tabBarHeight },pull.animatedStyle]}>{artwork}</Animated.View>
+    <Animated.View testID="home-pull-room" pointerEvents="none" style={[styles.canvas, { left: artLeft, width: artWidth, height: DESIGN_HEIGHT * scale, bottom: previewOnly ? -previewBottomCrop * scale : -tabBarHeight },pull.animatedStyle]}>{artwork.background}</Animated.View>
+    {/* The SAME nodes stay mounted in one foreground canvas. Only z-order
+        changes for the guide: no second room, images, decoder or bunny. */}
+    <Animated.View testID="home-pull-items" pointerEvents={guiding?'none':'box-none'} accessibilityElementsHidden={guiding} importantForAccessibility={guiding?'no-hide-descendants':'auto'} style={[styles.canvas, { left: artLeft, width: artWidth, height: DESIGN_HEIGHT * scale, bottom: previewOnly ? -previewBottomCrop * scale : -tabBarHeight },pull.animatedStyle,guiding&&styles.guideItems]}>{artwork.interactiveStart}{bunny}{artwork.interactive}</Animated.View>
 
     {/* Header controls are screen-anchored, so safe-area spacing must not use
         the artwork's crop/scale alone. Leave breathing room below the notch. */}
-    {!previewOnly&&!partnerRoom&&<><View style={[styles.header, { top: insets.top + 16, paddingHorizontal: 38 * scale }]}>
+    {!previewOnly&&!partnerRoom&&<><View accessibilityElementsHidden={guiding} importantForAccessibility={guiding?'no-hide-descendants':'auto'} style={[styles.header, { top: insets.top + 16, paddingHorizontal: 38 * scale }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Open menu" onPress={pull.guard(onMenu)} style={[styles.menu, { width: 82 * scale, height: 74 * scale }]}>
         <View style={{ gap: 3 * scale }}>{[0, 1, 2].map(index => <View key={index} style={[styles.menuBar, { width: 77 * scale, height: 16 * scale, borderWidth: 4 * scale }]} />)}</View>
       </Pressable>
@@ -188,10 +202,17 @@ export function HomeArtScene({ timeZone, now, updates, balance, onWalletAnchor, 
         onAnchor={anchor=>onWalletAnchor?.({...anchor,coinSize:60*scale,fontSize:36*scale,gap:7.92*scale,paddingLeft:10.08*scale,paddingRight:10.08*scale})}/>
     </View>
 
-    <View style={[styles.actions, { bottom: 101 * scale, paddingHorizontal: 90 * scale, gap: 105 * scale }]}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Affection" onPress={pull.guard(onAffection)} style={({pressed})=>[styles.action, { height: 115 * scale, borderRadius: 30 * scale },pressed&&styles.actionPressed]}><Text style={[styles.actionText, { fontSize: 24 * scale }]}>Affection</Text><UpdateBadge count={updates?.affection ?? 0} style={{right:8,top:8}} /></Pressable>
+    <View accessibilityElementsHidden={guiding} importantForAccessibility={guiding?'no-hide-descendants':'auto'} style={[styles.actions, { bottom: 101 * scale, paddingHorizontal: 90 * scale, gap: 105 * scale }]}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Affection" onPress={pull.guard(onAffection)} style={({pressed})=>[styles.action, { height: 115 * scale, borderRadius: 30 * scale },pressed&&styles.actionPressed]}><Text style={[styles.actionText, { fontSize: 24 * scale }]}>Affection</Text><UpdateBadge count={updates?.affection ?? 0} size={tabUpdateBadgeSize(layout.width)} style={{right:8,top:8}} /></Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel="Adventure" onPress={pull.guard(onAdventure)} style={({pressed})=>[styles.action, { height: 115 * scale, borderRadius: 30 * scale },pressed&&styles.actionPressed]}><Text style={[styles.actionText, { fontSize: 24 * scale, color: '#704038' }]}>Adventure</Text><UpdateBadge count={updates?.adventure ?? 0} dot style={{right:10,top:10}} /></Pressable>
     </View></>}
+    {guiding&&<>
+      <Pressable accessibilityRole="button" accessibilityLabel="Explore Your Room. Tap things around your room to play, care, send love and more." style={styles.guideScrim} onPress={onDismissRoomGuide}/>
+      <View pointerEvents="none" style={[styles.guideCopy,layout.height<600&&{gap:8,bottom:12,paddingVertical:14,paddingHorizontal:16}]}>
+        <Text style={[styles.guideTitle,layout.height<600&&{fontSize:24,lineHeight:29}]}>Explore Your Room</Text>
+        <Text style={[styles.guideBody,layout.height<600&&{fontSize:14,lineHeight:20}]}>Tap things around your room to play, care, send love and more.</Text>
+      </View>
+    </>}
     {partnerRoom&&<>
       <View pointerEvents="box-none" style={[styles.header,{top:Math.max(insets.top+8,64*scale),paddingHorizontal:Math.max(18,40*scale)}]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Leave partner’s room" onPress={pull.guard(partnerRoom.onBack)} style={styles.partnerBack}><BackIcon color="#864B2A"/></Pressable>
@@ -215,6 +236,12 @@ const styles = StyleSheet.create({
   backgroundMask: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(37, 20, 13, 0.35)' },
   canvas: { position: 'absolute' },
   fill: { width: '100%', height: '100%' },
+  guideItems:{zIndex:31},
+  guideScrim:{...StyleSheet.absoluteFillObject,zIndex:30,backgroundColor:'rgba(0,0,0,0.8)'},
+  guideCopy:{position:'absolute',left:'8%',right:'8%',bottom:12,zIndex:32,alignItems:'center',gap:12,
+    backgroundColor:'#FFF8EE',borderRadius:18,paddingHorizontal:20,paddingVertical:22},
+  guideTitle:{color:'#4C341B',fontSize:26,lineHeight:32,fontWeight:'800',textAlign:'center'},
+  guideBody:{color:'#4C341B',fontSize:16,lineHeight:23,textAlign:'center'},
   header: { position: 'absolute', left: 0, right: 0, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   menu: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   menuBar: { width: 37, height: 9, borderRadius: 8, borderWidth: 2, borderColor: '#FFF9F2', backgroundColor: '#281B16' },

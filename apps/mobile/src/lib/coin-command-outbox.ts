@@ -11,6 +11,7 @@ import {questScope,type QuestIntent} from './quest-progress-model';
 import {showBurrowToast} from './burrow-toast';
 import {recordRatingMilestone} from './official-rating-milestones';
 import {configureCarePending} from './burrow-care-cooldown';
+import {burrowEconomicDay} from './burrow-local-day';
 const isClaim=(row:CoinOperation)=>['claim_daily_quest','claim_special_quest'].includes(String(row.payload.action));
 function projectQuest(row:CoinOperation,status:'pending'|'confirmed'|'rejected'){
  if(!row.quest)return;
@@ -54,9 +55,10 @@ export const coinOperations=createCoinOperationQueue({
   if(isClaim(row))showBurrowToast('This reward could not be verified. Your coins have been corrected.');},
  definitive:coinRewardDefinitelyRejected,schedule:(fn,ms)=>setTimeout(fn,ms),cancel:timer=>clearTimeout(timer as ReturnType<typeof setTimeout>),
 });
-configureCarePending((data,ownerId,action)=>coinOperations.pending().some(row=>row.owner===data.profile.id
- &&row.payload.action==='complete_room_care_v2'&&row.payload.ownerId===ownerId&&row.payload.careAction===action
- &&row.payload.partnerId===(data.partner?.id??null)&&row.payload.pairVersion===(data.pairVersion??null)));
+configureCarePending((data,ownerId,action,now)=>coinOperations.pending().some(row=>row.owner===data.profile.id
+ &&row.payload.action==='complete_room_care_v2'&&row.payload.careAction===action
+ &&(data.roomCare?.cadence==='daily'?row.payload.localDate===burrowEconomicDay(data,now)
+   :row.payload.ownerId===ownerId&&row.payload.partnerId===(data.partner?.id??null)&&row.payload.pairVersion===(data.pairVersion??null))));
 // A completed photo/journal/game receipt releases waiting Claims promptly;
 // do not make an invisible dependency wait for the next network backoff tick.
 let questWake:ReturnType<typeof setTimeout>|undefined;
@@ -108,6 +110,12 @@ function coinCommandOperation(action:string,payload:Record<string,unknown>):Omit
   :action==='refill_room_need'&&payload.ownerId===sessionUserId()?captureQuestFact(payload.need==='water'?'water_partner_flower':'feed_partner_bunny')
   :action==='complete_room_care_v2'&&['carrot','water'].includes(String(payload.careAction))
     ?captureQuestFact(payload.careAction==='water'?'water_partner_flower':'feed_partner_bunny'):undefined;
+ // A newly completed care hold may cross midnight before bootstrap refresh.
+ // Capture a new fact for that projected server day, never reuse yesterday's
+ // assignment. Immutable previously queued intents remain untouched.
+ if(quest&&action==='complete_room_care_v2'&&typeof payload.localDate==='string'&&payload.localDate!==quest.day)
+  return {...commandCoinRewardPlan(action,payload),path:'/api/vnext/command',payload:{action,...payload},
+    quest:{...quest,day:payload.localDate,assignmentId:undefined,verified:undefined}};
  return {...commandCoinRewardPlan(action,payload),path:'/api/vnext/command',payload:{action,...payload},...(quest?{quest}:{})};
 }
 export function enqueueRoomCareCommand(payload:Record<string,unknown>){

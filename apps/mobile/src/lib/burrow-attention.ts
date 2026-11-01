@@ -112,13 +112,26 @@ export function burrowAttentionCounts(data:MajorUpdateBootstrap|null|undefined,n
   const daily=(data.quests?.quests??[]).filter(q=>!q.claimedAt&&!!q.completedAt&&!hidden.has(`daily:${q.assignmentId}`)).length;
   const special=(data.specialQuests??[]).filter(q=>q.progress>=q.target&&!hidden.has(`special:${q.questId}:${q.stage}`)).length;
   const reminded=new Set([...(read.letters??[]),...(read.letterReminders??[])]);
-  const letter=notificationContentReady(data,'letters')?new Set(items.letters.filter(item=>!reminded.has(item.id)).map(item=>item.id)).size:0;
-  const affection=Math.min(data.unread?.affection??0,(data.affectionInbox??[]).length),adventure=notificationContentReady(data,'adventure')
-    &&adventureEntryState(data,now??Date.parse(data.serverNow),readAdventureDeliveryRows()).kind==='settlement'?1:0;
+  // A recovered reminder attests only to known unread metadata. It is NOT a
+  // content-ready or authorization token. Entry controllers still prepare and
+  // verify missing/private models and give immediate loading/retry feedback.
+  const letter=new Set(items.letters.filter(item=>!reminded.has(item.id)).map(item=>item.id)).size;
+  const count=(n:number|undefined)=>typeof n==='number'&&Number.isSafeInteger(n)&&n>0?n:0;
+  const affection=data.partner?count(data.unread?.affection):0,adventure=
+    adventureEntryState(data,now??Date.parse(data.serverNow),readAdventureDeliveryRows()).kind==='settlement'?1:0;
   const journalRead=new Set([...(read.journal??[]),...(read.journalReminders??[])]);
-  const rooms={game_room:notificationContentReady(data,'games')?unread('games'):0,memories_room:notificationContentReady(data,'journal')?items.journal.filter(item=>!journalRead.has(item.id)).length:0,friends_room:notificationContentReady(data,'visits')?unread('visits'):0};
-  const gifts=data.pairAccessVerified===true?preparedShopGiftIds(data).length:0;
-  return {letter,affection,adventure,rooms,tabs:{index:letter+affection+adventure,burrow:Object.values(rooms).reduce((a,b)=>a+b,0),quests:daily+special,shop:gifts,friends:notificationContentReady(data,'moments')?unread('moments'):0}};
+  const rooms={game_room:unread('games'),memories_room:items.journal.filter(item=>!journalRead.has(item.id)).length,friends_room:unread('visits')};
+  const gifts=data.partner?(data.pairAccessVerified===true&&data.gifts?.length
+    ?new Set(data.gifts.filter(g=>g.sender_id===data.partner!.id).map(g=>g.id)).size:count(data.unread?.gifts)):0;
+  return {letter,affection,adventure,rooms,tabs:{index:letter+affection+adventure,burrow:Object.values(rooms).reduce((a,b)=>a+b,0),quests:daily+special,shop:gifts,friends:unread('moments')}};
+}
+/** Only outstanding destinations belong to the launch budget, never the full
+ * history/catalogue. Readiness remains the independent registry above. */
+export function pendingNotificationDestinations(data:MajorUpdateBootstrap,now?:number):NotificationDestination[]{
+  const n=burrowAttentionCounts(data,now);
+  return (['letters','games','journal','moments','visits','adventure','gifts'] as const).filter(kind=>
+    ({letters:n.letter,games:n.rooms.game_room,journal:n.rooms.memories_room,moments:n.tabs.friends,
+      visits:n.rooms.friends_room,adventure:n.adventure,gifts:n.tabs.shop})[kind]>0);
 }
 export type AttentionView='all'|'home'|'rooms'|'tabs'|'affection'|'none';
 export function attentionViewKey(value:ReturnType<typeof burrowAttentionCounts>,view:AttentionView){

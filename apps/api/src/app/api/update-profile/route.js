@@ -1,5 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 import { verifyToken } from '@/lib/auth-guard'
+import { PROFILE_NAME_MAX_LENGTH } from '@novame/domain'
 
 export const runtime = 'edge'
 
@@ -93,8 +94,12 @@ export async function POST(request) {
     }
     
     if (displayName !== undefined) {
-      // Onboarding's name field allows 20 characters; never silently cut it to 15.
-      updateData.display_name = displayName ? displayName.slice(0, 20) : displayName
+      // Reject, rather than silently changing a durable profile edit's value.
+      // Existing profiles are not rewritten when another field is saved.
+      if (displayName !== null && (typeof displayName !== 'string' || displayName.length > PROFILE_NAME_MAX_LENGTH)) {
+        return Response.json({ error: `Name must be ${PROFILE_NAME_MAX_LENGTH} characters or fewer` }, { status: 400 })
+      }
+      updateData.display_name = displayName
     }
     
     if (defaultAvatarId !== undefined) {
@@ -160,7 +165,7 @@ export async function POST(request) {
           .from('profiles')
           .insert({
             id: userId,
-            display_name: displayName ? displayName.slice(0, 20) : '',
+            display_name: displayName || '',
             avatar_url: defaultAvatarId || null,
             is_default_avatar: true,
             birthday: birthday || null,

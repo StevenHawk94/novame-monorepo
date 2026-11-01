@@ -58,7 +58,7 @@ test('already cared-for partner items show a toast without navigating or another
       own:{},partner:{[kind==='food'?'leaf':'fertilizer']:{lastAt,nextAt}}}});
     h.scene().onSlot(slot);
     assert.equal(h.paths.length,0);
-    assert.match(h.toasts[0],kind==='food'?/^Irina's bunny was fed recently\. Try again in/:/^Irina's flower was fertilized recently\. Try again in/);
+    assert.equal(h.toasts[0],kind==='food'?"Irina's bunny is full and happy.":"Irina's flower is fresh and growing.");
     assert.equal(nodes(h.render()).some(n=>n.type==='CareStatus'),false);
     h.h.unmount();
   }
@@ -112,10 +112,12 @@ test('Partner art exposes only rabbit, plant, toy and gift shortcuts; Home contr
   calls.length=0;openToy.props.onPress();assert.deepEqual(calls,['open-toy']);
   const rendered=h.render(()=>HomeArtScene(ownProps));
   const room=nodes(rendered).find(n=>n.props?.testID==='home-pull-room').props.children;
+  const items=nodes(rendered).find(n=>n.props?.testID==='home-pull-items').props.children;
   const fresh={...ownProps,balance:900,now:Date.now(),pullToPeekEnabled:true,onSlot:slot=>calls.push('fresh:'+slot)};
   const updated=nodes(h.render(()=>HomeArtScene(fresh)));
   assert.equal(updated.find(n=>n.props?.testID==='home-pull-room').props.children,room,'wallet/focus/clock and new callbacks reuse the exact artwork element tree');
-  calls.length=0;nodes(room).find(n=>n.props?.accessibilityLabel==='Feed bunny').props.onPress();assert.deepEqual(calls,['fresh:bunny'],'cached art invokes current permissions/business closure');
+  updated.find(n=>n.props?.testID==='home-pull-items').props.children.forEach((node,i)=>assert.equal(node,items[i],'foreground fragments and bunny reuse exact artwork/current dispatchers'));
+  calls.length=0;nodes(items).find(n=>n.props?.accessibilityLabel==='Feed bunny').props.onPress();assert.deepEqual(calls,['fresh:bunny'],'cached art invokes current permissions/business closure');
   const changed=nodes(h.render(()=>HomeArtScene({...fresh,slots:{...fresh.slots,outfit:{stable_id:'changed'}}})));
   assert.notEqual(changed.find(n=>n.props?.testID==='home-pull-room').props.children,room,'actual furniture/outfit changes must repaint');
   const busyHome=nodes(h.render(()=>HomeArtScene({...ownProps,busy:true})));
@@ -136,7 +138,7 @@ test('Partner art exposes only rabbit, plant, toy and gift shortcuts; Home contr
       assert.equal(wrapper.props.accessibilityElementsHidden,hidden);
       assert.equal(wrapper.props.importantForAccessibility,hidden?'no-hide-descendants':'auto');
       assert.equal(wrapper.props.children.props.outfit,outfit,'render the currently selected outfit, not the saved/default outfit');
-      assert.equal(wrapper.props.children.props.animated,!previewOnly&&!partnerRoom,'previews stay lightweight and static');
+      assert.equal(wrapper.props.children.props.animated,!previewOnly,'both rooms share the idle loop; Shop/Decorate previews remain static');
       assert.equal(wrapper.props.children.props.active,!hidden);
     }
   }

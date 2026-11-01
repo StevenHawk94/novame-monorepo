@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
 const version=load('apps/mobile/src/lib/notification-content-version.ts');
-function harness(){
+function harness(contentCache){
  const time=clock(),registry=load('apps/mobile/src/lib/notification-readiness.ts',{},time.globals).notificationReadiness;
  let epoch=1,owner='me',identities=[],overview=null,warmOverview=null,yieldWork=()=>Promise.resolve();
  let data={profile:{id:'me',timezone_name:'UTC'},partner:{id:'you'},pairVersion:'v1',pairAccessVerified:true,
@@ -16,12 +16,13 @@ function harness(){
   './burrow-presentation':{adventureHasArrived:()=>false},'./burrow-moments-model':{momentKind:()=>true},
  });
  const api=load('apps/mobile/src/lib/burrow-notification-preparation.ts',{
+  './notification-content-cache':contentCache??{readNotificationContent:()=>null,saveNotificationContent(){}},
   './ui-idle':{yieldToUi:()=>yieldWork()},
   'react-native':{AppState:{currentState:'active'}},
   './notification-readiness':{notificationReadiness:registry},'./notification-content-version':version,
   './burrow-store':{getBurrowSnapshot:()=>({data})},'./session-lifecycle':{sessionUserId:()=>owner,sessionEpoch:()=>epoch},
   './burrow-page-entry':{warmBurrowGameOverview:async()=>{calls.push('overview');overview=warmOverview??{sessions:[{id:'round'}]};}},
-  './burrow-game-room-api':{gameSession:id=>{const request=deferred();requests.push({id,...request});return request.promise;}},
+  './burrow-game-room-api':{GAME_ROOM_CONTENT_VERSION:1,gameSession:id=>{const request=deferred();requests.push({id,...request});return request.promise;}},
   './burrow-game-room-cache':{retainNotificationGameSessions:ids=>calls.push(['retain',...ids]),
    cacheGameSession:(value,_at,scope)=>sessions.set(`${scope}:${value.id}`,value),getCachedGameOverview:()=>overview,
    getCachedGameSession:(id,scope)=>sessions.get(`${scope}:${id}`)},
@@ -37,6 +38,27 @@ function harness(){
   changeOwner(){epoch++;owner='other';identities.forEach(fn=>fn());registry.reset();}};
 }
 const invite={id:'round',ownAnswers:[],guesses:[],partnerOwnCount:6,partnerGuessCount:6,partnerOwnAnswers:null,partnerGuesses:null,result:null};
+test('launch pending-only work does not fetch unrelated game, journal or timeline history',async()=>{
+ const h=harness();h.data.attention={...h.data.attention,games:[],letters:[{id:'note:revision',at:'now'}]};
+ await h.api.prepareBurrowNotifications(h.data,{pendingOnly:true});
+ assert.deepEqual(h.calls,['letters']);assert.equal(h.requests.length,0);
+ assert.equal(h.attention.notificationContentReady(h.data,'letters'),true);
+ assert.equal(h.attention.notificationContentReady(h.data,'games'),false,'skipped domains are not falsely marked ready');
+});
+test('verified unchanged Game revision reuses bounded persisted answers, but a changed revision cannot inherit them',async()=>{
+ const disk=new Map(),cache=load('apps/mobile/src/lib/notification-content-cache.ts',{
+  './storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v),remove:k=>disk.delete(k)}},
+  '../shared/storage/keys':{kNotificationContent:{keyFor:k=>k}},'./session-lifecycle':{sessionUserId:()=> 'me'},
+ });
+ const h=harness(cache),saved={...invite,gameId:'game',questions:Array(6).fill({self:'Me?',partner:'You?',options:['a','b','c','d']}),completedAt:null};
+ cache.saveNotificationContent('me:you:v1','games',JSON.stringify([version.notificationContentVersion(h.data,'games'),1]),[saved]);
+ h.overview={sessions:[{id:'round',completedAt:null,ownCount:0,guessCount:0,partnerOwnCount:6,partnerGuessCount:6}]};
+ await h.api.prepareBurrowNotifications(h.data,{pendingOnly:true});assert.equal(h.requests.length,0);assert.ok(h.sessions.get('me:you:v1:round'));
+ h.data={...h.data,attention:{...h.data.attention,games:[{id:'different:invite',at:'later'}]}};
+ h.overview={sessions:[{id:'different',completedAt:null,ownCount:0,guessCount:0,partnerOwnCount:6,partnerGuessCount:6}]};
+ const pending=h.api.prepareBurrowNotifications(h.data,{pendingOnly:true});await flush();assert.equal(h.requests.length,1);assert.equal(h.requests[0].id,'different');
+ h.requests[0].resolve({...saved,id:'different'});await pending;
+});
 test('a new invitation reuses every unchanged prepared round instead of reading the whole backlog',async()=>{
  const h=harness(),scope='me:you:v1',old={...invite,completedAt:null};h.sessions.set(`${scope}:round`,old);
  h.data.attention.games.push({id:'new:invite',at:'later'});
@@ -45,20 +67,23 @@ test('a new invitation reuses every unchanged prepared round instead of reading 
  const work=h.api.prepareBurrowNotifications(h.data);await flush();assert.deepEqual(h.requests.map(r=>r.id),['new']);
  h.requests[0].resolve({...old,id:'new'});await work;assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,2);
 });
-test('content publication and red badge wait for the active UI work to settle, never for a click',async()=>{
+test('content publication yields to active UI work, while known unread badges do not wait for hydration',async()=>{
  const h=harness(),idle=deferred();h.yieldWork=()=>idle.promise;
  const work=h.api.prepareBurrowNotifications(h.data);await flush();h.requests[0].resolve({...invite,completedAt:null});await flush();
- assert.equal(h.sessions.size,0);assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,0);
+ assert.equal(h.sessions.size,0);assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,1);
+ assert.equal(h.attention.notificationContentReady(h.data,'games'),false);
  idle.resolve();await work;assert.equal(h.sessions.size,1);assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,1);
 });
 test('own-six alone is not enough for a received invitation',async()=>{
  const h=harness(),work=h.api.prepareBurrowNotifications(h.data);await flush();
  h.requests[0].resolve({...invite,partnerGuessCount:5});await work;
- assert.equal(h.sessions.size,0);assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,0);
+ assert.equal(h.sessions.size,0);assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,1);
+ assert.equal(h.attention.notificationContentReady(h.data,'games'),false,'incomplete payload still cannot be opened as ready');
 });
-test('actual badge model stays hidden until the same shared game model and lobby entry are ready; duplicate warmups share reads',async()=>{
+test('known badge survives missing content; duplicate warmups share reads and warming never marks metadata read',async()=>{
  const h=harness(),a=h.api.prepareBurrowNotifications(h.data),b=h.api.prepareBurrowNotifications(h.data);await flush();
- assert.equal(h.requests.length,1);assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,0);
+ assert.equal(h.requests.length,1);assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,1);
+ assert.equal(h.attention.notificationContentReady(h.data,'games'),false);
  h.attention.markBurrowUpdatesSeen(h.data,'games');assert.equal(h.attention.unreadBurrowUpdateIds(h.data,'games').length,1,'warming/open intent cannot mark metadata read');
  h.requests[0].resolve(invite);await Promise.all([a,b]);
  assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,1);
@@ -69,7 +94,8 @@ test('actual badge model stays hidden until the same shared game model and lobby
 test('result notification cannot advertise a sealed/empty result; retry exposes only the full receipt',async()=>{
  const h=harness();h.data.attention.games=[{id:'round:result',at:'now'}];
  const a=h.api.prepareBurrowNotifications(h.data);await flush();h.requests[0].resolve(invite);await a;
- assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,0);
+ assert.equal(h.attention.burrowAttentionCounts(h.data).rooms.game_room,1);
+ assert.equal(h.attention.notificationContentReady(h.data,'games'),false);
  assert.ok(h.calls.includes('journal')&&h.calls.includes('moments'),'other channels remain independently warm');
  h.time.advance(1100);const b=h.api.prepareBurrowNotifications(h.data);await flush();
  h.requests[1].resolve({...invite,completedAt:'now',ownAnswers:Array(6).fill(0),guesses:Array(6).fill(0),partnerOwnAnswers:Array(6).fill(0),partnerGuesses:Array(6).fill(0),result:{mine:6,partner:6,outcome:'tie'}});
@@ -91,7 +117,8 @@ test('a Moments notification waits for its actual record page, not just an empty
  h.moments.page={rows:[{id:'own',created_at:'now'}],hasMore:true,next:{id:'cursor',at:'before'}};
  h.more=async()=>{await pending.promise;h.moments.page={rows:[{id:'expected',created_at:'now',record:{body:'Full record',items:[]}}],hasMore:false,next:null};};
  const warm=h.api.prepareBurrowNotifications(h.data);await flush();h.requests[0].resolve(invite);
- assert.equal(h.attention.burrowAttentionCounts(h.data).tabs.friends,0);
+ assert.equal(h.attention.burrowAttentionCounts(h.data).tabs.friends,1);
+ assert.equal(h.attention.notificationContentReady(h.data,'moments'),false);
  pending.resolve();await warm;assert.equal(h.attention.burrowAttentionCounts(h.data).tabs.friends,1);
  assert.ok(h.calls.includes('moments-more'));
 });

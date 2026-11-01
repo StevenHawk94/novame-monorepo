@@ -12,8 +12,10 @@ const memory = new Map<string, string>();
 const inflight = new Map<string, Promise<string>>();
 const verified = new Set<string>();
 const validating = new Map<string, Promise<void>>();
+const pins = new Map<string,number>();
+let pinGeneration=0;
 let downloadGeneration = 0;
-subscribeSessionIdentity(() => { memory.clear(); inflight.clear(); verified.clear(); validating.clear(); });
+subscribeSessionIdentity(() => { memory.clear(); inflight.clear(); verified.clear(); validating.clear(); pins.clear(); pinGeneration++; });
 
 // SVG images do not expose a native decode-error event. Verify private files
 // here once per URI/session so SVG, Skia and ordinary images share recovery.
@@ -32,6 +34,13 @@ function verifyPhotoFile(uri: string, epoch: number): Promise<void> {
 }
 
 export const roomPhotoVersionKey = (photo: RoomPhotoVersion) => `${photo.id}:${photo.updatedAt}`;
+
+/** A visible last-good photo survives download of its replacement. This is a
+ * lease on the SAME cache file, never a second copy or permission token. */
+export function retainRoomPhoto(photo:RoomPhotoVersion){
+  const key=roomPhotoVersionKey(photo),generation=pinGeneration;pins.set(key,(pins.get(key)??0)+1);let live=true;
+  return()=>{if(!live)return;live=false;if(generation!==pinGeneration)return;const count=pins.get(key)??0;if(count<=1)pins.delete(key);else pins.set(key,count-1);};
+}
 
 function index(): Index {
   try {
@@ -60,7 +69,7 @@ function persist(key: string, uri: string) {
   // delete validated app-private files which no retained/in-flight key uses.
   const removed: string[] = [];
   for (const old of Object.keys(next)) {
-    if (old !== key && !inflight.has(old) && (old.startsWith(`${key.split(':')[0]}:`) || Object.keys(next).length > 40)) {
+    if (old !== key && !inflight.has(old) && !pins.has(old) && (old.startsWith(`${key.split(':')[0]}:`) || Object.keys(next).length > 40)) {
       removed.push(next[old]); delete next[old]; memory.delete(old);
     }
   }
@@ -110,7 +119,10 @@ export async function keepRoomPhotoPreview(photo: RoomPhotoVersion, sourceUri: s
 export function adoptRoomPhotoPreview(photo:RoomPhotoVersion,preview:RoomPhotoVersion) {
   const uri=cachedRoomPhotoUri(preview);if(!uri)return;
   persist(roomPhotoVersionKey(photo),uri);
-  invalidateRoomPhotoCache(preview);
+  // The displayed crop may still be leased until the store publishes the
+  // receipt. Keep that alias alive across this synchronous hand-off; both
+  // versions point to the same file, not a second copy of the image.
+  if(!pins.has(roomPhotoVersionKey(preview)))invalidateRoomPhotoCache(preview);
 }
 
 /** Single-flight download uses a fresh signed link only on a cache miss. */

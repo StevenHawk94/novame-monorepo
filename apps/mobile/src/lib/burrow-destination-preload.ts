@@ -4,7 +4,7 @@ import {useNavigation} from '@react-navigation/native';
 import type {MajorUpdateBootstrap} from './app-major-update-api';
 import {getBurrowSnapshot} from './burrow-store';
 import {sessionEpoch,sessionUserId} from './session-lifecycle';
-import {stageForegroundJobs} from './ui-idle';
+import {stageSpeculativeJobs} from './speculative-preload';
 import {burrowPageIsReady} from './burrow-page-entry';
 import {burrowPreloadDestinations} from './burrow-destination-model';
 import {useNotificationContentReady} from './burrow-attention';
@@ -28,7 +28,7 @@ export function useBurrowDestinationPreload(source:string,focused:boolean,data:M
     while(parent&&!parent.getState().routeNames.includes('burrow-detail'))parent=parent.getParent();
     if(!parent)return;
     const stack=parent,epoch=sessionEpoch();
-    return stageForegroundJobs(burrowPreloadDestinations(data,source).map((section,index)=>({delayMs:400+index*220,run:()=>{
+    return stageSpeculativeJobs(burrowPreloadDestinations(data,source).map((section,index)=>({delayMs:400+index*220,run:()=>{
       const latest=getBurrowSnapshot().data;
       if(!navigation.isFocused()||AppState.currentState!=='active'||epoch!==sessionEpoch()||!latest||
         latest.profile.id!==owner||latest.partner?.id!==partner||latest.pairVersion!==pair||

@@ -1,4 +1,5 @@
 import { AppState } from 'react-native';
+import { PROFILE_NAME_MAX_LENGTH } from '@novame/domain';
 import { apiClient } from './api';
 import { storage } from './storage';
 import { kAccountProfileEdits, kAccountProfile } from '../shared/storage/keys';
@@ -56,7 +57,7 @@ export function saveAccountProfile(fields: Partial<Fields>, base: AccountProfile
     if (!['display_name', 'birthday', 'gender'].includes(field)) throw Error('Unsupported profile field');
     const value = fields[field];
     if (value === undefined) continue;
-    if (field === 'display_name' && (typeof value !== 'string' || !value.trim() || value.length > 15)) throw Error('Invalid name');
+    if (field === 'display_name' && (typeof value !== 'string' || !value.trim() || value.length > PROFILE_NAME_MAX_LENGTH)) throw Error('Invalid name');
     if (field === 'birthday' && (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || !Number.isFinite(Date.parse(value)) || new Date(value).toISOString().slice(0, 10) !== value || Date.parse(value) > Date.now())) throw Error('Invalid date of birth');
     if (field === 'gender' && !['woman', 'man', 'non_binary', 'prefer_not_to_say'].includes(value || '')) throw Error('Invalid gender');
     edits[field] = { value, previous: edits[field] ? edits[field]!.previous : base[field], revision: ++revision, pending: true };

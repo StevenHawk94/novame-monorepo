@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),os=require('node:os');
 const {load}=require('./lifecycle-test-utils.cjs');
-const {sharp,optimize,decoded}=require('../apps/mobile/plugins/branding-assets.cjs');
+const {sharp,optimize,decoded,verifyIosNotificationIcon}=require('../apps/mobile/plugins/branding-assets.cjs');
 const root=path.resolve(__dirname,'../apps/mobile');
 const config=require('../apps/mobile/app.json').expo;
 test('store and Splash exports have exact channel dimensions, real formats and source receipts',async()=>{
@@ -48,11 +48,39 @@ test('clean EAS prebuilds optimize only after native generation on both platform
   const mods=[],calls=[];
   const plugin=load('apps/mobile/plugins/with-mobile-branding.js',{
     'expo/config-plugins':{withFinalizedMod:(config,[platform,action])=>{mods.push({platform,action});return config;}},
-    './branding-assets.cjs':{validateBrandingColors:()=>{},optimizeNativeBranding:async(root,platform)=>calls.push({root,platform}),writeAndroidIcons:async()=>calls.push({regeneratedLegacyAndAdaptive:true})},
+    './branding-assets.cjs':{validateBrandingColors:()=>{},optimizeNativeBranding:async(root,platform)=>calls.push({root,platform}),writeAndroidIcons:async()=>calls.push({regeneratedLegacyAndAdaptive:true}),verifyIosNotificationIcon:async()=>calls.push({verifiedIosNotificationIcon:true})},
   });
   plugin({});assert.deepEqual(mods.map(m=>m.platform),['ios','android']);
   for(const mod of mods){const context={modRequest:{projectRoot:'/test/project'}};assert.equal(await mod.action(context),context);}
-  assert.deepEqual(calls,[{root:'/test/project',platform:'ios'},{regeneratedLegacyAndAdaptive:true},{root:'/test/project',platform:'android'}]);
+  assert.deepEqual(calls,[{root:'/test/project',platform:'ios'},{verifiedIosNotificationIcon:true},{regeneratedLegacyAndAdaptive:true},{root:'/test/project',platform:'android'}]);
   assert.equal(config.plugins.at(-1),'./plugins/with-mobile-branding');
   const ignore=fs.readFileSync('.easignore','utf8');assert.doesNotMatch(ignore,/^apps\/mobile\/plugins\//m);
+});
+
+test('iOS notification icon gate accepts current pixels and rejects stale native art or missing release inputs',async()=>{
+ const dir=fs.mkdtempSync(path.join(os.tmpdir(),'burrow-branding-release-test-'));
+ const catalog='ios/Burrow/Images.xcassets/AppIcon.appiconset',native=catalog+'/App-Icon-1024x1024@1x.png';
+ try{
+  for(const file of ['assets/icon.png','assets/icon-transparent.png','assets/branding/manifest.json',catalog+'/Contents.json',native]){
+   const target=path.join(dir,file);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(path.join(root,file),target);
+  }
+  assert.match(await verifyIosNotificationIcon(dir,config),/^[a-f0-9]{64}$/);
+  // Run the actual Expo icon generator with an empty native catalog, as a
+  // cloud prebuild does; no checked-in native artwork may be required.
+  fs.rmSync(path.join(dir,catalog),{recursive:true});
+  fs.writeFileSync(path.join(dir,'ios/Burrow/AppDelegate.swift'),'// Isolated Expo asset-generation fixture.\n');
+  const {createRequire}=require('node:module');
+  const pluginRequire=createRequire(require.resolve('expo-splash-screen/plugin/build/withSplashScreen',{paths:[root]}));
+  const prebuildRequire=createRequire(pluginRequire.resolve('@expo/prebuild-config/package.json'));
+  await prebuildRequire('./build/plugins/icons/withIosIcons').setIconsAsync({...config,icon:path.join(dir,config.icon)},dir);
+  assert.match(await verifyIosNotificationIcon(dir,config),/^[a-f0-9]{64}$/);
+  fs.writeFileSync(path.join(dir,native),await sharp({create:{width:1024,height:1024,channels:3,background:'#fff6e8'}}).png().toBuffer());
+  await assert.rejects(verifyIosNotificationIcon(dir,config),/iOS notification AppIcon must match current branding/);
+  fs.copyFileSync(path.join(root,native),path.join(dir,native));
+  await assert.rejects(verifyIosNotificationIcon(dir,{...config,ios:{...config.ios,icon:'./assets/old-icon.png'}}),/shared Burrow app icon/);
+  fs.unlinkSync(path.join(dir,'assets/icon-transparent.png'));
+  await assert.rejects(verifyIosNotificationIcon(dir,config),/ENOENT/);
+  const archive=fs.readFileSync('tools/verify-eas-release-archive.cjs','utf8');
+  for(const file of ['assets/icon.png','assets/icon-transparent.png','assets/notification-icon.png','assets/branding/manifest.json','plugins/with-mobile-branding.js','plugins/branding-assets.cjs'])assert.ok(archive.includes('apps/mobile/'+file));
+ }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });

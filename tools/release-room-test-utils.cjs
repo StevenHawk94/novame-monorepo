@@ -21,7 +21,7 @@ function screenHarness(options={}){
  let focused=true,foreground='active',epoch=1,fetchCount=0,listener;
  const animations=[],impacts=[],heartCommands=[];let loadedHeart=null;
  const nativeHeart={play:(...args)=>heartCommands.push(['play',...args]),pause:()=>heartCommands.push(['pause']),resume:()=>heartCommands.push(['resume'])};
- const data={profile:{id:A,display_name:'Alex',avatar_url:null,timezone_name:'UTC'},partner:options.solo?null:{id:B,display_name:'Morgan',avatar_url:null},pairVersion:options.solo?undefined:'a'.repeat(32),hasPlus:false};
+ const data={serverNow:'2026-10-14T12:00:00Z',profile:{id:A,display_name:'Alex',avatar_url:null,timezone_name:'UTC'},partner:options.solo?null:{id:B,display_name:'Morgan',avatar_url:null},pairVersion:options.solo?undefined:'a'.repeat(32),hasPlus:false};
  let snapshot=options.status??status(options.solo?{partnerId:null,pairVersion:null}:{});
  const react=h.react;
  const heart=load('apps/mobile/src/lib/tame-heart-animation.ts',{'../../assets/animations/exploding heart (1).lottie':321,'../../assets/animations/exploding-heart.json':require('../apps/mobile/assets/animations/exploding-heart.json')});
@@ -38,7 +38,7 @@ function screenHarness(options={}){
   'react-native-reanimated':{__esModule:true,default:{View:'AnimatedView'},useSharedValue:initial=>react.useRef({value:initial}).current,useAnimatedStyle:fn=>fn(),
    Easing:{out:x=>x,cubic:x=>x},ReduceMotion:{System:'system'},runOnJS:fn=>fn,runOnUI:fn=>(...args)=>{impacts.push(fn.name);return fn(...args);},
    cancelAnimation(){},withSpring:x=>x,withTiming:(x,config,callback)=>{if(callback){if(options.manualMotion)animations.push({callback,config});else callback(true);}return x;},withSequence:(...xs)=>xs.at(-1)},
-  '@novame/domain':domain,'@/lib/burrow-store':{useBurrow:()=>({data}),refreshBurrow:async()=>calls.push('refresh')},
+  '@novame/domain':domain,'@/lib/burrow-store':{useBurrow:()=>({data}),getBurrowSnapshot:()=>({data,receivedAt:Date.parse(data.serverNow)}),burrowClock:()=>time.globals.Date.now(),refreshBurrow:async()=>calls.push('refresh')},
   '@/lib/release-room-api':{ReleaseRoomError,releaseStatusCurrent:(value,tz,now)=>value.localDate===localDay.burrowLocalDay(now,tz),releaseRoomScope:()=>data.profile.id+':'+(data.partner?.id??'')+':'+(data.pairVersion??''),cachedReleaseRoom:()=>options.cached??null,
    fetchReleaseRoom:async(_data,signal)=>{fetchCount++;return options.read?options.read(fetchCount,snapshot,signal):snapshot;},
    queueReleaseRoom:(attempt,baseline)=>{
@@ -54,7 +54,7 @@ function screenHarness(options={}){
   '@/lib/burrow-motion':load('apps/mobile/src/lib/burrow-motion.ts'),
   '@/lib/tame-heart-animation':heart,
   '@/lib/coin-reward-store':{releaseCoinReward:id=>rewards.push(id),setNextCoinRewardOrigin(){}},
-  '@/lib/use-page-back-gesture':{usePageBackGesture(){}},'@/lib/haptics':{haptics:{medium(){},light(){},heavy(){},success(){}}},
+  '@/lib/use-page-back-gesture':{usePageBackGesture:value=>backPolicies.push(value)},'@/lib/haptics':{haptics:{medium(){},light(){},heavy(){},success(){}}},
   '@/lib/overlay-presence':{registerOverlay:()=>()=>{}},
   '@/lib/monster-images':{MONSTER_ART:Object.fromEntries(ids.map((id,i)=>[id,{normal:i+1,hit:i+20}]))},
   '@/components/tame-enemy/swipe-attack-layer':{SwipeAttackLayer:'Swipe'},'./release-confetti':{ReleaseConfetti:'Confetti'},'@/lib/avatar':avatar,'@/lib/burrow-local-day':localDay,

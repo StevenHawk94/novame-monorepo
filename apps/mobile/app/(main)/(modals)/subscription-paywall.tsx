@@ -35,12 +35,13 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
   const [phase, setPhase] = useState<Phase>('benefits');
   const [plan, setPlan] = useState<'yearly' | 'monthly'>('yearly');
   const [busy, setBusy] = useState<'idle' | 'purchasing' | 'restoring'>('idle');
-  const [openingPlans, setOpeningPlans] = useState(false);
+  const openingPlans = false;
   const {
     pricing,
     status: priceStatus,
     load: loadPrices,
     retry: retryPrices,
+    isCurrent: pricingIsCurrent,
   } = useStoreSubscriptionPricing(true);
 
   // Global IAP listeners: close on success (no redundant alert — StoreKit
@@ -128,21 +129,11 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
     router.back();
   };
 
-  const handleOpenPlans = async () => {
-    if (openingPlans) return;
+  const handleOpenPlans = () => {
     void haptics.pageOpen();
-    setOpeningPlans(true);
-    const loaded = pricing ?? await loadPrices();
-    setOpeningPlans(false);
-    if (!loaded) {
-      appAlert(
-        'Prices unavailable',
-        `We couldn’t load prices from ${Platform.OS === 'android' ? 'Google Play' : 'the App Store'}. Check your connection and try again.`,
-      );
-      return;
-    }
     onContinue?.();
     setPhase('plans');
+    if(!pricing)void loadPrices();
   };
 
   const handleRestore = async () => {
@@ -151,6 +142,7 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
     setBusy('restoring');
     try {
       const result = await restoreSubscriptions();
+      void retryPrices();
       setBusy('idle');
       if (result.restored && result.tier) {
         appAlert('Restored', 'Your Plus subscription is now active.', [
@@ -197,7 +189,7 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
       );
       return;
     }
-    if (!pricing) {
+    if (!pricing || pricingIsCurrent && !pricingIsCurrent()) {
       appAlert(
         'Prices unavailable',
         `We couldn’t load prices from ${Platform.OS === 'android' ? 'Google Play' : 'the App Store'}. Please retry before subscribing.`,

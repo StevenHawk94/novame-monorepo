@@ -5,9 +5,11 @@ import {attentionScope} from './burrow-attention';
 import {fetchBurrowHistory,type HistoryCursor} from './burrow-history';
 import {mergeLoveNotes,loveNoteKey,type LoveNote} from './love-note-model';
 import {sessionEpoch,sessionUserId,subscribeSessionIdentity} from './session-lifecycle';
+import {readNotificationContent,saveNotificationContent} from './notification-content-cache';
+import {notificationContentVersion} from './notification-content-version';
 
-// Navigation shares fetched bodies in memory only. Never put private note text
-// in route params or a second persistent cache. Account/pair changes invalidate it.
+// Navigation shares this one model. Pending bodies may survive in the bounded
+// encrypted accelerator, but cannot be restored before fresh pair verification.
 type CachedNotes={scope:string;rows:LoveNote[];next:HistoryCursor;loaded:boolean};
 let cache:CachedNotes|null=null;
 const listeners=new Set<()=>void>(),reads=new Map<string,Promise<void>>();
@@ -20,6 +22,14 @@ subscribeSessionIdentity(()=>{cache=null;reads.clear();emit();});
  * as the notification's exact note revisions are available. */
 export function prepareLoveNotes(data:MajorUpdateBootstrap,current:()=>boolean=()=>true,more=false):Promise<void>{
   const scope=attentionScope(data),epoch=sessionEpoch(),key=`${epoch}:${scope}:${more?'more':'head'}`;
+  const version=notificationContentVersion(data,'letters');
+  if(!more&&current()&&data.profile.id===sessionUserId()&&(!data.partner||data.pairAccessVerified===true)){
+    if(loveNotesReady(data))return Promise.resolve();
+    const saved=readNotificationContent<CachedNotes>(scope,'letters',version,true);
+    if(saved?.scope===scope&&saved.loaded&&Array.isArray(saved.rows)&&saved.rows.length<=80&&saved.rows.every(row=>
+      typeof row.id==='string'&&typeof row.body==='string'&&[data.profile.id,data.partner?.id].includes(row.author_id))
+      &&(data.attention?.letters??[]).every(item=>saved.rows.some(row=>loveNoteKey(row)===item.id))){cache=saved;emit();return Promise.resolve();}
+  }
   const existing=reads.get(key);if(existing)return existing;
   const task=(async()=>{
     const valid=()=>epoch===sessionEpoch()&&data.profile.id===sessionUserId()&&current();
@@ -40,7 +50,9 @@ export function prepareLoveNotes(data:MajorUpdateBootstrap,current:()=>boolean=(
     // shared rows again so a late page cannot erase newly arrived notes.
     rows=mergeLoveNotes(data,cache?.scope===scope?cache.rows:[],rows);
     if(required.some(item=>!rows.some(row=>loveNoteKey(row)===item.id)))throw Error('letter_revision_not_ready');
-    cache={scope,rows,next:cursor,loaded};emit();
+    cache={scope,rows,next:cursor,loaded};
+    if(required.length&&rows.length<=80&&(!data.partner||data.pairAccessVerified===true))saveNotificationContent(scope,'letters',version,cache);
+    emit();
   })().finally(()=>{if(reads.get(key)===task)reads.delete(key);});
   reads.set(key,task);return task;
 }

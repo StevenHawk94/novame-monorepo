@@ -1,0 +1,160 @@
+{
+  "date": "2026-11-01",
+  "version": "1.0.28",
+  "status": "complete_vercel_migration_ios_build_and_apple_upload_finished",
+  "authority": "User authorized pending Vercel deployment, iOS EAS production Build and App Store Connect upload with updated version and repository-root ignore rules. Separately explicitly approved isolated-validated migration 299 and matching API/Admin. No App Review, public release, Android build or economic/test permission changes.",
+  "baselineAudit": {
+    "api": {
+      "id": "dpl_DE94UZHnGyDPgtm1tXHaNm47nkzz",
+      "pendingFeatureChanges": []
+    },
+    "admin": {
+      "id": "dpl_CNhpMeKQNYwnm2VYvJVnMd6jTi96",
+      "pendingFeatureChanges": []
+    },
+    "note": "Dirty Git did not imply unpublished API/Admin features. Both actual production source trees matched local functionality; only mobile importer lockfile differences were present before version bump. New snapshots retain authenticated production lockfiles and change only approved compatibility metadata."
+  },
+  "validation": {
+    "domainPassed": 1776,
+    "domainFailed": 0,
+    "isolated299Passed": 6,
+    "includesExactProductionWrapper": true,
+    "versionTargetedPassed": 46,
+    "brandingPodsAndAssetTestsPassed": 14,
+    "mobileTypeCheck": "passed",
+    "catalogCheck": "passed",
+    "cleanIosPrebuild": "passed from actual upload archive copy, no generated native project; existing dependency links reused. Exact final AppIcon source/pixels and local GoogleUtilities/RecaptchaInterop modular headers validated. No fresh local full pod install claimed.",
+    "archive": {
+      "files": 2731,
+      "resolvedAssetReferences": 2384,
+      "bytes": 50509629,
+      "version": "1.0.28",
+      "rootIgnoreApplied": true,
+      "secretsAndLocalOutputsExcluded": true,
+      "customNativeModulesIncluded": true,
+      "sourceManifest": "2d131b6299b6a448cb9a000faee92ab131f5c43cc71a1ee51c16ec17b43b98cc"
+    },
+    "diffAndScriptSyntax": "passed",
+    "limits": "Not full retired NovaMe tests, all-device performance, physical notification/haptics or live store purchase certification.",
+    "actualIpa": {
+      "version": "1.0.28",
+      "build": "58",
+      "bundleIdentifier": "com.novame.app",
+      "primaryIcon": {
+        "CFBundleIconFiles": [
+          "AppIcon60x60"
+        ],
+        "CFBundleIconName": "AppIcon"
+      },
+      "nativeClassesPresent": {
+        "CoinHapticsModule": true,
+        "MonsterAudioModule": true
+      },
+      "iconPath": "Payload/Burrow.app/AppIcon60x60@2x.png",
+      "ipaBytes": 72327271,
+      "ipaSha256": "aa7cfaa77e97d3615bd30e89e24e466d82f76243bebe51182846f3d42cc713be",
+      "compiledIconVisualCheck": "Decoded actual compiled IPA icon: current brown background with sleeping bunny in burrow; not installed on user device."
+    }
+  },
+  "migration299": {
+    "functionsUnchanged": true,
+    "migration": 299,
+    "permissionsUnchanged": true,
+    "protectedDataUnchanged": true,
+    "protectedSets": 184,
+    "registeredProducts": 571,
+    "release": "69b716caf95b5a019424583d0c9f726ba250a4d3bf7d7ab4c45e010b5a4b5c0d",
+    "sha256": "2df778c9e527ec6242785a556f8ffdca38b718c901f04456b89ed9a9e934d732",
+    "independentlyVerified": {
+      "migration": 299,
+      "registered": 571,
+      "previousVersionsUnchanged": true,
+      "activeReleaseUnchanged": true,
+      "sha256": "2df778c9e527ec6242785a556f8ffdca38b718c901f04456b89ed9a9e934d732"
+    },
+    "previousRelease": "74b95183db350d90292be24b6d8538536177fac66a3a2be7aed1ad5368db6920",
+    "fullCataloguePublication": false,
+    "prior298Replayed": false,
+    "testPermissionsChanged": false
+  },
+  "vercel": {
+    "api": {
+      "id": "dpl_45YikFJnug3U1ULnEKjBJSjZVXit",
+      "url": "novame-monorepo-8v00wk530-soulsayit.vercel.app",
+      "verifiedFiles": 300,
+      "changed": [
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/command",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/update-profile",
+          "status": 401
+        }
+      ],
+      "unchangedCronCount": 10,
+      "verifiedAt": "2026-11-01T12:22:42.965Z"
+    },
+    "admin": {
+      "id": "dpl_GxiaGTsZp1gCzMTouP8sNHhwxz1J",
+      "url": "novame-monorepo-admin-f0g0g7r3c-soulsayit.vercel.app",
+      "verifiedFiles": 985,
+      "changed": [
+        "apps/admin/src/generated/shop-art.json",
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "checks": [
+        {
+          "endpoint": "/admin/login",
+          "status": 200
+        }
+      ],
+      "verifiedAt": "2026-11-01T12:22:39.041Z"
+    },
+    "sourceVerification": "Candidate trees matched all 300/985 approved snapshot files before promotion; formal production pointers and domains independently verified after promotion.",
+    "discardedArchiveCandidates": [
+      "dpl_J1fC5C2d4T6YtkrdUxyJNEubbSFX",
+      "dpl_ATeBacKrFzPGYSuaUQntdzYHif21"
+    ],
+    "archiveRetryReason": "Archive transports could not provide verifiable per-file source receipts. They were not promoted. Final candidates used normal per-file uploads; source protections were retained."
+  },
+  "eas": {
+    "ios": {
+      "id": "b4a815be-8e0d-4fbe-82b8-aac528c7dec1",
+      "status": "FINISHED",
+      "appVersion": "1.0.28",
+      "appBuildVersion": "58",
+      "error": null,
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/b4a815be-8e0d-4fbe-82b8-aac528c7dec1",
+      "appleAppId": "6763723281",
+      "autoSubmit": true,
+      "version": "1.0.28",
+      "buildNumber": "58",
+      "buildCompletedAt": "2026-11-01T12:31:41.887Z",
+      "submissionId": "c8368ecf-91b7-4738-ba3f-d875185d5d21",
+      "submissionStatus": "FINISHED",
+      "submissionBoundToExactBuild": true,
+      "appleUploadComplete": true,
+      "artifact": "https://expo.dev/artifacts/eas/zMW0cQ-57FWM7hIZBrZ_vx5v4R9fMU7Br1We3D8fm_s.ipa"
+    },
+    "androidRequested": false,
+    "rootIgnoreExplicitlyApplied": true,
+    "remoteAutoIncrementPreserved": true,
+    "uploadMegabytes": 42.7
+  },
+  "evidenceDirectory": "/private/tmp/burrow-release128.fAhGs6",
+  "limits": [
+    "Exact build and bound Apple submission independently queried to FINISHED without errors before final delivery. No queue or scheduling state treated as success.",
+    "App Store Connect upload does not mean Apple processing, TestFlight availability, App Review or public release.",
+    "No real user account transactions, test-exception renewal, announcement or force-update publication."
+  ]
+}

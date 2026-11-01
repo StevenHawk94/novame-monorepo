@@ -1,0 +1,57 @@
+{
+  "date": "2026-10-31",
+  "authorization": "User explicitly approved implementing native low-latency sound only for Tame Monster, maintaining smooth continuous attacks, and retaining only one MP3/WAV asset.",
+  "scope": {
+    "audio": "New local MonsterAudio Expo module: iOS AVAudioEngine/two preattached AVAudioPlayerNode instances/one shared PCM buffer; Android one SoundPool sample with maxStreams=1. Latest-hit mailbox, no media-player seek/file IO/decode in the hit callback. Normal running hits do not change the session; a stopped graph may reactivate the existing session only on its worker, rechecking freshness. Resource preparation is page-scoped, not a startup gate.",
+    "visual": "Same swipe qualification extracted into a UI-safe pure model. Gesture samples, bounded 30-point trail, stable SVG nodes, impact and expiry run in UI runtime. Only qualified hits cross to the unchanged original ReleaseRoom business guard.",
+    "unchanged": "Attack thresholds/speed/110ms/20-hit cap, rewards, quotas, settlement, other scene effects, BGM owners and foreground mix policy.",
+    "lifecycle": "Immutable activation token revokes pending native prepare even before an async closure starts. Background/blur/mute/private-audio/identity stop the page engine/pool; old loads cannot revive. Single pending native hit, stale queue requests >=50ms are skipped, never queued catch-up. iOS route configuration restarts the still-authorized graph without replaying a hit. Android worker is created lazily.",
+    "asset": "Only apps/mobile/assets/sound-effect/02_Cartoon_Slap_Attack.wav retained in App. Duplicate 02_Cartoon_Slap.mp3 removed; recoverable original under ignored local outputs/monster-slap-audit-2026-10-31/original.mp3.",
+    "nativeCompatibility": "A new native binary is required. Missing module skips this optional sound; no AVPlayer fallback or startup/UI failure. Existing Metro binary cannot gain native functionality via reload. No API/database changes, deployment or App Store submission."
+  },
+  "automated": {
+    "domainRegression": {"command": "pnpm test:domain-isolation", "exitCode": 0, "passed": 1677, "failed": 0, "note": "Final full-suite rerun passed, 188989ms; domain-final.log. Includes final native scheduling freshness assertion. Earlier full run also passed."},
+    "mobileTypecheck": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "focusedAudio": {"passed": 19, "failed": 0, "note": "Final rerun of tools/test-retrigger-sound.cjs, tools/test-monster-swipe.cjs, tools/test-scene-sounds.cjs after optional-error guards and final native changes. Overlaps domain suite."},
+    "focusedMonster": {"passed": 40, "failed": 0, "note": "Overlaps domain suite. 64 traces / 32000 samples / 3090 original valid hits have exact same hit indices as pre-change handler, including jitter, jumps, reversals and absent target."},
+    "android": "Final :monster-audio:compileDebugKotlin --offline passed. Actual Expo 3.0.30 autolinking includes monster-audio; no device runtime claim.",
+    "iosCoreTypecheck": "AVFoundation core typecheck passed including QA-guarded instrumentation. Actual iOS module and core subsequently compiled, linked and ran in the isolated native host; see native.ios limitations.",
+    "catalogCheck": {"command": "pnpm catalog:check", "exitCode": 0, "release": "820c2e8f360291bab390f9d0ce7100b892eafb3fc75946185f0a7d6b33efc269", "note": "Unchanged catalog; no publication or regenerated pricing."}
+  },
+  "native": {
+    "ios": {
+      "passed": true,
+      "environment": "iOS 26.2 arm64 simulator D352C5DA-70B9-4875-96C0-0BA7EEF38CEC, dedicated no-account com.novame.monsteraudioqa, Hermes, minified production JS. Actual new Swift Module/Core compiled and linked into an app-only native QA host using existing SDK/Pods build products; Expo registration and CocoaPods resolution separately verified in isolated project.",
+      "scopeBoundary": "Not a clean full App/EAS Release build: initial complete Pods builds were interrupted due host resource pressure, and cached host needed its unrelated unsupported modules removed. Only test-host provider/project changed; user's iOS project untouched. No clean App Store build or Android runtime acceptance claimed.",
+      "runtime": "Actual new SwipeAttackLayer, MonsterArtwork, useMonsterAttackSound, native MonsterAudio, expo-audio BGM and private-audio focus were used. No server/account calls. Real gesture callbacks were replayed at display frames; native touch delivery/physical finger latency was not exercised. Actual screenshot verified monster/trail/impact visibility. Final sampler has stable callback identity and all 601 frames per scenario, including hit-induced rerenders.",
+      "verification": "node outputs/monster-native-2026-10-31/verify-native.cjs passed after recompiling the last scheduling freshness guard (ios-guard-final.log, xcodebuild exit 0); raw run-final.json. First complete no-gap run retained as run-before-final-guard.json. Earlier harness crashes/missing legacy callbacks, reset frame samplers and timer-overlapped scenes were fixed; run-1/run-2 are preliminary only, not performance acceptance."
+    },
+    "performance": {
+      "metric": "UI display-frame callback interval in ms; not GPU present time or physical touch latency. One sequential, no-build workload run per mode, 601 measured intervals each. Same scripted oscillating swipe, unchanged 110ms qualification; variable hit counts reflect actual elapsed frame timing, not changed criteria. Host remains shared with user apps. Debug native host with production JS is not a production-device benchmark.",
+      "legacy": {"hits": 73, "p95Ms": 16.6667, "maxMs": 44.7555, "over50Ms": 0},
+      "newWithoutAttackSound": {"hits": 73, "p95Ms": 16.6667, "maxMs": 33.3333, "over50Ms": 0},
+      "newNativeSound": {"hits": 73, "nativePlays": 73, "p95Ms": 32.1938, "maxMs": 46.1999, "over50Ms": 0},
+      "newNativeSoundWithOutputProbe": {"hits": 73, "nativePlays": 73, "p95Ms": 16.6667, "maxMs": 37.9105, "over50Ms": 0, "note": "Mixer tap adds scan/lock/copy overhead; use no-probe scenario for primary timing, not output-probe timing."},
+      "newNoBGMWithOutputProbe": {"hits": 74, "nativePlays": 74, "p95Ms": 33.3333, "maxMs": 44.6170, "over50Ms": 0},
+      "firstCompleteRunBeforeLastGuard": {
+        "source": "run-before-final-guard.json; same implementation before adding one post-scheduling freshness check",
+        "legacy": {"hits": 76, "p95Ms": 42.1915, "maxMs": 192.4871, "over50Ms": 7},
+        "newWithoutAttackSound": {"hits": 73, "p95Ms": 35.5401, "maxMs": 74.5051, "over50Ms": 2},
+        "newNativeSound": {"hits": 73, "nativePlays": 73, "p95Ms": 33.3333, "maxMs": 48.8456, "over50Ms": 0},
+        "outputProbe": {"p95Ms": 33.3333, "maxMs": 53.6024, "over50Ms": 1},
+        "noBGMOutputProbe": {"p95Ms": 16.6667, "maxMs": 33.9019, "over50Ms": 0}
+      },
+      "conclusion": "Both complete runs had zero measured >50ms frames in no-probe native and no-BGM scenarios. Repeated legacy/off timings varied materially, and final audio-on P95 was higher than off, so this is not a statistically controlled proof of zero overhead or an all-device improvement. It does not demonstrate every frame at 60fps or an absolute zero-jank guarantee."
+    },
+    "audioOutput": {
+      "actualMixerEvidence": "73 native play operations in normal/output-proof and 74 in no-BGM scene. Output-proof mixer had 102 nonzero windows; no-BGM had 113. All 73/74 scheduled play timestamps in the respective probed scenes were followed by a nonzero mixer window within the probe's coarse 110ms coverage window. This is real rendered signal evidence, not merely JS play request counts; it does not establish independently audible transients or speaker onset latency.",
+      "bgm": "BGM playing stayed true during normal/probed scenes, private-focus test and blur; no-BGM scene explicitly paused BGM in QA only. Native stop never stopped or deactivated BGM.",
+      "queueStall": {"before": 73, "afterExpired120ms": 73, "afterLatestReplacement": 74, "passed": true},
+      "lifecycle": "All five after-blur checks and private-focus check reported zero nodes and engine stopped. Background/mute/identity/late-load cases additionally covered by actual hook/controller automated tests. No physical OS interruption/Bluetooth/route-change device test.",
+      "noBGMRecovery": "QA played/removed a separate expo-audio cue after preparing the native graph with BGM paused. All 74 subsequent valid hits produced native plays and nonzero output coverage, testing the stopped shared-session recovery edge."
+    },
+    "boundaries": "QA audio output probe only compiles under MONSTER_AUDIO_QA. Physical speaker/Bluetooth latency, physical haptics, Android device runtime and all-device zero-jank are not established by simulator/automated evidence."
+  },
+  "evidenceDirectory": "outputs/monster-native-2026-10-31/",
+  "release": {"deployed": false, "databaseChanged": false, "appStoreBuildOrSubmission": false, "userIOSProjectModified": false}
+}

@@ -1,0 +1,42 @@
+{
+  "date": "2026-10-30",
+  "status": "implemented_functional_checks_passed_remaining_native_slow_frames",
+  "authorization": "User approved known unread badges restored at cold entry, necessary pending content prepared during the existing bounded Splash, usable Home on timeout and local loading on click. No production migration, deployment, App publication or commit requested in this task.",
+  "implementation": {
+    "reminders": "A small identity/current-pair-scoped unread metadata index is persisted before badge publication, independently of the deferred full room snapshot. Known reminders do not falsely assert content readiness, private authorization, reception or read/consumption.",
+    "content": "Five optional bounded encrypted production-MMKV slots hold necessary pending letters, games, journal, moments and Touch content. Each slot is at most 128K UTF-16 units, age at most seven days. This is cache expiry, not server retention. Private models restore only after fresh current identity/relationship authorization and exact scope/content version checks. Game versions also include bundled content version. Media and signed URLs are not copied into these slots; private photo/native media preparation remains authoritative.",
+    "launch": "One observer of existing controllers adds the burrow-notifications marker to the existing Home-entry gate. It starts no duplicate reads or timeout. Cold entry prepares only outstanding destinations and the first unread Touch clip, not all history. The original shared five-second timeout remains fail-open. Later preparation cannot cover or re-lock Home. Current genuine startup overlays retain their existing priority.",
+    "interaction": "A known badge can be visible while required detail content is still preparing. Clicking immediately opens the existing loading/cancel/retry flow; preparing alone never marks content read. Affection and Touch entry account for known unread metadata even when detail content is missing.",
+    "isolation": "Registered user keys are cleared on account lifecycle cleanup; pair invalidation clears pending private slots. Optional cache errors cannot turn accepted commands into failures. Publication-time identity revocation is rechecked before optional private cache writes. Economy, quotas, independent rooms/wallets, reward delivery and notification eligibility remain unchanged. Existing unrelated uncommitted changes were preserved."
+  },
+  "validation": {
+    "domain": {"passed": 1544, "failed": 0, "durationMs": 71122.011917, "log": "/private/tmp/burrow-notification-launch-domain-release.log"},
+    "mobileTypes": {"passed": true, "log": "/private/tmp/burrow-notification-launch-types-release.log"},
+    "affectedAdapters": {"passed": 31, "failed": 0, "log": "/private/tmp/burrow-notification-launch-adapters.log"},
+    "newSuite": {"file": "tools/test-notification-launch.cjs", "tests": 7, "includedInDomainCount": true},
+    "diffCheck": {"passed": true},
+    "countingAndCounterexamples": "Counts overlap and are not added. The initial new cold-reminder regression failed with 0 instead of 1 before implementation. Existing fixtures that asserted hidden-until-ready badges were changed to the explicitly approved known-reminder/ready-false distinction; content/read/identity protection checks remain. Dedicated cases cover actual module restart cache hits/misses, malformed/stale/wrong-scope records, pending-only preparation, stale callbacks, timeout release and synchronous revocation during publication.",
+    "native": {
+      "device": "Novame Home Edge QA / iPhone simulator / iOS 26.2 / D352C5DA-70B9-4875-96C0-0BA7EEF38CEC",
+      "build": "Isolated com.novame.notificationlaunchqa shell, minified production JS/Hermes and 972 bundled assets. Reused QA native binary is not a published App build.",
+      "realAndSyntheticBoundaries": "Real Home-entry/environment/notification gates, readiness and attention selectors, retained navigator/BottomTabBar, Home artwork, shared scheduler, AffectionHub and AdventureEntry. Synthetic identity, pair authorization, bootstrap and transport; explicit fixture content callbacks and QA-native storage boundary. Production encrypted-MMKV implementation was not replaced in runtime source. Other destination and Tab bodies are simple QA controls, so their smoke checks verify actual Home hit targets and navigation/back, not full authenticated business flows.",
+      "functional": "Two known unread channels were present on Home/parent badges after process restart. Forced content preparation at 6.5 seconds released Home at about 5.016 seconds with input=true and notifications=false, retained letter/game reminders, then completed preparation about 1.87 seconds later without re-covering Home. Twenty consecutive physical Home probe clicks had pending=false and succeeded. Affection, Adventure, bunny, flower, frame, Plushie, envelope, music and menu hit targets/open/back were exercised; all four other Tabs and Back Home worked. Repeated Splash entry retained both reminders and accepted a subsequent press.",
+      "startupTimings": {
+        "cleanFirstEntryMs": 5013,
+        "cleanRepeatEntryMs": 1728,
+        "interpretation": "The first synthetic-shell entry used the pre-existing five-second visual fallback even though notification content was already prepared. Repeat entry released in about 1.728 seconds with input=true and notifications=true. These are not authenticated production cold-launch benchmarks or a guarantee that every first frame is under a specified latency."
+      },
+      "frames": {
+        "environment": "Independent final sample after builds/domain/type tests completed, approximately 198 seconds. UI worklet frame callbacks and JS requestAnimationFrame, not GPU compositor tracing or physical-device measurements.",
+        "ui": {"intervals": 11678, "averageFps": 58.921573941882016, "p50Ms": 16.666666507720947, "p95Ms": 16.666667461395264, "over50Ms": 22, "maxMs": 558.4880414009094},
+        "js": {"intervals": 11631, "averageFps": 58.589336003586034, "p50Ms": 16.666874885559082, "p95Ms": 17.260665893554688, "over50Ms": 52, "maxMs": 951.066999912262},
+        "interpretation": "Slow frames remain around entry re-preparation and some active interaction intervals. Nearby trace events alone do not establish exact CPU/GPU cause. There is no controlled before/after percentage or zero-jank/all-frame target pass. Preloaded Adventure mount callbacks are not navigation latency and were excluded from that interpretation. One non-preloaded Affection dispatch-to-layout-callback sample was 81ms, not first-pixel timing or a stable percentile."
+      },
+      "evidence": "outputs/notification-launch-2026-10-30/native-functional.json, native-final.json and home-final.png; isolated entry/build/seams retained in the same local-only directory",
+      "cleanup": "QA app terminated and dedicated simulator restored to its original shutdown state; local evidence retained. No real account or production data was changed.",
+      "remainingLimits": "No real authenticated dual-account production end-to-end, Android native, physical iPhone/iPad, all screen sizes, exact physical first-visible-frame press trace, real encryption-at-rest inspection or every business-page acceptance. Controller tests cover actual Love Note/Touch cache module restart. Functional gates pass; remaining native slow frames prevent a promise of universally fluid or zero-delay interaction."
+    }
+  },
+  "delivery": {"clientReloadRequired": true, "apiRequired": false, "databaseRequired": false, "appPublished": false, "vercelDeployed": false, "gitCommitted": false, "priorUncommittedChangesPreserved": true},
+  "documentation": "docs/burrow-development-standards.md v1.60, sections 1, 5, 8.3, 10.3, 11 and 13-14"
+}

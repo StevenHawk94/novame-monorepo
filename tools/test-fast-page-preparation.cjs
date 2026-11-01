@@ -5,6 +5,30 @@ const history={mergeHistory:(a,b)=>[...new Map([...a,...b].map(row=>[row.id,row]
 const model=load(base+'moments-cache-state.ts',{'./burrow-history':history});
 const row=id=>({id,created_at:'2026-10-18T12:00:00Z',localDate:'2026-10-18',event_type:'affection_sent',actor_id:'me',payload:{}});
 const page=(ids,more=false)=>({rows:ids.map(row),hasMore:more,next:more?{at:'2026-10-17',id:'cursor'}:null,timezone:'UTC'});
+test('seen and own Adventure journals still prepare authorized full text/items without a pending notification',async()=>{
+ const h=cacheHarness(),listeners=new Set(),jobs=[];
+ const record={id:'record',body:'Every saved word.\n'+('Do not truncate. '.repeat(100)),items:[{itemId:'school',label:'School'},{itemId:'work',label:'Work'}]};
+ h.data={...h.data,pairAccessVerified:true,attention:{scope:'me:you:one',moments:[]},moments:[{...row('day'),event_type:'adventure_record_saved',payload:{journalKind:'tap_your_day'}}]};
+ h.fetch=async()=>({...page([]),rows:[{...h.data.moments[0],record}]});
+ const app={currentState:'active',addEventListener:(_e,fn)=>{listeners.add(fn);return{remove:()=>listeners.delete(fn)};}};
+ const api=load(base+'burrow-foreground-prewarm.ts',{
+  'react-native':{AppState:app},'./burrow-store':{getBurrowSnapshot:()=>({data:h.data})},'./session-lifecycle':{sessionEpoch:()=>1},
+  './speculative-preload':{stageSpeculativeJobs:rows=>{const job={rows,cancelled:false};jobs.push(job);return()=>{job.cancelled=true;};}},
+  './burrow-page-entry':{},'./release-room-api':{releaseRoomScope:d=>`${d.profile.id}:${d.partner?.id}:${d.pairVersion}`},
+  './burrow-page-art':{},'./burrow-route-modules':{},'./moments-cache':{momentsCache:h.cache},
+ });
+ assert.equal(typeof api.prewarmBurrowMoments,'function');
+ const stop=api.prewarmBurrowMoments();assert.equal(h.reads.length,0,'no synchronous read in the first Home frame');
+ await jobs.at(-1).rows[0].run();assert.equal(h.reads.length,1);assert.equal(h.cache.read(h.data).page.rows[0].record.body,record.body);
+ assert.deepEqual(h.cache.read(h.data).page.rows[0].record.items,record.items);
+ await jobs.at(-1).rows[0].run();assert.equal(h.reads.length,1,'same version is a cache hit');
+ const stale=jobs.at(-1);app.currentState='background';listeners.forEach(fn=>fn('background'));assert.equal(stale.cancelled,true);
+ app.currentState='active';listeners.forEach(fn=>fn('active'));await jobs.at(-1).rows[0].run();assert.equal(h.reads.length,1);
+ h.data={...h.data,partner:{id:'other'},pairVersion:'new'};await jobs.at(-1).rows[0].run();assert.equal(h.reads.length,1,'late old scope cannot read the new relationship');
+ stop();assert.equal(listeners.size,0);assert.equal(jobs.at(-1).cancelled,true);
+ const gate=fs.readFileSync('apps/mobile/src/components/burrow/burrow-sync-gate.tsx','utf8');
+ assert.match(gate,/prewarmBurrowMoments\(\)/);assert.match(gate,/\[enabled,entering,scope,momentsVersion,data\?\.pairAccessVerified\]/);
+});
 function cacheHarness(){
  let epoch=1,authorized=true,data={profile:{id:'me',timezone_name:'UTC'},partner:{id:'you'},pairVersion:'one',moments:[row('one')]};
  const reads=[];let fetch=async()=>page(['one']);
@@ -90,7 +114,8 @@ test('no synchronous shared-value reads remain in Home tap guard, and Moments fo
  // The legacy app switch was removed previously. Current tab speculation is
  // idle-only and yields at real user intent, not a legacy feature flag.
  const tabs=fs.readFileSync('apps/mobile/src/components/main/bottom-tab-bar.tsx','utf8');
- assert.match(tabs,/stageForegroundJobs/);assert.match(tabs,/stopPreloading\.current\?\.\(\)/);
+ assert.match(tabs,/stageSpeculativeJobs/);assert.match(tabs,/uiWorkPriority\.action\(\)/);
+ assert.doesNotMatch(tabs,/stopPreloading\.current\?\.\(\)/,'approved contract pauses remaining work instead of permanently discarding it');
 });
 test('hidden lists stay frozen while caches prepare content; focus consumes the latest model and revocation stays synchronous',()=>{
  const ts=require('typescript'),vm=require('node:vm'),source=fs.readFileSync(base+'burrow-store.ts','utf8');

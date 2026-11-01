@@ -5,6 +5,7 @@ import { withDeadline } from './async-lifecycle';
 import { sessionEpoch } from './session-lifecycle';
 import { GAME_ROOM_CONTENT_VERSION, localGameOverview, localGameSession } from './burrow-game-room-content';
 import { gameReads } from './game-read-coordinator';
+export {GAME_ROOM_CONTENT_VERSION} from './burrow-game-room-content';
 
 export interface GameQuestion { self: string; partner: string; options: string[] }
 export interface GameSummary { id: string; category: string; categoryId: string; number: number; title: string; hook: string; spicy: string; questionCount: number; price?: number; plus_only?: boolean; active?: boolean }

@@ -17,7 +17,7 @@ import {registerOverlay} from '@/lib/overlay-presence';
 import {PartnerConnectedScreen} from '@/components/onboarding/partner-connected-screen';
 
 export default function PairPartnerModal(){
-  const {data}=useBurrowSnapshot(),insets=useSafeAreaInsets(),focused=useIsFocused();
+  const {data,pairInvalidated}=useBurrowSnapshot(),insets=useSafeAreaInsets(),focused=useIsFocused();
   const owner=useRef(sessionUserId()??data?.profile.id),epoch=useRef(sessionEpoch());
   const profile=useRef(data?.profile);if(data&&data.profile.id===owner.current)profile.current=data.profile;
   const live=useRef(true),leaving=useRef(false),locked=useRef(false),active=useRef(focused);active.current=focused;
@@ -33,10 +33,10 @@ export default function PairPartnerModal(){
     if(leaving.current)return;leaving.current=true;Keyboard.dismiss();
     if(router.canGoBack())router.back();else router.replace('/(main)/(tabs)');
   }
-  function connected(partner:PairingPerson){
+  function connected(partner:PairingPerson,pairVersion?:string){
     if(!valid()||!profile.current)return;
     const self={userId:owner.current!,name:profile.current.display_name?.trim()||'You',avatarUrl:profile.current.avatar_url??undefined,isDefaultAvatar:profile.current.is_default_avatar!==false};
-    if(!rememberPartnerConnection(self,partner))return;
+    if(!rememberPartnerConnection(self,partner,pairVersion)){close();return;}
     leaving.current=true;Keyboard.dismiss();void haptics.success().catch(()=>{});
     // Keep the same native route: no dismiss/reopen of the underlying room.
     setConnectionComplete(true);
@@ -63,8 +63,8 @@ export default function PairPartnerModal(){
     return()=>{inviteOperation.current++;clearInterval(timer);app.remove();};
   },[focused]);
   useEffect(()=>{
-    if(!pairing&&data&&data.profile.id===owner.current&&data.partner)connected({userId:data.partner.id,name:data.partner.display_name?.trim()||'Partner',avatarUrl:data.partner.avatar_url??undefined,isDefaultAvatar:data.partner.is_default_avatar!==false});
-  },[focused,pairing,data?.profile.id,data?.partner?.id]);
+    if(!pairing&&!pairInvalidated&&data&&data.profile.id===owner.current&&data.partner)connected({userId:data.partner.id,name:data.partner.display_name?.trim()||'Partner',avatarUrl:data.partner.avatar_url??undefined,isDefaultAvatar:data.partner.is_default_avatar!==false},data.pairVersion);
+  },[focused,pairing,pairInvalidated,data?.profile.id,data?.partner?.id,data?.pairVersion]);
   useEffect(()=>{
     if(!codeOpen)return;
     codeMotion.setValue(0);
@@ -94,7 +94,7 @@ export default function PairPartnerModal(){
       // tapped, but it never navigates an already-closed screen.
       void refreshBurrowAfterCurrent({silent:true,after:burrowClock()}).catch(()=>{});
       if(!valid())return;
-      if(result.partner)connected({userId:result.partner.userId,name:result.partner.displayName||result.pairedName||'Partner',avatarUrl:result.partner.avatarUrl,isDefaultAvatar:result.partner.isDefaultAvatar});
+      if(result.partner)connected({userId:result.partner.userId,name:result.partner.displayName||result.pairedName||'Partner',avatarUrl:result.partner.avatarUrl,isDefaultAvatar:result.partner.isDefaultAvatar},result.pairVersion);
       else setError('Your connection is saved. Please close this window and reopen to refresh your burrow.');
     }catch{if(valid())setError('Couldn’t connect. Check your connection and try again.');}
     finally{locked.current=false;if(valid())setPairing(false);}

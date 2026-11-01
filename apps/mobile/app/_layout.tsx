@@ -1,6 +1,6 @@
 
 import { useEffect, useRef, useState } from 'react';
-import { AppState, Linking, Platform, type AppStateStatus } from 'react-native';
+import { AppState, Linking, Platform, View,StyleSheet,type AppStateStatus } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { AppStatusBar } from '@/components/layout/app-status-bar';
 import * as Sentry from '@sentry/react-native';
@@ -28,6 +28,7 @@ import { getCurrentSession } from '@/lib/auth';
 import { observeSessionIdentity,sessionUserId } from '@/lib/session-lifecycle';
 import { hasSeenIntro, isAnonymousOnboardingAuthHandoffActive } from '@/lib/onboarding';
 import { initIAP, cleanupIAP, reconcileAvailablePurchases } from '@/lib/iap';
+import {prepareStoreSubscriptionPricing,refreshStoreSubscriptionPricing} from '@/lib/store-subscription-pricing';
 import { fetchSubscriptionTier } from '@/lib/subscription';
 import {
   resumeSubscriptionRealtime,
@@ -42,7 +43,8 @@ import {
 import { fetchMeStats } from '@/lib/me-stats';
 import { fetchAppConfig } from '@/lib/app-config-api';
 import { clearSkinUnlockQueue } from '@/lib/skin-unlock-store';
-import {prepareLaunchNotices,type LaunchNotices} from '@/lib/launch-notices';
+import {prepareLaunchNotices,launchDeadline,type LaunchNotices} from '@/lib/launch-notices';
+import {BurrowLaunchScreen} from '@/components/main/burrow-launch-screen';
 import { ForceUpdateGate } from '@/components/main/force-update-gate';
 import {AnnouncementLaunchGate} from '@/components/main/announcement-launch-gate';
 import {OnboardingAnnouncementGate} from '@/components/main/onboarding-announcement-gate';
@@ -51,7 +53,7 @@ import { AppDialogHost } from '@/components/ui/app-dialog';
 import { ErrorBoundary } from '@/components/main/error-boundary';
 import { hideSplashOnce } from '@/lib/splash';
 import { BURROW_LAUNCH_BACKGROUND } from '@/lib/burrow-onboarding-design';
-import { beginHomeEntry, observeHomeEntryAppState } from '@/lib/home-entry-readiness';
+import { beginHomeEntry, observeHomeEntryAppState,beginColdLaunchBudget,launchBudgetRemainingMs } from '@/lib/home-entry-readiness';
 import { openPreparedBurrow } from '@/lib/burrow-page-entry';
 import { getBurrowSnapshot,observeBurrowAppState,scheduleBurrowRefresh } from '@/lib/burrow-store';
 import {systemNotificationDestination} from '@/lib/system-notification-routing';
@@ -86,6 +88,7 @@ import { CoinPurchaseHost } from '@/components/burrow/coin-purchase-host';
 Notifications.setNotificationHandler({
   handleNotification: async () => foregroundNotificationPresentation(),
 });
+const coldLaunchBudget=beginColdLaunchBudget();
 
 // Per expo-splash-screen official docs: call preventAutoHideAsync in
 // the global scope of the module that owns the root component, NOT
@@ -103,10 +106,7 @@ SplashScreen.preventAutoHideAsync().catch(() => {
 purgeLegacyKeys();
 assertAllKeysRegistered();
 
-// Hard timeout on cold-start prewarm. Per Apple App Store guidance and
-// the expo docs, the splash must hide within a few seconds even if
-// network fetches hang — otherwise the user is trapped staring at a
-// static screen. 3 seconds is the standard Expo / RN community value.
+// Session routing safety net; it is capped by the shared launch deadline.
 const PREWARM_TIMEOUT_MS = 3000;
 
 function isWidgetFriendsUrl(url: string | null | undefined): boolean {
@@ -164,12 +164,10 @@ function RootLayout() {
   // Must run before AppState/prewarm effects can overwrite the previous-use
   // timestamp; internally guarded so Strict Mode renders are harmless.
   captureAnalysisLaunchInactivity();
-  // Cold-start prewarm gate. Stays false until either:
-  //   - All three critical fetches resolve (character state, tier, me-stats), or
-  //   - PREWARM_TIMEOUT_MS elapses (safety net for slow networks).
-  // While false, RootLayout returns null so the native splash stays
-  // visible. When true, hideAsync() runs and the app renders its
-  // first real frame with hot caches.
+  // Only local fonts/session routing hold the initial root mount, within the
+  // shared absolute deadline. Home mounts/prepares beneath one matching cover
+  // while the lightweight version/announcement check runs in parallel. Tier,
+  // stats and optional resources are never extra first-paint gates.
   //
   // Sign-in flow is unaffected: that path goes through
   // /(auth)/signing-in which does its own prewarm. This gate only
@@ -178,8 +176,9 @@ function RootLayout() {
   const [isReady, setIsReady] = useState(false);
   const handledNotificationResponses = useRef(new Set<string>());
 
-  // Bounded version check completes behind native Splash. A required update
-  // replaces navigation entirely; only a compatible install prepares notices.
+  // A bounded launch check runs behind the continuous cover. A confirmed
+  // required update replaces navigation entirely; only compatible installs
+  // prepare announcement art.
   const [launchNotices,setLaunchNotices]=useState<LaunchNotices|null>(null);
   const launchOverlay=useRef<(()=>void)|null>(null);
   function closeLaunchAnnouncement(){
@@ -188,10 +187,15 @@ function RootLayout() {
   }
   useEffect(() => {
     let active = true;
-    void prepareLaunchNotices().catch(()=>({update:{required:false,message:null},announcement:null,userId:null})).then(result=>{
+    // Reserve before Main mounts: bonus/connection popups cannot overtake the
+    // lightweight check while the actual Home prepares underneath.
+    launchOverlay.current=registerOverlay({});
+    void prepareLaunchNotices(coldLaunchBudget).catch(()=>({update:{required:false,message:null},announcement:null,userId:null})).then(result=>{
       if(!active)return;
-      if(result.announcement)launchOverlay.current=registerOverlay({});
       setLaunchNotices(result);
+      if(!result.announcement)requestAnimationFrame(()=>{
+        if(active){launchOverlay.current?.();launchOverlay.current=null;}
+      });
     });
     return () => {
       active = false;
@@ -220,23 +224,25 @@ function RootLayout() {
   // renders the real Inter glyphs.
   const [fontsLoaded, setFontsLoaded] = useState(false);
   useEffect(() => {
-    Font.loadAsync({
+    let active=true;
+    void launchDeadline(Font.loadAsync({
       Inter_400Regular,
       Inter_500Medium,
       Inter_600SemiBold,
       Inter_700Bold,
       Inter_800ExtraBold,
       Inter_900Black,
-    })
-      .then(() => setFontsLoaded(true))
+    }),launchBudgetRemainingMs(coldLaunchBudget),undefined)
+      .then(() => {if(active)setFontsLoaded(true);})
       .catch((err) => {
         // Graceful degradation: if font load fails (offline, asset
         // corrupted, etc), unblock the app so users still get a
         // working UI with iOS system-font fallback. The dev console
         // captures the error for triage.
         console.warn('[_layout] Font.loadAsync failed:', err);
-        setFontsLoaded(true);
+        if(active)setFontsLoaded(true);
       });
+    return()=>{active=false;};
   }, []);
 
   useEffect(() => {
@@ -317,9 +323,11 @@ function RootLayout() {
   // network can never hold the native splash screen open.
   useEffect(() => {
     let cancelled = false;
+    let prewarmReleased = false;
 
     const finish = () => {
-      if (!cancelled) {
+      if (!cancelled && !prewarmReleased) {
+        prewarmReleased = true;
         setIsReady(true);
       }
     };
@@ -329,14 +337,18 @@ function RootLayout() {
         console.warn('[layout] cold-start prewarm timeout, hiding splash anyway');
       }
       finish();
-    }, PREWARM_TIMEOUT_MS);
+    }, Math.min(PREWARM_TIMEOUT_MS,launchBudgetRemainingMs(coldLaunchBudget)));
 
     void (async () => {
       try {
         // Tiny R2 pointer only. Never awaited: content refresh/download is
         // staged behind the native splash and can continue after Home paints.
         void checkContentVersionInBackground();
-        const initialUrl = await Linking.getInitialURL().catch(() => null);
+        const [initialUrl,session] = await Promise.all([
+          launchDeadline(Linking.getInitialURL(),Math.min(500,launchBudgetRemainingMs(coldLaunchBudget)),null),
+          getCurrentSession(),
+        ]);
+        if(cancelled||prewarmReleased)return;
         const initialNotification = Notifications.getLastNotificationResponse();
         const initialNotificationData = initialNotification?.notification.request.content.data as { type?: unknown; reflectId?: unknown } | null;
         if (initialNotificationData?.type === 'partner_reflect') {
@@ -344,7 +356,6 @@ function RootLayout() {
         } else if (isWidgetFriendsUrl(initialUrl)) {
           beginHomeEntry({ target: 'friends', forceHomeData: true });
         }
-        const session = await getCurrentSession();
         const userId = session?.user?.id;
         void fetchAppConfig();
         if (userId) {
@@ -399,6 +410,7 @@ function RootLayout() {
     let isInitialPass = true;
     const handleAppStateChange = (state: AppStateStatus) => {
       const becameActive = state === 'active' && previousState !== 'active';
+      const returnedFromBackground=state==='active'&&previousState==='background';
       const shouldCheckContentVersion = !isInitialPass && becameActive;
       isInitialPass = false;
       previousState = state;
@@ -409,6 +421,9 @@ function RootLayout() {
       cancelForegroundJobs = null;
       if (state === 'active') {
         supabase.auth.startAutoRefresh();
+        // No splash/navigation dependency. Refresh storefront display data on
+        // a real return, not every page focus or every native permission sheet.
+        if(returnedFromBackground)void refreshStoreSubscriptionPricing();
         // Cache is already paintable. Stagger recovery work after the first
         // interaction frame instead of starting seven native/network jobs at
         // once while Home or the current tab is becoming visible.
@@ -451,7 +466,7 @@ function RootLayout() {
     // Run once on mount to set the initial state correctly.
     handleAppStateChange(AppState.currentState);
     // Stage 5.IAP.2: register global StoreKit 2 purchase listener.
-    void initIAP();
+    void initIAP().then(()=>prepareStoreSubscriptionPricing());
 
     const appStateSub = AppState.addEventListener('change', handleAppStateChange);
 
@@ -603,7 +618,7 @@ function RootLayout() {
   // flicker, that changed the Onboarding hero from regular to bold only after
   // tapping Start. Both gates are local and fail open, so this cannot turn a
   // network delay into a blocked launch.
-  if (!isReady || !fontsLoaded || !launchNotices) return null;
+  if (!isReady || !fontsLoaded) return null;
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}
@@ -616,7 +631,7 @@ function RootLayout() {
           <SafeAreaProvider>
             <ThemeProvider>
               <ErrorBoundary>
-                {launchNotices.update.required?<ForceUpdateGate message={launchNotices.update.message}/>:<MetaPrivacyProvider>
+                {launchNotices?.update.required?<ForceUpdateGate message={launchNotices.update.message}/>:<MetaPrivacyProvider startupReady={!!launchNotices}>
                   <CoinWalletProvider>
                   <Stack
                     screenOptions={{
@@ -630,13 +645,14 @@ function RootLayout() {
                       fullScreenGestureEnabled: false,
                     }}
                   />
-                  {launchNotices.announcement&&launchNotices.userId?<AnnouncementLaunchGate announcement={launchNotices.announcement} userId={launchNotices.userId} onClose={closeLaunchAnnouncement}/>:null}
+                  {launchNotices?.announcement&&launchNotices.userId?<AnnouncementLaunchGate announcement={launchNotices.announcement} userId={launchNotices.userId} onClose={closeLaunchAnnouncement}/>:null}
                   <OnboardingAnnouncementGate/>
                   <AppStatusBar />
                   <AppDialogHost />
                   <CoinRewardBanner />
                   <CoinPurchaseHost />
                   <NotificationInvitationGate />
+                  {!launchNotices?<View style={[StyleSheet.absoluteFillObject,{zIndex:10001,elevation:10001}]} accessibilityViewIsModal onLayout={hideSplashOnce}><BurrowLaunchScreen/></View>:null}
                   </CoinWalletProvider>
                 </MetaPrivacyProvider>}
               </ErrorBoundary>

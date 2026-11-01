@@ -11,7 +11,7 @@ import { randomUUID } from 'expo-crypto';
 import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { fetchMemoryPhoto, saveMemoryPhoto, deleteMemoryPhoto, type MajorUpdateBootstrap } from '@/lib/app-major-update-api';
-import { cachedRoomPhotoUri, invalidateRoomPhotoCache, loadRoomPhoto } from '@/lib/burrow-room-photo-cache';
+import { cachedRoomPhotoUri, invalidateRoomPhotoCache } from '@/lib/burrow-room-photo-cache';
 import { burrowClock, refreshBurrow, refreshBurrowAfterCurrent, enqueuePlushiePhoto, enqueueFramePhoto } from '@/lib/burrow-store';
 import { sessionEpoch, subscribeSessionIdentity } from '@/lib/session-lifecycle';
 import { persistPhotoDraft, readPhotoDraft, removePhotoDraft, type PhotoDraft } from '@/lib/burrow-photo-drafts';
@@ -25,6 +25,9 @@ import { PlushiePhotoCropper } from './plushie-photo-cropper';
 import { FRAME_PHOTO_ASPECT, FRAME_PHOTO_OUTPUT_SIZE, centeredRoomPhotoCrop, type PhotoCrop } from '@/lib/room-photo-crop';
 import { toyPhotoFor, toyPhotoChangedToday, roomPhotoTarget } from '@/lib/burrow-toy-photos';
 import {PlushieFaceMask} from './plushie-face-mask';
+import {useRoomPhotoResource} from '@/lib/use-room-photo-uri';
+import {RoomPhotoPlaceholder} from './room-photo-placeholder';
+import {currentFramePhotoFor} from '@/lib/current-room-photo';
 
 type Photo = { id: string; updatedAt: string };
 type MemoryTarget = { entryId: string; slot: number; photo?: Photo; canEdit: boolean };
@@ -75,7 +78,8 @@ export async function uploadRoomPhoto(data: MajorUpdateBootstrap, ownerId: strin
 }
 
 /** Room/Toy images resolve from an app-private file; memories stay session-only. */
-export function RoomPhoto({ photo, circle = false, memory = false }: { photo?: Photo; circle?: boolean; memory?: boolean }) {
+export function RoomPhoto({ photo, circle = false, memory = false, room = false }: { photo?: Photo; circle?: boolean; memory?: boolean; room?:boolean }) {
+  const resource=useRoomPhotoResource(memory?undefined:photo,undefined,undefined,{room});
   const key = photoKey(photo, memory);
   const [resolved, setResolved] = useState<{key:string;uri:string}|null>(() => {
     const uri=photo ? memory ? photoUrlCache.get(key)?.url : cachedRoomPhotoUri(photo) : null;
@@ -87,16 +91,11 @@ export function RoomPhoto({ photo, circle = false, memory = false }: { photo?: P
   useEffect(() => { failures.current = 0; return () => { if (retryTimer.current) clearTimeout(retryTimer.current); }; }, [key]);
   const url=(resolved?.key===key?resolved.uri:null)??(!memory&&photo ? cachedRoomPhotoUri(photo) : null);
   useFocusEffect(useCallback(() => {
+    if(!memory)return;
     let alive = true; let generation = 0;
     const load = () => {
       const request = ++generation;
       if (!photo || AppState.currentState !== 'active') { if (!photo) setResolved(null); return; }
-      if (!memory) {
-        const cached=cachedRoomPhotoUri(photo);
-        if(cached)setResolved({key,uri:cached});
-        void loadRoomPhoto(photo).then(uri=>{if(alive&&request===generation)setResolved({key,uri});}).catch(()=>{});
-        return;
-      }
       const signed=photoUrlCache.get(key);
       const cached=signed?.url;
       if (cached) setResolved({key,uri:cached});
@@ -119,7 +118,14 @@ export function RoomPhoto({ photo, circle = false, memory = false }: { photo?: P
       }
     });
     return () => { alive = false; generation++; clearInterval(timer); identity(); app.remove(); };
-  }, [key, retry]));
+  }, [key, retry, memory]));
+  if(!memory)return <View style={[styles.image,{overflow:'hidden'},circle&&{borderRadius:200}]}>
+    <RoomPhotoPlaceholder kind={circle?'doll':'frame'}/>
+    {resource.uri&&<Image key={resource.uri} source={{uri:resource.uri}} contentFit="cover" cachePolicy="memory-disk"
+      style={StyleSheet.absoluteFillObject} onError={()=>resource.onError(resource.uri!)} accessibilityLabel={circle?'Plushie face photo':'Room photo'}/>}
+    {resource.pendingUri&&<Image key={resource.pendingUri} source={{uri:resource.pendingUri}} contentFit="cover" cachePolicy="memory-disk"
+      style={[StyleSheet.absoluteFillObject,{opacity:0}]} onLoad={()=>resource.onLoad(resource.pendingUri!)} onError={()=>resource.onError(resource.pendingUri!)} accessible={false}/>}
+  </View>;
   return url ? <Image source={{ uri: url }} cachePolicy={memory ? 'none' : 'memory-disk'} contentFit="cover"
     onError={() => { if(photo){if(memory)photoUrlCache.delete(key);else invalidateRoomPhotoCache(photo);}setResolved(null);
       if (failures.current++ < 2) retryTimer.current = setTimeout(() => setRetry(n => n + 1), 1000 * failures.current);
@@ -189,7 +195,7 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
     try{const restored=readPhotoDraft(scope,target);if(restored){setDraft({...restored,uri:`data:image/jpeg;base64,${restored.base64}`});setCameraOpen(false);}}
     catch{setError('The saved photo draft could not be read. It has not been replaced.');}
   },[]);
-  const photo = memory ? memory.photo : kind === 'doll' ? toyPhotoFor(data.roomPhotos, ownerId, toyId) : data.roomPhotos?.find(p => p.ownerId === ownerId && p.kind === kind);
+  const photo = memory ? memory.photo : kind === 'doll' ? toyPhotoFor(data.roomPhotos, ownerId, toyId) : currentFramePhotoFor(data.roomPhotos,ownerId);
   const canEdit = memory ? memory.canEdit : kind === 'doll'
     ? !!toyId && (ownerId === data.profile.id || ownerId === data.partner?.id) && !toyPhotoChangedToday(data, toyId, ownerId)
     : ownerId === data.profile.id && (!data.photoUsage || data.photoUsage.localDate!==data.localDate || data.photoUsage.frame.remaining>0);

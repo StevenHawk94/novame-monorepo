@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ScreenOverlay } from '@/components/ui/screen-overlay';
 import { SurpriseRain } from './surprise-rain';
 
-export const SURPRISE_PLAYBACK_SCRIM = 'rgba(0,0,0,0.5)';
+export const SURPRISE_PLAYBACK_SCRIM = 'rgba(0,0,0,0.8)';
 type Props = {frame:string;uri?:string;playing:boolean;onClose:()=>void;
   closeLabel?:string;showRain?:boolean;hideClose?:boolean;children?:ReactNode;portraitUri?:string;session?:number};
 

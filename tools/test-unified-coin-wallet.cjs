@@ -209,6 +209,12 @@ test('a late correction during fade preserves current opacity and original 3s de
  x.time.advance(199);assert.equal(x.finished.length,0);x.time.advance(1);assert.deepEqual(x.finished,[[1,2]]);
  assert.ok(x.timings.some(t=>t.value===0&&t.config.duration===200));x.h.unmount();
 });
+test('a receipt within the landing window still completes at the last coin, not a fresh 180ms later',()=>{
+ const x=controller(),batch={id:1,earned:10,from:100,revision:1,celebration:1,flight:{id:1,startedAt:10000}};
+ x.render(null,100);const model=x.render(batch,110);x.time.advance(1050);model.count.current=104;
+ x.render({...batch,revision:2},111);x.time.advance(149);assert.equal(model.count.value,104);
+ x.time.advance(1);assert.equal(model.count.value,111);x.h.unmount();
+});
 test('native controller never rewinds on receipts; rapid claims preserve arrival deadline and stale completions cannot close a newer grant',()=>{
  const x=controller();x.render(null,100);let batch={id:1,earned:10,from:100,revision:1,celebration:1,flight:{id:1,startedAt:10000}};
  const first=x.render(batch,110);x.time.advance(400);assert.equal(first.count.value,100);

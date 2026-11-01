@@ -359,7 +359,7 @@ export async function startPairingRealtime(
       .channel(`pairing:${userId}`, { config: { private: true } })
       .on('broadcast', { event: 'pairing_changed' }, () => {
         if (activeUserId !== userId || generation !== subscribedGeneration) return;
-        invalidateBurrowPair({retainSolo:true});
+        invalidateBurrowPair({retainSolo:true,revalidate:true});
         invalidatePairingCache();
         void reconcile(userId, subscribedGeneration);
       })

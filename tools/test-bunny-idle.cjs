@@ -128,12 +128,38 @@ test('ears tighten on inhale and open on exhale; tail only shakes during rest wi
     }
   }
 });
-test('reduced-motion pose preserves the original undeformed five-layer artwork at every phase', () => {
+test('fixed/reduced-motion pose is exactly cycle zero at every phase; readiness cannot open the ears in one frame', () => {
   for(const seconds of [0,.125,1.5,2,3.5,4]) {
     const state=runtime.evaluateBunnyMotion(seconds,true);
+    assert.deepEqual(plain(state),plain(runtime.evaluateBunnyMotion(0)));
     for(const layer of ['body','head','earLeft','earRight','tail'])
-      assert.deepEqual(plain(runtime.transformBunnyPoint(layer,{x:390,y:730},state)),{x:390,y:730});
+      assert.deepEqual(plain(runtime.transformBunnyPoint(layer,{x:390,y:730},state)),plain(runtime.transformBunnyPoint(layer,{x:390,y:730},runtime.evaluateBunnyMotion(0))));
+    assert.equal(state.breath,0);assert.equal(state.shake,0);assert.equal(state.liftSourcePx,0);
   }
+});
+test('only the native-animation underlay adopts the exact source-pivot entry pose; Shop previews stay raw',()=>{
+ const jsx=(type,props,key)=>({type,props,key}),{StaticOutfitBunny}=load('apps/mobile/src/components/burrow/outfit-bunny.tsx',{
+  'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Platform:{OS:'ios'},TurboModuleRegistry:{get:()=>null},View:'View'},
+  '@/lib/burrow-outfit-assets':{outfitKey:()=> 'default'},'@/lib/bunny-idle-motion':runtime,'./burrow-image':{Image:'Image'},
+  '@/lib/bunny-variant-assets':{BUNNY_THUMBNAILS:{},bunnyLayers:()=>({tail:1,earLeft:2,earRight:3,body:4,head:5})},
+ });
+ for(const [width,height]of [[90,120],[120,150],[340,390]]){
+  const args={width,height},raw=StaticOutfitBunny(args).props.children,entry=StaticOutfitBunny({...args,entryPose:true}).props.children;
+  const fit=runtime.bunnyViewport(width,height),pose=runtime.evaluateBunnyMotion(0);
+  entry.forEach((node,i)=>{const layer=rig.drawOrderBottomToTop[i],s=node.props.style;
+   assert.equal(node.key,raw[i].key);assert.equal(node.props.source,raw[i].props.source);assert.equal(raw[i].props.style.transform,undefined);
+   if(!layer.startsWith('ear'))assert.deepEqual(plain(s),plain(raw[i].props.style));
+   else{
+    const [px,py]=s.transformOrigin,angle=parseFloat(s.transform[0].rotateZ)*Math.PI/180;
+    assert.equal(px,rig.pivots[layer].x*fit.scale);assert.equal(py,rig.pivots[layer].y*fit.scale);
+    for(const p of [{x:0,y:0},{x:400,y:100},{x:1189,y:1323}]){
+     const expected=runtime.transformBunnyPoint(layer,p,pose),x=p.x*fit.scale-px,y=p.y*fit.scale-py;
+     assert.ok(Math.abs(Math.cos(angle)*x-Math.sin(angle)*y+px-expected.x*fit.scale)<1e-9);
+     assert.ok(Math.abs(Math.sin(angle)*x+Math.cos(angle)*y+py-expected.y*fit.scale)<1e-9);
+    }
+   }
+  });
+ }
 });
 test('all five layers preserve the full canvas, explicit product mapping and source-file existence', () => {
   const source = fs.readFileSync('apps/mobile/src/lib/burrow-outfit-assets.ts','utf8');
@@ -217,11 +243,11 @@ test('single UI-thread frame clock; no React frame state, no whole-character fak
   assert.doesNotMatch(source,/setInterval|withRepeat|setSeconds|key=\{key\}|seconds\.value = 0/);
   assert.match(source,/generation|createLatestOutfitLoader/);
 });
-test('native renderer pauses/resumes phase on focus/background, replaces whole suite without resetting, respects accessibility',async()=>{
+for(const exhausted of [false,true])test(`native renderer preserves entry pose, lifecycle and accessibility${exhausted?' after cold readiness attempts expire':''}`,async()=>{
   const time=testClock(),priority=load('apps/mobile/src/lib/ui-work-priority.ts',{},time.globals).uiWorkPriority;
-  const h=hooks(),reducedQuery=deferred(),firstPaint=deferred();let focused=true,active=true,appListener,reduceListener,clock,snapshots=0,measure,registered=false;
+  const h=hooks(),reducedQuery=deferred(),firstPaint=deferred();let focused=true,active=false,appListener,reduceListener,clock,snapshots=0,measure,registered=false;
   const frames=new Map();let frameId=0;
-  const jsx=(type,props)=>({type,props}),images=[],shared=[];
+  const jsx=(type,props)=>({type,props}),images=[],shared=[];let pose;
   const skia={Data:{fromURI:async uri=>({dispose(){}})},Image:{MakeImageFromEncoded:()=>{
     const image={width:()=>1189,height:()=>1323,dispose(){image.disposed=true;}};images.push(image);return image;
   }}};
@@ -238,7 +264,7 @@ test('native renderer pauses/resumes phase on focus/background, replaces whole s
         makeImageSnapshotAsync:()=>{assert.equal(registered,true);snapshots++;return firstPaint.promise;}})},
     'react-native-reanimated':{
       useSharedValue:value=>{const ref=h.react.useRef(null);if(!ref.current){ref.current={value};shared.push(ref.current);}return ref.current;},
-      useDerivedValue:fn=>({get value(){return fn();}}),
+      useDerivedValue:fn=>{const value={get value(){return fn();}};if(!pose)pose=value;return value;},
       useFrameCallback:fn=>h.react.useMemo(()=>clock={active:false,frame:fn,setActive(v){this.active=v;}},[]),
     },
     '@/lib/burrow-outfit-assets':{OUTFIT_LAYERS:sources,outfitKey:item=>item?.asset.outfitKey??'default'},
@@ -252,20 +278,40 @@ test('native renderer pauses/resumes phase on focus/background, replaces whole s
   },{...time.globals,__DEV__:true,SkiaViewApi:{size:id=>{assert.equal(id,1000);return registered?{width:120,height:150}:{width:0,height:0};}},
     requestAnimationFrame:fn=>{frames.set(++frameId,fn);return frameId;},cancelAnimationFrame:id=>frames.delete(id)});
   let outfit,tree;
-  const render=()=>tree=h.render(()=>NativeOutfitBunny({outfit,width:120,height:150,active}));
+  const render=()=>{pose=null;return tree=h.render(()=>NativeOutfitBunny({outfit,width:120,height:150,active}));};
   render();for(let i=0;i<8;i++)await flush();render();assert.equal(images.length,5);assert.equal(clock.active,false);
+  const entryPose=plain(pose.value);assert.deepEqual(entryPose,plain(runtime.evaluateBunnyMotion(0)));
+  assert.equal(tree.props.children.find(n=>n?.type==='Static').props.entryPose,true);
   assert.ok(tree.props.children.some(n=>n?.type==='Static'),'fallback remains under the first canvas');
   assert.equal(snapshots,0,'JS ref alone does not guarantee native registration; snapshot must wait for native measurement');
   frames.get(frameId)();measure(0,0,0,0);assert.equal(snapshots,0);
   frames.get(frameId)();measure(0,0,120,150);
   assert.equal(snapshots,0,'positive RN layout must not snapshot a missing/zero-sized native Skia surface');
   reduceListener(false);render();assert.equal(clock.active,false,'no deformation before first native draw completes');
+  assert.deepEqual(plain(pose.value),entryPose,'accessibility readiness cannot change the initial pose');
   assert.ok(tree.props.children.some(n=>n?.type==='Static'),'positive layout does not prove native registration');
+  if(exhausted){
+    for(let i=0;i<35;i++){frames.get(frameId)();measure(0,0,120,150);}
+    const stopped=frameId;frames.get(frameId)();measure(0,0,120,150);
+    assert.equal(frameId,stopped,'readiness retries remain bounded');
+    active=true;render();
+    assert.ok(frameId>stopped,'guide dismissal retries the same safe native readiness check');
+    assert.deepEqual(plain(pose.value),entryPose);assert.equal(clock.active,false);
+  }
   registered=true;frames.get(frameId)();measure(0,0,120,150);assert.equal(snapshots,1);
   let snapshotDisposed=false;firstPaint.resolve({dispose(){snapshotDisposed=true;}});await flush();render();
   assert.equal(snapshotDisposed,true);assert.equal(tree.props.children.some(n=>n?.type==='Static'),false);
+  assert.deepEqual(plain(pose.value),entryPose,'removing the static underlay cannot open either ear or move the body/tail');
+  if(exhausted){active=false;render();}
+  time.advance(5000);assert.equal(clock.active,false,'first-Home guide stays motionless even after native paint and long idle');
+  assert.deepEqual(plain(pose.value),entryPose);
+  active=true;render();time.advance(999);assert.equal(clock.active,false,'dismissal keeps the existing one quiet second');
+  time.advance(1);assert.equal(clock.active,true);assert.equal(images.length,5);assert.equal(snapshots,1,'closing does not decode, snapshot or mount another renderer');
+  active=false;render();active=true;render();
   reduceListener(false);render();assert.equal(clock.active,false);time.advance(1000);assert.equal(clock.active,true);
-  clock.frame({timestamp:1000});clock.frame({timestamp:1050});const phase=shared[0].value;assert.equal(phase,0.05);
+  clock.frame({timestamp:1000});assert.deepEqual(plain(pose.value),entryPose,'first running frame begins at the exact held pose');
+  clock.frame({timestamp:1050});const phase=shared[0].value;assert.equal(phase,0.05);
+  assert.ok(Math.abs(pose.value.earLeftDegrees-entryPose.earLeftDegrees)<.1,'first actual movement is continuous, not a 16-degree jump');
   appListener('background');render();assert.equal(clock.active,false);assert.equal(shared[0].value,phase);
   appListener('active');render();assert.equal(clock.active,false);time.advance(1000);clock.frame({timestamp:9000});assert.equal(shared[0].value,phase);
   focused=false;render();assert.equal(clock.active,false);focused=true;render();assert.equal(clock.active,false);time.advance(1000);assert.equal(clock.active,true);

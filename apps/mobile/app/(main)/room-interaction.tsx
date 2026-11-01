@@ -119,7 +119,7 @@ export default function RoomInteractionScreen(){
       // Prevent synchronous projection listeners from treating our just-saved
       // pending operation as somebody else's cooldown and unmounting the art.
       careOperation.current={};
-      enqueueRoomCare(data,ownerId,which);
+      enqueueRoomCare(data,ownerId,which,undefined,careNow());
       setCompleted(true);setError(null);setCareCelebration(which);
     }catch{
       careOperation.current=null;
@@ -167,19 +167,19 @@ export default function RoomInteractionScreen(){
   if(!data)return <View style={styles.root}><View style={{paddingTop:insets.top+15,paddingHorizontal:18}}><BurrowBackButton onPress={()=>router.back()}/></View><View style={styles.center}>{loading?<ActivityIndicator color="#5C3D2B"/>:<Text style={styles.caption}>Your room could not load. Please try again.</Text>}</View></View>;
   if(!targetAllowed)return <View style={[styles.root,{paddingTop:insets.top+12,paddingHorizontal:18}]}><BurrowBackButton onPress={()=>router.back()}/><View style={styles.center}><Text style={styles.caption}>Your connection changed. Return to the room to try again.</Text></View></View>;
   if(kind==='frame')return <View style={[styles.root,{paddingTop:insets.top}]}><RoomPhotoEditor embedded data={data} ownerId={data.profile.id} kind="frame" onClose={()=>router.back()}/></View>;
-  if(kind==='letter')return <LoveNoteScreen key={`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}:${params.compose??''}`} data={data} compose={params.compose==='1'} autoFocusReady/>;
+  if(kind==='letter')return <LoveNoteScreen key={`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}:${params.compose??''}`} data={data} compose={params.compose==='1'}/>;
   const careHeight=Math.max(1,height-insets.top-insets.bottom-68);
   return <KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.root} keyboardVerticalOffset={0}>
     <View style={[styles.header,kind==='toy'&&styles.plushieHeader,{paddingTop:insets.top+12}]}><BurrowBackButton light={kind==='toy'} onPress={()=>router.back()}/><Text numberOfLines={isCare?2:1} adjustsFontSizeToFit minimumFontScale={isCare?.75:.85} style={[styles.headerTitle,isCare&&styles.careHeaderTitle,kind==='toy'&&styles.plushieHeaderTitle]}>{title}</Text>{kind==='toy'?<Pressable accessibilityRole="button" accessibilityLabel={ownToy?'Plushie menu':'Touch Note History'} accessibilityState={{expanded:toyMenuOpen}} onPress={()=>{if(ownToy)setToyMenuOpen(value=>!value);else router.push({pathname:'/(main)/plushie-touch',params:{mode:'history',pairVersion:data.pairVersion}});}} style={styles.headerAction}><Feather name={ownToy?'more-vertical':'clock'} size={25} color="#FFFFFF"/></Pressable>:<View style={{width:44}}/>}</View>
     {kind==='toy'?<View style={styles.toyPage} onLayout={event=>{const next=event.nativeEvent.layout.height;if(next>0)setToyPageHeight(next);}}>
       <PlushieRoomBackground wallpaper={slots.wallpaper} width={width} height={(toyPageHeight??Math.max(1,height-insets.top-insets.bottom-68))+insets.bottom}
         floorY={toyPhoto?touchBody*.56:floorY} bottomInset={insets.bottom}/>
-      {ownToy&&toyPhoto&&data.partner&&<TouchNoteEntry scope={`${data.profile.id}:${data.partner.id}:${data.pairVersion??''}`} pairVersion={data.pairVersion}/>}
+      {ownToy&&toyPhoto&&<TouchNoteEntry scope={`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`} pairVersion={data.pairVersion}/>}
       <View key={`${careScope}:${toyId}:${toyPhoto?'play':'photo-entry'}`} testID="plushie-play-area" style={[styles.toyStage,toyPhoto&&{flexGrow:0,flexShrink:0,position:'absolute',top:touchBody*.27,left:(width-size)/2,width:size,height:touchBody*.73}]}>
       {/* An empty face is a photo-entry preview, never a live toy controller.
           Both Skia and native fallback therefore stay still: no rub, pull,
           particles, haptics or task/rating recording before a local photo. */}
-      {!ownToy||!toyPhoto?<View style={toyPhoto?undefined:styles.toyPreview}><DollPhotoPreview asset={toy} photo={toyPhoto} style={{width:size,height:size,alignSelf:'center'}} artStyle={artStyle}
+      {!ownToy||!toyPhoto?<View style={toyPhoto?undefined:styles.toyPreview}><DollPhotoPreview asset={toy} photo={toyPhoto} room style={{width:size,height:size,alignSelf:'center'}} artStyle={artStyle}
         onEditPhoto={openToyPhotoChoice} label={ownToy?'Add plushie photo':`Change ${partnerName}'s plushie photo`}/></View>:LocalizedToy?<LocalizedToy key={slots.couple_doll?.stable_id} asset={toy} photo={toyPhoto} size={size} artStyle={artStyle}
         containerStyle={{width:size,height:touchBody*.73}} actionsStyle={{position:'absolute',top:touchBody*.73-insets.bottom-102,left:28-(width-size)/2,width:width-56}}
         onInteract={()=>recordToy()} showActions={!!toyPhoto} interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>

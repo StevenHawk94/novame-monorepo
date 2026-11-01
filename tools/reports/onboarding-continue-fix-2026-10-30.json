@@ -1,0 +1,38 @@
+{
+  "date": "2026-10-30",
+  "request": "Fix onboarding pairing-success Continue doing nothing while Main recipient flow works; preserve the previously approved notification-before-continuation flow.",
+  "rootCause": "The shared success controller treated pairInvalidated=true as proof that the success page was stale. A new onboarding identity has data=null and that initial privacy barrier until Home bootstrap, and confirmBurrowPair deliberately cannot fabricate a complete room DTO. Continue returned before feedback or navigation. The earlier isolated success fixture supplied a full paired Home DTO and missed this real onboarding state.",
+  "fix": [
+    "Capture a frozen transient presentation scope only after authenticated pairing success or the checked current-partner query: owner, session epoch, partner, optional confirmed relation version and pair revocation generation.",
+    "Pass that scope through the real onboarding page and shared success wrapper. It can complete the existing permission/invitation child flow before a Home DTO exists or while the prior Solo DTO remains, without clearing pairInvalidated or granting room/Plus/readiness access.",
+    "Distinguish first-pair preparation signals from actual revocation. Existing private clearing still runs. For the no-partner onboarding case, the source alone subscribes to existing authenticated narrow PairingStatus reconciliation; confirmed unpair/another partner revokes callbacks even without a Home DTO. Existing paired invalidation, explicit unpair and session reset advance revocation generation. Identity/epoch/unmount guards and one-shot continuation remain.",
+    "Fence the onboarding pairing operation both before sending after bunny sync and after response; changing identity cannot send the old code intent with a new session.",
+    "Main success screens without an onboarding receipt keep their original complete relationship checks. No extra network requests, animations, startup gates, notification categories, consent resets, payment, quota or economic changes."
+  ],
+  "verification": {
+    "targeted": {"passed": 101, "failed": 0, "command": "node --test tools/test-release-ui-readiness.cjs tools/test-onboarding-preload.cjs tools/test-burrow-reliability.cjs"},
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1622, "failed": 0, "skipped": 0},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "coverage": [
+      "Confirmed first onboarding receipt with null Home DTO and raised privacy barrier: Continue opens invitation; Not Now continues once.",
+      "Granted/already-handled notifications skip invitation and continue; settings return waits for source focus then continues once.",
+      "Real success wrapper forwards the receipt before avatar-owner UI state is ready; real onboarding controller produces the scope in active and inviter paths.",
+      "Existing Solo DTO and first matching paired DTO cannot block the confirmed presentation.",
+      "No unconfirmed receipt bypass; identity/epoch/revocation/another partner/unmount defeats late callbacks; narrow authenticated unpair revokes even without Home data; Main gets no new pairing-status subscription.",
+      "Real store revocation-generation and original private clearing assertions; identity switch while bunny sync waits prevents sending."
+    ]
+  },
+  "native": {
+    "environment": "Isolated iPhone 16e iOS 26.2 simulator. Minified non-dev production UI in an existing compiled RN/Expo/Hermes host. Real BurrowOnboardingPages, OnboardingPager, success wrapper/controller, notification preferences/native route and Paywall. Synthetic owner/partner and permission/store/service boundaries; Home remains null with pairInvalidated=true throughout the flow.",
+    "evidenceDirectory": "outputs/onboarding-continue-fix-2026-10-30/",
+    "flows": [
+      "Actual Continue click -> invitation stays over onboarding success -> Not Now -> actual onboarding Paywall. Recorded audit: seen, onboarding-paywall exactly once.",
+      "Actual Continue click -> Turn On -> synthetic granted permission -> actual native notification preferences -> native Back -> actual onboarding Paywall. Recorded audit: seen, system-permission-granted, onboarding-paywall exactly once.",
+      "The final minified bundle was installed again after the narrow reconciliation guard was added. Actual Onboarding Continue -> invitation -> Not Now -> actual Paywall was repeated successfully."
+    ],
+    "screenshots": 5,
+    "limits": "Not a real account pairing or APNs/OS permission/payments test. No physical-device/Android or new full-app FPS certification; this change adds only bounded presentation checks/subscription, not a new transition or preloading delay."
+  },
+  "release": {"clientOnly": true, "migrationRequired": false, "apiDeploymentRequired": false, "productionWrites": false, "deployed": false, "appReleased": false, "activation": "Metro reload or next authorized client build"},
+  "standards": "docs/burrow-development-standards.md v1.67"
+}

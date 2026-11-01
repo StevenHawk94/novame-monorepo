@@ -10,6 +10,7 @@ import { Image } from './burrow-image';
 import { BurrowBackButton } from './burrow-back-button';
 import Svg, { Path } from 'react-native-svg';
 import { dismissToRetainedTab } from '@/lib/retained-tab-navigation';
+import { UpdateBadge, tabUpdateBadgeSize } from './update-badge';
 
 export function AffectionLimitScreen({ unreadCount = 0, onInbox,hasPlus=false }: { unreadCount?: number; onInbox?: () => void;hasPlus?:boolean }) {
   const insets = useSafeAreaInsets();
@@ -22,7 +23,7 @@ export function AffectionLimitScreen({ unreadCount = 0, onInbox,hasPlus=false }:
     <View style={[s.header,{paddingTop:insets.top+12}]}>
       <BurrowBackButton onPress={()=>router.back()}/>
       {unreadCount > 0 && onInbox && <Pressable accessibilityRole="button" accessibilityLabel={`${unreadCount} unread affection`}
-        onPress={onInbox} style={s.inbox}><Text style={s.inboxText}>{unreadCount}</Text></Pressable>}
+        onPress={onInbox} style={s.inbox}><UpdateBadge count={unreadCount} exact size={tabUpdateBadgeSize(width)} style={s.inboxIndicator}/></Pressable>}
     </View>
     <ScrollView style={s.scrollView} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[s.scroll,{paddingVertical:Math.max(insets.top+64,insets.bottom+30)}]}>
       <View style={[s.panel,{width:cardWidth,minHeight:Math.max(290,cardWidth*704/808)}]}>
@@ -47,6 +48,6 @@ const s=StyleSheet.create({
   copy:{color:'#482711',fontSize:17,lineHeight:24,textAlign:'center',width:'90%',maxWidth:380},
   button:{width:'71%',minHeight:53,paddingHorizontal:20,paddingVertical:12,borderRadius:12,backgroundColor:'#674A3B',alignItems:'center',justifyContent:'center',marginTop:8},
   buttonText:{fontSize:18,lineHeight:24,fontWeight:'600',color:'#FFF9EF'},pressed:{opacity:.8},
-  inbox:{width:38,height:38,borderRadius:19,backgroundColor:'#E94754',alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'#FFF7F1'},
-  inboxText:{color:'#FFF',fontWeight:'800',fontSize:18},
+  inbox:{width:44,height:44,alignItems:'center',justifyContent:'center'},
+  inboxIndicator:{position:'relative',top:0,right:0},
 });

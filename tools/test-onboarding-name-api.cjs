@@ -10,16 +10,19 @@ function harness(file,{missing=false,owner='me'}={}){
   return {api,writes,post:body=>api.POST({json:async()=>body,headers:{get:()=> 'Bearer valid'}})};
 }
 for(const file of ['apps/api/src/app/api/update-profile/route.js','apps/api/src/app/api/user-sync/route.js']){
-  test(`${file}: keeps all 20 onboarding name characters and caps longer requests`,async()=>{
-    const h=harness(file),name='ABCDEFGHIJKLMNOPQRST';
+  test(`${file}: accepts eleven characters and rejects excess without a write or silent clipping`,async()=>{
+    const h=harness(file),name='ABCDEFGHIJK';
     assert.equal((await h.post({userId:'me',displayName:name})).status,200);assert.equal(h.writes.at(-1).display_name,name);
-    assert.equal((await h.post({userId:'me',displayName:name+'extra'})).status,200);assert.equal(h.writes.at(-1).display_name,name);
+    const count=h.writes.length;
+    assert.equal((await h.post({userId:'me',displayName:name+'L'})).status,400);assert.equal(h.writes.length,count);
+    assert.equal((await h.post({userId:'me',displayName:123})).status,400);assert.equal(h.writes.length,count);
+    assert.equal((await h.post({userId:'me',birthday:'1990-01-01'})).status,200);assert.equal(Object.hasOwn(h.writes.at(-1),'display_name'),false,'unrelated edits leave any historical long name untouched');
   });
   test(`${file}: still rejects writes to another account`,async()=>{
     const h=harness(file,{owner:'not-me'});assert.equal((await h.post({userId:'me',displayName:'Alex'})).status,401);assert.equal(h.writes.length,0);
   });
 }
-test('missing profile creation also keeps the 20-character name',async()=>{
-  const h=harness('apps/api/src/app/api/update-profile/route.js',{missing:true}),name='ABCDEFGHIJKLMNOPQRST';
+test('missing profile creation also keeps the eleven-character name',async()=>{
+  const h=harness('apps/api/src/app/api/update-profile/route.js',{missing:true}),name='ABCDEFGHIJK';
   assert.equal((await h.post({userId:'me',displayName:name})).status,200);assert.equal(h.writes[1].display_name,name);
 });

@@ -8,7 +8,8 @@ const registryFile = 'apps/mobile/src/lib/burrow-art-assets.ts';
 const imports = Object.fromEntries([...fs.readFileSync(registryFile, 'utf8').matchAll(/require\((['"])(.*?)\1\)/g)]
   .map(m => [m[2], path.resolve(path.dirname(registryFile), m[2])]));
 const art = load(registryFile, imports);
-const { framePhotoRect } = load('apps/mobile/src/lib/burrow-doll-face.ts', { './burrow-art-assets': art, './room-photo-crop': crop });
+const { framePhotoRect } = load('apps/mobile/src/lib/burrow-doll-face.ts', { './burrow-art-assets': art, './room-photo-crop': crop,
+  './plushie-face-paint-bounds':load('apps/mobile/src/lib/plushie-face-paint-bounds.ts') });
 const layout = load('apps/mobile/src/lib/burrow-home-layout.ts');
 
 test('all ten frame variants have identical 201:290 photo sizes and positions in Home/preview', () => {

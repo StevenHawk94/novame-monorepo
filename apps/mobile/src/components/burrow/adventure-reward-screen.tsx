@@ -24,11 +24,12 @@ function ramp(p: number, start: number, end: number) {
 
 /** Open is display-only. Only explicit Claim calls the parent's existing
  * durable delivery/settlement handler, never an animation completion. */
-export function AdventureRewardScreen({ variant, title, item, coins=0, friendName, hasFriend = false, busy, error, onClaim }: {
+export function AdventureRewardScreen({ variant, title, item, coins=0, friendName, hasFriend = false, busy, error, onClaim, onOpen }: {
   variant: 'treasure' | 'gift'; title: string; item?: MajorUpdateCatalogItem | null;
   friendName?: string | null; hasFriend?: boolean; busy: boolean; error?: string | null;
   coins?:number;
   onClaim: () => Promise<void>;
+  onOpen?: () => void;
 }) {
   const window = useWindowDimensions(), insets = useSafeAreaInsets();
   const [size, setSize] = useState({ width: window.width, height: window.height });
@@ -67,6 +68,7 @@ export function AdventureRewardScreen({ variant, title, item, coins=0, friendNam
   function open() {
     if (openLock.current || disabled || emptyGift) return;
     openLock.current = true; void haptics.light()?.catch(() => {});
+    try { onOpen?.(); } catch { /* Optional sound cannot prevent opening. */ }
     cancelAnimation(idle); idle.value = withTiming(0, { duration: reduced ? 0 : 80 });
     if (reduced || !active) { progress.value = 1; setPhase('opened'); return; }
     setPhase('opening');

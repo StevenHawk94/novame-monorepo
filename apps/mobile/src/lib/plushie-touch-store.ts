@@ -6,13 +6,14 @@ import {apiClient} from './api';
 import {storage} from './storage';
 import {kPlushieTouch,kPlushieTouchDraft,kPlushieTouchGuide,kPlushieTouchRecording} from '../shared/storage/keys';
 import {validTouchCheckpoint,type TouchRecordingCheckpoint} from './plushie-touch-recorder';
-import {getBurrowSnapshot} from './burrow-store';
+import {getBurrowSnapshot,burrowClock} from './burrow-store';
 import {sessionUserId,subscribeSessionIdentity} from './session-lifecycle';
 import {burrowArtForItem} from './burrow-art-assets';
 import {loadRoomPhoto} from './burrow-room-photo-cache';
 import {prepareBurrowImage} from './prepared-burrow-images';
 import type {MajorUpdateBootstrap,MajorUpdateCatalogItem} from './app-major-update-api';
 import {showBurrowToast} from './burrow-toast';
+import {readNotificationContent,saveNotificationContent} from './notification-content-cache';
 type Scope={user:string;partner:string;pair:string};
 export type TouchSummary={id:string;sender_id:string;recipient_id:string;pair_version:string;toy_id:string;created_at:string;expires_at:string|null;read_at:string|null;touches?:number;toy?:MajorUpdateCatalogItem};
 export type TouchMessage=TouchSummary&{clip:TouchClip;toy:MajorUpdateCatalogItem;photo:MajorUpdateBootstrap['roomPhotos'][number]|null};
@@ -22,6 +23,7 @@ type Job={scope:Scope;payload:Payload;state:'queued'|'committed'|'blocked';error
 type State={scope:string;meta:Meta|null;prepared:Record<string,TouchMessage>;ready:string[];seen:string[];jobs:Job[];error:string|null};
 const empty=():State=>({scope:'',meta:null,prepared:{},ready:[],seen:[],jobs:[],error:null});
 let state=empty(),context:Scope|null=null,generation=0,pinned:string|null=null;
+let verifiedScope='';
 const listeners=new Set<()=>void>(),preparing=new Map<string,Promise<void>>();
 let reading:Promise<void>|null=null,draining:Promise<void>|null=null,retry:ReturnType<typeof setTimeout>|undefined,failures=0;
 const key=(s:Scope)=>`${s.user}:${s.partner}:${s.pair}`;
@@ -36,10 +38,18 @@ function emit(next:State,persist=true){
 export const touchSnapshot=()=>state;
 export const subscribeTouch=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 export function usePlushieTouches(){return useSyncExternalStore(subscribeTouch,touchSnapshot,touchSnapshot);}
-export function usePlushieTouchBadge(){return useSyncExternalStore(subscribeTouch,()=>context&&live(context)?state.meta?.items.filter(m=>m.recipient_id===context?.user&&!m.read_at&&!state.seen.includes(m.id)&&state.ready.includes(m.id)).length??0:0,()=>0);}
+function pendingTouchIds(){
+ const snap=getBurrowSnapshot(),d=snap.data;
+ const now=d?Date.parse(d.serverNow)+Math.max(0,burrowClock()-snap.receivedAt):Date.now();
+ return context&&live(context)?state.meta?.items.filter(m=>incoming(m,context!)&&!m.read_at&&!state.seen.includes(m.id)
+  &&(!m.expires_at||Date.parse(m.expires_at)>now)).map(m=>m.id)??[]:[];
+}
+export function usePlushieTouchBadge(){return useSyncExternalStore(subscribeTouch,()=>pendingTouchIds().length,()=>0);}
+export function plushieTouchLaunchReady(scope:string){return verifiedScope===scope&&pendingTouchIds().slice(0,1).every(id=>state.ready.includes(id));}
+const incomingVersion=()=>JSON.stringify(state.meta?.items.map(m=>[m.id,m.created_at,m.toy_id,m.pair_version])??[]);
 export function setPlushieTouchScope(next:Scope|null){
  if((context?key(context):'')===(next?key(next):''))return;
- context=next;generation++;pinned=null;pausePlushieTouch();reading=null;draining=null;preparing.clear();
+ context=next;generation++;pinned=null;verifiedScope='';pausePlushieTouch();reading=null;draining=null;preparing.clear();
  let restored=empty();
  if(next)try{const v=JSON.parse(storage.getString(kPlushieTouch.name)??'null');if(v?.scope===key(next)&&Array.isArray(v.jobs)&&Array.isArray(v.seen)
   &&[1,2,3].includes(v.meta?.version)&&Array.isArray(v.meta.items)){
@@ -88,7 +98,11 @@ export async function prepareTouchMessage(id:string):Promise<void>{
  if(hit&&state.ready.includes(id)&&(!hit.photo||photos.some(p=>p.id===hit.photo!.id&&p.updatedAt===hit.photo!.updatedAt)))return;
  const pending=preparing.get(id);if(pending)return pending;
  const task=(async()=>{
-  const response=await apiClient.get<{version:1|2|3;userId:string;partnerId:string;pairVersion:string;message:TouchMessage}>(`/api/vnext/plushie-touch?pair=${s.pair}&v=3&id=${id}`);
+  const version=incomingVersion(),saved=readNotificationContent<TouchMessage[]>(key(s),'touch',version,verifiedScope===key(s));
+  const cached=Array.isArray(saved)?saved.find(m=>m?.id===id&&incoming(m,s)&&validateTouchClip(m.clip)
+    &&(!m.photo||photos.some(p=>p.id===m.photo!.id&&p.updatedAt===m.photo!.updatedAt))):undefined;
+  const response=cached?{version:state.meta!.version,userId:s.user,partnerId:s.partner,pairVersion:s.pair,message:cached}
+    :await apiClient.get<{version:1|2|3;userId:string;partnerId:string;pairVersion:string;message:TouchMessage}>(`/api/vnext/plushie-touch?pair=${s.pair}&v=3&id=${id}`);
   const m=response.message;
   if(![1,2,3].includes(response.version)||response.userId!==s.user||response.partnerId!==s.partner||response.pairVersion!==s.pair||!m||m.id!==id
    ||!incoming(m,s)||!validateTouchClip(m.clip))throw Error('touch_not_ready');
@@ -101,6 +115,7 @@ export async function prepareTouchMessage(id:string):Promise<void>{
   const prepared={...state.prepared,[id]:{...m,read_at:m.read_at??state.meta?.items.find(item=>item.id===id)?.read_at??null}};
   for(const k of Object.keys(prepared))if(!ids.includes(k))delete prepared[k];
   emit({...state,prepared,ready:ids},false);
+  if(live(s,own)&&incomingVersion()===version)saveNotificationContent(key(s),'touch',version,Object.values(prepared).filter(m=>!m.read_at&&!state.seen.includes(m.id)).slice(0,5));
  })().finally(()=>{if(preparing.get(id)===task)preparing.delete(id);});preparing.set(id,task);return task;
 }
 export function refreshPlushieTouch():Promise<void>{
@@ -116,11 +131,13 @@ export function refreshPlushieTouch():Promise<void>{
    const ids=items.map(m=>m.id),prepared={...state.prepared};for(const id of Object.keys(prepared)){
     const row=items.find(m=>m.id===id);if(!row)delete prepared[id];else if(row.read_at!==prepared[id].read_at)prepared[id]={...prepared[id],read_at:row.read_at};
    }
+   verifiedScope=key(s);
    emit({...state,meta:{...meta,items},prepared,ready:state.ready.filter(id=>ids.includes(id)),seen:state.seen.filter(id=>ids.includes(id)),error:null});
+   const first=pendingTouchIds()[0];if(first)await prepareTouchMessage(first);
    await prepareTouchPage(0);failures=0;
   }catch(error){if(live(s,own)){
    const code=(error as {body?:{error?:string}})?.body?.error;
-   if(code==='pair_changed'){emit({...empty(),scope:key(s),jobs:state.jobs.map(j=>({...j,state:'blocked',error:'pair_changed'}))});return;}
+   if(code==='pair_changed'){verifiedScope='';emit({...empty(),scope:key(s),jobs:state.jobs.map(j=>({...j,state:'blocked',error:'pair_changed'}))});return;}
    emit({...state,error:'Could not refresh touches. Tap to retry.'},false);
    if(!retry)retry=setTimeout(()=>{retry=undefined;void refreshPlushieTouch();},Math.min(60000,2000*2**Math.min(failures++,5)));
   }}

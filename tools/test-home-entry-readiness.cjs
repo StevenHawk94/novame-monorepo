@@ -134,6 +134,24 @@ test('Android waits for JS data but cannot be blocked by a failed image', () => 
   gate.unmount();
 });
 
+for(const platform of ['ios','android'])test(`${platform}: painted Home waits for its actual input host, not a delayed post-Splash unlock`,()=>{
+  const h=harness(platform);h.setHomeEntryExperience('burrow');h.beginHomeEntry();
+  const attempt=h.getHomeEntryState().attempt;
+  h.HOME_ENTRY_ASSETS.filter(asset=>asset!=='tabs-input').forEach(asset=>h.markHomeEntryAsset(asset,attempt));
+  const gate=h.component(h.HomeEntryGate,{children:jsx('Home',{})});gate.render();h.frame();h.frame();
+  assert.equal(h.getHomeEntryState().pending,true,'painted images alone cannot expose a non-focused navigator');
+  h.markHomeEntryAsset('tabs-input',attempt);gate.render();h.frame();h.frame();const tree=gate.render();
+  assert.equal(h.getHomeEntryState().pending,false);assert.equal(tree.props.children[0].props.pointerEvents,'auto');
+  assert.equal(tree.props.children[1],null);assert.equal(h.timers.size,0,'no post-reveal unlock timer');gate.unmount();
+});
+
+test('an obsolete navigator cleanup cannot revoke a newer Splash attempt input readiness',()=>{
+  const h=harness();h.setHomeEntryExperience('burrow');h.beginHomeEntry();const old=h.getHomeEntryState().attempt;
+  h.retryHomeEntry();const current=h.getHomeEntryState().attempt;h.markHomeEntryAsset('tabs-input',current);
+  h.revokeHomeEntryInput(old);assert.ok(h.getHomeEntryState().ready.includes('tabs-input'));
+  h.revokeHomeEntryInput(current);assert.ok(!h.getHomeEntryState().ready.includes('tabs-input'));
+});
+
 test('Android bundled art uses the native packaged-resource fallback', () => {
   const h = harness(); h.beginHomeEntry();
   const props = { asset: 'menu', source: 7, onDisplay() { props.displayed = true; } };

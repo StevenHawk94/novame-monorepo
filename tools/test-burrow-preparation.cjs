@@ -63,10 +63,11 @@ test('foreground warmup is staggered, scope-fenced and cancelled before unseen j
  const jobs=[],calls=[];let data={catalogComplete:true,profile:{id:'A'},partner:null},epoch=1,state='active';
  const api=load('apps/mobile/src/lib/burrow-foreground-prewarm.ts',{
   'react-native':{AppState:{get currentState(){return state;}}},'./burrow-store':{getBurrowSnapshot:()=>({data})},
-  './session-lifecycle':{sessionEpoch:()=>epoch},'./ui-idle':{stageForegroundJobs:next=>{jobs.push(...next);return()=>jobs.splice(0);}},
+  './session-lifecycle':{sessionEpoch:()=>epoch},'./speculative-preload':{stageSpeculativeJobs:next=>{jobs.push(...next);return()=>jobs.splice(0);}},
   './burrow-page-entry':{warmBurrowGameOverview:async()=>calls.push('game-data')},
   './release-room-api':{releaseRoomScope:d=>d.profile.id,fetchReleaseRoom:async()=>calls.push('release-data')},
   './burrow-page-art':{warmBurrowPageArt:async kind=>calls.push(kind)},
+  './moments-cache':{momentsCache:{}},
  });
  const cancel=api.prewarmBurrowPages();assert.equal(jobs.length,6);assert.ok(jobs[0].delayMs<jobs[5].delayMs);
  jobs[0].run();jobs[1].run();jobs[2].run();jobs[3].run();assert.deepEqual(calls,['affection','adventure','shop','game-data','game']);

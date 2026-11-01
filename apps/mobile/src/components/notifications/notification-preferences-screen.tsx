@@ -75,12 +75,12 @@ export function NotificationPreferencesScreen({ onClose }: { onClose: () => void
     </ScrollView></LinearGradient>;
 }
 /** Shared OS permission path; permission is never confused with account choices. */
-export function NotificationSetup({ invitation = false, overlay = false, onClose, onPreferences }: {
-  invitation?: boolean; overlay?: boolean; onClose: () => void; onPreferences?: () => void;
+export function NotificationSetup({ invitation = false, overlay = false, onClose, onPreferences, initialError = '' }: {
+  invitation?: boolean; overlay?: boolean; onClose: () => void; onPreferences?: () => boolean | void; initialError?: string;
 }) {
   const {height}=useAppViewport(),insets=useSafeAreaInsets();
   const [phase, setPhase] = useState<'ask' | 'checking' | 'settings' | 'preferences'>(invitation ? 'ask' : 'checking');
-  const [error, setError] = useState(''), mounted = useRef(true), waitingSettings = useRef(false), lock = useRef(false);
+  const [error, setError] = useState(initialError), mounted = useRef(true), waitingSettings = useRef(false), lock = useRef(false);
   const scope = useRef({ owner: sessionUserId(), epoch: sessionEpoch() }).current;
   const completed = useRef(false), preferencesCallback = useRef(onPreferences);
   preferencesCallback.current = onPreferences;
@@ -102,8 +102,13 @@ export function NotificationSetup({ invitation = false, overlay = false, onClose
   }, []);
   useEffect(() => {
     if (phase !== 'preferences' || !valid() || completed.current || !preferencesCallback.current) return;
-    completed.current = true;
-    preferencesCallback.current();
+    // The source must ACCEPT the handoff before this child is considered done.
+    // A rejected/throwing navigation keeps a visible retry/Not Now, never an
+    // empty fullscreen invitation with its source still locked underneath.
+    try {
+      if (preferencesCallback.current() !== false) { completed.current = true; return; }
+    } catch { /* Recover in the same invitation; permission remains granted. */ }
+    if (valid()) { setError('Couldn’t open notification preferences. Please try again.'); setPhase('ask'); }
   }, [phase]);
   // Menu has no custom pre-prompt, even for the first frame while checking.
   // Leave its existing page visible underneath the native OS permission dialog.

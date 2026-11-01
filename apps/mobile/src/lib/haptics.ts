@@ -1,5 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { getInteractionPreferences } from './interaction-preferences';
+import { uiWorkPriority } from './ui-work-priority';
 
 let pressDepth = 0;
 let lastTouchImpact = Number.NEGATIVE_INFINITY;
@@ -62,6 +63,9 @@ export const haptics = {
 /** Synchronous scope only: never await feedback or suppress later business outcomes.
  * The same native event may bubble through nested controls; acknowledge it once. */
 export function withSoftPress<T>(action: () => T, event?: object): T {
+  // Includes accessibility, keyboard and Switch activations without a physical
+  // root touch event. Scheduling only; never await or gate the user's callback.
+  if (pressDepth === 0) uiWorkPriority.action();
   const native = event && 'nativeEvent' in event ? event.nativeEvent : event;
   const token = native && typeof native === 'object' ? native : undefined;
   if (pressDepth === 0 && (!token || !pressedEvents.has(token))) void haptics.soft();

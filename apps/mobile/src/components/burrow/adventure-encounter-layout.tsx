@@ -23,8 +23,16 @@ export function AdventureEncounterLayout({ friendName, heading, answered = false
   const height = measured?.height ?? Math.max(1, window.height - insets.top - 42 - insets.bottom - 16);
   const panelWidth=width-(visitMode?0:12),columnWidth=Math.min(560,panelWidth*.8);
   const sizing=friendTextSizing(columnWidth,height,window.fontScale);
-  const signature=JSON.stringify([pages,columnWidth,height,window.fontScale]);
-  const [fit,setFit]=useState<{key:string;size:number;panelHeight:number;hintHeight:number;heights:Record<string,number>}|null>(null);
+  // Visit welcome/waiting is measured separately. Its larger heading/badge
+  // must not shrink an already-correct dialogue/choice in this conversation.
+  const commonPages=visitMode?pages.map(page=>({...page,welcome:undefined})):pages;
+  const welcomePages=visitMode?pages.filter(page=>page.welcome?.startsWith('visit')):[];
+  const showingWelcome=!!welcomePages.length&&(visitMode==='invite'||pages.length===1);
+  const commonSignature=JSON.stringify([commonPages,columnWidth,height,window.fontScale]);
+  const welcomeSignature=JSON.stringify([welcomePages,columnWidth,height,window.fontScale]);
+  type Fit={key:string;size:number;panelHeight:number;hintHeight:number;heights:Record<string,number>};
+  const [commonFit,setFit]=useState<Fit|null>(null),[welcomeFit,setWelcomeFit]=useState<Fit|null>(null);
+  const signature=showingWelcome?welcomeSignature:commonSignature,fit=showingWelcome?welcomeFit:commonFit;
   const ready=!pages.length||fit?.key===signature;
   const panelHeight=fit?.key===signature?fit.panelHeight:friendPanelBudget(height).base;
   const panelMode=visitMode==='invite'?'visit-invite':visitMode==='quiet'?'visit-quiet':'dialogue';
@@ -53,13 +61,15 @@ export function AdventureEncounterLayout({ friendName, heading, answered = false
     {!visitMode&&<AdventureReveal style={[s.headingPosition,{left:(width-columnWidth)/2,width:columnWidth}]}><Text accessibilityRole="header" adjustsFontSizeToFit numberOfLines={2} minimumFontScale={.8} maxFontSizeMultiplier={1.2} style={s.heading}>
       {heading ?? (friendName ? `You meet ${friendName}` : 'Adventure complete')}
     </Text></AdventureReveal>}
-    <AdventureReveal delay={180} style={[s.card,visitMode&&s.visitCard, { height: layout.panelHeight }]}>
+    <AdventureReveal delay={180} style={[s.card,visitMode&&s.visitCard, { height: layout.panelHeight },visitMode&&{maxHeight:height}]}>
       <FriendTextContext.Provider value={{size:fit?.size??sizing.size,width:columnWidth,height:panelHeight,hintHeight:fit?.hintHeight??44,maxFontSizeMultiplier:sizing.maxFontSizeMultiplier,heights:fit?.heights??{}}}>
         {ready&&children}
       </FriendTextContext.Provider>
     </AdventureReveal>
-    {pages.length>0&&<FriendTextMeasure pages={pages} width={columnWidth} height={height} fontScale={window.fontScale}
-      onReady={next=>setFit({key:signature,...next})}/>}
+    {commonPages.length>0&&<FriendTextMeasure pages={commonPages} width={columnWidth} height={height} fontScale={window.fontScale}
+      onReady={next=>setFit({key:commonSignature,...next})}/>}
+    {welcomePages.length>0&&<FriendTextMeasure pages={welcomePages} width={columnWidth} height={height} fontScale={window.fontScale}
+      onReady={next=>setWelcomeFit({key:welcomeSignature,...next})}/>}
   </View>;
 }
 const s = StyleSheet.create({

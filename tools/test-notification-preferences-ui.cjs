@@ -86,6 +86,14 @@ test('Menu abandoned during permission check does not request OS permission or n
   check.resolve('undetermined');await flush();assert.equal(h.requested,0);assert.equal(opened.length,0);
  }
 });
+test('declined or throwing preferences handoff recovers visible Retry/Not Now rather than leaving an empty overlay',async()=>{
+ for(const response of [()=>false,()=>{throw Error('route unavailable');}]){
+  const h=harness();h.permission='granted';const props={invitation:true,onPreferences:response};
+  let tree=h.render('NotificationSetup',props);nodes(tree).find(n=>n.props.children?.props?.children==='Turn On Notifications').props.onPress();await flush();
+  h.render('NotificationSetup',props);tree=h.render('NotificationSetup',props);
+  assert.ok(text(tree,'Couldn’t open notification preferences. Please try again.'));assert.ok(text(tree,'Not Now'));assert.equal(h.requested,0);h.h.unmount();
+ }
+});
 test('Menu and pairing permission entries use the same real edge-back preferences route, not a preferences overlay',()=>{
  const fs=require('node:fs'),menu=fs.readFileSync('apps/mobile/app/(main)/(modals)/me.tsx','utf8');
  assert.match(menu,/notificationPickerOpen && <NotificationSetup[^>]*overlay/);

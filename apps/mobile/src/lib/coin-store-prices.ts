@@ -1,7 +1,9 @@
 import { Platform } from 'react-native';
-import { fetchProducts, getStorefront } from 'expo-iap';
+import { fetchProducts } from 'expo-iap';
 import { storage } from './storage';
 import { kCoinStorePrices } from '../shared/storage/keys';
+import {createStorePricingState} from './store-pricing-state';
+import {storeFront} from './storefront-state';
 
 export const CARROT_PRODUCTS = ['burrow.coin.200', 'burrow.coin.400', 'burrow.coin.1000'] as const;
 const FRESH_MS = 5 * 60_000;
@@ -10,10 +12,12 @@ type Prices = Record<string, string>;
 type Cache = { platform: string; storefront: string; savedAt: number; prices: Prices };
 let cache: Cache | null = null;
 let flight: Promise<Prices> | null = null;
+let source:Promise<Prices|null>|null=null;
+const empty:Prices={};
 
 // Official localized display prices only. No user data, balances, or readiness
 // flags are persisted here. The store sheet remains the final price authority.
-export function cachedCoinPrices(): Prices {
+function readDisk() {
   if (!cache) {
     try {
       const value = JSON.parse(storage.getString(kCoinStorePrices.name) ?? 'null');
@@ -27,17 +31,15 @@ export function cachedCoinPrices(): Prices {
     } catch { /* Missing/corrupt cache: use a real store query, never a fake USD price. */ }
   }
   if (cache && Date.now() - cache.savedAt >= MAX_AGE_MS) cache = null;
-  return cache?.prices ?? {};
 }
 
-/** Called only after initConnection; startup, reopen, and retry share one query. */
-export function loadCoinPrices(force = false): Promise<Prices> {
-  if (flight) return flight;
-  cachedCoinPrices();
-  flight = (async () => {
-    let storefront = '';
-    try { storefront = await getStorefront(); } catch { /* Offline: preserve last known country. */ }
-    if (cache && storefront && cache.storefront !== storefront) {
+/** The same reactive snapshot serves startup and all shops. Disk quotes are
+ * not paintable until the CURRENT native storefront is confirmed. */
+export const coinStorePrices=createStorePricingState<Prices>(async(context,force)=>{
+    if(!context)throw Error('Store region is temporarily unavailable.');
+    readDisk();
+    const storefront=context.id;
+    if (cache && cache.storefront !== storefront) {
       cache = null;
       try { storage.remove(kCoinStorePrices.name); } catch { /* Cache writes are best effort. */ }
     }
@@ -48,11 +50,19 @@ export function loadCoinPrices(force = false): Promise<Prices> {
     const prices = Object.fromEntries((products ?? []).filter(p => CARROT_PRODUCTS.some(id => id === p.id)
       && p.displayPrice).map(p => [p.id, p.displayPrice]));
     if (!Object.keys(prices).length) throw new Error('Store products could not be loaded. Please retry.');
-    cache = { platform: Platform.OS, storefront: storefront || cache?.storefront || '', savedAt: Date.now(), prices };
+    if(storeFront.read()!==context)throw Error('Store region changed. Please retry.');
+    cache = { platform: Platform.OS, storefront, savedAt: Date.now(), prices };
     try { storage.set(kCoinStorePrices.name, JSON.stringify(cache)); } catch { /* Memory cache still works. */ }
     return prices;
-  })().finally(() => { flight = null; });
-  return flight;
+},Date.now,FRESH_MS,storeFront);
+export const cachedCoinPrices=():Prices=>coinStorePrices.read().pricing??empty;
+
+/** Called only after initConnection; startup, reopen, and retry share one query. */
+export function loadCoinPrices(force = false): Promise<Prices> {
+  const next=coinStorePrices.load(force);if(next===source&&flight)return flight;source=next;
+  const task=next.then(prices=>{if(!prices)throw Error('Store prices are temporarily unavailable. Please retry.');return prices;})
+    .finally(()=>{if(flight===task){flight=null;source=null;}});
+  flight=task;return task;
 }
 
 export function prewarmCoinPrices(): void {

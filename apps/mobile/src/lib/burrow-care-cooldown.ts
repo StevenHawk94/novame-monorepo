@@ -1,11 +1,12 @@
 import type { MajorUpdateBootstrap } from './app-major-update-api';
 import {currentRoomCare,roomCareAction} from './room-care-model';
 import type {RoomCareAction} from '@novame/domain';
+import {burrowEconomicDay} from './burrow-local-day';
 
 export const CARE_COOLDOWN_MS = 12 * 60 * 60 * 1000;
 const justCompleted = new Map<string, number>();
 const pending = new Map<string, object>();
-let v2Pending: (data:MajorUpdateBootstrap,owner:string,action:RoomCareAction)=>boolean=()=>false;
+let v2Pending: (data:MajorUpdateBootstrap,owner:string,action:RoomCareAction,now:number)=>boolean=()=>false;
 export function configureCarePending(reader:typeof v2Pending){v2Pending=reader;}
 const submissionScope = (data: MajorUpdateBootstrap, ownerId: string, need: 'food' | 'water') =>
   `${data.profile.id}:${data.partner?.id ?? ''}:${data.pairVersion ?? ''}:${ownerId}:${need}`;
@@ -28,16 +29,12 @@ export function careCooldownMessage(need: 'food' | 'water', partnerName?: string
 export function careEntryMessage(data:MajorUpdateBootstrap,need:'food'|'water',now=Date.now(),ownerId=data.profile.id,partnerName?:string){
   const care=currentRoomCare(data),action=roomCareAction(need,ownerId!==data.profile.id);
   const status=(ownerId===data.profile.id?care?.own:care?.partner)?.[action];
-  if(!status||pending.has(submissionScope(data,ownerId,need))||v2Pending(data,ownerId,action))
+  if(!status||pending.has(submissionScope(data,ownerId,need))||v2Pending(data,ownerId,action,now))
     return 'Your care is syncing. Please try again shortly.';
-  const left=Date.parse(status.nextAt??'')-now;
-  if(!(left>0))return 'Care is syncing. Please try again shortly.';
-  const minutes=Math.max(1,Math.ceil(left/60000)),hours=Math.floor(minutes/60),rest=minutes%60;
-  const wait=hours?`${hours}h${rest?` ${rest}m`:''}`:`${minutes}m`;
-  const owner=partnerName?.trim()?`${partnerName.trim()}'s`:'Your';
-  const subject=need==='food'?'bunny':'flower';
-  const verb=action==='fertilizer'?'fertilized':need==='water'?'watered':'fed';
-  return `${owner} ${subject} was ${verb} recently. Try again in ${wait}.`;
+  const knownComplete=care?.cadence==='daily'
+    ?status.usedDate!==undefined&&status.usedDate===burrowEconomicDay(data,now)
+    :Date.parse(status.nextAt??'')>now;
+  return knownComplete?careCooldownMessage(need,partnerName):'Care is syncing. Please try again shortly.';
 }
 
 export function markCareCompleted(ownerId: string, need: 'food' | 'water', at = Date.now()) {
@@ -51,7 +48,9 @@ export function careCoolingDown(data: MajorUpdateBootstrap, need: 'food' | 'wate
   if(care){
     const action=roomCareAction(need,ownerId!==data.profile.id);
     const status=(ownerId===data.profile.id?care.own:care.partner)?.[action];
-    return !status||v2Pending(data,ownerId,action)||now<(Date.parse(status.nextAt??'')||0);
+    if(care.cadence==='daily')return !status||status.usedDate===undefined||v2Pending(data,ownerId,action,now)
+      ||status.usedDate===burrowEconomicDay(data,now);
+    return !status||v2Pending(data,ownerId,action,now)||now<(Date.parse(status.nextAt??'')||0);
   }
   const needs = ownerId === data.profile.id ? data.roomNeeds : data.partnerNeeds;
   if (needs) {

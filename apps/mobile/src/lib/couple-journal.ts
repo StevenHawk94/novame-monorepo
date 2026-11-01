@@ -9,6 +9,8 @@ import type { MajorUpdateBootstrap } from './app-major-update-api';
 import { notificationContentVersion } from './notification-content-version';
 import { removeBurrowTextDraft } from './burrow-text-drafts';
 import { yieldToUi } from './ui-idle';
+import {readNotificationContent,saveNotificationContent} from './notification-content-cache';
+import {notificationScope} from './notification-content-version';
 
 export type CoupleJournalAnswer = {
   id: string;
@@ -175,6 +177,15 @@ export function cacheCoupleJournal(scope: string, data: CoupleJournalSnapshot, d
 export async function prepareCoupleJournal(data:MajorUpdateBootstrap,current:()=>boolean){
   const scope=`${data.profile.id}:${data.pairVersion??'solo'}`,version=notificationContentVersion(data,'journal');
   if(versions.get(scope)===version&&cachedCoupleJournal(scope))return;
+  const saved=readNotificationContent<CoupleJournalSnapshot>(notificationScope(data),'journal',version,
+    current()&&(!data.partner||data.pairAccessVerified===true));
+  if(saved&&saved.pairVersion===data.pairVersion&&saved.today&&Array.isArray(saved.today.answers)&&Array.isArray(saved.history)
+    &&saved.history.length<=12&&[saved.today,...saved.history].every(page=>page&&typeof page.id==='string'&&typeof page.question==='string'&&Array.isArray(page.answers)
+      &&page.answers.every(a=>typeof a.id==='string'&&typeof a.body==='string'&&typeof a.updatedAt==='string'&&[data.profile.id,data.partner?.id].includes(a.authorId)))
+    &&(data.attention?.journal??[]).every(item=>item.kind==='page'?[saved.today,...saved.history].some(page=>page.id===item.pageId)
+      :[saved.today,...saved.history].some(page=>page.answers.some(a=>item.answerId?a.id===item.answerId&&a.updatedAt===item.revision:`${a.id}:${a.updatedAt}`===item.id)))){
+    versions.set(scope,version);cacheCoupleJournal(scope,saved);return;
+  }
   const before=mutation;
   const fresh=await fetchCoupleJournal(undefined,scope);
   if(!current())return;
@@ -200,7 +211,8 @@ export async function prepareCoupleJournal(data:MajorUpdateBootstrap,current:()=
     item.answerId?![fresh.today,...fresh.history].some(p=>p.answers.some(a=>a.id===item.answerId&&a.updatedAt===item.revision)):!available.has(item.id)))throw Error('journal_revision_not_ready');
   const history=[...fresh.history,...(previous?.history??[]).filter(page=>page.id!==fresh.today.id&&!fresh.history.some(row=>row.id===page.id))]
     .sort((a,b)=>b.date.localeCompare(a.date));
-  versions.set(scope,version);cacheCoupleJournal(scope,{...fresh,history});
+  const next={...fresh,history};versions.set(scope,version);cacheCoupleJournal(scope,next);
+  if(current()&&required.length&&history.length<=12)saveNotificationContent(notificationScope(data),'journal',version,next);
 }
 
 export function fetchCoupleJournal(before?: string, scope = sessionUserId() ?? '') {

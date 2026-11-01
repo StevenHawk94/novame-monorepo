@@ -12,6 +12,16 @@ function setup(existing){
  const base={id:'me',display_name:'Sam',birthday:'1990-01-01',gender:null};if(!disk.has('profile'))disk.set('profile',JSON.stringify(base));
  return{api,disk,calls,base,timers,activity,switch(){owner='other';epoch++;identity.forEach(fn=>fn());}};
 }
+test('new names accept eleven, reject twelve before persisting, and other edits retain existing long names',()=>{
+ const h=setup();assert.throws(()=>h.api.saveAccountProfile({display_name:'ABCDEFGHIJKL'},h.base));assert.equal(h.disk.has('edits'),false);
+ assert.equal(h.api.saveAccountProfile({display_name:'ABCDEFGHIJK'},h.base).display_name,'ABCDEFGHIJK');
+ const old=setup();old.base.display_name='Existing long name';assert.equal(old.api.saveAccountProfile({gender:'woman'},old.base).display_name,'Existing long name');
+});
+test('pre-update durable long name retries the same value; explicit new-limit rejection restores old receipt',async()=>{
+ const disk=new Map([['edits',JSON.stringify({owner:'me',error:'',edits:{display_name:{value:'Old pending name',previous:'Sam',revision:1,pending:true}}})]]),h=setup(disk);
+ const p=h.api.syncAccountProfile();assert.equal(h.calls[0].args[1].displayName,'Old pending name');
+ h.calls[0].reject(Object.assign(Error('too long'),{status:400}));await p;assert.equal(h.api.cachedAccountProfile().display_name,'Sam');
+});
 test('unchanged profile projection preserves identity even with an equal pending edit',()=>{
  const h=setup();assert.equal(h.api.projectAccountProfile(h.base),h.base);
  h.api.saveAccountProfile({display_name:'Sam'},h.base);

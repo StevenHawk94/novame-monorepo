@@ -1,4 +1,6 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
+import {useIsFocused} from '@react-navigation/native';
+import {registerOverlay} from '@/lib/overlay-presence';
 import { router } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -7,6 +9,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 /** A real stack overlay keeps the checkout and draft mounted below. Replace
  * this prompt with Coin Shop, so closing the shop never resurfaces the prompt. */
 export default function InsufficientCoinsModal() {
+  const focused=useIsFocused();
+  useEffect(()=>focused?registerOverlay({}):undefined,[focused]);
   const insets = useSafeAreaInsets(), leaving = useRef(false);
   const close = () => {
     if (leaving.current) return;

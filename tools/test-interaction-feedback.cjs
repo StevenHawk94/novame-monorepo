@@ -76,21 +76,55 @@ function flightHarness(){const time=clock(0),calls=[],sounds=[],stops=[];let act
   play:()=>sounds.push(time.globals.Date.now()),stopSound:()=>stops.push(time.globals.Date.now())});
  return {time,calls,sounds,stops,fx,setActive:v=>{active=v;}};
 }
-test('coin flight requests exactly 20 Light pulses spread from first flight frame to last landing, never during balance hold',()=>{
- const x=flightHarness();x.fx.start('1:1',1200);assert.deepEqual(x.sounds,[0]);assert.deepEqual(x.calls,[0]);
- x.time.advance(1199);assert.equal(x.calls.length,19);x.time.advance(1);assert.equal(x.calls.length,20);assert.equal(x.calls.at(-1),1200);
- for(let i=0;i<20;i++)assert.ok(Math.abs(x.calls[i]-i*1200/19)<1e-6);
- x.time.advance(1800);assert.equal(x.calls.length,20);assert.equal(x.sounds.length,1);assert.equal(x.time.timers.size,0);
+test('fractional/early native timers retry the same landing; the last Light tolerates ordinary sub-frame delivery jitter',()=>{
+ const calls=[],jobs=[];let now=.6;
+ const globals={setTimeout:(fn,ms)=>{jobs.push({fn,ms});return jobs.length;},clearTimeout(){}};
+ const api=load('apps/mobile/src/lib/coin-flight-feedback.ts',{},globals);
+ const fx=api.createCoinFlightFeedback({now:()=>now,isActive:()=>true,pulse:()=>calls.push(now),play(){},stopSound(){}});
+ fx.start('fractional',1200,.6);
+ let job=jobs.shift();now=900.4;job.fn();assert.equal(calls.length,0);
+ assert.ok(jobs[0].ms>=1&&jobs[0].ms<=2,'early callback must reschedule this slot, not skip to the next coin');
+ now=901;job=jobs.shift();job.fn();assert.equal(calls.length,1);
+ for(let i=1;i<7;i++){now=.6+900+i*50+2;job=jobs.shift();job.fn();}
+ assert.equal(calls.length,7,'including a final delivery 2ms after the nominal end');assert.equal(jobs.length,0);fx.stop();
+});
+test('seven Light pulses follow the seven landings, with sound at launch and no haptics during travel or balance hold',()=>{
+ const x=flightHarness();x.fx.start('1:1',1200);assert.deepEqual(x.sounds,[0]);assert.deepEqual(x.calls,[]);
+ x.time.advance(899);assert.equal(x.calls.length,0);x.time.advance(1);assert.deepEqual(x.calls,[900]);
+ x.time.advance(299);assert.equal(x.calls.length,6);x.time.advance(1);assert.deepEqual(x.calls,[900,950,1000,1050,1100,1150,1200]);
+ x.time.advance(1800);assert.equal(x.calls.length,7);assert.equal(x.sounds.length,1);assert.equal(x.time.timers.size,0);
 });
 test('receipt/merged reward cannot restart feedback; a genuinely new flight starts a fresh bounded train',()=>{
  const x=flightHarness();x.fx.start('1:1',1200);x.time.advance(400);x.fx.start('1:1',1200);assert.equal(x.sounds.length,1);
- x.time.advance(800);assert.equal(x.calls.length,20);x.fx.start('1:2',1200);assert.equal(x.sounds.length,2);x.time.advance(1200);assert.equal(x.calls.length,40);
+ x.time.advance(800);assert.equal(x.calls.length,7);x.fx.start('1:2',1200);assert.equal(x.sounds.length,2);x.time.advance(1200);assert.equal(x.calls.length,14);
  x.fx.stop();assert.equal(x.time.timers.size,0);
+});
+test('ordinary React delivery delays do not silence successive rewards; sound never resumes after arrivals begin',()=>{
+ const x=flightHarness();
+ for(const [i,delay] of [0,65,140,260].entries()){
+  const started=x.time.globals.Date.now();x.time.advance(delay);
+  x.fx.start(`delayed:${i}`,1200,started);assert.equal(x.sounds.length,i+1);
+  x.time.advance(3000-delay);
+ }
+ assert.equal(x.calls.length,28,'seven arrivals per flight, not the reward amount');
+ const started=x.time.globals.Date.now();x.time.advance(950);x.fx.start('stale',1200,started);
+ assert.equal(x.sounds.length,4,'never add a late chime after coins have begun landing');
+ x.time.advance(4000);x.fx.stop();assert.equal(x.time.timers.size,0);
+});
+test('the reusable native coin player rewinds on every distinct flight, including delayed React commits',async()=>{
+ const x=soundHookHarness();x.time.advance(80);const p=x.players[0];let seeks=0;
+ p.seekTo=async()=>{seeks++;p.currentTime=0;};
+ for(let i=0;i<4;i++){
+  const started=x.time.globals.Date.now();x.time.advance(i?120:0);
+  x.fx.start(`repeat:${i}`,1200,started);await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(p.plays.length,i+1);x.time.advance(3000);p.currentTime=2.14;p.listener({didJustFinish:true});
+ }
+ assert.equal(seeks,3);assert.equal(x.players.length,1,'do not create a player per reward');x.h.unmount();
 });
 test('background/unmount/identity/preference stops discard pending pulses and sound; interrupted flight never silently restarts',()=>{
  const x=flightHarness();x.fx.start('1:1',1200);x.time.advance(200);const n=x.calls.length;x.fx.stop();x.time.advance(3000);assert.equal(x.calls.length,n);
  x.fx.start('1:1',1200);assert.equal(x.sounds.length,1);x.setActive(false);x.fx.start('1:2',1200);assert.equal(x.sounds.length,1);
- x.setActive(true);x.fx.start('2:1',1200);x.setActive(false);x.time.advance(3000);assert.equal(x.calls.length,n+1);assert.equal(x.time.timers.size,0);
+ x.setActive(true);x.fx.start('2:1',1200);x.setActive(false);x.time.advance(3000);assert.equal(x.calls.length,n);assert.equal(x.time.timers.size,0);
 });
 test('feedback failure never affects coins or starts a late sound',()=>{
  const time=clock(0),{createCoinFlightFeedback}=load('apps/mobile/src/lib/coin-flight-feedback.ts',{},time.globals);
@@ -101,8 +135,8 @@ test('late JS timers skip missed Light slots instead of replaying a haptic burst
  const time=clock(0),calls=[];let skew=0;
  const {createCoinFlightFeedback}=load('apps/mobile/src/lib/coin-flight-feedback.ts',{},time.globals);
  const fx=createCoinFlightFeedback({now:()=>time.globals.Date.now()+skew,isActive:()=>true,pulse:()=>calls.push(time.globals.Date.now()+skew),play(){},stopSound(){}});
- fx.start('stall',1200);skew=500;time.advance(64);assert.equal(calls.length,1,'do not catch up eight missed slots');
- time.advance(510);assert.ok(calls.length<20);skew=5000;const n=calls.length;time.advance(5000);assert.equal(calls.length,n);assert.equal(time.timers.size,0);fx.stop();
+ fx.start('stall',1200);skew=250;time.advance(900);assert.ok(calls.length<=1,'at most the live landing, never a catch-up burst');
+ time.advance(300);assert.ok(calls.length<7);skew=5000;const n=calls.length;time.advance(5000);assert.equal(calls.length,n);assert.equal(time.timers.size,0);fx.stop();
 });
 
 function soundHookHarness({loaded=true}={}){
@@ -110,6 +144,7 @@ function soundHookHarness({loaded=true}={}){
  const app={currentState:'active',addEventListener(_name,fn){apps.add(fn);return{remove:()=>apps.delete(fn)};}};
  const controller=load('apps/mobile/src/lib/completion-sound-player.ts',{},time.globals),focus=load('apps/mobile/src/lib/burrow-audio-focus.ts');
  const api=load('apps/mobile/src/lib/use-coin-flight-feedback.ts',{
+  './coin-haptics':{coinHaptics:{start:()=>false,stop(){}}},
   react:h.react,'react-native':{AppState:app},'./coin-flight-feedback':load('apps/mobile/src/lib/coin-flight-feedback.ts',{},time.globals),
   './completion-sound-player':controller,'./foreground-audio-mode':load('apps/mobile/src/lib/foreground-audio-mode.ts'),
   './burrow-audio-focus':focus,
@@ -130,11 +165,11 @@ function soundHookHarness({loaded=true}={}){
   app(state){app.currentState=state;for(const fn of apps)fn(state);},pref(key,value){preferences[key]=value;for(const fn of prefs)fn();},identity(){for(const fn of identities)fn();},
   get listeners(){return apps.size+prefs.size+identities.size;}};
 }
-test('real coin hook silently preloads bundled clip, plays at flight start and uses Light twenty times, not the balance hold',()=>{
+test('real coin hook preloads once, plays at launch and vibrates once per landing, not the balance hold',()=>{
  const x=soundHookHarness();assert.equal(x.players.length,0);x.time.advance(80);assert.equal(x.players.length,1);const p=x.players[0];
  assert.equal(p.source,'coin-collect.mp3');assert.equal(p.options.keepAudioSessionActive,false);assert.equal(p.plays.length,0);assert.equal(x.modes[0].playsInSilentMode,false);
- x.fx.start('1:1',1200);assert.deepEqual(p.plays,[80]);x.time.advance(1200);assert.equal(x.pulses.length,20);assert.equal(x.pulses[0],80);assert.equal(x.pulses.at(-1),1280);
- assert.equal(x.render(),x.fx,'rerenders and receipts retain the exact effect owner');x.time.advance(1800);assert.equal(x.pulses.length,20);assert.equal(p.plays.length,1);
+ x.fx.start('1:1',1200);assert.deepEqual(p.plays,[80]);x.time.advance(1200);assert.equal(x.pulses.length,7);assert.equal(x.pulses[0],980);assert.equal(x.pulses.at(-1),1280);
+ assert.equal(x.render(),x.fx,'rerenders and receipts retain the exact effect owner');x.time.advance(1800);assert.equal(x.pulses.length,7);assert.equal(p.plays.length,1);
  x.h.unmount();assert.equal(p.removes,1);assert.equal(p.releases,1);assert.equal(x.listeners,0);assert.equal(x.time.timers.size,0);
 });
 test('coin audio yields to nested Surprise recording/playback focus and never changes its audio mode or replays a missed sound',()=>{
@@ -146,7 +181,7 @@ test('coin audio yields to nested Surprise recording/playback focus and never ch
 });
 test('sound not loaded at flight start is skipped, never queued for a late load event',()=>{
  const x=soundHookHarness({loaded:false});x.time.advance(80);x.fx.start('1:1',1200);x.players[0].loaded=true;x.players[0].listener({isLoaded:true});
- assert.equal(x.players[0].plays.length,0);x.time.advance(1200);assert.equal(x.pulses.length,20);x.h.unmount();
+ assert.equal(x.players[0].plays.length,0);x.time.advance(1200);assert.equal(x.pulses.length,7);x.h.unmount();
 });
 test('real hook cleans background, identity and preference changes without replaying completed or interrupted flights',()=>{
  const x=soundHookHarness();x.time.advance(80);x.fx.start('1:1',1200);x.time.advance(200);const n=x.pulses.length;
@@ -168,6 +203,6 @@ test('real wallet controller starts feedback only with a new particle flight; po
  let batch={id:1,earned:10,from:100,revision:1,celebration:1,flight:{id:1,startedAt:m.time.globals.Date.now()}};
  const render=()=>h.render(()=>useCoinWalletController(batch,110,()=>{}));render();assert.deepEqual(events,[['start','1:1',1200]]);
  batch={...batch,revision:2};render();batch={...batch,revision:3,celebration:2};render();assert.equal(events.length,1);
- batch={...batch,flight:{id:2,startedAt:m.time.globals.Date.now()+1500}};render();assert.deepEqual(events,[['start','1:1',1200],['stop'],['start','1:2',1200]]);
+ batch={...batch,flight:{id:2,startedAt:m.time.globals.Date.now()+1500}};render();assert.deepEqual(events,[['start','1:1',1200],['start','1:2',1200]],'next round cannot cancel the prior native last landing');
  h.unmount();assert.deepEqual(events.at(-1),['stop']);
 });

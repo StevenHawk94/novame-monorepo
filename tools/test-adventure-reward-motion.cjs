@@ -300,7 +300,10 @@ test('native reveal preserves live content and cannot expose controls from a can
 test('current reward background and entrance primitives remain; the digging page is immediately visible inside its existing stage transition',()=>{
   assert.ok(fs.existsSync('apps/mobile/assets/burrow-webp/adventure finish-bg.webp.webp'));
   assert.match(fs.readFileSync('apps/mobile/src/lib/burrow-art-assets.ts','utf8'),/adventure finish-bg\.webp\.webp/);
-  for(const f of ['entry','record-completion','encounter-layout','encounter-card','reward-screen'])assert.match(fs.readFileSync(`apps/mobile/src/components/burrow/adventure-${f}.tsx`,'utf8'),/AdventureReveal/);
+  for(const f of ['entry','record-completion','encounter-layout','reward-screen'])assert.match(fs.readFileSync(`apps/mobile/src/components/burrow/adventure-${f}.tsx`,'utf8'),/AdventureReveal/);
+  // Friend text now owns its reveal through the approved shared panel.
+  assert.match(fs.readFileSync('apps/mobile/src/components/burrow/adventure-encounter-card.tsx','utf8'),/FriendTextPanel/);
+  assert.match(fs.readFileSync('apps/mobile/src/components/burrow/friend-text-panel.tsx','utf8'),/AdventureReveal/);
   const progress=fs.readFileSync('apps/mobile/src/components/burrow/adventure-progress-screen.tsx','utf8');
   assert.match(progress,/AdventureDiggingRoute/);assert.doesNotMatch(progress,/AdventureReveal|AdventureVideo/);
   assert.match(fs.readFileSync('apps/mobile/src/components/burrow/burrow-screen.tsx','utf8'),/<AdventureStageTransition stageKey="ongoing">\s*<AdventureProgressScreen/);

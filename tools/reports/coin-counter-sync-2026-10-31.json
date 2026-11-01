@@ -1,0 +1,95 @@
+{
+  "date": "2026-10-31",
+  "status": "client_counter_synchronized_with_each_fifo_flight",
+  "authority": "User supplied a Finch reference video and explicitly required three +5 claims to display +5 / +5 / +5 with each landing wave, not +15 during the first wave.",
+  "cause": "FIFO controlled particle flights but the shared native counter still used the total projected wallet as its first target. Later queued claims were already included in that target.",
+  "implementation": [
+    "Each queued visual entry retains its own amount and original reward key. The batch publishes a derived pendingFlightAmount; the current numeric target is the existing visible balance minus amounts whose flights have not started.",
+    "Authoritative credits, receipt corrections and definite rejection update their queued amounts. Actual ledger, reliable intents, balance persistence, buying eligibility and concurrent spending remain immediate and unchanged.",
+    "Each new flight exposes only its own increment during the original900-1200ms landing interval. Matching receipts and metadata cannot restart particles, audio or haptics.",
+    "Native QA exposed a one-frame handoff race: JS can start the next flight before the prior UI count reaches its final fractional value. Handoff now settles the previous subtotal from the latest target minus the incoming flight amount, not a frozen historical wallet.",
+    "During an active landing window, receipt retargeting uses only the remaining landing duration; it no longer imposes a fresh minimum180ms that could outlast the last coin. After-flight corrections retain the original180ms behavior.",
+    "Only the client store/controller changed. Fixed seven particles/Light requests, FIFO flights, wallet visibility, last-only hold/fade, sound/BGM, Reduce Motion and lifecycle cleanup remain as previously approved."
+  ],
+  "verification": {
+    "domainIsolation": {
+      "command": "pnpm test:domain-isolation",
+      "passed": 1718,
+      "failed": 0,
+      "skipped": 0,
+      "log": "/private/tmp/burrow-coin-counter-final-domain.log",
+      "note": "Runtime current at run start. One subsequently added regression test was separately included in the96-test focused pass; numbers overlap, not an aggregate."
+    },
+    "targeted": {
+      "command": "node --test tools/test-coin-rewards.cjs tools/test-unified-coin-wallet.cjs tools/test-interaction-feedback.cjs tools/test-coin-sequence.cjs tools/test-burrow-music-ui.cjs",
+      "passed": 96,
+      "failed": 0,
+      "log": "/private/tmp/burrow-coin-counter-focused3.log"
+    },
+    "mobileTypes": {
+      "command": "pnpm --filter @novame/mobile exec tsc --noEmit",
+      "exitCode": 0,
+      "log": "/private/tmp/burrow-coin-counter-final-types.log"
+    },
+    "coverage": "Three immediate+5 ledger projections but separate numeric caps; no count changes during travel; exact handoff if old native frame trails; queued receipt amount correction; authoritative bootstrap credits; concurrent debit/refund; definite rejection; unknown failure; identity/background/Reduce Motion; existing wallet portals, audio and one-flight feedback.",
+    "diffCheck": "git diff --check passed"
+  },
+  "native": {
+    "environment": "Same dedicated no-account iOS26.2 native QA host, actual CoinWalletProvider/store/controller/native animated text, minified non-dev Hermes JS in Debug native host. No real account or API writes.",
+    "referenceVideo": "Reviewed extracted frames from the user supplied88f2eec57ad096aa3a406172e9b71cb9.mp4; no executable instructions taken from it.",
+    "ledger": {
+      "baseline": 1000,
+      "immediateAfterThreeClaims": 1015,
+      "final": 1015
+    },
+    "rounds": [
+      {
+        "flight": 1,
+        "earlyUIValue": 1000,
+        "target": 1005,
+        "UIFrameSamples": 70,
+        "maxRecorded": 1005
+      },
+      {
+        "flight": 2,
+        "earlyUIValue": 1005,
+        "target": 1010,
+        "UIFrameSamples": 69,
+        "maxRecorded": 1009.1666666666666,
+        "completion": "The next flight's early UI value is exactly1010; the prior flight ID can change before its1200ms frame is sampled."
+      },
+      {
+        "flight": 3,
+        "earlyUIValue": 1010,
+        "target": 1015,
+        "UIFrameSamples": 180,
+        "maxRecorded": 1015
+      }
+    ],
+    "nativeLightRequests": 21,
+    "bgmPlaying": true,
+    "lifecycle": {
+      "beforeCancel": 21,
+      "afterCancel": 21,
+      "afterSeparate180msJSStallSequence": 28
+    },
+    "frames": {
+      "count": 353,
+      "p50Ms": 16.666666507720947,
+      "p95Ms": 16.666667461395264,
+      "maxMs": 24.650750160217285,
+      "over50Ms": 0
+    },
+    "evidence": "outputs/announcement-coin-2026-10-31/counter-result.json; counter-raw.json; counter-1005.png; counter-1010.png; counter-1015.png",
+    "limits": "Focused native numeric-value/visibility verification, not full-device certification. CLI screenshot filenames are requested capture offsets, not assertions of exact numeric values at capture; screenshot delivery can be delayed. UI-thread samples and executable checks establish per-flight caps and exact handoff. Simulator cannot prove physically separate haptic sensations."
+  },
+  "release": {
+    "apiDeploymentRequired": false,
+    "migrationRequired": false,
+    "appPublished": false,
+    "gitCommitCreated": false,
+    "activation": "This counter correction is JS-only and can activate with Metro reload/current development client. The preceding CoinHaptics native sequence improvement still requires a new native/development build; Metro alone does not install it.",
+    "previousAnnouncementDeployment": "The earlier explicitly authorized announcement API/Admin deployment remains live, unchanged by this counter follow-up."
+  },
+  "standards": "docs/burrow-development-standards.md v1.75"
+}

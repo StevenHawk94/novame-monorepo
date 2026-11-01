@@ -8,6 +8,7 @@ import { FramePhotoCropper } from './frame-photo-cropper';
 import { pickRoomPhoto, uploadRoomPhoto } from './room-photo';
 import { afterUiSettles } from '@/lib/ui-idle';
 import { readFrameHistory } from '@/lib/frame-photo-history';
+import {currentFramePhotoFor} from '@/lib/current-room-photo';
 
 type Asset = { uri: string; width: number; height: number };
 /** One native presentation owns preview -> system picker -> crop -> preview.
@@ -62,7 +63,7 @@ export function FramePhotoFlow({ data, visible, active = true, onClose, onHistor
     } finally { if (current(ticket)) { lock.current = false;setBusy(false); } }
   }
   function close() { if (lock.current) return;if (asset) setAsset(null);else onClose(); }
-  return <PhotoFrameSheet visible={visible && active} photo={data.roomPhotos?.find(photo => photo.ownerId === data.profile.id && photo.kind === 'frame')}
+  return <PhotoFrameSheet visible={visible && active} photo={currentFramePhotoFor(data.roomPhotos??[],data.profile.id)}
     onClose={close} onChoose={source => void choose(source)} onHistory={() => { if (!lock.current) onHistory(); }}
     busy={busy} remaining={data.photoUsage?.frame.remaining} limit={data.photoUsage?.frame.limit}
     editor={asset ? <FramePhotoCropper embedded asset={asset} onCancel={close} onConfirm={confirm}/> : undefined}/>;

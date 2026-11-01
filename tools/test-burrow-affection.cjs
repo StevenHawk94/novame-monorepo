@@ -45,6 +45,8 @@ function harness(type = 'kiss') {
   const motion = require('./motion-test-utils.cjs').motionHarness(h,time);
   const { AffectionGesture, HEART_TRACE_POINTS, kissArtScale, cuddleFill, hugArtPose } = load('apps/mobile/src/components/burrow/affection-gesture.tsx', {
     './burrow-image':{Image:'Image'},
+    './affection-touch-art':{SpiceFire:'SpiceFire',KissLips:'KissLips'},
+    '@/lib/affection-touch-art':load('apps/mobile/src/lib/affection-touch-art.ts'),
     '../../../assets/burrow-webp/affection page icons/finger.webp':'finger.webp',
     './affection-sent-visual':{AffectionSentVisual:function AffectionSentVisual(){}},
     'react-native-reanimated':motion.reanimated,
@@ -169,10 +171,10 @@ test('Kiss and Cuddle gesture arrows disappear as soon as interaction starts', (
 test('each completed gesture has its own recipient-specific Sent copy', () => {
   const copy = {
     kiss: ['Kiss Sent', 'Your kiss is on its way to Alex.'],
-    hug: ['Hug Sent', 'Your arms are wrapped around Alex right now.'],
+    hug: ['Hug Sent', 'A warm hug is on its way to Alex.'],
     spicy: ['Spice Sent', 'Ten sparks are flying over to Alex.'],
     cuddle: ['Cuddle Sent', 'All that warmth is heading to Alex.'],
-    gratitude: ['Gratitude Sent', "Your thanks is in Alex's hands now."],
+    gratitude: ['Gratitude Sent', 'Your thanks are on their way to Alex.'],
     miss_you: ['Miss You Sent', 'Alex will know you were thinking of them.'],
   };
   for (const [type, captions] of Object.entries(copy)) {

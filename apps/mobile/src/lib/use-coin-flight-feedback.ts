@@ -9,6 +9,7 @@ import { subscribeSessionIdentity } from './session-lifecycle';
 import { coinRewardClock } from './coin-reward-store';
 import { afterUiSettles } from './ui-idle';
 import { haptics } from './haptics';
+import { coinHaptics } from './coin-haptics';
 import { privateAudioFocused, subscribePrivateAudioFocus } from './burrow-audio-focus';
 
 const COIN_SOUND = require('../../assets/sound-effect/coin-collect.mp3');
@@ -23,6 +24,8 @@ export function useCoinFlightFeedback() {
     now: coinRewardClock,
     isActive: () => live.current && AppState.currentState === 'active',
     pulse: () => haptics.light(),
+    sequence: coinHaptics.start,
+    stopSequence: coinHaptics.stop,
     play: () => {
       if (privateAudioFocused() || !getInteractionPreferences().sound || !sound.current?.player.currentStatus.isLoaded) return;
       sound.current.effect.play();

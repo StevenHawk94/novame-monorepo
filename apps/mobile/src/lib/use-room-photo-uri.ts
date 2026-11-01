@@ -3,37 +3,70 @@ import {AppState} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
 import {cachedRoomPhotoUri,invalidateRoomPhotoCache,loadRoomPhoto} from './burrow-room-photo-cache';
 import {sessionEpoch,subscribeSessionIdentity} from './session-lifecycle';
+import {displayedRoomPhoto,forgetDisplayedRoomPhoto,markRoomPhotoDisplayed,reconcileRoomPhotoFailure,
+ roomPhotoDisplayKey,subscribeRoomPhotoDisplay,type DisplayPhoto} from './room-photo-display';
 
-type Photo={id:string;updatedAt:string};
-/** Shared private-file resolver for native images, SVG faces and Skia. No
- * rendering component imports, per-cell polling or independent media cache. */
-export function useRoomPhotoResource(photo?:Photo, resolveUrl?:()=>Promise<string>, currentResource?:()=>boolean){
+/** One private file resolver. Only live room surfaces opt into last-good
+ * replacement; immutable history/Touch Note photos never borrow a room face. */
+export function useRoomPhotoResource(photo?:DisplayPhoto,resolveUrl?:()=>Promise<string>,currentResource?:()=>boolean,
+ {room=false,passive=false}:{room?:boolean;passive?:boolean}={}){
  const key=photo?`${photo.id}:${photo.updatedAt}`:'';
- const [resolved,setResolved]=useState<{key:string;uri:string}|null>(()=>{
-  const uri=photo?cachedRoomPhotoUri(photo):null;return uri?{key,uri}:null;
+ const scope=room?roomPhotoDisplayKey(photo):'';
+ const [,update]=useState(0);
+ const [resolved,setResolved]=useState<{key:string;scope:string;uri:string}|null>(()=>{
+  const uri=photo?cachedRoomPhotoUri(photo):null;return uri?{key,scope,uri}:null;
  });
  const [retry,setRetry]=useState(0),failures=useRef(0),timer=useRef<ReturnType<typeof setTimeout>|null>(null);
- useEffect(()=>{failures.current=0;return()=>{if(timer.current)clearTimeout(timer.current);};},[key]);
+ const visible=room?displayedRoomPhoto(photo):null;
+ const candidate=(resolved?.key===key&&resolved.scope===scope?resolved.uri:null)??(!room&&photo?cachedRoomPhotoUri(photo):null);
+ const uri=room?visible?.uri??null:candidate;
+ const pendingUri=room&&scope&&candidate!==uri?candidate:null;
+ const currentView=useRef({key,scope});currentView.current={key,scope};
+ const mounted=useRef(true),epoch=sessionEpoch();
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ useEffect(()=>room?subscribeRoomPhotoDisplay(()=>update(n=>n+1)):undefined,[room]);
+ useEffect(()=>{failures.current=0;return()=>{if(timer.current)clearTimeout(timer.current);};},[key,scope]);
  useFocusEffect(useCallback(()=>{
-  if(!photo)return;
+  if(!photo||room&&!scope||passive)return;
   let live=true,request=0;const epoch=sessionEpoch();
-  const current=(own:number)=>live&&own===request&&epoch===sessionEpoch();
+  const current=(own:number)=>live&&own===request&&epoch===sessionEpoch()
+   &&(!room||scope===roomPhotoDisplayKey(photo))&&(currentResource?.()??true);
   const read=()=>{
    const own=++request;if(!photo||AppState.currentState!=='active')return;
-   const cached=cachedRoomPhotoUri(photo);if(cached)setResolved({key,uri:cached});
-   void loadRoomPhoto(photo,resolveUrl,currentResource).then(uri=>{if(current(own))setResolved({key,uri});}).catch(()=>{
-    if(current(own))setResolved(null);
-    if(current(own)&&failures.current++<2)timer.current=setTimeout(()=>{timer.current=null;if(current(own))read();},1000*failures.current);
+   // A shared download may warm the cache after THIS view leaves. Only true
+   // identity/room revocation cancels its file publication, not one subscriber.
+   void loadRoomPhoto(photo,resolveUrl,()=>epoch===sessionEpoch()&&(!room||scope===roomPhotoDisplayKey(photo))&&(currentResource?.()??true)).then(next=>{if(current(own))setResolved({key,scope,uri:next});}).catch(error=>{
+    if(!current(own))return;
+    setResolved(null);if(room)reconcileRoomPhotoFailure(error);
+    if(failures.current++<2)timer.current=setTimeout(()=>{timer.current=null;if(current(own))read();},1000*failures.current);
    });
   };
   read();const identity=subscribeSessionIdentity(()=>{request++;setResolved(null);});
   const app=AppState.addEventListener('change',state=>{if(state==='active')read();else request++;});
   return()=>{live=false;request++;identity();app.remove();if(timer.current)clearTimeout(timer.current);timer.current=null;};
- },[key,retry,resolveUrl,currentResource]));
- const onError=()=>{
-  if(photo)invalidateRoomPhotoCache(photo);setResolved(null);
+ },[key,scope,retry,room,passive,resolveUrl,currentResource]));
+ const onLoad=(loaded:string)=>{
+  if(!mounted.current||epoch!==sessionEpoch()||!room||!photo||loaded!==pendingUri||currentView.current.key!==key||currentView.current.scope!==scope||scope!==roomPhotoDisplayKey(photo))return;
+  markRoomPhotoDisplayed(photo,loaded);
+ };
+ const onError=(event?:unknown)=>{
+  const failed=typeof event==='string'?event:undefined;
+  if(!mounted.current||epoch!==sessionEpoch()||currentView.current.key!==key||currentView.current.scope!==scope||room&&scope!==roomPhotoDisplayKey(photo))return;
+  const broken=failed&&visible?.uri===failed?visible.photo:photo;
+  if(broken){forgetDisplayedRoomPhoto(broken,failed);invalidateRoomPhotoCache(broken);}setResolved(null);
   if(failures.current++<2){if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setRetry(n=>n+1),1000*failures.current);}
  };
- return {uri:(resolved?.key===key?resolved.uri:null)??(photo?cachedRoomPhotoUri(photo):null),onError};
+ // A committed upload adopts the exact already-painted crop file. It needs
+ // no second native load event (the native image source has not changed).
+ useEffect(()=>{
+  if(room&&photo&&candidate&&candidate===visible?.uri)markRoomPhotoDisplayed(photo,candidate);
+ },[room,key,scope,candidate,visible?.uri]);
+ // SVG has success but no portable decode-error event. Recover a candidate
+ // that never acknowledges without dropping the good visible underlay.
+ useEffect(()=>{
+  if(!pendingUri||passive)return;
+  const wait=setTimeout(()=>onError(pendingUri),8000);return()=>clearTimeout(wait);
+ },[pendingUri,key,scope,passive]);
+ return {uri,pendingUri,onLoad,onError};
 }
-export function useRoomPhotoUri(photo?:Photo){return useRoomPhotoResource(photo).uri;}
+export function useRoomPhotoUri(photo?:DisplayPhoto){return useRoomPhotoResource(photo).uri;}

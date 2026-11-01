@@ -29,6 +29,7 @@ import { BURROW_GAME_RULE_ICONS } from '@/lib/burrow-ui-assets';
 import { markBurrowUpdatesSeen, useNotificationContentReady } from '@/lib/burrow-attention';
 import { haptics } from '@/lib/haptics';
 import { ReflectCelebration } from '@/components/main/reflect-celebration';
+import { useSceneSounds } from '@/lib/use-scene-sounds';
 import { Image } from './burrow-image';
 import { CoinLabel } from './coin-ui';
 import { BurrowBackButton } from './burrow-back-button';
@@ -75,6 +76,7 @@ const GameTile=memo(function GameTile({game,width,state,onSelect}:{game:GameSumm
 });
 
 export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false}:{initialGameId?:string;initialSessionId?:string;fromHistory?:boolean}){
+  const sounds=useSceneSounds(),resultVisit=useRef<{key:string;active:boolean;sounded:boolean}|null>(null);
   const focused=useIsFocused(),insets=useSafeAreaInsets(),{width,height}=useWindowDimensions(),{data:burrow}=useBurrow(false,'game');
   const scope=burrow?burrow.profile.id+':'+(burrow.partner?.id??'')+':'+(burrow.pairVersion??''):'';
   const checkout=useCoinPurchaseConfirmation(scope);
@@ -204,7 +206,21 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
     const unsubscribe=subscribeGameRoomChanges(()=>tick(false));
     return()=>{cancelRefresh();clearInterval(timer);subscription.remove();unsubscribe();};
   },[focused,scope,refreshOverview,readRound,waiting,job?.confirmed,session?.id,session?.completedAt,gameVersion]);
+  // Capture presentation before the existing viewed effect. No extra loading
+  // frame/state write: sounds and confetti start on the same visible commit.
+  if(focused&&mode==='results'&&session?.result){
+    const key=scope+':'+session.id;
+    if(resultVisit.current?.key!==key)resultVisit.current={key,sounded:false,
+      active:!fromHistory&&!session.resultViewedAt&&!gameResultViewed(session.id,scope)
+        &&!overview.sessions.find(row=>row.id===session.id)?.resultViewedAt};
+  }else if(resultVisit.current)resultVisit.current.active=false;
+  const celebration=resultVisit.current?.active?resultVisit.current.key:null;
   useEffect(()=>{if(focused&&mode==='results'&&session?.result)markGameResultViewed(session.id,scope);},[focused,mode,session?.id,session?.result,scope]);
+  useEffect(()=>{
+    if(celebration&&resultVisit.current&&!resultVisit.current.sounded){
+      resultVisit.current.sounded=true;sounds.play('clink');
+    }
+  },[celebration,sounds.play]);
   const leave=()=>{
     if(closing.current)return;
     closing.current=true;
@@ -445,7 +461,7 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
     </View>}</>}
     </View>
     </AdventureStageTransition>
-    {!fromHistory&&mode==='results'&&session?.result&&<ReflectCelebration key={session.id+':'+visit} active={focused}/>}
+    {mode==='results'&&session?.result&&celebration===scope+':'+session.id&&<ReflectCelebration key={celebration} active={focused}/>}
   </View>;
 }
 const st=StyleSheet.create({

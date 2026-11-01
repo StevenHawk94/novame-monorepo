@@ -144,6 +144,25 @@ async function writeAndroidIcons(root,config) {
   const { setNotificationIconAsync } = notificationRequire('./plugin/build/withNotificationsAndroid');
   await setNotificationIconAsync(root, path.join(root, notification.icon));
 }
+async function verifyIosNotificationIcon(root, config) {
+  // iOS notification banners use the installed AppIcon, not the Android-only
+  // expo-notifications icon. Fail the build if any later mod left stale art.
+  assert.equal(config.icon, './assets/icon.png');
+  assert.ok(!config.ios?.icon || config.ios.icon === config.icon, 'iOS must use the shared Burrow app icon');
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'assets/branding/manifest.json'), 'utf8'));
+  const source = fs.readFileSync(path.join(root, 'assets/icon-transparent.png'));
+  const icon = fs.readFileSync(path.join(root, config.icon));
+  assert.equal(sha(source), manifest.source.sha256, 'Branding master receipt is stale; run sync-mobile-branding');
+  assert.equal(sha(icon), manifest.channels.find(entry => entry.channel === 'App Store / iOS')?.sha256,
+    'iOS source receipt is stale; run sync-mobile-branding');
+  const directory = path.join(root, 'ios/Burrow/Images.xcassets/AppIcon.appiconset');
+  const catalog = JSON.parse(fs.readFileSync(path.join(directory, 'Contents.json'), 'utf8'));
+  const universal = catalog.images.find(entry => entry.platform === 'ios' && entry.size === '1024x1024' && entry.idiom === 'universal');
+  assert.ok(universal?.filename && path.basename(universal.filename) === universal.filename, 'Missing universal iOS AppIcon');
+  const native = fs.readFileSync(path.join(directory, universal.filename)), meta = await sharp(native).metadata();
+  assert.equal(meta.width, 1024); assert.equal(meta.height, 1024); assert.equal(meta.hasAlpha, false);
+  return equalPixels(icon, native, 'iOS notification AppIcon must match current branding');
+}
 async function optimizeNativeBranding(root, platform) {
   const files = [];
   const add = directory => {
@@ -169,4 +188,4 @@ async function optimizeNativeBranding(root, platform) {
   }
   return Promise.all(files.map(file => optimize(file)));
 }
-module.exports = { BACKGROUND, decoded, equalPixels, optimize, prepareBrandingAssets, notificationIconPng, optimizeNativeBranding, writeAndroidIcons, validateBrandingColors, sharp };
+module.exports = { BACKGROUND, decoded, equalPixels, optimize, prepareBrandingAssets, notificationIconPng, optimizeNativeBranding, writeAndroidIcons, verifyIosNotificationIcon, validateBrandingColors, sharp };

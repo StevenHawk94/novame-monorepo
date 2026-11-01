@@ -355,13 +355,14 @@ export function refillRoomNeed(
   ownerId: string,
   need: 'food' | 'water',
   idempotencyKey = randomUUID(),
+  serverNow?:number,
 ) {
   const data=currentQuestData();
   if(!data)return Promise.reject(Error('care_unavailable'));
-  return submitCoinCommand<CommandResponse>('complete_room_care_v2',roomCarePayload(data,ownerId,need,idempotencyKey));
+  return submitCoinCommand<CommandResponse>('complete_room_care_v2',roomCarePayload(data,ownerId,need,idempotencyKey,serverNow));
 }
-export function enqueueRoomCare(data:MajorUpdateBootstrap,ownerId:string,need:'food'|'water',key=randomUUID()){
-  return enqueueRoomCareCommand(roomCarePayload(data,ownerId,need,key));
+export function enqueueRoomCare(data:MajorUpdateBootstrap,ownerId:string,need:'food'|'water',key=randomUUID(),serverNow?:number){
+  return enqueueRoomCareCommand(roomCarePayload(data,ownerId,need,key,serverNow));
 }
 
 export function interactBurrowToy(idempotencyKey = randomUUID(),ownerId?:string) {

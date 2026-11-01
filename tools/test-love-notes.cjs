@@ -32,13 +32,13 @@ test('quota messages distinguish minute/day rejections from uncertain connection
  for(const error of [null,{},Error('offline'),{body:{error:'Internal error'}}])assert.equal(model.loveNoteLimitMessage(error),null);
 });
 function screenHarness({rows=[],unread=[],compose=false,noteId}={}){
-  const h=hooks(),time=clock(),data=snapshot(),paths=[],marks=[],writes=[],clears=[],commands=[],saves=[],backHandlers=[],overlays=new Set(),uiJobs=[];
+  const h=hooks(),time=clock(),data=snapshot(),paths=[],navigation=[],marks=[],writes=[],clears=[],commands=[],saves=[],backHandlers=[],overlays=new Set(),uiJobs=[];
   let epoch=1,focused=true,readIds=[...unread],draft=null;
   const feed={rows,focused:true,entryReady:true,loading:false,failed:false,loaded:true,hasMore:false,focusCalls:0,inputFocused:false,load(){}};
   const module=load('apps/mobile/src/components/burrow/love-note-screen.tsx',{
     react:h.react,'react/jsx-runtime':{jsx:(type,props)=>{if(type==='Input'&&props.ref&&!props.ref.current){props.ref.current={focus(){feed.focusCalls++;feed.inputFocused=true;},isFocused:()=>feed.inputFocused};if(props.autoFocus&&!feed.inputFocused)props.ref.current.focus();}return jsx(type,props);},jsxs:jsx},
     'react-native':{View:'View',Text:'Text',Pressable:'Button',ScrollView:'Scroll',SectionList:'SectionList',TextInput:'Input',KeyboardAvoidingView:'KeyboardView',ActivityIndicator:'Spinner',BackHandler:{addEventListener:(name,fn)=>{backHandlers.push(fn);return{remove(){}};}},Platform:{OS:'ios'},StyleSheet:{create:v=>v,hairlineWidth:1,absoluteFillObject:{position:'absolute',top:0,left:0,right:0,bottom:0}}},
-    'expo-router':{router:{push:path=>paths.push(path),replace:path=>paths.push(path),back:()=>paths.push('back'),canGoBack:()=>feed.canGoBack!==false}},
+    'expo-router':{router:{push:path=>{navigation.push('push');paths.push(path);},replace:path=>{navigation.push('replace');paths.push(path);},back:()=>paths.push('back'),canGoBack:()=>feed.canGoBack!==false}},
     '@react-navigation/native':{usePreventRemove:(enabled,callback)=>{feed.removal={enabled,callback};}},
     '@expo/vector-icons':{Feather:'Icon',MaterialIcons:'Icon'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
     'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},
@@ -48,7 +48,7 @@ function screenHarness({rows=[],unread=[],compose=false,noteId}={}){
     '@/lib/use-love-notes':{useLoveNotes:(_data,options)=>{feed.enabled=options?.enabled;return {...feed,focused};}},'@/lib/love-note-model':model,
     // This suite isolates business/focus ownership; the real native geometry
     // and visibility controller is exercised in test-love-note-editor-layout.
-    '@/lib/use-love-note-editor-layout':{useLoveNoteEditorLayout:()=>({ref:{current:null},onLayout(){},bottomInset:feed.keyboardInset??0,ready:feed.editorReady??true,availableHeight:844})},
+    '@/lib/use-love-note-editor-layout':{useLoveNoteEditorLayout:()=>({ref:{current:null},onLayout(){},bottomInset:feed.keyboardInset??0,ready:feed.editorReady??true,availableHeight:844,editorHeight:506.4})},
     '@/lib/burrow-text-drafts':{readBurrowTextDraft:()=>draft,keepBurrowTextDraft:(scope,target,body)=>{writes.push({scope,target,body});if(draft?.body!==body)draft={body,key:`key-${writes.length}`};return draft;},removeBurrowTextDraft:(...args)=>clears.push(args)},
     '@/lib/burrow-store':{recoverLoveNote:()=>undefined,enqueueLoveNote:(_data,body,key)=>{
       if(feed.localFailure)throw Error('disk_full');
@@ -61,7 +61,7 @@ function screenHarness({rows=[],unread=[],compose=false,noteId}={}){
   },time.globals);
   const render=()=>h.render(()=>module.LoveNoteScreen({data,compose,noteId,autoFocusReady:feed.entryReady}));
   const history=()=>h.render(()=>module.LoveNoteHistoryScreen({data}));
-  return {h,render,history,paths,marks,writes,clears,saves,commands,feed,data,backHandlers,overlays,time,uiJobs,
+  return {h,render,history,paths,navigation,marks,writes,clears,saves,commands,feed,data,backHandlers,overlays,time,uiJobs,
     settleUi(){uiJobs.splice(0).forEach(job=>{if(job.live)job.fn();});},
     focus(value){focused=value;},changeEpoch(){epoch++;},get draft(){return draft;},button:(tree,label)=>nodes(tree).find(node=>node.type==='Button'&&nodes(node).some(child=>child.type==='Text'&&child.props.children===label))};
 }
@@ -69,7 +69,7 @@ test('default composer matches header/input/footer and opens native History, not
   const h=screenHarness({rows:[note()]});const tree=nodes(h.render());
   assert.equal(tree.find(n=>n.type==='Input').props.maxLength,500);
   assert.equal(tree.find(n=>n.type==='Input').props.placeholder,'Write something from your heart...');
-  assert.equal(tree.find(n=>n.type==='Input').props.autoFocus,true,'native window attachment owns the initial focus');
+  assert.equal(tree.find(n=>n.type==='Input').props.autoFocus,false,'entry never starts a competing keyboard animation');
   assert.equal(h.button(h.render(),'Send Love Note').props.disabled,true);assert.equal(h.feed.enabled,false,'composing must not fetch old letters');
   tree.find(n=>n.props.accessibilityLabel==='Love Note History').props.onPress();
   assert.deepEqual(h.paths,['/(main)/love-note-history']);assert.equal(h.marks.length,0);
@@ -85,20 +85,20 @@ test('editor is always usable without a blank keyboard preparation mask or nativ
  h.feed.editorReady=true;h.feed.keyboardInset=300;
  const readyTree=nodes(h.render()),shown=readyTree.find(n=>n.props.testID==='love-note-composer');assert.equal(shown.props.style[1].opacity,undefined);assert.equal(shown.props.style[1].paddingBottom,12);assert.ok(!readyTree.some(n=>n.props.testID==='love-note-editor-preparing'));h.h.unmount();
 });
-test('composer focuses at commit without waiting for a route/idle timer; typing never refocuses',()=>{
+test('composer opens unfocused without timers; user typing never triggers programmatic refocus',()=>{
  const h=screenHarness({compose:true});
  const editor=nodes(h.render()).find(n=>n.type==='Input');
- assert.equal(h.feed.focusCalls,1);assert.equal(h.uiJobs.length,0);assert.equal(h.feed.enabled,false);
+ assert.equal(h.feed.focusCalls,0);assert.equal(h.uiJobs.length,0);assert.equal(h.feed.enabled,false);
  editor.props.onChangeText('Typing is immediate');h.render();h.settleUi();
- assert.equal(h.feed.focusCalls,1);assert.equal(nodes(h.render()).find(n=>n.type==='Input').props.value,'Typing is immediate');h.h.unmount();
+ assert.equal(h.feed.focusCalls,0);assert.equal(nodes(h.render()).find(n=>n.type==='Input').props.value,'Typing is immediate');h.h.unmount();
 });
-test('an explicitly inactive composer does not focus; actual write route no longer waits for appearance',()=>{
+test('focus/entry readiness changes never summon the keyboard without the user tapping the input',()=>{
  const h=screenHarness({compose:true});h.feed.entryReady=false;
  h.render();assert.equal(h.feed.focusCalls,0);assert.equal(h.uiJobs.length,0);
- h.feed.entryReady=true;h.render();assert.equal(h.feed.focusCalls,1);h.h.unmount();
+ h.feed.entryReady=true;h.render();assert.equal(h.feed.focusCalls,0);h.h.unmount();
  const route=fs.readFileSync('apps/mobile/app/(main)/room-interaction.tsx','utf8');
   assert.doesNotMatch(route,/usePageEntrySettled/);
-  assert.match(route,/autoFocusReady\/>/);
+  assert.doesNotMatch(route,/autoFocusReady/);
 });
 test('native entry readiness uses actual appearance, resets on blur/closing, and cleans up listeners',()=>{
  const h=hooks(),events=new Map();let focused=true,enabled=true;
@@ -117,13 +117,13 @@ test('native entry readiness uses actual appearance, resets on blur/closing, and
  enabled=false;assert.equal(render(),true);assert.equal(events.size,0);h.unmount();assert.equal(events.size,0);
 });
 for(const reason of ['blur','unmount','account','pair'])test(`no queued keyboard work can refocus a stale composer after ${reason}`,()=>{
- const h=screenHarness({compose:true});h.render();assert.equal(h.feed.focusCalls,1);
+ const h=screenHarness({compose:true});h.render();assert.equal(h.feed.focusCalls,0);
  if(reason==='blur'){h.focus(false);h.render();}
  else if(reason==='unmount')h.h.unmount();
  else if(reason==='account')h.changeEpoch();
  else {h.data.pairVersion='two';h.render();}
  if(reason==='pair')h.uiJobs.slice(0,-1).forEach(job=>{if(job.live)job.fn();});else h.settleUi();
- assert.equal(h.feed.focusCalls,1);assert.equal(h.uiJobs.length,0);h.h.unmount();
+ assert.equal(h.feed.focusCalls,0);assert.equal(h.uiJobs.length,0);h.h.unmount();
 });
 test('received reading pages never queue keyboard work, and an already focused editor is not focused twice',()=>{
  const n=note(),read=screenHarness({rows:[n],unread:[model.loveNoteKey(n)]});read.render();assert.equal(read.uiJobs.length,0);read.h.unmount();
@@ -135,11 +135,23 @@ test('incoming entry reads one unread note; acknowledgement never jumps to compo
   assert.equal(tree.some(n=>n.type==='Input'),false);assert.ok(tree.some(n=>n.props.children==='Hello\n\nLove you.'));
   assert.deepEqual(h.marks,[{channel:'letters',ids:[model.loveNoteKey(a)]}]);assert.equal(h.feed.enabled,true);
   h.button(h.render(),'Write Back').props.onPress();
+  assert.deepEqual(h.navigation,['replace'],'reply removes the reading route; native swipe must not reopen it');
   assert.deepEqual(plain(h.paths[0]),{pathname:'/(main)/room-interaction',params:{kind:'letter',compose:'1'}});h.h.unmount();
 });
 test('Write Back forces composer even while other incoming notes remain unread',()=>{
   const a=note(),h=screenHarness({rows:[a],unread:[model.loveNoteKey(a)],compose:true});
   assert.ok(nodes(h.render()).some(n=>n.type==='Input'));assert.equal(h.marks.length,0);h.h.unmount();
+});
+test('received paper grows from the input-sized minimum to its page cap and switches to internal scrolling',()=>{
+ const n=note(),h=screenHarness({rows:[n],unread:[model.loveNoteKey(n)]});
+ const paper=()=>nodes(h.render()).find(n=>n.props.testID==='love-note-read-paper');
+ const short=paper(),height=short.props.style[1].height;assert.equal(short.props.scrollEnabled,false);assert.ok(height<400);
+ assert.equal(short.props.style[1].flexGrow,0,'override the native ScrollView base flexGrow; flex:0 alone still fills the screen');
+ nodes(short).find(n=>n.props.onTextLayout).props.onTextLayout({nativeEvent:{lines:[{y:0,height:360}]}});
+ assert.ok(paper().props.style[1].height>height);assert.equal(paper().props.scrollEnabled,false);
+ nodes(paper()).find(n=>n.props.onTextLayout).props.onTextLayout({nativeEvent:{lines:[{y:0,height:2000}]}});
+ assert.equal(paper().props.scrollEnabled,true);assert.ok(paper().props.style[1].height<844);
+ h.h.unmount();
 });
 test('Home incoming note closes directly; native swipe is not intercepted or redirected to History',()=>{
   const a=note(),h=screenHarness({rows:[a],unread:[model.loveNoteKey(a)]}),tree=h.render();

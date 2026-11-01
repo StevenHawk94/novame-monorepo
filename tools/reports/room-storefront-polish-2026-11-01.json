@@ -1,0 +1,38 @@
+{
+  "date": "2026-11-01",
+  "status": "local implementation and scoped verification; no production deployment",
+  "authorization": "User approved previous audit proposal, specifying one second of interaction quiet for the shared room bunny and 30 percent smaller Spice/Kiss artwork at all sizes.",
+  "scope": {
+    "bunny": "Partner Room uses the existing Home five-layer renderer and scheduler. Static underlay until native drawing is ready; original 1000ms quiet interval, priority pause, focus/background/reduced-motion/away rules and bounded prepared cache retained. Shop/Collection remain static.",
+    "storePrices": "Shared observable official localized quotes bound to a verified native storefront and request generation. Cold disk quotes cannot paint before current storefront confirmation. Foreground/identity/purchase refresh invalidates both price lanes. Stale responses cannot publish or persist old-region prices. Old rendered payment callbacks recheck current quote; unknown prices use local loading/retry. No new Splash barrier or polling.",
+    "art": "Only Spice and Kiss original visual matrix multiplied by 0.7, around the same center, throughout their original growth curves. Hit areas, ten taps, 1.5x spread/three-second Kiss hold, haptics, send and other Affections unchanged."
+  },
+  "protected": ["economic domains", "Plus authorization", "trial eligibility calculation", "wallets", "quotas", "room ownership", "product identities and prices", "StoreKit/Play purchase confirmation and server receipt verification", "startup priority"],
+  "automated": {
+    "domainIsolation": {"passed": 1751, "failed": 0, "log": "/private/tmp/burrow-room-storefront-domain-delivery.log"},
+    "targeted": {"passed": 64, "failed": 0, "log": "/private/tmp/burrow-room-storefront-targeted-final.log"},
+    "mobileTypecheck": "passed; tsc --noEmit",
+    "catalogCheck": "passed; release 74b95183db350d90292be24b6d8538536177fac66a3a2be7aed1ad5368db6920",
+    "diffCheck": "passed",
+    "cases": ["one native storefront request shared by both pricing lanes", "mounted price observers invalidate together", "old rendered coin purchase callback cannot buy stale quote", "unknown storefront has no fake currency and supports retry", "late old-region quote cannot overwrite newer quote", "superseded storefront query rejected", "foreground refresh and original identity/purchase callbacks retained", "official iOS and Android localized strings", "disk quotes hidden until current storefront verification", "1000ms scheduler, touch, transitions and cancellation", "own/partner, away and preview scene props", "original Affection completion thresholds and visual multiplier"]
+  },
+  "native": {
+    "environment": "Dedicated iPhone 13 Pro Max simulator, iOS 26.2; existing Debug native QA shell with dev:false minified Hermes JS. Synthetic owner/variant only; no account, server writes or real store transaction.",
+    "fixture": "outputs/room-storefront-polish-2026-11-01/",
+    "verified": ["actual shared native bunny visible", "static-to-running scheduler first true at 1008.27ms", "held touch keeps scheduler stopped", "resume 1016.07ms after release", "actual Spice visual observed; original ten-tap completion succeeded", "actual Kiss controller completed original spread/hold", "20 completed non-overlapping native slide open/close cycles"],
+    "frames": {
+      "coldThroughEnd": {"samples": 2119, "p95Ms": 16.666667461395264, "maxMs": 100.92441654205322, "over50Ms": 6},
+      "afterFirstFiveSeconds": {"samples": 1830, "p95Ms": 16.666667461395264, "maxMs": 96.66470861434937, "over50Ms": 4},
+      "preliminaryDriver": "Earlier rapid driver requested back before native slide completed: 1363 samples, P95 33.33ms, max 927.97ms, 19 >50ms. Not used as a valid non-overlapping navigation benchmark; not silently discarded as zero stutter."
+    },
+    "sourceHashes": {
+      "outfit-bunny-native.tsx": "7dd164d3b303790f2bc80b6107a55b73f29c7f89e31c8b7c61fd2257c2c6a329",
+      "home-art-scene.tsx": "15bc20208b7361627b35cfe4268bf4b6845f530700ade1750761e2c2e6ae7508",
+      "affection-gesture.tsx": "72a301969fa98d10d868019efb9f77ff305ab667eb73ab980105d5613b304264",
+      "bunny-idle-scheduling.ts": "3c74c579f2879ffa27ea8eb59b1150780270a1b9bfc9bdceb8a237387dbb1513"
+    },
+    "limits": "UI runtime intervals, not GPU presentation or physical-device FPS. Some long frames remain; no all-device zero-stutter claim. Actual store country/currency verification is covered by deferred native-adapter fixtures, not a real App Store/Play region change or payment. Existing QA shell is not the shipping release build."
+  },
+  "release": {"newNativeModule": false, "apiDeployment": false, "databaseMigration": false, "migration298Applied": false, "appBuildOrSubmission": false, "activation": "Metro reload or subsequent updated client build; Vercel alone cannot update installed client UI."},
+  "standards": "docs/burrow-development-standards.md v1.81, sections 8.4, 10 and 12.1"
+}

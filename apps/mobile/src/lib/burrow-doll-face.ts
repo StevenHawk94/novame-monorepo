@@ -1,5 +1,6 @@
 import { BURROW_ART, type BurrowArtAsset } from './burrow-art-assets';
 import { FRAME_PHOTO_BOUNDS } from './room-photo-crop';
+import { plushieFacePaintBounds } from './plushie-face-paint-bounds';
 
 // These per-costume boxes position/crop the photo, not its visible silhouette.
 // Some boxes also overlap exterior gaps beside the hair/neck. Every photo or
@@ -20,7 +21,8 @@ export function dollFaceRect(asset: BurrowArtAsset) {
 }
 
 export function dollFaceBounds(asset: BurrowArtAsset): readonly [number,number,number,number] {
-  if (asset.photoBounds) return asset.photoBounds;
+  const paintBounds = plushieFacePaintBounds(asset);
+  if (paintBounds) return paintBounds;
   const index = BURROW_ART.couple_dolls.indexOf(asset);
   return windows[Math.max(0,index)] ?? windows[0];
 }

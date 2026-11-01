@@ -1,0 +1,86 @@
+{
+  "date": "2026-10-31",
+  "request": "Repair and validate pairing notification completion across onboarding, Menu and passive arbitrary-page pairing. Only onboarding continues to Paywall; other sources retain their page. Investigate the reported Affection recipient Paywall and all relevant interception paths.",
+  "rootCauses": [
+    "invalidatePairingCache publishes paired:false/fetchedAt:0 as a privacy invalidation sentinel. The success controller incorrectly treated it as authenticated unpair and permanently revoked Continue even after the same partner reconciled.",
+    "NotificationSetup hid itself and marked the permission handoff complete before the parent accepted navigation. A temporary relationship barrier could reject navigation while retaining a fullscreen invisible overlay/click lock.",
+    "Real native testing reproduced preferences mounted with the expected buttons and route, but behind the UIKit transparent pairing modal. Pushing a sibling card in root OR Main does not place it above an already presented modal. A local native card stack inside that window is required.",
+    "Retained Main could present a FullWindowOverlay while its root route was unfocused; its own button guard then rejected clicks. Native testing with retained Main covered by onboarding exposed this gap.",
+    "A separate existing promotional queue can become eligible as an overlay closes on an Affection tab. Pairing completion itself has no Main Paywall destination, but this independent queue provides a real code path for the reported symptom. No exact device event log was available to establish which offer the user saw."
+  ],
+  "fix": [
+    "Preserve immutable success presentation scopes during generic revalidation, while retaining immediate clearing of ALL private room data, caches and stale reads. Authenticated unpair, replacement, explicit unpair, newer authoritative Solo bootstrap, account change and true revocation still cancel old continuations.",
+    "Record the room receivedAt watermark with the presentation proof: an older Solo DTO cannot veto a newly confirmed pair; a newer authenticated unpaired DTO does revoke it even after a privacy gap.",
+    "Use an accepted handoff/opening phase; remove the native invitation overlay before dispatching navigation. Navigation failure recovers a visible retry/Not Now. Foreground/source focus, atomic phase guards and original operation scope reject stale Continue, Not Now and grant callbacks.",
+    "Keep onboarding root preferences, ordinary passive Main preferences and modal-local preferences on their correct native hosts. The modal-local two-page independent navigation tree shares the existing preferences component/controller and native horizontal card policy; it does not own identity, linking, entitlements or a second preferences model.",
+    "Remove the redundant Home refresh prerequisite from confirmed success dismissal. Closing static success does not authorize room reads; the existing private content gates remain unchanged.",
+    "Return by origin, not by who typed the code: onboarding -> its existing Paywall step; explicit Main -> pop its invitation route; passive Main -> remove its own overlay only. Revocation never invokes the normal onboarding Paywall completion.",
+    "Retained Main must own root focus to prepare/show passive success. Unrelated root navigation cancels an in-progress invitation/check without retaining a transparent hit blocker or reopening it on a late callback. Legitimate preferences children retain their one-shot focus-based continuation.",
+    "Keep pre-existing promotions queued, but do not present them in the same return to a pairing source. Resume only after a subsequent natural route change; manual Paywalls, prices, trial eligibility and promotion counters are unchanged.",
+    "Register Coin Shop and Insufficient Coins native modal occupancy with the existing overlay registry so automatic pairing waits instead of opening preferences behind another UIKit modal. No checkout behavior or economic rules changed.",
+    "Explicitly declare native-stack 7.14.12, the exact already-resolved Expo Router dependency. No new native module or dependency version upgrade."
+  ],
+  "verification": {
+    "preFixCounterexamples": {"file": "tools/test-pairing-permission-flow.cjs", "passed": 2, "failed": 4, "note": "Created before implementation; actual NotificationSetup and the actual shared controller composed together, including deferred OS permission. Native testing subsequently found additional UIKit/focus failures rather than accepting AX-node existence as success."},
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1733, "failed": 0, "skipped": 0, "log": "/private/tmp/burrow-pairing-delivery-domain.log"},
+    "finalFocused": {"passed": 53, "failed": 0, "log": "/private/tmp/burrow-pairing-focus-guard.log"},
+    "crossFeatureTargeted": {"passed": 110, "failed": 0, "note": "Overlaps the domain gate and precedes the final two focus counterexamples; not an additional independent 110-device certification."},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0, "log": "/private/tmp/burrow-pairing-focus-guard-types.log"},
+    "catalog": {"command": "pnpm catalog:check", "exitCode": 0, "release": "74b95183db350d90292be24b6d8538536177fac66a3a2be7aed1ad5368db6920"},
+    "diffWhitespace": "git diff --check passed",
+    "covered": [
+      "First onboarding with null Home DTO/initial privacy barrier; older Solo DTO; newer authoritative unpair after data clearing.",
+      "Actual setup + parent permission handoff during revalidation, navigation throw/retry and preferences return during revalidation.",
+      "Not Now/permission already granted/previously handled/unknown bounded check; one-shot continuation, repeated clicks and settings Back.",
+      "Onboarding-only Paywall, passive Affection/Home/Game origins, explicit Main receipt closure even while offline; no new Home request.",
+      "Pending promotional queue on Affection tab, inline modal return target adoption, no queue consumption and later eligible delivery.",
+      "Actual store private clearing and stale-read fences; narrow authenticated unpair versus cache sentinel; account/epoch/relation/unmount cancellation.",
+      "Revocation during settings does not pop an unrelated card and closes its own cancelled source only when focused; old receipts cannot consume a new one.",
+      "Retained unfocused Main cannot cover another root page; abandoned permission/Not Now/Continue cannot navigate on later focus.",
+      "Native modal-local preferences dispatch versus sibling route dispatch; existing eight category/reminder/save/denied Settings flow and wheel policies.",
+      "Coin Shop and Insufficient Coins preserve their original UI/navigation and release overlay occupancy on unmount."
+    ]
+  },
+  "native": {
+    "environment": "Dedicated iPhone 13 Pro Max iOS 26.2 simulator D352C5DA-70B9-4875-96C0-0BA7EEF38CEC. Existing compiled RN/Expo/Hermes QA host, non-dev minified JS. Actual success/notification/controller/OnboardingPages/Paywall and native-stack components; synthetic business identity, friends/bootstrap/storage/IAP boundaries only. Real expo-notifications OS permission calls, no APNs registration or authenticated business API.",
+    "evidenceDirectory": "outputs/pairing-permission-fix-2026-10-31/",
+    "realOSFlows": [
+      "Passive Main on an Affection-labelled source -> actual success overlay -> Not Now -> original source visible and Source action responds; no Paywall.",
+      "Actual Main invitation/code input -> success -> Turn On -> real iOS Allow while revalidation is injected -> preferences visibly above the modal -> native Back -> original source responds. The first sibling-card implementation failed this visual check and was replaced, not counted as passing.",
+      "Final source-hash-verified package: actual onboarding success -> actual real iOS prompt -> Allow -> visible root preferences -> native Back -> actual onboarding Paywall exactly once. Audit: reset, paired, checked-undetermined, seen, checked-undetermined, OS-request, revalidate, OS-result-granted, reconciled, onboarding-paywall.",
+      "Final package with already granted permission: onboarding success Continue skips the invitation and enters its existing Paywall; retained Main no longer covers the root page."
+    ],
+    "artifact": "/private/tmp/burrow-pairing-permission-native.JpIjEt/PairingQA.app",
+    "buildLog": "/private/tmp/burrow-pairing-permission-focus-guard-build.log",
+    "observedFrameSample": {
+      "kind": "60-second UI-thread callback sample during actual Simulator accessibility-driven code input, matching, invitation, preferences and return",
+      "frames": 3407, "durationMs": 60011.14816617966, "fps": 56.77278479267749,
+      "p50Ms": 16.666666507720947, "p95Ms": 16.666667461395264,
+      "over34Ms": 14, "over50Ms": 12, "maxMs": 1276.7553753852844,
+      "note": "Includes external accessibility input/readback. Long intervals are retained, not called passing zero-stutter performance or definitively blamed on instrumentation. See the separate no-readback component workload below; that also retained slow frames."
+    },
+    "controlledRepeat": {
+      "artifact": "/private/tmp/burrow-pairing-permission-native.nq81Fp/PairingQA.app",
+      "buildLog": "/private/tmp/burrow-pairing-controlled-benchmark-build.log",
+      "evidence": "outputs/pairing-permission-fix-2026-10-31/controlled-20-cycles-native.json",
+      "kind": "In-app component/controller self-test over actual native navigators, not synthesized physical touches. Already-granted real OS permission API; synthetic first-invitation eligibility and new pair version each round. No external AX polling, concurrent builds or other simulators during sampling.",
+      "cycles": 20, "cyclesFailed": 0, "elapsedMs": 63325,
+      "checksEachCycle": "Success Continue -> Turn On -> real permission API -> modal-local preferences -> Back -> original affection source, overlay false, source callback accepted. No onboarding-paywall audit event.",
+      "sourceHashes": "All seven production source hashes match the final focus-guard package and final domain/type checks.",
+      "frameSample": {
+        "frames": 3386, "durationMs": 60000, "fps": 56.43333333333333,
+        "p50Ms": 16.666666507720947, "p95Ms": 16.666667461395264,
+        "over34Ms": 43, "over50Ms": 42, "maxMs": 195.09120845794678
+      },
+      "conclusion": "Repeated flow correctness passed without deadlock or stray Paywall. Performance is NOT certified zero-stutter: slow intervals remain even without external observation. This synthetic host/workload and frame-callback array instrumentation are not a paired baseline or GPU trace, so they do not establish a production performance regression or its root cause. Physical-device/installed-client performance remains a release check."
+    },
+    "limits": [
+      "Not production dual-account pairing, an actual App Store binary, real purchasing, APNs delivery or an Android/physical-device validation.",
+      "Onboarding uses its real pages/pager/completion logic with a synthetic parent setup fixture, not live onboarding authentication/mutation APIs.",
+      "Native Back visibly passed. Automated Simulator mouse drags were not reliably delivered as touch swipes (a vertical drag toggled the item at its start instead of scrolling); do not report those attempts as a passed physical edge-swipe test. The existing native horizontal-edge policy remains unchanged and asserted; physical-device swipe remains a release QA item.",
+      "No claim of all-device zero bugs, zero slow frames or complete historical-suite certification."
+    ]
+  },
+  "release": {"clientOnly": true, "migrationRequired": false, "apiDeploymentRequired": false, "productionWrites": false, "appReleased": false, "activation": "Metro reload or next authorized client build; Vercel cannot replace installed client navigation."},
+  "standards": "docs/burrow-development-standards.md v1.79"
+}

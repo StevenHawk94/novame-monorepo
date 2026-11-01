@@ -127,7 +127,7 @@ export function BurrowPaywallPage(p: PaywallPageProps) {
         </View>
       </ScrollView>
       <View style={[s.footer, { paddingBottom: footerPadding }]}>
-        <Button label={trial ? 'Try For Free' : p.priceError && !p.pricing ? 'Retry prices' : 'Continue'} color="#683D35" onPress={p.onContinue}
+        <Button label={!p.pricing?'View plans':trial ? 'Try For Free' : 'Continue'} color="#683D35" onPress={p.onContinue}
           disabled={disabled} busy={p.openingPlans}/>
         <Pressable accessibilityRole="button" onPress={p.onRestore} disabled={disabled} style={s.restoreButton}><Text style={s.restore}>{p.restoring ? 'Restoring…' : 'Restore Purchase'}</Text></Pressable>
       </View>

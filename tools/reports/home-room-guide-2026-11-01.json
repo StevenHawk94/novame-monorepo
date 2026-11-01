@@ -1,0 +1,35 @@
+{
+  "date": "2026-11-01",
+  "status": "client implemented; local verification only, not published",
+  "authorization": "User explicitly required first-Home-only black rgba(0,0,0,0.8), two copy blocks, existing interactive assets raised above the scrim without duplicate art or effects, any tap dismisses without pass-through, immediate normal interaction afterwards, no network or later-visit deferral.",
+  "implementation": {
+    "handoff": "Fresh non-restored onboarding completion writes the small managed preauth receipt before navigation/network setup. Confirmed anonymous identity binds its owner; recovered existing account clears the handoff. A missing receipt is not eligibility. Pending receipt is available synchronously on the first Home render, including existing fallback Home; no API, timer, readiness condition or resource warmup added.",
+    "layers": "Existing room nodes are partitioned into permanent background and interactive canvases using the same coordinates and pull transform. Only the existing interactive canvas zIndex changes. Same image count and memoized node identities in normal/guide/dismissed states; one bunny and one plushie. No screenshots, portals, duplicate room, cloned artwork, blur, glow, new animation or image files.",
+    "coverage": "Home scrim and adjacent Tab scrim use identical pure-black .8 alpha on nonoverlapping areas. Header/actions/other furniture stay dim; existing shelf item/music player, ladder, vase, bunny, frame, plushie and letter remain above the Home scrim. Preview/partner rooms never opt in.",
+    "dismissal": "One captured immutable guide token acknowledges both surfaces with a synchronous shared-state publication. Touch and accessibility cannot activate underlying items while guiding; only dismissal occurs. Afterwards original targets and pull resume immediately. No extra debounce/exit shield, no timers or modal coordinator request. Existing higher-level Splash/announcement/system surfaces retain their order above Home.",
+    "copy": ["Explore Your Room", "Tap things around your room to play, care, send love and more."],
+    "persistence": "Local receipt survives normal restart until acknowledged, then stays completed for that onboarding handoff. Existing auth storage cleanup and restore paths do not rearm old accounts. No server/cross-device consumption record claimed. On a failed physical storage write the current process still dismisses; durability across that failure cannot be guaranteed."
+  },
+  "automated": {
+    "targeted": {"passed": 99, "failed": 0, "log": "/private/tmp/burrow-room-guide-tests-delivery.log"},
+    "domainIsolation": {"passed": 1774, "failed": 0, "log": "/private/tmp/burrow-room-guide-gate-delivery.log"},
+    "mobileTypecheck": "passed: tsc --noEmit",
+    "catalogCheck": "passed: unchanged release 74b95183db350d90292be24b6d8538536177fac66a3a2be7aed1ad5368db6920",
+    "diffCheck": "passed",
+    "cases": ["fresh-only synchronous arm and no default opt-in", "pending kill/restart and acknowledged restart", "anonymous owner binding, account changes and stale token rejection", "corrupt/disk-failure recovery without trapping Home", "same image count and geometry, identical memoized room elements", "guide only dismisses, preview/partner exclusion", "real onboarding screen arms before hung network and Home navigation; double close coalesces", "normal pull and taps immediately restored without advancing fake time", "retained-tab and partner-room regression", "Home read-feedback preservation"]
+  },
+  "native": {
+    "environment": "Dedicated iPhone 13 Pro Max simulator, iOS 26.2; existing Debug native QA shell with dev:false minified Hermes JS. Real HomeArtScene, BottomTabBar, guide controller and native renderers; synthetic account/data and QA memory storage, no production mutations.",
+    "fixture": "outputs/home-room-guide-2026-11-01/",
+    "buildLog": "/private/tmp/burrow-room-guide-native-final-build.log",
+    "sourceHashes": {
+      "src/lib/home-room-guide.ts": "8869470f062eed3bd131b065977ac684a0258643a07695ecabf94da92569bca9",
+      "src/components/burrow/home-art-scene.tsx": "50983f807a6462f320a5f6adfb201194572f30e4a2daf615806435a4e01f4959",
+      "src/components/main/bottom-tab-bar.tsx": "711d881dc0cf3464d4779c6f2f05f6ff3de257ed8e47efe1075281bd34c8d2f4"
+    },
+    "observed": ["first Home presents raised existing objects and two text blocks over the black dimmer", "highlights and Tab dimmer visually match the requested reference", "coordinate tap on highlighted plushie dismisses and remains Home; subsequent Plushie activation opens the synthetic destination", "blank room tap dismisses", "coordinate tap on dimmed Shop Tab dismisses and remains Home; subsequent Shop activation navigates", "Menu opens after dismissal", "320x568 viewport renders both text blocks completely without covering the bunny", "coordinate tap on small-screen title dismisses without activating underlying Affection", "subsequent small-screen plushie coordinate tap reaches its original target", "underlying action accessibility is hidden during guide and restored afterwards"],
+    "limits": "Scoped iOS native visibility/hit-testing and real-controller fixtures, not a physical-device/Android certification, complete production onboarding/account flow, GPU frame benchmark or zero-stutter guarantee. QA bundle contains preexisting Home/Tab dependencies; its asset count is not new shipped art. No new shipping image or native module added."
+  },
+  "release": {"apiDeployment": false, "databaseMigration": false, "migration298Applied": false, "newNativeModule": false, "appBuildOrSubmit": false, "activation": "Metro reload or later client release; Vercel cannot replace installed client views."},
+  "standards": "docs/burrow-development-standards.md v1.83, sections 8.2 and 11"
+}

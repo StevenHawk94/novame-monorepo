@@ -7,7 +7,7 @@ import Animated,{cancelAnimation,Easing,runOnJS,useAnimatedStyle,useDerivedValue
 import {CoinIcon} from './coin-ui';
 import {CoinWalletFace} from './coin-wallet-face';
 import {CoinWalletContext,useWalletMotion,type WalletMotion} from './coin-wallet-context';
-import {coinRewardClock,finishCoinRewardBatch,setCoinRewardForeground,getCoinRewardSnapshot,useCoinRewards,type CoinRewardBatch,type CoinRewardPoint} from '@/lib/coin-reward-store';
+import {coinRewardClock,finishCoinRewardBatch,setCoinRewardForeground,setCoinRewardReducedMotion,getCoinRewardSnapshot,useCoinRewards,type CoinRewardBatch,type CoinRewardPoint} from '@/lib/coin-reward-store';
 import {claimCoinWalletPortal,useCoinWalletRegistry} from '@/lib/coin-wallet-registry';
 import {coinWalletMetrics,coinWalletWidth,homeWalletFontSize} from '@/lib/coin-wallet-layout';
 import {BURROW_MOTION,coinArrivalTiming,coinPresentationTiming,formatAnimatedCoins} from '@/lib/burrow-motion';
@@ -37,9 +37,11 @@ export const RewardParticle=memo(function RewardParticle({index,width,origin,tar
  * counter or restart flights. Render placement and monetary truth are separate. */
 export function useCoinWalletController(batch:CoinRewardBatch|null,balance:number|null,onFinish:(id:number,revision:number)=>void):WalletMotion{
  const feedback=useCoinFlightFeedback();
- const count=useSharedValue(balance??0),pulse=useSharedValue(1),elapsed=useSharedValue(0);
+ const count=useSharedValue(Math.min(balance??0,batch?.from??balance??0)),pulse=useSharedValue(1),elapsed=useSharedValue(0);
  const [reduced,setReduced]=useState(false),active=useRef(0),started=useRef(0),run=useRef(0),celebrated=useRef(0);
+ const countedFlight=useRef(0);
  const latest=useRef({batch,onFinish});latest.current={batch,onFinish};
+ useEffect(()=>()=>feedback.stop(),[feedback]);
  useEffect(()=>{
   let alive=true;void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(alive)setReduced(value);}).catch(()=>{});
   const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduced);
@@ -49,30 +51,43 @@ export function useCoinWalletController(batch:CoinRewardBatch|null,balance:numbe
  useEffect(()=>{
   const token=++run.current;
   if(balance===null)return;
-  if(!batch){active.current=0;celebrated.current=0;cancelAnimation(count);cancelAnimation(pulse);pulse.value=1;count.value=balance;return;}
-  if(active.current!==batch.id){active.current=batch.id;celebrated.current=0;}
+  if(!batch){active.current=0;countedFlight.current=0;celebrated.current=0;cancelAnimation(count);cancelAnimation(pulse);pulse.value=1;count.value=balance;return;}
+  if(active.current!==batch.id){active.current=batch.id;countedFlight.current=0;celebrated.current=0;}
   started.current=batch.flight.startedAt;
   if(batch.celebration>celebrated.current){AccessibilityInfo.announceForAccessibility(`You earned ${batch.earned} coins. Balance ${formatAnimatedCoins(balance)}.`);}
   celebrated.current=batch.celebration;
   const age=coinRewardClock()-started.current;
   const arrival=coinArrivalTiming(age),presentation=coinPresentationTiming(age,reduced);
   const finish=()=>{const now=latest.current;if(token===run.current&&now.batch?.id===batch.id)now.onFinish(now.batch.id,now.batch.revision);};
-  // Never reset count to a captured batch.from. Retarget from the running
-  // native value, including when other rewards or receipts arrive mid-flight.
-  count.value=withDelay(reduced?0:arrival.countDelay,withTiming(balance,{duration:reduced?0:Math.max(BURROW_MOTION.coinCorrection,arrival.countDuration),easing:Easing.linear}));
+  // The ledger already includes queued claims. Only the current round may
+  // reach this counter: next rounds become visible at their own landings.
+  // Receipts and concurrent spends still retarget from the running native value.
+  const flightBalance=balance-(reduced?0:batch.pendingFlightAmount??0);
+  // JS can hand off the next round one UI frame before the old count's final
+  // frame. Settle that landed subtotal exactly, without revealing this round.
+  if(countedFlight.current&&countedFlight.current!==batch.flight.id&&batch.flight.amount!==undefined&&!reduced){
+   cancelAnimation(count);count.value=flightBalance-batch.flight.amount;
+  }
+  countedFlight.current=batch.flight.id;
+  count.value=withDelay(reduced?0:arrival.countDelay,withTiming(flightBalance,{duration:reduced?0:arrival.countDuration,easing:Easing.linear}));
   // Only a new flight restores opacity. A late receipt cannot flash a fading
   // wallet back to full opacity or postpone the original dismissal deadline.
   if(active.current===batch.id&&age<coinArrivalTiming(0).flightEnd)pulse.value=1;
-  pulse.value=withDelay(presentation.fadeDelay,withTiming(0,{duration:presentation.fadeDuration},done=>{if(done)runOnJS(finish)();}));
- },[batch?.id,batch?.celebration,balance,reduced,count,pulse]);
+  if(batch.pendingFlightCount){cancelAnimation(pulse);pulse.value=1;}
+  else pulse.value=withDelay(presentation.fadeDelay,withTiming(0,{duration:presentation.fadeDuration},done=>{if(done)runOnJS(finish)();}));
+ },[batch?.id,batch?.flight.id,batch?.pendingFlightCount,batch?.pendingFlightAmount,batch?.celebration,balance,reduced,count,pulse]);
  useEffect(()=>{
-  if(!batch)return;elapsed.value=0;
+  if(!batch||reduced){feedback.stop();return;}
   if(!reduced){
    const duration=coinArrivalTiming(0).flightEnd;
-   elapsed.value=withTiming(duration,{duration,easing:Easing.linear});
-   feedback.start(`${batch.id}:${batch.flight.id}`,duration);
+   const age=Math.max(0,Math.min(duration,coinRewardClock()-batch.flight.startedAt));
+   elapsed.value=age;
+   elapsed.value=withTiming(duration,{duration:duration-age,easing:Easing.linear});
+   feedback.start(`${batch.id}:${batch.flight.id}`,duration,batch.flight.startedAt);
   }
-  return()=>{cancelAnimation(elapsed);feedback.stop();};
+  // A queued next flight must not cancel the last native landing of its
+  // predecessor. Background/identity/unmount are owned by the feedback hook.
+  return()=>{cancelAnimation(elapsed);};
  },[batch?.id,batch?.flight.id,reduced,elapsed,feedback]);
  return useMemo(()=>({count,pulse,elapsed,batch,balance,reduced}),[count,pulse,elapsed,batch,balance,reduced]);
 }
@@ -80,6 +95,7 @@ export function useCoinWalletController(batch:CoinRewardBatch|null,balance:numbe
 export function CoinWalletProvider({children}:{children:ReactNode}){
  const {batch,displayBalance}=useCoinRewards();
  const model=useCoinWalletController(batch,displayBalance,finishCoinRewardBatch);
+ useEffect(()=>{setCoinRewardReducedMotion(model.reduced);},[model.reduced]);
  useEffect(()=>{if(displayBalance!==null)coinOperations.resume();},[displayBalance!==null]);
  useEffect(()=>{
   const change=(state:string)=>{const active=state==='active';setCoinRewardForeground(active);

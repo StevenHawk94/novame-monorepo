@@ -3,19 +3,20 @@ const {load,flush,clock,deferred,hooks}=require('./lifecycle-test-utils.cjs');
 const contract=load('packages/domain/src/plushie-touch.ts');
 const recorder=load('apps/mobile/src/lib/plushie-touch-recorder.ts',{'@novame/domain':contract});
 const clip=()=>({version:1,durationMs:60000,touches:1,events:[[0,4,0,0,0]]});
-function harness(){
- const time=clock(),disk=new Map(),calls=[],prepared=[];let failSave=false,post=async()=>({success:true,version:1}),identity='A',observer;
+function harness(options={}){
+ const time=clock(),disk=options.disk??new Map(),calls=[],prepared=[];let failSave=false,post=async()=>({success:true,version:1}),identity='A',observer;
  const pair='a'.repeat(32),photo={id:'photo',ownerId:'B',kind:'doll',updatedAt:'2026-10-25'};
- let snap={data:{profile:{id:'A'},partner:{id:'B'},pairVersion:pair,roomPhotos:[photo]}};
+ let snap={receivedAt:0,data:{profile:{id:'A'},partner:{id:'B'},pairVersion:pair,roomPhotos:[photo],serverNow:'2026-10-25T00:00Z'}};
  let meta={version:1,userId:'A',partnerId:'B',pairVersion:pair,localDate:'2026-10-25',serverNow:'2026-10-25T00:00Z',hasPlus:false,remaining:1,sameDomain:true,items:[]};
  const message=id=>({...meta.items.find(m=>m.id===id),clip:clip(),toy:{stable_id:'toy'},photo});
  const mod=load('apps/mobile/src/lib/plushie-touch-store.ts',{
+  './notification-content-cache':options.contentCache??{readNotificationContent:()=>null,saveNotificationContent(){}},
   react:{useSyncExternalStore:(_sub,get)=>get()},'react-native':{AppState:{currentState:'active'}},'expo-crypto':{randomUUID:()=> 'key-'+calls.length},'@novame/domain':contract,
   './plushie-touch-recorder':recorder,
   './api':{apiClient:{get:async url=>{calls.push({get:url});return url.includes('&id=')?{version:meta.version,userId:'A',partnerId:'B',pairVersion:pair,message:message(url.split('&id=')[1])}:meta;},post:async(url,body)=>{calls.push({post:url,body});return post(body);}}},
   './storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>{if(failSave)throw Error('disk_full');disk.set(k,v);},remove:k=>disk.delete(k)}},
   '../shared/storage/keys':{kPlushieTouch:{name:'state'},kPlushieTouchDraft:{name:'draft'},kPlushieTouchGuide:{name:'guide'},kPlushieTouchRecording:{name:'recording'}},
-  './burrow-store':{getBurrowSnapshot:()=>snap},'./session-lifecycle':{sessionUserId:()=>identity,subscribeSessionIdentity:fn=>{observer=fn;}},
+  './burrow-store':{getBurrowSnapshot:()=>snap,burrowClock:()=>0},'./session-lifecycle':{sessionUserId:()=>identity,subscribeSessionIdentity:fn=>{observer=fn;}},
   './burrow-art-assets':{burrowArtForItem:()=>({source:'bundled-toy'})},'./burrow-room-photo-cache':{loadRoomPhoto:async p=>{prepared.push(p.id);return'private-local';}},
   './prepared-burrow-images':{prepareBurrowImage:async()=>{prepared.push('art');}},
  },time.globals);
@@ -66,11 +67,25 @@ test('caller mutations after queueing cannot alter the durable retry or the pend
  assert.equal(q.touchSnapshot().jobs[0].payload.clip.events[0][0],0);assert.equal(q.touchSnapshot().jobs[0].payload.clip.touches,1);
  pending.resolve({success:true,version:1});await flush();q.pausePlushieTouch();
 });
-test('badge requires prepared current content, opening history alone does not clear unread, playback marks one ID',async()=>{
+test('badge tracks confirmed unread metadata independently of readiness; only actual playback marks one ID',async()=>{
  const q=harness();q.meta={...q.meta,items:[q.row('one'),q.row('two')]};assert.equal(q.usePlushieTouchBadge(),0);await q.refreshPlushieTouch();
  assert.equal(q.usePlushieTouchBadge(),2);assert.ok(q.prepared.includes('photo'));assert.equal(q.touchMessage('one').clip.touches,1);
  q.setPost(async body=>{if(body.action==='seen')throw Object.assign(Error('removed'),{status:404});return{};});
  q.markTouchPlayed('one');assert.equal(q.usePlushieTouchBadge(),1);await flush();assert.equal(q.touchSnapshot().seen.length,0);q.pausePlushieTouch();
+});
+test('process restart restores Touch badge immediately, but cached clip only after fresh metadata authorization and media preparation',async()=>{
+ const disk=new Map(),cache=load('apps/mobile/src/lib/notification-content-cache.ts',{
+  './storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v),remove:k=>disk.delete(k)}},
+  '../shared/storage/keys':{kNotificationContent:{keyFor:k=>'content:'+k}},'./session-lifecycle':{sessionUserId:()=> 'A'},
+ });
+ const first=harness({disk,contentCache:cache});first.meta={...first.meta,items:[first.row('pending')]};await first.refreshPlushieTouch();
+ assert.ok(first.touchMessage('pending'));first.pausePlushieTouch();
+ const second=harness({disk,contentCache:cache});assert.equal(second.usePlushieTouchBadge(),1);assert.equal(second.touchMessage('pending'),undefined);
+ assert.equal(second.plushieTouchLaunchReady(`A:B:${second.pair}`),false);
+ second.meta={...second.meta,items:[second.row('pending')]};await second.refreshPlushieTouch();
+ assert.equal(second.calls.filter(c=>c.get?.includes('&id=')).length,0,'same clip is not re-downloaded');
+ assert.ok(second.touchMessage('pending'));assert.ok(second.prepared.includes('photo'),'cached private media is still verified/prepared');
+ assert.equal(second.plushieTouchLaunchReady(`A:B:${second.pair}`),true);assert.equal(second.calls.filter(c=>c.post).length,0);second.pausePlushieTouch();
 });
 test('Free latest replacement removes old prepared payload; new identity discards late incoming bytes and send callbacks',async()=>{
  const q=harness();q.meta={...q.meta,items:[q.row('old')]};await q.refreshPlushieTouch();assert.ok(q.touchMessage('old'));

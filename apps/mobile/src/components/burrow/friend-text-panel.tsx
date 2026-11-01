@@ -33,7 +33,7 @@ function Measure({pages,width,height,fontScale,onReady}:Parameters<typeof Friend
   if(!runs.length)return null;
   return <View testID="friend-text-measure" pointerEvents="none" accessible={false} accessibilityElementsHidden
     importantForAccessibility="no-hide-descendants" style={s.measure}>
-    {runs.map(run=><Text key={`${size}:${run.key}`} maxFontSizeMultiplier={sizing.maxFontSizeMultiplier} style={[friendTextStyle(size,run.role),{position:'absolute',width:width-(run.role==='option'?31:run.role==='button'?30:0)}]}
+    {runs.map(run=><Text key={`${size}:${run.key}`} maxFontSizeMultiplier={run.role.startsWith('visit-')?1.1:sizing.maxFontSizeMultiplier} style={[friendTextStyle(size,run.role),{position:'absolute',width:width-(run.role==='option'?31:run.role==='button'||run.role==='visit-button'?30:0)}]}
       onLayout={e=>complete(run.key,e.nativeEvent.layout.height)}>{run.text}</Text>)}
   </View>;
 }
@@ -43,7 +43,7 @@ function Measure({pages,width,height,fontScale,onReady}:Parameters<typeof Friend
 export function FriendTextPanel({page,onAdvance,onAction,onChoice,disabled=false,onVisible,error,graphic}:{page:FriendTextPage;
   onAdvance?:()=>void;onAction?:()=>void;onChoice?:(index:number)=>void;disabled?:boolean;onVisible?:()=>void;error?:string|null;graphic?:ReactNode}) {
   const metrics=useContext(FriendTextContext);
-  // Only these two entry cards use the illustrated welcome composition.
+  // Welcome cards and the confirmed visitor-waiting card share this composition.
   // Keep the shared conversation measurement and every dialogue/choice intact.
   if(page.welcome)return <FriendWelcomePanel key={`${page.welcome}:${metrics.width}:${metrics.height}`} page={page} onAction={onAction} disabled={disabled} error={error}/>;
   const textProps={maxFontSizeMultiplier:metrics.maxFontSizeMultiplier};
@@ -75,10 +75,13 @@ export function FriendTextPanel({page,onAdvance,onAction,onChoice,disabled=false
 }
 
 function FriendWelcomePanel({page,onAction,disabled,error}:{page:FriendTextPage;onAction?:()=>void;disabled:boolean;error?:string|null}) {
-  const metrics=useContext(FriendTextContext),visit=page.welcome==='visit';
-  const [size,setSize]=useState(metrics.width<300?16:18),[heights,setHeights]=useState<Record<string,number>>({});
+  const metrics=useContext(FriendTextContext),visit=page.welcome!=='adventure';
+  const [size,setSize]=useState(visit?metrics.size:metrics.width<300?16:18),[heights,setHeights]=useState<Record<string,number>>({});
   const generation=useRef(size);generation.current=size;
-  const padding=metrics.height<250?16:24,gap=visit?14:24,badgeHeight=visit?32:0;
+  // Waiting copy can be longer than the welcome sentence. In compact panels
+  // reclaim spacing before scrolling; do not change other conversation cards.
+  const compactWaiting=page.welcome==='visit-waiting'&&metrics.height<250;
+  const padding=compactWaiting?8:visit?16:metrics.height<250?16:24,gap=compactWaiting?6:visit?14:24,badgeHeight=visit?32:0;
   const complete=['title','body','action'].every(key=>Number.isFinite(heights[key]));
   const required=(heights.title??0)+(heights.body??0)+Math.max(48,(heights.action??0)+24)+badgeHeight+padding*2+gap*(visit?3:2);
   const available=metrics.height-FRIEND_TEXT.border,overflow=complete&&required>available+.5&&size<=14;
@@ -89,7 +92,7 @@ function FriendWelcomePanel({page,onAction,disabled,error}:{page:FriendTextPage;
   const measured=(key:string,height:number)=>{if(generation.current===size)setHeights(old=>old[key]===height?old:{...old,[key]:height});};
   const textProps={maxFontSizeMultiplier:1.1};
   return <AdventureReveal delay={90} style={s.fill}>
-    <ScrollView bounces={false} style={s.fill} showsVerticalScrollIndicator={overflow} contentContainerStyle={w.scroll}>
+    <ScrollView bounces={false} style={[s.fill,visit&&{minHeight:0}]} showsVerticalScrollIndicator={overflow} contentContainerStyle={w.scroll}>
       <View key={size} testID="friend-welcome-panel" style={[w.content,{width:metrics.width,minHeight:available,paddingVertical:padding,gap,opacity:ready?1:0}]}>
         {visit&&<View testID="friend-visitor-badge" style={w.badge}><Text {...textProps} style={w.badgeText}>VISITOR</Text></View>}
         <Text {...textProps} onLayout={event=>measured('title',event.nativeEvent.layout.height)} style={[w.title,{fontSize:size+8,lineHeight:size+18}]}>{page.title}</Text>

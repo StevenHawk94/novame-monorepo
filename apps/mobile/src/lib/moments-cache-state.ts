@@ -6,13 +6,15 @@ import { notificationContentVersion } from './notification-content-version';
 export const momentsScope = (data: MajorUpdateBootstrap) => `${data.profile.id}:${data.partner?.id??'solo'}:${data.pairVersion??''}`;
 type Snapshot = { page: HistoryPage | null; loading: boolean; refreshing: boolean; error: boolean };
 const empty: Snapshot = { page: null, loading: false, refreshing: false, error: false };
-/** A single authorized, in-memory timeline. No hidden-screen read receipts,
- * disk persistence of partner text, or navigation-triggered history reads. */
+/** One authorized timeline. Optional bounded pending-content restoration never
+ * bypasses deps.valid or manufactures read receipts. */
 export function createMomentsCache(deps: {
   epoch(): number; valid(data: MajorUpdateBootstrap): boolean;
   fetch(partner: string | undefined, cursor: HistoryCursor): Promise<HistoryPage>;
   defer(): Promise<void>;
   now?(): number;
+  restore?(data:MajorUpdateBootstrap,version:string):HistoryPage|null;
+  save?(data:MajorUpdateBootstrap,version:string,page:HistoryPage):void;
 }) {
   let snapshot = empty, scope = '', epoch = -1, generation = 0;
   let desired: MajorUpdateBootstrap | null = null;
@@ -35,6 +37,11 @@ export function createMomentsCache(deps: {
     if (!matches(data)) { reset(); scope = momentsScope(data); epoch = deps.epoch(); }
     desired = data;
     const version=notificationContentVersion(data,'moments');
+    if(!snapshot.page&&!more&&!manual&&!force){
+      const restored=deps.restore?.(data,version);
+      if(restored){preparedRows=data.moments;preparedTimezone=data.profile.timezone_name;preparedVersion=version;
+        publish({page:restored,loading:false,refreshing:false,error:false});return Promise.resolve();}
+    }
     if (flight) {
       if (!more && (manual || readingRows !== data.moments || readingTimezone !== data.profile.timezone_name || readingVersion!==version)) followup = true;
       if(manual){followupManual=true;publish({...snapshot,refreshing:true});}
@@ -65,6 +72,7 @@ export function createMomentsCache(deps: {
         preparedVersion=version;
         retryAt=0;failures=0;
         publish({ page: { ...result, rows: shared }, loading: followup, refreshing: followupManual, error: false });
+        if(!followup&&token===generation&&matches(data))deps.save?.(data,version,{...result,rows:shared});
       } catch {
         if (token === generation && matches(data)) {
           retryAt=(deps.now?.()??Date.now())+Math.min(30_000,2000*2**Math.min(failures++,4));

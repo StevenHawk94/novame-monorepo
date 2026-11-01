@@ -4,6 +4,8 @@ const { load, clock, deferred, flush } = require('./lifecycle-test-utils.cjs');
 const lib = 'apps/mobile/src/lib/';
 const { HOME_BOOTSTRAP_TIMEOUT_MS } = load(lib+'async-lifecycle.ts');
 const plain = value => JSON.parse(JSON.stringify(value));
+const {homeSyncFeedback}=load(lib+'home-sync-feedback.ts');
+const homeFeedback=s=>homeSyncFeedback({...s,hasRoom:!!s.data});
 function identity() {
   let user = 'A', epoch = 1; const listeners = new Set();
   return { sessionUserId: () => user, sessionEpoch: () => epoch,
@@ -82,6 +84,14 @@ test('Home snapshot is owner-bound, durable, personal-only, and preserves server
   time.advance(8 * 86_400_000); assert.equal(restarted.readBurrowSnapshot('A').data.profile.id, 'A');
 });
 
+test('broadcast revalidation clears private room data and fences old reads without revoking a static success receipt',async()=>{
+ const h=storeHarness();const request=h.api.refreshBurrow();h.requests[0].resolve(snapshot());await request;
+ const before=h.api.burrowPairGeneration();
+ h.api.invalidateBurrowPair({retainSolo:true,revalidate:true});
+ assert.equal(h.api.getBurrowSnapshot().pairInvalidated,true);assert.equal(h.api.getBurrowSnapshot().data,null);
+ assert.equal(h.api.burrowPairGeneration(),before);
+ h.api.invalidateBurrowPair();assert.ok(h.api.burrowPairGeneration()>before,'explicit/authenticated revocation still invalidates presentation');
+});
 test('storage exhaustion cannot make a successful server command look rejected', () => {
   const cache = load(lib + 'burrow-cache.ts', { './storage': { storage: { set() { throw Error('full'); }, remove() { throw Error('full'); } } }, '../shared/storage/keys': keys });
   assert.doesNotThrow(() => cache.persistBurrowSnapshot(snapshot()));
@@ -147,16 +157,19 @@ test('cross-midnight final intent permits a new local log/Start without changing
 });
 test('confirmed first-pair receipt immediately supplies Adventure identity, fences old reads, and does not grant Plus/private readiness',async()=>{
  const h=storeHarness(),base={...snapshot(),partner:null,pairVersion:undefined,hasPlus:false,wallet:{balance:42,version:1},pairAccessVerified:true};
+ const initialGeneration=h.api.burrowPairGeneration();
  let read=h.api.refreshBurrow();h.requests[0].resolve(base);await read;
  const stale=h.api.refreshBurrow({silent:true}),version='a'.repeat(32),partner={userId:'B',displayName:'Sam',avatarUrl:'sam-avatar'};
  assert.equal(h.api.confirmBurrowPair('other',partner,version),false);
  assert.equal(h.api.confirmBurrowPair('A',partner,'invalid'),false);
  assert.equal(h.api.confirmBurrowPair('A',partner,version,{userId:'A',partnerId:'B',pairVersion:version,adventureId:null,team:null,joinable:null,nudgeAvailable:false}),true);
+ assert.equal(h.api.burrowPairGeneration(),initialGeneration,'first confirmed adoption is not a revocation');
  const state=h.api.getBurrowSnapshot();assert.equal(state.pairInvalidated,false);assert.equal(state.data.partner.id,'B');assert.equal(state.data.partner.display_name,'Sam');
  assert.equal(state.data.hasPlus,false);assert.equal(state.data.pairAccessVerified,undefined);assert.equal(state.data.wallet.balance,42);
  h.requests[1].resolve(base);await stale;assert.equal(h.api.getBurrowSnapshot().data.partner.id,'B','late solo read cannot undo the committed pair');
  assert.equal(h.api.confirmBurrowPair('A',{...partner,userId:'C'},version),false);
  h.session.change('C');assert.equal(h.api.confirmBurrowPair('A',partner,version),false);
+ assert.equal(h.api.burrowPairGeneration(),initialGeneration+1);
 });
 test('pending cooperative display is attached to own pending record, then authoritative solo replaces all preview coordination',async()=>{
  const h=storeHarness(),read=h.api.refreshBurrow();
@@ -173,13 +186,16 @@ test('pending cooperative display is attached to own pending record, then author
  assert.equal(data.adventureTeam.team.followerId,null);assert.equal(data.adventureTeam.adventureId,'own-personal-trip');
 });
 test('first-pair invalidation retains only a previously solo personal scene; existing-pair invalidation still clears private data',async()=>{
- const h=storeHarness();let read=h.api.refreshBurrow();
- h.requests[0].resolve({...snapshot(),partner:null,pairVersion:undefined,pairAccessVerified:true});await read;
+ const h=storeHarness();
+ const initialGeneration=h.api.burrowPairGeneration();
+ h.api.invalidateBurrowPair({retainSolo:true});assert.equal(h.api.burrowPairGeneration(),initialGeneration,'generic first-pair signal with no DTO is not confirmed revocation');
+ let read=h.api.refreshBurrow();
+ h.requests.at(-1).resolve({...snapshot(),partner:null,pairVersion:undefined,pairAccessVerified:true});await read;
  h.api.invalidateBurrowPair({retainSolo:true});let state=h.api.getBurrowSnapshot();
  assert.equal(state.data.profile.id,'A');assert.equal(state.data.partner,null);assert.equal(state.pairInvalidated,true);assert.equal(state.data.pairAccessVerified,undefined);
  // Both private realtime channels may announce the same transaction.
  h.api.invalidateBurrowPair({retainSolo:true});assert.equal(h.api.getBurrowSnapshot().data.profile.id,'A');
- read=h.api.refreshBurrow({silent:true});h.requests[1].resolve({...snapshot(),pairAccessVerified:true});await read;
+ read=h.api.refreshBurrow({silent:true});h.requests.at(-1).resolve({...snapshot(),pairAccessVerified:true});await read;
  assert.equal(h.api.getBurrowSnapshot().data.partner.id,'B');
  h.api.invalidateBurrowPair({retainSolo:true});state=h.api.getBurrowSnapshot();assert.equal(state.data,null);assert.equal(state.pairInvalidated,true);
 });
@@ -225,6 +241,37 @@ test('Home with no snapshot stops at its hard limit; silent retries never reopen
   assert.equal(h.api.getBurrowSnapshot().data.profile.id,'A');
   assert.equal(h.api.getBurrowSnapshot().syncError,null);
   assert.equal(h.api.getBurrowSnapshot().error,null);
+});
+test('cached foreground Home read timeout stays diagnostic but has no first-failure banner; retries recover without changing the room',async()=>{
+ const h=storeHarness({cached:true}),before=h.api.getBurrowSnapshot().data;
+ let read=h.api.refreshBurrow();h.time.advance(HOME_BOOTSTRAP_TIMEOUT_MS);await read;
+ let s=h.api.getBurrowSnapshot();assert.equal(s.data,before);assert.equal(s.errorOrigin,'read');assert.equal(s.syncFailures,1);
+ assert.deepEqual(plain(homeFeedback(s)),{banner:null,notice:false});assert.ok(s.syncError,'diagnostic error is not deleted');
+ h.time.advance(2000);await flush();assert.equal(h.requests.length,2);assert.equal(h.api.getBurrowSnapshot().loading,false);
+ read=h.api.refreshBurrow({silent:true});h.requests[1].reject({body:{error:'request_timeout'}});await read;
+ s=h.api.getBurrowSnapshot();assert.equal(s.syncFailures,2);assert.deepEqual(plain(homeFeedback(s)),{banner:null,notice:true});
+ h.time.advance(4000);await flush();read=h.api.refreshBurrow({silent:true});h.requests[2].resolve(snapshot());await read;
+ s=h.api.getBurrowSnapshot();assert.equal(s.syncFailures,0);assert.equal(s.errorOrigin,null);assert.equal(s.syncError,null);
+ assert.deepEqual(plain(homeFeedback(s)),{banner:null,notice:false});
+});
+test('command timeout is not hidden as a recoverable read, even when its error code matches the prior read',async()=>{
+ const h=storeHarness({cached:true});let read=h.api.refreshBurrow();h.requests[0].reject({body:{error:'request_timeout'}});await read;
+ assert.equal(homeFeedback(h.api.getBurrowSnapshot()).banner,null);
+ const accepted=await h.api.runBurrowAction('claim',async()=>{throw {body:{error:'request_timeout'}};},{silent:true});
+ assert.equal(accepted,false);const s=h.api.getBurrowSnapshot();assert.equal(s.errorOrigin,'action');assert.equal(s.error,'request_timeout');
+ assert.equal(homeFeedback(s).banner,'request_timeout');assert.equal(homeFeedback(s).notice,false);
+ assert.ok(h.store.values.get('commands').includes('claim'),'uncertain original command key stays recoverable');
+});
+test('no-cache and explicit authentication failures retain recovery; logout fences old recovery metadata',async()=>{
+ const h=storeHarness();let read=h.api.refreshBurrow();h.requests[0].reject({body:{error:'request_timeout'}});await read;
+ assert.equal(homeFeedback(h.api.getBurrowSnapshot()).banner,'request_timeout');
+ read=h.api.refreshBurrow();h.requests[1].resolve(snapshot());await read;
+ read=h.api.refreshBurrow();h.requests[2].reject({body:{error:'auth_refresh_failed'}});await read;
+ assert.equal(homeFeedback(h.api.getBurrowSnapshot()).banner,'auth_refresh_failed');
+ const old=h.api.refreshBurrow({silent:true});h.session.change('C');
+ assert.equal(h.api.getBurrowSnapshot().syncFailures,0);assert.equal(h.api.getBurrowSnapshot().errorOrigin,null);
+ h.requests[3].reject({body:{error:'request_timeout'}});await old;
+ assert.equal(h.api.getBurrowSnapshot().syncFailures,0);assert.equal(h.api.getBurrowSnapshot().syncError,null);
 });
 test('Home read deadline cannot cancel a pending payment or durable command',async()=>{
   const h=storeHarness({cached:true}),payment=deferred();

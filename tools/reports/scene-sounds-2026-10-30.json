@@ -1,0 +1,35 @@
+{
+  "date": "2026-10-30",
+  "status": "client_implemented_verified_with_platform_limits",
+  "authorization": "User approved visible-ongoing-only Digging, no added Sent clink, first-only Game sound/confetti, unchanged Affection heart burst and natural chest/gift audio tails; requested minimal nonblocking playback. No API/database or production deployment requested.",
+  "changes": {
+    "digging": "Native loop only while the real AdventureProgressScreen is focused with remaining time > 0; cleanup on blur/unmount/zero, global sound-off, background, private-audio focus or identity change. No tick-driven replay, background adventure sound or change to deadlines.",
+    "affection": "One heartbeat when durable queued intent enters the existing sending/heart-flight phase; no additional Sent clink and no response-triggered repeat. Receive plays one clink at the original 960ms heart-burst activation, not per aggregated message.",
+    "game": "Existing account/pair/round viewed facts captured before their unchanged viewed write. Confetti and clink share one committed first presentation; already-viewed results, History, focus revisits and remounts never repeat. Rerenders cannot erase or restart the current first ceremony. No additional business persistence, results calculation or reward change.",
+    "treasure": "The shared existing open guard invokes sparkle/woodland exactly at actual chest/gift opening, never on entry/Claim or empty gift pool. Entire Adventure completion route owns the audio, allowing the 1.42s/1.32s tail beyond the unchanged 1.2s reveal and intermediate child transitions; actual route exit still stops playback.",
+    "resources": "Four tiny short-effect native players prepared silently in separate idle turns; at most one fifth on-demand Digging player. Short events only use loaded players, skip unavailable audio, never wait/create players on a click, queue delayed cues or subscribe to per-frame playback status. Native rewind completions older than 120ms are dropped without a deadline timer. Native loop replaces JS timers. No audio readiness gate or network request.",
+    "mixing": "Existing legal foreground mixWithOthers / playsInSilentMode:false policy; do not stop/rebuild/duck BGM. Existing sound preference, identity and private-audio focus are reused. Global background/mute/private focus disposes own players, preserving only a still-visible loop desire for resumption; one-shots never resume. Late native seek callbacks are fenced by owner/generation/epoch.",
+    "scope": "No package/native dependency, source audio editing, database/API, ownership, quotas, notifications, wallet, reward or business-animation timing changes. User-deleted unused Bubble Message asset remains deleted; two supplied new MP3s are referenced, not regenerated."
+  },
+  "validation": {
+    "domain": {"passed": 1517, "failed": 0, "log": "/private/tmp/burrow-scene-sound-domain.log", "durationMs": 1138492.627042, "sequence": "Full gate before the final 120ms native-rewind age guard; final bank/hook delta including that guard separately passed all nine tests below."},
+    "targeted": {"passed": 160, "failed": 0, "log": "/private/tmp/burrow-scene-sound-targets-final.log", "includes": "real bank/hook lifecycle; actual GameRoomScreen first/repeat/history; Affection delivery/inbox; Adventure claim/reveal; BGM and existing coin feedback; composition and asset references"},
+    "finalAudioLifecycleDelta": {"passed": 9, "failed": 0, "log": "/private/tmp/burrow-scene-sound-bank-delivery.log"},
+    "mobileTypes": {"passed": true, "log": "/private/tmp/burrow-scene-sound-types-delivery.log"},
+    "countsNote": "Targeted tests overlap the domain gate; counts are not additive unique tests. The old reward-motion fixture was updated to follow the already-approved shared FriendTextPanel reveal rather than require a direct AdventureReveal import on the encounter card; equivalent entrance assertions remain.",
+    "native": {
+      "status": "passed_scoped_native_playback_and_navigation_checks",
+      "device": "Novame Home Edge QA / iOS 26.2 / D352C5DA-70B9-4875-96C0-0BA7EEF38CEC",
+      "app": "com.novame.coreentryqa, isolated minified/Hermes shell, 34 bundled assets; real scene bank/hooks, expo-audio, native stack and AdventureProgressScreen; synthetic adventure, no authenticated API or real account",
+      "buildLog": "/private/tmp/burrow-scene-sound-native-delivery-build.log",
+      "evidence": "outputs/scene-sound-2026-10-30/native-result.json",
+      "actualPlayback": "Heartbeat/clink/sparkle/woodland all loaded, playing and advancing at their 220ms samples; BGM continuously playing and advancing from 6.07s through 12.77s across these cues. Native short clips finish naturally. Cold unprepared heartbeat skipped rather than queued in the earlier run; final warm run verified actual heartbeat playback.",
+      "actualLoop": "Real ongoing route shows Digging native loop loaded/playing at 1.159s. After native back, snapshot within about 98ms shows no playing Digging. Mute and private-focus snapshots stop all scene players; restoring each resumes only the still-visible loop. Final back stops it again. BGM remains playing throughout scene sound start/stop.",
+      "cleanup": "QA app terminated and task simulator restored to its original shutdown state. Local QA evidence retained; not deployed or committed.",
+      "limits": "Simulator does not validate physical loudness, speaker mix, silent-switch behavior or gapless looping perception. No Android native, production account, every-page native or whole-App FPS/zero-jank claim. Native backgrounding has controller/lifecycle regression coverage, not an additional final physical-device experiment. Cold simulator/service startup was slow; initial QA-only audio spy had a resolver recursion and was repaired separately from production source. Existing shell includes unrelated native SDK warnings; no clean-zero-error log claim."
+    },
+    "androidExport": {"status": "stopped_optional_full_export_not_counted_as_pass", "reason": "Stopped only this task's verified export process to avoid extending host-load delays; iOS production bundle, source asset references and types passed. No Android-native claim.", "log": "/private/tmp/burrow-scene-sound-android-build.log"}
+  },
+  "delivery": {"clientReloadRequired": true, "apiRequired": false, "databaseRequired": false, "appPublished": false, "vercelDeployed": false, "gitCommitted": false},
+  "documentation": "docs/burrow-development-standards.md version 1.57, sections 2.4, 10 and 10.2"
+}

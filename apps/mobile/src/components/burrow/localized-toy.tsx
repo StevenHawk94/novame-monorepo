@@ -121,7 +121,7 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
     costumeSource&&typeof costumeSource==='object'&&'uri' in costumeSource?costumeSource.uri:null);
   const face=useImage(quality==='full'?photoUri:null),faceBounds=dollFaceBounds(asset);
   const padding=Math.max(TOY_TEXTURE_PADDING,Math.ceil(asset.height*.18+(faceBounds[2]-faceBounds[0])*.18));
-  const key=`squishy-v4-face-mask:${JSON.stringify(asset.source)}:${asset.width}:${asset.height}:${padding}:${photo?.id??'empty'}:${photo?.updatedAt??''}`;
+  const key=`squishy-v4-face-mask:${JSON.stringify(asset.source)}:${asset.width}:${asset.height}:${faceBounds.join(',')}:${padding}:${photo?.id??'empty'}:${photo?.updatedAt??''}`;
   const [texture,setTexture]=useState<Texture|null>(()=>{
     const image=retainTexture?textureCache.get(key):null;return image?{key,image}:null;
   });

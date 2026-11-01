@@ -23,6 +23,7 @@ import { releaseCoinReward } from '@/lib/coin-reward-store';
 import { usePageBackGesture } from '@/lib/use-page-back-gesture';
 import { recordRatingMilestone, registerInlineAffectionRating } from '@/lib/official-rating-milestones';
 import { registerOverlay } from '@/lib/overlay-presence';
+import { useSceneSounds } from '@/lib/use-scene-sounds';
 
 function sendErrorMessage(error:unknown){
   const failure=error as {message?:string;body?:{error?:string}};
@@ -33,6 +34,7 @@ function sendErrorMessage(error:unknown){
 }
 
 export function AffectionDetailScreen({ type }: { type: AffectionType }) {
+  const sounds=useSceneSounds(),sounded=useRef<string|null>(null);
   const { data, receivedAt } = useBurrow(false,'affection');
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
@@ -53,6 +55,12 @@ export function AffectionDetailScreen({ type }: { type: AffectionType }) {
   const ready = !!data?.partner;
   const dailyUsed = freeAffectionUsedToday(data, data ? Date.parse(data.serverNow) + Math.max(0, burrowClock() - receivedAt) : 0);
   usePageBackGesture(phase !== 'sending');
+
+  useEffect(()=>{
+    if(phase==='sending'&&operation.current&&sounded.current!==operation.current){
+      sounded.current=operation.current;sounds.play('heartbeat');
+    }
+  },[phase,sounds.play]);
 
   useEffect(() => {
     if ((server === 'queued' || server === 'success') && transitEnded) {

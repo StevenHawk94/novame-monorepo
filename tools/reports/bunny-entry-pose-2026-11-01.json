@@ -1,0 +1,62 @@
+{
+  "date": "2026-11-01",
+  "status": "client_pose_fix_verified_not_published",
+  "authority": "User approved the diagnosed fixed-pose versus cycle-zero ear mismatch fix and continuity checks for first Home guide and Partner Room. Open ears were explicitly acceptable. No server, migration, App or EAS release in this task.",
+  "cause": "The paused native renderer evaluated staticPose=true as upright ears, but staticPose=false at unchanged seconds=0 as open ears. Native paint readiness could therefore rotate each ear by 16 degrees while the animation clock was stopped. The unrotated Image underlay also differed from the native cycle-zero geometry.",
+  "implementation": {
+    "fixedPose": "evaluateBunnyMotion(any phase, true) now equals evaluateBunnyMotion(0), including ears -16/+16 degrees, no body lift and no tail displacement. Reduced Motion remains stopped at this canonical pose.",
+    "underlay": "Only the native animation-entry StaticOutfitBunny opts into entryPose. Existing ear Image layers rotate around scaled source pivots using the same evaluator; no extra asset, view, decode, snapshot, cache or dependency. Shop/Collection raw static and composite previews remain unchanged.",
+    "coldReadinessRecovery": "The initial native check can exhaust its bounded attempts before a cold surface is ready. Changing active now re-enters the same guarded check only if not yet painted, so guide dismissal can recover. Already-painted canvases still exit without another snapshot or decode. No recurring timer or extra startup wait.",
+    "preserved": "Same canvas instance, resource keys, source images, native safety probe/async snapshot, per-attempt bounded readiness budget, UI-thread clock, phase retention, one-second interaction-idle scheduling, startup priorities and all business rules.",
+    "sourceHashes": {
+      "apps/mobile/src/lib/bunny-idle-motion.ts": "a51728e1556c6de6dd6a80288e10782da703f763c44ee2490bec1fd9c76624a2",
+      "apps/mobile/src/components/burrow/outfit-bunny.tsx": "a8b6b77a773317f0ed5f0aec225c3dbeac3246e5e00f5aaed98a0974963bbf73",
+      "apps/mobile/src/components/burrow/outfit-bunny-native.tsx": "d7e66b8409447dc19f9c49ee7a7ccc2a5877cb796a4c914fb7925d0e396a0062"
+    }
+  },
+  "checks": {
+    "targeted": {"command": "node --test tools/test-bunny-idle.cjs tools/test-dual-bunny.cjs tools/test-home-room-guide.cjs tools/test-partner-room.cjs", "passed": 51, "failed": 0},
+    "domain": {"command": "pnpm test:domain-isolation", "passed": 1775, "failed": 0},
+    "mobileTypes": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "diffWhitespace": "Passed for the task runtime, test and standards files.",
+    "coverage": [
+      "Complete fixed pose equals cycle zero across six phases; every body/head/ear/tail point uses the same transform.",
+      "Existing Image versus native pivot geometry matches within 1e-9 at three viewport sizes; raw static preview styles/sources/keys remain unchanged.",
+      "Native hook lifecycle checks pose before paint, after accessibility readiness, after native paint/removing fallback, during five seconds guide hold and on the first running frame.",
+      "Guide dismissal remains stopped at 999ms and running at 1000ms; no additional decode or snapshot for an already-painted canvas.",
+      "Existing background/focus/held touch/away/outfit/late Reduced Motion query tests retained; 50ms initial motion is below 0.1 degree instead of a 16 degree jump.",
+      "Full native hook lifecycle repeated with initial readiness attempts exhausted: unchanged fixed fallback, no unsafe snapshot, bounded stop, activation retries safely and restores the same complete zero pose before animation."
+    ]
+  },
+  "native": {
+    "environment": "Dedicated iPhone 13 Pro Max / iOS 26.2 simulator; existing Debug native host, dev:false minified Hermes bundle. Actual HomeArtScene, OutfitBunny, native Skia renderer, assets, preparation cache, evaluator and idle scheduler. Synthetic account/catalog/guide boolean and native navigation; no real accounts or API mutations.",
+    "fixture": "outputs/bunny-pose-2026-11-01/",
+    "sourceFreeze": "Build hashes verified unchanged across bundling and match final runtime hashes above.",
+    "observations": [
+      "Final-source cold Guide entry and held overlay retain open ears without the reported upright-to-open flash. The initial safety check did not complete while covered; activation recovered it without changing the held pose.",
+      "Cold and warm Partner Room entries show Pinky with the same initial ear outline. Warm native readiness changes fixed=true to false at seconds=0 without changing any pose field; a cold entry can retain the existing safe fallback if native readiness does not complete.",
+      "Guide dismissal returns ordinary controls and motion starts from the same open-ear pose, including final-source cold activation recovery. Earlier warm Guide run also exercised identical pose handoff.",
+      "Video crop review of both ear outlines at entry/readiness and Guide dismissal/start shows no observed duplicate-ear jump or body/tail snap."
+    ],
+    "trace": {
+      "capturedSamples": {"finalColdGuide": 1500, "finalPartnerVisits": 1231},
+      "raw": ["outputs/bunny-pose-2026-11-01/final-cold-guide.json", "outputs/bunny-pose-2026-11-01/final-partner.json"],
+      "zeroPhaseSamples": 5,
+      "allZeroPhaseSamplesExactlyEqual": true,
+      "finalColdGuidePaintReadyAfterDismissMs": 475,
+      "finalColdGuideMovementAfterDismissMs": 1502,
+      "finalWarmPartnerMovementAfterMountMs": 1276,
+      "earlierWarmGuideMovementAfterDismissMs": 1077,
+      "firstChangedFrameSeconds": 0.016666667,
+      "firstChangedFrameLeftEarDegrees": -15.995126616,
+      "notes": "Movement times include native readiness, navigation and frame scheduling; they are not new delay constants. Trace is an ignored QA-only UI-runtime evaluator wrapper, not shipped per-frame JS instrumentation. Recording is pose evidence, not a formal FPS/GPU benchmark."
+    },
+    "limits": [
+      "An initial diagnostic cold Guide run exposed exhausted native readiness attempts without recovery on dismissal; the final active-dependency fix recovered that exact case. Final cold Guide remained geometrically fixed through paint confirmation, then animated normally. Native registration/snapshot protections remain required.",
+      "The final process-first cold Partner visit retained its safe fixed pose; its subsequent cached reentry painted and animated. Earlier source-equivalent motion/underlay checks exercised cold Partner suite loading after Skia initialization. This task does not remove the original readiness attempt cap or certify every cold device completes native readiness. No unsafe snapshot or unconditional Canvas swap was introduced to hide that boundary.",
+      "The QA-only trace is capped at 1500 samples per process; the cold Guide trace covers over 25 seconds of animation before truncation. Unit lifecycle tests cover full loop/pause/resume separately.",
+      "No physical iOS device, Android GPU, old binary without Skia, complete authenticated onboarding flow or all-device zero-slow-frame certification in this task. No change to the previous startup-stress slow-frame limits."
+    ]
+  },
+  "release": "Client JS only. Reload Metro or include in a future client build; no new native module, database migration or API/Admin deployment required. Existing unrelated worktree edits preserved."
+}

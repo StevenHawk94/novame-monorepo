@@ -17,6 +17,7 @@ import { pageTouchStartX, shouldStartEdgeBack } from '@/lib/page-edge-gesture';
 import { uiWorkPriority } from '@/lib/ui-work-priority';
 import { markInteractionTiming } from '@/lib/interaction-timing';
 import { AnimatedTabScene } from './retained-tab-scene';
+import { getHomeEntryState, markHomeEntryAsset, revokeHomeEntryInput, subscribeHomeEntry } from '@/lib/home-entry-readiness';
 
 type Transition = {
   from: string; to: string; direction: 'open' | 'close'; offset: Animated.Value; width: number;
@@ -216,6 +217,25 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
   const destination = gestureDestination ?? selected;
   const destinationInteractive = focused && (!transition || transition.direction === 'close');
   const footerInteractive = destinationInteractive && (destination === home || state.routes.find(route=>route.key===destination)?.name === 'quests');
+  const inputReady = destinationInteractive && (!settling || !!gestureDestination);
+  const destinationName = state.routes.find(route => route.key === destination)?.name;
+  useLayoutEffect(() => {
+    if (!inputReady) return;
+    let markedAttempt: number | undefined;
+    const mark = () => {
+      const entry = getHomeEntryState();
+      if (entry.pending && ((entry.target === 'home' && destinationName === 'index')
+        || (entry.target === 'friends' && destinationName === 'friends'))) {
+        markedAttempt = entry.attempt;
+        markHomeEntryAsset('tabs-input', entry.attempt);
+      }
+    };
+    // Share the exact hit-testing condition, not another unlock timer or a
+    // full readiness subscription that redraws the navigator for every image.
+    mark();
+    const unsubscribe = subscribeHomeEntry(mark);
+    return () => { unsubscribe(); if (markedAttempt !== undefined) revokeHomeEntryInput(markedAttempt); };
+  }, [inputReady, destinationName]);
   return <NavigationContent><View style={styles.root}>
     {state.routes.map(route => {
       if (!mounted.current.has(route.key)) return null;
@@ -229,7 +249,7 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
       return <AnimatedTabScene key={route.key} collapsable={false}
         onLayout={() => { painted.current.add(route.key); }}
         {...(top && canExit ? pan.panHandlers : {})}
-        pointerEvents={outgoing && focused ? 'box-only' : route.key === destination && destinationInteractive && (!settling||!!gestureDestination) ? 'auto' : 'none'}
+        pointerEvents={outgoing && focused ? 'box-only' : route.key === destination && inputReady ? 'auto' : 'none'}
         accessibilityElementsHidden={!top} importantForAccessibility={top ? 'auto' : 'no-hide-descendants'}
         style={[styles.scene, { opacity: visible ? 1 : 0, zIndex: level * 2,
           bottom: withFooter ? footerHeight : 0, transform: [{ translateX: offset }] }]}

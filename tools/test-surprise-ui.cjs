@@ -58,7 +58,7 @@ function harness(options={}){
   '@/lib/surprise-preparation':{acquirePreparedSurpriseAudio:()=>options.lease,preparedSurprise:()=>options.prepared,prepareSurprise:async(_scope,item)=>({item,media:await api.loadSurpriseMedia()}),inspectSurpriseAudio:async()=>options.fileDuration??recordStatus.durationMillis??12000},
   '@/lib/surprise-media-cache':{pinSurpriseMedia:()=>()=>{}},
   './surprise-art':{SurprisePortrait:'Portrait'},'./surprise-camera':{SurpriseCamera:'Camera'},'./surprise-rain':{SurpriseRain:'Rain'},
-  './surprise-playback-overlay':{SurprisePlaybackOverlay:'PlaybackOverlay',SurprisePlaybackSurface:'PlaybackSurface',SURPRISE_PLAYBACK_SCRIM:'rgba(0,0,0,0.5)'},
+  './surprise-playback-overlay':{SurprisePlaybackOverlay:'PlaybackOverlay',SurprisePlaybackSurface:'PlaybackSurface',SURPRISE_PLAYBACK_SCRIM:'rgba(0,0,0,0.8)'},
   './surprise-history':{SurpriseHistory:'History'},
   './surprise-frame-picker':{SurpriseFramePicker:'FramePicker'},
   '@/lib/surprise-frame-assets':{SURPRISE_FRAME_OPTIONS:Object.keys(require('../apps/mobile/src/lib/surprise-frame-geometry.json')).map(id=>({id})),surpriseFrameName:id=>id[0].toUpperCase()+id.slice(1)},

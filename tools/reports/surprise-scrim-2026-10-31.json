@@ -1,0 +1,41 @@
+{
+  "date": "2026-10-31",
+  "status": "complete_client_only",
+  "authority": "User explicitly requested only the Surprise playback backdrop be pure black at80% opacity for preview and delivered playback; all other effects and behavior unchanged.",
+  "change": {
+    "file": "apps/mobile/src/components/burrow/surprise-playback-overlay.tsx",
+    "constant": "SURPRISE_PLAYBACK_SCRIM",
+    "before": "rgba(0,0,0,0.5)",
+    "after": "rgba(0,0,0,0.8)",
+    "runtimeDiff": "One changed color value only,1 insertion/1 deletion.",
+    "scope": "Quick preview, draft playback preview, received playback and existing loading surface reuse the same constant and exactly one scrim.",
+    "unchanged": "Rain/portrait alpha, media playback, audio, timing, controls, preview guides, completion cards, routes, send/receive/authorization and economy remain unchanged. Existing unrelated worktree edits preserved."
+  },
+  "verification": {
+    "targeted": {
+      "command": "node --test tools/test-surprise-playback-overlay.cjs tools/test-surprise-picker.cjs tools/test-surprise-ui.cjs",
+      "passed": 61,
+      "failed": 0
+    },
+    "domainIsolation": {
+      "command": "pnpm test:domain-isolation",
+      "passed": 1718,
+      "failed": 0,
+      "skipped": 0
+    },
+    "mobileTypes": {
+      "command": "pnpm --filter @novame/mobile exec tsc --noEmit",
+      "exitCode": 0
+    },
+    "diffCheck": "git diff --check passed",
+    "limits": "Component/style and flow regressions, no new simulator/physical-device visual or performance certification for this single color-value change."
+  },
+  "release": {
+    "apiRequired": false,
+    "migrationRequired": false,
+    "deployed": false,
+    "appPublished": false,
+    "activation": "Metro reload or subsequent client build; no new native code."
+  },
+  "standards": "docs/burrow-development-standards.md v1.76"
+}

@@ -235,7 +235,7 @@ export function fetchFriends(options?: { force?: boolean }): Promise<FriendsStat
 export async function addFriend(
   code: string,
   opts?: { relationship?: string; relationshipSince?: string; deferRefresh?: boolean },
-): Promise<{ ok: boolean; error?: string; pairedName?: string; partner?: PairingStatus['partner'] }> {
+): Promise<{ ok: boolean; error?: string; pairedName?: string; partner?: PairingStatus['partner'];pairVersion?:string }> {
   const epoch = sessionEpoch();
   const { data: sess } = await supabase.auth.getSession();
   if (epoch !== sessionEpoch()) return { ok: false, error: 'no_session' };
@@ -272,7 +272,7 @@ export async function addFriend(
     // Cache/entitlement reads must not delay its success presentation.
     if (!opts?.deferRefresh) await refresh;
     if (epoch !== sessionEpoch() || userId !== sessionUserId()) return { ok: false, error: 'no_session' };
-    return { ok: true, pairedName: data.pairedName, partner: data.partner ?? null };
+    return { ok: true, pairedName: data.pairedName, partner: data.partner ?? null,...(data.pairVersion?{pairVersion:data.pairVersion}:{}) };
   } catch (err) {
     const e = (err as { body?: { error?: string } })?.body?.error;
     return { ok: false, error: e || 'network' };
@@ -1084,6 +1084,9 @@ export async function unsetPairing(): Promise<boolean> {
     const data = await apiClient.delete<{ success?: boolean }>('/api/friends/pair', { userId });
     if (!data.success || epoch !== sessionEpoch() || userId !== sessionUserId()) return false;
     invalidatePairingCache();
+    // This DELETE is authenticated confirmation, unlike fetchedAt:0 cache
+    // invalidation. Success-page continuations must revoke immediately too.
+    publishPairingStatus({paired:false,partner:null,fetchedAt:Date.now()});
     return true;
   } catch {
     return false;

@@ -14,7 +14,7 @@ for(const relative of roots){const source=path.join(root,relative),target=path.j
  fs.cpSync(source,target,{recursive:true,filter:file=>{
   if(file===source)return true;const name=path.basename(file);
   assert.ok(!fs.lstatSync(file).isSymbolicLink(),`Unexpected symlink: ${path.relative(root,file)}`);
-  return !forbidden.has(name)&&!name.startsWith('.env')&&!/\.(?:p8|keystore|ipa|apk|aab|log|tsbuildinfo)$/.test(name);
+  return !forbidden.has(name)&&name!=='.DS_Store'&&!name.startsWith('.env')&&!/\.(?:p8|keystore|ipa|apk|aab|log|tsbuildinfo)$/.test(name);
  }});
 }
 const project={projectId:'prj_uQSVQISOpSpHUgV6sjO4NEqaDASH',orgId:'team_LqL9kutCs8amcePuwOnyqrlO',projectName:'novame-monorepo-admin'};

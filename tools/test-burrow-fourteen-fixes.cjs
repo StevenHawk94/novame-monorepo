@@ -27,7 +27,7 @@ test('vibration confirmation survives process reload, is account isolated, and i
  assert.equal(restarted.touchVisualOnly(null),false);platform.isPad=true;assert.equal(restarted.touchVisualOnly(null),true);
  platform.OS='android';assert.equal(restarted.touchVisualOnly({hasVibrator:false}),true);assert.equal(restarted.touchVisualOnly({hasVibrator:true}),false);
 });
-function entryHarness({seen=false,remaining=1,meta=true,version=3,sameDomain=true,sendAllowed,sendHasPlus}={}){
+function entryHarness({seen=false,remaining=1,meta=true,version=3,sameDomain=true,sendAllowed,sendHasPlus,paired=true}={}){
  const h=hooks(),time=clock(),routes=[];let focused=true,scope='A:B:pair';
  const state={scope,meta:meta?{version,sameDomain,remaining,hasPlus:false,sendAllowed,sendHasPlus}:null};
  const {TouchNoteEntry}=load('apps/mobile/src/components/burrow/touch-note-entry.tsx',{
@@ -38,11 +38,16 @@ function entryHarness({seen=false,remaining=1,meta=true,version=3,sameDomain=tru
    touchDraft:()=>null,touchRecording:()=>null,refreshPlushieTouch:async()=>{}},
   './touch-note-ui':{TouchNoteButton:'Action',TouchNoteDialog:'Dialog',TouchNoteIcon:'Icon',touchNoteStyles:{}},
   './touch-note-entry-label':{TouchNoteEntryLabel:'EntryLabel'},
+  '@/lib/partner-pairing':{requirePartner:()=>{if(paired)return false;routes.push('pairing');return true;}},
  },time.globals);
  const render=()=>h.render(()=>TouchNoteEntry({scope,pairVersion:'pair'}));
  const press=label=>{const t=render(),b=nodes(t).find(n=>n.props.label===label||n.props.accessibilityLabel===label);assert.ok(b,label);b.props.onPress();return render();};
  render();return {h,time,routes,state,render,press,focus:v=>{focused=v;render();}};
 }
+test('solo photo entry routes only to the common pairing controller before quota or recording checks',()=>{
+ const q=entryHarness({paired:false,seen:true});q.press('Touch Note');assert.deepEqual(q.routes,['pairing']);
+ assert.equal(nodes(q.render()).find(n=>n.type==='Dialog').props.visible,false);q.h.unmount();
+});
 test('first-use/quota dialogs remain on original Plushie; only explicit Start or returning valid quota navigates to recorder',()=>{
  const q=entryHarness();q.press('Touch Note');assert.equal(q.routes.length,0);assert.equal(nodes(q.render()).find(n=>n.type==='Dialog').props.visible,true);
  nodes(q.render()).find(n=>n.type==='Dialog').props.onClose();q.render();assert.equal(q.routes.length,0);

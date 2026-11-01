@@ -19,6 +19,7 @@ import { sessionEpoch } from '@/lib/session-lifecycle';
 import { releaseCoinReward, setNextCoinRewardOrigin } from '@/lib/coin-reward-store';
 import { usePageBackGesture } from '@/lib/use-page-back-gesture';
 import { haptics } from '@/lib/haptics';
+import {useMonsterAttackSound} from '@/lib/use-monster-attack-sound';
 import { registerOverlay } from '@/lib/overlay-presence';
 import { MonsterArtwork } from './monster-artwork';
 import { playMonsterImpact, resetMonsterImpact } from '@/lib/monster-impact';
@@ -108,7 +109,9 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
  const victoryEntered=useCallback(()=>{
   if(alive.current&&focusRef.current&&foregroundRef.current&&epoch===sessionEpoch()&&phaseRef.current==='result')setResultReady(true);
  },[epoch]);
- usePageBackGesture(true);
+ // Horizontal attacks own the whole arena while fighting. Other phases
+ // retain their normal gesture; existing button visibility stays unchanged.
+ usePageBackGesture(phase!=='battle');
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;request.current++;runOnUI(resetMonsterImpact)(shake,white);
   if(attempt.current&&!rewardShown.current)releaseCoinReward(`release-ui:${attempt.current.idempotencyKey}`);
  };},[]);
@@ -222,10 +225,12 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
    setTarget(null);resetHeart();setCompletion(null);setResultReady(false);setResultMeasured(false);rewardShown.current=false;attempt.current=null;
    scale.value=1;runOnUI(resetMonsterImpact)(shake,white);setPhase('battle');void haptics.medium();
  }
+ const attackSound=useMonsterAttackSound();
  const landSwipe=()=>{
   if(!current()||!foregroundRef.current||phaseRef.current!=='battle'||hitsRef.current>=ATTACKS)return;
   const next=++hitsRef.current;setHits(next);
   runOnUI(playMonsterImpact)(shake,white);
+  attackSound();
   scale.value=withSpring(scaleForHits(next),{damping:13,stiffness:210,mass:.65});
   if(next===20){setPhase('finalWords');void haptics.heavy();}else void haptics.light();
  };

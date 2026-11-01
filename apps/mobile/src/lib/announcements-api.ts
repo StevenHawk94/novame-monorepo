@@ -20,6 +20,8 @@ async function flushReads(userId:string){
   }catch{return;}
  }
 }
+export const closedAnnouncementIds = (userId:string):string[] => reads(userId).closed.slice(-500);
+export const flushAnnouncementReads = flushReads;
 
 export type Announcement = {
   id: string;
@@ -71,7 +73,7 @@ export async function fetchUnreadAnnouncement(
   }
 }
 
-async function prefetchImageBeforeDeadline(uri: string): Promise<boolean> {
+async function prefetchImageBeforeDeadline(uri: string, timeoutMs = IMAGE_PRELOAD_TIMEOUT_MS): Promise<boolean> {
   let timeoutId: ReturnType<typeof setTimeout> | null = null;
   try {
     return await Promise.race([
@@ -80,12 +82,26 @@ async function prefetchImageBeforeDeadline(uri: string): Promise<boolean> {
         : ExpoImage.prefetch(uri, 'disk').then(Boolean)
       ).catch(() => false),
       new Promise<boolean>((resolve) => {
-        timeoutId = setTimeout(() => resolve(false), IMAGE_PRELOAD_TIMEOUT_MS);
+        timeoutId = setTimeout(() => resolve(false), Math.max(0, timeoutMs));
       }),
     ]);
   } finally {
     if (timeoutId) clearTimeout(timeoutId);
   }
+}
+
+/** A launch signal has already established eligibility. Do not refetch the
+ * announcement or trust a different previously prepared revision. */
+export async function prepareAnnouncementImage(userId:string, announcement:Announcement, timeoutMs:number):Promise<Announcement|null>{
+  const imageUrl=announcement.image_url?.trim();
+  if(!imageUrl||sessionUserId()!==userId||reads(userId).closed.includes(announcement.id)||timeoutMs<=0)return null;
+  const prepared=preparedByUser.get(userId);
+  if(prepared&&JSON.stringify(prepared)===JSON.stringify(announcement))return announcement;
+  enqueueR2Image(imageUrl,-200);
+  if(!await prefetchImageBeforeDeadline(imageUrl,timeoutMs))return null;
+  if(sessionUserId()!==userId||reads(userId).closed.includes(announcement.id))return null;
+  preparedByUser.set(userId,announcement);
+  return announcement;
 }
 
 /**

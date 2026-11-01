@@ -12,7 +12,8 @@ import { fetchMajorUpdateBootstrap, type AdventureDisplay, type MajorUpdateBoots
 import { mergeAdventureArrival } from './adventure-arrival';
 import { withDeadline, HOME_BOOTSTRAP_TIMEOUT_MS } from './async-lifecycle';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
-import { clearBurrowSnapshot, persistBurrowSnapshot, persistBurrowWallet, readBurrowSnapshot, persistBurrowActionKeys, readBurrowActionKeys } from './burrow-cache';
+import { clearBurrowSnapshot, persistBurrowSnapshot, persistBurrowWallet, readBurrowSnapshot, persistBurrowActionKeys, readBurrowActionKeys,persistBurrowNotificationIndex } from './burrow-cache';
+import {clearNotificationContent} from './notification-content-cache';
 import { syncCoinWallet, useCoinBalance, setCoinRewardReconciler, subscribeCoinWallet, getConfirmedCoinWallet, getCoinRewardSnapshot } from './coin-reward-store';
 import type { DailyPlusBonusState } from './daily-plus-bonus';
 import { createRoomEditQueue, sameRoomScope } from './room-edit-queue';
@@ -51,9 +52,12 @@ import { createLoveNoteOutbox } from './love-note-outbox';
 import { configureJournal,observeJournalAppState } from './couple-journal';
 import { kLoveNoteOutbox } from '../shared/storage/keys';
 import { LOVE_NOTE_PREFIX } from './love-note-model';
+import {configureRoomPhotoDisplay} from './room-photo-display';
+import {currentFramePhotoFor} from './current-room-photo';
 
-type State = { data: MajorUpdateBootstrap | null; loading: boolean; busy: boolean; error: string | null; syncError: string | null; receivedAt: number; pairInvalidated: boolean };
-let state: State = { data: null, loading: false, busy: false, error: null, syncError: null, receivedAt: 0, pairInvalidated: false };
+type State = { data: MajorUpdateBootstrap | null; loading: boolean; busy: boolean; error: string | null; errorOrigin:'read'|'action'|null; syncError: string | null; syncFailures:number; receivedAt: number; pairInvalidated: boolean };
+let state: State = { data: null, loading: false, busy: false, error: null, errorOrigin:null, syncError: null, syncFailures:0, receivedAt: 0, pairInvalidated: false };
+let pairGeneration=0;
 let pendingPersistence: ReturnType<typeof InteractionManager.runAfterInteractions> | null = null;
 let persistenceTimer: ReturnType<typeof setTimeout> | null = null;
 let persistNotBefore = 0;
@@ -100,6 +104,10 @@ let musicToken = 0;
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const subscribeBurrowSnapshot=subscribe;
 const publish = (patch: Partial<State>) => {
+  // Keep read recovery separate from commands even when both use the same
+  // timeout code. Display metadata is transient and never persisted as fact.
+  if ('error' in patch) patch.errorOrigin=patch.error?patch.errorOrigin??'action':null;
+  if ('syncError' in patch&&patch.syncError===null) patch.syncFailures=0;
   if(patch.data){
     patch.data = { ...patch.data, profile: projectAccountProfile(patch.data.profile) };
     patch.data = questProgress.project(patch.data);
@@ -135,9 +143,11 @@ const publish = (patch: Partial<State>) => {
     // already shared their unchanged large branches in interruptible slices;
     // those references are O(1) here. Local intents never wait on that work.
     patch.data=shareBurrowSnapshot(state.data,patch.data)!;
+    persistBurrowNotificationIndex(patch.data);
   }
   if (Object.entries(patch).every(([key,value]) => Object.is(state[key as keyof State],value))) return;
   state = { ...state, ...patch };
+  if('data' in patch||'pairInvalidated' in patch)configureRoomPhotoDisplay(state.data,state.pairInvalidated,scheduleBurrowRefresh);
   if('data' in patch)configureAvatarPair(state.data?.profile??null,state.data?.partner??null);
   listeners.forEach(listener => { try { listener(); } catch { console.warn('[burrow/observer]', 'notification_failed'); } });
 };
@@ -273,7 +283,7 @@ export async function enqueueFramePhoto(data:MajorUpdateBootstrap,ownerId:string
   const preview={id:`local-frame-${key}`,ownerId,kind:'frame' as const,updatedAt:new Date().toISOString()};
   await keepRoomPhotoPreview(preview,`data:image/jpeg;base64,${base64}`);
   if(!matches()){invalidateRoomPhotoCache(preview);throw Error('photo_session_changed');}
-  const current=state.data!.roomPhotos.find(p=>p.ownerId===ownerId&&p.kind==='frame');
+  const current=currentFramePhotoFor(state.data!.roomPhotos,ownerId);
   const previous=current&&!current.id.startsWith('local-frame-')?current:
     pending.map(job=>framePhotoOutbox.serverPhoto(job)??job.previous).find(Boolean);
   try{framePhotoOutbox.enqueue({...scope,key,ownerId,toyId:'',base64,preview,previous});}
@@ -639,11 +649,15 @@ coinOperations.subscribeSettled(({operation,receipt,error})=>{
     const data=state.data,p=operation.payload;
     if(!data||data.profile.id!==operation.owner||operation.owner!==sessionUserId()||state.pairInvalidated
       ||p.partnerId!==(data.partner?.id??null)||p.pairVersion!==(data.pairVersion??null))return;
-    const result=receipt as {completedAt?:string}|undefined;
+    const result=receipt as {completedAt?:string;careCadence?:string;localDate?:string;nextAt?:string}|undefined;
     if(result?.completedAt&&Number.isFinite(Date.parse(result.completedAt))&&data.roomCare?.version===2){
       const side=p.ownerId===data.profile.id?'own':'partner',room=data.roomCare[side];
-      if(room){const lastAt=result.completedAt,nextAt=new Date(Date.parse(lastAt)+12*3600000).toISOString();
-        publish({data:mergeRoomCare(data,{...data,roomCare:{...data.roomCare,[side]:{...room,[String(p.careAction)]:{lastAt,nextAt}}}})});}
+      if(room){const lastAt=result.completedAt,daily=result.careCadence==='daily'&&result.localDate===p.localDate
+          &&typeof result.nextAt==='string'&&Number.isFinite(Date.parse(result.nextAt));
+        const nextAt=daily?result.nextAt!:new Date(Date.parse(lastAt)+12*3600000).toISOString();
+        if(data.roomCare.cadence!=='daily'||daily)
+          publish({data:mergeRoomCare(data,{...data,roomCare:{...data.roomCare,...(daily?{cadence:'daily' as const}:{}),[side]:{...room,[String(p.careAction)]:{
+            lastAt,nextAt,...(daily?{usedDate:result.localDate,lastEconomicDate:result.localDate}:{})}}}})});}
     }
     if(error)showBurrowToast('This care could not be saved. Please try again.');
     scheduleBurrowRefresh();return;
@@ -794,7 +808,7 @@ export function burrowErrorMessage(code: string): string {
     feature_disabled: 'This update is not available yet. Please refresh or return to Home.',
     insufficient_balance: 'You don’t have enough coins for this item yet.',
     cooldown_active: 'Your next free gesture isn’t ready yet. Refresh to see the time.',
-    care_cooldown: 'Your bunny or flower is happy now. Come back in 12 hours.',
+    care_cooldown: 'Your bunny or flower has already been cared for. Please try again later.',
     already_full: 'Your bunny has everything it needs for now.',
     already_owned: 'That item is already owned, or waiting to be opened.',
     plus_required: 'This little extra needs Burrow Plus.',
@@ -891,6 +905,8 @@ function restore() {
   }
 }
 const persistKeys = () => { const owner = sessionUserId(); if (owner) persistBurrowActionKeys(owner, pendingKeys); };
+/** Revocation fence only; a presentation receipt cannot grant room readiness. */
+export const burrowPairGeneration=()=>pairGeneration;
 /** Adopt a confirmed first-pair identity, without inventing entitlements or
  * treating unprepared private content as ready. Fence older Solo reads. */
 export function confirmBurrowPair(owner:string,partner:{userId:string;displayName:string;avatarUrl?:string;isDefaultAvatar?:boolean},pairVersion:string,
@@ -906,7 +922,14 @@ export function confirmBurrowPair(owner:string,partner:{userId:string;displayNam
   persistWhenIdle();return true;
 }
 /** Drop private pair data immediately; late snapshots cannot restore it. */
-export function invalidateBurrowPair({ retainSolo = false }: { retainSolo?: boolean } = {}) {
+export function invalidateBurrowPair({ retainSolo = false, revalidate = false }: { retainSolo?: boolean; revalidate?: boolean } = {}) {
+  // Adopting a first partner from a personal Solo DTO is not revocation of a
+  // just-confirmed presentation receipt. Unpair/reset always advances it.
+  // A broadcast is a privacy invalidation, not an authenticated unpair. Keep
+  // clearing ALL private data below; only the success-presentation receipt
+  // survives until the authenticated reconciliation confirms the relationship.
+  if(!revalidate&&!(retainSolo&&(!state.data||!state.data.partner&&state.data.profile.id===sessionUserId())))pairGeneration++;
+  clearNotificationContent();
   gameReads.invalidate();
   // A first connection cannot expose an old partner's data: there is none.
   // Keep the user's personal scene mounted while authorization is refreshed.
@@ -934,6 +957,7 @@ export function invalidateBurrowPair({ retainSolo = false }: { retainSolo?: bool
   publish({ data: personal, loading: false, busy: false, error: null, syncError: null, receivedAt: personal ? state.receivedAt : 0, pairInvalidated: true });
 }
 subscribeSessionIdentity(() => {
+  pairGeneration++;
   photoOutbox.reset();
   framePhotoOutbox.reset();
   loveNoteOutbox.reset();
@@ -1003,7 +1027,7 @@ export function refreshBurrow({ silent = false }: { silent?: boolean } = {}) {
     // Never delay a relationship revocation. Only same-scope silent display
     // reconciliation yields to current touches/transitions; actions stay local.
     if(silent&&state.data&&state.data.profile.id===data.profile.id&&state.data.partner?.id===data.partner?.id
-      &&state.data.pairVersion===data.pairVersion&&state.data.pairAccessVerified===data.pairAccessVerified){
+      &&state.data.pairVersion===data.pairVersion&&(state.data.pairAccessVerified===data.pairAccessVerified||data.pairAccessVerified===true)){
       await yieldToUi();
       const shared=await shareSnapshotWhenIdle(state.data,data,{yield:()=>yieldToUi(0),
         valid:()=>epoch===sessionEpoch()&&requestRevision===revision&&generation===readGeneration});
@@ -1132,7 +1156,7 @@ export function refreshBurrow({ silent = false }: { silent?: boolean } = {}) {
       const fatal = ['not_paired','feature_disabled'].includes(code);
       if (fatal) clearBurrowSnapshot();
       // Cached scene stays usable. Read failures are not failed user actions.
-      publish({ syncError: code, ...(!silent || !state.data || fatal ? { error: code } : {}), ...(fatal ? { data: null, pairInvalidated: true } : {}) });
+      publish({ syncError: code, syncFailures:Math.min(2,state.syncFailures+1), ...(!silent || !state.data || fatal ? { error: code, errorOrigin:'read' as const } : {}), ...(fatal ? { data: null, pairInvalidated: true } : {}) });
       if (!fatal) retryRead();
     }
   }).finally(() => {

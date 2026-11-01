@@ -1,0 +1,58 @@
+{
+  "date": "2026-10-31",
+  "scope": "Two requested Adventure copy changes and build-time notification icon safeguards",
+  "copy": {
+    "writeFreelyRemoved": "Your partner can see this entry, including your words.",
+    "belowTapYourDay": "Finish an adventure to find new decor for your room.",
+    "hint": "14pt, centered, normal flow outside buttons; wraps on narrow screens",
+    "sharingPrivateDraftsAndSaveIntentsChanged": false,
+    "bannerChoicePositionsAndRewardRulesChanged": false
+  },
+  "iconAudit": {
+    "currentArtwork": "Sleeping bunny in burrow on warm brown background",
+    "iosSourceSha256": "df283785baec090c0c431fc22bb4671e70889a7794b4ffbecc4aac6828bc799f",
+    "iosSourceAndNativePixelSha256": "d27430eca5e70ef11e6149dd1931794433bb62adc3af405e8c97cd6922567971",
+    "currentNativeCatalogMatches": true,
+    "previous126BuildWorkspaceCatalogMatches": true,
+    "previous126Evidence": "/private/tmp/burrow-ios126-pods.VOtmd9/apps/mobile/ios/Burrow/Images.xcassets/AppIcon.appiconset",
+    "screenshotInstalledBinaryOrSystemCacheIdentified": false,
+    "iosBehavior": "System uses installed native AppIcon, not Android-only expo-notifications icon",
+    "buildSafeguard": "Finalized iOS mod verifies current source receipts, opaque universal 1024 icon and exact pixels; stale or missing art fails build",
+    "archiveSafeguard": "Release verifier requires branding master, app icon, Android notification icon, manifest and final build plugin sources",
+    "androidCurrentSourceAndFiveNativeDensitiesVerified": true,
+    "permissionsPushPayloadEligibilityAndStartupChanged": false,
+    "references": [
+      "https://developer.apple.com/design/human-interface-guidelines/notifications",
+      "https://docs.expo.dev/versions/latest/sdk/notifications/"
+    ]
+  },
+  "verification": {
+    "targetedCommand": "node --test tools/test-adventure-record-ui.cjs tools/test-mobile-branding.cjs tools/test-branding-lossless.cjs",
+    "targetedPassed": 29,
+    "domainCommand": "pnpm test:domain-isolation",
+    "domainPassed": 1720,
+    "mobileTypeCheck": "passed",
+    "mobileAssetReferences": 2384,
+    "missingMobileAssets": 0,
+    "diffWhitespaceCheck": "passed",
+    "expoResolvedPrebuildConfig": {
+      "icon": "./assets/icon.png",
+      "iosIconOverride": null,
+      "lastPlugin": "./plugins/with-mobile-branding"
+    },
+    "realExpoEmptyCatalogIconGeneration": "passed in isolated temporary fixture without checked-in native images",
+    "staleNativeArtMissingSourceAndIosOverrideNegativeCases": "passed",
+    "entryRenderFixtureWidths": [320, 390, 600, 800],
+    "pairedUnpairedPrivateAndSharedDraftCases": "passed",
+    "limits": "No full EAS/Xcode build or physical-device notification delivery in this task; generated native asset and build-hook tests do not establish installed-device icon cache state or visual layout on every device"
+  },
+  "delivery": {
+    "standardsVersion": "1.77",
+    "runtimeClientRequiresReloadOrLaterBuild": true,
+    "systemNotificationIconRequiresNewNativeBuildInstallation": true,
+    "metroOtaOrVercelCanReplaceIosNotificationIcon": false,
+    "databaseMigration": false,
+    "apiAdminDeploy": false,
+    "easBuildSubmitOrAppPublish": false
+  }
+}

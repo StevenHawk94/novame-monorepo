@@ -58,7 +58,6 @@ export function AdventureJournalScreen() {
           onChangeText={text => { const next = text.slice(0, 5000); setBody(next); persist(next, shared); }} />
         </AdventureReveal>
         <AdventureReveal delay={240}><Text style={s.count}>{body.length} / 5000</Text></AdventureReveal>
-        {!!data?.partner&&shared&&<Text style={s.sharing}>Your partner can see this entry, including your words.</Text>}
         {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}
         <AdventureReveal delay={300}><Pressable accessibilityRole="button" disabled={!body.trim()} onPress={save} style={[s.save, !body.trim() && { opacity: .55 }]}>
           <Text style={s.saveText}>Save</Text>
@@ -73,7 +72,6 @@ const s = StyleSheet.create({
   title: { color: '#FFF9EF', fontSize: 21, lineHeight: 29, fontWeight: '700', marginVertical: 10 },
   input: { flex: 1, minHeight: 160, backgroundColor: '#FAF2E3', color: '#4D2A19', borderRadius: 20, padding: 20, fontSize: 19, lineHeight: 29 },
   count: { color: '#FFF9EF', fontSize: 16, fontWeight: '700', textAlign: 'right' }, error: { color: '#FFF9EF', fontSize: 15 },
-  sharing: { color: '#FFF9EF', fontSize: 14, lineHeight: 21 },
   save: { backgroundColor: '#FFC13D', borderRadius: 25, padding: 19, alignItems: 'center', marginTop: 14,
     shadowColor:'#B16D32',shadowOffset:{width:0,height:5},shadowOpacity:1,shadowRadius:0,elevation:3 },
   saveText: { color: '#49270F', fontSize: 23, fontWeight: '700' },

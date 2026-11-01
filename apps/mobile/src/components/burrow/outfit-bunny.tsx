@@ -2,7 +2,7 @@ import type { ComponentType } from 'react';
 import { Platform, TurboModuleRegistry, View, type StyleProp, type ViewStyle } from 'react-native';
 import type { MajorUpdateCatalogItem } from '@/lib/app-major-update-api';
 import { OUTFIT_LAYERS, outfitKey } from '@/lib/burrow-outfit-assets';
-import { BUNNY_RIG, bunnyViewport } from '@/lib/bunny-idle-motion';
+import { BUNNY_RIG, bunnyViewport, evaluateBunnyMotion } from '@/lib/bunny-idle-motion';
 import { Image } from './burrow-image';
 import {BUNNY_THUMBNAILS,bunnyLayers,type BunnyVariant} from '@/lib/bunny-variant-assets';
 import {useBunnyVariant} from '@/lib/bunny-identity';
@@ -23,8 +23,9 @@ function animatedRenderer() {
   }
   return NativeBunny;
 }
-export function StaticOutfitBunny({ outfit, width, height, style,variant='biscuit',staticComposite=false }: OutfitBunnyProps) {
+export function StaticOutfitBunny({ outfit, width, height, style,variant='biscuit',staticComposite=false,entryPose=false }: OutfitBunnyProps & {entryPose?:boolean}) {
   const key = outfitKey(outfit), layers = bunnyLayers(key,variant), fit = bunnyViewport(width, height);
+  const pose=entryPose?evaluateBunnyMotion(0):null;
   return <View pointerEvents="none" style={[{ width, height }, style]}>
     {staticComposite ? <Image source={BUNNY_THUMBNAILS[key][variant]} testID="bunny-static-composite"
       contentFit="contain" allowDownscaling enforceEarlyResizing cachePolicy="memory-disk"
@@ -39,7 +40,11 @@ export function StaticOutfitBunny({ outfit, width, height, style,variant='biscui
       // SharedRef bitmap AFTER rendering it; no URI remains to reload it. A new
       // keyed view avoids that prop-order race and reuses the same image cache.
       style={{ position: 'absolute', left: fit.x, top: fit.y,
-        width: BUNNY_RIG.sourceCanvas.width * fit.scale, height: BUNNY_RIG.sourceCanvas.height * fit.scale }} />)}
+        width: BUNNY_RIG.sourceCanvas.width * fit.scale, height: BUNNY_RIG.sourceCanvas.height * fit.scale,
+        ...(pose&&(layer==='earLeft'||layer==='earRight')?{
+          transformOrigin:[BUNNY_RIG.pivots[layer].x*fit.scale,BUNNY_RIG.pivots[layer].y*fit.scale,0],
+          transform:[{rotateZ:`${layer==='earLeft'?pose.earLeftDegrees:pose.earRightDegrees}deg` as `${number}deg`}],
+        }:{}) }} />)}
   </View>;
 }
 export function OutfitBunny(props: OutfitBunnyProps) {

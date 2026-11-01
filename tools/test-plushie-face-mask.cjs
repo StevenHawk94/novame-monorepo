@@ -4,15 +4,17 @@ const masks=require('../apps/mobile/src/lib/generated/plushie-face-masks.json');
 const lib=load('apps/mobile/src/lib/plushie-face-mask.ts',{'./generated/plushie-face-masks.json':masks});
 const file='apps/mobile/src/lib/burrow-art-assets.ts',imports=Object.fromEntries([...fs.readFileSync(file,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)].map(m=>[m[2],path.resolve(path.dirname(file),m[2])]));
 const toys=load(file,imports).BURROW_ART.couple_dolls;
+const {plushieFacePaintBounds}=load('apps/mobile/src/lib/plushie-face-paint-bounds.ts');
 const sharp=createRequire(createRequire(path.resolve('apps/api/package.json')).resolve('next/package.json'))('sharp');
 test('all 33 alpha-derived masks cover every existing face pixel and zero exterior transparent pixels',async()=>{
  assert.equal(Object.keys(masks).length,33);let leaky=0;
  for(const toy of toys){
   const bytes=fs.readFileSync(toy.source),mask=lib.plushieFaceMask(toy);assert.ok(mask,toy.name);
   assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'),mask.sourceSha256,'bundled image bytes remain unchanged');
-  const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true}),shape=faceMask(data,info.width,info.height,toy.photoBounds);
+  const paintBounds=plushieFacePaintBounds(toy);
+  const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true}),shape=faceMask(data,info.width,info.height,paintBounds);
   const svg=Buffer.from(`<svg width="${mask.width}" height="${mask.height}"><path d="${mask.path}" fill="white"/></svg>`);
-  const raster=await sharp(svg).ensureAlpha().raw().toBuffer();const [l,t,r,b]=toy.photoBounds;let oldLeaks=0;
+  const raster=await sharp(svg).ensureAlpha().raw().toBuffer();const [l,t,r,b]=paintBounds;let oldLeaks=0;
   for(let y=t;y<b;y++)for(let x=l;x<r;x++){
    const p=y*info.width+x,a=raster[((y-t)*mask.width+x-l)*4+3];
    if(shape.face[p])assert.equal(a,255,`${toy.name} face was cut at ${x},${y}`);
@@ -32,7 +34,7 @@ test('geometry is only applied to the matching costume canvas and photo bounds',
 test('white seam overlay touches only near-white pixels connected to the face; all other costume bytes/contours remain original',async()=>{
  let pixels=0;
  for(const toy of toys){
-  const {data,info}=await sharp(toy.source).ensureAlpha().raw().toBuffer({resolveWithObject:true}),shape=faceMask(data,info.width,info.height,toy.photoBounds);
+  const {data,info}=await sharp(toy.source).ensureAlpha().raw().toBuffer({resolveWithObject:true}),shape=faceMask(data,info.width,info.height,plushieFacePaintBounds(toy));
   assert.equal(masks[toy.name].edgePath,shape.edgePath);
   for(let p=0;p<shape.fringe.length;p++)if(shape.fringe[p]){
    const rgb=[data[p*4],data[p*4+1],data[p*4+2]];assert.ok(Math.min(...rgb)>=235);assert.ok(Math.max(...rgb)-Math.min(...rgb)<=20);
@@ -40,6 +42,26 @@ test('white seam overlay touches only near-white pixels connected to the face; a
   }
  }
  assert.ok(pixels>0,'real source white fringe is covered, not a no-op mask');
+});
+test('Love Bunny photo covers all 230 previously truncated transition pixels; other 32 paint bounds are unchanged',async()=>{
+ const toy=toys.find(t=>t.name==='Love Bunny');
+ assert.deepEqual(Array.from(plushieFacePaintBounds(toy)),[153,134,359,321]);
+ const {data,info}=await sharp(toy.source).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ const shape=faceMask(data,info.width,info.height,plushieFacePaintBounds(toy));
+ const [l,t,r,b]=toy.photoBounds,[pl,pt,pr,pb]=plushieFacePaintBounds(toy);let covered=0;
+ for(let p=0;p<shape.mask.length;p++)if(shape.mask[p]){
+  const x=p%info.width,y=Math.floor(p/info.width);
+  assert.ok(x>=pl&&x<pr&&y>=pt&&y<pb,'no transition mask is truncated by its photo view');
+  if(x<l||x>=r||y<t||y>=b){assert.ok(data[p*4+3]>=16);covered++;}
+ }
+ assert.equal(covered,230);
+ for(const other of toys.filter(a=>a!==toy))assert.equal(plushieFacePaintBounds(other),other.photoBounds);
+ assert.equal(plushieFacePaintBounds({...toy,width:600}),toy.photoBounds,'different artwork cannot inherit this inset');
+ assert.equal(plushieFacePaintBounds({...toy,photoBounds:[0,0,100,100]})[0],0);
+ const geometry=load('apps/mobile/src/lib/burrow-doll-face.ts',{'./burrow-art-assets':{BURROW_ART:{couple_dolls:toys}},'./room-photo-crop':{FRAME_PHOTO_BOUNDS:[]},'./plushie-face-paint-bounds':{plushieFacePaintBounds}});
+ assert.deepEqual(Array.from(geometry.dollFaceBounds(toy)),[153,134,359,321]);
+ const localized=fs.readFileSync('apps/mobile/src/components/burrow/localized-toy.tsx','utf8');
+ assert.match(localized,/\$\{faceBounds\.join\(','\)\}/,'a cached old geometry cannot hide the fixed composite');
 });
 test('native mask clips only SVG primitives, keeps shared photo resolver and fingertip-free camera placeholder',()=>{
  let seq=0;const jsx=(type,props)=>({type,props});const {PlushieFaceMask}=load('apps/mobile/src/components/burrow/plushie-face-mask.tsx',{
@@ -56,7 +78,7 @@ test('native mask clips only SVG primitives, keeps shared photo resolver and fin
  const face=group.props.children.find(x=>x?.type==='SvgImage');assert.equal(face.props.href.uri,'file:///private-face.jpg');
  assert.equal(face.props.width,80);assert.equal(face.props.height,70);
  assert.ok(b.props.children[1].props.children.some(x=>x?.type==='SvgXml'));
- const crop=PlushieFaceMask({asset,sourceUri:'draft',imageRect:{x:-5,y:2,width:120,height:140}}).props.children[1].props.children.at(-1);
+ const crop=PlushieFaceMask({asset,sourceUri:'draft',imageRect:{x:-5,y:2,width:120,height:140}}).props.children[1].props.children.find(x=>x?.type==='SvgImage');
  assert.equal(crop.props.x,-5);assert.equal(crop.props.height,140);assert.equal(crop.props.href.uri,'draft');
  assert.notEqual(id,b.props.children[0].props.children.props.id);
 });

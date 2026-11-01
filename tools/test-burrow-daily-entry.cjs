@@ -77,6 +77,11 @@ test('Free limit uses the heart background, supplied Plus icon, exact requested 
     '@/lib/burrow-ui-assets':{BURROW_DAILY_ENTRY_ART:{plus:'plus.webp'}},'./burrow-image':{Image:'Image'},
     './burrow-back-button':{BurrowBackButton:'Back'}});
   const tree=AffectionLimitScreen({unreadCount:2,onInbox:()=>calls.push('inbox')}),all=nodes(tree);
+  const inbox=all.find(n=>n.props?.accessibilityLabel==='2 unread affection'),badge=nodes(inbox).find(n=>n.type==='UpdateBadge');
+  assert.equal(inbox.props.style.width,44);assert.equal(inbox.props.style.height,44);
+  const metrics=load('apps/mobile/src/components/burrow/update-badge.tsx',{'react-native':native,'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/burrow-attention':{badgeLabel:n=>n>9?'9+':n>0?String(n):null}});
+  assert.equal(badge.props.size,metrics.tabUpdateBadgeSize(native.useWindowDimensions().width));
+  assert.equal(badge.props.exact,true,'preserve the existing numeric count, not a new capped label');
   assert.match(text(tree),/Want to send more\?/);
   assert.match(text(tree),/Plus gives you 6x more love every day, for both of you\./);
   assert.ok(all.some(n=>n.props?.style?.some?.(s=>s.backgroundColor==='#f9f2e5')),'opaque reference card');
@@ -125,9 +130,16 @@ test('cached affection hub immediately shows the Free limit, preserves inbox, an
   assert.equal(nodes(render()).find(n=>n.type?.name==='ReceiveModal').props.visible,false,'preload never presents a native modal');
   focused=true;assert.equal(nodes(render()).find(n=>n.type?.name==='ReceiveModal').props.visible,true,'actual entry preserves the unread inbox flow');
   current={...current,hasPlus:true};assert.ok(!nodes(render()).some(n=>n.type==='FreeLimit'));
+  // An unread counter uses the same visual size as Tabs, not a 38-point disc.
   const hub=fs.readFileSync('apps/mobile/src/components/burrow/affection-hub.tsx','utf8');
   assert.doesNotMatch(hub,/affectionCooldownRemainingMs|Next free affection|A little pause/);
   h.unmount();
+});
+test('Tab and Affection badge metrics agree at compact, standard and wide widths; empty badges remain hidden',()=>{
+  const m=load('apps/mobile/src/components/burrow/update-badge.tsx',{'react-native':native,'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/burrow-attention':{badgeLabel:n=>n>9?'9+':n>0?String(n):null}});
+  for(const width of [320,360,390,428,600,900])assert.equal(m.tabUpdateBadgeSize(width),Math.max(18,35*width/900));
+  assert.equal(m.UpdateBadge({count:0}),null);
+  const badge=m.UpdateBadge({count:3,size:m.tabUpdateBadgeSize(390)});assert.equal(badge.props.style[1].height,18);assert.equal(badge.props.pointerEvents,'none');
 });
 test('Home intercepts completed Adventure before navigating; native Affection transition matches its pink background',()=>{
   const home=fs.readFileSync('apps/mobile/src/components/burrow/burrow-screen.tsx','utf8');

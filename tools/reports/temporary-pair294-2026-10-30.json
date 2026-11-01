@@ -1,0 +1,48 @@
+{
+  "task": "Replace the approved temporary testing relationship, preserving scope and original expiry",
+  "migration": "20261030000294",
+  "sourceSha256": "a795d410043825919b122006ebc06f2bf176c25f4e72d48892d811f4885802d9",
+  "production": {
+    "status": "applied and independently verified read-only",
+    "verifiedAt": "2026-10-30T12:56:27.895Z",
+    "enabledAt": "2026-10-30T12:55:52.646481Z",
+    "expiresAt": "2026-11-04T16:29:48.916233Z",
+    "expiresAtBeijing": "2026-11-05T00:29:48.916233+08:00",
+    "activePair": ["YZEN9D", "88US9W"],
+    "disabledPair": ["24FAGF", "88US9W"],
+    "allowedBothDirections": true,
+    "oldPairDenied": true,
+    "oldConfigurationAndAdmissionHistoryPreserved": true,
+    "originalExpiryNotExtended": true,
+    "frozenCurrentRelationship": true,
+    "actualEconomicDomainsUnchanged": ["sandbox", "production"],
+    "ownPlusAtVerification": [false, false],
+    "effectivePlusAtVerification": [false, false],
+    "protectedDataSetsUnchanged": 180,
+    "allPublicFunctionsAndSecuritySettingsUnchanged": true,
+    "existingTableRlsPoliciesAndPrivilegesUnchanged": true,
+    "anonAndAuthenticatedCannotReadOrWritePermissionTables": true,
+    "serviceRoleCannotWritePermissionTables": true,
+    "permissionRpcsRemainServiceOnly": true,
+    "noApiOrAdminDeploymentRequired": true,
+    "noAppRelease": true,
+    "noRealPurchasesOrOtherUserTransactionsPerformed": true
+  },
+  "unchangedScope": ["Couple Adventure/Nudge", "sharing a genuinely active own Plus", "Game", "Surprise/gifts", "Touch Note"],
+  "limitations": [
+    "No subscription is manufactured: neither account currently has an active own Plus. Sharing requires a legitimate active entitlement.",
+    "Wallets, ownership, quotas, rewards, real store verification and other accounts' isolation remain unchanged.",
+    "Expiry is evaluated at authorization time without a scheduled shutdown job. Re-pairing does not inherit this permission.",
+    "The retained old row cannot be re-enabled. Historical immutable receipts may finish under existing rules, but no new old-pair cross-domain transfers are authorized.",
+    "SQL tests use synthetic accounts and do not constitute an end-to-end real-device test of every feature. No UI changed in this task."
+  ],
+  "validation": {
+    "domainIsolation": {"passed": 1534, "failed": 0},
+    "mobileTypeCheck": "passed",
+    "exact294IsolatedSql": {"passed": 11, "failed": 0},
+    "existing285CrossFeatureSqlWith288And289": {"passed": 14, "failed": 0, "note": "Existing synthetic original-pair baseline; new-pair boundary and trigger coverage is in exact294IsolatedSql."},
+    "newStaticContracts": {"passed": 3, "note": "Included in domainIsolation count."},
+    "protectedTransaction": "Guarded baseline, reviewed constraints and pair version; complete public data/auth users/cron job snapshots, function definitions/security and table security checked before commit; independent production read verifies metadata/source digest and actual permissions.",
+    "diffCheck": "passed"
+  }
+}

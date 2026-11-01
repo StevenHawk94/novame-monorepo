@@ -8,7 +8,7 @@ function harness(){
   let releaseRead=async()=>{release={monsters:[{partnerTamedCount:0}]};},gameRead=async()=>({games:[{id:'a'}],ownedIds:['a']}),sessionRead=async()=>({id:'round'});
   const api=load('apps/mobile/src/lib/burrow-page-entry.ts',{
     'expo-router':{router:{push:path=>opens.push(path)}},
-    './burrow-store':{getBurrowSnapshot:()=>({data}),refreshBurrow:async()=>{calls.push('bootstrap');await refresh();}},
+    './burrow-store':{burrowClock:()=>time.globals.Date.now(),getBurrowSnapshot:()=>({data,receivedAt:time.globals.Date.now()}),refreshBurrow:async()=>{calls.push('bootstrap');await refresh();}},
     './session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>owner,subscribeSessionIdentity:fn=>identity.push(fn)},
     './async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},time.globals),
     './release-room-api':{releaseRoomScope:d=>`${d.profile.id}:${d.partner?.id??''}:${d.pairVersion??''}`,cachedReleaseRoom:()=>release,fetchReleaseRoom:async()=>{calls.push('release');await releaseRead();}},
@@ -160,7 +160,7 @@ test('Home envelope and care permissions use the newly prepared snapshot, never 
   function visit(n){if(ts.isVariableDeclaration(n)&&n.name.getText(ast)==='openHomeInteraction')expression=n.initializer.getText(ast);ts.forEachChild(n,visit);}visit(ast);
   const code=ts.transpileModule(`const openHomeInteraction=${expression};exports.open=openHomeInteraction;`,{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText;
   const exports={},opens=[],permissions=[],care=[];let ready=false,pending,data={partner:null};
-  vm.runInNewContext(code,{exports,burrowPageIsReady:()=>ready,enterBurrowPage:(_entry,open)=>pending=open,getBurrowSnapshot:()=>({data}),
+  vm.runInNewContext(code,{exports,burrowClock:()=>0,burrowPageIsReady:()=>ready,enterBurrowPage:(_entry,open)=>pending=open,getBurrowSnapshot:()=>({data,receivedAt:0}),
     requirePartner:current=>{permissions.push(current);return !current.partner;},careCoolingDown:current=>{care.push(current);return false;},openPreparedBurrow:path=>opens.push(path),setCareStatus(){}});
   exports.open('letter');assert.equal(opens.length,0);assert.equal(permissions.length,0,'cached unpaired state cannot open the wrong invitation');
   data={partner:{id:'newly-paired'}};ready=true;pending();assert.equal(opens.length,1);assert.equal(permissions[0],data);

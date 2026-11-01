@@ -5,6 +5,7 @@ import type { MajorUpdateCatalogItem, MajorUpdateBootstrap } from '@/lib/app-maj
 import { RoomPhoto } from './room-photo';
 import { toyPhotoFor } from '@/lib/burrow-toy-photos';
 import { BunnyActor } from './bunny-actor';
+import {currentFramePhotoFor} from '@/lib/current-room-photo';
 
 /** Code-native placeholder art: each fixed slot can be replaced by a catalog
  * image later without baking controls or text into a full-screen screenshot. */
@@ -23,6 +24,7 @@ export function RoomScene({ slots, away, shared = false, sleeping, photos = [], 
   const windowItem = shared ? slots.our_window : slots.window;
   const night = windowItem?.stable_id.includes('02');
   const coolWalls = shared && slots.our_wall?.stable_id.endsWith('02');
+  const photoOwner=ownerId??photos[0]?.ownerId??'';
   return <View style={styles.scene} accessibilityLabel={shared ? 'Our shared burrow' : 'Your bunny’s room'}>
     <Svg viewBox="0 0 360 470" width="100%" height="100%" pointerEvents="none">
       <Rect width="360" height="470" fill={coolWalls ? '#596B82' : '#A4492C'} />
@@ -65,8 +67,8 @@ export function RoomScene({ slots, away, shared = false, sleeping, photos = [], 
     {(['lamp','vase','decor','poster','music_player','frame','couple_doll'] as const).map(slot => slots[slot] &&
       <Pressable key={slot} disabled={!onSlot} onPress={()=>onSlot?.(slot)}
         accessibilityLabel={slots[slot].title} style={[styles.object, positions[slot]]}>
-        {(slot==='frame'||slot==='couple_doll')&&photos.some(photo=>photo.kind===(slot==='frame'?'frame':'doll'))
-          ? <View pointerEvents="none" style={[styles.photo,slot==='couple_doll'&&{borderRadius:40}]}><RoomPhoto photo={slot==='couple_doll'?toyPhotoFor(photos,photos.find(photo=>photo.kind==='doll')?.ownerId??'',slots.couple_doll?.stable_id):photos.find(photo=>photo.kind==='frame')} circle={slot==='couple_doll'}/></View>
+        {(slot==='frame'||slot==='couple_doll')
+          ? <View pointerEvents="none" style={[styles.photo,slot==='couple_doll'&&{borderRadius:40}]}><RoomPhoto photo={slot==='couple_doll'?toyPhotoFor(photos,photoOwner,slots.couple_doll?.stable_id):currentFramePhotoFor(photos,photoOwner)} circle={slot==='couple_doll'} room/></View>
           : <Text style={styles.symbol}>{symbols[slot]}</Text>}
       </Pressable>)}
     <View style={styles.label}><Text style={styles.labelText}>{away ? 'Out collecting today’s stories' : shared ? 'A little closer, together' : 'A little place to call home'}</Text></View>

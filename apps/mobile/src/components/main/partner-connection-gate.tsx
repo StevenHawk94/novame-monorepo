@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Keyboard } from 'react-native';
 import { useSegments } from 'expo-router';
+import {useIsFocused} from '@react-navigation/native';
 import { Image } from 'expo-image';
 import { ScreenOverlay } from '@/components/ui/screen-overlay';
 import { PairingConnectedPage, type PairingPerson } from '@/components/onboarding/partner-pairing-ui';
@@ -8,12 +9,15 @@ import { getBurrowSnapshot, useBurrowSnapshot } from '@/lib/burrow-store';
 import { sessionEpoch, sessionUserId } from '@/lib/session-lifecycle';
 import { withDeadline } from '@/lib/async-lifecycle';
 import {useOverlayPresent} from '@/lib/overlay-presence';
-import {inviteNotificationsAfterPairing} from '@/lib/notification-invitation';
+import {usePairingNotificationCompletion} from '@/components/notifications/use-pairing-notification-completion';
+import {partnerConnectionPresented} from '@/lib/partner-connection-presented';
+import {capturePairingPresentationScope,type PairingPresentationScope} from '@/lib/pairing-presentation-scope';
 
-type Connection = { owner: string; epoch: number; scope: string; self: PairingPerson; partner: PairingPerson };
+type Connection = { owner: string; epoch: number; scope: string; pairVersion:string; presentation:PairingPresentationScope|null; self: PairingPerson; partner: PairingPerson };
 /** Presentation only: never navigate, replace a route, or discard its inputs. */
 export function PartnerConnectionGate() {
   const { data, pairInvalidated } = useBurrowSnapshot(), segments = useSegments();
+  const focused=useIsFocused();
   const overlay=useOverlayPresent();
   const [prompt, setPrompt] = useState<Connection | null>(null);
   const [active, setActive] = useState(AppState.currentState === 'active');
@@ -46,14 +50,15 @@ export function PartnerConnectionGate() {
     if (!scope) { preparing.current = ''; setPrompt(null); return; }
     // Cold restoration is not a new pairing. The explicit invite route owns
     // its own identical success page, so it must not also get a global prompt.
-    if (!last || inline) { preparing.current = ''; return; }
+    if (!last || inline) { partnerConnectionPresented.mark(owner,data.partner!.id,data.pairVersion);preparing.current = ''; return; }
+    if(partnerConnectionPresented.has(owner,data.partner!.id,data.pairVersion!)){preparing.current='';return;}
     if (last.scope !== scope) preparing.current = scope;
     if (preparing.current !== scope) return;
     // Preserve the pending connection while the launch announcement/another
     // surface owns presentation. Once prepared, its own overlay may stay open.
-    if(overlay)return;
+    if(overlay||!focused)return;
     const partner = data.partner!;
-    const connection: Connection = { owner, epoch, scope,
+    const connection: Connection = { owner, epoch, scope,pairVersion:data.pairVersion!,presentation:capturePairingPresentationScope(owner,partner.id,data.pairVersion),
       self: { userId: owner, name: data.profile.display_name || 'You', avatarUrl: data.profile.avatar_url || undefined, isDefaultAvatar: data.profile.is_default_avatar !== false },
       partner: { userId: partner.id, name: partner.display_name || 'Partner', avatarUrl: partner.avatar_url || undefined, isDefaultAvatar: partner.is_default_avatar !== false },
     };
@@ -66,15 +71,19 @@ export function PartnerConnectionGate() {
       const current = getBurrowSnapshot();
       if (!live || epoch !== sessionEpoch() || owner !== sessionUserId() || current.pairInvalidated
         || !current.data?.pairAccessVerified || `${current.data.partner?.id}:${current.data.pairVersion}` !== scope) return;
-      preparing.current = ''; Keyboard.dismiss(); setPrompt(connection);
+      preparing.current = '';
+      if(!partnerConnectionPresented.claim(owner,partner.id,data.pairVersion!))return;
+      Keyboard.dismiss(); setPrompt(connection);
     };
     void prepare();
     return () => { live = false; };
-  }, [owner, epoch, scope, pairInvalidated, data?.pairAccessVerified, inline, overlay]);
-  const visible = !!prompt && active && prompt.owner === owner && prompt.epoch === epoch
-    && prompt.scope === scope && !pairInvalidated && !!data?.pairAccessVerified;
-  const close = () => {setPrompt(null);if(visible&&prompt)inviteNotificationsAfterPairing(prompt.owner,prompt.partner.userId);};
-  return <ScreenOverlay visible={visible} onRequestClose={close}>
-    {prompt && <PairingConnectedPage self={prompt.self} partner={prompt.partner} onContinue={close} />}
-  </ScreenOverlay>;
+  }, [owner, epoch, scope, pairInvalidated, data?.pairAccessVerified, inline, overlay,focused]);
+  // Keep only this already-confirmed static success page during revalidation.
+  // Private room data stays cleared; authenticated unpair revokes via the flow.
+  const visible = !!prompt && active && focused && prompt.owner === owner && prompt.epoch === epoch;
+  const flow=usePairingNotificationCompletion({owner:prompt?.owner,partner:prompt?.partner.userId,pairVersion:prompt?.pairVersion,
+    confirmedPresentation:prompt?.presentation,origin:'main',enabled:!!prompt,onInvalidated:()=>setPrompt(null),onComplete:()=>setPrompt(null)});
+  return <><ScreenOverlay visible={visible&&!flow.preferences} onRequestClose={()=>void flow.requestClose()}>
+    {prompt && <PairingConnectedPage self={prompt.self} partner={prompt.partner} onContinue={()=>void flow.requestClose()} busy={flow.checking}/>}
+  </ScreenOverlay>{flow.invitation}</>;
 }

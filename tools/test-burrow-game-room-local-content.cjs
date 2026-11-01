@@ -132,7 +132,8 @@ function screenHarness(initialSessionId, options = {}) {
   const checkout=require('./coin-purchase-test-mock.cjs')({manual:options.manual});
   let stateRequests = 0, cachedOverview = options.overview ?? null;
   let draft,localWrites=0;const viewed=options.viewed??new Set();
-  const routes=[],gestures=[],alerts=[],toasts=[];let focused=true;
+  const routes=[],gestures=[],alerts=[],toasts=[],sounds=[];let focused=true;
+  const soundFeedback={play:key=>sounds.push(key),stop(){},loop(){}};
   const local={useLocalGames:()=>draft?[draft]:[],readLocalGame:(id)=>draft&&(draft.session.id===id||draft.sessionId===id)?draft:undefined,
     createLocalGame:(game,existing,settings)=>{if(draft)return draft.session;draft={id:'draft',sessionId:existing?.id,freeUnlock:settings?.freeUnlock,session:existing??content.localGameSession({...progress,id:'local:draft',gameId:game.id})};return draft.session;},
     saveLocalGameAnswer:(id,phase,index,choice)=>{localWrites++;const field=phase==='own'?'ownAnswers':'guesses';draft.session={...draft.session,[field]:[...draft.session[field],choice]};return draft.session;},
@@ -140,6 +141,7 @@ function screenHarness(initialSessionId, options = {}) {
     gameResultViewed:id=>viewed.has(id),markGameResultViewed:id=>viewed.add(id)};
   const jsx = (type, props) => ({ type, props });
   const screen = load('apps/mobile/src/components/burrow/game-room-screen.tsx', {
+    '@/lib/use-scene-sounds':{useSceneSounds:()=>soundFeedback},
     '@/lib/burrow-toast':{showBurrowToast:message=>toasts.push(message)},
     '../../../assets/burrow-webp/game room/waiting-page.webp':4,
     '@/components/ui/user-avatar':{UserAvatar:'UserAvatar'},
@@ -175,7 +177,7 @@ function screenHarness(initialSessionId, options = {}) {
   const render = () => react.render(() => screen.GameRoomScreen({ initialSessionId,initialGameId:options.initialGameId,fromHistory:!!options.fromHistory }));
   return { render, overview, session, unmount: react.unmount, stateRequests: () => stateRequests,localWrites:()=>localWrites,
     confirm:value=>{if(draft)draft.session=value;else options.session=value;},routes,gestures,viewed,alerts,
-    draft:()=>draft,setFocused:value=>{focused=value;},setCachedOverview:value=>{cachedOverview=value;},checkout,toasts };
+    draft:()=>draft,setFocused:value=>{focused=value;},setCachedOverview:value=>{cachedOverview=value;},checkout,toasts,sounds };
 }
 function nodes(tree) {
   if (Array.isArray(tree)) return tree.flatMap(nodes);
@@ -671,6 +673,20 @@ test('completed sender result is the first lobby entry and opens with confetti, 
   assert.equal(nodes(tree).filter(n=>n.type==='Confetti').length,1);
   nodes(tree).find(n=>n.props?.label==='Done').props.onPress();assert.deepEqual(child.routes,['back']);child.unmount();tree=h.render();
   assert.ok(!nodes(tree).some(n=>n.props?.accessibilityLabel?.startsWith('Check ')));h.unmount();
+});
+
+test('one result has one sound/confetti ceremony, never on revisit, restored viewed result, or History',()=>{
+  const done={...content.localGameSession(progress),ownAnswers:Array(6).fill(0),guesses:Array(6).fill(0),partnerOwnCount:6,partnerGuessCount:6,
+    partnerOwnAnswers:Array(6).fill(0),partnerGuesses:Array(6).fill(1),completedAt:'2026-10-12',result:{mine:6,partner:0,outcome:'win'}};
+  const viewed=new Set(),first=screenHarness(progress.id,{session:done,viewed});
+  assert.equal(nodes(first.render()).filter(n=>n.type==='Confetti').length,1);assert.deepEqual(first.sounds,['clink']);
+  assert.equal(nodes(first.render()).filter(n=>n.type==='Confetti').length,1);assert.deepEqual(first.sounds,['clink']);
+  first.setFocused(false);first.render();first.setFocused(true);
+  assert.equal(nodes(first.render()).filter(n=>n.type==='Confetti').length,0);assert.deepEqual(first.sounds,['clink']);first.unmount();
+  for(const options of [{viewed},{session:{...done,resultViewedAt:'2026-10-13'}},{fromHistory:true}]){
+    const h=screenHarness(progress.id,{session:done,...options});
+    assert.equal(nodes(h.render()).filter(n=>n.type==='Confetti').length,0);assert.deepEqual(h.sounds,[]);h.unmount();
+  }
 });
 
 test('receiver retains the acknowledged final answer until full real results are ready, with no placeholder scores',()=>{

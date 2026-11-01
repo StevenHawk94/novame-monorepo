@@ -1,8 +1,12 @@
 import { userErrorMessage } from '@/lib/user-error-message';
+import {armHomeRoomGuide,clearHomeRoomGuide} from '@/lib/home-room-guide';
 import {queueBunnySelection,syncBunnyIdentity,bunnyVariant,type BunnyVariant} from '@/lib/bunny-identity';
 import { BurrowLaunchScreen } from '@/components/main/burrow-launch-screen';
 import { ConnectAccountView } from '@/components/auth/connect-account-view';
 import { useEffect, useRef, useState } from 'react';
+import { PROFILE_NAME_MAX_LENGTH } from '@novame/domain';
+import {partnerConnectionPresented} from '@/lib/partner-connection-presented';
+import {sessionEpoch,sessionUserId} from '@/lib/session-lifecycle';
 import { AppState, Keyboard, Platform, Share, StyleSheet, Text, TextInput } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import * as ImagePicker from 'expo-image-picker';
@@ -37,6 +41,7 @@ import { useStoreSubscriptionPricing } from '../../src/hooks/use-store-subscript
 import { prepareHomeArt } from '@/lib/home-art-preparation';
 import { burrowClock, getBurrowSnapshot, refreshBurrow, refreshBurrowAfterCurrent } from '@/lib/burrow-store';
 import { afterUiSettles } from '@/lib/ui-idle';
+import {capturePairingPresentationScope,type PairingPresentationScope} from '@/lib/pairing-presentation-scope';
 /** Artwork is packaged locally; profile/photo sync stays durable and pairing remains server-validated. */
 export default function OnboardingScreen() {
   const { ensureConsentBeforeHome } = useMetaPrivacy();
@@ -61,9 +66,10 @@ export default function OnboardingScreen() {
   const pairingLock = useRef(false);
   const [copiedPairCode, setCopiedPairCode] = useState(false);
   const [resolvedPartner, setResolvedPartner] = useState<{ userId?: string; name: string; avatarUrl?: string; isDefaultAvatar?: boolean } | null>(null);
+  const [pairingPresentation,setPairingPresentation]=useState<PairingPresentationScope|null>(null);
   const [plan, setPlan] = useState<'yearly' | 'monthly'>('yearly');
   const [purchasing, setPurchasing] = useState(false);
-  const [openingPlans, setOpeningPlans] = useState(false);
+  const openingPlans = false;
   const [restoring, setRestoring] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const finishingRef = useRef(false);
@@ -90,7 +96,7 @@ export default function OnboardingScreen() {
       if(onboardingMounted.current)await prepareHomeArt(getBurrowSnapshot().data);
     }).catch(()=>{});
   },{delayMs:250}),[step]);
-  const { pricing, status: priceStatus, load: loadPrices, retry: retryPrices } =
+  const { pricing, status: priceStatus, load: loadPrices, retry: retryPrices, isCurrent: pricingIsCurrent } =
     useStoreSubscriptionPricing(step === 'paywall' || step === 'plans');
 
   useEffect(() => {
@@ -147,12 +153,15 @@ export default function OnboardingScreen() {
       try {
         const userId = await ensureOnboardingIdentity();
         if (!userId || !active || requestGeneration !== generation) return;
+        const requestEpoch=sessionEpoch();
         const status = await withDeadline(fetchFriends({ force: true }), 12_000);
         const { data } = await supabase.auth.getSession();
-        if (!active || requestGeneration !== generation || !foreground() || data.session?.user?.id !== userId || pairingLock.current) return;
+        if (!active || requestGeneration !== generation || requestEpoch!==sessionEpoch() || !foreground() || data.session?.user?.id !== userId || pairingLock.current) return;
         const partner = status.friends[0];
         if (!partner) return;
+        setPairingPresentation(capturePairingPresentationScope(userId,partner.userId));
         setResolvedPartner({ userId: partner.userId, name: partner.displayName || 'Partner', avatarUrl: partner.avatarUrl, isDefaultAvatar: partner.isDefaultAvatar });
+        partnerConnectionPresented.mark(userId,partner.userId);
         Keyboard.dismiss(); setPairCodeOpen(false); void haptics.success(); go('pairing-success');
       } catch {
         // Offline invitations remain shareable; only Pair Now shows errors.
@@ -216,7 +225,7 @@ export default function OnboardingScreen() {
     }).catch(error => console.warn('[onboarding] profile sync queued for retry:', error));
   }
   function saveSelfInfo() {
-    const trimmedName = firstName.trim().slice(0, 20);
+    const trimmedName = firstName.trim().slice(0, PROFILE_NAME_MAX_LENGTH);
     if (!trimmedName) return;
     Keyboard.dismiss();
     setFirstName(trimmedName); setBunnyName(trimmedName);
@@ -311,15 +320,21 @@ export default function OnboardingScreen() {
     Keyboard.dismiss();
     pairingLock.current = true; setPairingNow(true);
     try {
-      if (!await ensureOnboardingIdentity()) throw new Error('Could not prepare your account.');
+      const owner=await ensureOnboardingIdentity();
+      if (!owner) throw new Error('Could not prepare your account.');
+      const requestEpoch=sessionEpoch();
       await syncBunnyIdentity();
+      if(owner!==sessionUserId()||requestEpoch!==sessionEpoch()||!onboardingMounted.current)return;
       const result = await addFriend(normalized, {
         relationship: 'Partner', relationshipSince: parseDisplayDate(relationshipSinceInput) || undefined,deferRefresh:true,
       });
       if (!result.ok) { appAlert('Wrong code', 'Double-check your partner’s Burrow code and try again.'); return; }
+      if(owner!==sessionUserId()||requestEpoch!==sessionEpoch()||!onboardingMounted.current)return;
+      setPairingPresentation(capturePairingPresentationScope(owner,result.partner?.userId,result.pairVersion));
       setResolvedPartner({ userId: result.partner?.userId,
         name: result.partner?.displayName || result.pairedName || 'Partner',
         avatarUrl: result.partner?.avatarUrl, isDefaultAvatar: result.partner?.isDefaultAvatar });
+      if(result.partner?.userId&&sessionUserId())partnerConnectionPresented.mark(sessionUserId()!,result.partner.userId,result.pairVersion);
       setPairCodeOpen(false); void haptics.success();
       // addFriend atomically pairs both accounts. No second approval/polling screen.
       go('pairing-success');
@@ -344,21 +359,13 @@ export default function OnboardingScreen() {
       appAlert('Could not share invite', 'Please try again, or copy your Burrow code and send it to your partner.');
     }
   }
-  async function onTryFree() {
-    if (openingPlans) return;
-    setOpeningPlans(true);
-    try {
-      const loaded = pricing ?? await loadPrices();
-      if (!loaded) {
-        appAlert('Prices unavailable', 'We couldn’t load store prices. Check your connection and try again.');
-        return;
-      }
-      go('plans');
-    } finally { setOpeningPlans(false); }
+  function onTryFree() {
+    go('plans');
+    if(!pricing)void loadPrices();
   }
   async function onStartPlan() {
     if (purchasing || restoring) return;
-    if (!pricing) { void retryPrices(); return; }
+    if (!pricing || pricingIsCurrent && !pricingIsCurrent()) { void retryPrices(); return; }
     setPurchasing(true); purchaseExpected.current = true;
     try {
       const [userId] = await Promise.all([ensureOnboardingIdentity(), initIAP()]);
@@ -411,14 +418,15 @@ export default function OnboardingScreen() {
       if(restoredExistingAccount.current){
         // Signing into an existing account must never apply the guest's name,
         // companion or relationship setup to that recovered account.
-        logOnboardingCompleted();markIntroSeen();
+        clearHomeRoomGuide();logOnboardingCompleted();markIntroSeen();
         leaving=true;router.replace('/(auth)/signing-in');return;
       }
-      setChosenCompanion('pet1'); setBunnyName(firstName.trim());
+      armHomeRoomGuide();setChosenCompanion('pet1'); setBunnyName(firstName.trim());
       beginAnonymousOnboardingAuthHandoff();
       const ok = await withDeadline(ensureSession(), homeEntryRemainingMs()).catch(()=>null);
       if(!onboardingMounted.current)return;
       if (ok === false) {
+        clearHomeRoomGuide();
         finishingRef.current = false; endAnonymousOnboardingAuthHandoff();
         leaving=true;router.replace('/(auth)/sign-in'); return;
       }
@@ -429,7 +437,7 @@ export default function OnboardingScreen() {
         const uid=session?.user?.id;if(!uid)throw Error('Could not prepare your account.');
         const [companion,profile]=await Promise.all([
           syncOnboardingCompanion(uid,{force:true}),syncOnboardingProfile(uid,{force:true}),
-          firstName.trim()?updateDisplayName(uid,firstName.trim().slice(0,15)):null,
+          firstName.trim()?updateDisplayName(uid,firstName.trim().slice(0,PROFILE_NAME_MAX_LENGTH)):null,
         ]);
         if(!companion||!profile)throw Error('Could not sync your setup. Please try again.');
         await syncBunnyIdentity(true);
@@ -550,7 +558,7 @@ export default function OnboardingScreen() {
     inviteCode={pairingStatus.inviteCode} copied={copiedPairCode} copyCode={() => void copyCode()} shareCode={() => void shareCode()}
     pairCodeOpen={pairCodeOpen} openCode={() => setPairCodeOpen(true)} closeCode={() => { Keyboard.dismiss(); setPairCodeOpen(false); }}
     pairCode={pairCode} setPairCode={value => setPairCode(value.replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 6))}
-    pairing={pairingNow} pair={() => void connectDuringOnboarding()} partner={resolvedPartner}
+    pairing={pairingNow} pair={() => void connectDuringOnboarding()} partner={resolvedPartner} pairingPresentation={pairingPresentation}
     finish={() => void finish()} finishing={finishing || purchasing || restoring}
     pricing={pricing} priceError={priceStatus === 'error'} retryPrices={() => void retryPrices()}
     tryFree={() => void onTryFree()} openingPlans={openingPlans} plan={plan} setPlan={setPlan}

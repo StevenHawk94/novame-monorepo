@@ -46,6 +46,11 @@ test('prepared visitor advances one line at a time, answers instantly, survives 
 test('completed visit reentry shows the server waiting copy and reply pose, never an empty room or past picks',()=>{
  const h=harness();h.data.friendVisit.myCompleted=true;h.data.friendVisit.waitingCopy='Waiting for Sam';
  const tree=h.render();assert.match(copy(tree),/Waiting for Sam/);
+ assert.match(copy(tree),/VISITOR Mr Mole is waiting Waiting for Sam Back to Burrow/);
+ for(const label of ['Mr Mole is waiting','Waiting for Sam']){
+  const text=nodes(tree).find(n=>n.type==='Text'&&copy(n)===label),style=Object.assign({},...text.props.style);
+  assert.equal(style.textAlign,'center');assert.equal(style.fontWeight,label==='Waiting for Sam'?'400':'800');
+ }
  assert.doesNotMatch(copy(tree),/No visitors|Guess|Talk to/);
  const stage=nodes(tree).find(n=>n.type==='EncounterLayout');assert.equal(stage.props.visitMode,'dialogue');assert.equal(stage.props.answered,true);
  h.data.friendVisit.partnerCompleted=true;assert.match(copy(h.render()),/No visitors right now/);

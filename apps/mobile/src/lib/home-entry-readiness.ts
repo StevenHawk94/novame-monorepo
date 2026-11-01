@@ -7,7 +7,8 @@ export const HOME_ENTRY_ASSETS = [
   'scene', 'companion', 'menu', 'outfits', 'scenes',
   'tab:index', 'tab:court', 'tab:friends', 'tab:status', 'tab:bags',
   'home-layout', 'home-data', 'tabs-layout',
-  'home-copy',
+  'home-copy', 'tabs-input',
+  'burrow-notifications',
   'friends-background', 'friends-data', 'entry-copy',
   'tab:burrow', 'tab:quests', 'tab:shop', 'tab:love', 'tab:collection', 'burrow-layout', 'burrow-data', 'burrow-art',
 ] as const;
@@ -59,11 +60,40 @@ let state: EntryState = {
 const listeners = new Set<() => void>();
 export const HOME_RESUME_AFTER_MS = 30 * 60_000;
 export const HOME_ENTRY_TIMEOUT_MS = 5_000;
+export const ANNOUNCEMENT_ENTRY_TIMEOUT_MS = 10_000;
+export type LaunchVisualBudget = { startedAt: number; deadlineAt: number; settled: boolean; cold?:true };
+let coldLaunchBudget: LaunchVisualBudget | null = null;
+let homeBudget: LaunchVisualBudget | null = null;
+export function createLaunchVisualBudget(): LaunchVisualBudget {
+  const startedAt = Date.now();
+  return { startedAt, deadlineAt: startedAt + HOME_ENTRY_TIMEOUT_MS, settled: false };
+}
+/** Reserved at JS root evaluation, before fonts/auth/notices start. */
+export function beginColdLaunchBudget(): LaunchVisualBudget {
+  return coldLaunchBudget ??= {...createLaunchVisualBudget(),cold:true};
+}
+export function releaseColdLaunchBudget(): void { coldLaunchBudget = null; }
+export const coldLaunchRemainingMs = ():number => coldLaunchBudget ? launchBudgetRemainingMs(coldLaunchBudget)
+  : homeBudget?.cold ? launchBudgetRemainingMs(homeBudget) : HOME_ENTRY_TIMEOUT_MS;
+export function launchBudgetRemainingMs(budget: LaunchVisualBudget): number {
+  return Math.max(0, budget.deadlineAt - Date.now());
+}
+/** Only a current, eligible unread announcement received before the ordinary
+ * deadline can extend the SAME budget. Never add another ten seconds. */
+export function extendLaunchBudgetForAnnouncement(budget: LaunchVisualBudget): boolean {
+  if (budget.settled || Date.now() >= budget.startedAt + HOME_ENTRY_TIMEOUT_MS) return false;
+  budget.deadlineAt = budget.startedAt + ANNOUNCEMENT_ENTRY_TIMEOUT_MS;
+  if (state.pending && homeBudget === budget) publish({ ...state });
+  return true;
+}
+export function currentHomeVisualBudget(): LaunchVisualBudget {
+  return homeBudget ?? coldLaunchBudget ?? createLaunchVisualBudget();
+}
 /** One visual budget across onboarding, auth Splash and mounted Home.
  * This does not abort the independent, longer-lived network/setup requests. */
 export const homeEntryTimeoutMs = (): number => HOME_ENTRY_TIMEOUT_MS;
 export const homeEntryRemainingMs = (): number => state.pending
-  ? Math.max(0, HOME_ENTRY_TIMEOUT_MS - Math.max(0, Date.now() - state.startedAt))
+  ? Math.max(0, (homeBudget?.deadlineAt ?? state.startedAt + HOME_ENTRY_TIMEOUT_MS) - Date.now())
   : HOME_ENTRY_TIMEOUT_MS;
 let backgroundAt: number | null = null;
 
@@ -123,13 +153,18 @@ export function beginHomeEntry(options?: {
         attempt: state.attempt + 1,
         ready: [],
         failed: false,
-        startedAt: Date.now(),
+        // External routing changes the destination, not the launch deadline.
+        startedAt: state.startedAt,
       });
     } else if (forceData && !state.forceData) {
       publish({ ...state, forceData: true });
     }
     return;
   }
+  homeBudget = coldLaunchBudget ?? createLaunchVisualBudget();
+  // Deep-link starts can bypass app/index. Adoption itself consumes the
+  // reservation so future independent entries cannot inherit an old deadline.
+  coldLaunchBudget = null;
   publish({
     ...state,
     pending: true,
@@ -139,7 +174,7 @@ export function beginHomeEntry(options?: {
     attempt: state.attempt + 1,
     ready: [],
     failed: false,
-    startedAt: Date.now(),
+    startedAt: homeBudget.startedAt,
   });
 }
 
@@ -150,7 +185,7 @@ export function deferHomeEntryNotification(): void {
 function requiredAssets(target: HomeEntryTarget): readonly HomeEntryAsset[] {
   if (experience === 'burrow' && target !== 'current') return [
     'tab:index', 'tab:burrow', 'tab:quests', 'tab:shop', 'tab:friends',
-    'tabs-layout', 'burrow-layout', 'burrow-data', 'burrow-art',
+    'tabs-layout', 'tabs-input', 'burrow-layout', 'burrow-data', 'burrow-art', 'burrow-notifications',
   ];
   if (target === 'home') return HOME_ASSETS;
   if (target === 'friends') return FRIENDS_ASSETS;
@@ -164,7 +199,7 @@ export function homeEntryIsReady(): boolean {
 /** Android waits for JS data/layout, never for an image decoder callback. */
 export function homeEntryDataIsReady(): boolean {
   if (experience === 'burrow' && state.target !== 'current') {
-    return state.ready.includes('burrow-data') && state.ready.includes('burrow-layout') && state.ready.includes('burrow-art');
+    return state.ready.includes('burrow-data') && state.ready.includes('burrow-layout') && state.ready.includes('burrow-art') && state.ready.includes('tabs-input') && state.ready.includes('burrow-notifications');
   }
   return state.target !== 'home' || (state.ready.includes('home-data') && state.ready.includes('home-copy'));
 }
@@ -172,6 +207,16 @@ export function homeEntryDataIsReady(): boolean {
 export function markHomeEntryAsset(asset: HomeEntryAsset, attempt: number): void {
   if (!state.pending || attempt !== state.attempt || state.ready.includes(asset)) return;
   publish({ ...state, ready: [...state.ready, asset] });
+}
+
+/** A layout may already have painted while its native navigator loses focus. */
+export function revokeHomeEntryInput(attempt: number): void {
+  if (!state.pending || attempt !== state.attempt || !state.ready.includes('tabs-input')) return;
+  publish({ ...state, ready: state.ready.filter(asset => asset !== 'tabs-input') });
+}
+export function revokeHomeEntryNotifications(attempt:number):void{
+  if(!state.pending||attempt!==state.attempt||!state.ready.includes('burrow-notifications'))return;
+  publish({...state,ready:state.ready.filter(asset=>asset!=='burrow-notifications')});
 }
 
 export function failHomeEntry(attempt: number): void {

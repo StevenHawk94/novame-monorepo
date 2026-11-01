@@ -1,0 +1,62 @@
+{
+  "date": "2026-10-30",
+  "status": "implemented_verified_database295_and_api_released",
+  "authority": "User requested the Friend's Room waiting panel reference layout, Affection incoming badge sizing, eleven-character name limit, then explicitly authorized migration 295 and Vercel publication. No App Store/Admin/announcement/forced-update publication was requested.",
+  "changes": {
+    "waiting": "Only the confirmed waiting card uses VISITOR plus a centered large title, regular-weight centered waitingCopy and the original brown Back to Burrow button. It reuses FriendWelcomePanel. Compact waiting panels alone reclaim padding/gaps before bounded font fitting/scroll fallback. Original reply pose, character geometry, conversation/choice pages, syncing message, expiry and twenty-four-hour waiting lifecycle are unchanged.",
+    "affection": "Home Affection, normal Hub and daily-limit incoming indicators use the same shared max(18,35*viewportWidth/900) diameter and UpdateBadge visual as Tabs. Standalone inbox buttons retain 44x44 touch areas and their existing exact numeric labels; Home retains its existing capped label. No unread/preparation/Receive qualification or count source changed.",
+    "names": "PROFILE_NAME_MAX_LENGTH=11 is shared by onboarding input/counter/save, account editor, durable profile validation and authenticated update-profile/user-sync APIs. APIs explicitly reject overlong new writes rather than acknowledging a silently truncated durable intent. Existing names/history are not rewritten. Unchanged editor saves return without mutation. Old pending long intents retain their value and use the original explicit-rejection recovery, never a rewritten retry.",
+    "migration295": "Publishes the previously approved four independent daily care actions and existing five-coin keys under the actor phone-zone/server-time economic calendar. No reward amounts, other quotas, ownership, payments, catalog, private photos, stored receipts or economic domains changed. No additional migration is required for this turn's layout/name changes."
+  },
+  "validation": {
+    "domain": {"passed": 1589, "failed": 0, "durationMs": 97840.945334, "log": "/private/tmp/burrow-waiting295-domain-release.log", "includes": "Existing domain/isolation and native-boundary regression gate, now also includes the existing account-profile durable queue and onboarding-name API suites."},
+    "database": {"passed": 10, "failed": 0, "log": "/private/tmp/burrow-care295-protected-db.log", "engine": "Disposable PGlite PostgreSQL/WASM", "scope": "Real care/wallet/quest/date/receipt SQL plus the exact guarded production transaction generator, function compare-and-swap rejection, rollback, private helper ACL and unchanged rows/unrelated definitions. Includes midnight, actor versus owner timezones, DST, timezone handoff, zero wallet delta, rematch, legacy usage and immutable replay. Not a multi-connection load test."},
+    "mobileTypes": {"passed": true, "log": "/private/tmp/burrow-waiting295-types-accepted.log"},
+    "finalTargeted": {"passed": 50, "failed": 0, "log": "/private/tmp/burrow-waiting295-final-targeted.log", "note": "After full regression and native review, explicitly retained the Hub/limit exact numeric-label behavior while reusing badge sizing; reran affected visitor, Affection, account editor/queue/API suites and mobile types. Overlaps the domain count."},
+    "apiBuild": {"passed": true, "log": "/private/tmp/burrow-waiting295-api-build.log", "nativeAvatarCodecGuard": true},
+    "native": {
+      "device": "Dedicated Novame Home Edge QA iPhone simulator, iOS 26.2, D352C5DA-70B9-4875-96C0-0BA7EEF38CEC",
+      "build": "Reused isolated native QA shell com.novame.dailycare295qa, production/minified JS/Hermes; 720 bundled assets. No actual user account or service writes.",
+      "realUi": "Actual CoupleFriendVisitCard, AdventureEncounterLayout, measured FriendTextPanel, AffectionHub, AffectionLimitScreen, UpdateBadge, native Pressable/TextInput and modal hosts. Synthetic completed visit, unread message, API, in-memory private storage, route callback and focus boundaries; native asset Image adapter bypasses unrelated remote preparation.",
+      "checks": "Regular waiting card and 320x640 constrained canvas show VISITOR, centered title/prose and complete Back button; both return to working controls. Compact issue found during review was fixed only in the waiting card's spacing. Normal Affection indicator opens the real received-hug modal and Close restores the page. Limit-page indicator invokes the unchanged inbox callback. Native name input accepts ABCDEFGHIJK and refuses the twelfth character.",
+      "evidence": "outputs/friend-waiting-2026-10-30/waiting-regular.png, waiting-compact.png, affection-badge.png, name-limit.png; build.cjs, entry.jsx and seams.js retained locally.",
+      "limits": "Bounded UI check, not Android/physical-device, all fifteen character waiting paragraphs, production dual-account transactions or a new FPS guarantee. An initial QA bundle accidentally imported production secure storage without QA Keychain entitlements; it failed before rendering. The fixture now isolates storage/API rather than weakening production secure storage. Automated typing initially delivered only seven characters; individual key events completed and verified the eleven-character boundary.",
+      "cleanup": "QA App terminated; dedicated simulator returned to its original shutdown state."
+    },
+    "fixtureNotes": "Initial regression failures were old fixture imports missing the new shared badge/name constants and old twenty-character assertions/counter. Fixtures now load the actual sizing/limit contracts, preserving security, lifecycle and financial assertions. All final checks above passed; counts overlap and are not additive.",
+    "diffCheck": {"passed": true}
+  },
+  "production": {
+    "database": {
+      "migration": 295,
+      "file": "supabase/migrations/20261030000295_daily_room_care.sql",
+      "sha256": "745ea71beb39b5ee8c8dde66c38d48cb4ddd3e5ed32e4b292b2f397de5709520",
+      "applied": true,
+      "protectedSets": 183,
+      "protectedRowsUnchanged": true,
+      "existingPermissionsUnchanged": true,
+      "unrelatedFunctionsUnchanged": true,
+      "verification": "Repeatable-read transaction; reviewed original function digests; bounded advisory/DDL locks and statements; all public rows, auth users, cron jobs and Storage object/bucket metadata hash-compared. Migration source ledger independently verified. Original care RPCs remain service-only; new usage helper denies public/anon/authenticated/service_role. Prior 294 was not replayed.",
+      "verifiedAt": "2026-10-30T14:35:01.905Z"
+    },
+    "api": {
+      "id": "dpl_GvCGpCDDBnN6BnizjmREfJf1PRJz",
+      "domain": "https://api.soulsayit.com",
+      "ready": true,
+      "verifiedAt": "2026-10-30T14:39:09.935Z",
+      "sourceFilesByteVerified": 298,
+      "baseline": "dpl_DoKDpJE8rpgJg5TXw2Zcc9HEQHhp",
+      "changedFiles": ["apps/api/src/app/api/update-profile/route.js", "apps/api/src/app/api/user-sync/route.js", "apps/api/src/lib/room-care-contract.mjs", "packages/domain/src/index.ts", "packages/domain/src/profile-name.ts", "packages/domain/src/room-care.ts"],
+      "scope": "API-only source snapshot, excluding mobile/Admin, local credentials and evidence. Candidate uploaded without archive, all ordinary source hashes matched reviewed snapshot and old/new change allowlist before promotion. All other production source files unchanged.",
+      "catalogSupport": {"versions": 9, "currentSupportedIdentities": 571, "exactProductionPreflightPassed": true},
+      "unauthenticated401": ["/api/vnext/bootstrap", "/api/vnext/command", "/api/update-profile", "/api/user-sync"],
+      "unchangedEnabledCronPathsAndSchedules": 10,
+      "adminUnchanged": true,
+      "verificationNote": "An initial post-promotion verifier compared cron host byte-for-byte with the old deployment. Vercel correctly retargeted hosts. Corrected read-only verification independently asserts unchanged paths/schedules and every host equals the verified new candidate. No production cron modification or repair was performed."
+    },
+    "privateRecoveryEvidence": "/private/tmp/burrow-care295.DGwTfe",
+    "rollback": "Original function definitions and source manifests retained privately. No rollback executed; do not erase committed daily receipts or retry under new keys to undo a release."
+  },
+  "delivery": {"clientReloadRequired": true, "appPublished": false, "adminDeployed": false, "gitCommitted": false},
+  "documentation": "docs/burrow-development-standards.md v1.62, sections 4.7, 5.4, 9.3, 10.4 and 10.6; supersedes the local-only release status in the earlier daily-care295 report."
+}

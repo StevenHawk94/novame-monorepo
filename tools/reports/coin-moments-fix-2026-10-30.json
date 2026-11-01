@@ -1,0 +1,33 @@
+{
+  "started": "2026-10-30",
+  "completed": "2026-10-31",
+  "scope": "Client coin-feedback and complete Adventure journal content in Moments. No economic or privacy contract changes.",
+  "findings": [
+    "Reward amount is independent of visual particles/haptics: seven particles, seven Light requests at 900/950/1000/1050/1100/1150/1200ms, whether the reward is 5, 50 or 100 coins. Stalled or ineligible requests are skipped, not caught up.",
+    "The flight feedback skipped sound whenever its React effect arrived >=40ms after the immutable flight anchor. New contrary tests reproduced silent later flights with ordinary 65/120/140/260ms delivery delays. The reusable completion player itself already supports rewind; the real native replay checks confirm it.",
+    "BurrowSyncGate had changed general notification preparation to pendingOnly:true, while MomentsTimeline intentionally never starts history requests on focus. Own/seen events with no pending notification could therefore remain only lightweight summaries, without their authorized record body/items. This is a reproducible client preparation gap, not evidence that production diary data was deleted. No private production diary was inspected.",
+    "An existing lightweight summary also hid the history failure/retry footer because that footer was conditional on having no visible events."
+  ],
+  "fix": [
+    "Attempt the already-loaded coin sound once during a new flight's travelling phase, before its first arrival, instead of a fragile 40ms window. Preserve the same flight anchor, seven landing deadlines, no duplicate/recovery replay, no waiting for audio load, existing mixWithOthers/BGM and settings/lifecycle guards.",
+    "Prepare one authorized Moments first page independently of unread eligibility, after startup in the shared cancellable idle queue. Fence by epoch/current relation/access, coalesce with the existing notification path in the original momentsCache, and reuse same-version snapshots on resume. No all-history preload, new Splash barrier, click lock or forced focus fetch.",
+    "Retain the established detail-over-summary merge, explicit record:null privacy filtering, full body and all selected item labels/images. Make the original retry action visible even when summaries or older content remain."
+  ],
+  "verification": {
+    "beforeFix": {"coinFocusedFailures": 2, "momentsPreparationFailure": 1},
+    "domainIsolation": {"command": "pnpm test:domain-isolation", "passed": 1639, "failed": 0, "skipped": 0},
+    "targeted": {"command": "node --test tools/test-interaction-feedback.cjs tools/test-fast-page-preparation.cjs tools/test-burrow-moments.cjs tools/test-completion-effects.cjs", "passed": 60, "failed": 0},
+    "types": {"command": "pnpm --filter @novame/mobile exec tsc --noEmit", "exitCode": 0},
+    "coverage": "Successive/delayed flights, same-flight dedupe, seven bounded landing requests, stale/loaded/muted/private-audio/background/account cleanup, reusable player rewind; own/seen journals with no pending attention, unchanged-version reuse, foreground/background cancellation, old relation rejection, cache identity/revocation/pagination/offline protection, complete untruncated text/items for both authors/modes, explicit null and retry visibility.",
+    "additionalDiagnosticLimit": "The separately attempted legacy test-unpair-sync.cjs is outside the current domain gate and did not run successfully: two obsolete fixture imports and unavailable @electric-sql/pglite. These three failures were not hidden or represented as passes; current domain relationship/privacy regressions passed."
+  },
+  "native": {
+    "environment": "Isolated iPhone 16e iOS 26.2 simulator, existing RN/Expo/Hermes native host with non-dev minified JS. Real MomentsTimeline, real createMomentsCache and actual expo-audio/coin feedback hook; synthetic account/history/API boundaries and QA-only storage. No production account writes.",
+    "evidence": "outputs/coin-moments-fix-2026-10-30/",
+    "visible": "Full three-line authored journal (wrapped to six visible lines) and all eight saved Tap Your Day items visibly present in the real native list; one authorized fixture history read. Screenshot and measured native output retained.",
+    "audio": "Three distinct actual button activations: native play observed three times, native seek twice, and playing/didJustFinish observed for all three using the same actual player. Later activations used a synthetic 120ms delayed flight anchor to reproduce the former 40ms skip.",
+    "limits": "Simulator audio status is not physical speaker volume or haptics verification. No new full-app FPS, Android/physical-device or production dual-account end-to-end certification. Native fixture directly prepares the real cache; the production startup-to-idle wiring and no-unread regression are covered by executable unit/integration tests, not a real authenticated cold start."
+  },
+  "release": {"clientOnly": true, "migrationRequired": false, "apiDeploymentRequired": false, "deployed": false, "appReleased": false, "activation": "Metro reload or a later authorized client build; installed App Store binary is not replaced by Vercel"},
+  "standards": "docs/burrow-development-standards.md v1.68"
+}

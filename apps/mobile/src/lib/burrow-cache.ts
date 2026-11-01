@@ -1,8 +1,38 @@
 import { storage } from './storage';
-import { kBurrowSnapshot, kBurrowWallet, kBurrowActionKeys } from '../shared/storage/keys';
+import { kBurrowSnapshot, kBurrowWallet, kBurrowActionKeys,kBurrowNotificationIndex } from '../shared/storage/keys';
 import type { MajorUpdateBootstrap } from './app-major-update-api';
 import type { CoinWallet, CoinWalletState } from './coin-reward-ledger';
 import { questProgress } from './quest-progress-store';
+const noticeScope=(data:MajorUpdateBootstrap)=>`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`;
+let lastIndex:{scope:string;attention:MajorUpdateBootstrap['attention'];affection:number;gifts:number}|undefined;
+/** Tiny metadata journal BEFORE badge publication; no private body or ready /
+ * entitlement flag. Large room/catalogue persistence can remain idle work. */
+export function persistBurrowNotificationIndex(data:MajorUpdateBootstrap){
+ if(data.pairAccessVerified!==true)return;
+ const scope=noticeScope(data),affection=data.unread?.affection??0,gifts=data.unread?.gifts??0;
+ if(lastIndex?.scope===scope&&lastIndex.attention===data.attention&&lastIndex.affection===affection&&lastIndex.gifts===gifts)return;
+ try{
+  const attention=data.attention?.scope===scope?{scope,localDate:data.attention.localDate,
+    ...Object.fromEntries((['letters','games','journal','moments'] as const).map(kind=>[kind,data.attention![kind].map(row=>({
+      id:row.id,at:row.at,...(row.pageId?{pageId:row.pageId}:{}),...(row.answerId?{answerId:row.answerId}:{}),
+      ...(row.revision?{revision:row.revision}:{}),...(row.kind?{kind:row.kind}:{}),
+    }))]))}:undefined;
+  const raw=JSON.stringify({schema:1,scope,savedAt:Date.now(),attention,unread:{affection,gifts}});
+  if(raw.length<=64*1024){storage.set(kBurrowNotificationIndex.name,raw);lastIndex={scope,attention:data.attention,affection,gifts};}
+  else{storage.remove(kBurrowNotificationIndex.name);lastIndex=undefined;}
+ }catch{/* Cache failure is not transaction failure. */}
+}
+function restoreNotificationIndex(data:MajorUpdateBootstrap,savedAt:number){
+ try{
+  const raw=storage.getString(kBurrowNotificationIndex.name);if(!raw||raw.length>64*1024)return;
+  const row=JSON.parse(raw),age=Date.now()-row.savedAt;
+  if(row.schema!==1||row.scope!==noticeScope(data)||!Number.isFinite(age)||age< -60_000||age>7*86400_000||row.savedAt<savedAt)return;
+  if(row.attention?.scope===row.scope&&['letters','games','journal','moments'].every(k=>Array.isArray(row.attention[k])
+    &&row.attention[k].length<=800&&row.attention[k].every((item:{id?:unknown;at?:unknown})=>typeof item?.id==='string'&&typeof item?.at==='string')))
+    data.attention=row.attention;
+  if(['affection','gifts'].every(k=>Number.isSafeInteger(row.unread?.[k])&&row.unread[k]>=0))data.unread=row.unread;
+ }catch{}
+}
 
 /** Save only confirmed money synchronously, not an entire room/catalogue on
  * every receipt. A restart overlays this small journal onto the room cache. */
@@ -59,11 +89,13 @@ export function readBurrowSnapshot(owner: string) {
       data.moments = data.moments.filter(event => ![...oldWindows].some(id => JSON.stringify(event.payload ?? {}).includes(JSON.stringify(id))));
     }
     restoreWallet(owner, data);
+    restoreNotificationIndex(data,record.savedAt);
     delete data.pairAccessVerified;
     return {...record,data} as { data: MajorUpdateBootstrap; savedAt: number };
   } catch { return null; }
 }
 export function clearBurrowSnapshot() {
+  lastIndex=undefined;try{storage.remove(kBurrowNotificationIndex.name);}catch{}
   try { storage.remove(kBurrowSnapshot.name); } catch {}
   try { storage.remove(kBurrowWallet.name); } catch {}
 }

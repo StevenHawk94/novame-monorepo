@@ -75,9 +75,9 @@ export function CoupleFriendVisitCard({data,runtime=friendVisitLocal}:{data:Majo
   const visitMode=quiet&&!waiting?'quiet':step<0&&!waiting?'invite':'dialogue';
   const dialogue=!quiet&&step>=0&&row?.status!=='rejected'&&!choosing;
   const gender=adventureFriendGender(undefined,friend,conversation?.friendId??visit?.friend_id);
-  const invitePage={title:`${friend?.name??'A friend'} is here`,body:`${gender==='he'?'He':gender==='she'?'She':'They'} ${gender?'has':'have'} a little story to share.`,action:`Talk to ${friend?.name??'your visitor'}`};
+  const invitePage:FriendTextPage={welcome:'visit',title:`${friend?.name??'A friend'} is here`,body:`${gender==='he'?'He':gender==='she'?'She':'They'} ${gender?'has':'have'} a little story to share.`,action:`Talk to ${friend?.name??'your visitor'}`};
   const summaryCopy='Thank you for sharing a little moment together.';
-  const waitingPage={title:state==='syncing'?'Your reply is saved':`${friend?.name??'Your visitor'} is waiting`,
+  const waitingPage:FriendTextPage={welcome:state==='waiting'?'visit-waiting':undefined,title:state==='syncing'?'Your reply is saved':`${friend?.name??'Your visitor'} is waiting`,
     body:state==='syncing'?'Your reply is saved on this device and will sync when connected.':visit?.waitingCopy??`Waiting for ${data.partner?.display_name??'your partner'} to share a little moment.`,action:'Back to Burrow'};
   const quietPage:FriendTextPage=state==='prepare'?{title:'Your visitor is getting ready',body:'Your conversation is being prepared.',action:'Prepare conversation'}:
     {title:'No visitors right now',body:"We'll let you know when a friend stops by.",action:'Back to Burrow',graphic:true,align:'center'};

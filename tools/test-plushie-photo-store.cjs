@@ -9,7 +9,7 @@ function harness({disk=new Map(),files=new Set(),server=initial()}={}){
   const time=clock(),calls=[],commands=[],notices=[],identity=[],apps=[];let owner='A',epoch=1,active='active',failDisk=false;
   const storage={getString:key=>disk.get(key),set:(key,value)=>disk.set(key,value)};
   const keys={kBurrowRoomEdits:{keyFor:id=>'room:'+id},kShopGiftClaims:{keyFor:id=>'gift:'+id},kPlushiePhotoOutbox:{keyFor:id=>'photo-outbox:'+id},
-    kBurrowSnapshot:{name:'snapshot'},kBurrowWallet:{name:'wallet'},kBurrowActionKeys:{name:'keys'},kBurrowRoomPhotoCache:{name:'photo-cache'}};
+    kBurrowSnapshot:{name:'snapshot'},kBurrowWallet:{name:'wallet'},kBurrowActionKeys:{name:'keys'},kBurrowRoomPhotoCache:{name:'photo-cache'},kBurrowRoomPhotoDisplay:{name:'photo-display'}};
   const session={sessionUserId:()=>owner,sessionEpoch:()=>epoch,subscribeSessionIdentity:f=>{identity.push(f);return()=>{};}};
   const photoCache=load(lib+'burrow-room-photo-cache.ts',{
     'react-native':{Image:{getSize:async()=>({width:400,height:400})}},
@@ -20,20 +20,31 @@ function harness({disk=new Map(),files=new Set(),server=initial()}={}){
       deleteAsync:async path=>files.delete(path),writeAsStringAsync:async path=>{if(failDisk)throw Error('disk_full');files.add(path);},
       moveAsync:async({from,to})=>{assert.ok(files.has(from));files.delete(from);files.add(to);},getInfoAsync:async path=>({exists:files.has(path)})},
   },time.globals);
+  const display=load(lib+'room-photo-display.ts',{'./session-lifecycle':session,'./storage':{storage},'../shared/storage/keys':keys,
+    './burrow-room-photo-cache':photoCache,'./current-room-photo':load(lib+'current-room-photo.ts')},time.globals);
   const api=load(lib+'burrow-store.ts',{
     react:{useCallback:f=>f,useRef:x=>({current:x}),useSyncExternalStore:(_s,get)=>get()},'expo-router':{useFocusEffect(){}},'@react-navigation/native':{useIsFocused:()=>true},
     'react-native':{AppState:{get currentState(){return active;},addEventListener:(_event,f)=>{apps.push(f);return{remove(){}};}}},
     'expo-crypto':{randomUUID:()=> 'random'},'./session-lifecycle':session,'./storage':{storage},'../shared/storage/keys':keys,
     './adventure-arrival':load(lib+'adventure-arrival.ts'),'./async-lifecycle':load(lib+'async-lifecycle.ts',{},time.globals),
     './burrow-cache':load(lib+'burrow-cache.ts',{'./storage':{storage},'../shared/storage/keys':keys},time.globals),
-    './burrow-room-photo-cache':photoCache,'./burrow-toast':{showBurrowToast:message=>notices.push(message)},
+    './burrow-room-photo-cache':photoCache,'./room-photo-display':display,'./burrow-toast':{showBurrowToast:message=>notices.push(message)},
     './api':{apiClient:{post:async(path,payload,options)=>{const result=deferred();commands.push({path,payload,options,...result});return result.promise;}}},
     './app-major-update-api':{fetchMajorUpdateBootstrap:async()=>plain(server),saveRoomPhoto:async(...args)=>{const d=deferred();calls.push({args,...d});return d.promise;}},
     './coin-reward-store':{syncCoinWallet(){},useCoinBalance:()=>null,setCoinRewardReconciler(){},subscribeCoinWallet(){},getConfirmedCoinWallet:()=>null},
   },{...time.globals,performance:{now:()=>time.globals.Date.now()}});
-  return {api,photoCache,disk,files,time,calls,commands,notices,get data(){return api.getBurrowSnapshot().data;},server:v=>{server=v;},
+  return {api,photoCache,display,disk,files,time,calls,commands,notices,get data(){return api.getBurrowSnapshot().data;},server:v=>{server=v;},
     failDisk:v=>{failDisk=v;},app:v=>{active=v;apps.forEach(f=>f(v));},identity:v=>{owner=v;epoch++;identity.forEach(f=>f());}};
 }
+test('real store publishes authorized peer photo changes without clearing the last native-displayed picture',async()=>{
+ const previous={...old,id:'peer-frame',kind:'frame',ownerId:'B',toyId:undefined};
+ const server={...initial(),pairAccessVerified:true,roomPhotos:[previous]};const h=harness({server});await h.api.refreshBurrow();
+ const uri=await h.photoCache.keepRoomPhotoPreview(previous,'data:image/jpeg;base64,anBlZw==');h.display.markRoomPhotoDisplayed(previous,uri);
+ const next={...previous,updatedAt:'2026-10-21T10:00:00Z'};h.server({...server,roomPhotos:[next]});await h.api.refreshBurrow();
+ assert.equal(h.data.roomPhotos[0].updatedAt,next.updatedAt);assert.equal(h.display.displayedRoomPhoto(next).uri,uri);
+ h.server({...server,roomPhotos:[]});await h.api.refreshBurrow();assert.equal(h.display.displayedRoomPhoto(next),null);
+ h.identity('C');assert.equal(h.display.displayedRoomPhoto(next),null);
+});
 test('real store + durable cache: Home sees crop before network, receipt reuses file and confirms quota once',async()=>{
   const h=harness();await h.api.refreshBurrow();const before=h.data;
   await h.api.enqueuePlushiePhoto(before,'A','toy','anBlZw==','one');

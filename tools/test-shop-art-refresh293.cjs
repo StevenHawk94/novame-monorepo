@@ -23,7 +23,11 @@ test('Plushie rename is path-only, retained historical art keeps exact fingerpri
  }
  for(const id of approval.retiredIds){const p=manifest.products.find(p=>p.id===id);assert.equal(p.status,'retired');assert.ok(p.art);assert.ok(admin.products[id].preview);}
  for(const p of approval.products){const preview=admin.products[p.id].preview;assert.ok(preview);const bytes=fs.readFileSync('apps/admin/public'+preview.url);assert.equal(sha(bytes),sha(fs.readFileSync('apps/mobile/assets/'+p.file)));}
- assert.equal(admin.catalogRelease,approval.release);for(const[k,ids]of Object.entries(approval.oldClients))assert.deepEqual(release.clients[k],ids);
+ const versionOnly=require('../catalog/approvals/app126-version-capability-2026-10-30.json');
+ const previous=require('../catalog/approvals/app127-version-capability-2026-10-31.json'),latest=require('../catalog/approvals/app128-version-capability-2026-11-01.json');
+ assert.equal(latest.previousRelease,previous.release);assert.equal(previous.previousRelease,versionOnly.release);assert.equal(versionOnly.previousRelease,approval.release);assert.equal(admin.catalogRelease,latest.release);assert.equal(release.release,latest.release);assert.deepEqual(release.clients[latest.release],release.clients[versionOnly.release]);
+ assert.equal(sha(JSON.stringify(release.products)),versionOnly.productIndexSha256);assert.deepEqual(release.clients[versionOnly.release],release.clients[approval.release]);
+ for(const[k,ids]of Object.entries(approval.oldClients))assert.deepEqual(release.clients[k],ids);
 });
 test('limited migration never invokes broad publication or rerolls reservations and keeps compare-and-swap plus protected transaction guards',()=>{
  const sql=fs.readFileSync('supabase/migrations/20261030000293_shop_art_refresh.sql','utf8');assert.doesNotMatch(sql,/publish_burrow_shop_catalog_v1\(|update adventure_encounter_plans/i);

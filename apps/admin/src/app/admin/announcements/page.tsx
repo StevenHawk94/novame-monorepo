@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 
 import type { Announcement } from '@novame/core/types';
 import { apiClient } from '@/lib/api-client';
+import { prepareAnnouncementImage } from '@/lib/announcement-image';
 
 type AnnouncementForm = {
   title: string;
@@ -140,19 +141,20 @@ export default function AdminAnnouncements() {
     }
     setAdding(true);
     try {
+      const displayImage = await prepareAnnouncementImage(imageFile);
       const presign = await apiClient.post<{
         success?: boolean;
         uploadUrl?: string;
         publicUrl?: string;
         contentType?: string;
-      }>('/api/admin/announcements/presign', { contentType: imageFile.type });
+      }>('/api/admin/announcements/presign', { contentType: displayImage.type });
       if (!presign.success || !presign.uploadUrl || !presign.publicUrl) {
         throw new Error('Unable to prepare upload');
       }
       const uploaded = await fetch(presign.uploadUrl, {
         method: 'PUT',
-        headers: { 'Content-Type': presign.contentType || imageFile.type },
-        body: imageFile,
+        headers: { 'Content-Type': presign.contentType || displayImage.type },
+        body: displayImage,
       });
       if (!uploaded.ok) throw new Error(`Upload failed (${uploaded.status})`);
 

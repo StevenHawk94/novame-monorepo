@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 import { verifyToken } from '@/lib/auth-guard'
 import {effectiveHasPlus} from '@/lib/store-entitlement'
+import {readUnreadAnnouncement} from '@/lib/launch-notice-contract.mjs'
 
 export const runtime = 'edge'
 
@@ -53,77 +54,8 @@ export async function GET(request) {
       console.warn('[announcements] GET rejected: token user', authUser.id, '!= query userId', userId)
       return Response.json({ error: 'Unauthorized' }, { status: 401 })
     }
-    // DB-authoritative tier (do NOT trust query string)
-    const { data: profileTier } = await supabase
-      .from('profiles')
-      .select('subscription_tier')
-      .eq('id', userId)
-      .single()
-    const userTier = await effectiveHasPlus(supabase,userId)?'plus':'free'
-    const now = new Date().toISOString()
-
-    // 获取所有活跃的公告
-    let query = supabase
-      .from('app_announcements')
-      .select('*')
-      .eq('is_active', true)
-      .not('image_url', 'is', null)
-      .lte('start_at', now)
-      .order('priority', { ascending: false })
-      .order('created_at', { ascending: false })
-
-    const { data: announcements, error } = await query
-
-    if (error) return Response.json({ error: error.message }, { status: 500 })
-
-    if (!announcements?.length) {
-      return Response.json({ success: true, announcement: null })
-    }
-
-    // 过滤有效期内的公告
-    const validAnnouncements = announcements.filter(a => {
-      if (a.end_at && new Date(a.end_at) < new Date()) return false
-      return true
-    })
-
-    // 过滤目标用户
-    const targetedAnnouncements = validAnnouncements.filter(a => {
-      if (a.target_users === 'all') return true
-      if (a.target_users === 'free' && userTier === 'free') return true
-      if (a.target_users === 'paid' && userTier !== 'free') return true
-      return false
-    })
-
-    if (!targetedAnnouncements.length) {
-      return Response.json({ success: true, announcement: null })
-    }
-
-    // 如果有用户ID，过滤掉已读的
-    if (userId) {
-      const { data: readRecords } = await supabase
-        .from('user_read_announcements')
-        .select('announcement_id')
-        .eq('user_id', userId)
-
-      const readIds = new Set(readRecords?.map(r => r.announcement_id) || [])
-      const unreadAnnouncements = targetedAnnouncements.filter(a => !readIds.has(a.id))
-
-      if (!unreadAnnouncements.length) {
-        return Response.json({ success: true, announcement: null })
-      }
-
-      // 返回优先级最高的未读公告
-      return Response.json({ 
-        success: true, 
-        announcement: unreadAnnouncements[0] 
-      })
-    }
-
-    // 未登录用户返回第一条
-    return Response.json({ 
-      success: true, 
-      announcement: targetedAnnouncements[0] 
-    })
+    const announcement = await readUnreadAnnouncement(supabase, userId, effectiveHasPlus)
+    return Response.json({ success: true, announcement })
 
   } catch (e) {
     return Response.json({ error: e.message }, { status: 500 })
