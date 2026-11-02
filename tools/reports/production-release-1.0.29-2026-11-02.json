@@ -1,0 +1,177 @@
+{
+  "date": "2026-11-02",
+  "version": "1.0.29",
+  "status": "complete_vercel_migration_ios_build_and_apple_upload_finished",
+  "authority": "User authorized pending Vercel updates and a version-bumped iOS EAS production Build/Submit; separately explicitly approved isolated-validated 304 and matching API/Admin. No App Review, public release, Android build, economic or test-permission changes.",
+  "sourceCommit": "2d4d65a0",
+  "baselineAudit": [
+    {
+      "name": "api",
+      "id": "dpl_BmZsfVeCsuYEGm7jwXe1sBFdS5DZ",
+      "url": "novame-monorepo-c06un1ru9-soulsayit.vercel.app",
+      "sourceFiles": 300,
+      "changed": [
+        "pnpm-lock.yaml"
+      ],
+      "localNotDeployed": [],
+      "mobileOnlyLockfileDifference": true
+    },
+    {
+      "name": "admin",
+      "id": "dpl_GxiaGTsZp1gCzMTouP8sNHhwxz1J",
+      "url": "novame-monorepo-admin-f0g0g7r3c-soulsayit.vercel.app",
+      "sourceFiles": 985,
+      "changed": [
+        "pnpm-lock.yaml"
+      ],
+      "localNotDeployed": [],
+      "mobileOnlyLockfileDifference": true
+    }
+  ],
+  "validation": {
+    "domainPassed": 1834,
+    "domainFailed": 0,
+    "isolated304Passed": 6,
+    "includesExactProductionWrapper": true,
+    "versionAndCopyTargetedPassed": 40,
+    "brandingTargetedPassed": 18,
+    "mobileTypeCheck": "passed",
+    "catalogCheck": "passed",
+    "archive": {
+      "files": 2731,
+      "resolvedAssetReferences": 2384,
+      "bytes": 50527614,
+      "version": "1.0.29",
+      "rootIgnoreApplied": true,
+      "secretsAndLocalOutputsExcluded": true,
+      "customNativeModulesIncluded": true,
+      "sourceManifest": "44673e12adc58ec48e458184de7e3b2b1404d3bac4b18a5799244defa39c99cf"
+    },
+    "cleanIosPrebuild": "Passed from actual upload archive copy, no Widget target/extension/embed/loader; final branding validation and local modular headers retained. No fresh local full Pods install claimed.",
+    "limits": "Not real-device notification, haptics, every feature end-to-end or all-device frame-rate certification.",
+    "actualIpa": {
+      "version": "1.0.29",
+      "build": "59",
+      "bundleIdentifier": "com.novame.app",
+      "platforms": [
+        "iPhoneOS"
+      ],
+      "nativeAppExtensions": 0,
+      "widgetExtensionAbsent": true,
+      "nativeClassesPresent": {
+        "CoinHapticsModule": true,
+        "MonsterAudioModule": true,
+        "WidgetSyncModule": true
+      },
+      "primaryIcon": {
+        "CFBundleIconFiles": [
+          "AppIcon60x60"
+        ],
+        "CFBundleIconName": "AppIcon"
+      },
+      "iconPath": "Payload/Burrow.app/AppIcon60x60@2x.png",
+      "ipaBytes": 71392661,
+      "ipaSha256": "1ae629724f533f79259db16d21d1247cd4d1f52804a546255c6da7e96b578e53",
+      "compiledIconVisualCheck": "Decoded and visually reviewed actual IPA AppIcon: current brown background with sleeping bunny; no device installation claimed."
+    },
+    "cloudNativeBuild": "FINISHED, including clean dependency resolution, Pods, native Xcode/Fastlane archive and artifact upload."
+  },
+  "migration304": {
+    "functionsUnchanged": true,
+    "migration": 304,
+    "permissionsUnchanged": true,
+    "protectedDataUnchanged": true,
+    "protectedSets": 185,
+    "registeredProducts": 571,
+    "release": "c5688d79be994fb85a5e288d0e9ea503c69a74b9a94c9a6e49aa4ad992792838",
+    "sha256": "ce8f551d97bc845b9f5588e0e53582d1f51230117a6682970d604a31f1e4a05d",
+    "independentVerification": {
+      "migration": 304,
+      "registered": 571,
+      "previousVersionsUnchanged": true,
+      "activeReleaseUnchanged": true,
+      "sha256": "ce8f551d97bc845b9f5588e0e53582d1f51230117a6682970d604a31f1e4a05d"
+    },
+    "previousVersionsUnchanged": true,
+    "fullCataloguePublication": false,
+    "prior300through303Replayed": false,
+    "testPermissionsChanged": false
+  },
+  "vercel": {
+    "api": {
+      "id": "dpl_FAb5treiJ3JH7LxuN8j5EBRcdU9w",
+      "url": "novame-monorepo-crgk8zpp8-soulsayit.vercel.app",
+      "verifiedFiles": 300,
+      "changed": [
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/command",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/update-profile",
+          "status": 401
+        }
+      ],
+      "unchangedCronCount": 10,
+      "verifiedAt": "2026-11-02T11:36:55.080Z"
+    },
+    "admin": {
+      "id": "dpl_6eH3DKeyUnnZgDPMAQKo61j7yxB5",
+      "url": "novame-monorepo-admin-6v69llraf-soulsayit.vercel.app",
+      "verifiedFiles": 985,
+      "changed": [
+        "apps/admin/src/generated/shop-art.json",
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "checks": [
+        {
+          "endpoint": "/admin/login",
+          "status": 200
+        }
+      ],
+      "verifiedAt": "2026-11-02T11:37:30.031Z"
+    },
+    "sourceVerification": "All 300/985 candidate source files exactly matched approved minimal snapshots before promotion; production lockfiles retained. Only current-version compatibility metadata differs from previous production."
+  },
+  "eas": {
+    "ios": {
+      "id": "3b72f56f-1f4f-4467-af08-81262334ecea",
+      "status": "FINISHED",
+      "appVersion": "1.0.29",
+      "appBuildVersion": "59",
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/3b72f56f-1f4f-4467-af08-81262334ecea",
+      "submissionId": "09b40e9a-2a81-4683-8c30-4169bc622371",
+      "submissionStatus": "FINISHED",
+      "submissionBoundToExactBuild": true,
+      "appleAppId": "6763723281",
+      "autoSubmit": true,
+      "buildCompletedAt": "2026-11-02T11:46:16.240Z",
+      "artifact": "https://expo.dev/artifacts/eas/_YqyMSPcS4kGYMixfNY3wFG0R_bPJjZoxOfutI5euxs.ipa",
+      "appleUploadComplete": true,
+      "submissionCompletedAt": "2026-11-02T11:49:16.572Z",
+      "submissionUrl": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/submissions/09b40e9a-2a81-4683-8c30-4169bc622371",
+      "error": null
+    },
+    "rootIgnoreExplicitlyApplied": true,
+    "remoteAutoIncrementPreserved": true,
+    "uploadMegabytes": 42.6,
+    "androidRequested": false,
+    "sourceTraceability": "EAS_NO_VCS archive contents matched source commit 2d4d65a0 via the recorded SHA-256 source manifest; no remote VCS commit metadata asserted."
+  },
+  "evidenceDirectory": "/private/tmp/burrow-release129.ibKXyI",
+  "limits": [
+    "Exact build and its bound Apple submission independently queried to FINISHED without submission errors; actual generated IPA separately verified. No queued or awaiting state treated as completion.",
+    "App Store Connect upload is not Apple processing, TestFlight availability, App Review or public release.",
+    "No announcement/force-update publication, real-user transactions or test-exception extension."
+  ],
+  "documentation": "docs/burrow-development-standards.md v1.94"
+}

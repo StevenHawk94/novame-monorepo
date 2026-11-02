@@ -24,7 +24,7 @@
 
 | 版本 / 日期 | 用户确认依据 | 调整与涉及章节 | 验证 / 上线状态 |
 | --- | --- | --- | --- |
-| 1.94 / 2026-11-02 | 用户要求待提交更新 Vercel 部署、更新版本号并完成 iOS EAS Build/Submit；另行明确授权限定 304 及配套部署 | 第 15.3 节：1.0.29 仅追加与 1.0.28 相同的 571 商品支持集合，保留经济/测试许可；实际根忽略归档核验和 clean prebuild 确保无 Widget 扩展及必要素材齐全，远程构建号递增 | 最终迁移、部署、构建和 Apple 上传终态见 `tools/reports/production-release-1.0.29-2026-11-02.json`；不提交 App Review 或公开发布，不构建 Android |
+| 1.94 / 2026-11-02 | 用户要求待提交更新 Vercel 部署、更新版本号并完成 iOS EAS Build/Submit；另行明确授权限定 304 及配套部署 | 第 15.3 节：1.0.29 仅追加与 1.0.28 相同的 571 商品支持集合，保留经济/测试许可；实际根忽略归档核验和 clean prebuild 确保无 Widget 扩展及必要素材齐全，远程构建号递增 | 304/API/Admin 已上线，185 组受保护数据/权限不变；1,834 项领域、6 项兼容检查及真实根忽略归档通过。iOS 1.0.29(59) 构建与绑定 Apple 上传均 FINISHED，实际 IPA 无 Widget 扩展。证据/边界见 `tools/reports/production-release-1.0.29-2026-11-02.json`；未提交 App Review、公开发布或构建 Android |
 | 1.93 / 2026-11-02 | 用户反馈 Adventure 仍先显示 Biscuit 再变 Pinky，及 Metro 清缓存后仍能搜索 Widget，要求复查两项 | 第 8.4、发布兼容说明：修复进行中页旧 team 颜色盖过当前身份的遗漏；首屏可直接读取同账号/当前关系且不降 revision 的 Bootstrap 身份，忽略仅 applied 的旧外观；不改行程、角色定稿或 Home 换色时序。核实旧本地 iOS 工程仍含 Widget，隔离 clean prebuild 已无扩展 | 测试与实际边界见 `tools/reports/adventure-identity-widget-followup-2026-11-02.json`；不执行 API/迁移/App 发布，Widget 须 clean prebuild 并清原生构建缓存后重新安装 |
 | 1.92 / 2026-11-02 | 用户明确要求将现有完整配对测试许可改为 GXT8NM / 8X8JPV，并在提醒后确认两号已匹配；沿用原范围和到期时间，不自动配对或新增 Plus | 第 4.6、15.3 节：限定迁移 303 只替换获准 UUID 对、冻结当前双向关系、停用旧组合并保留历史准入；不改真实经济域、钱包、配额或订阅 | 303 已上线并独立复核：183 组其他数据、全部函数/ACL 不变；11 项隔离 SQL、1,831 项领域回归及类型检查通过。证据见 `tools/reports/temporary-pair303-2026-11-02.json`；无需 API/Admin 或 App 发布 |
 | 1.91 / 2026-11-02 | 用户要求 Adventure 入口 Start Today’s Adventure 文字下移并与左上角返回按钮中线水平对齐 | 第 10.2 节：标题行中线取既有返回按钮 `safeTop + 12 + 44/2`，保留字号、昼夜颜色、banner 比例及下方内容位置 | 11 项专项、1,831 项领域回归及移动端类型检查通过；仅客户端标题几何调整，需 Metro 重载/后续客户端交付，无 API、迁移或 App 发布 |
@@ -962,7 +962,7 @@ pnpm --filter @novame/mobile exec expo export --platform android --output-dir "$
 
 ### 本轮六项修复发布兼容说明（2026-11-02）
 
-- 用户随后于 2026-11-02 明确授权执行迁移 300/301 及部署，并追加明确批准限定迁移 302；实际生产执行和独立核验见 `tools/reports/recovery300301-production-2026-11-02.json`。App 构建/发布仍未获本轮授权，不将 Vercel 部署称为客户端已更新。
+- 用户随后于 2026-11-02 明确授权执行迁移 300/301 及部署，并追加明确批准限定迁移 302；实际生产执行和独立核验见 `tools/reports/recovery300301-production-2026-11-02.json`。其后又明确授权 1.0.29 iOS EAS Build/上传 App Store Connect 及限定 304，实际终态见 `tools/reports/production-release-1.0.29-2026-11-02.json`；不授权 App Review 或公开发布，也不将 Vercel 部署称为客户端已更新。
 - 上线顺序：受保护验证迁移 300（通知投递状态/初始化及准备批次）、301（当前日记页预备）→ API → 新客户端。API 对旧日记数据库保留只在 RPC 缺失时回退的元数据路径；不能以旧数据库缺表时的推送失败宣称新链路已启用。
 - 移动端从配置中移除 apple-targets 注册，并移除 Android Widget Provider，保留旧桥接的惰性兼容。必须使用不含旧生成原生目录的 clean prebuild/新 EAS 包验证，不能将 JS 停止更新或当前旧安装包描述为系统 Widget 已隐藏。Metro 的 `--clear` 不重建原生工程；本机已有 ios 工程时，单独 `expo run:ios` 仍可编入旧 Widget target。开发版应先 `expo prebuild --clean --platform ios`，再 `expo run:ios --no-build-cache --device ...` 重建安装，不能以重启 Metro 代替。
 - 新版本照片保持现有 JPEG 上传、尺寸、画质与缓存格式；WebP 尚未批准实施，不进行历史照片转码，不改变相框/Plushie 配额、清理任务或存储归属。
