@@ -94,3 +94,25 @@ test('bounded display index also releases the byte-cache lease of an evicted tar
  assert.equal(h.cache.cachedRoomPhotoUri(photos[0]),null,'eviction must not leave a permanent file lease');
  assert.ok(h.display.displayedRoomPhoto(photos[1]));h.hook.unmount();
 });
+test('cold identity barrier preserves pointers; cached partner room restores identical photos without restoring business authorization',async()=>{
+ const h=harness();h.context();const uri=await h.seed(old);
+ const restarted=harness(h.disk,h.files);restarted.display.configureRoomPhotoDisplay(null,true,undefined,true);
+ const dto={profile:{id:'A'},partner:{id:'B'},pairVersion:'one',roomPhotoCacheScope:'A:B:one',roomPhotos:[old]};
+ restarted.display.configureRoomPhotoDisplay(dto,true,undefined,true);assert.equal(restarted.render().uri,uri);assert.equal(dto.pairAccessVerified,undefined);
+ await flush();assert.equal(restarted.requests.length,0,'valid local bytes need no signed URL');
+ restarted.invalidate();assert.equal(restarted.render().uri,null);h.hook.unmount();restarted.hook.unmount();
+});
+test('own cached photo does not wait for partner authorization; new version keeps old bytes until native display',async()=>{
+ const own={...old,ownerId:'A'},h=harness();h.context([own]);const uri=await h.seed(own);
+ h.disk.set('display',JSON.stringify([{scope:'A:old-partner:old-pair',target:'A:frame:',photo:own}]));
+ const restored=harness(h.disk,h.files);restored.context([own],{pairAccessVerified:undefined});
+ assert.equal(JSON.parse(h.disk.get('display'))[0].scope,'self:A','legacy own scope is migrated AND durably stored');assert.equal(restored.render(own).uri,uri);
+ restored.context([own],{pairVersion:'two',pairAccessVerified:undefined});assert.equal(restored.render(own).uri,uri,'personal photo is account-scoped across pair changes');
+ h.hook.unmount();restored.hook.unmount();
+});
+test('revoking a partner hides only that partner: the current owner photo retains its exact URI',async()=>{
+ const own={...old,id:'own',ownerId:'A'},h=harness();h.context([own,old]);const ownUri=await h.seed(own),partnerUri=await h.seed(old);
+ assert.equal(h.display.displayedRoomPhoto(old).uri,partnerUri);h.invalidate();
+ assert.equal(h.display.displayedRoomPhoto(old),null);assert.equal(h.display.displayedRoomPhoto(own).uri,ownUri);
+ h.switchOwner();assert.equal(h.display.displayedRoomPhoto(own),null);h.hook.unmount();
+});

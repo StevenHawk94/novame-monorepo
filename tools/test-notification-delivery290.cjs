@@ -4,14 +4,14 @@ const copy=load('apps/api/src/lib/system-notification-copy.mjs');
 function fixture({type='gift_received',version=3,touchVersion=3,deviceTouchVersion=3,allowed=true,configured=true,deviceReminder=false,failed=false}={}){
  const sends=[],writes=[],filters=[],row={id:'event',recipient_user_id:'recipient',event_type:type,payload:{},attempts:0};
  const db={rpc:async()=>({data:{allowed,preferencesConfigured:configured,partnerName:'Alex',touchVersion}}),from:table=>{
-  let patch;const f=[];const chain={update:p=>{patch=p;writes.push({table,patch:p});return chain;},select:()=>chain,eq:(k,v)=>{f.push([k,'eq',v]);return chain;},
+  let patch;const f=[];const chain={upsert:()=>Promise.resolve({data:null,error:null}),update:p=>{patch=p;writes.push({table,patch:p});return chain;},select:()=>chain,eq:(k,v)=>{f.push([k,'eq',v]);return chain;},
     in:()=>chain,lt:()=>chain,lte:()=>chain,gte:(k,v)=>{f.push([k,'gte',v]);return chain;},order:()=>chain,limit:()=>chain,maybeSingle:async()=>({data:{id:'event'}}),
     then(resolve,reject){let data=null;if(!patch&&table==='notification_outbox')data=[row];
       if(!patch&&table==='device_push_tokens'){filters.push(...f);data=f.some(([k,op,v])=>(k==='notification_version'&&op==='gte'&&version<v)||(k==='plushie_touch_version'&&op==='gte'&&deviceTouchVersion<v)||(k==='adventure_reminder_enabled'&&!deviceReminder))?[]:[{id:'device',expo_push_token:'ExpoPushToken[qa]'}];}
       return Promise.resolve({data,error:null}).then(resolve,reject);}};return chain;
  }};
  const api=load('apps/api/src/lib/push-notifications.js',{'./system-notification-copy.mjs':copy},{process:{env:{}},fetch:async(_url,options)=>{
-  sends.push(JSON.parse(options.body));if(failed)throw Error('offline');return{ok:true,json:async()=>({data:[{status:'ok'}]})};
+  sends.push(JSON.parse(options.body));if(failed)throw Error('offline');return{ok:true,json:async()=>({data:[{status:'ok',id:'ticket-qa'}]})};
  }});
  return{sends,writes,filters,run:()=>api.drainPushNotificationOutbox(db)};
 }

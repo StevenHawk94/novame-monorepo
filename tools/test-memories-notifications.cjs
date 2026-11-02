@@ -23,6 +23,7 @@ test('History entry reminder is independent of row unread; opening one page neve
   './session-lifecycle':{sessionUserId:()=> 'me',subscribeSessionIdentity(){}},'./burrow-presentation':{adventureHasArrived:()=>false},'./burrow-moments-model':{momentKind:()=>null},
   './notification-readiness':{notificationReadiness:{subscribe:()=>()=>{},ready:()=>true,revision:()=>0}},'./notification-content-version':{notificationContentVersion:()=>''},'./shop-gift-preparation':{preparedShopGiftIds:()=>[]},
  });
+ const hidden=api.journalReminderItems([{id:'page:p1',pageId:'p1',kind:'page'},{id:'answer',pageId:'p1',kind:'answer'},{id:'page:p2',pageId:'p2',kind:'page'}]);assert.deepEqual([...hidden.map(x=>x.id)],['answer','page:p2']);
  const at='2026-10-23T12:00:00.123456+00:00',items=[1,2].map(i=>({id:'a'+i,pageId:'p'+i,answerId:'a'+i,revision:at,at,kind:'answer'}));
  const data={profile:{id:'me'},partner:{id:'you'},pairVersion:'one',localDate:'2026-10-24',attention:{scope:'me:you:one',localDate:'2026-10-23',journal:items}};
  assert.deepEqual([...api.unreadBurrowUpdateIds(data,'journal')],['a1','a2'],'yesterday unread survives today');
@@ -43,5 +44,18 @@ test('only capability clients receive v2 metadata; old clients keep their origin
  const data={partner:{id:'you'},pairVersion:'one',localDate:'2026-10-24'};
  const legacy=await readBurrowAttention(db,'me',data);assert.equal(legacy.journal[0].id,'a:at');assert.ok(!calls.some(c=>c.name==='couple_journal_attention_v2'));
  const capable=await readBurrowAttention(db,'me',data,undefined,true);assert.equal(capable.journal[0].kind,'page');
- assert.equal(calls.find(c=>c.name==='couple_journal_attention_v2').args.p_user_id,'me');
+ assert.equal(calls.find(c=>c.name==='couple_journal_entry_v3').args.p_user_id,'me');
+});
+test('canonical bootstrap topic seeds first paint and a topic-only reminder needs no history request; another scope cannot seed it',async()=>{
+ const disk=new Map(),requests=[],outbox={receive(){},snapshot:()=>({writes:[],reads:[]}),reset(){}};
+ const api=load('apps/mobile/src/lib/couple-journal.ts',{
+  './api':{apiClient:{get:async path=>{requests.push(path);throw Error('unexpected network');}}},'./async-lifecycle':{withDeadline:p=>p},
+  './session-lifecycle':{sessionUserId:()=> 'me',sessionEpoch:()=>1,subscribeSessionIdentity(){}},'./storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v)}},
+  '../shared/storage/keys':{kBurrowJournal:{keyFor:x=>'journal:'+x},kJournalOutbox:{keyFor:x=>'outbox:'+x}},'./journal-outbox':{createJournalOutbox:()=>outbox},
+  './couple-journal-questions':load('apps/mobile/src/lib/couple-journal-questions.ts'),
+ });
+ const page={id:'canonical-page',date:'2026-11-01',private:false,pageNumber:1,questionId:'cj_01',question:'A ready question',protocol:2,timezone:'UTC',answers:[]};
+ const data={profile:{id:'me'},partner:{id:'you'},pairVersion:'one',pairAccessVerified:true,attention:{scope:'me:you:one',journalPage:page,journal:[{id:'page:canonical-page',pageId:page.id,kind:'page'}]}};
+ api.configureJournal(data);assert.equal(api.cachedCoupleJournal('me:one').today.question,page.question);await api.prepareCoupleJournal(data,()=>true);assert.equal(requests.length,0);
+ api.configureJournal({...data,attention:{...data.attention,scope:'me:old:old',journalPage:{...page,id:'foreign'}}});assert.equal(api.cachedCoupleJournal('me:one').today.id,page.id);
 });

@@ -15,7 +15,8 @@ import { retryAdventureJournalJob, useAdventureJournalJob } from '@/lib/adventur
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
 import {adventureOngoingPresentation,teamStateFor} from '@/lib/cooperative-adventure';
 import {queueAdventureNudge,useAdventureNudge} from '@/lib/adventure-nudge';
-import {useBunnyVariant} from '@/lib/bunny-identity';
+import {useAdventureBunnyVariant} from '@/lib/bunny-identity';
+import {identityIsCurrent} from '@/lib/bunny-identity-model';
 import {showBurrowToast} from '@/lib/burrow-toast';
 
 export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBootstrap;now:number;onHome:()=>void}) {
@@ -24,7 +25,10 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
   const layout=adventureProgressLayout(width,height,insets.top,insets.bottom,64+(journal?.error?30:0)),scale=layout.scale;
   const journey=data.activeAdventure!;
   const coordination=teamStateFor(data),team=coordination?.team;
-  const variant=useBunnyVariant();
+  const identity=data.bunnyIdentity&&identityIsCurrent(data.bunnyIdentity,data.profile.id,data.partner?.id??null,data.pairVersion??null)?data.bunnyIdentity:undefined;
+  const leaderId=team?.leaderId??data.profile.id;
+  const variant=useAdventureBunnyVariant(leaderId,identity);
+  const followerVariant=useAdventureBunnyVariant(team?.followerId??'',identity);
   const nudge=useAdventureNudge(team?.id);
   const pending=journey.id.startsWith('pending:')||journey.localStartPending===true;
   const scope=`${data.profile.id}:${data.partner?.id??'solo'}:${data.pairVersion??''}`;
@@ -54,7 +58,8 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
           aliases, not a new character/animation lifetime. Scope changes reset. */}
       <AdventureDiggingRoute key={`${scope}:${display.lifetime}`} progress={progress} remaining={remaining} pending={pending}
         motion={display.motion} timeline={display.timeline} scale={layout.routeScale}
-        leaderVariant={team?.leaderVariant??variant} followerVariant={team?.followerId?team.followerVariant:undefined}/>
+        leaderVariant={variant??(leaderId!==data.profile.id?team?.leaderVariant:null)}
+        followerVariant={team?.followerId?(followerVariant??(team.followerId!==data.profile.id?team.followerVariant:undefined)):undefined}/>
     </View>
     <View style={[s.status,{top:layout.statusTop,height:layout.statusHeight}]}>
       <Text style={[s.digging,{height:layout.diggingHeight,fontSize:Math.max(22,30*scale),lineHeight:layout.diggingHeight}]}>Digging...</Text>

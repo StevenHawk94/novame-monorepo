@@ -76,13 +76,13 @@ for(const [type,nudge,eligible] of [['game_invite',false,true],['game_ready',fal
   const row={id:'row',recipient_user_id:'b',event_type:type,event_key:'event',payload:{sessionId:id,...(nudge?{nudge:true}:{})},attempts:0};
   const db={rpc:async name=>({data:name==='burrow_game_nudge_eligible_v1'?eligible:{allowed:true,partnerName:'Alex'}}),from:table=>{
     let update;
-    const q={select(){return q;},in(){return q;},eq(){return q;},lt(){return q;},lte(){return q;},not(){return q;},order(){return q;},limit(){return q;},
+    const q={upsert:async()=>({data:null,error:null}),select(){return q;},in(){return q;},eq(){return q;},lt(){return q;},lte(){return q;},not(){return q;},order(){return q;},limit(){return q;},
       update(value){update=value;updates.push(value);return q;},maybeSingle:async()=>({data:{id:'row'}}),
       then(resolve,reject){return Promise.resolve({data:table==='device_push_tokens'?[{id:'token',expo_push_token:'ExponentPushToken[TEST]',platform:'ios'}]:update?[]:[row],error:null}).then(resolve,reject);}};
     return q;
   }};
   const push=load('apps/api/src/lib/push-notifications.js',{'./app-major-update':{majorUpdateEnabled:async()=>true}},
-    {process:{env:{}},fetch:async(url,options)=>{sent.push(JSON.parse(options.body));return {ok:true,json:async()=>({data:[{status:'ok'}]})};}});
+    {process:{env:{}},fetch:async(url,options)=>{sent.push(JSON.parse(options.body));return {ok:true,json:async()=>({data:[{status:'ok',id:'ticket-qa'}]})};}});
   const result=await push.drainPushNotificationOutbox(db);
   if(!eligible){assert.equal(result.sent,0);assert.equal(sent.length,0);assert.ok(updates.some(u=>u.last_error==='notification_no_longer_eligible'));return;}
   assert.equal(result.sent,1);assert.equal(sent.length,1);

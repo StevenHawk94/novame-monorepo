@@ -1,12 +1,13 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {load,deferred,flush,clock,hooks}=require('./lifecycle-test-utils.cjs');
-function harness(){
+function harness({journal={today:{id:'cached-page',questionId:'cj_01',question:'Cached shared topic',protocol:2},history:[]}}={}){
   const time=clock(),opens=[],calls=[],identity=[];
   let data={catalogComplete:true,pairAccessVerified:true,profile:{id:'me',timezone_name:'UTC'},partner:{id:'you'},pairVersion:'one',hasPlus:false},epoch=1,owner='me';
   let refresh=async()=>{},release=null,overview=null,history=null,session=null,local=null;
   let visitReady=true,visitRead=async()=>{visitReady=true;},artReady=true,artRead=async()=>{};
   let releaseRead=async()=>{release={monsters:[{partnerTamedCount:0}]};},gameRead=async()=>({games:[{id:'a'}],ownedIds:['a']}),sessionRead=async()=>({id:'round'});
   const api=load('apps/mobile/src/lib/burrow-page-entry.ts',{
+    './couple-journal':{cachedCoupleJournal:()=>journal,localCoupleJournal:()=>journal,prepareCoupleJournal:async()=>{calls.push('journal');}},
     'expo-router':{router:{push:path=>opens.push(path)}},
     './burrow-store':{burrowClock:()=>time.globals.Date.now(),getBurrowSnapshot:()=>({data,receivedAt:time.globals.Date.now()}),refreshBurrow:async()=>{calls.push('bootstrap');await refresh();}},
     './session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>owner,subscribeSessionIdentity:fn=>identity.push(fn)},
@@ -49,7 +50,7 @@ test('distinct unready intents replace one another; only the latest can open and
   assert.deepEqual(h.calls,['visit','release']);visit.resolve();await flush();assert.equal(h.opens.length,0);
   release.resolve();await flush();assert.deepEqual(h.opens,['opened']);
 });
-test('quiet Memories Room retains instant offline drafting; notification preparation must not add a fetch to an empty prompt',()=>{
+test('a known Memories question retains instant offline drafting without another preparation fetch',()=>{
  const h=harness();h.start({kind:'journal'});assert.deepEqual(h.opens,['opened']);assert.deepEqual(h.calls,[]);
 });
 test('evicted display art cannot block an authorized cached page or turn a decode failure into a navigation error',async()=>{
@@ -166,3 +167,10 @@ test('Home envelope and care permissions use the newly prepared snapshot, never 
   data={partner:{id:'newly-paired'}};ready=true;pending();assert.equal(opens.length,1);assert.equal(permissions[0],data);
   exports.open('food');assert.equal(care[0],data);assert.equal(opens.length,2);
 });
+test('a cached Memories question opens before relationship reconciliation without opening other private business gates',()=>{
+ const h=harness();h.data={...h.data,pairAccessVerified:false};h.start({kind:'journal'});
+ assert.deepEqual(h.opens,['opened']);assert.deepEqual(h.calls,[]);
+ for(const kind of ['private','game','letter'])assert.equal(h.api.burrowPageIsReady({kind}),false,kind);
+});
+
+test('an unknown paired topic cannot be guessed from the phone calendar',()=>{const h=harness({journal:null});assert.equal(h.api.burrowPageIsReady({kind:'journal'}),false);});

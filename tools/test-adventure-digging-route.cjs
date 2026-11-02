@@ -72,7 +72,7 @@ function routeHarness({reduced=false,progress=.5,remaining=7200000,pending=false
   './burrow-image':{Image:'Image'},'@/lib/adventure-progress-assets':{ADVENTURE_PROGRESS_ART:{start:'shovel',end:'chest',current:'process',biscuit:'biscuit',pinky:'pinky'}},
   '@/lib/adventure-digging-path':path,
  });
- let props={progress,remaining,pending,timeline,motion:motionPlan,scale:.8};
+ let props={progress,remaining,pending,timeline,motion:motionPlan,scale:.8,leaderVariant:'biscuit'};
  return {h,motion,events,render:()=>h.render(()=>api.AdventureDiggingRoute(props)),
   props:next=>{props={...props,...next};},focus:value=>{focused=value;},
   appState:value=>{app.currentState=value;events.forEach(fn=>fn(value));}};
@@ -214,3 +214,5 @@ test('a server correction runs the two clock segments on the UI thread without r
  assert.equal(h.motion.timings.at(-1).value,1);assert.equal(h.motion.timings.at(-1).config.duration,30000);
  h.h.unmount();assert.equal(h.motion.time.timers.size,0);
 });
+
+test('unknown journey identity does not briefly draw Biscuit',()=>{const h=routeHarness();h.props({leaderVariant:null});assert.deepEqual(nodes(h.render()).filter(n=>n.type==='Image').map(n=>n.props.source),['shovel','chest']);h.props({leaderVariant:'pinky'});assert.deepEqual(nodes(h.render()).filter(n=>n.type==='Image').map(n=>n.props.source),['shovel','chest','pinky']);h.h.unmount();});

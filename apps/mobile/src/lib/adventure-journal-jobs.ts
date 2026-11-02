@@ -18,6 +18,7 @@ import { stageCoinOperationReward, cancelStagedCoinOperationReward } from './coi
 import { releaseCoinReward } from './coin-reward-store';
 import { captureQuestFact, questProgress } from './quest-progress-store';
 import type { QuestIntent } from './quest-progress-model';
+import {syncPendingBunnySelection} from './bunny-identity';
 import {adventureDay} from './adventure-entry-state';
 import {finishAdventureDeliveryBeforeStart} from './adventure-delivery';
 
@@ -199,6 +200,7 @@ async function drain(own: number) {
           throw Error('adventure_protocol_unavailable');
         }
         if(!await finishAdventureDeliveryBeforeStart())throw Error('adventure_delivery_pending');
+        await syncPendingBunnySelection();
         if(!current(job))return;
         const receipt = await startAdventure(latest.snapshot?.reflectId ?? latest.confirmedRecordId!, latest.startKey,latest.startPlan??{version:4});
         if (!current(job)) return;

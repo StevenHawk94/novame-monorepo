@@ -33,7 +33,7 @@ function DirtParticle({cycle,progress,index,active,scale}:{cycle:SharedValue<num
 }
 
 /** One shared UI-thread progress drives path trimming and cursor position. */
-export function AdventureDiggingRoute({progress,remaining,scale,pending=false,timeline='journey',motion,leaderVariant='biscuit',followerVariant}:{progress:number;remaining:number;scale:number;pending?:boolean;timeline?:string;motion?:AdventureProgressMotion;leaderVariant?:BunnyVariant;followerVariant?:BunnyVariant}) {
+export function AdventureDiggingRoute({progress,remaining,scale,pending=false,timeline='journey',motion,leaderVariant=null,followerVariant}:{progress:number;remaining:number;scale:number;pending?:boolean;timeline?:string;motion?:AdventureProgressMotion;leaderVariant?:BunnyVariant|null;followerVariant?:BunnyVariant}) {
   const focused = useIsFocused(), reduced = useReducedMotion();
   const [foreground,setForeground] = useState(AppState.currentState === 'active');
   const id = useId().replace(/[^a-zA-Z0-9]/g,'');
@@ -110,7 +110,7 @@ export function AdventureDiggingRoute({progress,remaining,scale,pending=false,ti
     <Animated.View testID="adventure-digging-cursor" style={[s.cursor,cursor]}>
       {Array.from({length:6},(_,index)=><DirtParticle key={index} cycle={cycle} progress={shown} index={index} active={active&&!reduced} scale={scale}/>)}
       <Animated.View style={[{position:'absolute',left:-37*scale,top:-47*scale,width:74*scale,height:74*scale},pose]}>
-        <Image source={ADVENTURE_PROGRESS_ART[leaderVariant]} contentFit="contain" style={s.actor}/>
+        {leaderVariant&&<Image source={ADVENTURE_PROGRESS_ART[leaderVariant]} contentFit="contain" style={s.actor}/>}
       </Animated.View>
     </Animated.View>
   </View>;

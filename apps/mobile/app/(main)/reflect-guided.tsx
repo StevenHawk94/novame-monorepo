@@ -210,7 +210,6 @@ export default function ReflectGuidedScreen() {
                 : error === 'journal_kind_used' ? "You've already used Tap Your Day today. It will be available again tomorrow."
                 : error === 'too_long' ? 'That’s a little long. Trim it under 5,000 characters.'
                   : 'Couldn’t save that. Check your connection and try again.'}</Text>}
-              {!!burrow?.partner&&shareToPartner&&<Text style={{color:'#FFFFFF',fontSize:14,lineHeight:21,marginTop:12}}>Your partner can see your selected items and anything you write.</Text>}
               <AdventureReveal enabled delay={300}><OffsetCard color={RC.yellowDrop} offset={4} radius={24} onPress={() => void onSubmit()}
                 disabled={submitting || selected.size === 0}
                 style={{ marginTop: 20, opacity: submitting || selected.size === 0 ? 0.55 : 1 }} cardStyle={styles.yellowBtn}>

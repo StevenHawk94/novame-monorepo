@@ -12,7 +12,13 @@ import {readAdventureDeliveryRows,subscribeAdventureDelivery} from './adventure-
 
 export type AttentionChannel = 'moments' | 'letters' | 'games' | 'journal' | 'visits' | 'quests';
 export type AttentionItem = { id: string; at: string; pageId?:string;answerId?:string;revision?:string;kind?:'page'|'answer' };
-export type BurrowAttentionSnapshot = { scope: string; localDate: string; moments: AttentionItem[]; letters: AttentionItem[]; games: AttentionItem[]; journal: AttentionItem[] };
+export type BurrowAttentionSnapshot = { scope: string; localDate: string; moments: AttentionItem[]; letters: AttentionItem[]; games: AttentionItem[]; journal: AttentionItem[]; journalPage?:import('./couple-journal').CoupleJournalPage };
+/** An answer is the stronger reminder for the same page. Preserve exact IDs
+ * and independent unread history; do not turn a displayed badge into a read. */
+export function journalReminderItems(items:AttentionItem[]){
+ const answered=new Set(items.filter(i=>i.kind==='answer'&&i.pageId).map(i=>i.pageId));
+ return items.filter(i=>i.kind!=='page'||!answered.has(i.pageId));
+}
 const channels: AttentionChannel[] = ['moments','letters','games','journal','visits','quests'];
 type SeenChannel = AttentionChannel | 'letterReminders' | 'adventureReminders' | 'journalReminders';
 type Seen = Partial<Record<SeenChannel,string[]>>;
@@ -45,7 +51,7 @@ function sources(data:MajorUpdateBootstrap,now=Date.parse(data.serverNow)){
   const moments=remote?.moments??(data.moments??[]).filter(row=>row.actor_id===data.partner?.id&&momentKind({...row,localDate:data.localDate})).map(row=>({id:`${row.id}:${row.created_at}`,at:row.created_at}));
   const letters=remote?.letters??(data.memoryEntries??[]).filter(row=>row.author_id===data.partner?.id&&row.body.startsWith('💌 ')).map(row=>({id:`${row.id}:${row.updated_at}`,at:row.updated_at}));
   const visit=data.friendVisit;
-  return {moments:remote?.moments??moments,letters:remote?.letters??letters,games:remote?.games??[],journal:remote?.journal?.some(item=>item.pageId)||remote?.localDate===data.localDate?remote?.journal??[]:[],
+  return {moments:remote?.moments??moments,letters:remote?.letters??letters,games:remote?.games??[],journal:journalReminderItems(remote?.journal?.some(item=>item.pageId)||remote?.localDate===data.localDate?remote?.journal??[]:[]),
     visits:visit&&(visit.version===2?!visit.myCompleted&&(!visit.expiresAt||Date.parse(visit.expiresAt)>now):!visit.completed_at&&!visit.declined_at)?[{id:visit.id,at:visit.visit_date}]:[]};
 }
 /** Acknowledge only rendered metadata, never a future timestamp. */

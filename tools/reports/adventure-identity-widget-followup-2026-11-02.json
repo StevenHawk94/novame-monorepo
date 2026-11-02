@@ -1,0 +1,71 @@
+{
+  "date": "2026-11-02",
+  "scope": "Adventure portrait follow-up repair and Widget native-build diagnosis; no production or App publication",
+  "adventure": {
+    "missedPath": "The progress component passed team.leaderVariant before the resolved current identity. Cached team data could therefore override a finalized Pinky even after the prior identity-store repair.",
+    "additionalFirstRenderGap": "New Bootstrap identity props can arrive before the global sync gate layout effect observes them; old applied-only Home appearance is not authoritative identity.",
+    "fix": [
+      "Resolve both leader and follower by owner, preferring current confirmed identity over cached team colours.",
+      "Allow a current-account/current-relationship Bootstrap identity to be read synchronously on first render, without lowering a known revision or mutating identity/Home state.",
+      "Ignore legacy applied-only colour for Adventure. Unknown own identity preserves layout without drawing a default Biscuit."
+    ],
+    "unchanged": [
+      "Home staged appearance adoption",
+      "Identity selection/finalization and server role assignment",
+      "Team ownership, progress, deadlines, rewards and pair permissions",
+      "Route key, animation phase and input/navigation",
+      "No new network or startup wait"
+    ]
+  },
+  "widget": {
+    "configAlreadyRetired": true,
+    "localGeneratedProjectStillContainsWidget": "apps/mobile/ios/Burrow.xcodeproj/project.pbxproj contains NovaMeWidget.appex / extension target / embed phase",
+    "cause": "Metro --clear changes JS cache only. expo run:ios with an existing generated native project can rebuild the old extension.",
+    "isolatedCleanPrebuild": {
+      "passed": true,
+      "directory": "/private/tmp/burrow-widget-prebuild.bwwk3H",
+      "log": "/private/tmp/burrow-widget-retirement-recheck-2026-11-02.log",
+      "generatedProjectContainsWidgetOrExtensionTarget": false
+    },
+    "localDevelopmentInstructions": [
+      "npx expo prebuild --clean --platform ios",
+      "npx expo run:ios --device 00008110-0002513A3A13801E --no-build-cache"
+    ],
+    "userNativeProjectModified": false,
+    "deviceInstalledOrDistributionBuilt": false
+  },
+  "validation": {
+    "targeted": {
+      "passed": 39,
+      "failed": 0,
+      "log": "/private/tmp/burrow-adventure-identity-targeted-2026-11-02.log"
+    },
+    "domain": {
+      "passed": 1833,
+      "failed": 0,
+      "log": "/private/tmp/burrow-adventure-identity-domain-2026-11-02.log"
+    },
+    "mobileTypeCheck": "passed",
+    "diffWhitespace": "passed",
+    "cases": [
+      "Cached current identity versus stale team colour",
+      "Fresh current Bootstrap identity before observation effect",
+      "Leader/follower roles resolved independently",
+      "Older revision and foreign user rejected",
+      "Legacy applied-only identity does not render default",
+      "No Bootstrap mutation; visible Home appearance unchanged",
+      "Existing route timeline/countdown/identity lifetime retained"
+    ]
+  },
+  "limits": [
+    "Component/lifecycle regressions and isolated prebuild are not real-device screenshot or all-device frame-rate verification.",
+    "No phone rebuild or installation executed this turn; Widget removal requires a newly generated and built native package.",
+    "No API/database/EAS/OTA/App Store release was performed."
+  ],
+  "documentation": "docs/burrow-development-standards.md v1.93",
+  "sourceSha256": {
+    "apps/mobile/src/components/burrow/adventure-progress-screen.tsx": "c81352d4da0c86f8958fb8ea7d3715f668d33836340752f3ad688d9ef44c9513",
+    "apps/mobile/src/lib/bunny-identity.ts": "b47a90d43ec607c7fa1db6428683e98f208df69c4d2c40dfd8f3859ada2f8fcf",
+    "tools/test-dual-bunny.cjs": "93bb69908f8648889dd4deb5d3102b8406e31e3d18846ba31e34bd25dd57313d"
+  }
+}

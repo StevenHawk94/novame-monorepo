@@ -12,7 +12,7 @@ import { burrowPageArtReady, warmBurrowPageArt } from './burrow-page-art';
 import { afterUiSettles } from './ui-idle';
 import { uiWorkPriority } from './ui-work-priority';
 import { beginInteractionTiming, markInteractionTiming } from './interaction-timing';
-import { cachedCoupleJournal, preparedCoupleJournalVersion, prepareCoupleJournal } from './couple-journal';
+import { cachedCoupleJournal, localCoupleJournal, prepareCoupleJournal } from './couple-journal';
 import { prepareLoveNotes, loveNotesReady } from './use-love-notes';
 import { notificationContentVersion } from './notification-content-version';
 import { unreadBurrowUpdateIds } from './burrow-attention';
@@ -62,9 +62,11 @@ export function burrowPageIsReady(entry: BurrowPageEntry = {}) {
   const scope = releaseRoomScope(data);
   if(entry.kind==='private'&&data.partner&&!data.pairAccessVerified)return false;
   if(entry.kind==='affection'&&data.partner&&(!data.pairAccessVerified||(data.unread?.affection>0&&!data.affectionInbox.length)))return false;
-  if((entry.kind==='journal'||entry.kind==='letter')&&data.partner&&!data.pairAccessVerified)return false;
-  if(entry.kind==='journal'&&unreadBurrowUpdateIds(data,'journal').length&&(!cachedCoupleJournal(`${data.profile.id}:${data.pairVersion??'solo'}`)
-    ||preparedCoupleJournalVersion(`${data.profile.id}:${data.pairVersion??'solo'}`)!==notificationContentVersion(data,'journal')))return false;
+  if(entry.kind==='letter'&&data.partner&&!data.pairAccessVerified)return false;
+  // A known question/draft opens immediately. Unread answer preparation runs
+  // in the existing screen controller; it never erases the cached first paint.
+  if(entry.kind==='journal'&&!cachedCoupleJournal(`${data.profile.id}:${data.pairVersion??'solo'}`)
+    &&!localCoupleJournal(`${data.profile.id}:${data.pairVersion??'solo'}`,data.profile.timezone_name??'UTC'))return false;
   if(entry.kind==='letter'&&unreadBurrowUpdateIds(data,'letters').length&&!loveNotesReady(data))return false;
   if(entry.kind==='visit'&&(!friendVisitReady(data,false)||(data.partner&&!data.pairAccessVerified)))return false;
   if (entry.kind === 'release') {

@@ -103,8 +103,8 @@ test('withdrawn product rename stays withdrawn; later explicitly approved art re
  }
  const release=JSON.parse(source('catalog/generated/shop-catalog-release.json'));
  const versionOnly=JSON.parse(source('catalog/approvals/app126-version-capability-2026-10-30.json'));
- const previous=JSON.parse(source('catalog/approvals/app127-version-capability-2026-10-31.json')),latest=JSON.parse(source('catalog/approvals/app128-version-capability-2026-11-01.json'));
- assert.equal(latest.previousRelease,previous.release);assert.equal(previous.previousRelease,versionOnly.release);assert.equal(versionOnly.previousRelease,refresh.release);assert.equal(release.release,latest.release);
+ const previous=JSON.parse(source('catalog/approvals/app127-version-capability-2026-10-31.json')),previousLatest=JSON.parse(source('catalog/approvals/app128-version-capability-2026-11-01.json')),latest=JSON.parse(source('catalog/approvals/app129-version-capability-2026-11-02.json'));
+ assert.equal(latest.previousRelease,previousLatest.release);assert.equal(previousLatest.previousRelease,previous.release);assert.equal(previous.previousRelease,versionOnly.release);assert.equal(versionOnly.previousRelease,refresh.release);assert.equal(release.release,latest.release);
  assert.deepEqual(release.clients[release.release],release.clients[refresh.release]);
  assert.equal(crypto.createHash('sha256').update(source('catalog/burrow-shop-products.json')).digest('hex'),versionOnly.manifestSha256);
  for(const [key,ids]of Object.entries(refresh.oldClients))assert.deepEqual(release.clients[key],ids,key);

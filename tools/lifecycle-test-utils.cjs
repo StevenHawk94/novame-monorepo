@@ -13,6 +13,11 @@ function load(file, imports = {}, globals = {}) {
   } }).outputText;
   vm.runInNewContext(code, { module, exports: module.exports, console, AbortController, setTimeout, clearTimeout, setInterval, clearInterval,
     require(name) {
+      if(['./room-photo-presentation','@/lib/room-photo-presentation'].includes(name)&&!Object.hasOwn(imports,name))return load('apps/mobile/src/lib/room-photo-presentation.ts',{
+        './session-lifecycle':imports['./session-lifecycle']??imports['@/lib/session-lifecycle']??{sessionUserId:()=>null},
+      });
+      if(['./couple-journal','@/lib/couple-journal'].includes(name)&&Object.hasOwn(imports,name))return{localCoupleJournal:()=>null,...imports[name]};
+      if(['./notification-preferences','@/lib/notification-preferences'].includes(name)&&Object.hasOwn(imports,name))return{ensureNotificationDefaults:()=>true,...imports[name]};
       if(name==='next/server'&&Object.hasOwn(imports,name))return{after(){},...imports[name]};
       if(name==='../shared/storage/keys'&&Object.hasOwn(imports,name))return {kPersonalRoomEdits:{keyFor:owner=>'personal-room-edits:'+owner},kShopPurchases:{name:'burrow.shop-purchases.v1'},kLoveNoteOutbox:{keyFor:owner=>'love-note-outbox:'+owner},kFramePhotoOutbox:{keyFor:owner=>'frame-outbox:'+owner},kPlushiePhotoOutbox:{keyFor:owner=>'plushie-outbox:'+owner},...imports[name]};
       if(name==='./coin-reward-store'&&file.endsWith('burrow-store.ts')&&Object.hasOwn(imports,name))return{
@@ -94,7 +99,7 @@ function load(file, imports = {}, globals = {}) {
       if(['./cooperative-adventure','@/lib/cooperative-adventure'].includes(name))return load('apps/mobile/src/lib/cooperative-adventure.ts');
       // Legacy tests isolate account-identity/native assets. Dual-bunny tests
       // inject the real identity store and generated registry explicitly.
-      if(['./bunny-identity','@/lib/bunny-identity'].includes(name))return{bunnyVariant:()=> 'biscuit',useBunnyVariant:()=> 'biscuit',useBunnyIdentity:()=>undefined,adoptBunnyOnHome:async()=>{}};
+      if(['./bunny-identity','@/lib/bunny-identity'].includes(name))return{bunnyVariant:()=> 'biscuit',useBunnyVariant:()=> 'biscuit',useAdventureBunnyVariant:()=> 'biscuit',useBunnyIdentity:()=>undefined,adoptBunnyOnHome:async()=>{},syncPendingBunnySelection:async()=>{}};
       if(name==='@/lib/adventure-nudge')return{useAdventureNudge:()=> 'idle',queueAdventureNudge(){}};
       if(name==='@/lib/burrow-toast')return{showBurrowToast(){}};
       if(['./bunny-variant-assets','@/lib/bunny-variant-assets'].includes(name)){
@@ -120,6 +125,7 @@ function load(file, imports = {}, globals = {}) {
       },globals);
       if(name==='./plushie-face-mask'&&file.includes('/components/'))return {PlushieFaceMask:'PlushieFaceMask'};
       if(['@/lib/plushie-face-mask','./plushie-face-mask'].includes(name))return load('apps/mobile/src/lib/plushie-face-mask.ts',{'./generated/plushie-face-masks.json':require('../apps/mobile/src/lib/generated/plushie-face-masks.json')});
+      if(name==='@/lib/bunny-identity-model')return load('apps/mobile/src/lib/bunny-identity-model.ts');
       if(name==='./game-read-coordinator')return load('apps/mobile/src/lib/game-read-coordinator.ts');
       if(name==='./idle-snapshot-sharing')return load('apps/mobile/src/lib/idle-snapshot-sharing.ts');
       if(name==='./coin-operation-queue')return load('apps/mobile/src/lib/coin-operation-queue.ts');
@@ -237,7 +243,7 @@ function load(file, imports = {}, globals = {}) {
       if(['./notification-content-cache','@/lib/notification-content-cache'].includes(name))return{readNotificationContent:()=>null,saveNotificationContent(){},clearNotificationContent(){}};
       // Navigation tests can isolate non-target destinations. Dedicated
       // notification tests exercise the real preparation and cache adapters.
-      if(file.endsWith('burrow-page-entry.ts')&&name==='./couple-journal')return{cachedCoupleJournal:()=>null,preparedCoupleJournalVersion:()=>undefined,prepareCoupleJournal:async()=>{}};
+      if(file.endsWith('burrow-page-entry.ts')&&name==='./couple-journal')return{localCoupleJournal:()=>null,cachedCoupleJournal:()=>null,preparedCoupleJournalVersion:()=>undefined,prepareCoupleJournal:async()=>{}};
       if(file.endsWith('burrow-page-entry.ts')&&name==='./use-love-notes')return{prepareLoveNotes:async()=>{},loveNotesReady:()=>true};
       if(file.endsWith('burrow-page-entry.ts')&&name==='./burrow-attention')return{unreadBurrowUpdateIds:()=>[]};
       if(file.endsWith('burrow-foreground-prewarm.ts')&&name==='./burrow-route-modules')return{burrowRouteModuleJobs:()=>[]};

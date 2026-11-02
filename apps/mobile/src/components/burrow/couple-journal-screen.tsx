@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
 import { AppState, BackHandler, Keyboard, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {router} from 'expo-router';
@@ -40,13 +40,21 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
   const currentScope=useRef(scope);currentScope.current=scope;
   const sequence=useRef(0),alive=useRef(true),loaded=useRef(''),seen=useRef(''),leaving=useRef(false),moreRequested=useRef('');
   const prepared=useSyncExternalStore(subscribeCoupleJournalCache,()=>cachedCoupleJournal(scope),()=>null);
-  const snapshot=prepared??localCoupleJournal(scope,zone);
+  const localSnapshot=prepared??localCoupleJournal(scope,zone);
+  const snapshot=useMemo(()=>{
+    if(!localSnapshot||!data?.partner||data.pairAccessVerified===true)return localSnapshot;
+    // Question + the owner's own saved words can paint before reconciliation.
+    // This is not cached authorization to expose the partner's answer bodies.
+    const own=(page:CoupleJournalPage)=>({...page,answers:page.answers.filter(a=>a.authorId===data.profile.id)});
+    return {...localSnapshot,today:own(localSnapshot.today),history:localSnapshot.history.map(own)};
+  },[localSnapshot,data?.profile.id,data?.partner?.id,data?.pairAccessVerified]);
   useSyncExternalStore(subscribeAttention,attentionRevision,attentionRevision);
   const [view,setView]=useState<'today'|'history'|'detail'>(historyPage?'history':'today');
   const [selected,setSelected]=useState<string|null>(initialPageId??null),[index,setIndex]=useState(0);
   const [editor,setEditor]=useState<{pageId:string;body:string;expected:string|null}|null>(null);
   const [storedFull,setFull]=useState<CoupleJournalAnswer|null>(null),fullScope=useRef(scope);
-  const full=fullScope.current===scope&&data?.profile.id===sessionUserId()?storedFull:null;
+  const full=fullScope.current===scope&&!!data&&data.profile.id===sessionUserId()
+    &&(!data.partner||data.pairAccessVerified===true||storedFull?.authorId===data.profile.id)?storedFull:null;
   const [error,setError]=useState(''),[loadingMore,setLoadingMore]=useState(false);
   const pages=snapshot?.history??[],chosen=editor?[snapshot?.today,...pages].find(p=>p?.id===editor.pageId):view==='detail'?[snapshot?.today,...pages].find(p=>p?.id===selected):snapshot?.today;
   const pageSize=layout.historyPageSize;

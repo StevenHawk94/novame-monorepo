@@ -6,7 +6,7 @@ import {kBunnyIdentity} from '../shared/storage/keys';
 import {sessionEpoch,sessionUserId,subscribeSessionIdentity} from './session-lifecycle';
 import {isBunnyVariant,type BunnyIdentity,type BunnyVariant} from './bunny-identity-model';
 export type {BunnyIdentity,BunnyVariant} from './bunny-identity-model';
-type Saved={owner:string;applied:BunnyVariant;confirmed?:BunnyIdentity;intent?:{variant:BunnyVariant;key:string}};
+type Saved={owner:string;applied?:BunnyVariant;confirmed?:BunnyIdentity;intent?:{variant:BunnyVariant;key:string}};
 let saved:Saved|null=null,loaded:string|null=null,flight:Promise<void>|null=null;
 const listeners=new Set<()=>void>();
 const notify=()=>{for(const fn of listeners)try{fn();}catch{}};
@@ -14,17 +14,31 @@ function read(){
  const owner=sessionUserId()??null;if(loaded===owner)return saved;
  loaded=owner;saved=null;
  if(owner)try{const value=JSON.parse(storage.getString(kBunnyIdentity.name)??'null');
-  if(value?.owner===owner&&isBunnyVariant(value.applied))saved=value;
+  if(value?.owner===owner&&(value.applied===undefined||isBunnyVariant(value.applied)))saved=value;
  }catch{}
  return saved;
 }
 function write(next:Saved){storage.set(kBunnyIdentity.name,JSON.stringify(next));saved=next;loaded=next.owner;}
 export function bunnyVariant(owner=sessionUserId()??''):BunnyVariant{
  const value=read();
- if(value?.owner===owner)return value.applied;
+ if(value?.owner===owner)return value.applied??value.intent?.variant??value.confirmed?.variant??'biscuit';
  return value?.confirmed?.partnerId===owner?value.confirmed.partnerVariant??'biscuit':'biscuit';
 }
 export function useBunnyVariant(owner?:string){return useSyncExternalStore(fn=>{listeners.add(fn);return()=>{listeners.delete(fn);};},()=>bunnyVariant(owner),()=>bunnyVariant(owner));}
+/** Journey portraits are identity, not the staged Home animation skin. Unknown
+ * identities stay unknown instead of briefly impersonating Biscuit. */
+export function adventureBunnyVariant(owner=sessionUserId()??'',identity?:BunnyIdentity):BunnyVariant|null{
+ const value=read(),self=sessionUserId()??'';
+ // A page can receive fresh Bootstrap props before the sync gate's layout
+ // effect publishes them. Read that exact identity on the first render.
+ const incoming=identity?.userId===self&&Number.isSafeInteger(identity.revision)&&identity.revision>=0
+  &&(identity.variant===null||isBunnyVariant(identity.variant))?identity:undefined;
+ const confirmed=incoming&&(!value?.confirmed||incoming.revision>=value.confirmed.revision)?incoming:value?.confirmed;
+ if(owner!==self)return confirmed?.partnerId===owner?confirmed.partnerVariant:null;
+ return confirmed?.finalized&&confirmed.variant?confirmed.variant:
+  value?.intent?.variant??confirmed?.variant??null;
+}
+export function useAdventureBunnyVariant(owner?:string,identity?:BunnyIdentity){return useSyncExternalStore(fn=>{listeners.add(fn);return()=>{listeners.delete(fn);};},()=>adventureBunnyVariant(owner,identity),()=>adventureBunnyVariant(owner,identity));}
 export function knownBunnyIdentity(){return read()?.confirmed;}
 export function useBunnyIdentity(){return useSyncExternalStore(fn=>{listeners.add(fn);return()=>{listeners.delete(fn);};},knownBunnyIdentity,knownBunnyIdentity);}
 export function queueBunnySelection(variant:BunnyVariant){
@@ -37,13 +51,16 @@ export function observeBunnyIdentity(identity:BunnyIdentity){
  if(identity.userId!==sessionUserId())return;
  const value=read();if(value?.confirmed&&identity.revision<value.confirmed.revision)return;
  if(value?.confirmed&&JSON.stringify(value.confirmed)===JSON.stringify(identity))return;
- write({owner:identity.userId,applied:value?.applied??identity.variant??'biscuit',intent:value?.intent,confirmed:identity});
+ write({owner:identity.userId,applied:value?.applied??identity.variant??undefined,intent:value?.intent,confirmed:identity});
  // Metadata may change silently; only applied colour subscribers repaint.
  notify();
 }
 export function syncBunnyIdentity(finalize=false):Promise<void>{
- if(flight)return finalize?flight.then(()=>syncBunnyIdentity(true)):flight;
  const owner=sessionUserId(),epoch=sessionEpoch();if(!owner)return Promise.resolve();
+ if(flight)return flight.then(()=>{
+  if(owner!==sessionUserId()||epoch!==sessionEpoch())return;
+  return finalize||read()?.intent?syncBunnyIdentity(finalize):undefined;
+ });
  const current=()=>owner===sessionUserId()&&epoch===sessionEpoch();
  const task=(async()=>{
   const intent=read()?.intent;
@@ -68,6 +85,9 @@ export function syncBunnyIdentity(finalize=false):Promise<void>{
  })().finally(()=>{if(flight===task)flight=null;});
  flight=task;return task;
 }
+/** Only an outstanding local selection needs I/O; confirmed accounts do not
+ * add an identity request to every journey. Runs inside the durable worker. */
+export function syncPendingBunnySelection():Promise<void>{return read()?.intent?syncBunnyIdentity():Promise.resolve();}
 /** Called only on a NEW Home entry. No incoming message swaps a visible bunny. */
 export async function adoptBunnyOnHome(prepare:(variant:BunnyVariant)=>Promise<unknown>,current:()=>boolean){
  const owner=sessionUserId(),epoch=sessionEpoch();

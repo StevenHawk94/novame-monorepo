@@ -88,6 +88,7 @@ import { BurrowBackButton } from './burrow-back-button';
 import { burrowPageIsReady, cancelBurrowPageEntry, enterBurrowPage, openPreparedBurrow } from '@/lib/burrow-page-entry';
 import {adventureEntryState,adventureScope} from '@/lib/adventure-entry-state';
 import {readAdventureDeliveryRows,useAdventureDeliveryRevision} from '@/lib/adventure-delivery-state';
+import {canPresentCachedPartnerRoom} from '@/lib/room-photo-presentation';
 
 export type BurrowSection = 'home'|'burrow'|'quests'|'shop'|'moments'|'collection'|'adventure'|'affection'|'decorate'|'partner_room'|'our_room'|'friends_room'|'game_room'|'memories_room'|'carrot_shop';
 const titles: Record<BurrowSection,string> = {home:'Our Room',burrow:'Our Burrows',quests:'Quests',shop:'Shop',moments:'Our Moments',collection:'Collection',adventure:'Adventure',affection:'Affection',decorate:'Decorate',partner_room:'Partner’s Room',our_room:'Our Room',friends_room:"Friend's Room",game_room:'Game Room',memories_room:'Memories Room',carrot_shop:'Burrow Coins'};
@@ -97,11 +98,11 @@ const categoryName=(value:string)=>value.replaceAll('_',' ').replace(/\b\w/g,c=>
 export function openBurrow(section:BurrowSection,extra?:Record<string,string>,fromStack=false){
   uiWorkPriority.action();beginInteractionTiming(section);
   const entry={kind:section==='game_room'?'game' as const:section==='shop'?'shop' as const
-    :section==='friends_room'?'visit' as const:section==='memories_room'?'journal' as const:section==='moments'||section==='partner_room'?'private' as const
+    :section==='friends_room'?'visit' as const:section==='memories_room'?'journal' as const:section==='partner_room'&&canPresentCachedPartnerRoom(getBurrowSnapshot().data)?'page' as const:section==='moments'||section==='partner_room'?'private' as const
     :section==='affection'?'affection' as const:section==='adventure'?'adventure' as const:'page' as const,
     sessionId:extra?.sessionId,intent:JSON.stringify([section,extra,fromStack])};
   const dispatch=()=>{
-  if(section==='partner_room'&&requirePartner())return;
+  if(section==='partner_room'&&requirePartner(undefined,{cachedRoom:true}))return;
   markInteractionTiming('dispatch');
   if(section==='our_room'){router.push('/(main)/surprise-room' as Href);return;}
   if(section==='carrot_shop'){router.push('/(main)/coin-shop' as Href);return;}

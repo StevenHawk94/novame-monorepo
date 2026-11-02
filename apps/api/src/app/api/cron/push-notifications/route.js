@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import { serviceClient } from '@/lib/reflect-draft'
-import { drainPushNotificationOutbox } from '@/lib/push-notifications'
+import { runPushNotificationMaintenance } from '@/lib/push-notifications'
 
 export const runtime = 'edge'
 
@@ -11,9 +11,8 @@ export async function GET(request) {
   }
   try {
     const db=serviceClient()
-    const prepared=await db.rpc('prepare_system_notifications_v1')
-    if(prepared.error)throw prepared.error
-    return NextResponse.json({ ok: true, ...(await drainPushNotificationOutbox(db)) })
+    const result=await runPushNotificationMaintenance(db)
+    return NextResponse.json({ ok: result.preparedFailures.length===0, ...result })
   } catch (error) {
     console.error('[cron/push-notifications] unexpected:', error?.message || error)
     return NextResponse.json({ error: 'delivery_failed' }, { status: 500 })

@@ -2,7 +2,6 @@ import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, StyleShe
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import {AppModal as Modal} from '@/components/layout/app-modal';
-import {Image} from 'expo-image';
 import {MaterialIcons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {UserAvatar} from '@/components/ui/user-avatar';
@@ -51,13 +50,12 @@ export function PairingConnectedPage({partner,self,selfPhotoUri,onContinue,busy=
   partner:PairingPerson;self?:PairingPerson;selfPhotoUri?:string;onContinue:()=>void;busy?:boolean;error?:string|null;
 }){
   const {width,height}=useWindowDimensions(),insets=useSafeAreaInsets(),m=onboardingMetrics(width,height,insets.top,insets.bottom),portrait=width*.23;
-  const photo=selfPhotoUri?{uri:selfPhotoUri}:null;
   return <View style={s.connectedRoot}>
     <ScrollView removeClippedSubviews={false} bounces={false} showsVerticalScrollIndicator={false} style={{flex:1}} contentContainerStyle={{minHeight:height-m.footer,paddingHorizontal:m.padding,paddingTop:insets.top,justifyContent:'center'}}>
       <Text style={[s.title,{fontSize:Math.min(34,width*72/900),color:cream}]}>You’re Connected!</Text>
       <Text style={[s.description,{color:cream,fontSize:m.body,marginTop:12}]}>You and {partner.name} now share a little world.</Text>
       <View style={[s.avatarRow,{marginVertical:width*.075}]}>
-        <View style={s.person}><View style={s.portrait}>{photo?<Image source={photo} contentFit="cover" style={{width:portrait-6,height:portrait-6}}/>:<UserAvatar name={self?.name} otherUserId={partner.userId} userId={self?.userId} avatarUrl={self?.avatarUrl} isDefaultAvatar={self?.isDefaultAvatar} size={portrait-6}/>}</View><Text style={s.personName}>You</Text></View>
+        <View style={s.person}><View style={s.portrait}><UserAvatar localPhotoUri={selfPhotoUri} name={self?.name} otherUserId={partner.userId} userId={self?.userId} avatarUrl={self?.avatarUrl} isDefaultAvatar={self?.isDefaultAvatar} size={portrait-6}/></View><Text style={s.personName}>You</Text></View>
         <MaterialIcons name="favorite" size={width*.09} color="#FF8A92"/>
         <View style={s.person}><View style={s.portrait}><UserAvatar name={partner.name} otherUserId={self?.userId} userId={partner.userId} avatarUrl={partner.avatarUrl} isDefaultAvatar={partner.isDefaultAvatar} size={portrait-6}/></View><Text style={s.personName}>{partner.name}</Text></View>
       </View>

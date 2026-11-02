@@ -10,6 +10,13 @@ export async function readBurrowAttention(db,userId,snapshot,readSignal,journalV
     const result=await (typeof query.abortSignal==='function'?query.abortSignal(signal):query);
     if(result.error)throw result.error;return result.data;
   };
+  const journalEntry=async()=>{
+    const result=await db.rpc('couple_journal_entry_v3',{p_user_id:userId});
+    if(!result.error)return result.data;
+    // Safe rolling deployment: old DB keeps the old metadata protocol.
+    if(['PGRST202','42883'].includes(result.error.code))return read(db.rpc('couple_journal_attention_v2',{p_user_id:userId}));
+    throw result.error;
+  };
   const args={p_user_id:userId,p_partner_id:partnerId};
   const current=async()=>{
     const [partner,currentVersion]=await Promise.all([read(db.rpc('lock_burrow_pair',{p_user:userId})),read(db.rpc('burrow_pair_version_v1',args))]);
@@ -28,7 +35,7 @@ export async function readBurrowAttention(db,userId,snapshot,readSignal,journalV
         .eq('pair_version',version).order('created_at',{ascending:false}).limit(200)),
       read(pair(db.from('couple_journal_pages').select('id,couple_journal_answers(id,author_id,updated_at)'))
         .eq('pair_version',version).eq('local_date',snapshot.localDate).limit(1)),
-      journalV2Capable?read(db.rpc('couple_journal_attention_v2',{p_user_id:userId})):Promise.resolve(null),
+      journalV2Capable?journalEntry():Promise.resolve(null),
     ]);
     if(!await current())return null;
     return {...empty,
@@ -41,7 +48,8 @@ export async function readBurrowAttention(db,userId,snapshot,readSignal,journalV
           &&(me?.own_answers?.length!==6||me?.guesses?.length!==6))return [item(`${row.id}:invite`,them.updated_at)];
         return [];
       }),
-      journal:journalV2??(pages??[]).flatMap(row=>(row.couple_journal_answers??[]).filter(answer=>answer.author_id===partnerId)
+      ...(journalV2?.page?{journalPage:journalV2.page}:{}),
+      journal:(Array.isArray(journalV2)?journalV2:journalV2?.attention)??(pages??[]).flatMap(row=>(row.couple_journal_answers??[]).filter(answer=>answer.author_id===partnerId)
         .map(answer=>item(`${answer.id}:${answer.updated_at}`,answer.updated_at))),
     };
   }catch{return null;}

@@ -5,7 +5,7 @@ import Constants from 'expo-constants';
 import { storage } from './storage';
 import { apiClient } from './api';
 import { supabase } from './supabase';
-import {syncNotificationPreferences} from './notification-preferences';
+import {syncNotificationPreferences,ensureNotificationDefaults} from './notification-preferences';
 import {sessionEpoch,sessionUserId} from './session-lifecycle';
 
 /**
@@ -116,6 +116,7 @@ export async function checkNotificationPermission(): Promise<PermissionResult> {
 }
 
 export async function requestNotificationPermission(): Promise<PermissionResult> {
+  const epoch=sessionEpoch(),owner=sessionUserId();
   // Android 13 does not present its runtime permission dialog until at least
   // one notification channel exists.
   await ensureAndroidNotificationChannel();
@@ -127,7 +128,7 @@ export async function requestNotificationPermission(): Promise<PermissionResult>
     },
   });
   const result = await checkNotificationPermission();
-  if (result === 'granted') void syncRemoteNotificationRegistration({ force: true });
+  if (result === 'granted'&&epoch===sessionEpoch()&&owner===sessionUserId()) {ensureNotificationDefaults();void syncRemoteNotificationRegistration({ force: true });}
   return result;
 }
 
@@ -136,11 +137,13 @@ export async function requestNotificationPermission(): Promise<PermissionResult>
 async function registerRemoteNotification(
   options?: { force?: boolean },
 ): Promise<boolean> {
+  const epoch=sessionEpoch(),owner=sessionUserId();
   await migrateLegacyReminder();
+  if(epoch!==sessionEpoch()||owner!==sessionUserId())return false;
   const preference=getNotificationSettings();
   if (!options?.force&&!preference.remotePending && Date.now() - lastRemoteRegistrationAt < 6 * 60 * 60_000) return true;
   if (await checkNotificationPermission() !== 'granted') return false;
-  const epoch=sessionEpoch(),owner=sessionUserId();
+  if(epoch!==sessionEpoch()||owner!==sessionUserId()||!ensureNotificationDefaults())return false;
   const { data } = await supabase.auth.getSession();
   const userId = data.session?.user?.id;
   if (!userId) return false;

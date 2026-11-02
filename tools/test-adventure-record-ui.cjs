@@ -109,6 +109,14 @@ test('all eight Adventure banners follow the shared environment and use period-s
  const layout=load('apps/mobile/src/lib/adventure-entry-layout.ts').adventureEntryLayout;
  assert.equal(layout(390,59).bannerGap,layout(390,0).bannerGap);
  assert.ok(layout(320,59).titleTop>=69,'header stays below the safe area');
+  for(const width of [320,390,430,600,800])for(const top of [0,20,44,59]){
+    const l=layout(width,top);
+    assert.equal(l.titleTop+l.titleLine/2,top+12+44/2,'title line and existing back button share the same vertical center');
+    const tree=entryFixture({width,top})({onWrite(){},onTap(){}});
+    const title=flat(nodes(tree).find(n=>n.type==='Text'&&n.props.children==='Start Today’s Adventure').props.style);
+    assert.equal(title.top+title.lineHeight/2,top+34);
+    assert.equal(title.includeFontPadding,false);
+  }
 });
 test('Tap Your Day and native input transitions use the same soil, without a background image',()=>{
  const tap=fs.readFileSync('apps/mobile/app/(main)/reflect-guided.tsx','utf8');
@@ -178,6 +186,7 @@ test('Write Freely removes sharing copy without changing paired or private draft
 
 test('Tap Your Day note page has no sharing row and preserves existing draft privacy',()=>{
   const source=fs.readFileSync('apps/mobile/app/(main)/reflect-guided.tsx','utf8');
+  assert.doesNotMatch(source,/Your partner can see your selected items/);
   assert.doesNotMatch(source,/RecordSharing|record-sharing|setShareToPartner|Share this day|Your private day|<Switch/);
   assert.match(source,/<Text style=\{styles.count\}>\{note.length\} \/ \{MAX_CHARS\}<\/Text>\s*<Text style=\{styles.matchLabel\}>Items You Selected<\/Text>/,
     'selected items follow the character count without a sharing row or spacer');

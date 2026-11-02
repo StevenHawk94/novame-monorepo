@@ -1,0 +1,250 @@
+{
+  "date": "2026-11-02",
+  "scope": "Local implementation and isolated validation only; explicitly authorized by user",
+  "production": {
+    "migrationsApplied": false,
+    "apiAdminDeployed": false,
+    "appBuiltForDistribution": false,
+    "realPushesSent": false
+  },
+  "fixes": [
+    {
+      "area": "Pairing avatars",
+      "cause": "Passive presentation discarded URLs on prefetch deadlines and froze a snapshot; missing default-photo flags were treated as default.",
+      "change": "Shared UserAvatar resolution, own valid local first, partner cache with initials while loading, same-scope late avatar updates without reopening the pairing presentation."
+    },
+    {
+      "area": "Memories Room",
+      "cause": "Current topic preparation depended on first full room read; unread page metadata was absent until the first opener created the book.",
+      "change": "Body-free canonical topic preparation in attention metadata; cached topic and own answers show before silent sync; same-page answer attention supersedes the new-topic reminder."
+    },
+    {
+      "area": "Adventure identity",
+      "cause": "Unknown identity reads persisted Biscuit as applied; concurrent identity sync could complete without flushing a newly selected variant.",
+      "change": "Unknown stays unknown; Adventure uses finalized identity independently of staged Home animation appearance; pending selections flush within the durable background start worker."
+    },
+    {
+      "area": "Widget retirement",
+      "cause": "Disabling Widget data updates left native discovery targets/providers installed.",
+      "change": "Removed iOS widget target generation plugin and Android widget receiver/provider registration; clean isolated prebuild contains no widget extension."
+    },
+    {
+      "area": "Room photos",
+      "cause": "Cold relationship invalidation cleared display pointers; own pointers were relationship scoped; Expo SharedRef candidates waited for onLoad instead of onDisplay.",
+      "change": "Own account-scoped pointers and exact last-known partner display cache restore; legacy pointer migration persists; candidate replacement waits for native display; known unpair/account change revokes partner presentation; cached display never authorizes business actions."
+    },
+    {
+      "area": "Notifications",
+      "cause": "OS permission did not initialize server preferences without Save; serial preparation timeout prevented drain of already queued Touch Notes.",
+      "change": "Durable one-time all-on defaults after OS grant, preserve existing preferences; independent immediate background delivery and split preparation; max 8 attempts with jitter; per-device ticket deduplication and atomic receipt application; seven-day cleanup only for terminal technical receipt records."
+    }
+  ],
+  "validation": {
+    "domainIsolation": {
+      "command": "pnpm test:domain-isolation",
+      "tests": 1831,
+      "passed": 1831,
+      "failed": 0,
+      "log": "/private/tmp/burrow-six-issue-audit-2026-11-01/delivery-domain.log"
+    },
+    "mobileTypeCheck": {
+      "command": "pnpm --filter @novame/mobile type-check",
+      "passed": true,
+      "log": "/private/tmp/burrow-six-issue-audit-2026-11-01/delivery-types.log"
+    },
+    "apiBuild": {
+      "passed": true,
+      "log": "/private/tmp/burrow-six-issue-audit-2026-11-01/closing-api-build.log"
+    },
+    "notificationMigration300": {
+      "isolated": true,
+      "tests": 6,
+      "passed": 6,
+      "failed": 0,
+      "log": "/private/tmp/burrow-six-issue-audit-2026-11-01/final-db300.log",
+      "preserved": [
+        "wallets",
+        "inventory",
+        "ledger",
+        "economic calendars",
+        "existing business writer functions",
+        "existing notification opt-outs"
+      ]
+    },
+    "memoriesMigration301": {
+      "isolated": true,
+      "assertions": 35,
+      "productionWrites": false,
+      "log": "/private/tmp/burrow-six-issue-audit-2026-11-01/final-db301.log"
+    },
+    "widgetCleanPrebuild": {
+      "passed": true,
+      "project": "/private/tmp/burrow-widget-prebuild.bwwk3H/ios/Burrow.xcodeproj/project.pbxproj",
+      "result": "No NovaMeWidget, app-extension product, or Embed App Extensions target; resolved Expo config has no apple-targets plugin",
+      "log": "/private/tmp/burrow-six-issue-audit-2026-11-01/widget-prebuild2.log"
+    },
+    "nativePhotoCache": {
+      "platform": "Isolated iPhone 16e simulator / iOS 26.2",
+      "bundle": "com.novame.photorecoveryqa",
+      "productionIdentityAndBackend": false,
+      "storage": "App-private diagnostic file adapter; not production Keychain/MMKV",
+      "actualNativeRenderers": [
+        "react-native-svg Image",
+        "Expo Image SharedRef onDisplay"
+      ],
+      "firstPopulationAndUpdateEvidence": "/private/tmp/burrow-six-issue-audit-2026-11-01/native-first.json",
+      "finalColdResult": {
+        "cold": true,
+        "renders": [
+          {
+            "label": "SELF",
+            "version": "2026-11-01T12:00:00Z",
+            "visible": true,
+            "pending": false,
+            "gap": false
+          },
+          {
+            "label": "PARTNER",
+            "version": "2026-11-01T12:01:00Z",
+            "visible": true,
+            "pending": false,
+            "gap": false
+          },
+          {
+            "label": "SELF",
+            "version": "2026-11-01T12:00:00Z",
+            "visible": true,
+            "pending": false,
+            "gap": false
+          },
+          {
+            "label": "PARTNER",
+            "version": "2026-11-01T12:01:00Z",
+            "visible": true,
+            "pending": false,
+            "gap": false
+          },
+          {
+            "label": "SELF",
+            "version": "2026-11-01T12:00:00Z",
+            "visible": true,
+            "pending": false,
+            "gap": false
+          },
+          {
+            "label": "PARTNER",
+            "version": "2026-11-01T12:01:00Z",
+            "visible": true,
+            "pending": false,
+            "gap": false
+          }
+        ],
+        "displays": [],
+        "errors": [],
+        "networkRequests": 0,
+        "initialPointers": {
+          "own": true,
+          "partner": true
+        },
+        "legacyScopeMigrated": true,
+        "finalPointers": {
+          "own": true,
+          "partner": true
+        },
+        "filesValid": [
+          true,
+          true
+        ],
+        "pass": true
+      },
+      "screenshotVisuallyReviewed": "/private/tmp/burrow-six-issue-audit-2026-11-01/delivery-native-cold.png"
+    },
+    "diffWhitespaceCheck": {
+      "command": "git diff --check",
+      "passed": true
+    }
+  },
+  "photoEncoding": {
+    "changed": false,
+    "format": "JPEG",
+    "existingCompressionPreserved": true,
+    "reason": "WebP may reduce equivalent-visual-quality size, but equal numeric quality values are not equal visual quality. Current upload validation and private cache contract require JPEG; avoid second lossy conversion of existing photos.",
+    "reference": "https://developers.google.com/speed/webp/docs/compression"
+  },
+  "releaseRequirements": [
+    "Separately authorize and validate production migrations 300 and 301, then deploy API before compatible new client.",
+    "Widget discovery removal requires clean native prebuild and installation of a new distribution package.",
+    "Verify actual-device APNs/FCM delivery and system presentation after deployment; isolated tests do not prove banner delivery or full-device frame rate."
+  ],
+  "protectedBoundaries": [
+    "No changes to economic domain, wallets, quotas, ownership, subscription verification or notification eligibility.",
+    "No extra blocking startup network requirement.",
+    "Partner cache is presentation only; existing action authorization retained."
+  ],
+  "documentation": "docs/burrow-development-standards.md v1.88",
+  "sourceSha256": {
+    "apps/api/src/app/api/cron/push-notifications/route.js": "db612ce2262c1ddaa904b80c361b8398f190c09b83d969efc2724e13b33d317e",
+    "apps/api/src/app/api/notifications/preferences/route.js": "d1e29db40eab4e6854e5768507748da96a4202bbb4329110095747237e5cef43",
+    "apps/api/src/app/api/reflect/finalize/route.js": "0073275c83dc7c743027b329f7ccf5afc43b860566e4f2abb3eb51a9629fa25b",
+    "apps/api/src/app/api/vnext/command/route.js": "cb00066e4be1cf1799642f5fe73048a7407f278f8890ecbcd184318a51bab76d",
+    "apps/api/src/app/api/vnext/game-room/route.js": "2b95f7e334c823177baec75a5f5e6dcfa3415278b901acef1585cff4731e8277",
+    "apps/api/src/app/api/vnext/plushie-touch/route.js": "6a144bfc864a9c18245e4b14021d96f6f8bf47587591998c78da4f1f6d2e63d1",
+    "apps/api/src/app/api/vnext/surprise/route.js": "492d11ddfc582a4daccfb2852e5b336922b36a27e4ae257b19278bab4d113862",
+    "apps/api/src/lib/burrow-attention.mjs": "4e350491497241afea6efa6196aea803956886a74fc91eab08bc3065664a0097",
+    "apps/api/src/lib/push-notifications.js": "5856ecd3b7552fb7a93570f1c43c1717fa229128792201bc02655762dc80b217",
+    "apps/mobile/app.json": "2ccfd7bcd9229745bae511cbe5213c5c1c9f983f4708ca826cfea4aaa5c23f97",
+    "apps/mobile/modules/widget-sync/android/src/main/AndroidManifest.xml": "b9c38dd5ec3c7dcdd516b797aaa46d0506024b6b750fdb2ecf9a1e21a85f0ea7",
+    "apps/mobile/src/components/burrow/adventure-digging-route.tsx": "665d74b6afd4569b16af520fa276c5603af5f07b49665953ce6a61780dab1c4a",
+    "apps/mobile/src/components/burrow/adventure-progress-screen.tsx": "a69f9dfdaa7d0b35593a356663c6cc342aa26d206387741d29af0d732585abf7",
+    "apps/mobile/src/components/burrow/adventure-record-completion.tsx": "7196ac0ca41c99a06ce25da00f231846e87bd46d0b1775efcb1b8ee677667bae",
+    "apps/mobile/src/components/burrow/burrow-screen.tsx": "22301b52dd5b39096ff0aa38f018de69bfc0190e994e6aa9321ebc102f029676",
+    "apps/mobile/src/components/burrow/couple-journal-screen.tsx": "4d5653ac06e049fcf2cd8fe9b4aaaf450976910bbfedaf28a6e80d0bc63cb5e2",
+    "apps/mobile/src/components/burrow/room-photo.tsx": "8156543a5946b416d4207faf25df78a7bfa71613988e4806f115312892a40a84",
+    "apps/mobile/src/components/main/partner-connection-gate.tsx": "b26fa26a78049a5536e42e96b4ec86ddfad6da248479dbc690f2a4a949b53ca5",
+    "apps/mobile/src/components/notifications/notification-preferences-screen.tsx": "8d12a32571006c875168cf1a1f0a385b35c2a3ceed83e7e62825d33b685a75ca",
+    "apps/mobile/src/components/onboarding/partner-pairing-ui.tsx": "3f61e13d7e612c7fb61f2fe79dce3610587300756083bb5d10e8944fcfc2de18",
+    "apps/mobile/src/components/ui/user-avatar.tsx": "ceb8036c0a626e4999f3bce1ff1bbd665d06f14f0c712068dc3a427c059cab97",
+    "apps/mobile/src/lib/adventure-journal-jobs.ts": "46918be8c5c90ec2692149b8a9069599eff57d9aa1261deb3c25441bba984e08",
+    "apps/mobile/src/lib/app-major-update-api.ts": "3399b3e5938964e5fd64911a80b9e14ac915d189cfa44c12f7ae433dc2be9d2e",
+    "apps/mobile/src/lib/bunny-identity.ts": "bf995da87b41332ea814d75811088433265af6f1193aee4cbcefed8b180c1b72",
+    "apps/mobile/src/lib/burrow-attention.ts": "6e421abeb290e550dfc40b6df1cbd19e827cae28f6cad00063b6b8b5a9914711",
+    "apps/mobile/src/lib/burrow-cache.ts": "441fdb66899956bc713d837f03c66e1d4598c5dbe2bf91bbdde114cc7cf40374",
+    "apps/mobile/src/lib/burrow-page-entry.ts": "1559f75f0bc6eb8226983156ab05cd31fb7d9099bbd972f68649de545fa2d793",
+    "apps/mobile/src/lib/burrow-store.ts": "1873439671e510c621353bf5f9b69379a545291c3ae6c48ad45d265e994418e9",
+    "apps/mobile/src/lib/couple-journal.ts": "03718de8f8ceeda77fe6503786c5136d359fe29ca95b3cf1ed2bc1087ba8d6b9",
+    "apps/mobile/src/lib/notification-preferences.ts": "a95297c900101229e08dca90ae2754eab612403afc4d15e3a35141b1d759c0fb",
+    "apps/mobile/src/lib/notification-settings.ts": "d0194d35fe7f80c410be572ed7dee112d2015037cad95144d19048afbdbac949",
+    "apps/mobile/src/lib/partner-pairing.ts": "5747521d42e2a6debfa587173250442b3de312477296a68152a7b64790b30a99",
+    "apps/mobile/src/lib/profile-avatar-local.ts": "be5868369442b9cbf0dbc28993e92554338dd66432bb63b4828f59094c934f93",
+    "apps/mobile/src/lib/room-photo-display.ts": "006d4c037d152d4bce6d6a30650d2fcc967311490738b230a91fc81d07ff3b61",
+    "apps/mobile/src/lib/room-photo-presentation.ts": "5e720cc052ca5d3afbce56fb8895fc29a4aa2b70200bea13122bedcaf0116196",
+    "apps/mobile/src/lib/widget-policy.ts": "037954f3533016ac2f393c21befc92bb3ceea9fcb0877ab91d26b9a0a64159ce",
+    "docs/burrow-development-standards.md": "b24ba1095753791917a1c6dd6a7ee27d6e097f50671e62943b5a0c19ad865068",
+    "supabase/migrations/20261102000300_notification_delivery_recovery.sql": "f6c8bcc8eaa15d4ef504c798c91d8a7c548f49ac4061a1869c1e133ba96a877b",
+    "supabase/migrations/20261102000301_memories_entry_preparation.sql": "08f887a85d63cfb205af38d95d75343860fa321619aac5ac99e01bdee0f00eac",
+    "tools/build-native-room-photo-recovery-probe.cjs": "77fb30e668bd1d1146320f8fce2aa3d01e0710d39090f37a5d9ea4d2f353d672",
+    "tools/lifecycle-test-utils.cjs": "3047854a982bcd0397e25d4b1198ddac0dcfa53700bb942dfd5c81c0c0412b0d",
+    "tools/native-room-photo-recovery-probe.jsx": "e26b519ddb8e08b5610e8cfccecac7f34f8f445b46759d032bdd46079466fbe7",
+    "tools/native-room-photo-recovery-state.js": "6f819b34b5e7995333e8c13bd53d0fd3363721c76d097de3c1d55da786376cf1",
+    "tools/test-adventure-digging-route.cjs": "99108d6e214de903789d694d50d4418cc8811bf575c5e97b70cbd46f05d3d122",
+    "tools/test-adventure-instant-flow.cjs": "fdd6cd257e04d83e185f74d4a5c0d253392f965e67f7caf0c3c2dddf60f1e2db",
+    "tools/test-adventure-logged-navigation.cjs": "808ad6780aecec2f87a37173189ca5022983d2a2617835a366bfc5b8f79a22d6",
+    "tools/test-burrow-page-entry.cjs": "9ab04664d5fc733648061a5b1aa38f4a643bc7c2b27fb4f9b3a0c9e6e7b45d4a",
+    "tools/test-domain-release.cjs": "bc77ce496af13b6ac8de89d5ff6c470ae5e00ad492403893a3b201def454a03f",
+    "tools/test-dual-bunny.cjs": "8c07a319e8a6c4d2c04bb1b8e34ed4bfefab75c1621a354c8fd2151da7da143d",
+    "tools/test-game-room-delivery-api.cjs": "7672f792afb42b5fc58bf94005cbe13e81eecad6b72402c71b5047536c2a870f",
+    "tools/test-initial-avatars.cjs": "c613f0550eae741a822865ac6aff5c55989995401f78842c667810b2e7d44992",
+    "tools/test-memories-notifications.cjs": "ad90f1ecc7e56c0ef500da68ea88ce4711cc4a87c9743d7a83f0366133a1bb85",
+    "tools/test-memories-ui.cjs": "007bbe6e6894eeb210a4f48fcb232ea146e24a4fcc91648d4691b1c1fcc0f3bc",
+    "tools/test-memories268-database.mjs": "99d3e3ea08ade8669c319cb85eacbf73b70b18127eaec30e46d9f85cbdd531cc",
+    "tools/test-notification-delivery290.cjs": "840e13761996c8ffd318e7310abdb23ad5717b27ec616e214739e3ba23397bc1",
+    "tools/test-notification-preferences.cjs": "07b0e474e0704591c9013f7d5197b30cddfc772fcf2a30c573cf5e96c4f31829",
+    "tools/test-notification-recovery.cjs": "f0b838231902292b00d1ef47adbcb040f54ce684355cd6df97a1d336735b7174",
+    "tools/test-notification-recovery300-database.mjs": "0b9574627761caf4977c27981778d335120e9463bf85bda85a496da07df43ae4",
+    "tools/test-partner-connection-gate.cjs": "fc51e6855189c71dbdbe53b33dd108c07e6b8f5f98fec59734ae5f27205490cc",
+    "tools/test-partner-pairing.cjs": "3ebc22a7ab4673f8a659aad2c77462fa65d5c9f4f9bd13c490c9cfc7fb0d9d8f",
+    "tools/test-room-photo-display.cjs": "a3ee9263d208ba815a4ef0dc50afcaa453db3cdd98b7693fe237eef681e65e46",
+    "tools/test-system-notifications254.cjs": "8fa2f8aaacf1050ea5bc4e9019daeb29a3cb40fc60739494097d5a5cf101396c",
+    "tools/test-widget-retirement.cjs": "6f9d933c6853ce51cee7613a271ac9269d01974b22648f8363ebb279a986b318"
+  }
+}

@@ -6,9 +6,9 @@ import { storage } from './storage';
 import { kNotificationPreferences } from '@/shared/storage/keys';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 
-type Intent = { id: string; revision: number; preferences: NotificationPreferences };
+type Intent = { id: string; revision: number; preferences: NotificationPreferences; afterDefaults?:boolean };
 type State = { owner: string; revision: number; preferences: NotificationPreferences; configured: boolean;
-  promptSeen: boolean; pendingPrompt: boolean; pending: Intent[]; conflict: boolean };
+  promptSeen: boolean; pendingPrompt: boolean; pending: Intent[]; conflict: boolean; initializeKey?:string };
 type Receipt = { revision: number; preferences: NotificationPreferences | null; promptSeen: boolean; conflict?: boolean };
 function validateReceipt(value:Receipt) {
   if(!value||!Number.isSafeInteger(value.revision)||value.revision<0||typeof value.promptSeen!=='boolean'
@@ -46,8 +46,17 @@ export function saveNotificationPreferences(preferences: NotificationPreferences
   const revision = s.revision + s.pending.length;
   // Never mutate/re-key a submitted intent, including one with an uncertain response.
   persist({ ...s, preferences: frozen, configured: true,
-    pending: [...s.pending, { id: Crypto.randomUUID(), revision, preferences: frozen }] });
+    pending: [...s.pending, { id: Crypto.randomUUID(), revision, preferences: frozen,...(s.initializeKey?{afterDefaults:true}:{}) }] });
   void syncNotificationPreferences();
+}
+/** Called only after OS permission is granted. Persist the one-time intent
+ * before opening preferences; Back discards edits, not this initial opt-in. */
+export function ensureNotificationDefaults(){
+ const s=current();if(!s)return false;
+ if(s.configured||s.initializeKey||s.pending.length)return true;
+ try{persist({...s,initializeKey:Crypto.randomUUID()});}
+ catch{console.warn('[notifications] default preferences could not be stored');return false;}
+ void syncNotificationPreferences();return true;
 }
 export function markNotificationPromptSeen() {
   const s = current(); if (!s || s.promptSeen) return;
@@ -66,6 +75,24 @@ export function syncNotificationPreferences(): Promise<boolean> {
     let receipt = validateReceipt(await apiClient.get<Receipt>('/api/notifications/preferences'));
     if (!valid()) return false;
     let latest = current()!;
+    if(latest.initializeKey){
+      if(!validNotificationPreferences(receipt.preferences)&&(!latest.pending.length||latest.pending.every(i=>i.afterDefaults))){
+        receipt=validateReceipt(await apiClient.post<Receipt>('/api/notifications/preferences',{
+          action:'initialize',idempotencyKey:latest.initializeKey,
+        }));
+        if(!valid())return false;
+      }
+      latest=current()!;
+      if(validNotificationPreferences(receipt.preferences)){
+        // These edits have NEVER been submitted: initialization resolves their
+        // starting CAS revision. Retried/submitted saves keep immutable keys.
+        const pending=latest.pending.map((i,index)=>i.afterDefaults?
+          {id:i.id,revision:receipt.revision+index,preferences:i.preferences}:i);
+        persist({...latest,initializeKey:undefined,revision:receipt.revision,pending,configured:true,
+          preferences:pending.length?latest.preferences:receipt.preferences,promptSeen:latest.promptSeen||receipt.promptSeen});
+      }else if(latest.pending.length)persist({...latest,initializeKey:undefined});
+      latest=current()!;
+    }
     if (!latest.pending.length && !latest.conflict && validNotificationPreferences(receipt.preferences)) {
       persist({ ...latest, revision: receipt.revision, preferences: receipt.preferences, configured: true,
         promptSeen: latest.promptSeen || receipt.promptSeen });

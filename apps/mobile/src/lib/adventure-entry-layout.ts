@@ -2,10 +2,14 @@
  * gaps depend on width, never spare viewport height; small screens scroll. */
 export function adventureEntryLayout(width: number, safeTop = 0) {
   const scale = Math.max(1, width) / 600;
+  const titleFont = Math.max(17, Math.min(30, 26 * scale));
+  const titleLine = Math.ceil(titleFont * 1.25);
   return {
     bannerRatio: 1528 / 1029,
-    titleTop: Math.max(88 * scale, safeTop + 10),
-    titleFont: Math.max(17, Math.min(30, 26 * scale)),
+    // Match the existing back target: safeTop + 12, height 44.
+    titleTop: safeTop + 12 + (44 - titleLine) / 2,
+    titleFont,
+    titleLine,
     side: 28 * scale,
     bannerGap: 28 * scale,
     compass: 40 * scale,

@@ -36,8 +36,14 @@ function read() {
         if (raw) {
             const value = JSON.parse(raw) as Avatar;
             if (value.userId === owner && typeof value.key === 'string' && typeof value.localUri === 'string'
-                && PROFILE_AVATAR_DIRECTORY && value.localUri.startsWith(PROFILE_AVATAR_DIRECTORY) && typeof value.pending === 'boolean')
-                state = value;
+                && PROFILE_AVATAR_DIRECTORY && typeof value.pending === 'boolean') {
+                // iOS updates may move the app container. Rebase only our exact
+                // generated UUID filename, never an arbitrary persisted path.
+                const leaf = value.localUri.split('/').at(-1);
+                if (leaf === `${value.key}.jpg` && /^[a-f0-9-]{36}\.jpg$/i.test(leaf)) {
+                    state = { ...value, localUri: `${PROFILE_AVATAR_DIRECTORY}${leaf}` };
+                }
+            }
         }
         loadedOwner = owner;
     }
@@ -58,7 +64,7 @@ export function localProfileAvatarUri(userId: string | null | undefined, remoteU
         const row = read();
         if (!row)
             return null;
-        return row.pending || (remoteUrl ?? '') === row.remoteUrl || (remoteUrl ?? '') === row.previousUrl ? row.localUri : null;
+        return row.pending || remoteUrl === undefined || (remoteUrl ?? '') === row.remoteUrl || (remoteUrl ?? '') === row.previousUrl ? row.localUri : null;
     }
     catch {
         return null;

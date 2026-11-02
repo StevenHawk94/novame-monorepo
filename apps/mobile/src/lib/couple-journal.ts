@@ -75,6 +75,15 @@ export function configureJournal(data:MajorUpdateBootstrap){
   // Corrupt local intent storage must not crash a room or block navigation.
   // The queue remains unavailable (Save fails safely) until storage recovers.
   try{outbox.receive(next);}catch{notify();}
+  const page=data.attention?.journalPage,scope=scopeKey(next);
+  if(data.pairAccessVerified===true&&data.attention?.scope===notificationScope(data)&&page?.protocol===2&&typeof page.id==='string'
+    &&typeof page.questionId==='string'&&typeof page.question==='string'&&Array.isArray(page.answers)&&page.answers.length===0){
+    const previous=readCachedJournal(scope);
+    if(previous?.today.id!==page.id){
+      cacheCoupleJournal(scope,{protocol:2,today:page,history:previous?.history??[],hasMore:true,
+        nextBefore:previous?.nextBefore??null,todayDate:page.date,timezone:page.timezone??'UTC',pairVersion:next.pairVersion});
+    }
+  }
 }
 export function observeJournalAppState(state:string){active=state==='active';if(active)outbox.resume();else outbox.pause();}
 export function journalJobs(){return outbox.snapshot().writes;}
@@ -177,6 +186,13 @@ export function cacheCoupleJournal(scope: string, data: CoupleJournalSnapshot, d
 export async function prepareCoupleJournal(data:MajorUpdateBootstrap,current:()=>boolean){
   const scope=`${data.profile.id}:${data.pairVersion??'solo'}`,version=notificationContentVersion(data,'journal');
   if(versions.get(scope)===version&&cachedCoupleJournal(scope))return;
+  const topic=cachedCoupleJournal(scope),items=data.attention?.journal??[];
+  // A new-topic reminder needs the canonical question, not a full history
+  // fetch. Answer reminders still require their exact saved revisions below.
+  if(current()&&data.pairAccessVerified===true&&data.attention?.scope===notificationScope(data)&&topic
+    &&items.length>0&&items.every(item=>item.kind==='page'&&item.pageId===topic.today.id)){
+    versions.set(scope,version);return;
+  }
   const saved=readNotificationContent<CoupleJournalSnapshot>(notificationScope(data),'journal',version,
     current()&&(!data.partner||data.pairAccessVerified===true));
   if(saved&&saved.pairVersion===data.pairVersion&&saved.today&&Array.isArray(saved.today.answers)&&Array.isArray(saved.history)

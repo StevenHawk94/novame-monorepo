@@ -7,7 +7,7 @@ import { NOTIFICATION_CATEGORIES, defaultNotificationPreferences, notificationTi
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { checkNotificationPermission, requestNotificationPermission } from '@/lib/notification-settings';
 import { getNotificationPreferences, reloadNotificationPreferences, saveNotificationPreferences, subscribeNotificationPreferences,
-  syncNotificationPreferences } from '@/lib/notification-preferences';
+  syncNotificationPreferences,ensureNotificationDefaults } from '@/lib/notification-preferences';
 import { sessionEpoch, sessionUserId } from '@/lib/session-lifecycle';
 import {useAppViewport} from '@/lib/app-viewport';
 import { ScreenOverlay } from '@/components/ui/screen-overlay';
@@ -91,6 +91,7 @@ export function NotificationSetup({ invitation = false, overlay = false, onClose
       const current = await checkNotificationPermission();
       if (!valid()) return;
       const permission = current === 'undetermined' ? await requestNotificationPermission() : current;
+      if(valid()&&permission==='granted')ensureNotificationDefaults();
       if (valid()) setPhase(permission === 'granted' ? 'preferences' : 'settings');
     } catch { if (valid()) { setPhase('settings'); setError('Could not check notification permission. Please try again.'); } }
     finally { lock.current = false; }

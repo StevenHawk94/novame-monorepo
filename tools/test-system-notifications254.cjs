@@ -10,11 +10,11 @@ test('five active copies and destinations match approved wording; unknown/retire
 function push({type='affection_received',allowed=true,expires=null,version=2,enabled=true,fail=false}={}){
  const sent=[],updates=[],filters=[],row={id:'row',recipient_user_id:'me',event_type:type,attempts:0,payload:{eventId:'event'},expires_at:expires};
  const db={rpc:async()=>({data:{allowed,partnerName:'Alex'}}),from:table=>{
-  let patch;const conditions=[];const query={update(v){patch=v;updates.push([table,v]);return this;},select(){return this;},eq(k,v){conditions.push([k,v]);return this;},in(k,v){conditions.push([k,v]);return this;},lt(){return this;},lte(){return this;},gte(k,v){conditions.push([k,v]);return this;},order(){return this;},limit(){return this;},maybeSingle:async()=>({data:{id:'row'}}),
+  let patch;const conditions=[];const query={upsert:async()=>({data:null,error:null}),update(v){patch=v;updates.push([table,v]);return this;},select(){return this;},eq(k,v){conditions.push([k,v]);return this;},in(k,v){conditions.push([k,v]);return this;},lt(){return this;},lte(){return this;},gte(k,v){conditions.push([k,v]);return this;},order(){return this;},limit(){return this;},maybeSingle:async()=>({data:{id:'row'}}),
   then(resolve,reject){filters.push([table,conditions]);let data=null;if(!patch&&table==='notification_outbox')data=copy.SYSTEM_NOTIFICATION_TYPES.includes(type)?[row]:[];
    if(!patch&&table==='device_push_tokens')data=(!conditions.some(([k])=>k==='notification_version')||version>=2)&&(!conditions.some(([k])=>k==='adventure_reminder_enabled')||enabled)?[{id:'token',expo_push_token:'ExpoPushToken[test]',platform:'ios'}]:[];
    return Promise.resolve({data,error:null}).then(resolve,reject);}};return query;}};
- const api=load('apps/api/src/lib/push-notifications.js',{'./system-notification-copy.mjs':copy},{process:{env:{}},fetch:async(_url,options)=>{sent.push(JSON.parse(options.body));if(fail)throw Error('network');return{ok:true,json:async()=>({data:[{status:'ok'}]})};}});
+ const api=load('apps/api/src/lib/push-notifications.js',{'./system-notification-copy.mjs':copy},{process:{env:{}},fetch:async(_url,options)=>{sent.push(JSON.parse(options.body));if(fail)throw Error('network');return{ok:true,json:async()=>({data:[{status:'ok',id:'ticket-qa'}]})};}});
  return{sent,updates,filters,run:()=>api.drainPushNotificationOutbox(db)};
 }
 test('visible push only; no silent/widget request; no new notices to unsupported old clients',async()=>{

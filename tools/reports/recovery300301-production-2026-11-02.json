@@ -1,0 +1,269 @@
+{
+  "date": "2026-11-02",
+  "status": "complete_300_301_302_verified_api_deployed",
+  "authority": [
+    "User requested deletion of the final Tap Your Day partner-visible explanation, then explicitly authorized migrations 300/301 and deployment.",
+    "After production-only reminder scan timeout was diagnosed and the correction was prepared and tested, user separately explicitly authorized limited migration 302."
+  ],
+  "client": {
+    "copyRemoved": "Your partner can see your selected items and anything you write.",
+    "file": "apps/mobile/app/(main)/reflect-guided.tsx",
+    "sharingPrivateDraftSelectedItemsSaveRewardsUnchanged": true,
+    "distributionBuildOrOTA": false,
+    "activation": "Metro reload or a later authorized native App release; Vercel does not distribute the mobile UI."
+  },
+  "validation": {
+    "domain": {
+      "passed": 1831,
+      "failed": 0,
+      "log": "/private/tmp/burrow-recovery-release.NvYbvQ/domain.log"
+    },
+    "mobileTypeCheck": "passed",
+    "isolated300ProductionWrapper": {
+      "tests": 6,
+      "passed": 6,
+      "log": "/private/tmp/burrow-recovery-release.NvYbvQ/db300.log"
+    },
+    "isolated301ProductionWrapper": {
+      "assertions": 35,
+      "log": "/private/tmp/burrow-recovery-release.NvYbvQ/db301.log"
+    },
+    "isolated302ProductionWrapperAndNotificationRegression": {
+      "tests": 7,
+      "passed": 7,
+      "log": "/private/tmp/burrow-recovery-release.NvYbvQ/db302.log"
+    },
+    "apiCloudBuild": "READY; compiled successfully",
+    "diffWhitespaceAndReleaseScriptSyntax": "passed",
+    "existingSixIssueNativeAndScopedEvidence": "tools/reports/release-six-issues-recovery-2026-11-02.json"
+  },
+  "migrations": {
+    "300": {
+      "applied": {
+        "existingPermissionsUnchanged": true,
+        "functions": [
+          {
+            "body": "9726d862201d54fe516434641ef914dd",
+            "signature": "apply_notification_push_receipt_v1(uuid,uuid,text,jsonb)"
+          },
+          {
+            "body": "a0cd9bacd15dc63578c4e004d33745e1",
+            "signature": "initialize_notification_preferences_v1(uuid,uuid)"
+          },
+          {
+            "body": "98a9c0ef06d7e28f32dca27a1b5bb8f0",
+            "signature": "prepare_system_notification_batch_v2(text,integer)"
+          }
+        ],
+        "migration": 300,
+        "protectedRowsUnchanged": true,
+        "protectedSets": 183,
+        "sha256": "f6c8bcc8eaa15d4ef504c798c91d8a7c548f49ac4061a1869c1e133ba96a877b",
+        "unrelatedFunctionsUnchanged": true
+      },
+      "independentVerification": {
+        "functions": [
+          {
+            "anon": false,
+            "authenticated": false,
+            "body": "9726d862201d54fe516434641ef914dd",
+            "service": true,
+            "signature": "apply_notification_push_receipt_v1(uuid,uuid,text,jsonb)"
+          },
+          {
+            "anon": false,
+            "authenticated": false,
+            "body": "a0cd9bacd15dc63578c4e004d33745e1",
+            "service": true,
+            "signature": "initialize_notification_preferences_v1(uuid,uuid)"
+          },
+          {
+            "anon": false,
+            "authenticated": false,
+            "body": "98a9c0ef06d7e28f32dca27a1b5bb8f0",
+            "service": true,
+            "signature": "prepare_system_notification_batch_v2(text,integer)"
+          }
+        ],
+        "latestMigration": "20261102000300",
+        "sha256": "f6c8bcc8eaa15d4ef504c798c91d8a7c548f49ac4061a1869c1e133ba96a877b",
+        "verifiedAt": "2026-11-02T08:42:21.416Z"
+      },
+      "savedRecoveryDefinitions": "/private/tmp/burrow-recovery-release.NvYbvQ/300-before.json"
+    },
+    "301": {
+      "applied": {
+        "existingPermissionsUnchanged": true,
+        "functions": [
+          {
+            "body": "7a297a5e16a8a43d5af25cc4a6585c68",
+            "signature": "couple_journal_attention_v2(uuid)"
+          },
+          {
+            "body": "449d0b20a2e6171815fe32142e419621",
+            "signature": "couple_journal_entry_v3(uuid)"
+          }
+        ],
+        "migration": 301,
+        "protectedRowsUnchanged": true,
+        "protectedSets": 184,
+        "sha256": "08f887a85d63cfb205af38d95d75343860fa321619aac5ac99e01bdee0f00eac",
+        "unrelatedFunctionsUnchanged": true
+      },
+      "independentVerification": {
+        "functions": [
+          {
+            "anon": false,
+            "authenticated": false,
+            "body": "7a297a5e16a8a43d5af25cc4a6585c68",
+            "service": true,
+            "signature": "couple_journal_attention_v2(uuid)"
+          },
+          {
+            "anon": false,
+            "authenticated": false,
+            "body": "449d0b20a2e6171815fe32142e419621",
+            "service": true,
+            "signature": "couple_journal_entry_v3(uuid)"
+          }
+        ],
+        "latestMigration": "20261102000301",
+        "sha256": "08f887a85d63cfb205af38d95d75343860fa321619aac5ac99e01bdee0f00eac",
+        "verifiedAt": "2026-11-02T08:44:57.263Z"
+      },
+      "savedRecoveryDefinitions": "/private/tmp/burrow-recovery-release.NvYbvQ/301-before.json"
+    },
+    "302": {
+      "applied": {
+        "existingPermissionsUnchanged": true,
+        "functions": [
+          {
+            "body": "dc13c87ba13e44bb92f3a06a6125fc77",
+            "signature": "prepare_system_notification_batch_v2(text,integer)"
+          }
+        ],
+        "migration": 302,
+        "protectedRowsUnchanged": true,
+        "protectedSets": 184,
+        "sha256": "f54dfaf639e416074da114e6e95367cdad38fe9699f4e94642ccb65516033d97",
+        "unrelatedFunctionsUnchanged": true
+      },
+      "independentVerification": {
+        "functions": [
+          {
+            "anon": false,
+            "authenticated": false,
+            "body": "dc13c87ba13e44bb92f3a06a6125fc77",
+            "service": true,
+            "signature": "prepare_system_notification_batch_v2(text,integer)"
+          }
+        ],
+        "latestMigration": "20261102000302",
+        "sha256": "f54dfaf639e416074da114e6e95367cdad38fe9699f4e94642ccb65516033d97",
+        "verifiedAt": "2026-11-02T09:03:58.724Z"
+      },
+      "savedRecoveryDefinitions": "/private/tmp/burrow-recovery-release.NvYbvQ/302-before.json"
+    }
+  },
+  "reminder302": {
+    "cause": "The planner evaluated costly timezone eligibility across 476 profiles although only two users met the existing device filter. Original read-only selection hit a 12 second statement timeout.",
+    "change": "Only materialize the existing eligible-device candidate SELECT before identical timezone/time/Adventure/day-dedup checks; no opt-in, eligibility, time, quota or user preference changes.",
+    "readOnlyOptimizedExecutionMs": 1038.171,
+    "qualificationRulesUnchanged": true,
+    "original300SourceNotRewritten": true,
+    "noManualNotificationPreparationOrSend": true,
+    "automaticCronAfter302": [
+      {
+        "timestamp": "2026-11-02T09:05:45.453000+00:00",
+        "status": 200,
+        "level": "info",
+        "message": ""
+      },
+      {
+        "timestamp": "2026-11-02T09:04:45.635000+00:00",
+        "status": 200,
+        "level": "info",
+        "message": ""
+      },
+      {
+        "timestamp": "2026-11-02T09:03:45.502000+00:00",
+        "status": 200,
+        "level": "info",
+        "message": ""
+      }
+    ],
+    "runtimeEvidence": "/private/tmp/burrow-recovery-release.NvYbvQ/cron-final.jsonl"
+  },
+  "vercel": {
+    "api": {
+      "id": "dpl_BmZsfVeCsuYEGm7jwXe1sBFdS5DZ",
+      "url": "novame-monorepo-c06un1ru9-soulsayit.vercel.app",
+      "verifiedFiles": 300,
+      "changed": [
+        "apps/api/src/app/api/cron/push-notifications/route.js",
+        "apps/api/src/app/api/notifications/preferences/route.js",
+        "apps/api/src/app/api/reflect/finalize/route.js",
+        "apps/api/src/app/api/vnext/command/route.js",
+        "apps/api/src/app/api/vnext/game-room/route.js",
+        "apps/api/src/app/api/vnext/plushie-touch/route.js",
+        "apps/api/src/app/api/vnext/surprise/route.js",
+        "apps/api/src/lib/burrow-attention.mjs",
+        "apps/api/src/lib/push-notifications.js"
+      ],
+      "domain": "https://api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/command",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/update-profile",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/notifications/preferences",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/cron/push-notifications",
+          "status": 401
+        }
+      ],
+      "unchangedCronCount": 10,
+      "verifiedAt": "2026-11-02T08:50:29.509Z"
+    },
+    "sourceReceipt": "All 300 source files exactly matched the reviewed minimal snapshot before promotion; only the nine approved API runtime files changed. Production lockfile retained; mobile files, secrets and local evidence excluded.",
+    "admin": {
+      "action": "not_redeployed_no_runtime_changes",
+      "id": "dpl_GxiaGTsZp1gCzMTouP8sNHhwxz1J",
+      "url": "novame-monorepo-admin-f0g0g7r3c-soulsayit.vercel.app",
+      "verifiedSourceFiles": 985,
+      "runtimeDifferences": [],
+      "ignoredDifference": "Mobile-only importer in workspace lockfile; production lockfile retained."
+    }
+  },
+  "preserved": [
+    "Existing public business rows, Auth user rows, Storage object/bucket metadata and cron configuration.",
+    "Existing function ACL/owner/security-definer/search_path and unrelated function bodies.",
+    "Wallets, inventory, economics, subscriptions, quotas, room ownership, notification eligibility and existing preferences.",
+    "No historical migrations replayed; no real-user transactions, preference initialization or test sends performed."
+  ],
+  "limits": [
+    "Automatic cron success and receipt infrastructure do not prove an actual-device banner or all nine user events were delivered.",
+    "No App/EAS/OTA/App Store/Google Play publication. All local mobile changes, including Widget removal, still need a later authorized client build.",
+    "Read-only timing is a production sample, not an all-load performance guarantee."
+  ],
+  "documentation": "docs/burrow-development-standards.md v1.89",
+  "evidenceDirectory": "/private/tmp/burrow-recovery-release.NvYbvQ",
+  "sourceSha256": {
+    "apps/mobile/app/(main)/reflect-guided.tsx": "acededde9477d0e567d6e8026b1a37ed4b270d3abd05e66a41d398547f954860",
+    "tools/test-adventure-record-ui.cjs": "d8044efc765e880c448aa882fba16020ccb150afca73e6ae60a895b0b7c33e21",
+    "tools/release-recovery300301.mjs": "13f5f4e3bbe7057b42a8e06b913e3ffaae424e87bba1e38b8fff7b8e6bb01e89",
+    "tools/release-recovery-api.mjs": "44eba2556b1565f6d7dbdb23cb4c638e7ce78ff31170d3f38bbe3e4031892a24",
+    "docs/burrow-development-standards.md": "d52227984b42725a6aa8c3a26bcfb2a755b0e040e0a91addc8cf2833a6e1f69b"
+  }
+}

@@ -103,7 +103,7 @@ let musicSelection: { id: string | null; token: number; after: number } | null =
 let musicToken = 0;
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const subscribeBurrowSnapshot=subscribe;
-const publish = (patch: Partial<State>) => {
+const publish = (patch: Partial<State>, restoringRoomAppearance=false) => {
   // Keep read recovery separate from commands even when both use the same
   // timeout code. Display metadata is transient and never persisted as fact.
   if ('error' in patch) patch.errorOrigin=patch.error?patch.errorOrigin??'action':null;
@@ -147,7 +147,7 @@ const publish = (patch: Partial<State>) => {
   }
   if (Object.entries(patch).every(([key,value]) => Object.is(state[key as keyof State],value))) return;
   state = { ...state, ...patch };
-  if('data' in patch||'pairInvalidated' in patch)configureRoomPhotoDisplay(state.data,state.pairInvalidated,scheduleBurrowRefresh);
+  if('data' in patch||'pairInvalidated' in patch)configureRoomPhotoDisplay(state.data,state.pairInvalidated,scheduleBurrowRefresh,restoringRoomAppearance);
   if('data' in patch)configureAvatarPair(state.data?.profile??null,state.data?.partner??null);
   listeners.forEach(listener => { try { listener(); } catch { console.warn('[burrow/observer]', 'notification_failed'); } });
 };
@@ -901,7 +901,7 @@ function restore() {
     syncCoinWallet(cached.data.wallet, cached.data.coinState);
     const elapsed = Math.max(0, Date.now() - cached.savedAt);
     questProgress.observe(cached.data);
-    publish({ data: roomEditSnapshot(mergeAdventureArrival(null, cached.data, Date.parse(cached.data.serverNow) + elapsed)), receivedAt: burrowClock() - elapsed });
+    publish({ data: roomEditSnapshot(mergeAdventureArrival(null, cached.data, Date.parse(cached.data.serverNow) + elapsed)), receivedAt: burrowClock() - elapsed },true);
   }
 }
 const persistKeys = () => { const owner = sessionUserId(); if (owner) persistBurrowActionKeys(owner, pendingKeys); };
@@ -974,7 +974,9 @@ subscribeSessionIdentity(() => {
   revision++;
   invalidateReads();
   flight = null; pendingKeys.clear(); confirmedPhotos.clear(); confirmedInventory.clear(); confirmedLoadouts.clear(); confirmedShelfGifts.clear(); musicSelection = null;
-  publish({ data: null, loading: false, busy: false, error: null, syncError: null, receivedAt: 0, pairInvalidated: true });
+  // Account-scoped cached appearance is restored below. This initial identity
+  // fence is not an authenticated unpair/delete and must not erase its index.
+  publish({ data: null, loading: false, busy: false, error: null, syncError: null, receivedAt: 0, pairInvalidated: true },true);
   operations.clear(); followup = null; latestRefreshAfter = 0;
   if (refreshTimer) clearTimeout(refreshTimer); refreshTimer = null;
   restore();

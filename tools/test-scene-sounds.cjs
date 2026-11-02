@@ -75,7 +75,9 @@ test('real page hook stops on blur/unmount, rejects old identity callbacks and n
 });
 test('audio is local, optional and independent of wallet/BGM/recording; visual triggers do not touch economic writes',()=>{
  const read=p=>fs.readFileSync('apps/mobile/'+p,'utf8');
- const native=read('src/lib/scene-sounds.ts');for(const file of ['03_Double_Heartbeat.mp3','05_Coin_Clink.mp3','03_Magic_Sparkle.mp3','04_Woodland_Treasure.mp3','digging.MP3'])assert.ok(native.includes(file));
+ const native=read('src/lib/scene-sounds.ts');for(const file of ['03_Double_Heartbeat.mp3','03_Magic_Sparkle.mp3','04_Woodland_Treasure.mp3','digging.MP3'])assert.ok(native.includes(file));
+ assert.match(native,/clink: require\('\.\.\/\.\.\/assets\/sound-effect\/03_Magic_Sparkle\.mp3'\)/);
+ assert.equal(fs.existsSync('apps/mobile/assets/sound-effect/05_Coin_Clink.mp3'),false);
  assert.doesNotMatch(native,/acquirePrivateAudioFocus|burrow-music|burrow-store|fetch\(|setInterval/);
  const bank=read('src/lib/scene-sound-bank.ts');assert.doesNotMatch(bank,/setInterval|setTimeout|addListener|useState/);
  const policy=read('src/lib/foreground-audio-mode.ts');assert.match(policy,/interruptionMode: 'mixWithOthers'/);assert.match(policy,/playsInSilentMode: false/);

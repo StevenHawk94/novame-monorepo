@@ -124,7 +124,7 @@ export function RoomPhoto({ photo, circle = false, memory = false, room = false 
     {resource.uri&&<Image key={resource.uri} source={{uri:resource.uri}} contentFit="cover" cachePolicy="memory-disk"
       style={StyleSheet.absoluteFillObject} onError={()=>resource.onError(resource.uri!)} accessibilityLabel={circle?'Plushie face photo':'Room photo'}/>}
     {resource.pendingUri&&<Image key={resource.pendingUri} source={{uri:resource.pendingUri}} contentFit="cover" cachePolicy="memory-disk"
-      style={[StyleSheet.absoluteFillObject,{opacity:0}]} onLoad={()=>resource.onLoad(resource.pendingUri!)} onError={()=>resource.onError(resource.pendingUri!)} accessible={false}/>}
+      style={[StyleSheet.absoluteFillObject,{opacity:0}]} onDisplay={()=>resource.onLoad(resource.pendingUri!)} onError={()=>resource.onError(resource.pendingUri!)} accessible={false}/>}
   </View>;
   return url ? <Image source={{ uri: url }} cachePolicy={memory ? 'none' : 'memory-disk'} contentFit="cover"
     onError={() => { if(photo){if(memory)photoUrlCache.delete(key);else invalidateRoomPhotoCache(photo);}setResolved(null);

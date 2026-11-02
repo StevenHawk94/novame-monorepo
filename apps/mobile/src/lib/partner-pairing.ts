@@ -5,14 +5,16 @@ import type {MajorUpdateBootstrap} from './app-major-update-api';
 import type {PairingPerson} from '@/components/onboarding/partner-pairing-ui';
 import {partnerConnectionPresented} from './partner-connection-presented';
 import {capturePairingPresentationScope,type PairingPresentationScope} from './pairing-presentation-scope';
+import {canPresentCachedPartnerRoom} from './room-photo-presentation';
 
 /** All shared-feature gates open the same native overlay; never stack duplicate prompts. */
 export function showPartnerPairing(){receipt=null;router.navigate('/(main)/pair-partner');}
-export function requirePartner(data:MajorUpdateBootstrap|null|undefined=getBurrowSnapshot().data){
+export function requirePartner(data:MajorUpdateBootstrap|null|undefined=getBurrowSnapshot().data,{cachedRoom=false}:{cachedRoom?:boolean}={}){
   const snapshot=getBurrowSnapshot();
   // Retained screens/callbacks may still capture the old pair. The shared
   // invalidation barrier wins until a fresh bootstrap confirms authorization.
   if(!snapshot.pairInvalidated&&(snapshot.data??data)?.partner)return false;
+  if(cachedRoom&&canPresentCachedPartnerRoom(snapshot.data??data))return false;
   showPartnerPairing();return true;
 }
 type Receipt={ownerId:string;epoch:number;self:PairingPerson;partner:PairingPerson;pairVersion?:string;presentation:PairingPresentationScope|null};

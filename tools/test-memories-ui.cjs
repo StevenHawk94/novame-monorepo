@@ -6,7 +6,7 @@ function harness({history=false,canBack=true,width=393,height=852,fontScale=1}={
  const answer=(id,authorId,body)=>({id,authorId,body,createdAt:'2026-10-24T12:00:00Z',updatedAt:'2026-10-24T12:00:00Z'});
  const today={id:'today',date:'2026-10-24',pageNumber:2,question:'Current question',questionId:'cj_02',answers:[answer('b','you','Their '.repeat(100))]};
  let snapshot={protocol:2,today,history:Array.from({length:8},(_,i)=>({id:'p'+i,pageNumber:i+1,date:'2026-10-23',question:'Past question '+i,answers:[answer('a'+i,'you','Past words')]})),hasMore:false};
- const data={profile:{id:'me',display_name:'Me'},partner:{id:'you',display_name:'You'},pairVersion:'one'};
+ const data={profile:{id:'me',display_name:'Me'},partner:{id:'you',display_name:'You'},pairVersion:'one',pairAccessVerified:true};
  const jsx=(type,props)=>({type,props});const journal={subscribeCoupleJournalCache:()=>()=>{},preparedCoupleJournalVersion:()=>undefined,cachedCoupleJournal:()=>snapshot,localCoupleJournal:()=>snapshot,
   cacheCoupleJournal:(_s,next)=>snapshot=next,configureJournal(){},fetchCoupleJournal:()=>request.promise,fetchCoupleJournalPage:async id=>snapshot.history.find(p=>p.id===id),
   acknowledgeJournal:(_s,p)=>pageRead.push(p.id),journalJobs:()=>[],enqueueJournal:(_s,p,body,expected,key)=>{saved.push({p,body,expected,key});snapshot={...snapshot,today:{...p,answers:[...p.answers,answer('new','me',body)]}};},discardRejectedJournal(){}};
@@ -24,7 +24,7 @@ function harness({history=false,canBack=true,width=393,height=852,fontScale=1}={
  });
  const render=()=>h.render(()=>CoupleJournalScreen({historyPage:history}));
  const find=(t,label)=>nodes(t).find(n=>n.props?.accessibilityLabel===label);
- return{render,find,h,reads,pageRead,routes,saved,drafts,toasts,gestures,request,setIdentity:value=>identity=value,get snapshot(){return snapshot;}};
+ return{render,find,h,reads,pageRead,routes,saved,drafts,toasts,gestures,request,setVerified:value=>{data.pairAccessVerified=value;},setIdentity:value=>identity=value,get snapshot(){return snapshot;}};
 }
 test('saved previews truncate without changing original; both answers open full text',()=>{
  const s=harness();let tree=s.render();const text=nodes(tree).find(n=>n.props?.ellipsizeMode==='tail'&&String(n.props.children).startsWith('Their'));
@@ -76,4 +76,11 @@ test('History capacity uses bounded paper height and respects large fonts instea
  const {memoriesRoomLayout:layout}=load('apps/mobile/src/lib/memories-room-layout.ts');
  assert.equal(layout(393,852).historyPageSize,4);assert.equal(layout(430,1100).historyPageSize,5);
  assert.ok(layout(320,568).historyPageSize<4);assert.ok(layout(393,852,1.8).historyPageSize<4);
+});
+
+test('cached question and own answer remain visible before verification; hidden partner words are not marked read',()=>{
+ const h=harness();h.setVerified(false);const tree=h.render();
+ assert.ok(nodes(tree).some(n=>n.props?.children===h.snapshot.today.question));
+ assert.ok(!nodes(tree).some(n=>typeof n.props?.children==='string'&&n.props.children.startsWith('Their')));
+ h.setVerified(true);assert.ok(nodes(h.render()).some(n=>typeof n.props?.children==='string'&&n.props.children.startsWith('Their')));h.h.unmount();
 });

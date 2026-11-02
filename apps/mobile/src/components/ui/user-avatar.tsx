@@ -15,16 +15,19 @@ export function UserAvatar({
   name,otherUserId,style,
   avatarUrl,
   isDefaultAvatar,
+  localPhotoUri,
   size = 46,
 }: {
   userId: string | null | undefined;
   name?:string|null;otherUserId?:string|null;style?:StyleProp<ViewStyle>;
   avatarUrl?: string | null;
   isDefaultAvatar?: boolean | null;
+  localPhotoUri?:string|null;
   size?: number;
 }) {
   useSyncExternalStore(subscribeAvatarIdentity,avatarIdentityRevision,avatarIdentityRevision);
-  const local=useSyncExternalStore(subscribeLocalProfileAvatar,()=>localProfileAvatarUri(userId,avatarUrl),()=>null);
+  const savedLocal=useSyncExternalStore(subscribeLocalProfileAvatar,()=>localProfileAvatarUri(userId,avatarUrl),()=>null);
+  const local=localPhotoUri??savedLocal;
   const [failedLocal,setFailedLocal]=useState<string|null>(null);
   const uri=(local!==failedLocal?local:null)??uploadedAvatarUri(avatarUrl,isDefaultAvatar),[failed,setFailed]=useState<string|null>(null);
   const [loaded,setLoaded]=useState<string|null>(null);

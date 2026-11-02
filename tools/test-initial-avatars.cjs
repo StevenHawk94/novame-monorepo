@@ -106,3 +106,25 @@ test('the foreground gate hydrates cached role metadata and propagates pairing-s
  data={profile:{id:'c'},partner:{id:'d'},pairVersion:'v2'};avatar.configureAvatarPair(data.profile,data.partner);h.render(gate.BurrowSyncGate);assert.equal(listeners.size,1);
  assert.notEqual(avatar.initialAvatar('c','Chris').backgroundColor,'#FFC547');h.unmount();assert.equal(listeners.size,0);avatar.configureAvatarPair(null);
 });
+test('active pairing crop uses the same avatar fallback and a failed crop can show the uploaded cached photo',()=>{
+ const h=hooks(),jsx=(type,props)=>({type,props});
+ const {UserAvatar}=load('apps/mobile/src/components/ui/user-avatar.tsx',{
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text'},'expo-image':{Image:'Image'},
+  '@/lib/avatar':avatar,'@/lib/profile-avatar-local':{localProfileAvatarUri:()=>null,subscribeLocalProfileAvatar:()=>()=>{}},
+ });
+ const props={userId:'a',name:'Alice',localPhotoUri:'file:///own-crop.jpg',avatarUrl:'https://example.test/a.jpg',isDefaultAvatar:false};
+ let tree=h.render(()=>UserAvatar(props));assert.equal(image(tree).props.source.uri,props.localPhotoUri);
+ image(tree).props.onError();tree=h.render(()=>UserAvatar(props));assert.equal(image(tree).props.source.uri,props.avatarUrl);assert.equal(initial(tree).props.children,'A');h.unmount();
+});
+test('own avatar metadata survives iOS container relocation and can display while remote metadata is not yet present',()=>{
+ const key='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',saved={userId:'a',key,localUri:`file:///old-container/burrow-profile-avatars/${key}.jpg`,pending:false,previousUrl:'https://test/old',remoteUrl:'https://test/current'};
+ const api=load('apps/mobile/src/lib/profile-avatar-local.ts',{
+  'base64-arraybuffer':{decode(){}},'expo-file-system/legacy':{},'expo-crypto':{},'react-native':{AppState:{addEventListener(){}}},
+  '../shared/storage/artifacts':{PROFILE_AVATAR_DIRECTORY:'file:///new-container/burrow-profile-avatars/'},'../shared/storage/keys':{kProfileAvatar:{name:'avatar'}},
+  './storage':{storage:{getString:()=>JSON.stringify(saved)}},'./account-api':{},'./session-lifecycle':{sessionUserId:()=> 'a',sessionEpoch:()=>1,subscribeSessionIdentity(){}},
+  './supabase':{},'./async-lifecycle':{},'./avatar-upload-queue':{},
+ });
+ assert.equal(api.localProfileAvatarUri('a'),`file:///new-container/burrow-profile-avatars/${key}.jpg`);
+ assert.equal(api.localProfileAvatarUri('a','https://test/current'),api.localProfileAvatarUri('a'));
+ assert.equal(api.localProfileAvatarUri('a','https://test/newer'),null);assert.equal(api.localProfileAvatarUri('other'),null);
+});

@@ -1,4 +1,5 @@
-import {NextResponse} from 'next/server'
+import {after,NextResponse} from 'next/server'
+import {drainPushNotificationOutbox} from '@/lib/push-notifications'
 import {authenticatedUserId,appMajorUpdateServiceClient,majorUpdateEnabled} from '@/lib/app-major-update'
 import {securityRateLimit,securityFailure} from '@/lib/security-boundary'
 import {validateTouchClip,TOUCH_RULES} from '@novame/domain'
@@ -32,7 +33,9 @@ export async function POST(request){
   }
   if(b.action!=='send'||!uuid(b.partnerId)||!uuid(b.key)||!uuid(b.photoId)||typeof b.toyId!=='string'||b.toyId.length>160
    ||!/^\d{4}-\d{2}-\d{2}$/.test(b.localDate??'')||!validateTouchClip(b.clip)||(b.clip.version>=2&&b.protocol!==b.clip.version))return reply({error:'invalid_request'},400)
-  return result(await db.rpc('send_plushie_touch_v1',{p_user:user,p_partner:b.partnerId,p_pair:b.pairVersion,p_day:b.localDate,
-   p_key:b.key,p_toy:b.toyId,p_photo:b.photoId,p_clip:b.clip}))
+  const sent=await db.rpc('send_plushie_touch_v1',{p_user:user,p_partner:b.partnerId,p_pair:b.pairVersion,p_day:b.localDate,
+   p_key:b.key,p_toy:b.toyId,p_photo:b.photoId,p_clip:b.clip})
+  if(!sent.error&&!sent.data?.error)after(async()=>{try{await drainPushNotificationOutbox(db,10,{newestFirst:true,recipientId:b.partnerId})}catch{console.warn('[notification] Touch Note delivery pending')}})
+  return result(sent)
  }catch(error){return securityFailure(error)}
 }

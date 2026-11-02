@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-02",
+  "task": "Replace the existing temporary pair with GXT8NM / 8X8JPV while preserving scope and expiry",
+  "authority": "User explicitly requested the replacement and confirmed the two accounts are now paired after read-only inspection found they were initially unpaired. User confirmed original scope/expiry and no automatic pairing or own Plus grant.",
+  "migration": "20261102000303",
+  "sourceSha256": "2c0587b73cfc69ecc167c7f57f12eaf7545c7fc403a5fe1ce95433b48b5f6e34",
+  "production": {
+    "status": "applied and independently verified read-only",
+    "verifiedAt": "2026-11-02T10:12:20.052Z",
+    "activePair": [
+      "GXT8NM",
+      "8X8JPV"
+    ],
+    "disabledPair": [
+      "YZEN9D",
+      "88US9W"
+    ],
+    "allHistoricalConfigurationsRetainedAndDisabled": true,
+    "allowedBothDirections": true,
+    "oldAllowed": false,
+    "expiresAt": "2026-11-04T16:29:48.916233Z",
+    "expiresAtBeijing": "2026-11-05T00:29:48.916233+08:00",
+    "originalExpiryNotExtended": true,
+    "frozenCurrentRelationship": true,
+    "domainsAtVerification": [
+      "production",
+      "production"
+    ],
+    "ownPlusAtVerification": [
+      false,
+      false
+    ],
+    "effectivePlusAtVerification": [
+      false,
+      false
+    ],
+    "protectedDataSets": 183,
+    "protectedDataUnchanged": true,
+    "allFunctionsUnchanged": true,
+    "allPermissionsUnchanged": true,
+    "RlsAndServiceOnlyRpcVerified": true,
+    "apiAdminDeploymentRequired": false,
+    "appPublished": false,
+    "userTransactionsPerformed": false
+  },
+  "scopeUnchanged": [
+    "Couple Adventure/Nudge",
+    "Sharing a legitimately active own Plus",
+    "Game",
+    "Surprise/gifts",
+    "Touch Note"
+  ],
+  "validation": {
+    "domain": {
+      "passed": 1831,
+      "failed": 0
+    },
+    "isolatedExactSqlTransaction": {
+      "passed": 11,
+      "failed": 0,
+      "covers": [
+        "new pair allowed both directions",
+        "old pair disabled",
+        "real Plus only",
+        "expiry/disabled/re-pair/one-way/third-party boundary",
+        "old immutable admissions retained",
+        "new transfer admission exact pair only",
+        "hard constraints reject old enable/expiry extension/other accounts",
+        "stale relationship rejected",
+        "injected wallet write rolls back"
+      ]
+    },
+    "mobileTypeCheck": "passed",
+    "releaseScriptSyntaxAndDiffCheck": "passed"
+  },
+  "limits": [
+    "Both accounts are Production and have no own active Plus at verification. The exception does not manufacture a subscription; one member still needs a genuinely active own Plus to share it.",
+    "Wallets, inventory, ownership, quotas, economic domains and Store verification remain unchanged.",
+    "No real user gift, Surprise, Adventure, Touch Note, payment or notification was executed for verification. Isolated tests are not full paired-device certification.",
+    "Expiry is checked by existing dynamic server permission functions; unpair/re-pair does not inherit the frozen relationship exception."
+  ],
+  "evidenceDirectory": "/private/tmp/burrow-testpair303.IwnCeT",
+  "documentation": "docs/burrow-development-standards.md v1.92"
+}

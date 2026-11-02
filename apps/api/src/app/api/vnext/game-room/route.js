@@ -142,7 +142,7 @@ export async function POST(request) {
     }
     const result = readyReceipt ?? await rpc(ctx.db, name, args)
     if (!result?.error && ['submit','nudge'].includes(body.action)) after(async () => {
-      try { await drainPushNotificationOutbox(ctx.db, 10) }
+      try { await drainPushNotificationOutbox(ctx.db,10,{newestFirst:true}) }
       catch (error) { console.warn('[vnext/game-room delivery]', error?.message || 'Push retry queued') }
     })
     if (!result?.error && ['start', 'answer', 'submit'].includes(body.action)) {

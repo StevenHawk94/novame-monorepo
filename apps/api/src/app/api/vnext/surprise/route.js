@@ -116,7 +116,7 @@ export async function POST(request) {
     const sent = await db.rpc('complete_burrow_surprise_v1',{p_user:user,p_id:prepared.data.id})
     if (sent.error) throw sent.error
     if (sent.data.error) {console.warn('[surprise/send]',JSON.stringify({stage,code:sent.data.error,ms:Date.now()-started}));return failure(sent.data.error)}
-    after(async()=>{try{await drainPushNotificationOutbox(db,10)}catch{console.warn('[notification] surprise delivery pending')}})
+    after(async()=>{try{await drainPushNotificationOutbox(db,10,{newestFirst:true})}catch{console.warn('[notification] surprise delivery pending')}})
     const wallet = await readRewardWallet(db,user)
     return reply({success:true,...sent.data,...(wallet?{wallet:wallet.wallet,coinState:wallet}:{})})
   } catch (error) {

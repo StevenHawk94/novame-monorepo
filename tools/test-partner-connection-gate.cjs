@@ -40,22 +40,22 @@ test('explicit success claims before route/global effects observe the receipt; l
 });
 test('pairing during launch announcement waits and resumes without losing its pending success',async()=>{
  const h=harness();h.render();h.setOverlay(true);h.pair();h.render();assert.equal(h.requests.length,0);assert.equal(h.render().props.visible,false);
- h.setOverlay(false);h.render();assert.equal(h.requests.length,1);await h.ready();assert.equal(h.render().props.visible,true);h.h.unmount();
+ h.setOverlay(false);h.render();assert.equal(h.requests.length,0);await h.ready();assert.equal(h.render().props.visible,true);h.h.unmount();
 });
 test('incoming pairing on an arbitrary room prepares first, then overlays; closing performs no navigation',async()=>{
- const h=harness();assert.equal(h.render().props.visible,false);h.pair();assert.equal(h.render().props.visible,false);assert.equal(h.requests.length,1);
+ const h=harness();assert.equal(h.render().props.visible,false);h.pair();assert.equal(h.render().props.visible,false);assert.equal(h.requests.length,0);
  await h.ready();let tree=h.render();assert.equal(tree.props.visible,true);assert.equal(tree.props.children.props.partner.name,'Bob');
  tree.props.children.props.onContinue();assert.equal(h.render().props.visible,false);assert.equal(h.keyboard,1);h.h.unmount();
 });
 test('duplicate broadcasts and same-pair refreshes never repeat a dismissed connection',async()=>{
  const h=harness();h.render();h.pair();h.render();await h.ready();h.render().props.onRequestClose();h.render();
  h.state={...h.state,pairInvalidated:true};assert.equal(h.render().props.visible,false);
- h.state={...h.state,pairInvalidated:false};assert.equal(h.render().props.visible,false);assert.equal(h.requests.length,1);h.h.unmount();
+ h.state={...h.state,pairInvalidated:false};assert.equal(h.render().props.visible,false);assert.equal(h.requests.length,0);h.h.unmount();
 });
-test('verification gaps during avatar preparation retry the pending prompt, not lose it',async()=>{
- const h=harness();h.render();h.pair();h.render();h.state={...h.state,pairInvalidated:true};h.render();
- h.requests[0].resolve(true);await flush();assert.equal(h.render().props.visible,false);
- h.state={...h.state,pairInvalidated:false};h.render();assert.equal(h.requests.length,2);await h.ready();assert.equal(h.render().props.visible,true);h.h.unmount();
+test('a pending connection waits for verification, never for image I/O',async()=>{
+ const h=harness();h.render();h.pair();h.state={...h.state,pairInvalidated:true};h.render();
+ assert.equal(h.render().props.visible,false);assert.equal(h.requests.length,0);
+ h.state={...h.state,pairInvalidated:false};h.render();assert.equal(h.render().props.visible,true);h.h.unmount();
 });
 test('cold restoration and explicit invite success do not create a second global prompt',async()=>{
  const restored=harness({paired:true});restored.render();await flush();assert.equal(restored.requests.length,0);assert.equal(restored.render().props.visible,false);restored.h.unmount();
@@ -72,12 +72,19 @@ test('explicit minimal pairing receipt followed by verified bootstrap on Home an
 });
 test('unpair/account switch discards a late prepared success; no stale partner is displayed',async()=>{
  for(const change of ['unpair','account']){
-  const h=harness();h.render();h.pair();h.render();if(change==='account')h.switch();else h.state={pairInvalidated:true,data:null};h.render();await h.ready();assert.equal(h.render().props.visible,false);h.h.unmount();
+  const h=harness();h.render();h.pair();h.render();if(change==='account')h.switch();else h.state={pairInvalidated:false,data:{...h.state.data,partner:null,pairVersion:undefined,pairAccessVerified:true}};h.render();await h.ready();assert.equal(h.render().props.visible,false);h.h.unmount();
  }
 });
-test('background delivery waits for foreground; failed portrait preload uses ready initials',async()=>{
- const h=harness();h.render();h.listeners[0]('background');h.pair();h.render();h.requests[0].reject(Error('offline'));await flush();
- assert.equal(h.render().props.visible,false);h.listeners[0]('active');const tree=h.render();assert.equal(tree.props.visible,true);assert.equal(tree.props.children.props.partner.avatarUrl,undefined);h.h.unmount();
+test('background pairing waits for foreground; portrait URL stays available to the shared cached avatar',async()=>{
+ const h=harness();h.render();h.listeners[0]('background');h.pair();h.render();await flush();
+ assert.equal(h.requests.length,0);assert.equal(h.render().props.visible,false);h.listeners[0]('active');
+ const tree=h.render();assert.equal(tree.props.visible,true);assert.equal(tree.props.children.props.partner.avatarUrl,'https://test/bob');h.h.unmount();
+});
+test('late same-pair avatar metadata updates the shown portraits without claiming another connection',async()=>{
+ const h=harness();h.render();h.pair();h.render();assert.equal(h.render().props.visible,true);
+ h.state={...h.state,data:{...h.state.data,profile:{...h.state.data.profile,avatar_url:'https://test/local-upload',is_default_avatar:false},partner:{...h.state.data.partner,avatar_url:'https://test/updated'}}};
+ const page=h.render().props.children.props;assert.equal(page.self.avatarUrl,'https://test/local-upload');assert.equal(page.partner.avatarUrl,'https://test/updated');
+ assert.equal(h.keyboard,1);page.onContinue();assert.equal(h.render().props.visible,false);h.h.unmount();
 });
 test('re-pairing after an authoritative unpair presents the new generation once',async()=>{
  const h=harness({paired:true});h.render();h.state={...h.state,data:{...h.state.data,partner:null,pairVersion:undefined}};h.render();h.pair('two');h.render();await h.ready();assert.equal(h.render().props.visible,true);h.h.unmount();

@@ -53,17 +53,23 @@ function restoreWallet(owner: string, data: MajorUpdateBootstrap) {
   } catch { /* The complete room snapshot is still usable. */ }
 }
 
-/** Only personal display state survives a process restart. Partner journal/photo
- * content always requires a fresh authorization check, never an offline snapshot. */
+/** Personal state and the approved last-observed room-photo appearance survive
+ * restart. Partner messages/journal still require fresh authorization; cached
+ * room appearance never restores business access. */
 export function persistBurrowSnapshot(data: MajorUpdateBootstrap, elapsedMs = 0) {
   try {
     data = questProgress.unproject(data);
     const id = data.profile.id;
-    const personal = { ...data, roomPhotos: data.roomPhotos.filter(photo => photo.ownerId === id),
+    const roomPhotoScope=`${id}:${data.partner?.id??''}:${data.pairVersion??''}`;
+    const keepPartner=data.pairAccessVerified===true||data.roomPhotoCacheScope===roomPhotoScope;
+    const personal = { ...data, roomPhotos: data.roomPhotos.filter(photo => photo.ownerId === id
+      ||keepPartner&&!!data.partner&&photo.ownerId===data.partner.id),
       memoryEntries: data.memoryEntries.filter(entry => entry.author_id === id),
       moments: data.moments.filter(event => event.actor_id === id), affectionInbox: [],affectionInboxGroups:[], gifts: [] };
     delete personal.pairAccessVerified;
-    storage.set(kBurrowSnapshot.name, JSON.stringify({ version: 1, owner: id, savedAt: Date.now() - Math.max(0, elapsedMs), data: personal }));
+    delete personal.roomPhotoCacheScope;
+    storage.set(kBurrowSnapshot.name, JSON.stringify({ version: 1, owner: id, savedAt: Date.now() - Math.max(0, elapsedMs),
+      roomPhotoScope:keepPartner?roomPhotoScope:undefined,data: personal }));
   } catch { /* A full device must not turn a committed command into a failure. */ }
 }
 export function readBurrowSnapshot(owner: string) {
@@ -91,6 +97,9 @@ export function readBurrowSnapshot(owner: string) {
     restoreWallet(owner, data);
     restoreNotificationIndex(data,record.savedAt);
     delete data.pairAccessVerified;
+    delete data.roomPhotoCacheScope;
+    if(record.roomPhotoScope===`${owner}:${data.partner?.id??''}:${data.pairVersion??''}`)
+      data.roomPhotoCacheScope=record.roomPhotoScope;
     return {...record,data} as { data: MajorUpdateBootstrap; savedAt: number };
   } catch { return null; }
 }

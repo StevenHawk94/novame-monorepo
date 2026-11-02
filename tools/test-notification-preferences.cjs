@@ -90,3 +90,29 @@ test('preferences API derives identity from token and rejects malformed saves; l
  await route.POST(req({userId:'B',action:'save',idempotencyKey:'11111111-1111-4111-8111-111111111111',expectedRevision:0,preferences:domain.defaultNotificationPreferences()}));assert.equal(calls[0][1].p_user,'A');
  auth=null;assert.equal((await route.GET(req({}))).status,401);
 });
+test('OS grant initializes all defaults without Save and a later initializer cannot reset saved choices',async()=>{
+ const h=harness();h.post(async body=>{h.calls.push(body);assert.equal(body.action,'initialize');const receipt={revision:1,preferences:domain.defaultNotificationPreferences(),promptSeen:false};h.setServer(receipt);return receipt;});
+ h.api.ensureNotificationDefaults();const key=h.snapshot().initializeKey;assert.ok(key);h.api.ensureNotificationDefaults();await flush();
+ assert.equal(h.calls.length,1);assert.equal(h.calls[0].idempotencyKey,key);assert.equal(h.snapshot().configured,true);assert.equal(h.snapshot().initializeKey,undefined);
+ const saved=domain.defaultNotificationPreferences();saved.categories.touchNotes=false;saved.dailyReminder.hour=9;
+ h.setServer({revision:2,preferences:saved,promptSeen:true});await h.api.syncNotificationPreferences();h.api.ensureNotificationDefaults();await flush();
+ assert.equal(h.calls.length,1);assert.equal(h.snapshot().preferences.categories.touchNotes,false);assert.equal(h.snapshot().preferences.dailyReminder.hour,9);
+});
+test('a Save during pending default initialization freezes its selected values and starts at the resolved revision',async()=>{
+ const h=harness(),initial=deferred();let initStarted=false;
+ h.post(async body=>{h.calls.push(structuredClone(body));if(body.action==='initialize'){initStarted=true;return initial.promise;}
+  assert.equal(body.expectedRevision,1);assert.equal(body.preferences.categories.games,false);
+  const receipt={revision:2,preferences:body.preferences,promptSeen:false};h.setServer(receipt);return receipt;});
+ h.api.ensureNotificationDefaults();await flush();assert.ok(initStarted);
+ const choices=domain.defaultNotificationPreferences();choices.categories.games=false;h.api.saveNotificationPreferences(choices);choices.categories.games=true;
+ const receipt={revision:1,preferences:domain.defaultNotificationPreferences(),promptSeen:false};h.setServer(receipt);initial.resolve(receipt);await flush();
+ assert.equal(h.snapshot().pending.length,0);assert.equal(h.snapshot().preferences.categories.games,false);assert.equal(h.calls.filter(x=>x.action==='save').length,1);
+});
+test('lost initialization response recovers existing server defaults without a second initialization or replacing a later opt-out',async()=>{
+ const h=harness();h.post(async body=>{h.calls.push(body);const p=domain.defaultNotificationPreferences();p.categories.gifts=false;h.setServer({revision:2,preferences:p,promptSeen:false});throw Error('lost_response');});
+ h.api.ensureNotificationDefaults();await flush();const key=h.snapshot().initializeKey;assert.ok(key);
+ await h.api.syncNotificationPreferences();assert.equal(h.calls.length,1);assert.equal(h.snapshot().initializeKey,undefined);assert.equal(h.snapshot().preferences.categories.gifts,false);
+});
+test('a disk failure cannot turn a granted OS permission into rejection or submit unpersisted defaults',async()=>{
+ const h=harness();h.failDisk(true);assert.equal(h.api.ensureNotificationDefaults(),false);assert.equal(h.snapshot().initializeKey,undefined);await flush();assert.equal(h.calls.length,0);assert.equal(h.snapshot().configured,false);
+});

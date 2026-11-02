@@ -2,12 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, Keyboard } from 'react-native';
 import { useSegments } from 'expo-router';
 import {useIsFocused} from '@react-navigation/native';
-import { Image } from 'expo-image';
 import { ScreenOverlay } from '@/components/ui/screen-overlay';
 import { PairingConnectedPage, type PairingPerson } from '@/components/onboarding/partner-pairing-ui';
 import { getBurrowSnapshot, useBurrowSnapshot } from '@/lib/burrow-store';
 import { sessionEpoch, sessionUserId } from '@/lib/session-lifecycle';
-import { withDeadline } from '@/lib/async-lifecycle';
 import {useOverlayPresent} from '@/lib/overlay-presence';
 import {usePairingNotificationCompletion} from '@/components/notifications/use-pairing-notification-completion';
 import {partnerConnectionPresented} from '@/lib/partner-connection-presented';
@@ -59,15 +57,10 @@ export function PartnerConnectionGate() {
     if(overlay||!focused)return;
     const partner = data.partner!;
     const connection: Connection = { owner, epoch, scope,pairVersion:data.pairVersion!,presentation:capturePairingPresentationScope(owner,partner.id,data.pairVersion),
-      self: { userId: owner, name: data.profile.display_name || 'You', avatarUrl: data.profile.avatar_url || undefined, isDefaultAvatar: data.profile.is_default_avatar !== false },
-      partner: { userId: partner.id, name: partner.display_name || 'Partner', avatarUrl: partner.avatar_url || undefined, isDefaultAvatar: partner.is_default_avatar !== false },
+      self: { userId: owner, name: data.profile.display_name || 'You', avatarUrl: data.profile.avatar_url || undefined, isDefaultAvatar: data.profile.is_default_avatar === true },
+      partner: { userId: partner.id, name: partner.display_name || 'Partner', avatarUrl: partner.avatar_url || undefined, isDefaultAvatar: partner.is_default_avatar === true },
     };
-    const prepare = async () => {
-      await Promise.all([connection.self, connection.partner].map(async person => {
-        if (!person.avatarUrl || person.isDefaultAvatar || !/^https?:\/\//.test(person.avatarUrl)) return;
-        try { const ok = await withDeadline(Image.prefetch(person.avatarUrl), 1500); if (!ok) person.avatarUrl = undefined; }
-        catch { person.avatarUrl = undefined; } // Ready initials, not a broken/empty portrait.
-      }));
+    const prepare = () => {
       const current = getBurrowSnapshot();
       if (!live || epoch !== sessionEpoch() || owner !== sessionUserId() || current.pairInvalidated
         || !current.data?.pairAccessVerified || `${current.data.partner?.id}:${current.data.pairVersion}` !== scope) return;
@@ -81,9 +74,16 @@ export function PartnerConnectionGate() {
   // Keep only this already-confirmed static success page during revalidation.
   // Private room data stays cleared; authenticated unpair revokes via the flow.
   const visible = !!prompt && active && focused && prompt.owner === owner && prompt.epoch === epoch;
+  // Presentation can adopt late photos without claiming another connection or
+  // re-running notification/navigation. UserAvatar owns local/cache fallback.
+  const currentPeople=prompt&&data?.profile.id===prompt.owner&&!pairInvalidated&&data.pairAccessVerified
+    &&`${data.partner?.id}:${data.pairVersion}`===prompt.scope?{
+      self:{userId:prompt.owner,name:data.profile.display_name||'You',avatarUrl:data.profile.avatar_url||undefined,isDefaultAvatar:data.profile.is_default_avatar??undefined},
+      partner:{userId:data.partner!.id,name:data.partner!.display_name||'Partner',avatarUrl:data.partner!.avatar_url||undefined,isDefaultAvatar:data.partner!.is_default_avatar??undefined},
+    }:prompt;
   const flow=usePairingNotificationCompletion({owner:prompt?.owner,partner:prompt?.partner.userId,pairVersion:prompt?.pairVersion,
     confirmedPresentation:prompt?.presentation,origin:'main',enabled:!!prompt,onInvalidated:()=>setPrompt(null),onComplete:()=>setPrompt(null)});
   return <><ScreenOverlay visible={visible&&!flow.preferences} onRequestClose={()=>void flow.requestClose()}>
-    {prompt && <PairingConnectedPage self={prompt.self} partner={prompt.partner} onContinue={()=>void flow.requestClose()} busy={flow.checking}/>}
+    {prompt && currentPeople && <PairingConnectedPage self={currentPeople.self} partner={currentPeople.partner} onContinue={()=>void flow.requestClose()} busy={flow.checking}/>}
   </ScreenOverlay>{flow.invitation}</>;
 }

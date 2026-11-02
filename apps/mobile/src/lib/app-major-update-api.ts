@@ -70,6 +70,8 @@ export type AdventureDisplay = { userId: string; partnerId: string | null; pairV
   adventureResult: MajorUpdateBootstrap['adventureResult']; adventurePlan: AdventurePlan | null };
 
 export interface MajorUpdateBootstrap {
+  /** Local appearance restoration only; never grants partner business access. */
+  roomPhotoCacheScope?: string;
   roomCare?:import('@novame/domain').RoomCareState;
   bunnyIdentity?:import('./bunny-identity-model').BunnyIdentity;
   adventureTeam?:AdventureTeamState;

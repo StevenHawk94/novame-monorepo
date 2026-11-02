@@ -34,7 +34,7 @@ export function AdventureEntry({ onWrite, onTap, timeZone, now }: {
     <View testID="adventure-entry-banner" style={[s.hero, { aspectRatio: layout.bannerRatio }]}>
       <Image source={BURROW_ADVENTURE_BANNERS[environment.banner]} contentFit="contain" contentPosition="center"
         accessibilityLabel={`${environment.season} ${environment.period} adventure landscape`} style={[StyleSheet.absoluteFillObject,{width:'100%',height:'100%'}]}/>
-      <Text accessibilityRole="header" style={[s.bannerTitle, { top: layout.titleTop, fontSize: layout.titleFont,
+      <Text accessibilityRole="header" style={[s.bannerTitle, { top: layout.titleTop, fontSize: layout.titleFont, lineHeight: layout.titleLine,
         color: environment.period === 'night' ? '#FFFFFF' : '#4c341b' }]}>Start Today’s Adventure</Text>
     </View>
     <View testID="adventure-entry-content" style={[s.content, { paddingHorizontal: layout.side, paddingTop: layout.bannerGap, gap: layout.choiceGap }]}>
@@ -57,7 +57,7 @@ export function AdventureEntry({ onWrite, onTap, timeZone, now }: {
 const s=StyleSheet.create({
   root:{flexGrow:1,flexShrink:0,backgroundColor:ADVENTURE_LOG_BACKGROUND},
   hero:{width:'100%',flexShrink:0},
-  bannerTitle:{position:'absolute',left:20,right:20,fontWeight:'800',textAlign:'center'},
+  bannerTitle:{position:'absolute',left:20,right:20,fontWeight:'800',textAlign:'center',includeFontPadding:false},
   content:{flexShrink:0,justifyContent:'flex-start',paddingBottom:24,alignItems:'center'},
   heading:{flexDirection:'column',alignItems:'center',justifyContent:'center',width:'100%'},
   subtitle:{fontWeight:'800',color:'#FFF9EB',textAlign:'center',flexShrink:1},

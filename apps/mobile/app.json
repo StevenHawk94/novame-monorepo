@@ -2,7 +2,7 @@
   "expo": {
     "name": "Burrow",
     "slug": "novame-mobile",
-    "version": "1.0.28",
+    "version": "1.0.29",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "novame",
@@ -127,12 +127,6 @@
         }
       ],
       [
-        "@bacons/apple-targets",
-        {
-          "appleTeamId": "VFUC7899NP"
-        }
-      ],
-      [
         "expo-splash-screen",
         {
           "image": "./assets/branding/splash-logo.png",
@@ -147,7 +141,13 @@
         }
       ],
       "@sentry/react-native/expo",
-      ["expo-secure-store", { "faceIDPermission": false, "configureAndroidBackup": false }],
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false,
+          "configureAndroidBackup": false
+        }
+      ],
       "./plugins/with-encrypted-storage-backup",
       "./plugins/with-mobile-branding"
     ],

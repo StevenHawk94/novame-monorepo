@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-02",
+  "confirmation": "User explicitly authorized isolated-validated limited migration 304, identical 571-item support registration, matching API/Admin deployment, iOS EAS production build and App Store Connect upload. No economic/test permission changes, App Review or public release.",
+  "productionAuthorized": true,
+  "version": "1.0.29",
+  "previousRelease": "69b716caf95b5a019424583d0c9f726ba250a4d3bf7d7ab4c45e010b5a4b5c0d",
+  "release": "c5688d79be994fb85a5e288d0e9ea503c69a74b9a94c9a6e49aa4ad992792838",
+  "supportedItems": 571,
+  "clientVersions": 13,
+  "manifestSha256": "1e75ef8b4e7a0b9c8c179fbcf7beccb4686fa668eec7d7e12861c0eac3a1dccd",
+  "productIndexSha256": "2ef7b050f196b3683417f9b47e6ed4702a5ef5be2b8783a66fd44e1d4b0f0dbf",
+  "supportedSetSha256": "70c0da28998c5ab99332ae5245fcb122034a33135e149426877e77e2fa72717f"
+}

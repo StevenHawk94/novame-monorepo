@@ -17,7 +17,7 @@ function fixture({ancestor=false,fail=false}={}){
   '@/lib/adventure-navigation':load('apps/mobile/src/lib/adventure-navigation.ts'),
   '@/lib/page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts'),
   '@/lib/burrow-onboarding-design':{ONBOARDING_ART:{welcome:'ready-biscuit'}},'@/lib/burrow-art-assets':{BURROW_BACKGROUNDS:{}},
-  '@/lib/bunny-identity':{useBunnyVariant:()=>variant},
+  '@/lib/bunny-identity':{useAdventureBunnyVariant:()=>variant},
   '@/components/main/reflect-celebration':{ReflectCelebration:'Confetti'},'./adventure-reveal':{AdventureReveal:'Reveal'},
  });
  return{...module,h,options,guards,routes,starts,backs,allowStart:()=>{reject=false;},setVariant:value=>{variant=value;},setJob:value=>{job=value;},focus:value=>{focused=value;},

@@ -69,7 +69,7 @@ function run(code,globals){const module={exports:{}};vm.runInNewContext(code,{mo
 test('Partner Room blocks before entry; Moments opens its page first; Home envelope stays gated',()=>{
   const file='apps/mobile/src/components/burrow/burrow-screen.tsx',paths=[];let paired=false;
   const gate=()=>{if(paired)return false;paths.push('pair');return true;};
-  const routes=run(extract(file,'openBurrow','function'),{uiWorkPriority:{action(){}},beginInteractionTiming(){},markInteractionTiming(){},enterBurrowPage:(_entry,open)=>open(),burrowPageIsReady:()=>true,requirePartner:gate,router:{push:p=>paths.push(p),navigate:p=>paths.push(p)},dismissToRetainedTab:p=>paths.push(p)});
+  const routes=run(extract(file,'openBurrow','function'),{canPresentCachedPartnerRoom:()=>false,getBurrowSnapshot:()=>({data:null}),uiWorkPriority:{action(){}},beginInteractionTiming(){},markInteractionTiming(){},enterBurrowPage:(_entry,open)=>open(),burrowPageIsReady:()=>true,requirePartner:gate,router:{push:p=>paths.push(p),navigate:p=>paths.push(p)},dismissToRetainedTab:p=>paths.push(p)});
   routes.openBurrow('partner_room');routes.openBurrow('moments');assert.deepEqual(paths,['pair','/(main)/(tabs)/friends']);
   paired=true;routes.openBurrow('partner_room');assert.equal(paths.at(-1).params.section,'partner_room');routes.openBurrow('moments');assert.equal(paths.at(-1),'/(main)/(tabs)/friends');
   const interaction=run(extract(file,'openHomeInteraction'),{burrowPageIsReady:()=>true,getBurrowSnapshot:()=>({data:snapshot()}),requirePartner:gate,careCoolingDown:()=>false,openPreparedBurrow:p=>paths.push(p)}).callback;

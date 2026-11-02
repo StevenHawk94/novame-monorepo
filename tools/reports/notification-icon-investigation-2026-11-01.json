@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-01",
+  "status": "resolved_on_reported_device_after_restart_no_runtime_change",
+  "request": "Investigate old notification icon on the public App Store 1.0.28 installation. User confirmed this is the public release, not a dev client or TestFlight.",
+  "scope": "Read-only source, actual submitted IPA and compiled asset inspection; no runtime change, production write, push to a real account, build, deployment, icon rename, notification permission/token reset or device data removal.",
+  "evidence": {
+    "actualSubmittedBuild": {
+      "version": "1.0.28",
+      "build": "58",
+      "bundleIdentifier": "com.novame.app",
+      "ipaSha256": "aa7cfaa77e97d3615bd30e89e24e466d82f76243bebe51182846f3d42cc713be",
+      "buildId": "b4a815be-8e0d-4fbe-82b8-aac528c7dec1"
+    },
+    "publicAppleLookup": {
+      "url": "https://itunes.apple.com/lookup?id=6763723281&country=us",
+      "alsoCheckedCountry": "cn",
+      "bothReportVersion": "1.0.28",
+      "bundleIdentifier": "com.novame.app",
+      "note": "Corroborates the user's installed marketing version. Does not read or certify the installed device's thinned assets or icon cache."
+    },
+    "payload": "Actual API push-notifications.js emits Expo to/title/body/sound/channelId/data/ttl. No legacy image URL or icon override. No notification service/content extension exists in the submitted app; the sole app extension is WidgetKit. Main Info.plist has only primary AppIcon and no alternate icon configuration.",
+    "compiledMainAssetCatalog": {
+      "actualCarReadWith": "/usr/bin/assetutil --info",
+      "sourceRecompiledWith": "xcrun actool from the identical clean upload-archive prebuild source",
+      "allIconImageRenditionsMatch": true,
+      "phoneAndPad": "Both are the universal 1024 AppIcon source, with identical idiom/name/size/scale and CoreUI-reported digest in the actual IPA and fresh local compile.",
+      "reportedDigest": "C2DA03141FD9E788CE777436C6A36254519011A6EF4DAB26373DE4785452536E",
+      "note": "The main app uses the supported universal icon configuration. Absence of explicit legacy 20/29/40 point slots alone is not evidence of missing notification art."
+    },
+    "compiledPngs": {
+      "inspected": 20,
+      "includes": "All main-app and WidgetKit loose AppIcon PNG variants in the actual IPA.",
+      "decode": "xcrun pngcrush -revert-iphone-optimizations",
+      "visualResult": "Every decoded icon shows the new brown-background sleeping bunny/burrow artwork. No screenshot's old white bunny on pale yellow found among these icons.",
+      "localContactSheet": "/private/tmp/burrow-notification-icon-2026-11-01/ipa-all-icon-pngs.jpg"
+    },
+    "userReportedDeviceVerification": {
+      "iosVersion": "18.6.2",
+      "installation": "Public App Store 1.0.28",
+      "homeScreenIconBeforeRestart": "Correct new icon",
+      "notificationIconBeforeRestart": "Old icon",
+      "notificationAfterFullRestart": "Correct new icon",
+      "source": "User explicitly reported all three diagnostic results in this conversation.",
+      "noAppOrServerChangeBetweenChecks": true
+    },
+    "applePrimarySource": {
+      "url": "https://developer.apple.com/forums/thread/775787",
+      "summary": "Apple Engineer identifies notification icon not immediately updating after an app update as a known issue, recommends checking a device restart, and asks for iOS/Home Screen details and a bug report with APNs logs if it persists. Later developer replies are not treated as an Apple fix or official workaround.",
+      "iconConfiguration": "https://developer.apple.com/documentation/xcode/configuring-your-app-icon"
+    }
+  },
+  "assessment": {
+    "excludedInInspectedBuild": ["Old primary icon source", "Old explicit small PNG variant left in main/Widget bundle", "Compiled main icon differs from approved source", "Server payload explicitly selects the old icon", "Notification service/content extension substitutes an image", "User reports an old marketing version"],
+    "leadingExplanation": "The device result supports stale OS-managed notification icon state after the update: Home Screen was correct on iOS 18.6.2 and the notification became correct after a full restart, without any package/resource/server change. Internal iOS cache implementation was not instrumented.",
+    "pending": [],
+    "resolution": "Correct notification icon confirmed by the user after restart on this device. No resource replacement, rebuild, deployment, token change or permission reset needed for this incident. Not a guarantee that every affected device refreshes after restart.",
+    "priorValidationGap": "Earlier release verification established package/resource correctness and successful upload, but did not establish that a previously installed physical device refreshed its notification icon. Neither that package check nor a passing unit test can certify such a system refresh."
+  },
+  "limits": [
+    "Actual public-store thinned package and physical Notification Center state were not extracted from this device. Submitted IPA and public Apple version metadata were inspected.",
+    "No supported developer-side force-refresh API was established by the primary source. Resource renaming, permission toggling, reinstalling and alternate-icon switching are not asserted as reliable fixes.",
+    "No domain/type regression suite rerun: there are no runtime, configuration or business-rule edits in this investigation."
+  ]
+}

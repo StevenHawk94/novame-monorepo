@@ -1,15 +1,5 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Widgets are retired: no APPWIDGET_UPDATE receiver is discoverable.
+       Keep the bridge module for installed-client compatibility. -->
   <uses-permission android:name="android.permission.INTERNET" />
-  <application>
-    <receiver
-      android:name="com.burrow.widgetsync.BurrowWidgetProvider"
-      android:exported="true">
-      <intent-filter>
-        <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
-      </intent-filter>
-      <meta-data
-        android:name="android.appwidget.provider"
-        android:resource="@xml/burrow_widget_info" />
-    </receiver>
-  </application>
 </manifest>

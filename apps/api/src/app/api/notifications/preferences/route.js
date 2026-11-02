@@ -9,13 +9,16 @@ async function execute(request, body) {
   const user=await verifyToken(bearer)
   if(!user)return NextResponse.json({error:'Unauthorized'},{status:401})
   const action=body?.action??'get'
-  if(!['get','save','prompt-seen'].includes(action)||(action==='save'&&(
+  if(!['get','save','prompt-seen','initialize'].includes(action)||(action==='initialize'&&(
+    typeof body.idempotencyKey!=='string'||!/^[0-9a-f-]{36}$/i.test(body.idempotencyKey)))||(action==='save'&&(
     !validNotificationPreferences(body.preferences)||!Number.isSafeInteger(body.expectedRevision)||body.expectedRevision<0
     ||typeof body.idempotencyKey!=='string'||!/^[0-9a-f-]{36}$/i.test(body.idempotencyKey))))
     return NextResponse.json({error:'invalid_preferences'},{status:400})
   const client=serviceClient()
   await securityRateLimit(client,request,user.id,'notification-preferences',60,60)
-  const {data,error}=await client.rpc('notification_preferences_v1',{
+  const {data,error}=await client.rpc(action==='initialize'?'initialize_notification_preferences_v1':'notification_preferences_v1',action==='initialize'?{
+    p_user:user.id,p_key:body.idempotencyKey,
+  }:{
     p_user:user.id,p_action:action,p_key:body?.idempotencyKey??null,p_expected:body?.expectedRevision??null,p_preferences:body?.preferences??null,
   })
   if(error)throw error

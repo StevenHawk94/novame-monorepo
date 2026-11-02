@@ -449,8 +449,9 @@ export async function POST(request) {
       data = await withRewardWallet(supabase, userId, data, { ...body, action })
     }
     const status = commandStatus(data?.error)
-    if(!data?.error&&['complete_affection','nudge_adventure'].includes(action))after(async()=>{
-      try{await drainPushNotificationOutbox(supabase,10)}catch{console.warn('[notification] affection delivery pending')}
+    if(!data?.error&&(['complete_affection','nudge_adventure','set_record_sharing'].includes(action)
+      ||action==='purchase_catalog_item'&&body.recipientId&&body.recipientId!==userId))after(async()=>{
+      try{await drainPushNotificationOutbox(supabase,10,{newestFirst:true})}catch{console.warn('[notification] affection delivery pending')}
     })
     return NextResponse.json(
       data?.error ? data : { success: true, ...data },

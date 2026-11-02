@@ -3,13 +3,14 @@ const {load,hooks,clock,deferred,flush}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props)=>({type,props});
 const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
 const draft={draftId:'draft',reflectId:'record',userId:'me',matchedItems:[{itemId:'laundry',label:'Doing Laundry'}]};
-function jobsHarness({stored=new Map(),failStorage=false,hint}={}) {
+function jobsHarness({stored=new Map(),failStorage=false,hint,bunnySync=async()=>{}}={}) {
   const time=clock(),requests={prepare:[],finish:[],start:[]},calls=[],projections=[],holds=[],clears=[],staged=[],released=[],cancelled=[],questFacts=[];
   let owner='me',epoch=1,identity,active=true,count=0;
   let snap={receivedAt:10000,data:{profile:{id:'me'},partner:{id:'partner'},pairVersion:'p1',localDate:'2026-10-12',serverNow:'2026-10-12T00:00:00Z',
     adventureTeam:{userId:'me',partnerId:'partner',pairVersion:'p1',adventureId:null,team:null,joinable:null,nudgeAvailable:false}}};
   const api=load('apps/mobile/src/lib/adventure-journal-jobs.ts',{
     './adventure-team-prefetch':{preparedAdventureTeam:()=>hint},
+    './bunny-identity':{syncPendingBunnySelection:bunnySync},
     './quest-progress-store':{captureQuestFact:questId=>({questId,scope:'me:partner:p1',day:'2026-10-12'}),
       questProgress:{fact:(id,intent,status)=>questFacts.push({id,intent,status})}},
     react:{useSyncExternalStore:(_s,read)=>read()},'react-native':{AppState:{get currentState(){return active?'active':'background';}}},
@@ -209,4 +210,12 @@ test('due arrival continues its silent settlement after switching from ongoing t
   assert.deepEqual(calls.slice(before),[['project','real'],['settle','real']]);work.resolve();await flush();
   assert.equal(calls.at(-1)[0],'refresh','projecting the treasure must not cancel its server settlement');
   h.unmount();
+});
+
+test('an outstanding character selection synchronizes in the durable worker without delaying optimistic Start',async()=>{
+ const pending=deferred(),h=jobsHarness({bunnySync:()=>pending.promise}),id=h.queue();
+ h.api.requestAdventureJournalStart(id);assert.ok(h.projections.at(-1).startedAt);
+ h.requests.prepare[0].resolve({ok:true,draft});await flush();h.requests.finish[0].resolve({ok:true,snapshot:{reflectId:'record'}});await flush();
+ assert.equal(h.requests.start.length,0);assert.ok(h.projections.at(-1).startedAt);
+ pending.resolve();await flush();assert.equal(h.requests.start.length,1);h.background();
 });

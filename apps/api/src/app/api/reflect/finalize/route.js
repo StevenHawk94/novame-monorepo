@@ -1,3 +1,4 @@
+import {drainPushNotificationOutbox} from '@/lib/push-notifications'
 import { after, NextResponse } from 'next/server'
 import {effectiveHasPlus} from '@/lib/store-entitlement'
 import { verifyToken } from '@/lib/auth-guard'
@@ -113,6 +114,9 @@ export async function POST(request) {
     await supabase.rpc('broadcast_reflect_feed_change', {
       p_user_id: userId,
       p_reflect_id: result?.reflect_id || null,
+    })
+    if(majorUpdate&&['write_freely','tap_your_day'].includes(journalKind))after(async()=>{
+      try{await drainPushNotificationOutbox(supabase,10,{newestFirst:true})}catch{console.warn('[notification] partner journal delivery pending')}
     })
     return NextResponse.json({ success: true, ...result, ...(coinReceipt ? {
       reward: coinReceipt.reward, coinState: coinReceipt.coinState, coinReward: coinReceipt.coinReward,

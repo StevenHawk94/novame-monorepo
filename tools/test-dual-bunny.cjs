@@ -147,3 +147,64 @@ test('new role page appears after date and before pairing; code-enterer copy, on
  assert.equal(tree.find(n=>n.type==='Choice').props.accessibilityLabel,'Pinky');assert.equal(changes.at(-1),'pinky');
  assert.ok(tree.some(n=>n.type==='Text'&&String(n.props.children).includes('whoever enters the invite code keeps it')));h.unmount();
 });
+test('unknown identity is never persisted as Biscuit; confirmed Pinky drives Adventure while Home keeps its staged pose',()=>{
+ const h=identityHarness(),unknown={userId:'a',variant:null,revision:0,finalized:false,partnerId:null,partnerVariant:null,pairVersion:null};
+ h.observeBunnyIdentity(unknown);assert.equal(JSON.parse(h.values.get('identity')).applied,undefined);assert.equal(h.adventureBunnyVariant(),null);
+ h.observeBunnyIdentity({...unknown,variant:'pinky',revision:1,finalized:true});assert.equal(h.adventureBunnyVariant(),'pinky');assert.equal(h.bunnyVariant(),'pinky');
+ const selected=identityHarness();selected.observeBunnyIdentity(unknown);selected.queueBunnySelection('pinky');assert.equal(selected.bunnyVariant(),'pinky');assert.equal(selected.adventureBunnyVariant(),'pinky');
+ selected.observeBunnyIdentity({...unknown,variant:'pinky',revision:1,finalized:true});assert.equal(selected.adventureBunnyVariant(),'pinky');
+ const staged=identityHarness();staged.queueBunnySelection('biscuit');staged.observeBunnyIdentity({...unknown,variant:'pinky',revision:1,finalized:true});
+ assert.equal(staged.bunnyVariant(),'biscuit','visible Home is not recoloured by an incoming update');assert.equal(staged.adventureBunnyVariant(),'pinky','a new journey never uses the old Home skin');
+ staged.change('other');assert.equal(staged.adventureBunnyVariant(),null);
+});
+test('Pinky chosen during an in-flight empty identity read is submitted before synchronization resolves',async()=>{
+ const h=identityHarness(),first=deferred();let reads=0;
+ h.api.get=async()=>++reads===1?first.promise:{userId:'a',variant:'pinky',revision:1,finalized:false,partnerId:null,partnerVariant:null,pairVersion:null};
+ const previous=h.syncBunnyIdentity();h.queueBunnySelection('pinky');const selected=h.syncBunnyIdentity();
+ assert.equal(h.requests.length,0);first.resolve({userId:'a',variant:null,revision:0,finalized:false,partnerId:null,partnerVariant:null,pairVersion:null});
+ await previous;await selected;assert.equal(h.requests.length,1);assert.equal(h.requests[0].variant,'pinky');assert.equal(h.knownBunnyIdentity().variant,'pinky');assert.equal(h.bunnyVariant(),'pinky');
+ const count=reads;await h.syncPendingBunnySelection();assert.equal(reads,count,'an already confirmed selection adds no per-Adventure request');
+});
+test('Adventure ignores legacy applied-only colour and can read a newer current bootstrap identity synchronously',()=>{
+ const h=identityHarness();h.values.set('identity',JSON.stringify({owner:'a',applied:'biscuit'}));
+ assert.equal(h.adventureBunnyVariant(),null,'old Home appearance is not confirmed identity');
+ const cached={userId:'a',variant:'biscuit',revision:1,finalized:true,partnerId:'b',partnerVariant:'pinky',pairVersion:'pair'};
+ h.observeBunnyIdentity(cached);
+ const fresh={...cached,variant:'pinky',partnerVariant:'biscuit',revision:2};
+ assert.equal(h.adventureBunnyVariant('a',fresh),'pinky');
+ assert.equal(h.adventureBunnyVariant('b',fresh),'biscuit');
+ assert.equal(h.bunnyVariant(),'biscuit','Adventure reads do not recolour the visible Home');
+ h.observeBunnyIdentity(fresh);assert.equal(h.adventureBunnyVariant('a',cached),'pinky','older bootstrap cannot undo a newer identity');
+ assert.equal(h.adventureBunnyVariant('a',{...fresh,userId:'other',variant:'biscuit',revision:99}),'pinky');
+});
+test('first ongoing render prefers current account identity over a stale team colour, for leader and follower',()=>{
+ const jsx=(type,props)=>({type,props}),nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
+ for(const leader of ['a','b']){
+  const identity=identityHarness(),react=hooks();
+  const old={userId:'a',variant:'biscuit',revision:1,finalized:true,partnerId:'b',partnerVariant:'pinky',pairVersion:'pair'};
+  const fresh={...old,variant:'pinky',partnerVariant:'biscuit',revision:2};
+  identity.observeBunnyIdentity(old);
+  const data={profile:{id:'a'},partner:{id:'b'},pairVersion:'pair',bunnyIdentity:fresh,hasPlus:false,specialQuests:[],
+   activeAdventure:{id:'mine',started_at:stamp(start),ends_at:stamp(start+6*H)},
+   adventureTeam:{userId:'a',partnerId:'b',pairVersion:'pair',adventureId:'mine',team:team({leaderId:leader,followerId:leader==='a'?'b':'a',leaderVariant:leader==='a'?'biscuit':'pinky',followerVariant:leader==='a'?'pinky':'biscuit'})}};
+  const screen=load('apps/mobile/src/components/burrow/adventure-progress-screen.tsx',{
+   react:react.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',StyleSheet:{create:x=>x,absoluteFillObject:{}}},
+   '@/lib/app-viewport':{useAppViewport:()=>({width:390,height:844})},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
+   './adventure-digging-route':{AdventureDiggingRoute:'Route'},'./burrow-back-button':{BurrowBackButton:'Back'},
+   '@/lib/adventure-screen-layout':load('apps/mobile/src/lib/adventure-screen-layout.ts'),
+   '@/lib/cooperative-adventure':model,'@/lib/bunny-identity':{useAdventureBunnyVariant:(owner,snapshot)=>identity.adventureBunnyVariant(owner,snapshot)},
+   '@/lib/burrow-store':{burrowClock:()=>0},'@/lib/adventure-journal-jobs':{useAdventureJournalJob:()=>null,retryAdventureJournalJob(){}},
+  }).AdventureProgressScreen;
+  const render=()=>nodes(react.render(()=>screen({data,now:start,onHome(){}}))).find(n=>n.type==='Route').props;
+  const before=JSON.stringify(data),first=render();
+  assert.equal(first.leaderVariant,leader==='a'?'pinky':'biscuit');assert.equal(first.followerVariant,leader==='a'?'biscuit':'pinky');
+  identity.observeBunnyIdentity(fresh);const next=render();assert.equal(next.leaderVariant,first.leaderVariant);assert.equal(next.followerVariant,first.followerVariant);
+  assert.equal(JSON.stringify(data),before,'display correction never rewrites frozen team/progress');
+  data.bunnyIdentity=undefined;const cached=render();assert.equal(cached.leaderVariant,first.leaderVariant);assert.equal(cached.followerVariant,first.followerVariant,'cached confirmed identity also wins without a new bootstrap');
+  if(leader==='a'){
+   identity.values.set('identity',JSON.stringify({owner:'a',applied:'biscuit'}));identity.change('a');
+   assert.equal(render().leaderVariant,null,'unknown own identity never falls back to the team’s historical default');
+  }
+  react.unmount();
+ }
+});

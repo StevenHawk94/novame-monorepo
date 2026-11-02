@@ -1,4 +1,5 @@
 import fs from 'node:fs';import assert from 'node:assert/strict';import {pathToFileURL} from 'node:url';
+import {recoveryTransaction} from './release-recovery300301.mjs';
 const{PGlite}=await import(pathToFileURL(process.env.BURROW_PGLITE_PATH).href),db=new PGlite();
 const q=async(sql,args=[]) => (await db.query(sql,args)).rows;
 const rpc=async(name,args)=>(await q(`select public.${name}(${args.map((_,i)=>'$'+(i+1)).join(',')}) result`,args))[0].result;
@@ -68,5 +69,20 @@ try{
  check((await rpc('couple_journal_snapshot_v2',[A,solo.today.id])).error==='not_found','foreign history cursor cannot leak private page');
  check((await rpc('read_couple_journal_page_v1',[B,solo.today.id])).error==='pair_changed','solo history remains owner-only');
  for(const role of ['anon','authenticated'])check(!(await q("select has_function_privilege($1,'public.save_couple_journal_answer_v2(uuid,uuid,text,timestamptz,uuid,text)','execute') allowed",[role]))[0].allowed,'no direct end-user financial-style RPC bypass');
+ if(process.env.BURROW_RECOVERY_RELEASE_GUARD==='1'){
+  await db.exec("create schema auth;create schema supabase_migrations;create table supabase_migrations.schema_migrations(version text primary key,name text,statements text[]);insert into supabase_migrations.schema_migrations(version) values('20261102000300');");
+  const expected=await q("select oid::regprocedure::text signature,md5(prosrc) body from pg_proc where oid='couple_journal_attention_v2(uuid)'::regprocedure");
+  await db.exec(recoveryTransaction(301,expected));
+ }else await db.exec(migration('20261102000301_memories_entry_preparation'));
+ const D='44444444-4444-4444-8444-444444444444',E='55555555-5555-4555-8555-555555555555';
+ await q("insert into profiles(id,timezone_name) values($1,'Asia/Shanghai'),($2,'Asia/Shanghai')",[D,E]);
+ await q('insert into pairings(user_id,partner_id) values($1,$2),($2,$1)',[D,E]);
+ const entry=await rpc('couple_journal_entry_v3',[D]);
+ check(entry.page.questionId==='cj_01'&&entry.page.question&&entry.page.answers.length===0,'fresh pair receives canonical body-free question before anyone opens Memories');
+ const partnerEntry=await rpc('couple_journal_entry_v3',[E]);check(partnerEntry.page.id===entry.page.id&&partnerEntry.attention.length===1,'both parties receive the same ready new-page reminder without first-open dependency');
+ await rpc('save_couple_journal_answer_v2',[D,entry.page.id,'My private answer',null,uuid(),'pair-one']);
+ const answered=await rpc('couple_journal_entry_v3',[E]);check(answered.attention.length===1&&answered.attention[0].kind==='answer','answer reminder supersedes new-page reminder for this page');
+ check(answered.page.answers.length===0&&!JSON.stringify(answered).includes('My private answer'),'bootstrap topic metadata never leaks answer bodies');
+ for(const role of ['anon','authenticated'])check(!(await q("select has_function_privilege($1,'couple_journal_entry_v3(uuid)','execute') allowed",[role]))[0].allowed,'new topic preparation is service-only');
  console.log(JSON.stringify({assertions:n,isolated:true,productionWrites:false}));
 }finally{await db.close();}
