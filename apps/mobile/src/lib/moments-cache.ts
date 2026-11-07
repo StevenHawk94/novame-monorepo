@@ -3,7 +3,7 @@ import { fetchBurrowHistory } from './burrow-history';
 import { getBurrowSnapshot } from './burrow-store';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { afterUiSettles } from './ui-idle';
-import {readNotificationContent,saveNotificationContent} from './notification-content-cache';
+import {readNotificationContent,readHistoryDisplayContent,saveNotificationContent} from './notification-content-cache';
 import {notificationScope} from './notification-content-version';
 import type {HistoryPage} from './burrow-history';
 
@@ -21,6 +21,10 @@ export const momentsCache = createMomentsCache({
     const page=readNotificationContent<HistoryPage>(notificationScope(data),'moments',version,!data.partner||data.pairAccessVerified===true);
     return page&&Array.isArray(page.rows)&&page.rows.length<=80&&page.rows.every(row=>typeof row.id==='string'&&typeof row.created_at==='string')?page:null;
   },
-  save:(data,version,page)=>{if(data.attention?.moments.length&&page.rows.length<=80)saveNotificationContent(notificationScope(data),'moments',version,page);},
+  restoreDisplay:data=>{
+    const page=readHistoryDisplayContent<HistoryPage>(notificationScope(data),'moments',!data.partner||data.pairAccessVerified===true);
+    return page&&Array.isArray(page.rows)&&page.rows.length<=80&&page.rows.every(row=>typeof row.id==='string'&&typeof row.created_at==='string')?page:null;
+  },
+  save:(data,version,page)=>{if(page.rows.length<=80)saveNotificationContent(notificationScope(data),'moments',version,page);},
 });
 subscribeSessionIdentity(() => momentsCache.reset());

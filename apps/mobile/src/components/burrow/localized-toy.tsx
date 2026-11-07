@@ -6,7 +6,7 @@ import { Canvas, ClipOp, Fill, Group, ImageShader, Path, Shader, Skia, useImage,
 import { useIsFocused } from '@react-navigation/native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useDerivedValue, type SharedValue,type FrameInfo } from 'react-native-reanimated';
-import type {TouchQuality,TouchEvent} from '@novame/domain';
+import type {TouchQuality,TouchEvent,TouchVersion} from '@novame/domain';
 import { resolveBurrowImageSource } from './burrow-image';
 import type { BurrowArtAsset } from '@/lib/burrow-art-assets';
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
@@ -134,15 +134,16 @@ function ToyHeartLayer({state,left,top,width,height,scale}:{
   </View>;
 }
 
-export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,
- quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,retainTexture=true,actionsStyle,containerStyle,heartMode,heartViewport,heartResume}:{
+export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,textureScope,fillStage=false,onStageLayout,
+ quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,retainTexture=true,actionsStyle,containerStyle,heartMode,heartViewport,heartResume,inputVersion,anchorPulls=true}:{
   asset:BurrowArtAsset;photo?:DollPhoto;size:number;artStyle:StyleProp<ViewStyle>;action?:DollAction;
   onInteract:()=>void;onControllerReady?:(handle:ToyMotionHandle|null)=>void;
   showActions?:boolean;
   fillStage?:boolean;
   onStageLayout?:(height:number)=>void;
   interactionScope?:string;
-  quality?:TouchQuality;onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;inputDuration?:number;
+  textureScope?:string;
+  anchorPulls?:boolean;inputVersion?:TouchVersion;quality?:TouchQuality;onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;inputDuration?:number;
   inputOffset?:SharedValue<number>;actionsStyle?:StyleProp<ViewStyle>;containerStyle?:StyleProp<ViewStyle>;
   onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;readOnly?:boolean;hideHearts?:boolean;retainTexture?:boolean;
   frameEnabled?:SharedValue<boolean>;heartMode?:'daily'|'touch';heartViewport?:{width:number;height:number;toyTop:number};heartResume?:SharedValue<(HeartSequence&{revision:number})|null>;
@@ -152,8 +153,10 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
     costumeSource&&typeof costumeSource==='object'&&'uri' in costumeSource?costumeSource.uri:undefined;
   const faceBounds=dollFaceBounds(asset);
   const padding=Math.max(TOY_TEXTURE_PADDING,Math.ceil(asset.height*.18+(faceBounds[2]-faceBounds[0])*.18));
-  const target=`${sessionEpoch()}:${JSON.stringify(asset.source)}:${photo?.ownerId??''}:${photo?.toyId??''}:${interactionScope??''}`;
-  const costumeToken=JSON.stringify(source),faceToken=JSON.stringify([photo?.id,photo?.updatedAt,photoUri]);
+  const target=`${sessionEpoch()}:${JSON.stringify(asset.source)}:${photo?.ownerId??''}:${photo?.toyId??''}:${textureScope??interactionScope??''}`;
+  // A confirmed upload adopts the exact immutable private file. Its new row
+  // ID must not decode that same file again or replace an already painted toy.
+  const costumeToken=JSON.stringify(source),faceToken=JSON.stringify(photoUri?[photo?.ownerId,photo?.toyId,photoUri]:[photo?.id,photo?.updatedAt,null]);
   const tokens=useRef({costume:costumeToken,face:faceToken});tokens.current={costume:costumeToken,face:faceToken};
   const [decoded,setDecoded]=useState<Partial<Record<'costume'|'face',{token:string;image:SkImage}>>>({});
   const acceptImage=useCallback((kind:'costume'|'face',token:string,image:SkImage)=>{
@@ -184,7 +187,7 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
     headWidth:faceBounds[2]-faceBounds[0],scale,bounds:asset.bounds.map(n=>n+padding)}),
     [asset.bounds[0],asset.bounds[1],asset.bounds[2],asset.bounds[3],padding,scale,faceBounds[0],faceBounds[2]]);
   const mode=heartMode;
-  const {state,gesture,handle,performHit,record,identity,hearts,heartClock,reduced}=useSquishyToy({geometry,left:canvasLeft,top:canvasTop,onInteract,onControllerReady,action,interactionScope,onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly,heartMode:mode,heartResume});
+  const {state,gesture,handle,performHit,record,identity,hearts,heartClock,reduced}=useSquishyToy({geometry,left:canvasLeft,top:canvasTop,onInteract,onControllerReady,action,interactionScope,onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly,heartMode:mode,heartResume,inputVersion});
 
   useEffect(()=>{
     if(quality!=='full'){setTexture(null);return;}
@@ -200,8 +203,12 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
   const stage=<GestureDetector gesture={gesture}><View collapsable={false} style={{width:size,height:size,alignSelf:'center',overflow:'visible'}}>
     {quality==='full'&&source!=null&&<ToyImageResource key={`costume:${costumeToken}`} source={source} token={costumeToken} kind="costume" onReady={acceptImage}/>}
     {quality==='full'&&photoUri&&<ToyImageResource key={`face:${faceToken}`} source={photoUri} token={faceToken} kind="face" onReady={acceptImage}/>}
-    {(warpUnavailable||!renderTexture||paintedKey!==paintKey)&&<NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} padding={padding}/>}
-    {!warpUnavailable&&renderTexture&&<ToyCanvas key={renderKey} state={state} texture={renderTexture}
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{opacity:warpUnavailable||!renderTexture||paintedKey!==paintKey?1:0}]}>
+      {/* Cold ordinary play uses the same fixed anchor as the local shader.
+          A whole-body pull here would snap back when the canvas is painted. */}
+      <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} padding={padding} anchorPulls={anchorPulls}/>
+    </View>
+    {!warpUnavailable&&renderTexture&&<ToyCanvas state={state} texture={renderTexture}
       left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale} onPainted={onPainted} painted={paintedKey===paintKey}/>}
     {mode&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={size} reduced={reduced} full={mode==='touch'} viewport={heartViewport}
       box={{left:artLeft+asset.bounds[0]*scale,top:artTop+asset.bounds[1]*scale,width:(asset.bounds[2]-asset.bounds[0])*scale,height:(asset.bounds[3]-asset.bounds[1])*scale}}/>}

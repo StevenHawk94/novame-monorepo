@@ -66,3 +66,15 @@ test('static preview uses one same-canvas bitmap and never checks/loads Skia; ot
  assert.doesNotMatch(shop,/warmDesign|prepareHomeArt\(warm/);
  assert.match(shop,/await prepareHomeArt\(withRoomDesign/,'real apply still prepares Home before reveal');
 });
+
+test('neighbour preparation uses bounded original scene refs in selection priority order',()=>{
+ const api=load('apps/mobile/src/lib/decoration-preview-preparation.ts',{
+ './burrow-art-assets':{burrowArtForItem:i=>({source:i.stable_id,width:800,height:600})},
+ './burrow-outfit-assets':{},'./bunny-variant-assets':{},'./burrow-shop-thumbnails':{}});
+ const items=Array.from({length:100},(_,i)=>({stable_id:String(i),metadata:{slot:'lamp'}}));
+ const mid=api.decorationPreviewNeighbours(items,'50','pinky');
+ assert.deepEqual(Array.from(mid,x=>x.source),['50','51','49','52','48']);
+ assert.ok(mid.every(x=>x.size===800&&!x.thumbnail));
+ assert.equal(api.decorationPreviewNeighbours(items,'0','pinky').length,3);
+ assert.equal(api.decorationPreviewNeighbours([],'0','pinky').length,0);
+});

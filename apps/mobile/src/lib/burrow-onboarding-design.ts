@@ -11,8 +11,8 @@ export const ONBOARDING_ART = {
 export const ONBOARDING_FEATURES = [
   { id: 'decorate', image: require('../../assets/burrow-webp/onboarding-pages/ob2.webp'), title: 'Decorate Your Room', description: 'Make a cozy burrow for each of you, your way.' },
   { id: 'toy', image: require('../../assets/burrow-webp/onboarding-pages/ob3.webp'), title: 'Keep Them Close', description: 'A plush of your partner to squeeze and play with in your room.' },
-  { id: 'affection', image: require('../../assets/burrow-webp/onboarding-pages/ob4.webp'), title: 'Show Your Love', description: 'Send hugs, kisses & more your partner can see.' },
-  { id: 'surprise', image: require('../../assets/burrow-webp/onboarding-pages/ob5.webp'), title: 'Make Their Day', description: 'Send a silly face and a sweet voice message, and make them smile.' },
+  { id: 'surprise', image: require('../../assets/burrow-webp/onboarding-pages/ob4.webp'), title: 'Drop in on their screen', description: 'Send a silly face and a sweet voice message, and make them smile.' },
+  { id: 'affection', image: require('../../assets/burrow-webp/onboarding-pages/ob5.webp'), title: 'Send love', description: 'Send hugs, kisses & more your partner can see.' },
   { id: 'games', image: require('../../assets/burrow-webp/onboarding-pages/ob6.webp'), title: 'Play and Feel Closer', description: 'Fun couple games to get to know each other better.' },
   { id: 'explore', image: require('../../assets/burrow-webp/onboarding-pages/ob7.webp'), title: 'Explore The Burrow', description: 'Let your bunny explore the burrow, find gifts and meet new friends!' },
 ] as const;
@@ -35,9 +35,9 @@ export function onboardingFeatureMetrics(width: number, height: number, top: num
   // Include the real button/dots/safe-area stack, not just its minimum height.
   const footer = Math.max(m.footer, 10 + Math.max(50, width * 125 / 900) + 20 + 9 + Math.max(18, bottom + 12));
   const contentHeight = height - footer;
-  // Inter ExtraBold's widest feature title is ~10.22 em. Use one size for all
+  // Inter ExtraBold's updated longest title is ~11.20 em. Use one size for all
   // titles rather than letting each page independently shrink its text.
-  const title = Math.min(m.title, (width - 2 * m.padding) / 10.3);
+  const title = Math.min(m.title, (width - 2 * m.padding) / 11.3);
   const copyGap = width * .045;
   const copyHeight = title * 1.2 + copyGap + m.body * 1.35 * 3 + 24;
   const artTop = Math.max(top, height * .115);

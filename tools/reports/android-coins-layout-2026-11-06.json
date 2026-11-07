@@ -1,0 +1,285 @@
+{
+  "date": "2026-11-06",
+  "scope": "Android coin checkout diagnosis and explicitly authorized one-variable production repair; Android-only Shop/Decorate layout",
+  "payment": {
+    "reportedApp": "Google Play production 1.0.30",
+    "reportedAccount": "D7J9SV",
+    "accountDomain": "production",
+    "productIDs": [
+      "burrow.coin.200",
+      "burrow.coin.400",
+      "burrow.coin.1000"
+    ],
+    "idsMatched": "Google Play user screenshot, current client/server maps and actual 1.0.30 / versionCode18 AAB bundled JS",
+    "rootCause": "Deployed server checkout platform allowlist excluded Android. Same-source candidate overriding only the platform list changes Android available:false to available:true while iOS stays true. Masked sensitive values were not interpreted as empty credentials.",
+    "before": {
+      "createdAt": "2026-11-07T04:28:16.733Z",
+      "realUserWrites": 0,
+      "storeCalls": 0,
+      "successfulPurchases": 0,
+      "preflight": [
+        {
+          "os": "ios",
+          "status": 200,
+          "body": {
+            "available": true,
+            "environment": "production",
+            "wallet": "room"
+          }
+        },
+        {
+          "os": "android",
+          "status": 200,
+          "body": {
+            "available": false
+          }
+        }
+      ],
+      "cleanup": true
+    },
+    "candidate": {
+      "origin": "https://novame-monorepo-5rblayajv-soulsayit.vercel.app",
+      "createdAt": "2026-11-07T04:45:26.737Z",
+      "realUserWrites": 0,
+      "storeCalls": 1,
+      "successfulPurchases": 0,
+      "preflight": [
+        {
+          "os": "ios",
+          "status": 200,
+          "body": {
+            "available": true,
+            "environment": "production",
+            "wallet": "room"
+          }
+        },
+        {
+          "os": "android",
+          "status": 200,
+          "body": {
+            "available": true,
+            "environment": "production",
+            "wallet": "room"
+          }
+        }
+      ],
+      "cleanup": true,
+      "invalidReceipts": [
+        {
+          "productId": "invalid",
+          "status": 400,
+          "body": {
+            "error": "invalid_request"
+          }
+        },
+        {
+          "productId": "burrow.coin.200",
+          "status": 503,
+          "body": {
+            "error": "store_verification_unavailable"
+          }
+        }
+      ],
+      "invalidReceiptCredits": 0
+    },
+    "after": {
+      "origin": "https://api.soulsayit.com",
+      "createdAt": "2026-11-07T04:48:58.676Z",
+      "realUserWrites": 0,
+      "storeCalls": 1,
+      "successfulPurchases": 0,
+      "preflight": [
+        {
+          "os": "ios",
+          "status": 200,
+          "body": {
+            "available": true,
+            "environment": "production",
+            "wallet": "room"
+          }
+        },
+        {
+          "os": "android",
+          "status": 200,
+          "body": {
+            "available": true,
+            "environment": "production",
+            "wallet": "room"
+          }
+        }
+      ],
+      "cleanup": true,
+      "invalidReceipts": [
+        {
+          "productId": "invalid",
+          "status": 400,
+          "body": {
+            "error": "invalid_request"
+          }
+        },
+        {
+          "productId": "burrow.coin.200",
+          "status": 503,
+          "body": {
+            "error": "store_verification_unavailable"
+          }
+        }
+      ],
+      "invalidReceiptCredits": 0
+    },
+    "release": {
+      "id": "dpl_Ar8TVdo6JiEjXBStxybd3yJhDLNk",
+      "url": "novame-monorepo-5rblayajv-soulsayit.vercel.app",
+      "files": 300,
+      "domain": "https://api.soulsayit.com",
+      "sourceIdentical": true,
+      "unchangedCronCount": 10,
+      "adminUnchanged": true,
+      "at": "2026-11-07T04:49:03.877Z"
+    },
+    "configuration": {
+      "key": "BURROW_COIN_PURCHASE_PLATFORMS",
+      "targets": [
+        "production"
+      ],
+      "value": "ios,android",
+      "otherEnvironmentMetadataUnchanged": true,
+      "at": "2026-11-07T04:47:19.845Z"
+    },
+    "receiptTestLimit": "Invalid Google receipt rejected with store_verification_unavailable and zero credit. No valid purchase token, native payment sheet, successful charge/credit, consume or refund was tested. This does not certify the whole live billing cycle.",
+    "databaseMigration": false,
+    "adminDeployed": false,
+    "appPublished": false
+  },
+  "layout": {
+    "cause": "Decorate fixed 41%-height panel and vertically growing horizontal lists reserve empty space; purchase detail flex sheet and variant list stretch unused room space.",
+    "implementation": "Android content-sized bounded scrolling sheet; fixed intrinsic horizontal rail heights; remaining flex height measured into existing HomeArtPreview; no business/owner/draft/quote changes.",
+    "ios": "Original fixed sizing, unwrapped content and rails preserved; no iOS native change.",
+    "clientRelease": "JS-only. Development Reload loads the fix; Google Play installed 1.0.30 UI requires a new client release. No new native module, EAS/OTA/store publication in this task."
+  },
+  "validation": {
+    "domain": {
+      "tests": 2132,
+      "pass": 2132,
+      "fail": 0
+    },
+    "focusedFinal": {
+      "tests": 55,
+      "pass": 55,
+      "fail": 0
+    },
+    "mobileTypes": "pnpm --filter @novame/mobile type-check passed",
+    "diffCheck": "passed for this task files",
+    "native": {
+      "device": "Pixel 7 Android15 API35 arm64 AVD; independent com.burrow.app.followupqa minified native QA container",
+      "screens": [
+        "1080x2400 @420dpi (about411x914dp)",
+        "1080x1920 @480dpi (360x640dp)"
+      ],
+      "business": "Real BurrowShop/HomeArtPreview/HomeArtScene and images; local synthetic inventory and identity, network/business writes prohibited.",
+      "paths": "Open decorator and detail, horizontal variant scroll, select Sage Cardigan and inspect same room/title update; full controls visible in normal and short captures.",
+      "captures": [
+        {
+          "capture": "decorate2",
+          "observed": [
+            {
+              "id": "burrow-decoration-preview",
+              "bounds": "[0,325][1080,1608]"
+            }
+          ],
+          "screenshot": "/private/tmp/burrow-android-coins-layout/decorate2.png"
+        },
+        {
+          "capture": "detail2",
+          "observed": [
+            {
+              "id": "burrow-decoration-preview",
+              "bounds": "[0,41][1080,1601]"
+            },
+            {
+              "id": "Cherry Gingham",
+              "bounds": "[229,1630][713,1718]"
+            },
+            {
+              "id": "Place in my room",
+              "bounds": "[394,1777][684,1828]"
+            },
+            {
+              "id": "Gift My Partner",
+              "bounds": "[411,1914][668,1965]"
+            }
+          ],
+          "screenshot": "/private/tmp/burrow-android-coins-layout/detail2.png"
+        },
+        {
+          "capture": "decorate-small",
+          "observed": [
+            {
+              "id": "burrow-decoration-preview",
+              "bounds": "[0,325][1080,1016]"
+            }
+          ],
+          "screenshot": "/private/tmp/burrow-android-coins-layout/decorate-small.png"
+        },
+        {
+          "capture": "detail-small",
+          "observed": [
+            {
+              "id": "burrow-decoration-preview",
+              "bounds": "[0,0][1080,1006]"
+            },
+            {
+              "id": "Cherry Gingham",
+              "bounds": "[187,1039][738,1140]"
+            },
+            {
+              "id": "Place in my room",
+              "bounds": "[375,1209][705,1266]"
+            },
+            {
+              "id": "Gift My Partner",
+              "bounds": "[394,1365][686,1422]"
+            }
+          ],
+          "screenshot": "/private/tmp/burrow-android-coins-layout/detail-small.png"
+        },
+        {
+          "capture": "detail-small-selected",
+          "observed": [
+            {
+              "id": "burrow-decoration-preview",
+              "bounds": "[0,0][1080,1006]"
+            },
+            {
+              "id": "Sage Cardigan",
+              "bounds": "[215,1039][710,1140]"
+            },
+            {
+              "id": "Place in my room",
+              "bounds": "[375,1209][705,1266]"
+            },
+            {
+              "id": "Gift My Partner",
+              "bounds": "[394,1365][686,1422]"
+            }
+          ],
+          "screenshot": "/private/tmp/burrow-android-coins-layout/detail-small-selected.png"
+        }
+      ],
+      "errorLogBytes": 0,
+      "limits": "No S10 physical-device or iOS native rerun, no full-app performance audit or universal zero-jank assertion.",
+      "emulatorRestored": {
+        "physicalSize": "1080x2400",
+        "density": 420,
+        "fontScale": 1.0,
+        "qaStopped": true
+      }
+    }
+  },
+  "evidenceDirectory": "/private/tmp/burrow-android-coins-layout",
+  "documentation": [
+    "docs/burrow-development-standards.md",
+    "docs/coin-sandbox-testing.md"
+  ],
+  "priorWork": "Existing unrelated Plushie/Touch Note edits and migration313 retained. No new migration, Git commit, App build or store release."
+}

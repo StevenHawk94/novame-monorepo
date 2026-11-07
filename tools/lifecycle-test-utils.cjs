@@ -81,6 +81,10 @@ function load(file, imports = {}, globals = {}) {
       if(['./room-care-model','@/lib/room-care-model'].includes(name))return load('apps/mobile/src/lib/room-care-model.ts');
       if(name==='./burrow-care-cooldown')return load('apps/mobile/src/lib/burrow-care-cooldown.ts');
       if(name==='@/lib/room-care-contract.mjs')return load('apps/api/src/lib/room-care-contract.mjs');
+      if(name==='@/lib/shop-gift-availability')return load('apps/mobile/src/lib/shop-gift-availability.ts');
+      // Route fixtures isolate native public-art decoding; dedicated preparation tests exercise the real warmer.
+      if(name==='@/lib/decoration-preview-preparation')return {createDecorationPreviewWarmer:()=>({warm(){},cancel(){}}),decorationPreviewNeighbours:()=>[]};
+      if(name==='@react-navigation/native')return {useIsFocused:()=>true};
       if(['./shop-offer-order','@/lib/shop-offer-order'].includes(name))return load('apps/mobile/src/lib/shop-offer-order.ts');
       if(name==='@/lib/burrow-audio-focus')return load('apps/mobile/src/lib/burrow-audio-focus.ts');
       if(name==='@/components/ui/feedback-pressable')return imports['react-native'];
@@ -259,7 +263,7 @@ function load(file, imports = {}, globals = {}) {
         return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts',{},globals);
       // Existing unrelated domain fixtures do not own encrypted pending-content
       // storage. Cold-restart integration tests explicitly inject the real cache.
-      if(['./notification-content-cache','@/lib/notification-content-cache'].includes(name))return{readNotificationContent:()=>null,saveNotificationContent(){},clearNotificationContent(){}};
+      if(['./notification-content-cache','@/lib/notification-content-cache'].includes(name))return{readNotificationContent:()=>null,readHistoryDisplayContent:()=>null,saveNotificationContent(){},clearNotificationContent(){}};
       // Navigation tests can isolate non-target destinations. Dedicated
       // notification tests exercise the real preparation and cache adapters.
       if(file.endsWith('burrow-page-entry.ts')&&name==='./couple-journal')return{localCoupleJournal:()=>null,cachedCoupleJournal:()=>null,preparedCoupleJournalVersion:()=>undefined,prepareCoupleJournal:async()=>{}};

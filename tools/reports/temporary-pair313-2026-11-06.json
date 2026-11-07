@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-06",
+  "task": "Replace the existing temporary paired-testing exception with WNX5N6 / T6SVJK; original scope and expiry preserved",
+  "authorization": "用户明确：请把目前测试账号的临时权限开通改成WNX5N6和T6SVJK两个账号",
+  "migration": "20261106000313",
+  "sourceSha256": "66c2dd03d48c0ef14833837d686b5c2bfce1a649933adef0638863ac5172c434",
+  "production": {
+    "status": "applied and independently verified read-only",
+    "verifiedAt": "2026-11-07T04:16:27.783Z",
+    "activePair": [
+      "WNX5N6",
+      "T6SVJK"
+    ],
+    "retiredPair": [
+      "BWYHYJ",
+      "VPRWNG"
+    ],
+    "allFiveHistoricalConfigurationsRetainedAndDisabled": true,
+    "currentRelationshipFrozen": true,
+    "allowedBothDirections": true,
+    "oldExceptionAllowed": false,
+    "enabledAt": "2026-11-07T04:15:34.426019+00:00",
+    "expiresAt": "2026-11-12T15:01:59.318797+00:00",
+    "expiresAtBeijing": "2026-11-12T23:01:59.318797+08:00",
+    "originalAbsoluteExpiryPreserved": true,
+    "protectedDataSets": 185,
+    "protectedDataUnchanged": true,
+    "allFunctionsUnchanged": true,
+    "allPermissionsUnchanged": true,
+    "accountDomains": {
+      "T6SVJK": "production",
+      "WNX5N6": "sandbox"
+    },
+    "ownPlus": {
+      "T6SVJK": false,
+      "WNX5N6": false
+    },
+    "noExtraPlusCoinsInventoryOrAllowanceGrant": true,
+    "apiAdminDeploymentRequired": false,
+    "appPublished": false,
+    "userTransactionsPerformed": false
+  },
+  "scopeUnchanged": [
+    "Couple Adventure/Nudge",
+    "Sharing an actually valid own Plus",
+    "Game",
+    "Surprise/gifts",
+    "Touch Note"
+  ],
+  "validation": {
+    "isolatedExactSourceAndProtectedTransaction": {
+      "passed": 14,
+      "failed": 0
+    },
+    "domainIsolation": {
+      "passed": 2130,
+      "failed": 0
+    },
+    "mobileTypeCheck": "passed",
+    "syntaxAndWhitespace": "passed"
+  },
+  "limits": [
+    "Replacing the exception does not create an own Plus subscription; sharing still requires an actually valid entitlement.",
+    "Only the temporary old-pair exception stops. Normal same-domain eligibility and old immutable transaction completion remain unchanged.",
+    "No real purchases, gifts, Adventure, Surprise, Touch Note or push events were invoked as tests."
+  ],
+  "evidenceDirectory": "/private/tmp/burrow-testpair313-review",
+  "documentation": "docs/burrow-development-standards.md v1.128"
+}

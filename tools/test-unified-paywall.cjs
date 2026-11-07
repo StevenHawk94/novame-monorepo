@@ -114,12 +114,15 @@ test('Choose Plan shows two-user totals, calculated per-user rows and truthful y
  const selected=h.button('Yearly',{phase:'plans'});assert.equal(selected.props.accessibilityState.selected,true);
  assert.equal(selected.props.style[0].backgroundColor,'#FFFFFF');assert.equal(selected.props.style[1].borderColor,'#583724');
 });
-for(const platform of ['ios','android'])for(const [width,height] of [[320,568],[390,844],[430,932]])test(`${platform} ${width}×${height}: nine benefits and plans scroll independently of a bounded footer`,()=>{
+for(const platform of ['ios','android'])for(const [width,height] of [[320,568],[390,844],[430,932]])test(`${platform} ${width}×${height}: ten benefits and plans scroll independently of a bounded footer`,()=>{
   const h=page(platform,width,height),benefits=h.render(),plans=h.render({phase:'plans'});
-  assert.equal(h.api.PAYWALL_BENEFITS.length,9);for(const b of h.api.PAYWALL_BENEFITS)assert.ok(copy(benefits).includes(b.title),b.title);
+  assert.equal(h.api.PAYWALL_BENEFITS.length,10);for(const b of h.api.PAYWALL_BENEFITS)assert.ok(copy(benefits).includes(b.title),b.title);
   assert.ok(nodes(benefits).some(n=>n.type==='Image'&&n.props.source.endsWith('ob1-1.webp')));assert.ok(nodes(plans).some(n=>n.type==='Image'&&n.props.source.endsWith('ob1.webp')));
   const icons=nodes(benefits).filter(n=>n.type==='Image'&&n.props.source.includes('/paywall/'));
-  assert.equal(icons.length,9);
+  assert.equal(icons.length,10);
+  assert.deepEqual(icons.map(icon=>require('node:path').basename(icon.props.source)),['01_Crown.webp','02_Heart_Coin.webp','03_Heart.webp','04_Kiss.webp','05_Monster.webp','06_Shovel.webp','07_Gift.webp','08_Photo.webp','09_Music.webp','10_Sofa.webp']);
+  assert.equal(h.api.PAYWALL_BENEFITS[2].title,'Make them feel your love');
+  assert.equal(h.api.PAYWALL_BENEFITS[2].description,'Send Touch Notes every day.');
   for(const icon of icons){
     assert.equal(icon.props.style.width,Math.max(44,110*Math.min(width/900,.6))*.85,'only benefit artwork shrinks by 15%, including the former minimum size');
     assert.equal(icon.props.style.height,icon.props.style.width);
@@ -149,22 +152,22 @@ test('benefits header removes only transparent pixels, reduces the visual Plus g
     assert.equal(nodes(tree).find(n=>n.type==='ScrollView').props.contentContainerStyle.paddingBottom,12);
   }
 });
-test('Pro Max default-size benefits fit above the fixed safe-area footer without reducing fonts or icons',()=>{
+test('Pro Max ten benefits keep original fonts/icons with at most one extra row of scrolling above the fixed footer',()=>{
   for(const [width,height,top]of [[430,932,59],[440,956,62]]){
     const bottom=34,h=page('ios',width,height,{top,bottom}),tree=h.render(),all=nodes(tree);
     const metric=h.api.paywallBenefitsHeader(width,height),tag=all.find(n=>n.type==='View'&&Array.isArray(n.props.style)&&n.props.style[0]?.backgroundColor==='#FFCA4B');
     const rows=all.filter(n=>n.type==='View'&&Array.isArray(n.props.style)&&n.props.style[0]?.flexDirection==='row');
-    assert.equal(rows.length,9);
+    assert.equal(rows.length,10);
     // Current English copy fits one title/description line per item except
     // Shape your home, whose description wraps to two at these widths.
     const rowHeight=rows.reduce((sum,row,index)=>{
       const icon=nodes(row).find(n=>n.type==='Image'),pad=row.props.style.at(-1).paddingVertical;
-      const copyHeight=18+2+16*(index===8?2:1);
-      return sum+Math.max(icon.props.style.height,copyHeight)+2*pad+(index<8?1:0);
+      const copyHeight=18+2+16*(index===9?2:1);
+      return sum+Math.max(icon.props.style.height,copyHeight)+2*pad+(index<9?1:0);
     },0);
     const content=metric.marginTop+metric.visibleHeight+metric.plusGap+28+tag.props.style[0].marginBottom+rowHeight+6+12;
     const viewport=height-top-54-(10+54+15+28+bottom);
-    assert.ok(content<=viewport,`${width}x${height}: ${content}pt content exceeds ${viewport}pt viewport`);
+    assert.ok(content<=viewport+rowHeight/rows.length,`${width}x${height}: ${content}pt content exceeds ${viewport}pt viewport`);
     for(const title of all.filter(n=>n.type==='Text'&&n.props.style?.lineHeight===18))assert.equal(title.props.style.fontSize,13);
   }
 });

@@ -1,7 +1,7 @@
 /** Classify body gestures in screen points, independent of art bounds and deformation. */
 export function createPlushieGesture(){
  'worklet';
- return {id:-1,x:0,y:0,lastX:0,lastY:0,peakX:0,peakY:0,ux:0,uy:0,at:0,downAt:0,movingMs:0,moved:false,strokes:0};
+ return {id:-1,x:0,y:0,lastX:0,lastY:0,peakX:0,peakY:0,ux:0,uy:0,at:0,downAt:0,movingMs:0,moved:false,strokes:0,holdTick:0,taps:0};
 }
 type BodyGesture=ReturnType<typeof createPlushieGesture>;
 const STEP=8;
@@ -32,7 +32,7 @@ export function movePlushieGesture(s:BodyGesture,id:number,x:number,y:number,now
 export function endPlushieGesture(s:BodyGesture,id:number,x:number,y:number,now:number,cancelled:boolean){
  'worklet';
  if(s.id!==id)return 0;
- const tap=!cancelled&&!s.moved&&now-s.downAt<=350&&Math.hypot(x-s.x,y-s.y)<STEP;
+ const tap=!cancelled&&!s.strokes&&!s.taps&&(s.moved||Math.hypot(x-s.x,y-s.y)>=STEP||now-s.downAt<=350);
  s.id=-1;
- return tap?6:s.strokes?2:0;
+ return cancelled?0:tap?6:s.strokes?2:0;
 }

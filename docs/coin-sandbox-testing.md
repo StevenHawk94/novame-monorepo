@@ -1,5 +1,22 @@
 # Coin sandbox testing
 
+## Current release note — 2026-11-06
+
+The current API accepts both platforms for new coin checkout:
+`BURROW_COIN_PURCHASE_PLATFORMS=ios,android`. The Android platform-list correction
+was explicitly authorized and deployed with identical API source. Product IDs
+remain `burrow.coin.200`, `burrow.coin.400`, and `burrow.coin.1000` on both stores.
+Store prices and authenticated checkout readiness are separate checks. Receipt
+verification, economic-domain admission, idempotent credit and store finishing
+remain mandatory; no real payment was executed for this configuration check.
+
+The older iOS-only setup and global-environment release instructions below are
+historical records, **not current production instructions**. Current economic
+isolation and release rules are defined by sections 4.4–4.6 and 15.3 of
+[the development baseline](burrow-development-standards.md). Do not change global
+wallet/domain settings or replay legacy enrollment migrations to enable Android.
+Production evidence: `tools/reports/android-coins-layout-2026-11-06.json`.
+
 The three coin products are consumables. A different verified transaction for the same product credits again; replaying one transaction never grants twice.
 
 ## Current iOS test setup

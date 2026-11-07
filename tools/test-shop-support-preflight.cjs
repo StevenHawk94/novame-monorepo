@@ -3,7 +3,7 @@ const release=require('../packages/domain/src/generated/shop-catalog-release.jso
 const rows=Object.entries(release.clients).flatMap(([version,ids])=>ids.map(product_id=>({release:version,product_id})));
 test('production preflight accepts every exact registered capability',async()=>{
  const {verifyShopClientSupport}=await import('./check-shop-client-support.mjs');
- assert.equal(verifyShopClientSupport(release,rows).currentProducts,557);
+ assert.equal(verifyShopClientSupport(release,rows).currentProducts,580);
 });
 test('the missing current registration reproduces the release blocker',async()=>{
  const {verifyShopClientSupport}=await import('./check-shop-client-support.mjs');

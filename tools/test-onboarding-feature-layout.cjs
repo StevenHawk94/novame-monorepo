@@ -15,7 +15,12 @@ function render(width,height,top,bottom,step='decorate'){
     'expo-image':{Image:'Image'},'expo-status-bar':{StatusBar:'StatusBar'},'expo-linear-gradient':{LinearGradient:'Gradient'},
     'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},'@expo/vector-icons':{MaterialIcons:'Icon'},
     'react-native-safe-area-context':{useSafeAreaInsets:()=>({top,bottom})},
-    '@/components/paywall/burrow-paywall-page':{BurrowPaywallPage:'Paywall'},'@/lib/burrow-onboarding-design':design,
+    '@/components/paywall/burrow-paywall-page':{BurrowPaywallPage:'Paywall',PAYWALL_BENEFITS:Array(10)},'@/lib/burrow-onboarding-design':design,
+    './choose-bunny-page':{ChooseBunnyPage:'ChooseBunnyPage'},
+    './pairing-completion-page':{PairingCompletionPage:'PairingCompletionPage'},
+    '@novame/domain':{PROFILE_NAME_MAX_LENGTH:11},
+    '@/components/ui/feedback-pressable':{Pressable:'Pressable'},
+    '@/lib/app-viewport':{useAppViewport:()=>({width,height})},
     './onboarding-pager':{OnboardingImage:'Art',OnboardingPage:'Page',OnboardingPager:'Pager'},
     './partner-pairing-ui':{PairingCodeSheet:'PairingCodeSheet',PairingConnectedPage:'PairingConnectedPage',PairingInviteCard:'PairingInviteCard'},
   });
@@ -43,7 +48,7 @@ for(const [width,height,top,bottom] of sizes)test(`${width}×${height}: six comp
   assert.equal(f.artWidth,f.artHeight);
   assert.ok(f.titleTop>=f.artTop+f.artHeight+width*.1-.001);
   assert.ok(f.titleTop+f.title*1.2+f.copyGap+m.body*1.35*3+24<=height-f.footer+.001,'reserve space for the longest three-line description');
-  assert.ok(f.title*10.217<=width-2*m.padding,'widest Inter ExtraBold title fits without page-specific autosizing');
+  assert.ok(f.title*11.193<=width-2*m.padding,'widest Inter ExtraBold title fits without page-specific autosizing');
   for(const feature of design.ONBOARDING_FEATURES){
     const page=h.page(feature.id),all=nodes(page),art=all.find(n=>n.type==='Art'),box=all.find(n=>n.props?.children===art);
     assert.equal(page.props.imageCount,1,'keep staged image readiness');
@@ -56,7 +61,7 @@ for(const [width,height,top,bottom] of sizes)test(`${width}×${height}: six comp
     assert.equal(title.props.adjustsFontSizeToFit,undefined,'titles must not shrink to a different size on individual pages');
     const copyBox=all.find(n=>nodes(n.props?.children).includes(title)&&n.type==='View'&&style(n.props.style).paddingBottom===24);
     assert.ok(copyBox);
-    assert.equal(f.artTop+box.props.style.height+style(copyBox.props.style).marginTop,f.titleTop);
+    assert.ok(Math.abs(f.artTop+box.props.style.height+style(copyBox.props.style).marginTop-f.titleTop)<1e-9);
     assert.equal(style(copy.props.style).marginTop,f.copyGap);
     assert.equal(style(copy.props.style).fontSize,m.body);
     assert.equal(all.find(n=>n.props?.accessibilityLabel===`Page ${design.ONBOARDING_FEATURES.indexOf(feature)+1} of 6`).props.children.length,6);
@@ -78,7 +83,10 @@ test('updated feature assets all retain their 800×800 canvas and reference copy
     const meta=await sharp(source).metadata();assert.equal(meta.width,800);assert.equal(meta.height,800);
   }
   assert.equal(design.ONBOARDING_FEATURES.find(f=>f.id==='explore').description,'Let your bunny explore the burrow, find gifts and meet new friends!');
-  assert.deepEqual(Array.from(design.ONBOARDING_FEATURES,f=>f.id),['decorate','toy','affection','surprise','games','explore']);
-  assert.deepEqual(Array.from(design.ONBOARDING_FLOW).slice(0,4),['start','decorate','toy','affection'],'swap the first two feature pages, not the welcome artwork or image/copy bindings');
-  assert.match(design.ONBOARDING_FEATURES.find(f=>f.id==='surprise').image,/ob5.webp$/);
+  assert.deepEqual(Array.from(design.ONBOARDING_FEATURES,f=>f.id),['decorate','toy','surprise','affection','games','explore']);
+  assert.deepEqual(Array.from(design.ONBOARDING_FLOW).slice(0,4),['start','decorate','toy','surprise'],'Surprise precedes Affection while welcome and the remaining flow stay unchanged');
+  assert.match(design.ONBOARDING_FEATURES.find(f=>f.id==='surprise').image,/ob4.webp$/);
+  assert.match(design.ONBOARDING_FEATURES.find(f=>f.id==='affection').image,/ob5.webp$/);
+  assert.equal(design.ONBOARDING_FEATURES.find(f=>f.id==='surprise').title,'Drop in on their screen');
+  assert.equal(design.ONBOARDING_FEATURES.find(f=>f.id==='affection').title,'Send love');
 });

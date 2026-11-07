@@ -32,12 +32,15 @@ export function configureRoomPhotoDisplay(data:Access|null,invalidated=false,onC
  // A read barrier revokes business access, not the last-known appearance.
  // Explicit unpair/account changes still take the destructive path below.
  if(!data&&restoring)return;
- const personal=!data&&invalidated&&!restoring&&owner===sessionUserId()?photos.filter(p=>p.ownerId===owner):[];
+ // Relationship invalidation may publish a retained solo DTO rather than null.
+ // In both cases the owner's appearance survives; partner access does not.
+ const personal=invalidated&&!restoring&&owner===sessionUserId()
+  ?(data?.profile.id===owner?data.roomPhotos:photos).filter(p=>p.ownerId===owner):[];
  const next=data&&data.profile.id===sessionUserId()&&(!invalidated||restoring)
   ?`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`:personal.length?`${owner}::`:'';
  if(next===scope&&data?.roomPhotos===previousPhotos)return;
  const hadScope=!!scope;scope=next;owner=data?.profile.id??(personal.length?owner:'');previousPhotos=data?.roomPhotos??null;
- photos=data&&next?data.roomPhotos.filter(p=>p.ownerId===owner
+ photos=data&&next&&(!invalidated||restoring)?data.roomPhotos.filter(p=>p.ownerId===owner
   ||(data.pairAccessVerified===true||canPresentCachedPartnerRoom(data))&&p.ownerId===data.partner?.id):personal;
  read();
  const before=entries.length;let migrated=false;

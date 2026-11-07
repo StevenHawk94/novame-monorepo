@@ -4,6 +4,7 @@ import {useNavigation} from '@react-navigation/native';
 import type {MajorUpdateBootstrap} from './app-major-update-api';
 import {getBurrowSnapshot} from './burrow-store';
 import {sessionEpoch,sessionUserId} from './session-lifecycle';
+import {warmBurrowPageArt} from './burrow-page-art';
 import {stageSpeculativeJobs} from './speculative-preload';
 import {burrowPageIsReady} from './burrow-page-entry';
 import {burrowPreloadDestinations} from './burrow-destination-model';
@@ -34,6 +35,9 @@ export function useBurrowDestinationPreload(source:string,focused:boolean,data:M
         latest.profile.id!==owner||latest.partner?.id!==partner||latest.pairVersion!==pair||
         !burrowPreloadDestinations(latest,source).includes(section))return;
       const kind=section==='memories_room'?'journal':section==='affection'?'affection':'adventure';
+      // The cached journal content was ready, but its paper background was
+      // absent from the resource inventory. Warm it from Burrow, not Splash.
+      if(section==='memories_room')void warmBurrowPageArt('journal',latest,{retain:false}).catch(()=>{});
       if(!burrowPageIsReady({kind}))return;
       const state=stack.getState() as ReturnType<typeof stack.getState>&{preloadedRoutes?:{name:string;params?:Record<string,unknown>}[]};
       if([...state.routes,...(state.preloadedRoutes??[])].some(route=>route.name==='burrow-detail'&&(route.params as Record<string,unknown>|undefined)?.section===section))return;

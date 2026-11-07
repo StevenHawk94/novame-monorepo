@@ -3423,6 +3423,121 @@
       "category": "surprises",
       "type": "surprise",
       "slot": null
+    },
+    "shop:couple_dolls:285fb8e3-b74e-42e0-97b9-400c822d0093": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:29a6c437-1593-4acc-b5f3-c2b1f3d75aee": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:2d00938a-cca9-4a0f-bb77-d4b5dea64f48": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:36dfe4c5-6b06-40cb-b6c1-46a58b9db249": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:53f38242-7fb0-497d-bfbe-bbc1042e8e97": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:5454355d-aaa0-421c-80f8-cd62eed2d28d": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:681d7b3a-ec5d-496c-a5cd-6302a02ac92e": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:695e456d-7e9e-4368-b5f3-349a4ee356bf": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:8723bb85-5d75-4ec1-aaeb-4b4cc7a73207": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:95fb906d-41ca-416d-9134-96317ca4b2f9": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:993f5c53-154d-4d08-9a2b-213007eeb101": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:9d49853b-8475-4eb3-9d11-8a2ce2e5f1e1": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:b18cc10d-17fc-4e4a-ba9d-17baa31721c8": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:b364f8f9-96cb-4581-bf9c-2e3e0438cf7c": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:b8eceb62-f36f-4f46-938a-097ac13eb2bb": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:ba61b492-795a-4880-8c8c-7574e9b6c0e7": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:bef1b9d3-9d3e-438f-84c6-15114065adc6": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:c3d4d037-bd91-4a74-8864-aa7666974fcf": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:c79e8aa0-b210-4e91-b2fb-fb2e1dbda4aa": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:dc5b54b4-53dd-4132-b6eb-0310b4fea795": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:e6be4725-34a7-49be-ab5d-ac37a80cbe07": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:f611d410-7502-4c8f-99b1-ddd2c49e7b2c": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
+    },
+    "shop:couple_dolls:fa421886-55e6-498d-89ba-c0be7245dc31": {
+      "category": "couple_dolls",
+      "type": "decor",
+      "slot": "couple_doll"
     }
   }
 }

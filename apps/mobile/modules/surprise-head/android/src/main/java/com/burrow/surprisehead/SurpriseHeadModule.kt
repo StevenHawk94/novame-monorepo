@@ -68,40 +68,45 @@ class SurpriseHeadModule : Module() {
       require(faces.size==1){if(faces.isEmpty())"no_face" else "multiple_faces"}
       check(token==request){"cancelled"}
       val points = faces[0].map { HeadPoint(it.x() * bitmap.width, it.y() * bitmap.height) }
-      val shape = requireNotNull(SurpriseHeadShape.create(points, bitmap.width, bitmap.height)) {"move_closer_or_center"}
-      val head = Bitmap.createBitmap(bitmap, shape.left, shape.top, shape.width, shape.height)
+      var shape = requireNotNull(SurpriseHeadShape.create(points, bitmap.width, bitmap.height)) {"move_closer_or_center"}
+      val segmentOptions = ImageSegmenter.ImageSegmenterOptions.builder()
+        .setBaseOptions(BaseOptions.builder().setModelAssetPath("selfie_multiclass.tflite").build())
+        .setRunningMode(RunningMode.IMAGE).setOutputCategoryMask(false).setOutputConfidenceMasks(true).build()
+      val segmenter = ImageSegmenter.createFromOptions(context, segmentOptions)
+      var pixels=IntArray(0)
+      var matte:HeadMatte?=null
       try {
-        // Closing an MPImage also recycles its bitmap, so copy the source pixels first.
-        val pixels = IntArray(shape.width * shape.height)
-        head.getPixels(pixels, 0, shape.width, 0, 0, shape.width, shape.height)
-        val segmentOptions = ImageSegmenter.ImageSegmenterOptions.builder()
-          .setBaseOptions(BaseOptions.builder().setModelAssetPath("selfie_multiclass.tflite").build())
-          .setRunningMode(RunningMode.IMAGE).setOutputCategoryMask(false).setOutputConfidenceMasks(true).build()
-        val segmenter = ImageSegmenter.createFromOptions(context, segmentOptions)
-        val matte = try {
-          val headImage = if (head === bitmap) image else BitmapImageBuilder(head).build()
+        // At most two passes. Keep ordinary face crops at their old resolution;
+        // only clipped confident hair needs the full captured image context.
+        for(pass in 0..1){
+          check(token==request){"cancelled"}
+          val head=Bitmap.createBitmap(bitmap,shape.left,shape.top,shape.width,shape.height)
+          val headImage=if(head===bitmap)image else BitmapImageBuilder(head).build()
           try {
-            val masks = segmenter.segment(headImage).confidenceMasks().get()
+            pixels=IntArray(shape.width*shape.height)
+            head.getPixels(pixels,0,shape.width,0,0,shape.width,shape.height)
+            val masks=segmenter.segment(headImage).confidenceMasks().get()
             try {
-              check(masks.size >= 6) {"cutout_unavailable"}
-              check(token == request) {"cancelled"}
-              val (hair, body, skin, accessories) = listOf(1, 2, 3, 5).map {
+              check(masks.size>=6){"cutout_unavailable"};check(token==request){"cancelled"}
+              val (hair,body,skin,accessories)=listOf(1,2,3,5).map {
                 ByteBufferExtractor.extract(masks[it]).order(ByteOrder.nativeOrder()).asFloatBuffer()
               }
-              shape.matte(masks[0].width, masks[0].height, hair, body, skin, accessories)
-            } finally {
-              masks.forEach { it.close() }
-            }
-          } finally {
-            if (headImage !== image) headImage.close()
-          }
-        } finally {
-          segmenter.close()
+              if(pass==0&&shape.clipsHair(masks[1].width,masks[1].height,hair,bitmap.width,bitmap.height)){
+                shape=requireNotNull(SurpriseHeadShape.create(points,bitmap.width,bitmap.height,true))
+              }else{
+                matte=shape.matte(masks[0].width,masks[0].height,hair,body,skin,accessories)
+                break
+              }
+            }finally{masks.forEach{it.close()}}
+          }finally{if(headImage!==image)headImage.close()}
         }
+      }finally{segmenter.close()}
+      val completed=requireNotNull(matte){"cutout_unavailable"}
+      run {
         check(token == request) {"cancelled"}
-        val crop = requireNotNull(matte.bounds) {"cutout_unclear"}
+        val crop = requireNotNull(completed.bounds) {"cutout_unclear"}
         for (i in pixels.indices) {
-          pixels[i] = (pixels[i] and 0xffffff) or ((matte.alpha[i].toInt() and 255) shl 24)
+          pixels[i] = (pixels[i] and 0xffffff) or ((completed.alpha[i].toInt() and 255) shl 24)
         }
         val rgba = Bitmap.createBitmap(pixels, shape.width, shape.height, Bitmap.Config.ARGB_8888)
         try {
@@ -116,8 +121,6 @@ class SurpriseHeadModule : Module() {
         } finally {
           rgba.recycle()
         }
-      } finally {
-        if (head !== bitmap && !head.isRecycled) head.recycle()
       }
     }finally{image.close();bitmap.recycle()}
   }
@@ -132,14 +135,14 @@ private class SurpriseHeadShape private constructor(
   val left: Int, val top: Int, val width: Int, val height: Int,
   private val oval: List<HeadPoint>, private val chin: HeadPoint, private val nose: HeadPoint,
   private val leftEar: HeadPoint, private val rightEar: HeadPoint,
-  private val faceWidth: Float, private val faceHeight: Float,
+  private val faceWidth: Float, private val faceHeight: Float, private val profileStrength: Float,
 ) {
   companion object {
     private val ovalIndices = intArrayOf(10, 338, 297, 332, 284, 251, 389, 356, 454, 323, 361, 288,
       397, 365, 379, 378, 400, 377, 152, 148, 176, 149, 150, 136, 172, 58, 132, 93, 234, 127,
       162, 21, 54, 103, 67, 109)
 
-    fun create(points: List<HeadPoint>, width: Int, height: Int): SurpriseHeadShape? {
+    fun create(points: List<HeadPoint>, width: Int, height: Int, allHair: Boolean = false): SurpriseHeadShape? {
       if (points.size <= 454 || !points[1].x.isFinite() || !points[1].y.isFinite()) return null
       val contour = ovalIndices.map { points[it] }
       val minX = contour.minOf { it.x }; val maxX = contour.maxOf { it.x }
@@ -148,15 +151,35 @@ private class SurpriseHeadShape private constructor(
       val fw = maxX - minX
       val fh = maxY - minY
       if (fw <= width * 0.14f || fh <= height * 0.16f || minX <= width * 0.015f || maxX >= width * 0.985f) return null
-      val left = max(0, floor(minX - fw * 0.46f).toInt())
-      val top = max(0, floor(minY - fh * 0.74f).toInt())
-      val right = min(width, ceil(maxX + fw * 0.46f).toInt())
-      val bottom = min(height, ceil(maxY + fh * 0.33f).toInt())
+      // Roll-invariant nose offset along the cheek baseline, not an Euler angle.
+      // Frontal faces retain the exact existing crop and matte.
+      val a = points[234]; val b = points[454]
+      val dx = b.x - a.x; val dy = b.y - a.y
+      val sideOffset = ((points[1].x - (a.x + b.x) * 0.5f) * dx +
+        (points[1].y - (a.y + b.y) * 0.5f) * dy) / max(1f, dx * dx + dy * dy)
+      val profileStrength = ((abs(sideOffset) - 0.18f) / 0.08f).coerceIn(0f, 1f)
+      // Leave extra room behind a strongly turned head without widening frontal crops.
+      val rearPadding = fw * 0.40f * ((abs(sideOffset) - 0.30f) / 0.25f).coerceIn(0f, 1f)
+      val left = if(allHair) 0 else max(0, floor(minX - fw * 0.46f - if (sideOffset > 0) rearPadding else 0f).toInt())
+      val top = if(allHair) 0 else max(0, floor(minY - fh * 0.74f).toInt())
+      val right = if(allHair) width else min(width, ceil(maxX + fw * 0.46f + if (sideOffset < 0) rearPadding else 0f).toInt())
+      val bottom = if(allHair) height else min(height, ceil(maxY + fh * 0.33f).toInt())
       fun relative(p: HeadPoint) = HeadPoint(p.x - left, p.y - top)
       val sides = listOf(relative(points[234]), relative(points[454])).sortedBy { it.x }
       return SurpriseHeadShape(left, top, right - left, bottom - top, contour.map(::relative),
-        relative(points[152]), relative(points[1]), sides[0], sides[1], fw, fh)
+        relative(points[152]), relative(points[1]), sides[0], sides[1], fw, fh, profileStrength)
     }
+  }
+
+  fun clipsHair(maskWidth:Int,maskHeight:Int,hair:FloatBuffer,imageWidth:Int,imageHeight:Int):Boolean {
+    if(maskWidth<=2||maskHeight<=2)return false
+    var count=0
+    for(y in 0 until maskHeight)for(x in 0 until maskWidth){
+      val edge=(left>0&&x<2)||(left+width<imageWidth&&x>=maskWidth-2)||
+        (top>0&&y<2)||(top+height<imageHeight&&y>=maskHeight-2)
+      if(edge&&hair.get(y*maskWidth+x)>.7f){count++;if(count>=3)return true}
+    }
+    return false
   }
 
   fun matte(maskWidth: Int, maskHeight: Int, hair: FloatBuffer, body: FloatBuffer,
@@ -197,18 +220,15 @@ private class SurpriseHeadShape private constructor(
         val earDistance = earDX * earDX + earDY * earDY
         val earAllowance = clamp((1 - earDistance) * 4)
         val column = columns[x]
-        val distanceFromChin = clamp(abs(px - chin.x) / (faceWidth * 0.52f))
-        // Retain near-face strands and beard past the chin. Taper wider hair above the shoulder.
-        val hairLimit = chin.y + faceHeight * (0.15f + 0.06f * distanceFromChin)
-        val hairDepth = clamp((hairLimit - py) / (faceHeight * 0.065f))
-        val nearCheek = clamp((0.12f - earX) / 0.09f)
-        val shoulderTaper = clamp((py - side.y - faceHeight * 0.16f) / (faceHeight * 0.26f))
-        val hairAllowance = hairDepth * (1 - shoulderTaper * (1 - nearCheek))
-        var confidence = sample(hair, column, row, maskWidth) * hairAllowance
-        // The face mesh starts below the hairline. Let skin in the forehead join the hair mask.
+        // Hair-class confidence is not neck/body skin. Never taper genuine
+        // hair by the jaw or shoulder position.
+        var confidence = sample(hair, column, row, maskWidth)
         val forehead = clamp((side.y + faceHeight * 0.06f - py) / (faceHeight * 0.09f)) *
           clamp((0.14f - earX) / 0.09f)
-        val skinAllowance = max(earAllowance, forehead)
+        // Keep visible nose/lips/beard assigned to the face class outside the
+        // projected oval. Body-skin still uses only the original ear allowance.
+        val profileDepth = clamp((chin.y + faceHeight * 0.20f - py) / (faceHeight * 0.07f))
+        val skinAllowance = max(max(earAllowance, forehead), profileStrength * profileDepth)
         if (skinAllowance > 0) confidence += sample(skin, column, row, maskWidth) * skinAllowance
         if (earAllowance > 0) confidence += sample(body, column, row, maskWidth) * earAllowance
         if (py < min(leftEar.y, rightEar.y)) {
@@ -220,8 +240,19 @@ private class SurpriseHeadShape private constructor(
     }
 
     // Discard disconnected background detections. The opaque face is the seed.
-    val seedX = nose.x.toInt()
-    val seedY = nose.y.toInt()
+    // A profile nose can be outside the oval. Seed its guaranteed opaque interior.
+    val centerY = ((nose.y + chin.y) * 0.5f).toInt()
+    var centerLeft = Float.POSITIVE_INFINITY; var centerRight = Float.NEGATIVE_INFINITY
+    for (i in oval.indices) {
+      val a = oval[i]; val b = oval[(i + 1) % oval.size]
+      if ((a.y > centerY + 0.5f) != (b.y > centerY + 0.5f)) {
+        val crossing = a.x + (centerY + 0.5f - a.y) * (b.x - a.x) / (b.y - a.y)
+        centerLeft = min(centerLeft, crossing); centerRight = max(centerRight, crossing)
+      }
+    }
+    if (!centerLeft.isFinite() || !centerRight.isFinite()) return HeadMatte(alpha, null)
+    val seedX = ((centerLeft + centerRight) * 0.5f).toInt()
+    val seedY = centerY
     if (seedX !in 0 until width || seedY !in 0 until height) return HeadMatte(alpha, null)
     val seed = seedY * width + seedX
     if (alpha[seed] != 255.toByte()) return HeadMatte(alpha, null)

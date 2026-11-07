@@ -122,3 +122,19 @@ test('a Moments notification waits for its actual record page, not just an empty
  pending.resolve();await warm;assert.equal(h.attention.burrowAttentionCounts(h.data).tabs.friends,1);
  assert.ok(h.calls.includes('moments-more'));
 });
+
+test('history display survives revision changes but cannot mark new content ready or cross authorization/scope/TTL',()=>{
+ const disk=new Map(),cache=load('apps/mobile/src/lib/notification-content-cache.ts',{
+ './storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v),remove:k=>disk.delete(k)}},
+ '../shared/storage/keys':{kNotificationContent:{keyFor:k=>k}},'./session-lifecycle':{sessionUserId:()=> 'me'}});
+ for(const kind of ['letters','moments']){
+ cache.saveNotificationContent('me:you:v1',kind,'old',{body:'Complete cached text'});
+ assert.equal(cache.readNotificationContent('me:you:v1',kind,'new',true),null);
+ assert.equal(cache.readHistoryDisplayContent('me:you:v1',kind,true).body,'Complete cached text');
+ assert.equal(cache.readHistoryDisplayContent('me:you:v1',kind,false),null);
+ assert.equal(cache.readHistoryDisplayContent('me:you:v2',kind,true),null);
+ assert.equal(cache.readHistoryDisplayContent('other:you:v1',kind,true),null);
+ const record=JSON.parse(disk.get(kind));record.savedAt-=8*86400_000;disk.set(kind,JSON.stringify(record));
+ assert.equal(cache.readHistoryDisplayContent('me:you:v1',kind,true),null);
+ }
+});

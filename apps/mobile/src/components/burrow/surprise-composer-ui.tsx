@@ -1,18 +1,14 @@
 import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
-import { Animated, Easing, Image as NativeImage, Platform, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Platform, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import LottieView from 'lottie-react-native';
 import { Image } from './burrow-image';
-import { normalizeMetroAssetUri } from '@/lib/metro-asset-uri';
 import { NativeAnimatedContent } from '@/components/ui/native-animated-content';
 
 export const SURPRISE_CREAM='#FAF3E5',SURPRISE_INK='#4A2917';
-const RECORDING=require('../../../assets/animations/recording.lottie');
-// Metro's query-path hides the .lottie suffix from Android's ZIP detector.
-// Keep numeric embedded resources unchanged; only repair the dev URL.
-const recordingUri=Platform.OS==='android'?NativeImage.resolveAssetSource(RECORDING)?.uri:undefined;
-const normalizedRecordingUri=recordingUri?normalizeMetroAssetUri(recordingUri):undefined;
-const recordingSource=recordingUri&&normalizedRecordingUri!==recordingUri?{uri:normalizedRecordingUri!}:RECORDING;
+// Same vector animation as recording.lottie, embedded JSON avoids a separate
+// Metro/archive fetch and native ZIP unpack on the record-page transition.
+const recordingSource=require('../../../assets/animations/recording.json');
 export function SurpriseAction({title,onPress,dark=false,disabled=false}:{title:string;onPress:()=>void;dark?:boolean;disabled?:boolean}){
  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
   style={({pressed})=>[s.button,dark&&s.dark,{opacity:disabled?.45:1,transform:[{translateY:pressed?3:0}]}]}>

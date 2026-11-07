@@ -12,3 +12,14 @@ export async function readShopGiftCatalog(db,snapshot,signal) {
   }
   return items;
 }
+
+/** Availability is presentation, not purchasing authorization. Scope to this
+ * authenticated pair; never expose other senders' pending gift metadata. */
+export async function readPartnerShopGiftItems(db,snapshot,userId,signal){
+  if(!snapshot.partner?.id||!snapshot.pairVersion)return [];
+  let query=db.from('gifts').select('item_id').eq('sender_id',userId)
+    .eq('recipient_id',snapshot.partner.id).eq('pair_version',snapshot.pairVersion).eq('status','pending').limit(1000);
+  if(typeof query.abortSignal==='function')query=query.abortSignal(signal);
+  const value=await query;if(value.error)throw value.error;
+  return [...new Set((value.data??[]).map(row=>row.item_id))];
+}

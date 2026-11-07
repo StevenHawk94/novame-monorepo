@@ -7,13 +7,13 @@ import { haptics } from './haptics';
 import { LEFT_EDGE_BACK_WIDTH } from './page-edge-gesture';
 import { advanceToyMotion, beginToyTouch, cancelToyTouches, createToyMotion, endToyTouch, hitToy, moveToyTouch,
   feedback as toyFeedback,type ToyGeometry, type ToyHit,type ToyMotion } from './squishy-toy-motion';
-import type {TouchEvent} from '@novame/domain';
+import {TOUCH_RULES,type TouchEvent,type TouchVersion} from '@novame/domain';
 import {beginPlushieGesture,createPlushieGesture,endPlushieGesture,movePlushieGesture} from './plushie-heart-gestures';
 import {createPlushieHearts,plushieHeartEvent,trimPlushieHearts,type HeartSequence} from './plushie-heart-effects';
 import {createTouchHaptics,touchHapticEvent,advanceTouchHaptics,type TouchImpact} from './touch-note-haptics';
 
 export type ToyMotionHandle={hit:(kind:ToyHit)=>void};
-export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onControllerReady,action,interactionScope='toy',onInput,inputStart,inputOffset,inputDuration=60000,onFrame,frameEnabled,readOnly=false,heartMode,heartResume}:{
+export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onControllerReady,action,interactionScope='toy',onInput,inputStart,inputOffset,inputDuration=60000,onFrame,frameEnabled,readOnly=false,heartMode,heartResume,inputVersion=TOUCH_RULES.version}:{
   geometry:ToyGeometry;left:number;top:number;disabled?:boolean;onInteract?:()=>void;
   onControllerReady?:(handle:ToyMotionHandle|null)=>void;action?:{kind:ToyHit;token:number};
   interactionScope?:string;
@@ -21,7 +21,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
   inputOffset?:SharedValue<number>;
   inputDuration?:number;
   onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;readOnly?:boolean;
-  frameEnabled?:SharedValue<boolean>;heartMode?:'daily'|'touch';heartResume?:SharedValue<(HeartSequence&{revision:number})|null>;
+  inputVersion?:TouchVersion;frameEnabled?:SharedValue<boolean>;heartMode?:'daily'|'touch';heartResume?:SharedValue<(HeartSequence&{revision:number})|null>;
 }) {
   const reduced=useReducedMotion();
   const focused=useIsFocused();
@@ -30,7 +30,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
   const state=useSharedValue(createToyMotion(geometry,reduced));
   const motionGeometry=useRef(geometry);
   const clock=useSharedValue(0);
-  const hearts=useSharedValue(createPlushieHearts()),heartClock=useSharedValue(0),body=useSharedValue(createPlushieGesture()),heartRevision=useSharedValue(-1);
+  const hearts=useSharedValue(createPlushieHearts(heartMode==='daily'||inputVersion>=5)),heartClock=useSharedValue(0),body=useSharedValue(createPlushieGesture()),heartRevision=useSharedValue(-1);
   const holdAt=useSharedValue(-1);
   const touchHaptics=useSharedValue(createTouchHaptics());
   const clockReady=useSharedValue(false);
@@ -56,6 +56,12 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
     'worklet';
     return !inputStart||inputStart.value<0||Math.round(clock.value-inputStart.value)+(inputOffset?.value??0)<inputDuration;
   },[inputStart,clock,inputOffset,inputDuration]);
+  const gestureTime=useCallback(()=>{
+    'worklet';
+    // Rub intervals and wire events must use the SAME rounded origin. Rounding
+    // absolute frame timestamps separately can manufacture an extra millisecond.
+    return inputStart&&inputStart.value>=0?Math.max(0,Math.round(clock.value-inputStart.value))+(inputOffset?.value??0):Math.round(clock.value);
+  },[inputStart,inputOffset,clock]);
   const showHeart=useCallback((kind:number,x?:number,y?:number)=>{
     'worklet';if(!heartMode||!beforeEnd())return;
     const b=geometry.bounds,at=clock.value;
@@ -63,7 +69,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
     hearts.modify(s=>{
       const saved=heartResume?.value;
       if(saved&&heartRevision.value!==saved.revision){
-        s.bonks=saved.bonks;s.bonkAt=saved.bonkAt;s.squeezes=saved.squeezes;
+        s.bonks=saved.bonks;s.bonkAt=saved.bonkAt;s.squeezes=saved.squeezes;s.taps=saved.taps??0;s.tapCombo=saved.tapCombo??0;s.tapAt=saved.tapAt??-10000;s.bonkTotal=saved.bonkTotal??0;s.rubReleases=saved.rubReleases??[0,0,0];
         heartRevision.value=saved.revision;
       }
       const logicalTime=inputStart&&inputStart.value>=0?Math.round(at-inputStart.value)+(inputOffset?.value??0):at;
@@ -89,7 +95,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
   const performRecord=useCallback((eventRevision?:number,kind?:ToyHit)=>{
     'worklet';if(running.value&&(eventRevision===undefined||eventRevision===identity.value)){if(kind){
       const k=kind==='squeeze'?4:5,b=geometry.bounds;
-      emitInput(k,0,0,0);showHeart(k,geometry.headX??geometry.baseX,b[1]+(b[3]-b[1])*.43);
+      emitInput(k,0,0,0);showHeart(k,geometry.headX??geometry.baseX,k===5?b[1]:b[1]+(b[3]-b[1])*.43);
     }runOnJS(record)(eventRevision??identity.value);}
   },[identity,record,running,emitInput,showHeart,geometry]);
   const feedback=useCallback((heavy=false)=>{if(!inputObserver.current&&mounted.current&&accepting.current)void (heavy?haptics.medium():haptics.light());},[]);
@@ -106,8 +112,8 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
     setForeground(status==='active');
   });return()=>subscription.remove();},[inputGenerationUI,inputBuffer,clockReady]);
   useEffect(()=>{
-    runOnUI(()=>{'worklet';inputBuffer.value=[];identity.value=revision;body.value=createPlushieGesture();hearts.value=createPlushieHearts();if(running.value)state.modify(value=>{cancelToyTouches(value);return value;},true);})();
-  },[revision,identity,state,running,inputBuffer,body,hearts]);
+    runOnUI(()=>{'worklet';inputBuffer.value=[];identity.value=revision;body.value=createPlushieGesture();hearts.value=createPlushieHearts(heartMode==='daily'||inputVersion>=5);if(running.value)state.modify(value=>{cancelToyTouches(value);return value;},true);})();
+  },[revision,identity,state,running,inputBuffer,body,hearts,heartMode,inputVersion]);
   const frameCallback=useCallback((frame:FrameInfo)=>{
     'worklet';
     if(!running.value)return;
@@ -119,6 +125,16 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
       if(inputStart&&inputStart.value>=0&&clock.value-inputStart.value+(inputOffset?.value??0)>=inputDuration){s.pointers=[];s.next=-1;return s;}
       const effect=advanceTouchHaptics(s,clock.value);if(effect)runOnJS(touchFeedback)(effect,identity.value,inputGenerationUI.value,Date.now());return s;
     },true);}
+    // V5 records a single logical held-Tap beat, independent of OS haptic success.
+    // No backlog burst; Rub takes ownership permanently until this finger lifts.
+    if(onInput&&!readOnly&&heartMode==='touch'&&inputVersion>=5&&beforeEnd()&&body.value.id!==-1&&!body.value.strokes){
+      const at=gestureTime(),tick=Math.floor((at-body.value.downAt)/200);
+      if(tick>body.value.holdTick){
+        const g=body.value,x=(g.x-left)/geometry.scale,y=(g.y-top)/geometry.scale;
+        body.modify(v=>{v.holdTick=tick;v.taps++;v.movingMs=0;v.at=at;return v;},true);
+        emitInput(8,g.id,x,y);showHeart(8,x,y);
+      }
+    }
     // Only Touch Note capture repeats held feedback. Ordinary touches already
     // emit once in beginToyTouch; holding or dragging must not add more bursts.
     if(onInput&&!readOnly&&!heartMode&&state.value.touches.length){
@@ -133,7 +149,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
     if(onFrame){state.modify(value=>{const advance=onFrame(value,frame);if(advance!==false&&value.active)advanceToyMotion(value,frame.timeSincePreviousFrame??0);return value;},true);return;}
     if(!state.value.active)return; // No Canvas updates while idle.
     state.modify(value=>{advanceToyMotion(value,frame.timeSincePreviousFrame??0);return value;},true);
-  },[clock,clockReady,state,running,onFrame,frameEnabled,onInput,lastFlush,flushInput,readOnly,holdAt,feedback,touchHaptics,touchFeedback,identity,inputGenerationUI,inputStart,inputOffset,inputDuration,heartMode,hearts,heartClock,body,beforeEnd]);
+  },[clock,clockReady,state,running,onFrame,frameEnabled,onInput,lastFlush,flushInput,readOnly,holdAt,feedback,touchHaptics,touchFeedback,identity,inputGenerationUI,inputStart,inputOffset,inputDuration,heartMode,hearts,heartClock,body,beforeEnd,inputVersion,gestureTime,emitInput,showHeart,left,top,geometry]);
   const frameDriver=useFrameCallback(frameCallback,false);
   useLayoutEffect(()=>{
     accepting.current=active;
@@ -145,7 +161,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
       // change resets it; ordinary user gestures still reset on foreground.
       if(enabled&&(!readOnly||geometryChanged)){
         state.value=createToyMotion(geometry,reduced);body.value=createPlushieGesture();heartRevision.value=-1;
-        if(heartMode)hearts.value=createPlushieHearts();
+        if(heartMode)hearts.value=createPlushieHearts(heartMode==='daily'||inputVersion>=5);
       }
     })(active);
     frameDriver.setActive(active);
@@ -157,7 +173,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
       // or gesture can still run, but only reads this independent stop flag.
       runOnUI(()=>{'worklet';running.value=false;})();
     };
-  },[active,frameDriver,geometry,reduced,state,running,clockReady,inputGenerationUI,readOnly,touchHaptics,body,hearts,heartMode,heartRevision]);
+  },[active,frameDriver,geometry,reduced,state,running,clockReady,inputGenerationUI,readOnly,touchHaptics,body,hearts,heartMode,heartRevision,inputVersion]);
   useLayoutEffect(()=>{mounted.current=true;return()=>{mounted.current=false;accepting.current=false;};},[]);
   const performHit=useCallback((kind:ToyHit)=>{
     'worklet';
@@ -186,7 +202,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
           const result=beginToyTouch(value,t.id,(t.x-left)/geometry.scale,(t.y-top)/geometry.scale,!heartMode);
           if(result.accepted){
             emitInput(0,t.id,(t.x-left)/geometry.scale,(t.y-top)/geometry.scale);
-            if(heartMode&&beforeEnd())body.modify(s=>{beginPlushieGesture(s,t.id,t.x,t.y,clock.value);return s;},true);
+            if(heartMode&&beforeEnd())body.modify(s=>{beginPlushieGesture(s,t.id,t.x,t.y,gestureTime());return s;},true);
           }
           notify=notify||result.feedback;accepted=accepted||result.accepted;
         }
@@ -206,7 +222,7 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
           if(!held)continue;
           emitInput(1,t.id,x,y);
           if(heartMode&&beforeEnd()&&body.value.id===t.id){
-            let ms=0;body.modify(s=>{ms=movePlushieGesture(s,t.id,t.x,t.y,clock.value);return s;},true);
+            let ms=0;body.modify(s=>{ms=movePlushieGesture(s,t.id,t.x,t.y,gestureTime());return s;},true);
             if(ms){emitInput(7,t.id,ms,0);showHeart(7);}
           }
         }
@@ -222,9 +238,15 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
           const x=(t.x-left)/geometry.scale,y=(t.y-top)/geometry.scale;
           completed++;
           if(heartMode&&body.value.id===t.id){
-            let kind=0;body.modify(s=>{kind=endPlushieGesture(s,t.id,t.x,t.y,clock.value,false);return s;},true);
-            if(kind===6)emitInput(6,t.id,x,y);
-            if(kind)showHeart(kind,x,y);
+            let kind=0,heartX=x,heartY=y;
+            body.modify(s=>{
+              kind=endPlushieGesture(s,t.id,t.x,t.y,gestureTime(),false);
+              // Tap hearts keep touch-down; the Up event retains the release position.
+              if(kind===6){heartX=(s.x-left)/geometry.scale;heartY=(s.y-top)/geometry.scale;}
+              return s;
+            },true);
+            if(kind===6)emitInput(6,t.id,heartX,heartY);
+            if(kind)showHeart(kind,heartX,heartY);
           }
           emitInput(2,t.id,x,y);
         }
@@ -238,6 +260,6 @@ export function useSquishyToy({geometry,left,top,disabled=false,onInteract,onCon
     })
     .onFinalize(()=>{
       'worklet';if(running.value&&state.value.touches.length)state.modify(value=>{for(const t of value.touches)emitInput(3,t.id,t.x,t.y);if(heartMode){body.value=createPlushieGesture();showHeart(3);}cancelToyTouches(value);return value;},true);
-    }),[state,clock,geometry,left,top,disabled,readOnly,feedback,performRecord,running,emitInput,heartMode,beforeEnd,body,showHeart]);
+    }),[state,clock,geometry,left,top,disabled,readOnly,feedback,performRecord,running,emitInput,heartMode,beforeEnd,body,showHeart,gestureTime]);
   return {state,gesture,handle,performHit,record:performRecord,identity,hearts,heartClock,reduced};
 }

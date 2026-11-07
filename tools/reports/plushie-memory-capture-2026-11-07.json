@@ -1,0 +1,72 @@
+{
+  "date": "2026-11-07",
+  "authorization": "用户确认只在内存录制、取消固定100ms进度轮询和500ms检查点落盘，退出未发送从零开始；Send才可靠保存并上传。要求代码运行检查，不做模拟器检查。",
+  "scope": "Touch Note client capture/composer persistence and progress publication only. No wire/server/native changes.",
+  "changes": {
+    "capture": "Bounded existing recorder stores input in RAM; original event sampling/batching,200ms held taps,30s active duration,999 points,8192 events and256KiB remain. No checkpoint callback or periodic full-clip validation/serialization/MMKV write during capture.",
+    "progress": "UI monotonic clock remains per-frame. Only displayed-second changes and terminal completion cross to JS for progress; event input publishes React status only if started/count/seconds actually differ. Necessary input batches are separate from progress polling and do not upload anything.",
+    "preview": "Strict final validation and65LoveFlavor evaluation occur on completion; completed unsent result remains RAM-only.",
+    "lifecycle": "Inactive briefly pauses RAM time/cancels held pointers; background, route blur or process exit abandons unsent capture and result. New entry starts fresh. Generation/scope guards reject callbacks from abandoned instances. Existing recording navigation protection is unchanged.",
+    "legacyCleanup": "Remove older unsubmitted partial checkpoints and ordinary drafts only in the current live scope; preserve queued/blocked/committed outbox records and explicit blocked-send recovery drafts.",
+    "send": "Send directly enqueues the original immutable payload/key in managed storage before optimistic exit or network drain. Removed the extra pre-queue composer draft save. Queue disk failure keeps the result in RAM and sends nothing. Original retry,receipt,quota and blocked recovery semantics remain."
+  },
+  "unchanged": [
+    "ordinary Plushie interactions and private photo cache",
+    "Touch Note gesture,heart feedback,haptic and Rub/Tap counts",
+    "recipient playback/pause/history/read-receipts",
+    "server authorization,economy,quotas and shared Plus",
+    "accepted send immutable payload/day/key and restart/network retry"
+  ],
+  "validation": {
+    "targeted": {
+      "passed": 66,
+      "failed": 0
+    },
+    "realControllerToMemoryRecorderToPlayback": {
+      "passed": 4,
+      "failed": 0,
+      "cases": [
+        "60Hz held Tap ->149points ->same replay count",
+        "120Hz held Tap ->149points ->same replay count",
+        "60Hz Rub/Squeeze/Bonk ->valid clip ->same replay count",
+        "120Hz Rub/Squeeze/Bonk ->valid clip ->same replay count"
+      ]
+    },
+    "progress": {
+      "method": "Deterministic actual recording-component JS/worklet callback harness,not native frames",
+      "durationMs": 30000,
+      "progressCallbacks": 30,
+      "periodicCheckpointWrites": 0,
+      "hotPathCheckpointCopies": 0
+    },
+    "mobileTypeCheck": "passed",
+    "domainIsolation": {
+      "passed": 2173,
+      "failed": 0
+    },
+    "diffCheck": "passed"
+  },
+  "limits": [
+    "No simulator or physical-device tests per user request; automated actual component/controller model tests do not prove real-device frame rate or haptic quality.",
+    "No real-account sends,production API writes or receipt/allowance operations.",
+    "Existing extra frame/gesture processing remains; removing periodic persistence is not a zero-jank guarantee."
+  ],
+  "release": {
+    "metroReload": true,
+    "nativeRebuildRequired": false,
+    "migration": false,
+    "apiDeployment": false,
+    "adminDeployment": false,
+    "appPublished": false
+  },
+  "documentation": "docs/burrow-development-standards.md v1.137",
+  "reviewedSourceHashes": {
+    "apps/mobile/src/components/burrow/plushie-touch-recording.tsx": "dd0452e554412913d772c1e208a155b693e4b5beeef9f2719b8bdafcf065bf1c",
+    "apps/mobile/src/components/burrow/plushie-touch-screen.tsx": "2219db2ffe20e2de93cb1e984d6cf2459bf05ebed4ac9c0c232d2f44ebd259bf",
+    "apps/mobile/src/lib/plushie-touch-store.ts": "d38e6eee256fabc7421bfb31045e1d9b66ebe01b3c37283f0eb62b0085b3e219",
+    "tools/test-plushie-touch-recovery.cjs": "df9f82f4802db139ecfa9a80d750b566ef6eb4ad2de8ed4ed36342c4af69bc2a",
+    "tools/test-plushie-touch-store.cjs": "7cd6ef418a50d6b083497e2217d5aecea094f78634ee4a30a3a35fcfebf58861",
+    "tools/test-plushie-touch-memory.cjs": "cc2e63163368ff4060ca96262622af0e5f8533eb51eaa6c9e1ce45f54157a1aa"
+  },
+  "artifacts": "outputs/plushie-memory-capture-2026-11-07"
+}

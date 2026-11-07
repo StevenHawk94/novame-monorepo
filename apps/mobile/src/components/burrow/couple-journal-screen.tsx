@@ -40,6 +40,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
   const scope=data?`${data.profile.id}:${data.pairVersion??'solo'}`:'',zone=data?.profile.timezone_name??'UTC';
   const currentScope=useRef(scope);currentScope.current=scope;
   const sequence=useRef(0),alive=useRef(true),loaded=useRef(''),seen=useRef(''),leaving=useRef(false),moreRequested=useRef('');
+  const exitRecovery=useRef<ReturnType<typeof setTimeout>|null>(null);
   const prepared=useSyncExternalStore(subscribeCoupleJournalCache,()=>cachedCoupleJournal(scope),()=>null);
   const localSnapshot=prepared??localCoupleJournal(scope,zone);
   const snapshot=useMemo(()=>{
@@ -87,7 +88,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
     if(Platform.OS==='android')return afterUiSettles(reconcile,{delayMs:220});
     reconcile();
   },[focused,scope,version,load]);
-  useEffect(()=>{if(focused)leaving.current=false;},[focused]);
+  useEffect(()=>{if(focused)leaving.current=false;return()=>{if(exitRecovery.current)clearTimeout(exitRecovery.current);};},[focused]);
   // Prepare the next index/body batch before making its arrow actionable.
   useEffect(()=>{if(focused&&view==='history'&&snapshot?.hasMore&&!loadingMore&&moreRequested.current!==snapshot.nextBefore&&(pageIndex+2)*pageSize>=pages.length)void load(true);
   },[focused,view,snapshot?.hasMore,snapshot?.nextBefore,loadingMore,pageIndex,pageSize,pages.length,load]);
@@ -107,6 +108,9 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
     if(view==='detail'){setView('history');setEditor(null);return;}
     if(view==='history'&&!historyPage){setView('today');setEditor(null);return;}
     if(leaving.current)return;leaving.current=true;
+    // An overlapping native modal dismissal can reject a pop. Never retain
+    // a permanent exit latch on the still-visible page; normal pops unmount.
+    exitRecovery.current=setTimeout(()=>{leaving.current=false;},500);
     if(router.canGoBack())router.back();else router.replace('/(main)/(tabs)/burrow');},[full,view,historyPage]);
   useEffect(()=>{if(!focused)return;const sub=BackHandler.addEventListener('hardwareBackPress',()=>{back();return true;});return()=>sub.remove();},[focused,back]);
   const edit=async(page:CoupleJournalPage)=>{
@@ -183,12 +187,12 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
     {view!=='history'&&<Text pointerEvents="none" style={[styles.footer,{bottom:insets.bottom+18}]}>After you both save your answers, a new page will be ready the next day.</Text>}
     <View style={[styles.topBar,{top:insets.top+12}]}><BurrowBackButton light accessibilityLabel="Back" onPress={back} style={Platform.OS==='android'?styles.androidBack:undefined}/><Text pointerEvents="none" style={[styles.topTitle,ROOM_TITLE_STYLE]}>Memories Room</Text>
       {view==='today'?<Pressable accessibilityRole="button" accessibilityLabel="Open journal history" style={styles.historyButton} onPress={openHistory}><Feather name="clock" size={26} color="#FFF0DA"/>{historyDot&&<View style={[styles.dot,styles.historyDot]}/>}</Pressable>:<View/>}</View>
-    <AppModal visible={!!full} transparent animationType="fade" onRequestClose={()=>setFull(null)}>
+    {!!full&&<AppModal visible transparent animationType="fade" onRequestClose={()=>setFull(null)}>
       <View style={styles.modalBackdrop}><Pressable accessibilityRole="button" accessibilityLabel="Close full answer" onPress={()=>setFull(null)} style={StyleSheet.absoluteFillObject}/>
         <View style={[styles.modalCard,{maxHeight:height*.8}]}><View style={styles.cardHeading}><UserAvatar userId={full?.authorId} name={modalPerson?.display_name} avatarUrl={modalPerson?.avatar_url} size={36}/><Text style={styles.name}>{modalPerson?.display_name??'Your person'}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel="Close answer" onPress={()=>setFull(null)} hitSlop={12}><Feather name="x" size={24} color="#633C20"/></Pressable></View>
           <Text style={styles.date}>{full?.updatedAt?new Date(full.updatedAt).toLocaleDateString():''}</Text><ScrollView><Text selectable style={styles.fullBody}>{full?.body}</Text></ScrollView>
-        </View></View></AppModal>
+        </View></View></AppModal>}
   </View>;
 }
 const styles=StyleSheet.create({

@@ -57,9 +57,9 @@ export const HOME_ART_PLACEMENTS: HomeArtPlacement[] = [
   // the Default-Calendula reference size and keep the canvas centered here.
   { key: 'flowers', category: 'vases', slot: 'vase', x: 610, anchorY: TABLE_SURFACE, visibleWidth: 140, canvasWidth: 500 * 140 / 353, anchor: 'bottom' },
 ];
-// All Toy assets share a 512px canvas. Keep Default's existing placement,
-// but use ONE canvas size for every costume, never normalize its silhouette.
-export const HOME_DOLL_PLACEMENT: HomeArtPlacement = { key: 'doll', category: 'couple_dolls', slot: 'couple_doll', x: 335, anchorY: DRESSER_TOP + 15, visibleWidth: 100, canvasWidth: 512 * 100 / 300, anchor: 'bottom' };
+// All refreshed Plushies share a 512px canvas and an offline mid-leg seat anchor.
+// One room scale preserves the normalized top line; feet hang in front of the cabinet.
+export const HOME_DOLL_PLACEMENT: HomeArtPlacement = { key: 'doll', category: 'couple_dolls', slot: 'couple_doll', x: 335, anchorY: DRESSER_TOP, visibleWidth: 100, canvasWidth: 512 * 100 / 300, anchor: 'bottom' };
 // Preserve Classic's reference size, not each frame's outer silhouette width.
 export const HOME_FRAME_PLACEMENT: HomeArtPlacement = { key: 'frame', category: 'frames', slot: 'frame', x: 631, anchorY: 763, visibleWidth: 116, canvasWidth: 500 * 116 / 304, anchor: 'top' };
 export const HOME_LETTER_PLACEMENT: HomeArtPlacement = { key: 'letter', category: 'letter', slot: 'letter', x: 557, anchorY: TABLE_SURFACE, visibleWidth: 71, anchor: 'bottom' };
@@ -74,14 +74,15 @@ const DECOR_REFERENCE_CANVASES: Record<string, readonly [number, number, number]
   rugs: [800, 43, 763], cushions: [800, 58, 746], ladders: [600, 120, 499],
   tables: [500, 44, 456], vases: [500, 74, 427],
 };
-export function homeAnchoredBox(asset: { width: number; height: number; bounds: readonly [number, number, number, number] }, placement: HomeArtPlacement, scale: number) {
+export function homeAnchoredBox(asset: { width: number; height: number; bounds: readonly [number, number, number, number]; surfaceAnchor?: readonly [number, number] }, placement: HomeArtPlacement, scale: number) {
   const [left, top, right, bottom] = asset.bounds;
   const reference = placement.canvasWidth == null ? DECOR_REFERENCE_CANVASES[placement.category] : undefined;
   const canvasWidth = placement.canvasWidth ?? (reference ? reference[0] * placement.visibleWidth / (reference[2] - reference[1]) : undefined);
   const ratio = canvasWidth == null ? placement.visibleWidth / (right - left) : canvasWidth / asset.width;
-  const canvasLeft = reference ? placement.x - reference[1] * canvasWidth! / reference[0]
+  const surface = placement.category === 'couple_dolls' ? asset.surfaceAnchor : undefined;
+  const canvasLeft = surface ? placement.x + placement.visibleWidth / 2 - surface[0] * ratio : reference ? placement.x - reference[1] * canvasWidth! / reference[0]
     : canvasWidth == null ? placement.x - left * ratio : placement.x + placement.visibleWidth / 2 - canvasWidth / 2;
-  const edge = placement.category === 'couple_dolls' || placement.category === 'shelf_decor'
+  const edge = surface && placement.anchor === 'bottom' ? surface[1] : placement.category === 'couple_dolls' || placement.category === 'shelf_decor'
     ? (placement.anchor === 'top' ? 0 : asset.height)
     : (placement.anchor === 'top' ? top : bottom);
   // One category-wide 90% scale, anchored to the existing visible bottom-right.

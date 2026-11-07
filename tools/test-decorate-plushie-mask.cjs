@@ -4,7 +4,7 @@ const source='apps/mobile/src/lib/burrow-art-assets.ts';
 const imports=Object.fromEntries([...fs.readFileSync(source,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)].map(m=>[m[2],path.resolve(path.dirname(source),m[2])]));
 const toys=load(source,imports).BURROW_ART.couple_dolls;
 const jsx=(type,props)=>({type,props}),nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
-test('all 33 Shop/Decorate preview toys use the same clipped photo/placeholder and geometry as placed Home',()=>{
+test('all 45 Shop/Decorate preview toys use the same clipped photo/placeholder and geometry as placed Home',()=>{
  const h=hooks(),asset={source:1,width:500,height:500,bounds:[0,0,500,500]},layout=load('apps/mobile/src/lib/burrow-home-layout.ts');
  const {HomeArtScene}=load('apps/mobile/src/components/burrow/home-art-scene.tsx',{
  ...require('./home-pull-test-mocks.cjs'),...require('./burrow-attention-test-mocks.cjs'),
@@ -35,7 +35,8 @@ test('all 33 Shop/Decorate preview toys use the same clipped photo/placeholder a
 test('the screenshot BBQ Dad gaps are genuine transparent background; clipped geometry cannot paint them',async()=>{
  const {faceMask}=require('./generate-plushie-face-masks.cjs'),{createRequire}=require('node:module');
  const sharp=createRequire(createRequire(path.resolve('apps/api/package.json')).resolve('next/package.json'))('sharp');
- const toy=toys.find(t=>t.name==='BBQ Dad'),{data,info}=await sharp(toy.source).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ const item=require('../catalog/burrow-shop-products.json').products.find(p=>p.id==='placeholder_couple_dolls_02');
+ const toy={...item.art,source:path.resolve('apps/mobile/assets',item.art.file)},{data,info}=await sharp(toy.source).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  const shape=faceMask(data,info.width,info.height,toy.photoBounds);let oldLeak=0;
  const [l,t,r,b]=toy.photoBounds;for(let y=t;y<b;y++)for(let x=l;x<r;x++){
   const p=y*info.width+x;if(data[p*4+3]<16&&!shape.face[p]){oldLeak++;assert.equal(shape.mask[p],0);}

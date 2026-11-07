@@ -9,11 +9,19 @@ const LIMIT=128*1024,TTL=7*86400_000;
 const key=(kind:NotificationCacheKind)=>kNotificationContent.keyFor(kind);
 const owns=(scope:string)=>!!sessionUserId()&&scope.split(':')[0]===sessionUserId();
 export function readNotificationContent<T>(scope:string,kind:NotificationCacheKind,version:string,authorized:boolean):T|null{
+ return readCachedContent<T>(scope,kind,version,authorized);
+}
+/** Same owner/pair/TTL/budget as ready content. A display cache hit is NOT a
+ * notification readiness acknowledgement and must still refresh silently. */
+export function readHistoryDisplayContent<T>(scope:string,kind:'letters'|'moments',authorized:boolean):T|null{
+ return readCachedContent<T>(scope,kind,null,authorized);
+}
+function readCachedContent<T>(scope:string,kind:NotificationCacheKind,version:string|null,authorized:boolean):T|null{
  if(!authorized||!owns(scope))return null;
  try{
   const raw=storage.getString(key(kind));if(!raw||raw.length>LIMIT)return null;
   const record=JSON.parse(raw),age=Date.now()-record.savedAt;
-  return record.schema===1&&record.scope===scope&&record.version===version&&Number.isFinite(age)&&age>=-60_000&&age<TTL
+  return record.schema===1&&record.scope===scope&&(version===null||record.version===version)&&Number.isFinite(age)&&age>=-60_000&&age<TTL
    ?record.value as T:null;
  }catch{return null;}
 }

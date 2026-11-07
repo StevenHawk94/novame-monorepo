@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {load,hooks,deferred,flush}=require('./lifecycle-test-utils.cjs');
+const {load,hooks,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
 const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
 function harness({history=false,canBack=true,width=393,height=852,fontScale=1}={}){
- const h=hooks(),reads=[],routes=[],saved=[],drafts=new Map(),toasts=[],gestures=[],request=deferred();let pageRead=[],identity='me';
+ const time=clock(),h=hooks(),reads=[],routes=[],saved=[],drafts=new Map(),toasts=[],gestures=[],request=deferred();let pageRead=[],identity='me';
  const answer=(id,authorId,body)=>({id,authorId,body,createdAt:'2026-10-24T12:00:00Z',updatedAt:'2026-10-24T12:00:00Z'});
  const today={id:'today',date:'2026-10-24',pageNumber:2,question:'Current question',questionId:'cj_02',answers:[answer('b','you','Their '.repeat(100))]};
  let snapshot={protocol:2,today,history:Array.from({length:8},(_,i)=>({id:'p'+i,pageNumber:i+1,date:'2026-10-23',question:'Past question '+i,answers:[answer('a'+i,'you','Past words')]})),hasMore:false};
@@ -21,16 +21,16 @@ function harness({history=false,canBack=true,width=393,height=852,fontScale=1}={
   '@/lib/burrow-attention':{subscribeAttention:()=>()=>{},attentionRevision:()=>0,unreadBurrowUpdateIds:()=>['p0'],hasJournalHistoryReminder:()=>true,journalRenderedAttentionIds:(_d,p)=>[p.id],markBurrowUpdatesSeen:(_d,_c,ids)=>reads.push(...ids),dismissJournalHistoryReminder(){}},
   '@/lib/notification-content-version':{notificationContentVersion:()=> 'one'},'@/lib/session-lifecycle':{sessionEpoch:()=>1,sessionUserId:()=>identity},'@/lib/burrow-toast':{showBurrowToast:x=>toasts.push(x)},
   '@/lib/room-header-typography':{ROOM_TITLE_STYLE:{}},'@/components/layout/app-modal':{AppModal:'Modal'},'@/components/ui/user-avatar':{UserAvatar:'Avatar'},'./burrow-back-button':{BurrowBackButton:'Back'},'./burrow-image':{Image:'Image'},'../../../assets/burrow-webp/memories-room.webp':'background',
- });
+ },time.globals);
  const render=()=>h.render(()=>CoupleJournalScreen({historyPage:history}));
  const find=(t,label)=>nodes(t).find(n=>n.props?.accessibilityLabel===label);
- return{render,find,h,reads,pageRead,routes,saved,drafts,toasts,gestures,request,setVerified:value=>{data.pairAccessVerified=value;},setIdentity:value=>identity=value,get snapshot(){return snapshot;}};
+ return{render,find,h,time,reads,pageRead,routes,saved,drafts,toasts,gestures,request,setVerified:value=>{data.pairAccessVerified=value;},setIdentity:value=>identity=value,get snapshot(){return snapshot;}};
 }
 test('saved previews truncate without changing original; both answers open full text',()=>{
  const s=harness();let tree=s.render();const text=nodes(tree).find(n=>n.props?.ellipsizeMode==='tail'&&String(n.props.children).startsWith('Their'));
  assert.equal(text.props.numberOfLines,4);s.find(tree,'Read full answer').props.onPress();tree=s.render();
  assert.equal(nodes(tree).find(n=>n.type==='Modal').props.visible,true);assert.ok(nodes(tree).some(n=>n.props?.selectable&&n.props.children===s.snapshot.today.answers[0].body));
- s.find(tree,'Close answer').props.onPress();assert.equal(nodes(s.render()).find(n=>n.type==='Modal').props.visible,false);s.h.unmount();
+ s.find(tree,'Close answer').props.onPress();assert.equal(nodes(s.render()).find(n=>n.type==='Modal'),undefined);s.h.unmount();
 });
 test('typing keeps draft, immediate Save queues without waiting and only own answer has Edit',async()=>{
  const s=harness();let tree=s.render();assert.equal(s.find(tree,'Edit your answer'),undefined);
@@ -54,7 +54,7 @@ test('History is paginated, opens page detail, and never acknowledges Today behi
 test('switching identity immediately hides an open private answer before effects run',()=>{
  const s=harness();let tree=s.render();s.find(tree,'Read full answer').props.onPress();tree=s.render();
  assert.equal(nodes(tree).find(n=>n.type==='Modal').props.visible,true);s.setIdentity('other');tree=s.render();
- assert.equal(nodes(tree).find(n=>n.type==='Modal').props.visible,false);s.h.unmount();
+ assert.equal(nodes(tree).find(n=>n.type==='Modal'),undefined);s.h.unmount();
 });
 test('Today and History share artwork-aligned bounds and native root resize cannot push them off the paper',()=>{
  const geometry=load('apps/mobile/src/lib/memories-room-layout.ts');
@@ -83,4 +83,9 @@ test('cached question and own answer remain visible before verification; hidden 
  assert.ok(nodes(tree).some(n=>n.props?.children===h.snapshot.today.question));
  assert.ok(!nodes(tree).some(n=>typeof n.props?.children==='string'&&n.props.children.startsWith('Their')));
  h.setVerified(true);assert.ok(nodes(h.render()).some(n=>typeof n.props?.children==='string'&&n.props.children.startsWith('Their')));h.h.unmount();
+});
+
+test('a rejected native pop cannot permanently latch Memories Back; normal double presses stay deduplicated',()=>{
+ const s=harness();const back=()=>s.find(s.render(),'Back').props.onPress();back();back();assert.deepEqual(s.routes,['back']);
+ s.time.advance(500);back();assert.deepEqual(s.routes,['back','back']);s.h.unmount();assert.equal(s.time.timers.size,0);
 });

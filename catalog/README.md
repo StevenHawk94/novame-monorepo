@@ -64,6 +64,12 @@ unexpected geometry. API builds and supported local EAS commands also check it.
 Admin authoring builds run the same sync. Legacy art/service generation commands
 now delegate here instead of assigning IDs or rewriting applied migrations.
 
+## Approved Plushie refresh (2026-11-07)
+
+45 current styles use offline-normalized 512×512 transparent canvases with a shared top line and `surfaceAnchor: [256,416]`. Keep original aspect ratios and costume whites; only clean the enclosed face window and its connected near-white seam. The common Home/Partner/Decorate renderer anchors the mid-leg point to the cabinet top. Rebuild face masks whenever the artwork changes.
+
+Same-name/default styles retain 22 permanent IDs; 23 new styles receive UUID IDs. Archive verified original bytes for 11 missing styles and retain their identities/history. Pink Bunny remains free; other active Plushies seed at 200. Existing Plus/tradability are preserved and new styles are non-Plus. The approval and frozen pre-refresh fixtures protect all other categories and published support sets. Limited migration 315 updates only Plushie presentation/prices and adds the precise new capability set; never run broad catalog publication for this refresh. Client artwork requires Reload/new binary; API/Admin deployment cannot change an installed App bundle.
+
 ## Publication and compatibility
 
 This prepares one catalog publication, not an unapproved production deployment.

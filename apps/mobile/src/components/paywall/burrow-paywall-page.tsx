@@ -10,15 +10,16 @@ import { trialDurationText, perUserMonthlyPrice } from '@/lib/paywall-presentati
 import { BackIcon } from '../burrow/burrow-back-button';
 
 export const PAYWALL_BENEFITS = [
-  { title: 'Free Plus for your partner', description: 'One subscription unlocks Plus for both of you!', icon: require('../../../assets/burrow-webp/paywall/01_Heart.webp') },
+  { title: 'Free Plus for your partner', description: 'One subscription unlocks Plus for both of you!', icon: require('../../../assets/burrow-webp/paywall/01_Crown.webp') },
   { title: 'Daily coin rewards', description: 'Earn 50 coins every day you log in', icon: require('../../../assets/burrow-webp/paywall/02_Heart_Coin.webp') },
-  { title: 'Share more love', description: 'Send 6x more affection every day.', icon: require('../../../assets/burrow-webp/paywall/03_Kiss.webp') },
-  { title: 'Tame more monsters', description: "Tame more monsters each day.", icon: require('../../../assets/burrow-webp/paywall/04_Monster.webp') },
-  { title: 'Shorter adventures', description: 'Get back from the burrow faster', icon: require('../../../assets/burrow-webp/paywall/05_Shovel.webp') },
-  { title: 'Exclusive items, games and surprises', description: 'Enjoy more ways to get cozy and grow closer', icon: require('../../../assets/burrow-webp/paywall/06_Gift.webp') },
-  { title: 'Forever photo storage', description: 'Keep every photo safely stored', icon: require('../../../assets/burrow-webp/paywall/07_Photo.webp') },
-  { title: 'More background music', description: 'Unlock extra tunes to set the mood at home', icon: require('../../../assets/burrow-webp/paywall/08_Music.webp') },
-  { title: 'Shape your home', description: 'Join the queue and help us bring your favorite furniture into the app', icon: require('../../../assets/burrow-webp/paywall/09_Sofa.webp') },
+  { title: 'Make them feel your love', description: 'Send Touch Notes every day.', icon: require('../../../assets/burrow-webp/paywall/03_Heart.webp') },
+  { title: 'Share more love', description: 'Send 6x more affection every day.', icon: require('../../../assets/burrow-webp/paywall/04_Kiss.webp') },
+  { title: 'Tame more monsters', description: "Tame more monsters each day.", icon: require('../../../assets/burrow-webp/paywall/05_Monster.webp') },
+  { title: 'Shorter adventures', description: 'Get back from the burrow faster', icon: require('../../../assets/burrow-webp/paywall/06_Shovel.webp') },
+  { title: 'Exclusive items, games and surprises', description: 'Enjoy more ways to get cozy and grow closer', icon: require('../../../assets/burrow-webp/paywall/07_Gift.webp') },
+  { title: 'Forever photo storage', description: 'Keep every photo safely stored', icon: require('../../../assets/burrow-webp/paywall/08_Photo.webp') },
+  { title: 'More background music', description: 'Unlock extra tunes to set the mood at home', icon: require('../../../assets/burrow-webp/paywall/09_Music.webp') },
+  { title: 'Shape your home', description: 'Join the queue and help us bring your favorite furniture into the app', icon: require('../../../assets/burrow-webp/paywall/10_Sofa.webp') },
 ] as const;
 const WORDMARK = require('../../../assets/burrow-webp/onboarding-pages/ob1-1.webp');
 const BUNNY = require('../../../assets/burrow-webp/onboarding-pages/ob1.webp');

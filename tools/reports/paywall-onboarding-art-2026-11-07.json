@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-07",
+  "scope": "Paywall benefit artwork/copy and Onboarding artwork/order only",
+  "changes": {
+    "paywall": {
+      "benefits": 10,
+      "firstIcon": "01_Crown.webp",
+      "thirdBenefit": {
+        "title": "Make them feel your love",
+        "description": "Send Touch Notes every day.",
+        "icon": "03_Heart.webp"
+      },
+      "onboardingReadyImageCount": "PAYWALL_BENEFITS.length + 1"
+    },
+    "onboarding": {
+      "order": [
+        "start",
+        "decorate",
+        "toy",
+        "surprise",
+        "affection",
+        "games",
+        "explore"
+      ],
+      "surprise": {
+        "image": "ob4.webp",
+        "title": "Drop in on their screen"
+      },
+      "affection": {
+        "image": "ob5.webp",
+        "title": "Send love"
+      },
+      "updatedArtwork": [
+        "ob4.webp",
+        "ob5.webp",
+        "ob6.webp"
+      ],
+      "headingEmBudget": 11.3
+    }
+  },
+  "validation": {
+    "focused": {
+      "command": "node --test tools/test-unified-paywall.cjs tools/test-onboarding-feature-layout.cjs tools/test-onboarding-preload.cjs tools/test-mobile-asset-references.cjs",
+      "passed": 94,
+      "failed": 0,
+      "log": "/private/tmp/paywall-onboarding-focused.log"
+    },
+    "domain": {
+      "command": "pnpm test:domain-isolation",
+      "passed": 2173,
+      "failed": 0,
+      "log": "/private/tmp/paywall-onboarding-domain.log"
+    },
+    "types": {
+      "command": "pnpm --dir apps/mobile exec tsc --noEmit",
+      "exitCode": 0,
+      "log": "/private/tmp/paywall-onboarding-types.log"
+    },
+    "diffCheck": "passed",
+    "simulators": "not run; code-based component/layout, flow and asset checks only"
+  },
+  "release": {
+    "metro": "Reload",
+    "nativeRebuildRequired": false,
+    "apiOrMigrationRequired": false,
+    "deployed": false,
+    "appPublished": false
+  },
+  "preserved": [
+    "subscription eligibility and native purchase/restore",
+    "pairing/notification and post-onboarding routing",
+    "unrelated existing uncommitted changes"
+  ]
+}

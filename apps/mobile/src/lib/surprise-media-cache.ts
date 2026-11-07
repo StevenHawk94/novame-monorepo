@@ -36,7 +36,7 @@ export function pinSurpriseMedia(user:string,pair:string,id:string) {
   const token=`${user}:${pair}:${id}`,epoch=sessionEpoch();pinned.set(token,(pinned.get(token)??0)+1);return()=>{if(epoch!==sessionEpoch())return;const count=(pinned.get(token)??1)-1;if(count>0)pinned.set(token,count);else pinned.delete(token);};
 }
 async function complete(media:SurpriseMedia) {
-  const infos=await Promise.all([media.photoUrl,media.audioUrl,portraitPath(media.photoUrl)].map(uri=>FS.getInfoAsync(uri)));
+  const infos=await Promise.all([...new Set([media.photoUrl,media.audioUrl,portraitPath(media.photoUrl)])].map(uri=>FS.getInfoAsync(uri)));
   return infos.slice(0,2).every(info=>info.exists && !info.isDirectory && info.size>0)
     ? infos.reduce((sum,info)=>sum+(info.exists&&!info.isDirectory?info.size:0),0) : 0;
 }
@@ -56,7 +56,7 @@ async function remember(user:string,pair:string,id:string,bytes:number,epoch:num
   storage.set(key(user,pair),JSON.stringify(entries));
   await Promise.all(removing.map(old=>{
     const file=paths(user,pair,old),token=`${user}:${pair}:${old}`;
-    const task=Promise.all([file.photoUrl,file.audioUrl,portraitPath(file.photoUrl)].map(uri=>FS.deleteAsync(uri,{idempotent:true})))
+    const task=Promise.all([...new Set([file.photoUrl,file.audioUrl,portraitPath(file.photoUrl)])].map(uri=>FS.deleteAsync(uri,{idempotent:true})))
       .then(()=>{}).finally(()=>{if(evictions.get(token)===task)evictions.delete(token);});
     evictions.set(token,task);return task;
   }));
@@ -83,6 +83,11 @@ export function resolveSurpriseMedia(user:string,pair:string,id:string,links:()=
     if(!bytes){
       const signed=await links();
       await Promise.all([[signed.photoUrl,local.photoUrl],[signed.audioUrl,local.audioUrl]].map(async([url,to])=>{
+        // Repair the missing member only. A healthy immutable photo/audio
+        // stays locally usable even if the other member needs a signed URL.
+        const existing=await FS.getInfoAsync(to);
+        if(existing.exists&&!existing.isDirectory&&existing.size>0)return;
+        if(!allowed(user,pair,epoch))throw Error('session_changed');
         const temporary=`${to}.${randomUUID()}.part`;let accepting=true;
         const downloadTask=FS.createDownloadResumable(url,temporary,{sessionType:FS.FileSystemSessionType.BACKGROUND});
         const scopeKey=`${user}:${pair}`,active=downloads.get(scopeKey)??new Set();active.add(downloadTask);downloads.set(scopeKey,active);
@@ -139,7 +144,7 @@ export async function clearSurpriseMediaScope(user:string,pair:string) {
 export async function invalidateSurpriseMedia(user:string,pair:string,id:string){
   if(!valid(user,pair,id)||!SURPRISE_MEDIA_DIRECTORY)return;
   const entries=index(user,pair);delete entries[id];storage.set(key(user,pair),JSON.stringify(entries));
-  const files=paths(user,pair,id);await Promise.all([files.photoUrl,files.audioUrl,portraitPath(files.photoUrl)].map(uri=>FS.deleteAsync(uri,{idempotent:true})));
+  const files=paths(user,pair,id);await Promise.all([...new Set([files.photoUrl,files.audioUrl,portraitPath(files.photoUrl)])].map(uri=>FS.deleteAsync(uri,{idempotent:true})));
 }
 /** Free history trims only completed archive media, never draft/outbox files.
  * Active playback retains its pin; a later reconciliation removes it. */
@@ -149,7 +154,7 @@ export async function pruneSurpriseMedia(user:string,pair:string,keep:ReadonlySe
   const entries=index(user,pair),removed:string[]=[];
   for(const id of Object.keys(entries))if(!keep.has(id)&&!pinned.has(`${user}:${pair}:${id}`)){delete entries[id];removed.push(id);}
   storage.set(key(user,pair),JSON.stringify(entries));
-  await Promise.all(removed.map(id=>{const media=paths(user,pair,id);return Promise.all([media.photoUrl,media.audioUrl,portraitPath(media.photoUrl)].map(uri=>FS.deleteAsync(uri,{idempotent:true})));}));
+  await Promise.all(removed.map(id=>{const media=paths(user,pair,id);return Promise.all([...new Set([media.photoUrl,media.audioUrl,portraitPath(media.photoUrl)])].map(uri=>FS.deleteAsync(uri,{idempotent:true})));}));
 }
 export const portraitPath=(photo:string)=>photo.replace(/\.jpg$/,'.portrait.png');
 export async function rememberSurprisePortrait(user:string,pair:string,id:string){

@@ -21,11 +21,11 @@ test('new content notices require v3 devices; earlier notifications keep their e
  }
 });
 test('Touch Note delivery uses authoritative message protocol, never sends a newer clip to older devices or guesses unknown protocols',async()=>{
- for(const touchVersion of [1,2,3,4])for(const deviceTouchVersion of [1,2,3,4]){
+ for(const touchVersion of [1,2,3,4,5])for(const deviceTouchVersion of [1,2,3,4,5]){
   const h=fixture({type:'plushie_touch',touchVersion,deviceTouchVersion});await h.run();assert.equal(h.sends.length,deviceTouchVersion>=touchVersion?1:0);
   assert.ok(h.filters.some(([k,op,v])=>k==='plushie_touch_version'&&op==='gte'&&v===touchVersion));
  }
- const h=fixture({type:'plushie_touch',touchVersion:5});await h.run();assert.equal(h.sends.length,0);
+ const h=fixture({type:'plushie_touch',touchVersion:6});await h.run();assert.equal(h.sends.length,0);
  assert.ok(h.writes.some(w=>w.patch.last_error==='unsupported_touch_version'));
 });
 test('delivery-time disabled category is final and never reaches Expo; transport failure remains retryable',async()=>{

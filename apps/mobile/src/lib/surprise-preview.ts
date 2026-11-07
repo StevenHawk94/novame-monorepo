@@ -8,6 +8,7 @@ import { sessionEpoch, subscribeSessionIdentity } from './session-lifecycle';
 import { afterUiSettles } from './ui-idle';
 import {headSurpriseAnimation} from '@novame/domain';
 import {normalizeMetroAssetUri} from './metro-asset-uri';
+import {prepareSurpriseBitmap} from './prepared-surprise-bitmap';
 
 const ready=new Map<string,string>(),flights=new Map<string,Promise<string>>();
 const key=(frame:string,photo?:string)=>JSON.stringify([frame,photo??'default']);
@@ -18,7 +19,7 @@ const bundledDefault=(_frame:string)=>{const uri=Image.resolveAssetSource(SURPRI
 export function prepareSurprisePreview(frame:string,photo?:string):Promise<string>{
   if(!/^[a-z_]+$/.test(frame))return Promise.reject(Error('invalid_frame'));
   const token=key(frame,photo),cached=ready.get(token);
-  if(cached)return prepareBurrowImages([{uri:cached}],512).then(()=>cached);
+  if(cached)return (headSurpriseAnimation(frame)?prepareSurpriseBitmap(cached):prepareBurrowImages([{uri:cached}],512)).then(()=>cached);
   const pending=flights.get(token);if(pending)return pending;
   const epoch=sessionEpoch(),source=photo??Image.resolveAssetSource(SURPRISE_DEFAULT_FACE)?.uri;
   if(!source)return Promise.reject(Error('portrait_not_ready'));
@@ -28,7 +29,8 @@ export function prepareSurprisePreview(frame:string,photo?:string):Promise<strin
     const uri=(headSurpriseAnimation(frame)?photo??bundledDefault(frame):undefined)||(!photo&&bundledDefault(frame))||(photo&&!SURPRISE_FRAME_OPTIONS.some(option=>option.id===frame)?photo:
       await renderSurprisePortrait(frame,source,()=>epoch===sessionEpoch(),destination(frame,photo),!photo));
     if(!uri)throw Error('portrait_not_ready');
-    await prepareBurrowImages([{uri}],512);
+    if(headSurpriseAnimation(frame))await prepareSurpriseBitmap(uri);
+    else await prepareBurrowImages([{uri}],512);
     if(epoch!==sessionEpoch())throw Error('session_changed');
     ready.set(token,uri);while(ready.size>40)ready.delete(ready.keys().next().value!);
     return uri;

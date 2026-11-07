@@ -5,7 +5,7 @@ import { readRewardWallet } from '@/lib/burrow-reward-wallet.mjs'
 import { readBurrowAttention } from '@/lib/burrow-attention.mjs'
 import { settleBootstrapAdventure } from '@/lib/adventure-bootstrap.mjs'
 import { projectFriendVisitBootstrap } from '@/lib/burrow-friend-visits.mjs'
-import { readShopGiftCatalog } from '@/lib/burrow-shop-gifts.mjs'
+import { readShopGiftCatalog, readPartnerShopGiftItems } from '@/lib/burrow-shop-gifts.mjs'
 import { projectShopCatalog } from '@/lib/shop-catalog-release.mjs'
 import {personalRooms} from '@/lib/personal-room-contract.mjs'
 import {projectEconomicCalendar} from '@/lib/economic-calendar-contract.mjs'
@@ -101,7 +101,7 @@ export async function GET(request) {
     if (snapshot && !snapshot.error) {
       // Independent supplementary reads share ONE round trip window. Care
       // used to block bonus/collection/wallet/photo reads from even starting.
-      const [bonus, collection, coinState, photoUsage, care, giftCatalog, character, roomCare] = await timing.read('supplements', () => Promise.all([
+      const [bonus, collection, coinState, photoUsage, care, giftCatalog, character, roomCare, partnerGiftItems] = await timing.read('supplements', () => Promise.all([
         supplement(signal => boundedQuery(db.rpc('daily_plus_bonus_state_v1', { p_user_id: userId }), signal)),
         supplement(signal => boundedQuery(db.rpc('adventure_collection_v2', { p_user_id: userId }), signal)),
         supplement(signal => readRewardWallet(db, userId, signal)),
@@ -115,6 +115,7 @@ export async function GET(request) {
         supplement(signal => readShopGiftCatalog(db, snapshot, signal)),
         supplement(() => readCharacterState(db,userId,snapshot,request)),
         careV2Capable(request)?supplement(signal=>readRoomCare(db,userId,snapshot,signal)):Promise.resolve(null),
+        supplement(signal=>readPartnerShopGiftItems(db,snapshot,userId,signal)),
       ]))
       if (care) snapshot = { ...snapshot, lastCareAt: { food: care[0].data?.[0]?.created_at || null,
         water: care[1].data?.[0]?.created_at || null } }
@@ -127,6 +128,7 @@ export async function GET(request) {
       if (photoUsage?.data && !photoUsage.data.error) snapshot = { ...snapshot, photoUsage: photoUsage.data,
         ...(photoUsage.data.doll?.unlimited === true ? { dollChangeUsed: false, dollPhotoChangesUsed: [], dollPhotoChangeTargetsUsed: [] } : {}) }
       if (giftCatalog) snapshot = { ...snapshot, giftCatalog }
+      if (partnerGiftItems) snapshot = { ...snapshot, partnerGiftItemIds: partnerGiftItems }
       if(character){
         snapshot={...snapshot,...character}
         // A join may commit between the core read and this small supplement.

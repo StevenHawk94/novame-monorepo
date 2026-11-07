@@ -182,10 +182,10 @@ export default function RoomInteractionScreen(){
       {!ownToy||!toyPhoto?<View style={toyPhoto?undefined:styles.toyPreview}><DollPhotoPreview asset={toy} photo={toyPhoto} room style={{width:size,height:size,alignSelf:'center'}} artStyle={artStyle}
         onEditPhoto={openToyPhotoChoice} label={ownToy?'Add plushie photo':`Change ${partnerName}'s plushie photo`}/></View>:LocalizedToy?<LocalizedToy key={slots.couple_doll?.stable_id} asset={toy} photo={toyPhoto} size={size} artStyle={artStyle}
         containerStyle={{width:size,height:touchBody*.73}} actionsStyle={{position:'absolute',top:touchBody*.73-insets.bottom-102,left:28-(width-size)/2,width:width-56}}
-        onInteract={()=>recordToy()} showActions={!!toyPhoto} heartMode="daily" interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>
+        onInteract={()=>recordToy()} showActions={!!toyPhoto} heartMode="daily" textureScope={`room-photo:${toyPhoto?.ownerId}:${toyPhoto?.toyId}`} interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>
         :<InteractiveDoll key={slots.couple_doll?.stable_id} asset={toy} photo={toyPhoto} style={{width:size,height:size,alignSelf:'center'}} artStyle={artStyle}
          containerStyle={{width:size,height:touchBody*.73}} actionsStyle={{position:'absolute',top:touchBody*.73-insets.bottom-102,left:28-(width-size)/2,width:width-56}}
-         onInteract={()=>recordToy()} showActions={!!toyPhoto} heartEffects interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>}
+         onInteract={()=>recordToy()} showActions={!!toyPhoto} heartEffects anchorPulls interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>}
       </View>
       {!toyPhoto&&<Text style={[styles.toySubtitle,styles.toyEmptySubtitle]}>{ownToy?'Add your babe’s face and give them a squeeze.':`Add your face so ${partnerName} can give you a squeeze.`}</Text>}
       {(!ownToy||!toyPhoto)&&<View style={[styles.toyButtons,toyPhoto&&{position:'absolute',bottom:24,left:28,right:28}]}><Button label={toyPhoto?'Change Photo':'Add Photo'} onPress={openToyPhotoChoice}/></View>}

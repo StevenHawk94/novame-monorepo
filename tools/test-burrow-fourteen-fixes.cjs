@@ -2,6 +2,7 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,hooks,clock,flush}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props)=>({type,props});
 const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
+const TOUCH_VERSION=load('packages/domain/src/plushie-touch.ts').TOUCH_RULES.version;
 test('pair receipt returns profiles/version without waiting for supplementary entitlement reconciliation',async()=>{
  const tasks=[],calls=[],target={id:'them',display_name:'Sam',avatar_url:'avatar'};
  const db={from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:target})}),rpc:async(name)=>{calls.push(name);return {data:name==='pair_immediately'?{success:true}:{userId:'me',partnerId:'them',pairVersion:'a'.repeat(32)}};}};
@@ -27,7 +28,7 @@ test('vibration confirmation survives process reload, is account isolated, and i
  assert.equal(restarted.touchVisualOnly(null),false);platform.isPad=true;assert.equal(restarted.touchVisualOnly(null),true);
  platform.OS='android';assert.equal(restarted.touchVisualOnly({hasVibrator:false}),true);assert.equal(restarted.touchVisualOnly({hasVibrator:true}),false);
 });
-function entryHarness({seen=false,remaining=1,meta=true,version=3,sameDomain=true,sendAllowed,sendHasPlus,paired=true}={}){
+function entryHarness({seen=false,remaining=1,meta=true,version=TOUCH_VERSION,sameDomain=true,sendAllowed,sendHasPlus,paired=true}={}){
  const h=hooks(),time=clock(),routes=[];let focused=true,scope='A:B:pair';
  const state={scope,meta:meta?{version,sameDomain,remaining,hasPlus:false,sendAllowed,sendHasPlus}:null};
  const {TouchNoteEntry}=load('apps/mobile/src/components/burrow/touch-note-entry.tsx',{
@@ -62,7 +63,7 @@ test('quota upgrade returns to original Plushie without auto-recording, and dism
  slow.state.meta={version:2,sameDomain:true,remaining:1};slow.render();assert.equal(slow.routes.length,0);slow.h.unmount();
 });
 test('not-ready copy is protocol/domain readiness, distinct from loading and exhausted quota',()=>{
- for(const settings of [{version:1},{version:2},{sameDomain:false}]){
+ for(const settings of [{version:1},{version:2},{version:TOUCH_VERSION-1},{version:TOUCH_VERSION+1},{sameDomain:false},{sameDomain:true,sendAllowed:false}]){
   const q=entryHarness(settings);q.press('Touch Note');
   assert.ok(nodes(q.render()).some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));
   assert.equal(q.routes.length,0);q.press('Retry');assert.equal(q.routes.length,0);q.h.unmount();
@@ -72,6 +73,19 @@ test('not-ready copy is protocol/domain readiness, distinct from loading and exh
  const quota=entryHarness({remaining:0});quota.press('Touch Note');
  assert.ok(nodes(quota.render()).some(n=>n.props.label==='Get Plus'));
  assert.ok(!nodes(quota.render()).some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));quota.h.unmount();
+});
+test('current protocol refresh replaces an obsolete not-ready error without resetting quota or bypassing the intro',()=>{
+ const q=entryHarness({version:TOUCH_VERSION-1,sameDomain:false,sendAllowed:true});q.press('Touch Note');
+ assert.ok(nodes(q.render()).some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));
+ q.state.meta={...q.state.meta,version:TOUCH_VERSION};q.render();
+ const tree=nodes(q.render());assert.ok(tree.some(n=>n.props.label==='Start'));
+ assert.ok(!tree.some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));
+ assert.equal(q.state.meta.remaining,1);assert.equal(q.routes.length,0);
+ q.press('Start');assert.equal(q.routes.length,1);q.h.unmount();
+});
+test('metadata from another identity/relationship cannot authorize the current entry',()=>{
+ const q=entryHarness({seen:true,sameDomain:false,sendAllowed:true});q.state.scope='other:pair';q.press('Touch Note');
+ assert.equal(q.routes.length,0);assert.ok(nodes(q.render()).some(n=>n.props.children==='Checking your allowance…'));q.h.unmount();
 });
 test('server-approved transport opens only the normal intro/recorder; cross-domain quota and own-Plus copy remain authoritative',()=>{
  const q=entryHarness({sameDomain:false,sendAllowed:true});q.press('Touch Note');

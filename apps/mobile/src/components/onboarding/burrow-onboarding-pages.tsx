@@ -11,7 +11,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import Svg, { Path } from 'react-native-svg';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BurrowPaywallPage } from '@/components/paywall/burrow-paywall-page';
+import { BurrowPaywallPage, PAYWALL_BENEFITS } from '@/components/paywall/burrow-paywall-page';
 import type { StoreSubscriptionPricing } from '@/lib/iap';
 import { ONBOARDING_ART, ONBOARDING_CREAM as cream, ONBOARDING_INK as ink, ONBOARDING_FEATURES, ONBOARDING_FLOW, onboardingMetrics, onboardingFeatureMetrics, onboardingWelcomeMetrics, type OnboardingStep } from '@/lib/burrow-onboarding-design';
 import { OnboardingImage, OnboardingPage, OnboardingPager } from './onboarding-pager';
@@ -153,7 +153,7 @@ export function BurrowOnboardingPages(p: BurrowOnboardingProps) {
         <PairingCompletionPage enabled={p.step==='pairing-success'} partner={p.partner??{name:'your partner'}} selfPhotoUri={p.photoUri} self={{userId:p.selfUserId??undefined,name:p.firstName}}
           origin="onboarding" onInvalidated={()=>p.go('pairing')} pairVersion={p.pairingPresentation?.pairVersion} confirmedPresentation={p.pairingPresentation} onContinue={()=>p.go('paywall')}/>
       </OnboardingPage>
-      <OnboardingPage id="paywall" imageCount={10}>
+      <OnboardingPage id="paywall" imageCount={PAYWALL_BENEFITS.length + 1}>
         <BurrowPaywallPage phase="benefits" imageComponent={OnboardingImage} pricing={p.pricing} priceError={p.priceError} plan={p.plan} onSelectPlan={p.setPlan}
           onClose={p.finish} onBack={() => p.go('paywall')} onContinue={p.tryFree} onPurchase={p.purchase}
           onRestore={p.restore} onRetry={p.retryPrices} openingPlans={p.openingPlans} purchasing={p.purchasing} restoring={p.restoring} closing={p.finishing}/>

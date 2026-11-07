@@ -351,10 +351,17 @@ export function claimShopGiftLocally(giftId:string,replace=false) {
   giftClaims.enqueue({gift,itemId:item.stable_id,slot,replace:replace&&!!slot,previousItemId});
 }
 let shopAuthorized=false;
+const confirmedOutgoingGifts=new Map<string,{scope:string;itemId:string}>();
+const giftScope=(data:MajorUpdateBootstrap)=>`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`;
 function projectPendingShopPurchases(data:MajorUpdateBootstrap):MajorUpdateBootstrap {
   if(!Array.isArray(data.inventory))return data;
   const pending=catalogPurchases.pending();
-  if(!pending.length&&!data.inventory.some(row=>row.source==='purchase-preview'))return data;
+  const pendingGiftItemIds=[...new Set([
+    ...pending.filter(row=>row.owner===data.profile.id&&row.payload.recipientId===data.partner?.id
+      &&row.payload.partnerId===data.partner?.id&&row.payload.pairVersion===(data.pairVersion??null)).map(row=>String(row.payload.itemId)),
+    ...[...confirmedOutgoingGifts.values()].filter(row=>row.scope===giftScope(data)).map(row=>row.itemId),
+  ])];
+  if(!pending.length&&!data.inventory.some(row=>row.source==='purchase-preview'))return {...data,pendingGiftItemIds};
   const inventory=data.inventory.filter(row=>row.source!=='purchase-preview');
   for(const row of pending){
     const p=row.payload;
@@ -362,7 +369,7 @@ function projectPendingShopPurchases(data:MajorUpdateBootstrap):MajorUpdateBoots
     if(!inventory.some(item=>item.owner_id===data.profile.id&&item.item_id===p.itemId))
       inventory.push({id:`purchase-preview:${row.id}`,owner_id:data.profile.id,item_id:String(p.itemId),source:'purchase-preview'});
   }
-  return {...data,inventory};
+  return {...data,inventory,pendingGiftItemIds};
 }
 const catalogPurchases=createCoinOperationQueue({
   allowPurchases:true,
@@ -383,12 +390,18 @@ const catalogPurchases=createCoinOperationQueue({
   confirm:(row,receipt)=>{
     settleCoinSpend(`shop-item:${row.id}`,receipt.coinState?.wallet,receipt.coinState);
     if(row.payload.recipientId===sessionUserId())confirmBurrowPurchaseLocally(String(row.payload.itemId),row.owner,receipt.purchaseId);
+    else if(state.data&&row.owner===state.data.profile.id&&row.payload.recipientId===state.data.partner?.id
+      &&row.payload.pairVersion===(state.data.pairVersion??null)){
+      confirmedOutgoingGifts.set(row.id,{scope:giftScope(state.data),itemId:String(row.payload.itemId)});
+      publish({data:{...state.data,partnerGiftItemIds:[...new Set([...(state.data.partnerGiftItemIds??[]),String(row.payload.itemId)])]}});persistWhenIdle();
+    }
     void trackItemPurchaseForRating(Promise.resolve(receipt),row.id,undefined,true);
     scheduleBurrowRefresh();
   },
   reject:(row,error)=>{
     rejectCoinSpend(`shop-item:${row.id}`);
     showCoinPurchaseNotice(errorCode(error)==='insufficient_balance'?'Not enough coins. Your purchase was not completed.'
+      :errorCode(error)==='already_owned'?'This item is already owned or waiting to be claimed. No coins were charged.'
       :errorCode(error)==='price_changed'?'The price changed. Review the price and try again.'
       :'Purchase could not be completed. Please try again later.');
     scheduleBurrowRefresh();
@@ -404,7 +417,10 @@ export function enqueueBurrowPurchase(itemId:string,recipientId:string,expectedP
   const data=state.data;if(!data||data.profile.id!==sessionUserId())throw Error('session_changed');
   if(!Number.isSafeInteger(expectedPrice)||expectedPrice<=0)throw Error('invalid_request');
   if(![data.profile.id,data.partner?.id].includes(recipientId))throw Error('pair_changed');
-  if(catalogPurchases.pending().some(row=>row.payload.itemId===itemId&&row.payload.recipientId===recipientId))return;
+  if(catalogPurchases.pending().some(row=>row.owner===data.profile.id&&row.payload.itemId===itemId&&row.payload.recipientId===recipientId
+    &&row.payload.partnerId===(data.partner?.id??null)&&row.payload.pairVersion===(data.pairVersion??null)))return;
+  if(data.inventory.some(row=>row.owner_id===recipientId&&row.item_id===itemId)
+    ||recipientId===data.partner?.id&&(data.partnerGiftItemIds?.includes(itemId)||data.pendingGiftItemIds?.includes(itemId)))throw Error('already_owned');
   if(expectedPrice>(getCoinRewardSnapshot()?.balance??data.wallet.balance))throw Error('insufficient_balance');
   const id=randomUUID();
   const pending=catalogPurchases.enqueue({id,owner:data.profile.id,path:'/api/vnext/command',key:id,amount:0,deferred:true,
@@ -957,6 +973,7 @@ export function invalidateBurrowPair({ retainSolo = false, revalidate = false }:
   for(const edit of roomEdits.pending())rejectCoinSpend(`shop-room:${edit.id}`);
   roomEdits.reset();shopAuthorized=false;catalogPurchases.reset();
   localVisitAnswers.clear();
+  confirmedOutgoingGifts.clear();
   confirmedAffection = null;
   journalProjection = null;
   cancelPersistence();
@@ -964,7 +981,8 @@ export function invalidateBurrowPair({ retainSolo = false, revalidate = false }:
   confirmedAdventureInteractions.clear();
   clearBurrowSnapshot();
   invalidateReads();
-  revision++; flight = null; pendingKeys.clear(); confirmedPhotos.clear(); confirmedInventory.clear(); confirmedLoadouts.clear(); confirmedShelfGifts.clear(); musicSelection = null; operations.clear(); followup = null; latestRefreshAfter = 0;
+  for(const [key,receipt] of confirmedPhotos)if(receipt.photo.ownerId!==sessionUserId()||receipt.photo.kind!=='doll')confirmedPhotos.delete(key);
+  revision++; flight = null; pendingKeys.clear(); confirmedInventory.clear(); confirmedLoadouts.clear(); confirmedShelfGifts.clear(); musicSelection = null; operations.clear(); followup = null; latestRefreshAfter = 0;
   persistKeys(); // A restart must not restore previous-pair command/retry keys.
   if (refreshTimer) clearTimeout(refreshTimer); refreshTimer = null;
   publish({ data: personal, loading: false, busy: false, error: null, syncError: null, receivedAt: personal ? state.receivedAt : 0, pairInvalidated: true },revalidate);
@@ -980,6 +998,7 @@ subscribeSessionIdentity(() => {
   for(const edit of roomEdits.pending())rejectCoinSpend(`shop-room:${edit.id}`);
   roomEdits.reset();shopAuthorized=false;catalogPurchases.reset();
   localVisitAnswers.clear();
+  confirmedOutgoingGifts.clear();
   confirmedAffection = null;
   journalProjection = null;
   cancelPersistence();
@@ -1063,6 +1082,12 @@ export function refreshBurrow({ silent = false }: { silent?: boolean } = {}) {
         &&state.data.pairVersion===data.pairVersion)data={...data,attention:state.data.attention};
       if(data.roomCare===undefined&&state.data?.profile.id===data.profile.id&&state.data.partner?.id===data.partner?.id
         &&state.data.pairVersion===data.pairVersion)data={...data,roomCare:state.data.roomCare};
+      // Only a real server acknowledgement may retire the receipt overlay;
+      // a retained optional-read fallback is not evidence of reconciliation.
+      for(const [id,row] of confirmedOutgoingGifts)if(row.scope!==giftScope(data)||data.partnerGiftItemIds?.includes(row.itemId)
+        ||data.inventory.some(item=>item.owner_id===data.partner?.id&&item.item_id===row.itemId))confirmedOutgoingGifts.delete(id);
+      if(data.partnerGiftItemIds===undefined&&state.data&&giftScope(state.data)===giftScope(data))
+        data={...data,partnerGiftItemIds:state.data.partnerGiftItemIds};
       data=mergeRoomCare(state.data,data);
       data=mergeAdventureTeam(state.data,data);
       // Optional display failures must not erase a confirmed same-day value.

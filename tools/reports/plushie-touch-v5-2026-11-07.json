@@ -1,0 +1,158 @@
+{
+  "date": "2026-11-07",
+  "status": "local implementation and scoped simulator functionality verified; migration 314 and corresponding API released",
+  "approvedScope": [
+    "Touch Note and ordinary Plushie shared heart/deformation quality",
+    "Tap hearts 1,2,3,4,5 then 5; reset after >1000ms",
+    "Touch Note held Tap logical events every 200ms from touch-down; Rub takes ownership until release; no duplicate release Tap",
+    "v5 cyclic uppercase phrases for Tap/Squeeze/Bonk milestones and independent Rub release tiers",
+    "Surprise Sent portrait only: 130 to 104 plus 8px padding"
+  ],
+  "unchanged": [
+    "economy/domain admission",
+    "Free/Plus quotas and retention",
+    "private photo authorization",
+    "immutable intent/idempotency and send receipts",
+    "30 second duration, 999 count, 8192 events, 256KiB wire budget",
+    "65 approved Love Flavor results",
+    "legacy v1-v4 counting and payload semantics",
+    "ordinary interaction has no held-Tap repetition or finale text/rain/Bonk burst"
+  ],
+  "implementation": {
+    "protocol": "v5 event 8 is an explicit held Tap; neither haptic success nor particle count determines points. v4 remains immutable.",
+    "fading": "Stable 52 slots retain transparent final geometry; continuous alpha; no shrink before disappearance or array-index reassignment.",
+    "performance": [
+      "immutable native paths",
+      "one native feedback Text; only phrase changes cross to JS",
+      "unused/expired slots stop publishing poses and downstream transforms",
+      "identical geometry skips React canvas reconstruction on counter updates",
+      "Touch Note reuses the ordinary immutable photo texture identity; anchored fallback"
+    ]
+  },
+  "automated": {
+    "domainIsolation": {
+      "passed": 2153,
+      "failed": 0,
+      "command": "pnpm test:domain-isolation"
+    },
+    "isolatedPostgreSQL": {
+      "passed": 20,
+      "failed": 0,
+      "command": "BURROW_PGLITE_PATH=<disposable PGlite runtime>/dist/index.js node --test tools/test-plushie-touch-v3-database.mjs"
+    },
+    "focusedRenderAndV5": {
+      "passed": 12,
+      "failed": 0
+    },
+    "api": {
+      "passed": 5,
+      "failed": 0
+    },
+    "mobileTypeCheck": "passed",
+    "diffCheck": "passed"
+  },
+  "native": {
+    "method": "Existing independent QA native hosts plus newly bundled minified non-dev JS. Synthetic local API/session/storage/photo fixtures; network fetch explicitly prohibited. UI-clock test plan invokes real gesture-controller callbacks; native rendering and recorder/playback are real. Not a production cross-account transport test.",
+    "ios": {
+      "system": "iOS 26.2 simulator",
+      "recordedTouches": 98,
+      "replayedTouches": 98,
+      "clipValid": true,
+      "rubReleaseTiers": [
+        1,
+        1,
+        1
+      ],
+      "bonk": 30,
+      "squeeze": 30,
+      "tap": 31,
+      "sendReceipt": "committed (local synthetic transport)",
+      "frameSample": {
+        "platform": "ios",
+        "frames": 4320,
+        "p95": 16.666666984558105,
+        "over50": 10,
+        "max": 479.57383394241333
+      }
+    },
+    "android": {
+      "device": "Pixel 7 AVD, Android 15, host GPU, 2 cores / 2GiB, 1080x2400",
+      "recordedTouches": 98,
+      "replayedTouches": 98,
+      "clipValid": true,
+      "rubReleaseTiers": [
+        1,
+        1,
+        1
+      ],
+      "bonk": 30,
+      "squeeze": 30,
+      "tap": 31,
+      "sendReceipt": "committed (local synthetic transport)",
+      "frameSample": {
+        "platform": "android",
+        "frames": 2760,
+        "p95": 49.99999800045043,
+        "over50": 61,
+        "max": 349.99998600035906
+      }
+    },
+    "scenarios": [
+      "initial waiting screen and first touch",
+      "200ms held Tap; live count and replay count",
+      "three Rub release tiers",
+      "30 Bonks and 30 Squeezes crossing 25 and cycling at 30",
+      "30 second finish and Love Flavor card",
+      "durable synthetic send and full same-clip replay",
+      "ordinary interaction and local photo-ID adoption"
+    ],
+    "additionalIosManual": [
+      "2.2 second physical simulator hold produced 11 logical Taps without a release duplicate",
+      "Squeeze/Bonk controls",
+      "discard Go Back remained yellow and returned to result",
+      "send returned after durable acceptance",
+      "recipient start, Stop freeze, Continue and Replay"
+    ],
+    "nonNativeCases": [
+      "old protocols, Reduce Motion, malicious wire events, quota/idempotency/ACLs, stale identity, disk errors, checkpoint/restart and interrupted playback additionally covered by automated suites"
+    ],
+    "performanceLimits": "These are UI callback intervals, not a GPU-presented-frame or real-phone benchmark. Android still has slow frames: 61/2760 >50ms, P95 about 50ms, max about 350ms. iOS has 10/4320 >50ms, P95 about 16.7ms, max about 480ms. Samples include cold drawing and transitions. No claim of zero jank, all-device parity, physical haptics or every historical/production path.",
+    "artifacts": "/Users/nihao/Desktop/Github/novame/outputs/plushie-touch-v5-2026-11-07"
+  },
+  "production": {
+    "migration": 314,
+    "sql": "supabase/migrations/20261107000314_touch_note_v5.sql",
+    "guard": "tools/release-touch-note314.mjs",
+    "authorized": true,
+    "applied": true,
+    "apiDeployed": true,
+    "appPublished": false,
+    "enableOrder": [
+      "guarded migration 314 (applied and independently verified)",
+      "matching Touch Note route, device registration, Push and shared protocol API (live)",
+      "Metro Reload updated client JS / next separately approved App build"
+    ],
+    "warning": "Production now declares v5. Existing restored v1-v4 drafts retain their protocol. Metro Reload enables current JS in an existing development binary; installed store clients are unchanged.",
+    "report": "tools/reports/touch-note314-production-2026-11-07.json"
+  },
+  "reviewedSourceHashes": {
+    "packages/domain/src/plushie-touch.ts": "bf5e2cc36d00667390e93fee2f597c71f6f910dc93ab520c0abf1e24b1c29268",
+    "apps/mobile/src/lib/plushie-heart-effects.ts": "50b140699e372d622f9af69ce4eafb2ec68201483fdf3840cb745ac11f313e6a",
+    "apps/mobile/src/lib/plushie-heart-pose.ts": "3a3b519415420baa8e4310886cfa8f5d61dd6c43ab6631a52122d3e79b3c8131",
+    "apps/mobile/src/lib/use-plushie-particle-pose.ts": "7402568c24ae9d2d0586b371d7514c359f337a54a0ca0f29250901b9697c935b",
+    "apps/mobile/src/lib/use-squishy-toy.ts": "fc17ad68b4bce51ef479ee67edc444013457ff9387770c54f6d6f81ae4f7e3eb",
+    "apps/mobile/src/lib/plushie-touch-recorder.ts": "4ecb0d50c7dfce9bab8777055ce548938a53fec7e4d6f46479d4a7f63b2660bf",
+    "apps/mobile/src/components/burrow/plushie-heart-effects.tsx": "86372bb496042439faf2ab4d5dbbb69c3ca4c1b27fb41a08341cd151feb32a91",
+    "apps/mobile/src/components/burrow/plushie-heart-canvas.tsx": "31f3ff9361f52cb4e29300b05096bb05fdf5f424ca78680f57005b5f38127838",
+    "apps/mobile/src/components/burrow/plushie-touch-toy.tsx": "f9d5401ba8a86657b0655de5f277bd244c90b3693f811fd1143b0fff3876abe5",
+    "apps/mobile/src/components/burrow/plushie-touch-recording.tsx": "886810e6af569f7c9d7bcad2ae0777c95875e3a8436e2c1580f126abfff8846e",
+    "apps/mobile/src/components/burrow/plushie-touch-playback.tsx": "334e2433a7b5f11fb6064bb0d4b772515fc7b9c1aa4b47f76e7c427e18d9e920",
+    "apps/api/src/app/api/vnext/plushie-touch/route.js": "6972322c26d33c98dda3cfa71742558d39dedda12e71e394f201dc780836bb28",
+    "apps/api/src/app/api/notifications/register/route.js": "7d968edae18d72588f5695cbaa8559aee8b08619964c18843e030a45eadbfb8f",
+    "apps/api/src/lib/push-notifications.js": "a6720516f5cab731c6178fa03f9aa57584affd2625fd61c676158b7232f7d8d6",
+    "supabase/migrations/20261107000314_touch_note_v5.sql": "582d97c09de77cc021cf6c9fc8a2b47934a934f2b15262d7ea047e86d5264a35",
+    "apps/mobile/src/components/burrow/localized-toy.tsx": "acde8cfd2cb74f3d4dfa9ed2ff381acfcf5cf24c498a292c6364bf91f3ac509f",
+    "apps/mobile/src/components/burrow/interactive-doll.tsx": "28862062978517c0b9d10633f9b93a8188dedb0163f14d80fd79449b593d7072",
+    "apps/mobile/src/components/burrow/surprise-room-screen.tsx": "f9a37c2eca89f26eb7f4f64084113baf5ae22e902a292c32e28f125bd582f8fa"
+  }
+}

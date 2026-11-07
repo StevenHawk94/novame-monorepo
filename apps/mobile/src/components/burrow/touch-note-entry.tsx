@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {router} from 'expo-router';
 import {useIsFocused} from '@react-navigation/native';
-import {touchSendAllowed,touchSendHasPlus} from '@novame/domain';
+import {TOUCH_RULES,touchSendAllowed,touchSendHasPlus} from '@novame/domain';
 import {usePlushieTouches,touchGuideSeen,acknowledgeTouchGuide,touchDraft,touchRecording,refreshPlushieTouch} from '@/lib/plushie-touch-store';
 import {TouchNoteButton,TouchNoteDialog,TouchNoteIcon,touchNoteStyles as t} from './touch-note-ui';
 import {TouchNoteEntryLabel} from './touch-note-entry-label';
@@ -18,13 +18,16 @@ export function TouchNoteEntry({scope,pairVersion}:{scope:string;pairVersion?:st
  useEffect(()=>()=>clearTimeout(timer.current),[]);
  useEffect(()=>{setIntent(null);setError('');clearTimeout(timer.current);},[scope,focused]);
  const meta=state.scope===scope?state.meta:null;
- const ready=meta?.version===3&&touchSendAllowed(meta),available=ready&&!!meta?.remaining,sendPlus=touchSendHasPlus(meta);
+ // The entry must admit the same recording protocol as the recorder, rather
+ // than keeping a second hard-coded version when TOUCH_RULES advances.
+ const ready=meta?.version===TOUCH_RULES.version&&touchSendAllowed(meta),available=ready&&!!meta?.remaining,sendPlus=touchSendHasPlus(meta);
  const copy=touchNoteEntryCopy(intent==='quota',sendPlus);
  const open=()=>{setIntent(null);router.push({pathname:'/(main)/plushie-touch',params:{mode:'record',pairVersion}});};
  useEffect(()=>{
   if(intent==='guide'&&ready&&!available){setIntent('quota');return;}
   if(intent!=='check'||!meta||!focused)return;
   if(!ready){setError('Touch Note is not ready. Please try again shortly.');return;}
+  setError('');
   if(!available)setIntent('quota');else if(!touchGuideSeen())setIntent('guide');else open();
  },[intent,meta,focused,ready,available]);
  function press(){

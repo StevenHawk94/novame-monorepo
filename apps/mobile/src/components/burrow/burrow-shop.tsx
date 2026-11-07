@@ -31,6 +31,10 @@ import { afterUiSettles } from '@/lib/ui-idle';
 import { ShopItemPrice } from './shop-item-price';
 import { SeasonalWindowArtwork } from './window-artwork';
 import { ShopGiftInbox } from './shop-gift-inbox';
+import {shopGiftAvailability,shopGiftButtonLabel} from '@/lib/shop-gift-availability';
+import {useIsFocused} from '@react-navigation/native';
+import {useBunnyVariant} from '@/lib/bunny-identity';
+import {createDecorationPreviewWarmer,decorationPreviewNeighbours} from '@/lib/decoration-preview-preparation';
 
 const cream = '#FFF9EF';
 const brown = '#4A281E';
@@ -291,12 +295,22 @@ export const DecorationOptions = memo(function DecorationOptions({ items, select
     selected={selectedId === item.stable_id} owned={owned.has(item.stable_id)} hasPlus={hasPlus} onSelect={onSelect}/>,
   [selectedId, owned, hasPlus, onSelect]);
   return <FlatList horizontal data={items} keyExtractor={optionKey} extraData={selectedId}
+    style={Platform.OS==='android'?styles.androidOptions:undefined}
     getItemLayout={optionLayout} ItemSeparatorComponent={OptionSeparator}
     initialNumToRender={10} maxToRenderPerBatch={6} windowSize={5} updateCellsBatchingPeriod={16}
     removeClippedSubviews={false} bounces={false} overScrollMode="never" directionalLockEnabled
     onViewableItemsChanged={onViewableItemsChanged}
     showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionRow} renderItem={renderItem}/>;
 });
+
+/** Android sheets take only their content height. Scroll only on short windows
+ * or large text, instead of reserving empty vertical space beside a small rail. */
+function ShopSheetBody({children,maxHeight,gap=0}:{children:React.ReactNode;maxHeight:number;gap?:number}) {
+  return Platform.OS==='android'
+    ? <ScrollView style={{flexGrow:0,flexShrink:1,maxHeight}} contentContainerStyle={{gap}}
+        bounces={false} showsVerticalScrollIndicator={false}>{children}</ScrollView>
+    : <>{children}</>;
+}
 
 export function BurrowShop({ data, section, initialCategory, away, initialDetail, ownedOnly = false, initialItemId, collectionOwnerId, giftRecipientId, giftActorId, retainedTab = false }: {
   data: MajorUpdateBootstrap;
@@ -313,6 +327,12 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
 }) {
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
+  const android=Platform.OS==='android';
+  const [measuredRoomHeight,setMeasuredRoomHeight]=useState<number|null>(null);
+  const measureRoom=useCallback((event:{nativeEvent:{layout:{height:number}}})=>{
+    const next=event.nativeEvent.layout.height;
+    if(next>0)setMeasuredRoomHeight(old=>old===next?old:next);
+  },[]);
   const giftMode=!!giftRecipientId;
   const giftAllowed=giftMode&&giftActorId===data.profile.id&&giftRecipientId===data.partner?.id;
   const giftInFlight=useRef(false);
@@ -320,6 +340,8 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
   const checkout=useCoinPurchaseConfirmation(`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`);
   const viewOwnerId = giftAllowed ? giftRecipientId! : ownedOnly && data.partner && collectionOwnerId === data.partner.id ? data.partner.id : data.profile.id;
   const readOnly = viewOwnerId !== data.profile.id;
+  const focused=useIsFocused(),bunnyVariant=useBunnyVariant(viewOwnerId);
+  const previewWarmer=useMemo(()=>createDecorationPreviewWarmer(),[]);
   const [category, setCategory] = useState<Category>(section === 'decorate'
     ? (categories.includes(initialCategory as Category) ? initialCategory as Category : 'windows') : categories[0]);
   const [categoryRevision, setCategoryRevision] = useState(0);
@@ -343,8 +365,9 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
   }, [data.catalog]);
   const saved = useMemo(() => roomSlots(data, viewOwnerId), [data.catalog,data.loadouts,data.adventureCollection?.displays,data.profile.id,data.partner?.id,viewOwnerId]);
   const selectedSlots = draft ?? saved;
-  const preview = detail?.item.metadata.slot
-      ? { ...saved, [detail.item.metadata.slot]: detail.item } : saved;
+  const preview = useMemo(()=>detail?.item.metadata.slot
+      ? { ...saved, [detail.item.metadata.slot]: detail.item } : saved,[saved,detail?.item]);
+  const giftStatus=detail?shopGiftAvailability(data,detail.item.stable_id):'available';
   // Preview is local presentation, not a Home design commit. Its own bounded
   // static warmup must not prepare Skia suites/photos or replace Home's pins.
   // Keep full Home preparation exclusively in the existing apply/return path.
@@ -456,7 +479,7 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
     if(item.plus_only&&!data.hasPlus){router.push('/(main)/(modals)/subscription-paywall' as Href);return;}
     if((item.price??0)>0&&(item.price??0)>data.wallet.balance){showInsufficientCoins();return;}
     const actor=data.profile.id,recipient=data.partner.id,pairVersion=data.pairVersion;
-    if(data.inventory.some(row=>row.owner_id===recipient&&row.item_id===item.stable_id)){
+    if(shopGiftAvailability(data,item.stable_id)!=='available'){
       setMessage('Your person already has this item. Choose another gift.');return;
     }
     giftInFlight.current=true;checkoutLock.current=true;
@@ -470,7 +493,8 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
         setDetail(null);
     } catch(error) {
       if(error instanceof Error&&error.message==='insufficient_balance')showInsufficientCoins();
-      else await failedPurchase('The gift could not be saved on this device. Please try again.');
+      else if(error instanceof Error&&error.message==='already_owned')setMessage('Your person already has this item or a gift waiting to be claimed.');
+      else setMessage('The gift could not be saved on this device. Please try again.');
     } finally { giftInFlight.current=false;checkoutLock.current=false;setSaving(false); }
   }
 
@@ -479,6 +503,15 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
   const pages = useMemo(()=>Object.fromEntries(categories.map(category=>[category,
     decorationOptions(data.catalog,category,ownedOnly,viewOwnerId,data.inventory)
       .filter(item=>!isDefaultOutfit(item)&&(!giftMode||(item.tradable&&!!item.price)))])),[data.catalog,ownedOnly,viewOwnerId,data.inventory,giftMode]);
+
+  const previewChoices=useMemo(()=>detail?decorationOptions(data.catalog,detail.item.category,false,viewOwnerId,data.inventory):selectedItems,
+    [detail?.item.category,data.catalog,viewOwnerId,data.inventory,selectedItems]);
+  const previewSelection=detail?.item.stable_id??selectedSlots[categorySlot[category]]?.stable_id;
+  useEffect(()=>{
+    if(!focused)return;
+    const cancel=afterUiSettles(()=>previewWarmer.warm(decorationPreviewNeighbours(previewChoices,previewSelection,bunnyVariant)));
+    return()=>{cancel();previewWarmer.cancel();};
+  },[focused,previewChoices,previewSelection,bunnyVariant,previewWarmer]);
 
   if(giftMode&&!giftAllowed)return <View style={[styles.root,{paddingTop:insets.top+12,paddingHorizontal:18}]}>
     <BurrowBackButton onPress={()=>router.back()}/><Text style={styles.empty}>Your connection changed. Reopen your partner’s room to choose a gift.</Text>
@@ -494,15 +527,17 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
           onPress={() => {if(canReplace)void applyRoom(selectedSlots);}} disabled={!canReplace}
           style={[styles.doneButton, !canReplace && { opacity: .45 }]}><Text style={styles.doneText}>{inUse?'In use':'Replace'}</Text></Pressable>
       </View>
-      <View style={[styles.decoratePreview, { height: previewHeight }]}>
+      <View style={[styles.decoratePreview, android?styles.androidRoom:{ height: previewHeight }]}
+        onLayout={android?measureRoom:undefined}>
           <HomeArtPreview timeZone={data.profile.timezone_name} slots={selectedSlots} photos={data.roomPhotos} ownerId={viewOwnerId} away={away}
-          availableHeight={previewHeight} onSlot={chooseSlot} />
+          availableHeight={android?(measuredRoomHeight??previewHeight):previewHeight} onSlot={chooseSlot} />
         <Pressable accessibilityRole="button" onPress={() => { setDraft(null); setMessage(null); }} style={styles.reset}>
           <Text style={styles.resetText}>↶  Reset</Text>
         </Pressable>
       </View>
-      <View style={[styles.decoratePanel, { height: panelHeight + insets.bottom, paddingBottom: insets.bottom + 8 }]}>
-        {nonPlaceable ? <View style={styles.collectiblePreview}>
+      <View style={[styles.decoratePanel, {height:android?undefined:panelHeight+insets.bottom,paddingBottom:insets.bottom+8}]}>
+        <ShopSheetBody maxHeight={Math.max(160,height-insets.top-insets.bottom-72-190)}>
+        {nonPlaceable ? <View style={[styles.collectiblePreview,android&&{flex:0,minHeight:190}]}>
           <Artwork item={nonPlaceable} size={94} />
           <Text style={styles.optionName}>{nonPlaceable.title}</Text>
           <Text style={styles.optionPrice}>Owned</Text>
@@ -517,6 +552,7 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
         <View style={styles.totalRow}><CoinLabel iconSize={22} style={styles.total}>{ownedOnly ? readOnly ? 'Partner’s collection' : 'Your collection' : `Total: {coin} ${total}`}</CoinLabel>
           {!ownedOnly&&<Pressable accessibilityRole="button" disabled={saving || total === 0} onPress={() => void applyRoom(selectedSlots)}
             style={[styles.pay, (saving || total === 0) && { opacity: .45 }]}><Text style={styles.payText}>{total ? 'Pay' : 'Owned'}</Text></Pressable>}</View>
+        </ShopSheetBody>
       </View>
     </View>;
   }
@@ -530,34 +566,37 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
         .filter(item=>!isDefaultOutfit(item)&&(!giftMode||(item.tradable&&!!item.price)))
         .map(item => ({ title: item.title, item }));
     return <View style={styles.root}>
-      <View style={[styles.detailPreview, { height: previewHeight + insets.top }]}>
+      <View style={[styles.detailPreview,android?styles.androidRoom:{height:previewHeight+insets.top}]}
+        onLayout={android?measureRoom:undefined}>
         <HomeArtPreview timeZone={data.profile.timezone_name} slots={preview} photos={data.roomPhotos} ownerId={viewOwnerId} away={away}
-          availableHeight={previewHeight + insets.top} />
+          availableHeight={android?(measuredRoomHeight??previewHeight+insets.top):previewHeight+insets.top} />
         <View style={[styles.detailTop, { top: insets.top + 7 }]}>
           <BurrowBackButton light onPress={() => router.back()} />
           <CoinWallet balance={data.wallet.balance} onPress={carrots}/>
         </View>
       </View>
-      <View style={[styles.detailSheet, { paddingBottom: insets.bottom + 12 }]}>
+      <View style={[styles.detailSheet,android&&{flex:0}, { paddingBottom: insets.bottom + 12 }]}>
+        <ShopSheetBody gap={7} maxHeight={Math.max(160,height-insets.top-insets.bottom-210)}>
         <View style={styles.handle} /><View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
           <Text numberOfLines={1} style={[styles.detailTitle, { flexShrink: 1 }]}>{detailName}</Text>
           <ShopItemPrice item={detail.item} hasPlus={data.hasPlus} owned={detailOwned} fontSize={17}/>
         </View>
         {!!message && <Text accessibilityRole="alert" style={styles.error}>{message}</Text>}
-        <Button label={detailPlusLocked ? 'Try Plus' : giftMode ? `Gift ${data.partner?.display_name?.trim()||'your person'} · {coin} ${detailPrice}` : detailPrice ? `Buy for {coin} ${detailPrice}` : 'Place in my room'}
-          disabled={saving || (giftMode&&(!detail.item.tradable||!detail.item.price))} onPress={() => {
+        <Button label={giftMode&&giftStatus!=='available'?shopGiftButtonLabel(giftStatus):detailPlusLocked ? 'Try Plus' : giftMode ? `Gift ${data.partner?.display_name?.trim()||'your person'} · {coin} ${detailPrice}` : detailPrice ? `Buy for {coin} ${detailPrice}` : 'Place in my room'}
+          disabled={saving || (giftMode&&(giftStatus!=='available'||!detail.item.tradable||!detail.item.price))} onPress={() => {
             if(detailPlusLocked){router.push('/(main)/(modals)/subscription-paywall' as Href);return;}
             if(giftMode)giftItem(detail.item);else void (detail.kind === 'item' && detail.item.category === 'outfits'
             ? buyOutfit(detail.item) : applyRoom(preview));}} />
-        {!giftMode&&detail.kind === 'item' && <Button outline label="Gift My Partner" disabled={saving || !detail.item.tradable || !detail.item.price}
+        {!giftMode&&detail.kind === 'item' && <Button outline label={shopGiftButtonLabel(giftStatus)} disabled={saving || giftStatus!=='available' || !detail.item.tradable || !detail.item.price}
           onPress={() => giftItem(detail.item)} />}
-        <FlatList horizontal data={variants} keyExtractor={choice=>choice.item.stable_id} initialNumToRender={4} maxToRenderPerBatch={4} windowSize={3}
+        <FlatList horizontal data={variants} style={android?styles.androidVariants:undefined} keyExtractor={choice=>choice.item.stable_id} initialNumToRender={4} maxToRenderPerBatch={4} windowSize={3}
           directionalLockEnabled bounces={false} alwaysBounceVertical={false} alwaysBounceHorizontal={false} overScrollMode="never"
           showsHorizontalScrollIndicator={false} showsVerticalScrollIndicator={false} contentContainerStyle={styles.variants} renderItem={({item:choice}) => <Pressable accessibilityRole="button"
             accessibilityLabel={`Preview ${choice.title}`} onPress={() => setDetail({ kind: 'item', item: choice.item })}
             style={[styles.variant, choice.item.stable_id === detail.item.stable_id && styles.variantSelected]}>
             <Artwork item={choice.item} size={68} />
           </Pressable>}/>
+        </ShopSheetBody>
       </View>
     </View>;
   }
@@ -618,6 +657,9 @@ const styles = StyleSheet.create({
   outlineButton: { backgroundColor: '#FFFDF7', borderColor: '#C9957C', borderWidth: 1 },
   outlineButtonText: { color: '#A45235' },
   detailPreview: { backgroundColor: '#9B4A2B', alignItems: 'center', justifyContent: 'flex-end' },
+  androidRoom:{flex:1,minHeight:0},
+  androidVariants:{flexGrow:0,flexShrink:0,height:86},
+  androidOptions:{flexGrow:0,flexShrink:0,height:146},
   detailTop: { position: 'absolute', left: 16, right: 14, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   detailSheet: { flex: 1, backgroundColor: cream, borderTopLeftRadius: 26, borderTopRightRadius: 26,
     paddingHorizontal: 18, paddingTop: 9, gap: 7, marginTop: -12 },

@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-07",
+  "authorization": "用户要求修复普通 Plushie 首帧位移，Touch Note 文案弹出后持续 1 秒再消失；随后明确不需要模拟器测试、由本人测试。",
+  "scope": "Only ordinary Plushie cold-render fallback anchoring and Touch Note feedback presentation; no wire/server/native changes.",
+  "rootCauses": {
+    "ordinary": "The ordinary LocalizedToy default still allowed the native pre-paint fallback to add 25% of local pulls as whole-body translation. The fully painted shader only deforms local regions. Cold handoff can therefore expose different body positions. The separate no-Skia ordinary page also omitted the fixed-anchor opt-in previously used by Touch Note.",
+    "text": "Feedback previously cut off at 830ms and its clock was kept alive only to at least 900ms; simply lengthening JSX fade would allow the UI clock to stop too early."
+  },
+  "changes": {
+    "ordinary": "LocalizedToy fallback now anchors by default; no-Skia ordinary page explicitly opts in. Native shared room/decor previews keep the previous default. No new wait, remount, snapshot or resource.",
+    "feedback": "Same original pop/settle curve. Approximately 200ms pop, 1000ms readable hold, 190ms fade. The existing UI-clock validity covers all 1390ms. One Text remains mounted; existing milestone replacement and pause semantics remain unchanged."
+  },
+  "unchanged": [
+    "Tap/Rub/Squeeze/Bonk detection, force and full shader deformation",
+    "Touch Note v1-v5 protocol, recording, playback, counts and immutable send intent",
+    "photo cache/readiness/permissions, Moments, quotas, economy and notifications",
+    "room/decor preview interaction defaults"
+  ],
+  "validation": {
+    "domainIsolation": {
+      "passed": 2157,
+      "failed": 0
+    },
+    "mobileTypeCheck": "passed",
+    "focusedRegression": {
+      "passed": 4,
+      "failed": 0,
+      "covers": [
+        "cold default fallback and actual first-pull transforms versus previous translating fallback",
+        "no-Skia ordinary opt-in versus unchanged room/decor defaults",
+        "full-second readable feedback then fade/hidden boundaries in normal and reduced motion",
+        "clock validity for all actions including Rub release and reduced motion"
+      ]
+    },
+    "diffCheck": "passed"
+  },
+  "native": {
+    "ios": {
+      "limitedQACompletedBeforeUserStop": true,
+      "host": "independent iOS 26.2 QA simulator; minified JS with existing native host",
+      "scenarios": "Timed real controller first pull, same-file photo ID confirmation and next tap, native fallback, full tall/toy swaps, Squeeze/Bonk and four feedback labels",
+      "result": {
+        "platform": "ios",
+        "complete": true,
+        "labels": 4,
+        "holdStart": 200,
+        "holdEnd": 1200,
+        "hiddenAt": 1390
+      },
+      "limits": "Bounded native clock assertions and recorded component run; not a pixel-by-pixel handoff, physical-touch/haptic, real upload, production account or zero-jank certification."
+    },
+    "android": {
+      "qaPackagePrepared": true,
+      "run": false,
+      "reason": "User explicitly requested no further simulator testing before Android run."
+    },
+    "cleanup": "Stop remaining simulator work and restore both initially shut down simulators."
+  },
+  "release": {
+    "newNativeBuildRequired": false,
+    "metroReload": true,
+    "migration": false,
+    "apiDeployed": false,
+    "adminDeployed": false,
+    "appPublished": false,
+    "server314": "Existing production v5 support left unchanged."
+  },
+  "artifacts": "outputs/plushie-entry-feedback-2026-11-07",
+  "reviewedSourceHashes": {
+    "apps/mobile/src/components/burrow/localized-toy.tsx": "c91ff317b346dab196c4a20fe5b2441dfb6b1192f5d0afbdf0c9a586f7f90c3c",
+    "apps/mobile/src/components/burrow/interactive-doll.tsx": "d4e62c1ace25b9c53dba8cc99b3d1d8e57aec25fde0ad4a90c98c485b45ae5a9",
+    "apps/mobile/app/(main)/room-interaction.tsx": "d8db4f9f5d11b575c85bfa46ec33db8c6105fd621c9e5a28d402e6853d33fe13",
+    "apps/mobile/src/lib/plushie-heart-effects.ts": "bab30a73d8296ec056794c0e60f81995173bc2956fbf041c235c2e41ceed0222",
+    "apps/mobile/src/lib/plushie-heart-pose.ts": "9f3bbb5fde4930f8854ffd665e331f51bd9bf39bb2e19d9d39f97ff4e98a412d",
+    "apps/mobile/src/components/burrow/plushie-heart-effects.tsx": "ed6b5700073228c1071bd3204f20b13d21e4eaed760fcc5b3addb2e9a3784144",
+    "tools/test-plushie-entry-feedback.cjs": "9e5cf2e95673b33bb08217e9727613af88e06a26d6fc4ab5fc7632ace393c6e1"
+  },
+  "documentation": "docs/burrow-development-standards.md v1.135",
+  "followup": "tools/reports/plushie-feedback-cadence-2026-11-07.json",
+  "followupNote": "Subsequent user request changes v5 text milestones to every ten actions; prior native sample and source hashes are historical evidence, not validation of that later cadence."
+}

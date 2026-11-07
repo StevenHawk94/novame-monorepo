@@ -14,6 +14,7 @@ export function createMomentsCache(deps: {
   defer(): Promise<void>;
   now?(): number;
   restore?(data:MajorUpdateBootstrap,version:string):HistoryPage|null;
+  restoreDisplay?(data:MajorUpdateBootstrap):HistoryPage|null;
   save?(data:MajorUpdateBootstrap,version:string,page:HistoryPage):void;
 }) {
   let snapshot = empty, scope = '', epoch = -1, generation = 0;
@@ -41,6 +42,8 @@ export function createMomentsCache(deps: {
       const restored=deps.restore?.(data,version);
       if(restored){preparedRows=data.moments;preparedTimezone=data.profile.timezone_name;preparedVersion=version;
         publish({page:restored,loading:false,refreshing:false,error:false});return Promise.resolve();}
+      const display=deps.restoreDisplay?.(data);
+      if(display)publish({page:display,loading:false,refreshing:false,error:false});
     }
     if (flight) {
       if (!more && (manual || readingRows !== data.moments || readingTimezone !== data.profile.timezone_name || readingVersion!==version)) followup = true;

@@ -34,9 +34,7 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
     try {
       await initIAP();
       if (!current()) return;
-      const next = await loadCoinPrices(force);
-      if (!current()) return;
-      if (Object.keys(next).length < CARROT_PRODUCTS.length) setError('Some coin packs are unavailable in this store.');
+      await loadCoinPrices(force);
     } catch (e) {
       if (current()) {
         setError(userErrorMessage(e,'The store is unavailable. Please try again.'));
@@ -78,9 +76,10 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
 
   // Store connection / handoff is a spinner-only transition. Terminal errors,
   // pending payments and verified outcomes remain visible and recoverable.
-  const message = error || (!paymentBusy ? purchase.message : null);
+  const incompletePrices=!!quote.pricing&&CARROT_PRODUCTS.some(id=>!prices[id]);
+  const message = error || (!paymentBusy ? purchase.message || (incompletePrices?'Some coin packs are unavailable in this store.':null) : null);
   const pendingRecovery = purchase.status === 'pending' || purchase.status === 'unconfirmed';
-  const storeRecovery = !!error || purchase.status === 'failed';
+  const storeRecovery = !!error || purchase.status === 'failed' || incompletePrices;
   return <View style={[s.card, { width: Math.min(width - 32, 520), maxHeight: '100%' }]} accessibilityViewIsModal>
     <Pressable accessibilityRole="button" accessibilityLabel="Close coin shop" hitSlop={8}
       onPress={onClose} style={s.close}><Feather name="x" size={28} color="#432A1B" /></Pressable>

@@ -1,0 +1,64 @@
+{
+  "date": "2026-11-06",
+  "completedAt": "2026-11-07T04:07:17.536Z",
+  "authorization": "用户要求单方向拉动松手触发的 Tap 爱心从最初按下位置发出。",
+  "scope": "Tap origin only, within the existing shared Plushie controller. Previous Rub easing and Bonk changes remain intact.",
+  "cause": "Release handler used the touch-up coordinates both for the Tap marker and the local heart.",
+  "change": "Read the original body-gesture x/y, convert using the original layout offset and geometry scale, and share those coordinates between the Tap marker and live hearts. Keep the Up event at the actual release location.",
+  "behavior": {
+    "trigger": "Still once at release.",
+    "ordinary": "Initial press origin.",
+    "newTouchNoteRecording": "Tap marker stores the initial press origin.",
+    "playback": "Existing shared renderer honors that stored marker.",
+    "oldClips": "Replay their original stored coordinates; no history rewrite.",
+    "rubAndBonk": "Unchanged from previous approved refinement."
+  },
+  "validation": {
+    "beforeFix": {
+      "focusedTotal": 11,
+      "passed": 9,
+      "failed": 2,
+      "note": "Both ordinary and recording real-controller workflow cases failed the origin assertion."
+    },
+    "afterFix": {
+      "controllerAndWarpAndPlaybackFocused": {
+        "passed": 33,
+        "failed": 0
+      },
+      "v4Focused": {
+        "passed": 11,
+        "failed": 0
+      },
+      "domainIsolation": {
+        "passed": 2130,
+        "failed": 0
+      },
+      "mobileTypeCheck": "passed",
+      "diffWhitespace": "passed"
+    },
+    "coverage": [
+      "Non-zero layout offsets and a scaled art coordinate system",
+      "One Tap per directional release",
+      "Live ordinary/recording hearts at initial press",
+      "New recording -> validator -> playback origin/count parity",
+      "Actual Up coordinates remain the release location",
+      "Existing v4 recorded Tap coordinates remain compatible",
+      "Existing lifecycle, Rub tiers, Bonk and ordinary exclusions"
+    ],
+    "native": "No new native simulator/device run this round. Actual controller worklet bodies are exercised in the hook harness; this does not assert native compositor performance. Prior simulator evidence remains in plushie-touch-refinement-2026-11-06.json."
+  },
+  "performance": "No new native nodes, timers, per-frame work, network requests or dependencies. Only constant-cost coordinate selection on release.",
+  "release": {
+    "metroReload": true,
+    "newNativeBuildRequired": false,
+    "migrationRequired": false,
+    "apiDeploymentRequired": false,
+    "appPublished": false,
+    "productionWrites": false
+  },
+  "documentation": "docs/burrow-development-standards.md v1.127",
+  "sourceHash": {
+    "path": "apps/mobile/src/lib/use-squishy-toy.ts",
+    "sha256": "c1527d7cb0250ec3b7da925f3501aee63076aff92ad57aba87df63e1104a958c"
+  }
+}

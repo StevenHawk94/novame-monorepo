@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-06",
+  "authorization": "用户要求修复 Touch Note v4 入口误报并检查 Android 1,000 金币暂时不可用；用户确认 Retry store 后已恢复。",
+  "scope": "Client-only entry and coin-price recovery. No protocol, economic permissions, quota, real billing, API deployment, migration or App release changes.",
+  "touch": {
+    "rootCause": "Entry required literal metadata version3 while the client requested protocol4. Current pair permission was active both ways and both accounts had 0 sends this month.",
+    "fix": "Entry imports TOUCH_RULES.version; current scope and authoritative touchSendAllowed still required. Legacy/unknown protocol cannot start a new recording. A refreshed valid metadata response clears obsolete not-ready UI error.",
+    "tests": "Current protocol first-use and returning entry, previous/unknown protocol rejection, explicit cross-domain permission and explicit denial, no-partner redirect, exhausted Free/Plus quota, stale-identity metadata, late upgrade and cancellation.",
+    "testPairRules": "WNX5N6/T6SVJK temporary permission and original expiry remain unchanged; no own Plus or extra quota granted."
+  },
+  "coins": {
+    "rootCause": "Transient native product lookup missed the 1,000 pack. User confirmed Retry store restored it. Existing code accepted a partial quote as five-minute fresh and persisted that missing-product result.",
+    "configurationReadOnly": [
+      {
+        "productId": "burrow.coin.200",
+        "optionId": "burrow-coins-200",
+        "state": "ACTIVE",
+        "legacyCompatible": true,
+        "availableRegions": 174,
+        "usPrice": {
+          "currencyCode": "USD",
+          "units": "2",
+          "nanos": 990000000
+        }
+      },
+      {
+        "productId": "burrow.coin.400",
+        "optionId": "burrow-coins-400",
+        "state": "ACTIVE",
+        "legacyCompatible": true,
+        "availableRegions": 174,
+        "usPrice": {
+          "currencyCode": "USD",
+          "units": "4",
+          "nanos": 990000000
+        }
+      },
+      {
+        "productId": "burrow.coin.1000",
+        "optionId": "burrow-coins-1000",
+        "state": "ACTIVE",
+        "legacyCompatible": true,
+        "availableRegions": 174,
+        "usPrice": {
+          "currencyCode": "USD",
+          "units": "9",
+          "nanos": 990000000
+        }
+      }
+    ],
+    "allThreeAvailabilitySetsEqual": true,
+    "googlePlayWrites": 0,
+    "skuIDsChanged": false,
+    "fix": "One single-flight missing-SKU-only retry after a partial result; no polling. Complete official quotes retain normal five-minute caching; partial quotes remain displayable for successful packs but are neither fresh-reusable nor persisted. Missing price remains disabled. Same native storefront stamp checked before recovery and before publishing.",
+    "sharedPricing": "Optional reuse predicate defaults to previous behavior; only coin prices require all three values. Subscription prices and eligibility unchanged.",
+    "sdkAudit": "Installed Android OpenIAP2.1.2 ProductManager keeps a per-ID cache and queries missing IDs; iOS ProductManager.addProduct stores by ID and fetchProducts adds requested results without clearing other products. No native SDK modification.",
+    "limits": "No valid cash charge, receipt, credit/consume/refund test. Google catalog configuration does not promise every future device query succeeds; persistent failures remain honestly unavailable and retryable.",
+    "recoveryUI": "Missing-price recovery is derived from the current quote, independently from the payment message. Buying an available pack preserves Retry for other missing packs; successful credited outcomes remain success and missing warning clears when a complete quote arrives."
+  },
+  "validation": {
+    "focused": {
+      "tests": 106,
+      "pass": 106,
+      "fail": 0
+    },
+    "domain": {
+      "tests": 2139,
+      "pass": 2139,
+      "fail": 0
+    },
+    "mobileTypeCheck": "passed",
+    "diffCheck": "passed",
+    "native": {
+      "android": {
+        "platform": "Android15 Pixel7 AVD",
+        "checks": [
+          "current v4 approved cross-domain entry shows intro",
+          "Start opens recorder route",
+          "returning user enters directly",
+          "no quota remains blocked with Get Plus",
+          "missing 1000 recovers automatically and is enabled",
+          "persistent missing pack disabled; other packs enabled",
+          "available 200 pack reaches isolated purchase adapter",
+          "Retry restores missing pack"
+        ],
+        "actualComponents": [
+          "TouchNoteEntry",
+          "TouchNoteDialog",
+          "CarrotShop",
+          "coin-store-prices",
+          "store-pricing-state"
+        ],
+        "business": "isolated fixtures, no native billing or production requests"
+      },
+      "ios": {
+        "platform": "iOS26.2 dedicated simulator",
+        "checks": [
+          "current v4 approved cross-domain entry shows intro",
+          "Start opens recorder route",
+          "returning user enters directly",
+          "no quota remains blocked with Get Plus",
+          "missing 1000 recovers automatically and is enabled",
+          "persistent missing 1000 disabled while 200/400 enabled",
+          "200 purchase adapter preserves Retry",
+          "Retry restores 1000 and clears missing warning"
+        ],
+        "actualComponents": [
+          "TouchNoteEntry",
+          "TouchNoteDialog",
+          "CarrotShop",
+          "coin-store-prices",
+          "store-pricing-state"
+        ],
+        "business": "isolated fixtures, no native billing or production requests",
+        "method": "Observed native UI with CUA, backed by local adapter audit"
+      },
+      "limitations": "Native UI uses real components with isolated metadata/product fixtures and navigation destination probe. It does not perform a real 30-second recording, send a Touch Note, charge a store payment, or change production records. Protocol recording/recovery rules covered by regression suite; no all-device or zero-jank claim."
+    }
+  },
+  "release": {
+    "development": "Reload loads the JS fixes; no new native dependency.",
+    "production": "Requires a subsequent client build/release. Existing 1.0.30 price recovered via Retry; no additional server change needed.",
+    "api": "unchanged",
+    "database": "unchanged",
+    "appPublished": false
+  },
+  "privacy": "Only Google product GETs and read-only phone version/log check. No phone taps or Google catalog changes. Temporary credential copy and unrelated phone logs removed.",
+  "evidenceDirectory": "/private/tmp/burrow-touch-entry-coins",
+  "documentation": "docs/burrow-development-standards.md v1.130"
+}

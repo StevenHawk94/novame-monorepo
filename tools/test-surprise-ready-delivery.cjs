@@ -30,7 +30,7 @@ test('concurrent preloads share one authorization/download; incomplete pairs red
  const links=async()=>{authorizations++;return{photoUrl:'private-face',audioUrl:'private-audio'};};
  const first=c.resolveSurpriseMedia(A,PAIR,ID,links),second=c.resolveSurpriseMedia(A,PAIR,ID,links);assert.equal(first,second);
  await flush();pending.resolve();const media=await first;assert.equal(authorizations,1);assert.equal(c.fetches.length,2);
- c.files.delete(media.audioUrl);await c.resolveSurpriseMedia(A,PAIR,ID,links);assert.equal(authorizations,2);
+ c.files.delete(media.audioUrl);await c.resolveSurpriseMedia(A,PAIR,ID,links);assert.equal(authorizations,2);assert.equal(c.fetches.length,3,'a missing voice repairs only voice; the healthy photo is never downloaded again');
  assert.ok([...c.disk.values()].every(x=>!x.includes('private-face')&&!x.includes('private-audio')));
 });
 test('legacy temporary files are promoted without losing history or requiring a second download',async()=>{
@@ -54,13 +54,13 @@ for(const cause of ['account','unpair'])test('late downloads cannot publish or r
 });
 
 function gateHarness(){
- const h=hooks(),timer=clock(),pending=deferred();let ready=false,entryPending=true,home=true,overlay=false,scope='',warmups=0;
+ const h=hooks(),timer=clock(),pending=deferred();let ready=false,entryPending=true,home=true,overlay=false,scope='',warmups=0;const appListeners=[];
  const item={id:ID,sender_id:B,recipient_id:A,frame:'santa',duration_ms:2000,sent_at:'2026-10-16T00:00:00Z',opened_at:null};
- const data={profile:{id:A},partner:{id:B},pairVersion:PAIR,pairAccessVerified:true,catalogComplete:true};
+ const data={profile:{id:A},partner:{id:B,display_name:'Sam'},pairVersion:PAIR,pairAccessVerified:true,catalogComplete:true};
  const media={photoUrl:'doc/face',audioUrl:'doc/audio'},navigation=[],contexts=[];
  const jsx=(type,props)=>({type,props});
  const module=load('apps/mobile/src/components/burrow/surprise-arrival-gate.tsx',{
-  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},Pressable:'Button',StyleSheet:{create:x=>x},Text:'Text',View:'View'},
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:(_,fn)=>{appListeners.push(fn);return{remove:()=>appListeners.splice(appListeners.indexOf(fn),1)};}},Pressable:'Button',StyleSheet:{create:x=>x},Text:'Text',View:'View'},
   'expo-router':{router:{push:href=>navigation.push(href)},useSegments:()=>home?['(main)','(tabs)']:['(main)','game-room']},'@expo/vector-icons':{Feather:'Icon'},
   '@/lib/burrow-store':{useBurrowSnapshot:()=>({data,busy:false})},'@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},
   '@/lib/surprise-inbox':{useSurpriseInbox:()=>[item],refreshSurpriseInbox:async()=>{},subscribeSurpriseRefresh:()=>()=>{}},
@@ -78,7 +78,7 @@ function gateHarness(){
  const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
  return {h,timer,render,ready:async()=>{pending.resolve();await flush();},warmups:()=>warmups,navigation,contexts,
   enterHome:()=>{entryPending=false;home=true;},away:()=>{entryPending=false;home=false;},otherOverlay:v=>{overlay=v;},
-  receive:tree=>nodes(tree).find(n=>n.type==='Action'&&n.props.title==='Open')};
+  nodes,background:()=>appListeners.forEach(fn=>fn('background')),foreground:()=>appListeners.forEach(fn=>fn('active')),receive:tree=>nodes(tree).find(n=>n.type==='Action'&&n.props.title==='Open')};
 }
 test('startup preloads under the cover; five-second soft timeout neither cancels download nor blocks Home',async()=>{
  const g=gateHarness();assert.equal(g.render().props.visible,false);assert.ok(g.warmups()>0);
@@ -94,6 +94,15 @@ test('completed startup preload waits for returning Home and for other overlays 
 test('ready arrival can only be opened, not dismissed with Back or an accidental background tap',async()=>{
  const g=gateHarness();g.render();await g.ready();g.enterHome();g.render();let tree=g.render();assert.equal(tree.props.visible,true);
  tree.props.onRequestClose();tree=g.render();assert.equal(tree.props.visible,true);assert.ok(g.receive(tree));g.h.unmount();
+});
+
+test('incoming copy names the sender and the existing gift wobbles only while the ready popup is visible',async()=>{
+ const g=gateHarness();g.render();await g.ready();g.enterHome();g.render();let tree=g.render();
+ const card=g.nodes(tree).find(n=>n.type==='Card');assert.equal(card.props.title,'A Surprise for You!');assert.equal(card.props.copy,'Sam sent you something special.');
+ const gift=t=>g.nodes(t).find(n=>n.type==='Gift');assert.equal(gift(tree).props.wobble,true);assert.equal(gift(tree).props.size,140);
+ g.background();tree=g.render();assert.equal(tree.props.visible,false);assert.equal(gift(tree).props.wobble,false);
+ g.foreground();tree=g.render();assert.equal(tree.props.visible,true);assert.equal(gift(tree).props.wobble,true);
+ g.receive(tree).props.onPress();tree=g.render();assert.equal(tree.props.visible,false);assert.equal(gift(tree).props.wobble,false);assert.equal(g.navigation.length,1);g.h.unmount();
 });
 
 function preparationHarness(options={}){

@@ -38,10 +38,10 @@ public class SurpriseHeadModule: Module {
     guard detected.faceLandmarks.count==1 else { throw fail(detected.faceLandmarks.isEmpty ? "no_face" : "multiple_faces") }
     guard valid(token) else { throw fail("cancelled") }
     let points = detected.faceLandmarks[0].map { HeadPoint(x: $0.x * Float(image.size.width), y: $0.y * Float(image.size.height)) }
-    guard let shape = SurpriseHeadShape(points: points, width: Int(image.size.width), height: Int(image.size.height)) else {
+    guard var shape = SurpriseHeadShape(points: points, width: Int(image.size.width), height: Int(image.size.height)) else {
       throw fail("move_closer_or_center")
     }
-    guard let head = image.cgImage?.cropping(to: CGRect(x: shape.left, y: shape.top, width: shape.width, height: shape.height)) else {
+    guard var head = image.cgImage?.cropping(to: CGRect(x: shape.left, y: shape.top, width: shape.width, height: shape.height)) else {
       throw fail("cutout_unavailable")
     }
     let options = ImageSegmenterOptions()
@@ -50,9 +50,21 @@ public class SurpriseHeadModule: Module {
     options.shouldOutputCategoryMask = false
     options.shouldOutputConfidenceMasks = true
     let segmenter = try ImageSegmenter(options: options)
-    let result = try segmenter.segment(image: MPImage(uiImage: UIImage(cgImage: head)))
+    var result = try segmenter.segment(image: MPImage(uiImage: UIImage(cgImage: head)))
     guard valid(token) else { throw fail("cancelled") }
-    guard let masks = result.confidenceMasks, masks.count >= 6 else { throw fail("cutout_unavailable") }
+    guard var masks = result.confidenceMasks, masks.count >= 6 else { throw fail("cutout_unavailable") }
+    // Only when confident hair meets our artificial ROI boundary, retry once
+    // with the whole captured frame. Normal crops keep their existing detail.
+    if shape.clipsHair(maskWidth:masks[1].width,maskHeight:masks[1].height,hair:masks[1].float32Data,
+                       imageWidth:Int(image.size.width),imageHeight:Int(image.size.height)),
+       let expanded = SurpriseHeadShape(points:points,width:Int(image.size.width),height:Int(image.size.height),allHair:true),
+       let expandedHead = image.cgImage {
+      guard valid(token) else { throw fail("cancelled") }
+      shape = expanded; head = expandedHead
+      result = try segmenter.segment(image:MPImage(uiImage:UIImage(cgImage:head)))
+      guard let expandedMasks=result.confidenceMasks,expandedMasks.count>=6 else { throw fail("cutout_unavailable") }
+      masks=expandedMasks
+    }
     let w = shape.width, h = shape.height
     let matte = shape.matte(maskWidth: masks[0].width, maskHeight: masks[0].height,
                             hair: masks[1].float32Data, body: masks[2].float32Data,
@@ -92,8 +104,9 @@ private struct SurpriseHeadShape {
   private let oval: [HeadPoint]
   private let chin: HeadPoint, leftEar: HeadPoint, rightEar: HeadPoint, nose: HeadPoint
   private let faceWidth: Float, faceHeight: Float
+  private let profileStrength: Float
 
-  init?(points: [HeadPoint], width: Int, height: Int) {
+  init?(points: [HeadPoint], width: Int, height: Int, allHair: Bool = false) {
     guard points.count > 454, points[1].x.isFinite, points[1].y.isFinite else { return nil }
     let contour = Self.oval.map { points[$0] }
     let xs = contour.map(\.x), ys = contour.map(\.y)
@@ -102,10 +115,19 @@ private struct SurpriseHeadShape {
     let fw = maxX - minX, fh = maxY - minY
     guard fw > Float(width) * 0.14, fh > Float(height) * 0.16,
           minX > Float(width) * 0.015, maxX < Float(width) * 0.985 else { return nil }
-    let left = max(0, Int(floor(minX - fw * 0.46)))
-    let top = max(0, Int(floor(minY - fh * 0.74)))
-    let right = min(width, Int(ceil(maxX + fw * 0.46)))
-    let bottom = min(height, Int(ceil(maxY + fh * 0.33)))
+    // A roll-invariant yaw proxy: the nose's offset along the cheek baseline.
+    // Frontal faces retain the exact existing matte; only turned faces gain skin support.
+    let a = points[234], b = points[454]
+    let dx = b.x - a.x, dy = b.y - a.y
+    let sideOffset = ((points[1].x - (a.x + b.x) * 0.5) * dx +
+      (points[1].y - (a.y + b.y) * 0.5) * dy) / max(1, dx * dx + dy * dy)
+    profileStrength = min(1, max(0, (abs(sideOffset) - 0.18) / 0.08))
+    // A turned face is narrower than its hair/back of head. Add only rear padding.
+    let rearPadding = fw * 0.40 * min(1, max(0, (abs(sideOffset) - 0.30) / 0.25))
+    let left = allHair ? 0 : max(0, Int(floor(minX - fw * 0.46 - (sideOffset > 0 ? rearPadding : 0))))
+    let top = allHair ? 0 : max(0, Int(floor(minY - fh * 0.74)))
+    let right = allHair ? width : min(width, Int(ceil(maxX + fw * 0.46 + (sideOffset < 0 ? rearPadding : 0))))
+    let bottom = allHair ? height : min(height, Int(ceil(maxY + fh * 0.33)))
     let relative = { (p: HeadPoint) in HeadPoint(x: p.x - Float(left), y: p.y - Float(top)) }
     self.left = left
     self.top = top
@@ -119,6 +141,17 @@ private struct SurpriseHeadShape {
     rightEar = sides[1]
     faceWidth = fw
     faceHeight = fh
+  }
+
+  func clipsHair(maskWidth:Int,maskHeight:Int,hair:UnsafePointer<Float>,imageWidth:Int,imageHeight:Int)->Bool {
+    guard maskWidth>2,maskHeight>2 else {return false}
+    var count=0
+    for y in 0..<maskHeight { for x in 0..<maskWidth {
+      let edge = (left > 0 && x < 2) || (left + width < imageWidth && x >= maskWidth - 2) ||
+        (top > 0 && y < 2) || (top + height < imageHeight && y >= maskHeight - 2)
+      if edge && hair[y*maskWidth+x]>0.7 {count+=1;if count>=3{return true}}
+    }}
+    return false
   }
 
   func matte(maskWidth: Int, maskHeight: Int, hair: UnsafePointer<Float>, body: UnsafePointer<Float>,
@@ -156,18 +189,16 @@ private struct SurpriseHeadShape {
         let earDistance = earDX * earDX + earDY * earDY
         let earAllowance = clamp((1 - earDistance) * 4)
         let column = columns[x]
-        let distanceFromChin = clamp(abs(px - chin.x) / (faceWidth * 0.52))
-        // Retain near-face strands and beard past the chin. Taper wider hair above the shoulder.
-        let hairLimit = chin.y + faceHeight * (0.15 + 0.06 * distanceFromChin)
-        let hairDepth = clamp((hairLimit - py) / (faceHeight * 0.065))
-        let nearCheek = clamp((0.12 - earX) / 0.09)
-        let shoulderTaper = clamp((py - side.y - faceHeight * 0.16) / (faceHeight * 0.26))
-        let hairAllowance = hairDepth * (1 - shoulderTaper * (1 - nearCheek))
-        var confidence = sample(hair, column, row, maskWidth) * hairAllowance
+        // Hair semantics are independent of neck/body skin. The former chin/
+        // shoulder taper incorrectly erased real side hair and long strands.
+        var confidence = sample(hair, column, row, maskWidth)
         // The face mesh starts below the hairline. Let skin in the forehead join the hair mask.
         let forehead = clamp((side.y + faceHeight * 0.06 - py) / (faceHeight * 0.09)) *
           clamp((0.14 - earX) / 0.09)
-        let skinAllowance = max(earAllowance, forehead)
+        // Face-class pixels include the visible nose, lips and beard outside a
+        // projected oval. Body-skin is still admitted only at the original ears.
+        let profileDepth = clamp((chin.y + faceHeight * 0.20 - py) / (faceHeight * 0.07))
+        let skinAllowance = max(max(earAllowance, forehead), profileStrength * profileDepth)
         if skinAllowance > 0 { confidence += sample(skin, column, row, maskWidth) * skinAllowance }
         if earAllowance > 0 { confidence += sample(body, column, row, maskWidth) * earAllowance }
         if py < min(leftEar.y, rightEar.y) {
@@ -179,7 +210,19 @@ private struct SurpriseHeadShape {
     }
 
     // Discard disconnected background detections. The opaque face is the seed.
-    let seedX = Int(nose.x), seedY = Int(nose.y)
+    // A turned nose may lie outside the oval. Seed the guaranteed opaque cheek
+    // interior instead; a protruding nose must not invalidate an otherwise clear face.
+    let centerY = Int((nose.y + chin.y) * 0.5)
+    var centerLeft = Float.infinity, centerRight = -Float.infinity
+    for i in oval.indices {
+      let a = oval[i], b = oval[(i + 1) % oval.count]
+      if (a.y > Float(centerY) + 0.5) != (b.y > Float(centerY) + 0.5) {
+        let crossing = a.x + (Float(centerY) + 0.5 - a.y) * (b.x - a.x) / (b.y - a.y)
+        centerLeft = min(centerLeft, crossing); centerRight = max(centerRight, crossing)
+      }
+    }
+    guard centerLeft.isFinite, centerRight.isFinite else { return (alpha, nil) }
+    let seedX = Int((centerLeft + centerRight) * 0.5), seedY = centerY
     guard (0..<width).contains(seedX), (0..<height).contains(seedY) else { return (alpha, nil) }
     let seed = seedY * width + seedX
     guard alpha[seed] == 255 else { return (alpha, nil) }

@@ -6,9 +6,9 @@ const sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 module.exports=function(){
  const approval=require('../catalog/approvals/surprise-head-2026-11-06.json'),prior=require('../catalog/approvals/app131-version-capability-2026-11-04.json');
  const bytes=fs.readFileSync('tools/fixtures/surprise-head-before-catalog.json'),manifest=JSON.parse(bytes),products=require('./fixtures/surprise-head-before-index.json');
- const current=require('../catalog/burrow-shop-products.json'),release=require('../packages/domain/src/generated/shop-catalog-release.json');
+ const {manifest:current,release,manifestBytes:currentBytes}=require('./plushie-refresh-catalog-test-utils.cjs')();
  assert.equal(sha(bytes),prior.manifestSha256);assert.equal(sha(JSON.stringify(products)),prior.productIndexSha256);
- assert.equal(sha(fs.readFileSync('catalog/burrow-shop-products.json')),approval.manifestSha256);assert.equal(sha(JSON.stringify(release.products)),approval.productIndexSha256);
+ assert.equal(sha(currentBytes),approval.manifestSha256);assert.equal(sha(JSON.stringify(release.products)),approval.productIndexSha256);
  assert.deepEqual(current.products.filter(p=>p.type!=='surprise'),manifest.products.filter(p=>p.type!=='surprise'));
  const non=p=>Object.fromEntries(Object.entries(p).filter(([_,v])=>v.type!=='surprise'));assert.deepEqual(non(release.products),non(products));
  const clients={...release.clients};delete clients[approval.release];assert.equal(Object.keys(clients).length,prior.clientVersions);assert.equal(release.release,approval.release);

@@ -29,6 +29,8 @@ import { SurprisePlaybackOverlay, SurprisePlaybackSurface, SURPRISE_PLAYBACK_BAC
 import { SurpriseHistory } from './surprise-history';
 import { prepareSurpriseHistoryEntry } from '@/lib/room-history-entry';
 import { showBurrowToast } from '@/lib/burrow-toast';
+import {stageSpeculativeJobs} from '@/lib/speculative-preload';
+import {prepareBurrowImage} from '@/lib/prepared-burrow-images';
 import { afterUiSettles } from '@/lib/ui-idle';
 import { ROOM_TITLE_STYLE } from '@/lib/room-header-typography';
 import { SurpriseFramePicker } from './surprise-frame-picker';
@@ -116,6 +118,7 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   const playLaunch=useRef(false),openingRef=useRef(''),playbackAllowed=useRef(false);
   const alive=useRef(true);const focused=useRef(true);const epoch=useRef(sessionEpoch());const operation=useRef(0);
   const [focusVersion,setFocusVersion]=useState(0);
+  const cancelFlowPreparation=useRef<(()=>void)|null>(null);
   const [foreground,setForeground]=useState(AppState.currentState==='active');
   const exitRef=useRef<()=>void>(()=>{}),backStep=useRef(step);backStep.current=step;
   const discardPrompt=useRef(false);
@@ -125,10 +128,18 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   const list=useSurpriseInbox();const duration=received?.duration_ms??draft.durationMs??0;
   const photo=received?media?.photoUrl:draft.photoUri;const frame=received?.frame??draft.frame;
   const portrait=useSurprisePreview(frame,photo,media?.portraitUri,step==='play');
-  useEffect(()=>afterUiSettles(()=>{void prepareSurprisePreview(draft.frame).catch(()=>{});}),[draft.frame]);
+  // Follow the active composer, never Splash or every animation at once.
   useEffect(()=>{
-    if(step==='preview'&&draft.photoUri)return afterUiSettles(()=>{void prepareSurprisePreview(draft.frame,draft.photoUri).catch(()=>{});});
-  },[step,draft.frame,draft.photoUri]);
+    if(!foreground||!focused.current)return;
+    const jobs:Array<{delayMs:number;run:()=>Promise<unknown>}>=[];
+    if(step==='choose')jobs.push({delayMs:32,run:()=>prepareSurprisePreview(draft.frame)});
+    if(['photo-review','record','record-review','preview'].includes(step)&&draft.photoUri){
+      jobs.push({delayMs:32,run:()=>prepareSurprisePreview(draft.frame,draft.photoUri)});
+      jobs.push({delayMs:80,run:()=>prepareBurrowImage(require('../../../assets/burrow-webp/surprise-room/giftbox.webp'),512)});
+    }
+    const cancel=stageSpeculativeJobs(jobs);cancelFlowPreparation.current=cancel;
+    return()=>{cancel();if(cancelFlowPreparation.current===cancel)cancelFlowPreparation.current=null;};
+  },[step,draft.frame,draft.photoUri,foreground,focusVersion]);
   const name=data.partner?.display_name?.trim()||'your person';
   const offers=burrowProducts(data.catalog??[],'surprise');
   const offer=offers[draft.frame];
@@ -159,6 +170,7 @@ function Room({data}:{data:MajorUpdateBootstrap}){
     const back=BackHandler?.addEventListener('hardwareBackPress',()=>{if(['choose','sent'].includes(backStep.current))return false;exitRef.current();return true;});
     return()=>{
       focused.current=false;operation.current++;
+      cancelFlowPreparation.current?.();cancelFlowPreparation.current=null;
       confirmationRequest.current++;confirmLock.current=false;setConfirming(false);
       back?.remove();discardPrompt.current=false;
       openingRef.current='';setBusy(false);setOpeningId(null);
@@ -509,17 +521,17 @@ function Room({data}:{data:MajorUpdateBootstrap}){
     }} onPreview={()=>void play(true)} onSend={()=>void send()} disabled={busy||confirming||sentConfirmation||step==='play'}
       price={offer||draft.locked?price:undefined} active={foreground&&focused.current&&step==='preview'&&!busy&&!confirming&&!sentConfirmation} preparing={busy&&step==='preview'} bottom={insets.bottom} error={error}/>:
     <ScrollView contentContainerStyle={[s.content,composing&&flow.content,{paddingBottom:insets.bottom+28}]} showsVerticalScrollIndicator={false}>
-      {visibleStep==='photo-review'&&<>
-        <View style={flow.intro}><Text style={flow.reviewCopy}>Cute! Keep it?</Text></View>
-        <View style={flow.hero}><SurprisePortrait frame={draft.frame} uri={draft.photoUri} size={245}/></View>
-        <View style={flow.actions}><SurpriseAction dark title="Retake photo" onPress={()=>setStep('camera')}/><SurpriseAction title="Continue" onPress={()=>setStep(draft.audioUri?'record-review':'record')}/></View>
-      </>}
-      {(visibleStep==='record'||visibleStep==='record-review')&&<>
-        <View style={flow.intro}><Text style={flow.title}>Record a message</Text><Text style={flow.copy}>Say something sweet or funny to your babe, or sing a silly song!</Text></View>
-        <Pressable accessibilityRole="button" accessibilityLabel={visibleStep==='record-review'?'Play recording':recording.isRecording?'Stop recording':'Start recording'} disabled={busy||!!draft.locked} onPress={()=>{if(visibleStep==='record-review')togglePlayback();else void(recording.isRecording?finishRecording():record());}} style={flow.hero}>
-          <RecordingOrb size={315} running={foreground&&(recording.isRecording||playing)} time={surpriseTime(visibleStep==='record-review'?(playing?audio.currentTime*1000:duration):Math.min(60000,recording.durationMillis))}/>
+      {['photo-review','record','record-review'].includes(visibleStep)&&<>
+        <View style={flow.intro}>{visibleStep==='photo-review'?<Text style={flow.reviewCopy}>Cute! Keep it?</Text>:<><Text style={flow.title}>Record a message</Text><Text style={flow.copy}>Say something sweet or funny to your babe, or sing a silly song!</Text></>}</View>
+        <Pressable accessible={visibleStep!=='photo-review'} accessibilityRole={visibleStep==='photo-review'?undefined:'button'} accessibilityLabel={visibleStep==='photo-review'?undefined:visibleStep==='record-review'?'Play recording':recording.isRecording?'Stop recording':'Start recording'} disabled={visibleStep==='photo-review'||busy||!!draft.locked} onPress={()=>{if(visibleStep==='record-review')togglePlayback();else void(recording.isRecording?finishRecording():record());}} style={flow.hero}>
+          <View pointerEvents="none" accessibilityElementsHidden={visibleStep==='photo-review'} importantForAccessibility={visibleStep==='photo-review'?'no-hide-descendants':'auto'} style={{opacity:visibleStep==='photo-review'?0:1,height:visibleStep==='photo-review'?245:315,width:315}}>
+            <RecordingOrb size={315} running={visibleStep!=='photo-review'&&foreground&&focused.current&&(recording.isRecording||playing)} time={visibleStep==='photo-review'?undefined:surpriseTime(visibleStep==='record-review'?(playing?audio.currentTime*1000:duration):Math.min(60000,recording.durationMillis))}/>
+          </View>
+          {visibleStep==='photo-review'&&<View pointerEvents="none" style={[StyleSheet.absoluteFill,s.center]}><SurprisePortrait frame={draft.frame} uri={draft.photoUri} size={245}/></View>}
         </Pressable>
-        <View style={flow.actions}>{visibleStep==='record-review'?<>
+        <View style={flow.actions}>{visibleStep==='photo-review'?<>
+          <SurpriseAction dark title="Retake photo" onPress={()=>setStep('camera')}/><SurpriseAction title="Continue" onPress={()=>setStep(draft.audioUri?'record-review':'record')}/>
+        </>:visibleStep==='record-review'?<>
           <SurpriseAction title="Record again" onPress={()=>{pause();setStep('record');}}/>
           <SurpriseAction dark title="Continue" onPress={()=>{pause();setStep('preview');}}/>
         </>:<>
@@ -546,7 +558,7 @@ function Room({data}:{data:MajorUpdateBootstrap}){
       playing={foreground&&(playing||voiceFinished)} onClose={exit}>{playbackPanel}</SurprisePlaybackOverlay>}
     {sentConfirmation&&<ScreenOverlay visible transparent onRequestClose={()=>{setSentConfirmation(false);void newDraft();}}>
       <SurpriseCard title="Surprise Sent!" copy={`${name} can view your surprise once it’s ready.`}>
-        <View style={s.center}><SurprisePortrait frame={draft.frame} uri={draft.photoUri} size={130}/></View>
+        <View style={s.center}><View style={{padding:8}}><SurprisePortrait frame={draft.frame} uri={draft.photoUri} size={104}/></View></View>
         <SurpriseAction dark title="Done" onPress={()=>{setSentConfirmation(false);void newDraft();}}/>
       </SurpriseCard>
     </ScreenOverlay>}

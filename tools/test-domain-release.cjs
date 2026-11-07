@@ -47,5 +47,5 @@ if(!files.includes('tools/test-partner-connection-presented.cjs'))files.push('to
 files.push('tools/test-android-audit-fixes.cjs');
 files.push('tools/test-photo-adjuster.cjs','tools/test-android-interactive-card.cjs','tools/test-system-notification-open.cjs','tools/test-surprise-history.cjs','tools/test-surprise-default-face.cjs');
 for(const name of ['test-surprise-preview.cjs','test-surprise-audio-resources.cjs','test-surprise-ui.cjs','test-surprise-ready-delivery.cjs','test-surprise-playback-overlay.cjs','test-surprise-retention.cjs'])if(!files.includes('tools/'+name))files.push('tools/'+name);
-files.push('tools/test-surprise-animations.cjs','tools/test-surprise-head-collection.cjs');
+files.push('tools/test-surprise-bitmap.cjs','tools/test-surprise-animations.cjs','tools/test-surprise-head-collection.cjs');
 const result=spawnSync(process.execPath,['--test','--test-concurrency=2',...files],{stdio:'inherit'});process.exit(result.status??1);

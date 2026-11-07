@@ -130,6 +130,7 @@ test('Canvas handoff waits for a registered native surface and completed first p
   },{...time.globals,SkiaViewApi:{size:()=>registered?{width:300,height:300}:{width:0,height:0}},requestAnimationFrame:fn=>{const id=++nextFrame;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
   const render=()=>h.render(()=>LocalizedToy({asset,size:300,artStyle:{width:300,left:0,top:0},onInteract(){},showActions:true,fillStage:true}));
   const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
+  const visibleNative=(node,hidden=false)=>Array.isArray(node)?node.some(n=>visibleNative(n,hidden)):!!node&&typeof node==='object'&&(node.type==='Native'&&!hidden||visibleNative(node.props?.children,hidden||Array.isArray(node.props?.style)&&node.props.style.some(s=>s?.opacity===0)));
   let resourceHooks=hooks();let resources=nodes(render()).filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource');
   activeHooks=resourceHooks;resourceHooks.render(()=>resources[0].type(resources[0].props));activeHooks=h;render();let tree=render();const surface=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas');assert.ok(surface);
   const shaderTree=renderCanvas(surface),nativeCanvas=nodes(shaderTree).find(n=>n.type==='Canvas');
@@ -157,15 +158,15 @@ test('Canvas handoff waits for a registered native surface and completed first p
   }
   const centered=nodes(tree).find(n=>n.props?.testID==='plushie-centered-stage');assert.equal(centered.props.style.overflow,'visible');
   assert.equal(compositions,1);assert.equal(time.timers.size,0);
-  assert.ok(nodes(tree).some(n=>n.type==='Native'),'texture creation cannot remove the first-frame image');
-  frame();frame();assert.equal(captures,0,'two JS frames do not prove native registration');assert.ok(nodes(render()).some(n=>n.type==='Native'));
-  registered=true;frame();assert.equal(captures,1);assert.ok(nodes(render()).some(n=>n.type==='Native'),'registered surface still needs completed paint');
+  assert.ok(visibleNative(tree),'texture creation cannot remove the first-frame image');
+  frame();frame();assert.equal(captures,0,'two JS frames do not prove native registration');assert.ok(visibleNative(render()));
+  registered=true;frame();assert.equal(captures,1);assert.ok(visibleNative(render()),'registered surface still needs completed paint');
   let disposed=0;capture.resolve({dispose:()=>disposed++});await flush();assert.equal(disposed,1);
-  assert.equal(nodes(render()).some(n=>n.type==='Native'),false);
+  assert.equal(visibleNative(render()),false);
   // A changed costume must retain its native view again, even when an old
   // Canvas layout callback arrives after the new render.
   asset.source=2;tree=render();resourceHooks.unmount();resourceHooks=hooks();resources=nodes(tree).filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource');activeHooks=resourceHooks;resourceHooks.render(()=>resources[0].type(resources[0].props));activeHooks=h;render();tree=render();assert.equal(compositions,2);
-  assert.ok(nodes(tree).some(n=>n.type==='Native'));surface.props.onPainted();assert.ok(nodes(render()).some(n=>n.type==='Native'),'old paint cannot acknowledge a new texture');
+  assert.ok(visibleNative(tree));surface.props.onPainted();assert.ok(visibleNative(render()),'old paint cannot acknowledge a new texture');
   const next=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas');renderCanvas(next);assert.equal(frames.size,1);
   resourceHooks.unmount();child.unmount();h.unmount();assert.equal(frames.size,0);
   time.advance(1000);assert.equal(time.timers.size,0,'nothing can sample a detached drawable');
@@ -296,13 +297,19 @@ test('photo revision decode cannot poison a new texture key with an old face; cu
  '@react-navigation/native':{useIsFocused:()=>true},'@shopify/react-native-skia':{Skia:{RuntimeEffect:{Make:()=>({})},Path:{MakeFromSVGString:()=>null},Color:x=>x,Paint:()=>({}),Surface:{Make:()=>({getCanvas:()=>canvas,flush(){},makeImageSnapshot:()=>{const v={tag:lastFace,makeNonTextureImage(){return this;}};compositions.push(v);return v;}})}},useImage:()=>null},
  'react-native-gesture-handler':{GestureDetector:'Gesture'},'react-native-reanimated':{},'./burrow-image':{resolveBurrowImageSource:x=>x},'@/lib/burrow-doll-face':{dollFaceBounds:a=>a.photoBounds},'@/lib/plushie-face-mask':{plushieFaceMask:()=>null},
  '@/lib/session-lifecycle':{sessionEpoch:()=>1,subscribeSessionIdentity(){}},'@/lib/burrow-toy-warp':warp,'@/lib/squishy-toy-motion':m,'@/lib/use-squishy-toy':{useSquishyToy:()=>({})},'@/lib/use-room-photo-uri':{useRoomPhotoUri:()=>uri},'./interactive-doll':{NativeDollSurface:'Native'},'./squishy-toy-controls':{SquishyToyControls:'Controls'}});
- const render=()=>nodes(h.render(()=>api.LocalizedToy({asset,photo,size:300,artStyle:{width:300},interactionScope:'same-target',onInteract(){}})));
+ const render=()=>nodes(h.render(()=>api.LocalizedToy({asset,photo,size:300,artStyle:{width:300},textureScope:'same-target',interactionScope:'same-target:'+photo.id,onInteract(){}})));
  let tree=render(),resources=tree.filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource'),old=resources.find(n=>n.props.kind==='face');
  for(const r of resources)r.props.onReady(r.props.kind,r.props.token,r.props.kind==='face'?faceA:costume);
  render();tree=render();assert.equal(compositions.length,1);assert.equal(compositions[0].tag,'A');
+ const originalTexture=tree.find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas').props.texture;
+ photo={...photo,id:'server-A',updatedAt:'confirmed'};tree=render();render();tree=render();
+ assert.equal(tree.find(n=>n.props?.kind==='face').key,old.key,'receipt adopts the already decoded immutable file');
+ assert.equal(compositions.length,1);assert.equal(tree.find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas').props.texture,originalTexture);
  photo={...photo,id:'B',updatedAt:'two'};uri='file:///B.jpg';tree=render();let resource=tree.find(n=>n.props?.kind==='face');assert.notEqual(resource.key,old.key);assert.equal(compositions.length,1);
  old.props.onReady('face',old.props.token,faceA);tree=render();assert.equal(compositions.length,1,'old decode cannot compose under B key');
  assert.equal(tree.find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas').props.texture.tag,'A','same toy keeps its last valid face');
  resource.props.onReady('face',resource.props.token,faceB);render();tree=render();assert.equal(compositions.length,2);assert.equal(tree.find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas').props.texture.tag,'B');
- render();assert.equal(compositions.length,2);h.unmount();
+ render();assert.equal(compositions.length,2);
+ photo={...photo,ownerId:'another-owner'};tree=render();assert.equal(tree.some(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas'),false,'a different owner cannot borrow the retained texture');
+ resource.props.onReady('face',resource.props.token,faceB);render();assert.equal(compositions.length,2,'late previous-owner decode cannot publish');h.unmount();
 });

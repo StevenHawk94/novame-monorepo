@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {load}=require('./lifecycle-test-utils.cjs');
+const {load,hooks}=require('./lifecycle-test-utils.cjs');
 const domain=load('packages/domain/src/plushie-touch.ts');
 const gestures=load('apps/mobile/src/lib/plushie-heart-gestures.ts');
 const effects=load('apps/mobile/src/lib/plushie-heart-effects.ts');
@@ -9,21 +9,108 @@ const warp=load('apps/mobile/src/lib/burrow-toy-warp.ts');
 const motion=load('apps/mobile/src/lib/squishy-toy-motion.ts',{'./burrow-toy-warp':warp});
 const playback=load('apps/mobile/src/lib/plushie-touch-motion.ts',{'@novame/domain':domain,'./squishy-toy-motion':motion});
 
-test('stationary presses and single-direction drags never produce Rub; only brief taps get a tap',()=>{
+test('a released single-direction drag is one Tap; stationary holds and cancelled drags never produce Tap or Rub',()=>{
  const g=gestures.createPlushieGesture();
  gestures.beginPlushieGesture(g,1,20,60,0);
  for(let i=0;i<20;i++)assert.equal(gestures.movePlushieGesture(g,1,20+i*4,60,i*20),0);
- assert.equal(gestures.endPlushieGesture(g,1,96,60,410,false),0);
+ assert.equal(gestures.endPlushieGesture(g,1,96,60,410,false),6);
+ assert.equal(gestures.endPlushieGesture(g,1,96,60,411,false),0);
  gestures.beginPlushieGesture(g,2,20,60,500);
  assert.equal(gestures.endPlushieGesture(g,2,21,62,599,false),6);
  gestures.beginPlushieGesture(g,2,20,60,700);
  assert.equal(gestures.endPlushieGesture(g,2,21,62,1300,false),0);
+ gestures.beginPlushieGesture(g,2,20,60,1350);
+ gestures.movePlushieGesture(g,2,90,60,1400);
+ assert.equal(gestures.endPlushieGesture(g,2,90,60,1450,true),0);
+ gestures.beginPlushieGesture(g,2,20,60,1450);
+ assert.equal(gestures.endPlushieGesture(g,2,90,60,1490,false),6,'coalesced native movement still releases one Tap');
  gestures.beginPlushieGesture(g,3,20,60,1500);
  assert.equal(gestures.movePlushieGesture(g,3,36,60,1540),0);
  assert.equal(gestures.movePlushieGesture(g,3,20,60,1580),80);
  assert.equal(gestures.movePlushieGesture(g,3,20,60,6200),0);
  assert.equal(gestures.movePlushieGesture(g,3,36,60,6210),105);
  assert.equal(gestures.endPlushieGesture(g,3,36,60,6250,false),2);
+});
+test('existing v4 Tap markers remain replayable at their originally recorded position',()=>{
+ const g=gestures.createPlushieGesture(),r=recorder.createTouchRecorder(null,4);
+ gestures.beginPlushieGesture(g,12,200,200,0);r.input([0,0,12,500,500]);
+ for(let i=1;i<=6;i++){
+  const x=200+i*12,t=i*100;
+  assert.equal(gestures.movePlushieGesture(g,12,x,200,t),0);
+  r.input([t,1,12,x*2,400]);
+ }
+ const kind=gestures.endPlushieGesture(g,12,272,200,650,false);assert.equal(kind,6);
+ r.input([650,kind,12,680,500]);r.input([650,2,12,680,500]);
+ const clip=r.finishElapsed(30000);assert.ok(domain.validateTouchClip(clip));assert.equal(clip.touches,1);
+ const player=playback.createTouchPlayback(),hearts=effects.createPlushieHearts(),toy=motion.createToyMotion({baseX:200,baseY:400,headWidth:160,scale:1,bounds:[0,0,400,400]});
+ for(let t=0;t<=700;t+=10)playback.advanceTouchPlayback(player,toy,clip,t,10,false,hearts);
+ assert.equal(player.count,1);assert.equal(hearts.strokes,0);
+ assert.equal(hearts.particles.length,5);assert.ok(hearts.particles.every(p=>p.x===.68&&p.y===.5));
+});
+for(const mode of ['daily','touch'])test(`${mode}: real drag-release controller emits hearts at touch-down; recording and replay preserve that origin`,()=>{
+ const h=hooks(),gesture={},batches=[];let frame,recorded=0;
+ for(const name of ['enabled','shouldCancelWhenOutside'])gesture[name]=()=>gesture;
+ for(const name of ['onTouchesDown','onTouchesMove','onTouchesUp','onTouchesCancelled','onFinalize'])gesture[name]=fn=>{gesture[name+'Callback']=fn;return gesture;};
+ const reanimated={useReducedMotion:()=>false,runOnJS:fn=>fn,runOnUI:fn=>fn,useFrameCallback:fn=>{frame=fn;return{setActive(){}};},
+  useSharedValue:initial=>{const ref=h.react.useRef(null);if(!ref.current)ref.current={value:initial,modify(fn){this.value=fn(this.value);}};return ref.current;}};
+ const {useSquishyToy}=load('apps/mobile/src/lib/use-squishy-toy.ts',{
+  react:h.react,'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},'@react-navigation/native':{useIsFocused:()=>true},
+  'react-native-gesture-handler':{Gesture:{Manual:()=>gesture}},'react-native-reanimated':reanimated,
+  './haptics':{haptics:{light(){},medium(){}}},'./page-edge-gesture':{LEFT_EDGE_BACK_WIDTH:24},'./squishy-toy-motion':motion,
+ });
+ const geometry={baseX:220,baseY:440,headWidth:160,scale:.5,bounds:[20,40,420,440]},
+  c=h.render(()=>useSquishyToy({geometry,left:10,top:30,heartMode:mode,inputVersion:4,onInteract:()=>recorded++,onInput:mode==='touch'?batch=>batches.push(...batch):undefined}));
+ const manager={begin(){},activate(){},fail(){},end(){}},down={id:7,x:90,y:130,absoluteX:90},up={...down,x:170,y:180};
+ frame({timestamp:1000,timeSincePreviousFrame:16});gesture.onTouchesDownCallback({allTouches:[down],changedTouches:[down]},manager);
+ frame({timestamp:1100,timeSincePreviousFrame:16});gesture.onTouchesMoveCallback({changedTouches:[up]});
+ frame({timestamp:1600,timeSincePreviousFrame:16});gesture.onTouchesUpCallback({changedTouches:[up]},manager);
+ assert.equal(recorded,1);assert.equal(c.hearts.value.particles.length,mode==='daily'?1:5);
+ assert.ok(c.hearts.value.particles.every(p=>p.x===.35&&p.y===.4),'live heart starts at the initial press, converted through layout/scale');
+ if(mode==='touch'){
+  assert.deepEqual(Array.from(batches.find(e=>e[1]===6).slice(3)),[350,400]);
+  assert.deepEqual(Array.from(batches.find(e=>e[1]===2).slice(3)),[750,650],'release trajectory keeps its actual position');
+  const r=recorder.createTouchRecorder(null,4);batches.forEach(e=>r.input(e));const clip=r.finishElapsed(30000);
+  assert.ok(domain.validateTouchClip(clip));assert.equal(clip.touches,1);
+  const player=playback.createTouchPlayback(),hearts=effects.createPlushieHearts(),toy=motion.createToyMotion(geometry);
+  for(let t=0;t<=700;t+=10)playback.advanceTouchPlayback(player,toy,clip,t,10,false,hearts);
+  assert.equal(hearts.particles.length,5);assert.ok(hearts.particles.every(p=>p.x===.35&&p.y===.4));
+ }
+ h.unmount();
+});
+test('Rub size and position are continuous at reversals and ease between them, including rapid retargeting and the cap',()=>{
+ const s=effects.createPlushieHearts();
+ for(let i=0;i<24;i++){
+  const time=i*60,before=effects.rubHeartBubble(s,time);
+  effects.plushieHeartEvent(s,7,time,true,false);
+  const after=effects.rubHeartBubble(s,time),later=effects.rubHeartBubble(s,time+30);
+  assert.equal(after.size,before.size,'a new reversal cannot jump the visible size');
+  assert.equal(after.y,before.y,'the growing heart cannot jump upwards');
+  assert.ok(later.size>after.size||after.size===104);
+  assert.ok(later.size<=104);
+ }
+ assert.equal(effects.rubHeartBubble(s,2000).size,104);
+ const frozen=effects.rubHeartBubble(s,1420);
+ assert.deepEqual(effects.rubHeartBubble(s,1420),frozen,'a paused clock freezes the same pose');
+ effects.plushieHeartEvent(s,2,2100,true,false);
+ effects.plushieHeartEvent(s,7,3000,true,false);
+ assert.equal(effects.rubHeartBubble(s,3000).size,28,'a new Rub starts fresh');
+ assert.equal(effects.rubHeartBubble(s,3300).size,31.8);
+ assert.equal(effects.rubHeartBubble(s,3000,true).size,31.8,'Reduce Motion uses the target without an extra transition');
+});
+test('every Bonk visual originates at the supplied head anchor, including normal, reduced and fifth-hit bursts',()=>{
+ for(const full of [false,true])for(const reduced of [false,true]){
+  const s=effects.createPlushieHearts();
+  for(let i=0;i<5;i++)effects.plushieHeartEvent(s,5,i*180,full,reduced,.37,.08);
+  assert.ok(s.particles.length);
+  assert.ok(s.particles.every(p=>p.x===.37&&p.y===.08));
+ }
+ const s=effects.createPlushieHearts();
+ effects.plushieHeartEvent(s,5,0,true,false);
+ assert.ok(s.particles.every(p=>p.y===0),'without a custom anchor Bonk uses the top of the plushie');
+ const clip={version:4,durationMs:30000,touches:1,events:[[0,5,0,0,0]]};
+ const player=playback.createTouchPlayback(),hearts=effects.createPlushieHearts(),toy=motion.createToyMotion({baseX:210,baseY:400,headX:160,headWidth:140,scale:1,bounds:[20,30,420,430]});
+ playback.advanceTouchPlayback(player,toy,clip,0,16,false,hearts);
+ assert.ok(hearts.particles.every(p=>p.x===.35&&p.y===0),'receiver uses its actual plushie head geometry');
 });
 test('Rub progression, monotonic tiers and normal mode exclusions match the approved design',()=>{
  const records=[];

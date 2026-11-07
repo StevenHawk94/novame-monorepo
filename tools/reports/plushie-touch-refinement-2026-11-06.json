@@ -1,0 +1,114 @@
+{
+  "date": "2026-11-06",
+  "completedAt": "2026-11-07T03:49:21.935Z",
+  "authorization": "用户要求修复 Rub 逐档放大、单向拉动松手为 Tap、Bonk 从头上散出。",
+  "scope": "Only shared Plushie interactions and Touch Note visuals/gesture classification. No backend, native module, dependency, economy, allowance, haptics or deformation changes.",
+  "changes": {
+    "rub": "160ms cubic ease on the existing UI clock; retarget from current interpolated power. Count/tier/cap stay discrete and authoritative; a stationary hold cannot manufacture Rub growth.",
+    "tap": "One release marker for a short tap or a non-Rub directional drag, including coalesced final movement. Mismatched/repeated pointers, system cancellation and long stationary holds cannot create a Tap.",
+    "bonk": "All normal/reduced/fifth-hit particles originate at the actual head horizontal anchor and top of the original visible toy bounds; recorder and receiver use the same anchor."
+  },
+  "tests": {
+    "beforeFix": {
+      "focused": 8,
+      "passed": 5,
+      "failed": 3,
+      "note": "New temporal continuity, directional release and origin regressions failed against the old code."
+    },
+    "afterFix": {
+      "focused": {
+        "passed": 9,
+        "failed": 0
+      },
+      "playbackComponent": {
+        "passed": 4,
+        "failed": 0
+      },
+      "domainIsolation": {
+        "passed": 2128,
+        "failed": 0
+      },
+      "mobileTypeCheck": "passed",
+      "diffWhitespace": "passed"
+    },
+    "covered": [
+      "Continuous size and position at new Rub events",
+      "Fast retargeting, cap, new sequence reset and paused pose",
+      "Reduced-motion target without added tween",
+      "Native coalesced directional release",
+      "Long hold, cancelled/repeated release and true Rub exclusion",
+      "One Tap recorder/replay count and endpoint parity",
+      "All Bonk modes, fifth final and receiver geometry",
+      "Ordinary no-label/no-final rules and existing 65 Love Flavors"
+    ]
+  },
+  "native": {
+    "environment": {
+      "ios": "iOS 26.2 dedicated simulator, isolated Release host with final minified JS",
+      "android": "Android 15 / API 35 emulator, separate com.burrow.app.followupqa Release host"
+    },
+    "isolation": "Synthetic fixture/packaged artwork only; real business API explicitly prohibited. Existing simulator QA package recreated to match local debug signature; production app/data untouched.",
+    "ios": {
+      "playback": {
+        "platform": "ios",
+        "complete": true,
+        "touches": 16,
+        "frames": 1416,
+        "p50": 16.666666507720947,
+        "p95": 40.65333366394043,
+        "max": 1202.5832920074463,
+        "over50": 45
+      },
+      "visualReview": "Recorded native Rub heart grows continuously; normal/fifth Bonk originate above the plushie. Capture includes cold simulator/app startup.",
+      "evidence": "/private/tmp/burrow-dual-bunny-native.touchv4-refinement/ios-tour.mp4",
+      "contactSheet": "/private/tmp/burrow-dual-bunny-native.touchv4-refinement/ios-contact.jpg"
+    },
+    "android": {
+      "playback": {
+        "platform": "android",
+        "complete": true,
+        "touches": 16,
+        "frames": 922,
+        "p50": 16.666666001081467,
+        "p95": 83.33332999795675,
+        "max": 666.6666399985552,
+        "over50": 82
+      },
+      "realGestureRecording": {
+        "validClip": true,
+        "durationMs": 30000,
+        "touches": 8,
+        "counts": {
+          "tap": 1,
+          "rubReversals": 23,
+          "bonk": 5
+        }
+      },
+      "visualReview": "Native single-direction swipe, held reversing Rub, five Bonks and 30s completion. Fifth Bonk screenshot is above head.",
+      "evidence": "/private/tmp/burrow-dual-bunny-native.touchv4-refinement/android-live.mp4",
+      "headBurst": "/private/tmp/burrow-dual-bunny-native.touchv4-refinement/android-live-bonk.png",
+      "graphicsTrace": "/private/tmp/burrow-dual-bunny-native.touchv4-refinement/android-live-gfx.txt"
+    },
+    "limitations": [
+      "Simulator cold/complete-tour and dense-particle frames still include slow frames; this is functional and visual verification, not a zero-dropped-frame or all-device performance guarantee.",
+      "Native frame samples are UI frame callbacks; Android graphics trace includes screen recording/input injection overhead, not controlled hardware benchmarking.",
+      "No physical haptic hardware or real user send/quota tests were performed."
+    ]
+  },
+  "sourceHashes": {
+    "apps/mobile/src/components/burrow/plushie-heart-effects.tsx": "6c17cd3b8b6174d59928fd62477752e6069d070f97a23216c995405d18e497e6",
+    "apps/mobile/src/lib/plushie-heart-effects.ts": "734f6ebae2a811538f3400e2a645e07900ad59476a8371392e65406170f74325",
+    "apps/mobile/src/lib/plushie-heart-gestures.ts": "18c3ac16ad8d547cb7bebcb2c93d4debb19e22031b1ab9dcc23cbc1e9cea57c4",
+    "apps/mobile/src/lib/plushie-touch-motion.ts": "ff0c43eca4e49071c263e2d2929d0e27ce3206fb39405e389248f2b1da964213",
+    "apps/mobile/src/lib/use-squishy-toy.ts": "2142c88d43205b109312cb2e1b44d930cf9344c0c1fc5e5a58d3ec08caf13ddb"
+  },
+  "release": {
+    "client": "Metro Reload for the existing compatible development build; future store build required for installed release clients.",
+    "databaseMigrationRequired": false,
+    "apiDeploymentRequired": false,
+    "newNativeBuildRequired": false,
+    "appPublished": false,
+    "productionWrites": false
+  },
+  "documentation": "docs/burrow-development-standards.md v1.126"
+}

@@ -142,6 +142,19 @@ test('slow or unavailable store never blocks Plus; missing products cannot be pu
   assert.equal(h.packs()[1].props.disabled, true);
   h.packs()[1].props.onPress(); assert.equal(h.calls.filter(x=>Array.isArray(x)&&x[0]==='buy').length, 0); h.unmount();
 });
+test('a missing coin pack keeps its price-retry action after buying an available pack; recovery does not overwrite payment success',async()=>{
+ const h=harness();await h.ready(PRODUCTS.slice(0,2).map((id,i)=>({id,displayPrice:['$2.99','$4.99'][i]})));
+ h.packs()[0].props.onPress();h.checkout.resolve();await flush();h.render();
+ assert.ok(h.all().some(n=>n.type==='Text'&&n.props.children==='Retry store'));
+ assert.equal(h.packs()[2].props.disabled,true);
+ h.setPurchase({busy:false,message:'Coins added to your balance.',status:'success'});
+ assert.ok(h.all().some(n=>n.props.children==='Coins added to your balance.'));
+ assert.ok(h.all().some(n=>n.type==='Text'&&n.props.children==='Retry store'));
+ h.setQuote({pricing:Object.fromEntries(PRODUCTS.map((id,i)=>[id,['$2.99','$4.99','$9.99'][i]])),status:'ready'});
+ assert.equal(h.packs()[2].props.disabled,false);
+ assert.ok(!h.all().some(n=>n.props.children==='Some coin packs are unavailable in this store.'));
+ assert.ok(h.all().some(n=>n.props.children==='Coins added to your balance.'));h.unmount();
+});
 test('subscription ownership blocks coin checkout and Plus navigation', async () => {
   const h = harness(); await h.ready(); h.setSubscriptionBusy(true);
   h.packs()[0].props.onPress(); h.labelled('Try Plus').props.onPress();

@@ -116,6 +116,16 @@ test('revoking a partner hides only that partner: the current owner photo retain
  assert.equal(h.display.displayedRoomPhoto(old),null);assert.equal(h.display.displayedRoomPhoto(own).uri,ownUri);
  h.switchOwner();assert.equal(h.display.displayedRoomPhoto(own),null);h.hook.unmount();
 });
+test('actual solo pairing barrier retains the painted own frame and plushie across confirmation and cold restore',async()=>{
+ const own=[{...old,id:'own',ownerId:'A'},{...old,id:'toy-photo',ownerId:'A',kind:'doll',toyId:'toy'}],h=harness();
+ h.context(own,{partner:null,pairVersion:null});const uris=await Promise.all(own.map(p=>h.seed(p)));
+ h.display.configureRoomPhotoDisplay({profile:{id:'A'},partner:null,roomPhotos:own},true);
+ own.forEach((p,i)=>assert.equal(h.display.displayedRoomPhoto(p)?.uri,uris[i]));
+ h.context(own,{pairAccessVerified:undefined});
+ own.forEach((p,i)=>assert.equal(h.display.displayedRoomPhoto(p)?.uri,uris[i]));
+ const cold=harness(h.disk,h.files);cold.context(own);own.forEach((p,i)=>assert.equal(cold.display.displayedRoomPhoto(p)?.uri,uris[i]));
+ h.context([]);own.forEach(p=>assert.equal(h.display.displayedRoomPhoto(p),null));h.hook.unmount();cold.hook.unmount();
+});
 test('read-only relationship revalidation retains both last-good photos, then authenticated deletion/unpair still clears',async()=>{
  const own={...old,id:'own',ownerId:'A'},h=harness();h.context([own,old]);
  const a=await h.seed(own),b=await h.seed(old);

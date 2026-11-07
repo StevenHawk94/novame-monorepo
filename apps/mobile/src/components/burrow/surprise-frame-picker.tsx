@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState} from 'react';
-import {AppState,FlatList,Image as NativeImage,StyleSheet,Text,View} from 'react-native';
+import {AppState,FlatList,Image as NativeImage,ScrollView,StyleSheet,Text,View} from 'react-native';
 import {Pressable} from '@/components/ui/feedback-pressable';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {SURPRISE_FRAME_OPTIONS,SURPRISE_DEFAULT_FACE} from '@/lib/surprise-frame-assets';
@@ -55,7 +55,21 @@ export function SurpriseFramePicker({userId,frame,locked,onSelect,onContinue,off
    <Pressable accessibilityRole="button" disabled={!offers?.[frame]} onPress={()=>{clearTap();onContinue();}} style={[s.button,s.continueButton,!offers?.[frame]&&{opacity:.5}]}><Text style={s.buttonText}>Continue</Text></Pressable>
   </View>
   {previewFrame&&<SurprisePlaybackOverlay visible frame={previewFrame} uri={uri} portraitUri={uri} animationId={headSurpriseAnimation(previewFrame)?.id??10} replay={replay} playing onClose={closePreview}><View pointerEvents="box-none" style={[s.replay,{bottom:insets.bottom+24}]}><Pressable accessibilityRole="button" onPress={()=>setReplay(n=>n+1)} style={s.button}><Text style={s.buttonText}>Replay</Text></Pressable></View></SurprisePlaybackOverlay>}
-  <ScreenOverlay visible={guide} transparent><View style={{flex:1,justifyContent:'center',padding:24,backgroundColor:'rgba(0,0,0,0.55)'}}><View style={{backgroundColor:'#FFF8EE',borderRadius:24,padding:28,gap:20}}><Text style={{fontSize:23,fontWeight:'800',color:'#4A2917'}}>How it works:</Text><Text style={{fontSize:18,lineHeight:28,color:'#4A2917'}}>{'1. Choose an animation\n2. Take a selfie\n3. Record 10–60 seconds'}</Text><Pressable accessibilityRole="button" accessibilityLabel="OK" onPress={()=>{acknowledgeSurpriseGuide(userId);setGuide(false);}} style={s.button}><Text style={s.buttonText}>OK</Text></Pressable></View></View></ScreenOverlay>
+  <ScreenOverlay visible={guide} transparent>
+   {guide&&<ScrollView style={s.guideScrim} contentContainerStyle={[s.guideContent,{paddingTop:insets.top+24,paddingBottom:insets.bottom+24}]}>
+    <View style={s.guideCard}>
+     <View style={s.guideHeader}>
+      <Text accessibilityRole="header" style={s.guideTitle}>How it works:</Text>
+      <Image source={require('../../../assets/burrow-webp/surprise-room/how.webp')} contentFit="contain" style={s.guideIcon}/>
+     </View>
+     <Text style={s.guideCopy}>{'• Choose an animation\n• Take a selfie photo\n• Record your message'}</Text>
+     <Text style={s.guideCopy}>We’ll turn it into a little animated surprise for your person.</Text>
+     <Pressable accessibilityRole="button" accessibilityLabel="Got it" onPress={()=>{acknowledgeSurpriseGuide(userId);setGuide(false);}} style={s.guideButton}>
+      <Text style={s.guideButtonText}>Got it</Text>
+     </Pressable>
+    </View>
+   </ScrollView>}
+  </ScreenOverlay>
  </View>;
 }
 const s=StyleSheet.create({
@@ -75,4 +89,13 @@ const s=StyleSheet.create({
  continueButton:{minHeight:57,borderRadius:16,backgroundColor:'#FFBC3B'},
  buttonText:{fontSize:19,fontWeight:'800',color:'#4A2917'},
  replay:{position:'absolute',left:24,right:24},
+ guideScrim:{flex:1,backgroundColor:'rgba(0,0,0,0.55)'},
+ guideContent:{flexGrow:1,justifyContent:'center',paddingHorizontal:24},
+ guideCard:{width:'100%',maxWidth:430,alignSelf:'center',backgroundColor:'#FFF8EE',borderRadius:28,padding:28,gap:24},
+ guideHeader:{flexDirection:'row',alignItems:'center',gap:12},
+ guideTitle:{flex:1,fontSize:25,fontWeight:'800',color:'#17100B'},
+ guideIcon:{width:66,height:66},
+ guideCopy:{fontSize:18,lineHeight:26,color:'#17100B'},
+ guideButton:{minHeight:54,borderRadius:13,backgroundColor:'#4A2917',justifyContent:'center',alignItems:'center',paddingHorizontal:24,paddingVertical:12},
+ guideButtonText:{fontSize:19,fontWeight:'800',color:'#FFF8EE'},
 });

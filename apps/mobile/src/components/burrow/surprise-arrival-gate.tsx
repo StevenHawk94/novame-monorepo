@@ -77,8 +77,8 @@ export function SurpriseArrivalGate(){
   },[prompt,enabled,scope,verified,data?.catalogComplete,active,onHome,entry.pending,overlay,busy,items,preparationVersion]);
   const close=()=>{if(prompt)dismissed.current.add(prompt.id);setPrompt(null);};
   return <ScreenOverlay visible={visible} transparent onRequestClose={()=>{}}>
-    <SurpriseCard title="Surprise Received!" copy={`${data?.partner?.display_name||'Your person'} has something special for you ✨`}>
-      <View style={s.art}><SurpriseGiftbox size={140}/></View>
+    <SurpriseCard title="A Surprise for You!" copy={`${data?.partner?.display_name||'Your person'} sent you something special.`}>
+      <View style={s.art}><SurpriseGiftbox size={140} wobble={visible}/></View>
       <SurpriseAction dark title="Open" onPress={()=>{const id=prompt?.id;
         if(opening.current||!id||!preparedSurprise(scope,id))return;
         opening.current=true;

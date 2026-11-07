@@ -126,6 +126,10 @@ export interface MajorUpdateBootstrap {
   gifts: { id: string; item_id: string; sender_id: string; created_at: string }[];
   /** Pending gift metadata may outlive a retired Shop listing. Never for sale. */
   giftCatalog?: MajorUpdateCatalogItem[];
+  /** Current partner's unclaimed shop gifts. Optional on older API / timeout. */
+  partnerGiftItemIds?: string[];
+  /** Local immutable checkout projection, never inventory or a grant. */
+  pendingGiftItemIds?: string[];
   friends: { stable_id: string; name: string; subtitle: string }[];
   discoveries: { user_id: string; friend_id: string; source_adventure_id?: string | null; interaction_completed_at: string | null }[];
   friendContent: { id: string; content_type: string; prompt: string; choices: { id: string; label: string }[]; feedback: Record<string, string> }[];

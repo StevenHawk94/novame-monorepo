@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-07",
+  "authorization": "用户要求 Tap/Squeeze/Bonk 文案每 10 次触发，Rub 不变；询问 Touch Note 相比普通互动的性能优化空间。继续遵守用户无需模拟器测试的要求。",
+  "scope": "Client-only feedback text cadence; retain the preceding ordinary-entry anchor and one-second feedback-hold fixes. Performance code audit only.",
+  "changes": {
+    "modernText": "Tap/Squeeze/Bonk display phrases at 10/20/30/40/50, wrap at60; independent counters and shared sender/receiver model. Non-milestone actions do not reset the label age.",
+    "animations": "Squeeze fifth-hit rain and consecutive-fifth Bonk burst unchanged; Rub tiers, release phrases, sizing and four-phrase cycles unchanged.",
+    "legacy": "v1-v4 original particle/feedback mode remains unchanged; no protocol migration."
+  },
+  "performanceAudit": {
+    "measuredCauseConfirmed": false,
+    "currentExtraWork": [
+      "Recording sends active-time progress to JS every100ms, attempts to update count/seconds, and processes event batches. React may bail out unchanged state; ten callbacks per second do not prove ten full native renders.",
+      "Every500ms checkpoint copies the accumulated events, validates the checkpoint through the full clip validator, JSON-serializes and synchronously writes MMKV. Ordinary play does not persist this recording track.",
+      "The top count meter and collection pulse add UI work; its React SVG subtree is recreated with the count render, which does not establish that the native paths are reparsed."
+    ],
+    "recommendedNextStepsNotImplemented": [
+      "Publish only changed visible progress/count scalars; preserve the UI monotonic timer and recording/completion boundaries.",
+      "Memoize the static meter artwork separately from the count and UI-thread pulse.",
+      "Profile checkpoint copying/validation before consolidating duplicate work; preserve500ms recovery, immediate lifecycle save and final strict validation."
+    ],
+    "unchanged": "No reduction of200ms logical held taps, trajectory sampling, haptic schedule, checkpoint durability or payload limits. No new perf/native/server dependency."
+  },
+  "validation": {
+    "focused": {
+      "passed": 43,
+      "failed": 0
+    },
+    "mobileTypeCheck": "passed",
+    "domainIsolation": {
+      "passed": 2158,
+      "failed": 0
+    },
+    "simulators": "No further run per user instruction; earlier iOS limited entry/hold sample predates the ten-action cadence.",
+    "diffCheck": "passed"
+  },
+  "release": {
+    "metroReload": true,
+    "nativeRebuildRequired": false,
+    "migration": false,
+    "apiDeployment": false,
+    "adminDeployment": false,
+    "appPublished": false
+  },
+  "previousFixReport": "tools/reports/plushie-entry-feedback-2026-11-07.json",
+  "documentation": "docs/burrow-development-standards.md v1.136",
+  "reviewedSourceHashes": {
+    "apps/mobile/src/lib/plushie-heart-effects.ts": "fe24ca40a0bc388d855d92f35ca02f001c3315e26a883a1128458d3562da3760",
+    "apps/mobile/src/lib/plushie-heart-pose.ts": "9f3bbb5fde4930f8854ffd665e331f51bd9bf39bb2e19d9d39f97ff4e98a412d",
+    "apps/mobile/src/components/burrow/plushie-heart-effects.tsx": "ed6b5700073228c1071bd3204f20b13d21e4eaed760fcc5b3addb2e9a3784144",
+    "apps/mobile/src/components/burrow/localized-toy.tsx": "c91ff317b346dab196c4a20fe5b2441dfb6b1192f5d0afbdf0c9a586f7f90c3c",
+    "apps/mobile/src/components/burrow/interactive-doll.tsx": "d4e62c1ace25b9c53dba8cc99b3d1d8e57aec25fde0ad4a90c98c485b45ae5a9",
+    "apps/mobile/app/(main)/room-interaction.tsx": "d8db4f9f5d11b575c85bfa46ec33db8c6105fd621c9e5a28d402e6853d33fe13",
+    "tools/test-plushie-entry-feedback.cjs": "77985cd430a3e3f4159e2517d01a072346c04444b38959621e184c66a591344b",
+    "tools/test-plushie-touch-v5.cjs": "060348081e0e858e5b14289a5b4cb44eb9805985c2f789908564d26eb5488aa4"
+  },
+  "artifacts": "outputs/plushie-entry-feedback-2026-11-07"
+}

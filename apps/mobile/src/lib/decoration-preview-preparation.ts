@@ -19,3 +19,12 @@ export function decorationPreviewArt(slots:Record<string,MajorUpdateCatalogItem>
  * obsolete queued work. In-flight native decodes can finish into PUBLIC cache;
  * they have no callback capable of restoring A after the user selected B. */
 export function createDecorationPreviewWarmer(){return createShopArtWarmer();}
+
+/** Current choice plus at most two neighbours on either side. Prepare original
+ * scene refs, not just the Android rail's separate thumbnail cache. */
+export function decorationPreviewNeighbours(items:readonly MajorUpdateCatalogItem[],selected:string|undefined,variant:BunnyVariant):ArtWarmup[]{
+ const index=Math.max(0,items.findIndex(item=>item.stable_id===selected));
+ const indices=[index,index+1,index-1,index+2,index-2];
+ return indices.flatMap(i=>{const item=items[i],slot=item?.metadata.slot;
+   return item&&slot?decorationPreviewArt({[slot]:item},variant):[];});
+}

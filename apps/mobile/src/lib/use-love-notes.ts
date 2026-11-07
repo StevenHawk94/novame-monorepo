@@ -5,7 +5,7 @@ import {attentionScope} from './burrow-attention';
 import {fetchBurrowHistory,type HistoryCursor} from './burrow-history';
 import {mergeLoveNotes,loveNoteKey,type LoveNote} from './love-note-model';
 import {sessionEpoch,sessionUserId,subscribeSessionIdentity} from './session-lifecycle';
-import {readNotificationContent,saveNotificationContent} from './notification-content-cache';
+import {readNotificationContent,readHistoryDisplayContent,saveNotificationContent} from './notification-content-cache';
 import {notificationContentVersion} from './notification-content-version';
 
 // Navigation shares this one model. Pending bodies may survive in the bounded
@@ -30,6 +30,11 @@ export function prepareLoveNotes(data:MajorUpdateBootstrap,current:()=>boolean=(
       typeof row.id==='string'&&typeof row.body==='string'&&[data.profile.id,data.partner?.id].includes(row.author_id))
       &&(data.attention?.letters??[]).every(item=>saved.rows.some(row=>loveNoteKey(row)===item.id))){cache=saved;emit();return Promise.resolve();}
   }
+  if(!more&&cache?.scope!==scope&&current()&&data.profile.id===sessionUserId()){
+    const saved=readHistoryDisplayContent<CachedNotes>(scope,'letters',!data.partner||data.pairAccessVerified===true);
+    if(saved?.scope===scope&&Array.isArray(saved.rows)&&saved.rows.length<=80&&saved.rows.every(row=>
+      typeof row.id==='string'&&typeof row.body==='string'&&[data.profile.id,data.partner?.id].includes(row.author_id))){cache={...saved,loaded:false};emit();}
+  }
   const existing=reads.get(key);if(existing)return existing;
   const task=(async()=>{
     const valid=()=>epoch===sessionEpoch()&&data.profile.id===sessionUserId()&&current();
@@ -51,7 +56,7 @@ export function prepareLoveNotes(data:MajorUpdateBootstrap,current:()=>boolean=(
     rows=mergeLoveNotes(data,cache?.scope===scope?cache.rows:[],rows);
     if(required.some(item=>!rows.some(row=>loveNoteKey(row)===item.id)))throw Error('letter_revision_not_ready');
     cache={scope,rows,next:cursor,loaded};
-    if(required.length&&rows.length<=80&&(!data.partner||data.pairAccessVerified===true))saveNotificationContent(scope,'letters',version,cache);
+    if(rows.length<=80&&(!data.partner||data.pairAccessVerified===true))saveNotificationContent(scope,'letters',version,cache);
     emit();
   })().finally(()=>{if(reads.get(key)===task)reads.delete(key);});
   reads.set(key,task);return task;

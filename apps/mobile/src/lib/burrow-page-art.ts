@@ -9,10 +9,11 @@ import {getAppViewport} from './app-viewport';
 import { gameRoomInitialRows } from './game-room-layout';
 import { getBurrowEnvironment } from './burrow-environment-state';
 import { burrowMapEnvironment } from './burrow-map-model';
-export type PreparedPage = 'shop' | 'game' | 'surprise' | 'release' | 'affection' | 'adventure';
+export type PreparedPage = 'shop' | 'game' | 'surprise' | 'release' | 'affection' | 'adventure' | 'journal';
 const ready = new Set<string>();
 const pending = new Map<string, Promise<void>>();
 function sources(kind: PreparedPage, data: MajorUpdateBootstrap) {
+  if(kind==='journal')return [require('../../assets/burrow-webp/memories-room.webp')];
   if(kind==='affection')return [BURROW_BACKGROUNDS.affectionSend,
     ...Object.values(require('./burrow-ui-assets').BURROW_AFFECTION_ICONS)] as ImageProps['source'][];
   if(kind==='adventure'){
@@ -22,7 +23,8 @@ function sources(kind: PreparedPage, data: MajorUpdateBootstrap) {
     const {start,current,end}=require('./adventure-progress-assets').ADVENTURE_PROGRESS_ART;
     return [banners[`${environment.season}-day`],banners[`${environment.season}-night`],...Object.values(entry),start,current,end] as ImageProps['source'][];
   }
-  if(kind==='surprise')return require('./surprise-frame-assets').SURPRISE_FRAME_OPTIONS.slice(0,9).map((frame:{source:number})=>frame.source) as number[];
+  if(kind==='surprise')return [...require('./surprise-frame-assets').SURPRISE_FRAME_OPTIONS.slice(0,9).map((frame:{source:number})=>frame.source),
+    require('../../assets/burrow-webp/surprise-room/how.webp')];
   if(kind==='release')return [require('../../assets/burrow-webp/monster-bg.webp'),
     ...Object.values(require('./monster-images').MONSTER_ART as Record<string,{normal:number;hit:number}>).flatMap(art=>[art.normal,art.hit])];
   if(kind==='game'){
@@ -50,7 +52,7 @@ export function warmBurrowPageArt(kind:PreparedPage,data:MajorUpdateBootstrap,{r
   if(retain)retainPageImages(sources(kind,data));
   if(burrowPageArtReady(kind,data))return Promise.resolve();
   const active=pending.get(key);if(active)return active;
-  const task=prepareBurrowImages(sources(kind,data),kind==='affection'||kind==='adventure'?1600:kind==='release'?1200:600).then(()=>{ready.add(key);})
+  const task=prepareBurrowImages(sources(kind,data),kind==='affection'||kind==='adventure'||kind==='journal'?1600:kind==='release'?1200:600).then(()=>{ready.add(key);})
     .finally(()=>{pending.delete(key);});
   pending.set(key,task);return task;
 }

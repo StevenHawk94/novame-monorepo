@@ -70,7 +70,7 @@ const flavors:Record<string,readonly [string,string]>={
 };
 
 export function plushieLoveFlavor(clip:TouchClip|null){
- if(clip?.version!==4)return null;
+ if(!clip||clip.version<4)return null;
  const counter=createTouchCounter(clip.version);
  for(const e of clip.events)countTouchEvent(counter,e);
  const points={R:rubTouchPoints(counter.rubMs),T:counter.tap,S:counter.squeeze,B:counter.bonk};

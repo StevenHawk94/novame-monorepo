@@ -35,7 +35,9 @@ export function advanceTouchPlayback(s:TouchPlayback,m:ToyMotion,clip:TouchClip,
    if(!heartsChanged)trimPlushieHearts(hearts,elapsed);
    heartsChanged=true;
    if(kind===4)plushieHeartEvent(hearts,kind,e[0],true,m.reduced,((m.geometry.headX??m.geometry.baseX)-b[0])/(b[2]-b[0]),.43,p);
-   else if(kind>=5||kind===2||kind===3)plushieHeartEvent(hearts,kind,e[0],true,m.reduced,kind===6?x/1000:undefined,kind===6?y/1000:undefined,p);
+   else if(kind>=5||kind===2||kind===3)plushieHeartEvent(hearts,kind,e[0],true,m.reduced,
+    (kind===6||kind===8)?x/1000:kind===5?((m.geometry.headX??m.geometry.baseX)-b[0])/(b[2]-b[0]):undefined,
+    (kind===6||kind===8)?y/1000:kind===5?0:undefined,p);
   }
   if(s.quality==='full'){
    if(kind===0)beginToyTouch(m,p,px,py,legacy);

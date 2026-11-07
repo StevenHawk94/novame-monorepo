@@ -23,17 +23,17 @@ test('all approved room categories and Game/Surprise offers obey the same orderi
   }
  }
 });
-test('original workbook values stay exact except the explicitly approved Cabinets/Light String refresh; new styles use its 200/non-Plus defaults',()=>{
+test('original workbook values stay exact except separately approved furniture, Surprise and Plushie refreshes',()=>{
  const approved=require('../catalog/approvals/pricing-2026-10-28.json');
  const manifest=require('../catalog/burrow-shop-products.json');
  const generated=require('../catalog/generated/shop-catalog-release.json');
  assert.equal(approved.records.length,496);assert.equal(new Set(approved.records.map(p=>p.id)).size,496);
  assert.equal(approved.records.filter(p=>p.plusOnly).length,153);
- const refresh=require('../catalog/approvals/shop-art-refresh-2026-10-30.json');const head=require('./surprise-head-catalog-test-utils.cjs')().approval;
- assert.deepEqual(manifest.products.filter(p=>p.status==='active').map(p=>p.id).sort(),[...approved.records.map(p=>p.id).filter(id=>!refresh.retiredIds.includes(id)&&!head.retiredIds.includes(id)),...refresh.newIds,...head.newIds].sort());
+ const refresh=require('../catalog/approvals/shop-art-refresh-2026-10-30.json');const head=require('./surprise-head-catalog-test-utils.cjs')().approval;const plushie=require('../catalog/approvals/plushie-art-refresh-2026-11-07.json');
+ assert.deepEqual(manifest.products.filter(p=>p.status==='active').map(p=>p.id).sort(),[...approved.records.map(p=>p.id).filter(id=>!refresh.retiredIds.includes(id)&&!head.retiredIds.includes(id)&&!plushie.retiredIds.includes(id)),...refresh.newIds,...head.newIds,...plushie.newIds].sort());
  for(const p of approved.records)for(const catalog of [manifest,generated]){
   const row=catalog.products.find(r=>r.id===p.id);
-  const override=refresh.products.find(r=>r.id===p.id);
+  const override=plushie.products.find(r=>r.id===p.id)??refresh.products.find(r=>r.id===p.id);
   assert.equal(row.seed.price,override?.price??p.price,p.id);assert.equal(row.seed.plusOnly,override?.plusOnly??p.plusOnly,p.id);
  }
  for(const p of manifest.products.filter(p=>refresh.newIds.includes(p.id))){assert.equal(p.seed.price,200);assert.equal(p.seed.plusOnly,false);}

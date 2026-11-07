@@ -33,6 +33,8 @@ function harness(options={}){
   '@/lib/surprise-history-cache':{configureSurpriseHistory(){},canReadCachedSurprise:()=>true,cachedSurpriseHistory:()=>({items:options.items??[]}),useSurpriseHistoryRevision:()=>0},
   '@/lib/async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},options.timers??{}),
   '@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},
+  '@/lib/speculative-preload':{stageSpeculativeJobs:jobs=>{const batch={jobs,cancelled:false};options.warm?.push(batch);return()=>{batch.cancelled=true;};}},
+  '@/lib/prepared-burrow-images':{prepareBurrowImage:async()=>{}},
   '@/lib/surprise-preview':{prepareSurprisePreview:async()=>options.preview?options.preview():'portrait.png',releaseSurprisePreview:async()=>{},useSurprisePreview:()=> 'portrait.png'},
   '@/lib/burrow-products':load('apps/mobile/src/lib/burrow-products.ts'),
   '@/lib/partner-pairing':{requirePartner:()=>false},'@/lib/use-partner-entry-gate':{usePartnerEntryGate(){}},
@@ -468,4 +470,21 @@ for(const id of [1,6])test(`retired animation ${id}: editable draft adopts the f
  }
  const item={id:'retired-'+id,sender_id:B,recipient_id:A,frame:'head_bedazzled',duration_ms:12000,animation_id:id};
  const h=harness({params:{id:item.id,receive:'1'},prepared:{item,media:{photoUrl:'face',audioUrl:'voice'}}});assert.equal(h.render().props.animationId,id);h.h.unmount();
+});
+
+test('next-step preparation follows the active Surprise flow and cancels on blur/background',async()=>{
+ const warm=[],h=harness({warm});let tree=h.render();
+ assert.equal(warm.at(-1).jobs.length,1,'picker prepares only its selected preview');
+ const pickerBatch=warm.at(-1);h.title(tree,'Use This Frame').props.onPress();tree=h.render();
+ assert.equal(pickerBatch.cancelled,true);assert.equal(warm.at(-1).jobs.length,0,'camera does not warm unrelated pages');
+ await h.find(tree,n=>n.type==='Camera').props.onDone('face.jpg');tree=h.render();
+ assert.equal(warm.at(-1).jobs.length,2,'photo review prepares selected portrait and next gift');
+ assert.ok(h.find(tree,n=>n.type==='Orb'&&n.props.running===false));
+ assert.equal(h.action(tree,'Start recording'),undefined,'hidden pre-mounted orb is not an accessible recording action');
+ assert.equal(h.nativeCalls.includes('permission'),false);assert.equal(h.nativeCalls.includes('record'),false);
+ const photoBatch=warm.at(-1);h.title(tree,'Continue').props.onPress();tree=h.render();
+ assert.equal(photoBatch.cancelled,true);assert.ok(h.action(tree,'Start recording'));
+ const recordBatch=warm.at(-1);h.blur();h.render();assert.equal(recordBatch.cancelled,true);
+ h.focus();h.render();const activeBatch=warm.at(-1);h.background();h.render();assert.equal(activeBatch.cancelled,true);
+ h.h.unmount();assert.ok(warm.every(batch=>batch.cancelled));
 });

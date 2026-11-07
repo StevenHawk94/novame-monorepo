@@ -45,8 +45,9 @@ test('partial recording is durable but never sendable; stale pair cannot recover
  q.saveTouchRecording('toy','photo',r.checkpoint(19000),scope);assert.equal(q.touchRecording().checkpoint.elapsedMs,19000);
  q.fail(true);assert.throws(()=>q.saveTouchRecording('toy','photo',r.checkpoint(20000),scope),/disk_full/);q.fail(false);
  assert.equal(q.touchRecording().checkpoint.elapsedMs,19000);assert.equal(q.touchDraft(),null);
+ assert.throws(()=>q.saveTouchRecording('toy','photo',{...r.checkpoint(20000),touches:999},scope),/touch_recording_invalid/);assert.equal(q.touchRecording().checkpoint.elapsedMs,19000,'invalid progress cannot overwrite the last durable checkpoint');
  assert.throws(()=>q.queuePlushieTouch('toy','photo',q.touchRecording().checkpoint),/touch_not_ready/);
- assert.throws(()=>q.saveTouchRecording('toy','photo',r.checkpoint(21000),'old:pair:scope'),/touch_not_ready/);
+ assert.throws(()=>q.saveTouchRecording('toy','photo',r.checkpoint(21000),'old:pair:scope'),/touch_recording_scope_changed/);
  assert.throws(()=>q.saveTouchDraft('toy','photo',clip(),'old:pair:scope'),/touch_not_ready/);
  assert.throws(()=>q.queuePlushieTouch('toy','photo',clip(),'old:pair:scope'),/touch_not_ready/);
  q.setPlushieTouchScope(null);assert.equal(q.touchRecording(),null);assert.equal(q.disk.has('recording'),false);q.pausePlushieTouch();
@@ -144,4 +145,20 @@ test('notification exact-ID preparation can precede metadata without inventing u
  assert.equal(q.touchSnapshot().meta,null);await q.prepareTouchMessage(id,{direct:true});
  assert.ok(q.touchSnapshot().ready.includes(id));assert.equal(q.touchSnapshot().prepared[id].id,id);assert.equal(q.touchSnapshot().meta,null);assert.equal(q.usePlushieTouchBadge(),0);
  assert.equal(q.calls.filter(c=>c.post).length,0);await q.refreshPlushieTouch();assert.equal(q.usePlushieTouchBadge(),1);q.pausePlushieTouch();
+});
+
+test('retire legacy unsubmitted checkpoints/drafts without touching accepted sends, their payloads or wrong-scope state',async()=>{
+ const q=harness();await q.refreshPlushieTouch();const scope=`A:B:${q.pair}`,r=recorder.createTouchRecorder(null,5);r.input([0,4,0,0,0]);
+ q.saveTouchRecording('toy','photo',r.checkpoint(1000),scope);q.saveTouchDraft('toy','photo',clip(),scope);
+ const pending=deferred();q.setPost(()=>pending.promise);q.queuePlushieTouch('toy','photo',clip(),scope);
+ // Simulate an old client checkpoint still present beside its accepted outbox.
+ q.saveTouchRecording('toy','photo',r.checkpoint(2000),scope);q.saveTouchDraft('toy','photo',clip(),scope);
+ const before=JSON.stringify(q.touchSnapshot().jobs);q.clearUnsubmittedTouchState('stale:scope');assert.ok(q.disk.has('recording'));assert.ok(q.disk.has('draft'));
+ q.clearUnsubmittedTouchState(scope);assert.equal(q.disk.has('recording'),false);assert.equal(q.disk.has('draft'),false);assert.equal(JSON.stringify(q.touchSnapshot().jobs),before);
+ pending.resolve({success:true,version:1});await flush();assert.equal(q.touchSnapshot().jobs[0].state,'committed');q.pausePlushieTouch();
+});
+test('legacy cleanup preserves an explicit blocked-send recovery draft and its immutable retry key',async()=>{
+ const q=harness();await q.refreshPlushieTouch();q.setPost(async()=>{throw Object.assign(Error('blocked'),{body:{error:'touch_period_expired'}})});
+ const key=q.queuePlushieTouch('toy','photo',clip());await flush();assert.equal(q.touchSnapshot().jobs[0].state,'blocked');
+ q.recoverTouchJob(key);const before=q.disk.get('draft');q.clearUnsubmittedTouchState(`A:B:${q.pair}`);assert.equal(q.disk.get('draft'),before);assert.equal(q.touchDraft().recoveryKey,key);assert.equal(q.touchSnapshot().jobs[0].payload.key,key);q.pausePlushieTouch();
 });

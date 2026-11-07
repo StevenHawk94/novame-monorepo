@@ -947,16 +947,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          89,
-          14,
-          423,
-          512
+          115,
+          15,
+          398,
+          436
         ],
         "photoBounds": [
-          167,
-          117,
-          345,
-          287
+          181,
+          102,
+          331,
+          246
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -966,7 +970,7 @@
       "category": "couple_dolls",
       "title": "Baseball Player",
       "description": "A room decoration from the Burrow art collection.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -978,7 +982,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Baseball Player.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_04/original.webp",
         "ordinal": 4,
         "renderer": "bundled"
       },
@@ -989,7 +993,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Baseball Player.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_04/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -1039,16 +1043,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          95,
-          10,
-          417,
-          512
+          113,
+          15,
+          400,
+          462
         ],
         "photoBounds": [
-          169,
-          131,
-          343,
-          297
+          179,
+          123,
+          333,
+          270
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1060,7 +1068,7 @@
       "description": "A room decoration from the Burrow art collection.",
       "status": "active",
       "seed": {
-        "price": 120,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -1085,16 +1093,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          53,
-          19,
-          459,
-          512
+          73,
+          15,
+          439,
+          458
         ],
         "photoBounds": [
-          153,
-          77,
-          359,
-          271
+          164,
+          68,
+          348,
+          241
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1106,7 +1118,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 180,
+        "price": 200,
         "plusOnly": true,
         "tradable": true
       },
@@ -1131,16 +1143,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          90,
-          22,
-          422,
-          512
+          101,
+          16,
+          412,
+          474
         ],
         "photoBounds": [
-          160,
-          129,
-          353,
-          283
+          167,
+          116,
+          347,
+          259
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1152,7 +1168,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 180,
+        "price": 200,
         "plusOnly": true,
         "tradable": true
       },
@@ -1177,16 +1193,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          82,
-          17,
-          430,
-          512
+          101,
+          16,
+          411,
+          457
         ],
         "photoBounds": [
-          137,
-          115,
-          376,
-          342
+          150,
+          104,
+          339,
+          304
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1198,7 +1218,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 300,
+        "price": 200,
         "plusOnly": true,
         "tradable": true
       },
@@ -1223,16 +1243,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          70,
-          21,
-          442,
-          512
+          86,
+          15,
+          427,
+          466
         ],
         "photoBounds": [
-          159,
-          102,
-          354,
-          281
+          167,
+          90,
+          346,
+          254
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1244,7 +1268,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 120,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -1269,16 +1293,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          68,
-          17,
-          444,
-          512
+          94,
+          15,
+          419,
+          442
         ],
         "photoBounds": [
-          164,
-          99,
-          348,
-          277
+          178,
+          87,
+          335,
+          239
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1290,7 +1318,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 180,
+        "price": 200,
         "plusOnly": true,
         "tradable": true
       },
@@ -1315,16 +1343,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          63,
-          14,
-          448,
-          512
+          75,
+          16,
+          437,
+          484
         ],
         "photoBounds": [
-          162,
-          71,
-          348,
-          251
+          168,
+          70,
+          343,
+          238
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1336,7 +1368,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 80,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -1361,16 +1393,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          113,
-          13,
-          399,
-          512
+          129,
+          15,
+          382,
+          458
         ],
         "photoBounds": [
-          153,
-          107,
-          359,
-          283
+          165,
+          99,
+          347,
+          255
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1380,7 +1416,7 @@
       "category": "couple_dolls",
       "title": "French Maid",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 300,
         "plusOnly": true,
@@ -1392,7 +1428,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/French Maid.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_13/original.webp",
         "ordinal": 13,
         "renderer": "bundled"
       },
@@ -1403,7 +1439,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/French Maid.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_13/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -1428,7 +1464,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 150,
+        "price": 200,
         "plusOnly": true,
         "tradable": true
       },
@@ -1438,7 +1474,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Gym Bro.webp",
+        "file": "burrow-webp/room decoration/plushie/26_Gym_Bro.webp",
         "ordinal": 14,
         "renderer": "bundled"
       },
@@ -1449,20 +1485,24 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Gym Bro.webp",
+        "file": "burrow-webp/room decoration/plushie/26_Gym_Bro.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          94,
-          6,
-          418,
-          512
+          128,
+          15,
+          379,
+          454
         ],
         "photoBounds": [
-          160,
-          97,
-          351,
-          260
+          167,
+          83,
+          344,
+          244
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1474,7 +1514,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 100,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -1499,16 +1539,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          101,
-          10,
-          411,
-          512
+          113,
+          16,
+          400,
+          481
         ],
         "photoBounds": [
-          145,
-          105,
-          360,
-          281
+          154,
+          104,
+          352,
+          267
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1520,7 +1564,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 300,
+        "price": 200,
         "plusOnly": true,
         "tradable": true
       },
@@ -1545,16 +1589,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          82,
-          8,
-          430,
-          512
+          104,
+          15,
+          409,
+          459
         ],
         "photoBounds": [
-          163,
-          95,
-          349,
-          278
+          175,
+          92,
+          338,
+          253
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1566,7 +1614,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 120,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -1591,16 +1639,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          106,
-          23,
-          405,
-          512
+          121,
+          15,
+          390,
+          454
         ],
         "photoBounds": [
-          158,
-          100,
-          353,
-          280
+          168,
+          84,
+          343,
+          245
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1612,7 +1664,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 500,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -1637,16 +1689,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          81,
-          14,
-          431,
-          512
+          106,
+          15,
+          407,
+          442
         ],
         "photoBounds": [
-          156,
-          85,
-          359,
-          267
+          171,
+          77,
+          344,
+          232
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1658,7 +1714,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 500,
+        "price": 200,
         "plusOnly": true,
         "tradable": true
       },
@@ -1668,7 +1724,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Prom Queen.webp",
+        "file": "burrow-webp/room decoration/plushie/43_Prom_Queen.webp",
         "ordinal": 19,
         "renderer": "bundled"
       },
@@ -1679,20 +1735,24 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Prom Queen.webp",
+        "file": "burrow-webp/room decoration/plushie/43_Prom_Queen.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          86,
-          17,
-          426,
-          512
+          114,
+          16,
+          398,
+          456
         ],
         "photoBounds": [
-          164,
-          100,
-          349,
-          269
+          176,
+          90,
+          335,
+          248
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1702,7 +1762,7 @@
       "category": "couple_dolls",
       "title": "Red Riding Hood",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 200,
         "plusOnly": false,
@@ -1714,7 +1774,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Red Riding Hood.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_20/original.webp",
         "ordinal": 20,
         "renderer": "bundled"
       },
@@ -1725,7 +1785,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Red Riding Hood.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_20/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -1748,7 +1808,7 @@
       "category": "couple_dolls",
       "title": "Retro Waitress",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 180,
         "plusOnly": false,
@@ -1760,7 +1820,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Retro Waitress.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_21/original.webp",
         "ordinal": 21,
         "renderer": "bundled"
       },
@@ -1771,7 +1831,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Retro Waitress.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_21/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -1796,7 +1856,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 50,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -1821,16 +1881,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          97,
+          112,
           15,
-          414,
-          512
+          401,
+          468
         ],
         "photoBounds": [
-          155,
-          97,
-          358,
-          269
+          164,
+          90,
+          349,
+          246
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1840,7 +1904,7 @@
       "category": "couple_dolls",
       "title": "Sailor Girl",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -1852,7 +1916,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Sailor Girl.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_23/original.webp",
         "ordinal": 23,
         "renderer": "bundled"
       },
@@ -1863,7 +1927,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Sailor Girl.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_23/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -1888,7 +1952,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 150,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -1913,16 +1977,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          102,
-          14,
-          410,
-          512
+          120,
+          16,
+          393,
+          457
         ],
         "photoBounds": [
-          158,
-          121,
-          354,
-          276
+          170,
+          112,
+          343,
+          248
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -1932,7 +2000,7 @@
       "category": "couple_dolls",
       "title": "Sleepy Head",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -1944,7 +2012,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Sleepy Head.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_25/original.webp",
         "ordinal": 25,
         "renderer": "bundled"
       },
@@ -1955,7 +2023,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Sleepy Head.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_25/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -1980,7 +2048,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 150,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -2005,16 +2073,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          110,
-          12,
-          402,
-          512
+          130,
+          16,
+          383,
+          448
         ],
         "photoBounds": [
-          172,
-          106,
-          340,
-          285
+          184,
+          97,
+          329,
+          251
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -2026,7 +2098,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 500,
+        "price": 200,
         "plusOnly": true,
         "tradable": true
       },
@@ -2051,16 +2123,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          46,
-          10,
-          466,
-          512
+          71,
+          15,
+          441,
+          456
         ],
         "photoBounds": [
-          155,
-          91,
-          357,
-          267
+          167,
+          86,
+          345,
+          241
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -2072,7 +2148,7 @@
       "description": "A decoration for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 120,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -2097,16 +2173,20 @@
         "width": 512,
         "height": 512,
         "bounds": [
-          98,
-          13,
-          414,
-          512
+          115,
+          15,
+          398,
+          463
         ],
         "photoBounds": [
-          151,
-          95,
-          365,
-          282
+          162,
+          89,
+          354,
+          257
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -2116,7 +2196,7 @@
       "category": "couple_dolls",
       "title": "Witch",
       "description": "A decoration for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 500,
         "plusOnly": true,
@@ -2128,7 +2208,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Witch.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_29/original.webp",
         "ordinal": 29,
         "renderer": "bundled"
       },
@@ -2139,7 +2219,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Witch.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_29/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -2162,7 +2242,7 @@
       "category": "couple_dolls",
       "title": "Racing Ace",
       "description": "An interactive toy for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -2174,7 +2254,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Racing Ace.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_30/original.webp",
         "ordinal": 30,
         "renderer": "bundled"
       },
@@ -2185,7 +2265,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Racing Ace.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_30/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -2206,11 +2286,11 @@
       "id": "burrow_art_couple_dolls_31",
       "type": "decor",
       "category": "couple_dolls",
-      "title": "Rockstar",
+      "title": "Rock Star",
       "description": "An interactive toy for your Burrow.",
       "status": "active",
       "seed": {
-        "price": 180,
+        "price": 200,
         "plusOnly": false,
         "tradable": true
       },
@@ -2220,31 +2300,35 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Rockstar.webp",
+        "file": "burrow-webp/room decoration/plushie/09_Rock_Star.webp",
         "ordinal": 31,
         "renderer": "bundled"
       },
       "metadata": {
-        "artName": "Rockstar",
+        "artName": "Rock Star",
         "artOrdinal": 31,
         "slot": "couple_doll",
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Rockstar.webp",
+        "file": "burrow-webp/room decoration/plushie/09_Rock_Star.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          96,
-          9,
-          416,
-          512
+          133,
+          16,
+          378,
+          452
         ],
         "photoBounds": [
-          159,
-          115,
-          351,
-          285
+          172,
+          93,
+          341,
+          249
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -2254,7 +2338,7 @@
       "category": "couple_dolls",
       "title": "Skater Boy",
       "description": "An interactive toy for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -2266,7 +2350,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Skater Boy.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_32/original.webp",
         "ordinal": 32,
         "renderer": "bundled"
       },
@@ -2277,7 +2361,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Skater Boy.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_32/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -2300,7 +2384,7 @@
       "category": "couple_dolls",
       "title": "Y2K Idol",
       "description": "An interactive toy for your Burrow.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 180,
         "plusOnly": true,
@@ -2312,7 +2396,7 @@
       ],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Y2K Idol.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_33/original.webp",
         "ordinal": 33,
         "renderer": "bundled"
       },
@@ -2323,7 +2407,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Y2K Idol.webp",
+        "file": "burrow-webp/retired-shop/burrow_art_couple_dolls_33/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -2344,7 +2428,7 @@
       "id": "placeholder_couple_dolls_01",
       "type": "decor",
       "category": "couple_dolls",
-      "title": "Love Bunny",
+      "title": "Pink Bunny",
       "description": "",
       "status": "active",
       "seed": {
@@ -2355,32 +2439,36 @@
       "tags": [],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/Default-Love Bunny.webp",
+        "file": "burrow-webp/room decoration/plushie/Default-pink-bunny.webp",
         "ordinal": 1,
         "renderer": "bundled",
         "symbol": "couple_doll"
       },
       "metadata": {
-        "artName": "Love Bunny",
+        "artName": "Pink Bunny",
         "artOrdinal": 1,
         "slot": "couple_doll",
         "starter": true
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/Default-Love Bunny.webp",
+        "file": "burrow-webp/room decoration/plushie/Default-pink-bunny.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          106,
-          13,
-          406,
-          512
+          92,
+          14,
+          415,
+          449
         ],
         "photoBounds": [
-          155,
-          136,
-          357,
-          319
+          162,
+          74,
+          337,
+          240
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     },
@@ -2390,7 +2478,7 @@
       "category": "couple_dolls",
       "title": "BBQ Dad",
       "description": "",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 100,
         "plusOnly": false,
@@ -2399,7 +2487,7 @@
       "tags": [],
       "asset": {
         "artCategory": "couple_dolls",
-        "file": "burrow-webp/room decoration/plushie/BBQ Dad.webp",
+        "file": "burrow-webp/retired-shop/placeholder_couple_dolls_02/original.webp",
         "ordinal": 2,
         "renderer": "bundled",
         "symbol": "couple_doll"
@@ -2411,7 +2499,7 @@
         "starter": false
       },
       "art": {
-        "file": "burrow-webp/room decoration/plushie/BBQ Dad.webp",
+        "file": "burrow-webp/retired-shop/placeholder_couple_dolls_02/original.webp",
         "width": 512,
         "height": 512,
         "bounds": [
@@ -24861,6 +24949,1156 @@
           0,
           256,
           256
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:fa421886-55e6-498d-89ba-c0be7245dc31",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Space Explorer",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/01_Space_Explorer.webp",
+        "ordinal": 34,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Space Explorer",
+        "artOrdinal": 34,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/01_Space_Explorer.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          115,
+          15,
+          394,
+          459
+        ],
+        "photoBounds": [
+          176,
+          91,
+          333,
+          234
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:dc5b54b4-53dd-4132-b6eb-0310b4fea795",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Retro Racer",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/03_Retro_Racer.webp",
+        "ordinal": 35,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Retro Racer",
+        "artOrdinal": 35,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/03_Retro_Racer.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          124,
+          15,
+          388,
+          457
+        ],
+        "photoBounds": [
+          165,
+          88,
+          346,
+          222
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:ba61b492-795a-4880-8c8c-7574e9b6c0e7",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Ocean Sailor",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/04_Ocean_Sailor.webp",
+        "ordinal": 36,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Ocean Sailor",
+        "artOrdinal": 36,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/04_Ocean_Sailor.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          132,
+          15,
+          381,
+          454
+        ],
+        "photoBounds": [
+          167,
+          86,
+          347,
+          246
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:36dfe4c5-6b06-40cb-b6c1-46a58b9db249",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Forest Wizard",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/06_Forest_Wizard.webp",
+        "ordinal": 37,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Forest Wizard",
+        "artOrdinal": 37,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/06_Forest_Wizard.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          128,
+          16,
+          384,
+          443
+        ],
+        "photoBounds": [
+          177,
+          121,
+          335,
+          261
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:8723bb85-5d75-4ec1-aaeb-4b4cc7a73207",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Royal Prince",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/07_Royal_Prince.webp",
+        "ordinal": 38,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Royal Prince",
+        "artOrdinal": 38,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/07_Royal_Prince.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          142,
+          10,
+          370,
+          453
+        ],
+        "photoBounds": [
+          176,
+          120,
+          336,
+          261
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:bef1b9d3-9d3e-438f-84c6-15114065adc6",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Snow Day",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/08_Snow_Day.webp",
+        "ordinal": 39,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Snow Day",
+        "artOrdinal": 39,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/08_Snow_Day.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          144,
+          14,
+          368,
+          447
+        ],
+        "photoBounds": [
+          174,
+          115,
+          337,
+          259
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:c79e8aa0-b210-4e91-b2fb-fb2e1dbda4aa",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Strawberry Sweet",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/10_Strawberry_Sweet.webp",
+        "ordinal": 40,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Strawberry Sweet",
+        "artOrdinal": 40,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/10_Strawberry_Sweet.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          119,
+          14,
+          394,
+          462
+        ],
+        "photoBounds": [
+          178,
+          106,
+          330,
+          259
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:95fb906d-41ca-416d-9134-96317ca4b2f9",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Garden Fairy",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/11_Garden_Fairy.webp",
+        "ordinal": 41,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Garden Fairy",
+        "artOrdinal": 41,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/11_Garden_Fairy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          113,
+          15,
+          398,
+          458
+        ],
+        "photoBounds": [
+          178,
+          93,
+          333,
+          254
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:2d00938a-cca9-4a0f-bb77-d4b5dea64f48",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Moon Witch",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/12_Moon_Witch.webp",
+        "ordinal": 42,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Moon Witch",
+        "artOrdinal": 42,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/12_Moon_Witch.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          107,
+          16,
+          404,
+          449
+        ],
+        "photoBounds": [
+          186,
+          125,
+          323,
+          256
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:993f5c53-154d-4d08-9a2b-213007eeb101",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Dino Buddy",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/15_Dino_Buddy.webp",
+        "ordinal": 43,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Dino Buddy",
+        "artOrdinal": 43,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/15_Dino_Buddy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          137,
+          16,
+          376,
+          451
+        ],
+        "photoBounds": [
+          177,
+          116,
+          335,
+          265
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:f611d410-7502-4c8f-99b1-ddd2c49e7b2c",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Royal Princess",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/17_Royal_Princess.webp",
+        "ordinal": 44,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Royal Princess",
+        "artOrdinal": 44,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/17_Royal_Princess.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          101,
+          15,
+          412,
+          431
+        ],
+        "photoBounds": [
+          181,
+          90,
+          329,
+          237
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:695e456d-7e9e-4368-b5f3-349a4ee356bf",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Cozy Academia",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/18_Cozy_Academia.webp",
+        "ordinal": 45,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Cozy Academia",
+        "artOrdinal": 45,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/18_Cozy_Academia.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          115,
+          15,
+          395,
+          471
+        ],
+        "photoBounds": [
+          176,
+          108,
+          333,
+          266
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:285fb8e3-b74e-42e0-97b9-400c822d0093",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Goth Girl",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/21_Goth_Girl.webp",
+        "ordinal": 46,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Goth Girl",
+        "artOrdinal": 46,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/21_Goth_Girl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          93,
+          15,
+          419,
+          479
+        ],
+        "photoBounds": [
+          174,
+          97,
+          338,
+          266
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:681d7b3a-ec5d-496c-a5cd-6302a02ac92e",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Gamer Boy",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/25_Gamer_Boy.webp",
+        "ordinal": 47,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Gamer Boy",
+        "artOrdinal": 47,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/25_Gamer_Boy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          123,
+          16,
+          389,
+          462
+        ],
+        "photoBounds": [
+          175,
+          108,
+          337,
+          250
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:b364f8f9-96cb-4581-bf9c-2e3e0438cf7c",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Chaos Chef",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/28_Chaos_Chef.webp",
+        "ordinal": 48,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Chaos Chef",
+        "artOrdinal": 48,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/28_Chaos_Chef.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          143,
+          16,
+          369,
+          443
+        ],
+        "photoBounds": [
+          177,
+          119,
+          334,
+          269
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:29a6c437-1593-4acc-b5f3-c2b1f3d75aee",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Festival DJ",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/31_Festival_DJ.webp",
+        "ordinal": 49,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Festival DJ",
+        "artOrdinal": 49,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/31_Festival_DJ.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          129,
+          15,
+          380,
+          454
+        ],
+        "photoBounds": [
+          177,
+          100,
+          331,
+          239
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:c3d4d037-bd91-4a74-8864-aa7666974fcf",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Space Cowgirl",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/32_Space_Cowgirl.webp",
+        "ordinal": 50,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Space Cowgirl",
+        "artOrdinal": 50,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/32_Space_Cowgirl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          107,
+          16,
+          402,
+          468
+        ],
+        "photoBounds": [
+          177,
+          100,
+          333,
+          260
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:b8eceb62-f36f-4f46-938a-097ac13eb2bb",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Boxer",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/37_Boxer.webp",
+        "ordinal": 51,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Boxer",
+        "artOrdinal": 51,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/37_Boxer.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          128,
+          15,
+          384,
+          462
+        ],
+        "photoBounds": [
+          171,
+          92,
+          341,
+          240
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:5454355d-aaa0-421c-80f8-cd62eed2d28d",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Roller Girl",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/39_Roller_Girl.webp",
+        "ordinal": 52,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Roller Girl",
+        "artOrdinal": 52,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/39_Roller_Girl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          101,
+          15,
+          407,
+          492
+        ],
+        "photoBounds": [
+          170,
+          97,
+          335,
+          256
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:e6be4725-34a7-49be-ab5d-ac37a80cbe07",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Baseball Boy",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/40_Baseball_Boy.webp",
+        "ordinal": 53,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Baseball Boy",
+        "artOrdinal": 53,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/40_Baseball_Boy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          132,
+          16,
+          379,
+          453
+        ],
+        "photoBounds": [
+          169,
+          92,
+          344,
+          248
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:9d49853b-8475-4eb3-9d11-8a2ce2e5f1e1",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Firefighter",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/41_Firefighter.webp",
+        "ordinal": 54,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Firefighter",
+        "artOrdinal": 54,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/41_Firefighter.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          129,
+          15,
+          383,
+          453
+        ],
+        "photoBounds": [
+          168,
+          92,
+          345,
+          249
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:53f38242-7fb0-497d-bfbe-bbc1042e8e97",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Dark Witch",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/Dark Witch.webp",
+        "ordinal": 55,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Dark Witch",
+        "artOrdinal": 55,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/Dark Witch.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          116,
+          14,
+          395,
+          458
+        ],
+        "photoBounds": [
+          178,
+          107,
+          332,
+          258
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      }
+    },
+    {
+      "id": "shop:couple_dolls:b18cc10d-17fc-4e4a-ba9d-17baa31721c8",
+      "type": "decor",
+      "category": "couple_dolls",
+      "title": "Purple Witch",
+      "description": "A room decoration from the Burrow art collection.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": true
+      },
+      "tags": [
+        "burrow",
+        "couple_dolls"
+      ],
+      "asset": {
+        "artCategory": "couple_dolls",
+        "file": "burrow-webp/room decoration/plushie/Purple Witch.webp",
+        "ordinal": 56,
+        "renderer": "bundled"
+      },
+      "metadata": {
+        "artName": "Purple Witch",
+        "artOrdinal": 56,
+        "slot": "couple_doll",
+        "starter": false
+      },
+      "art": {
+        "file": "burrow-webp/room decoration/plushie/Purple Witch.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          105,
+          16,
+          408,
+          455
+        ],
+        "photoBounds": [
+          184,
+          129,
+          333,
+          264
+        ],
+        "surfaceAnchor": [
+          256,
+          416
         ]
       }
     }

@@ -1,6 +1,7 @@
 import {memo,useCallback,useEffect,useMemo} from 'react';
 import {Platform,StyleSheet} from 'react-native';
-import {Canvas,Picture,Skia,matchFont,useImage} from '@shopify/react-native-skia';
+import {Canvas,Picture,Skia,matchFont} from '@shopify/react-native-skia';
+import {usePreparedSurpriseBitmap} from '@/lib/prepared-surprise-bitmap';
 import {runOnJS,useAnimatedReaction,useDerivedValue,useFrameCallback,useSharedValue} from 'react-native-reanimated';
 import {drawSurpriseCollection} from '@/lib/surprise-collection-draw';
 import {surpriseCanvasContext} from '@/lib/surprise-canvas-context';
@@ -9,7 +10,7 @@ import {SURPRISE_COLLECTION_COLORS} from '@/lib/surprise-collection-colors';
 /** Only the selected native scene is mounted. Replay replaces its clock, not
  * the head decoder; the same bitmap backs every occurrence in the scene. */
 export const SurpriseCollectionCanvas=memo(function SurpriseCollectionCanvas({uri,width,height,playing,animationId,replay=0,onReady,reduce=false}:{uri:string;width:number;height:number;playing:boolean;animationId:number;replay?:number;onReady?:()=>void;reduce?:boolean}){
- const image=useImage(uri),clock=useSharedValue(0),last=useSharedValue(-1),prepared=useSharedValue('');
+ const image=usePreparedSurpriseBitmap(uri),clock=useSharedValue(0),last=useSharedValue(-1),prepared=useSharedValue('');
  const readyKey=uri+'|'+animationId+'|'+replay;
  const reportReady=useCallback(()=>onReady?.(),[onReady]);
  const resources=useMemo(()=>({recorder:Skia.PictureRecorder(),fonts:Object.fromEntries([600,700,800].map(weight=>[String(weight),matchFont({fontFamily:Platform.OS==='ios'?'Helvetica':'sans-serif',fontWeight:String(weight) as '600'|'700'|'800',fontSize:18})])),colors:Object.fromEntries(SURPRISE_COLLECTION_COLORS.map(c=>[c,Skia.Color(c)])),glow:Skia.ImageFilter.MakeDropShadow(0,0,2.5,2.5,Skia.Color('#fff6e9'),null)}),[]);

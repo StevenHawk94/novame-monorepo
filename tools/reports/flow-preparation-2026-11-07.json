@@ -1,0 +1,157 @@
+{
+  "date": "2026-11-07",
+  "scope": "Current-flow preparation, Surprise first playback and Memories pairing-prompt return. Client only.",
+  "authorization": "User approved immediate double-tap playback, preparation during preceding step, broad resource inventory audit, click priority; no extended Splash or warm-all-pages.",
+  "findings": [
+    {
+      "issue": "Surprise double-tap preview delay",
+      "mechanism": "Existing URI/Expo Image preparation did not supply the SkImage used by the canvas; the actual renderer performed another cold read/decode on mount.",
+      "change": "Selected preview and canvas share bounded actual-renderer bitmap preparation; ready image read synchronously, cold user playback bypasses speculative queue."
+    },
+    {
+      "issue": "Recording circle appears after navigation",
+      "mechanism": "Native Lottie source was a .lottie archive URI loaded/unpacked on first mount.",
+      "change": "Use exact embedded vector JSON from the original archive and keep the same paused native orb host from photo review through recording/review; no mic preparation or permission request during photo review."
+    },
+    {
+      "issue": "Next gift/portrait and journal background absent from preparation",
+      "change": "Current composer stages queue selected portrait and giftbox; initial Surprise inventory includes how icon; existing Burrow idle destination queue prepares journal paper."
+    },
+    {
+      "issue": "iOS Memories cannot exit after dismissing pairing prompt",
+      "evidence": "Not reproduced with pre-fix isolated native fixture. Code exposes native-transition presentation timing and an indefinite leaving latch if native pop is ignored.",
+      "change": "Shared gate waits for native navigation idle, retains once-per-visit/identity protections; full-answer native modal mounts only while open; ignored back request unlocks for retry after 500ms, no normal back delay.",
+      "limitation": "Defensive lifecycle fix; not a confirmed single root cause of the reported production freeze."
+    }
+  ],
+  "resource_inventory": [
+    {
+      "flow": "Home / Partner Room",
+      "resources": "Current room layers, current applied bunny and private frame/plushie photos",
+      "policy": "Existing shared room/native/private caches and idle bunny preparation retained; no Splash changes",
+      "source": "apps/mobile/src/lib/home-art-preparation.ts"
+    },
+    {
+      "flow": "Surprise selection / photo / recording / checkout / playback",
+      "resources": "Initial visible 9 theme icons + how; selected default or current cutout SkImage (max 4 retained); one recording composition; next gift image",
+      "policy": "Selected flow only; queue cancelled on stage change, blur, background/unmount; actual playback never waits for idle queue. No 22-canvas pre-mount.",
+      "source": "apps/mobile/src/components/burrow/surprise-room-screen.tsx"
+    },
+    {
+      "flow": "Memories",
+      "resources": "Existing cached prompt/draft/current content; paper background",
+      "policy": "Existing Burrow idle destination preparation adds paper; no server dependency added to navigation",
+      "source": "apps/mobile/src/lib/burrow-destination-preload.ts"
+    },
+    {
+      "flow": "Affection",
+      "resources": "Background and six icons; local vector interactions",
+      "policy": "Existing bounded page art and active destination preloading retained",
+      "source": "apps/mobile/src/lib/burrow-page-art.ts"
+    },
+    {
+      "flow": "Adventure",
+      "resources": "Current seasonal banner pair, entry/progress art, current trip completion/reward/friend resources",
+      "policy": "Existing current-journey preparation retained; not all friends/scenes",
+      "source": "apps/mobile/src/lib/adventure-prefetch.ts"
+    },
+    {
+      "flow": "Friend's Room",
+      "resources": "Current visitor background, poses and dialogue",
+      "policy": "Existing visitor-local preparation retained",
+      "source": "apps/mobile/src/lib/friend-visit-local.ts"
+    },
+    {
+      "flow": "Shop / Decorate / Collection",
+      "resources": "Visible category thumbnails, selected full preview, common background",
+      "policy": "Existing bounded visible-window and selection preparation retained; no full catalog decode",
+      "source": "apps/mobile/src/lib/decoration-preview-preparation.ts"
+    },
+    {
+      "flow": "Game Room",
+      "resources": "Visible initial rails, rule icons, waiting art; local round graphics",
+      "policy": "Existing viewport-bounded preparation retained; no all-games mount",
+      "source": "apps/mobile/src/lib/burrow-page-art.ts"
+    },
+    {
+      "flow": "Release Room",
+      "resources": "Existing monster background / normal-hit art and current sound",
+      "policy": "Existing page-art and audio preparations retained",
+      "source": "apps/mobile/src/lib/burrow-page-art.ts"
+    },
+    {
+      "flow": "Plushie / Touch Note",
+      "resources": "Selected plushie, current photo texture and local heart geometry; current received note",
+      "policy": "Existing shared native photo/geometry and note readiness retained; no protocol or recording changes",
+      "source": "apps/mobile/src/lib/burrow-notification-preparation.ts"
+    },
+    {
+      "flow": "Bunny / Flower care",
+      "resources": "Current room item/care art and completion resources",
+      "policy": "Existing current-care preparation during interaction retained; no quota or reward changes"
+    },
+    {
+      "flow": "Frame / private photo history",
+      "resources": "Current retained local photo and bounded history media",
+      "policy": "Existing unified private-cache and history entry preparation retained",
+      "source": "apps/mobile/src/lib/room-history-entry.ts"
+    },
+    {
+      "flow": "Love Note / Moments / Quests / notification preferences / Menu",
+      "resources": "Existing cached content/local icons and code-drawn controls",
+      "policy": "No new heavy next-step media found requiring a separate queue; existing notification content readiness and list/cache rules retained"
+    },
+    {
+      "flow": "Music",
+      "resources": "Local graphics and selected audio",
+      "policy": "No all-track preload or audio-session change"
+    },
+    {
+      "flow": "Onboarding / Paywall / store purchase",
+      "resources": "Existing onboarding art/Home handoff, shared price and eligibility preparations",
+      "policy": "Existing bounded preparations retained; no payment, entitlement, modal-order or startup-priority changes"
+    }
+  ],
+  "verification": {
+    "domain_suite": {
+      "command": "pnpm test:domain-isolation",
+      "status": "passed",
+      "passed": 2188,
+      "failed": 0
+    },
+    "mobile_types": {
+      "command": "pnpm --dir apps/mobile exec tsc --noEmit",
+      "status": "passed"
+    },
+    "surprise_flow_suite": {
+      "command": "node --test tools/test-surprise-ui.cjs",
+      "passed": 74,
+      "failed": 0
+    },
+    "whitespace": "git diff --check passed",
+    "native_ios": {
+      "device": "Burrow Surprise Animation QA, iOS 26.2 simulator",
+      "bundle": "com.novame.loadingqa",
+      "isolation": "Native test host using real canvas/Lottie/native stack/pairing prompt/Memories components with fixture API, session and storage. No production accounts or transactions.",
+      "observations": [
+        "Prepared canvas first native frame in 107ms and 40ms on two openings; face visibly rendered; scene switch and close worked.",
+        "Pre-mounted recording orb visible at recording step; gift preview visible and exit worked.",
+        "Actual shared pairing gate: enter unpaired Memories, dismiss prompt, Back returns to fixture Home; repeated successfully."
+      ],
+      "limits": "Two startup latency samples, not frame-time distribution or all-device guarantee. Not a production full-app end-to-end run. Latest queue blur cancellation additionally verified by controller regression; no native visual semantics changed."
+    },
+    "android": "Shared code/controller regressions only this round; no attached Android device and no Android native visual/performance acceptance performed.",
+    "coverage_limits": [
+      "Reported iOS freeze not reproduced before fix in isolated host; cannot claim conclusively identified or eliminated in every production path.",
+      "Cold device IO, memory eviction and remote media/network remain asynchronous. Ready-cache fast path does not imply all cold playback can be literally instantaneous.",
+      "Resource inventory is source audit, not exhaustive real-device verification of every feature."
+    ]
+  },
+  "compatibility": {
+    "native_dependency_change": false,
+    "api_change": false,
+    "migration": false,
+    "deployment": false,
+    "test_instructions": "Development app uses Metro Reload with new JS/JSON resource. No new native module/rebuild required for this change. Existing store releases need a later client release to include it."
+  }
+}

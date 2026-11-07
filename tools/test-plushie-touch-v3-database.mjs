@@ -3,6 +3,7 @@ import fs from 'node:fs';import {randomUUID} from 'node:crypto';
 import {before,after,beforeEach,afterEach,test} from 'node:test';import assert from 'node:assert/strict';
 import {securityTestDb} from './security-test-db.mjs';
 import {touch292Transaction,touch292Functions} from './release-touch-shop292293.mjs';
+import {touch314Transaction,digest as touch314Digest} from './release-touch-note314.mjs';
 import {touch312Transaction,digest as touch312Digest} from './release-touch-note312.mjs';
 import {createRequire} from 'node:module';
 const {load}=createRequire(import.meta.url)('./lifecycle-test-utils.cjs'),domain=load('packages/domain/src/plushie-touch.ts');
@@ -177,4 +178,37 @@ for(const [label,mutation,error] of [
  await db.exec('rollback to savepoint rejected312');
  assert.equal((await q("select count(*)::int n from pg_proc where proname='read_plushie_touch_v4'"))[0].n,0);
  assert.equal((await q("select count(*)::int n from supabase_migrations.schema_migrations where version='20261106000312'"))[0].n,0);
+});
+
+// V5 only widens the private content protocol, never the economic transaction.
+test('314 v5: immutable send, 200ms SQL/JS agreement, private readers, legacy unread preservation and quota isolation',async()=>{
+ for(const migration of ['20261106000312_touch_note_v4','20261107000314_touch_note_v5'])await db.exec(src(migration).replace(/^begin;$/m,'').replace(/^commit;$/m,''));
+ const record=recorder.createTouchRecorder(null,5);record.input([0,0,77,500,500]);for(let t=200;t<=1200;t+=200)record.input([t,8,77,500,500]);record.input([1310,7,77,100,0]);record.input([1450,2,77,700,500]);const c=record.finishElapsed(30000);
+ assert.ok(domain.validateTouchClip(c));assert.equal(await rpc('valid_plushie_touch_clip_v5',[c]),true);
+ for(const bad of [{...c,touches:999},{...c,version:4},{...c,events:[c.events[0],[199,8,0,500,500],...c.events.slice(1)]},{...c,events:[...c.events.slice(0,2),c.events[1],...c.events.slice(2)]},{...c,events:[...c.events.slice(0,-1),[1400,8,0,500,500],c.events.at(-1)]}])assert.equal(await rpc('valid_plushie_touch_clip_v5',[bad]),domain.validateTouchClip(bad));
+ for(let variant=0;variant<12;variant++){const r=recorder.createTouchRecorder(null,5);r.input([0,0,77,500,500]);for(let t=200;t<28000;t+=200+variant*19)r.input([t,8,77,500,500]);r.pause(29000);const v=r.finishElapsed(30000);assert.ok(domain.validateTouchClip(v));assert.equal(await rpc('valid_plushie_touch_clip_v5',[v]),true);}
+ const input=await args(A,{clip:c}),sent=await rpc('send_plushie_touch_v1',input);assert.equal(sent.success,true);assert.deepEqual(await rpc('send_plushie_touch_v1',input),sent);
+ for(const version of [2,3,4]){assert.equal((await rpc('plushie_touch_state_v'+version,[B,pv])).items.length,0);assert.equal((await rpc('read_plushie_touch_v'+version,[B,pv,sent.messageId,true])).error,'not_found');}
+ assert.equal((await rpc('read_plushie_touch_v5',[B,pv,sent.messageId,false])).message.read_at,null);
+ assert.equal((await rpc('plushie_touch_state_v5',[B,pv])).version,5);
+ assert.equal((await rpc('read_plushie_touch_v5',[A,pv,sent.messageId,true])).error,'not_found');
+ assert.ok((await rpc('read_plushie_touch_v5',[B,pv,sent.messageId,true])).message.read_at);
+ assert.equal((await rpc('send_plushie_touch_v1',await args(A,{clip:c}))).error,'touch_quota_used');
+ for(const role of ['service_role','anon','authenticated'])assert.equal((await q("select has_function_privilege($1,'valid_plushie_touch_clip_v5(jsonb)','execute') ok",[role]))[0].ok,false);
+ for(const name of ['plushie_touch_state_v5(uuid,text)','read_plushie_touch_v5(uuid,text,uuid,boolean)'])for(const role of ['anon','authenticated'])assert.equal((await q("select has_function_privilege($1,$2,'execute') ok",[role,name]))[0].ok,false);
+});
+
+test('314 guarded release preserves all rows/settings/ACLs and records the exact reviewed source',async()=>{
+ await db.exec(src('20261106000312_touch_note_v4').replace(/^begin;$/m,'').replace(/^commit;$/m,''));
+ await db.exec("insert into supabase_migrations.schema_migrations(version) values('20261106000313');");
+ const before=await q("select oid::text,proacl::text acl,proowner,proconfig,prosecdef from pg_proc where pronamespace='public'::regnamespace order by oid");
+ const sql=touch314Transaction();await db.exec(sql.replace('begin isolation level repeatable read;','').replace(/commit;$/,''));
+ assert.deepEqual(await q("select oid::text,proacl::text acl,proowner,proconfig,prosecdef from pg_proc where oid::text=any($1) order by oid",[before.map(r=>r.oid)]),before);
+ assert.equal((await q("select encode(sha256(convert_to(statements[1],'UTF8')),'hex') digest from supabase_migrations.schema_migrations where version='20261107000314'"))[0].digest,touch314Digest);
+});
+
+test('314 guard rejects an unrelated wallet mutation before committing the candidate',async()=>{
+ await db.exec(src('20261106000312_touch_note_v4').replace(/^begin;$/m,'').replace(/^commit;$/m,''));await db.exec("insert into supabase_migrations.schema_migrations(version) values('20261106000313');");
+ const sql=touch314Transaction().replace('begin isolation level repeatable read;','').replace(/commit;$/,'').replace('create temporary table touch314_after','update wallets set carrot_balance=carrot_balance+1;create temporary table touch314_after');
+ await assert.rejects(db.exec(sql),/314 protected rows changed/);
 });

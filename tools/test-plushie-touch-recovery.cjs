@@ -4,82 +4,85 @@ const contract=load('packages/domain/src/plushie-touch.ts');
 const model=load('apps/mobile/src/lib/plushie-touch-recorder.ts',{'@novame/domain':contract});
 const jsx={jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
 function find(node,type){if(!node)return;if(Array.isArray(node))return node.map(n=>find(n,type)).find(Boolean);return node.type===type?node:find(node.props?.children,type);}
-function recordingHarness(initial={version:2,started:false,elapsedMs:0,touches:0,events:[]}){
- const h=hooks(),saved=[],complete=[],errors=[],ui=[],js=[];let app,focused=true,fail=false,tree;
+function recordingHarness(version=5){
+ const h=hooks(),complete=[],errors=[],ui=[],js=[],statuses=[];let app,focused=true,tree,progressCalls=0,checkpointCalls=0,writeCalls=0;
  const rn={AppState:{currentState:'active',addEventListener(_event,fn){app=fn;return{remove(){}};}},View:'View',Text:'Text'};
  const {PlushieTouchRecording}=load('apps/mobile/src/components/burrow/plushie-touch-recording.tsx',{
-  '@novame/domain':contract,
-  react:h.react,'react/jsx-runtime':jsx,'react-native':rn,'@react-navigation/native':{useIsFocused:()=>focused},
-  'react-native-reanimated':{runOnJS:fn=>(...args)=>js.push(()=>fn(...args)),runOnUI:fn=>(...args)=>ui.push(()=>fn(...args)),useReducedMotion:()=>false,useSharedValue:value=>{const r=h.react.useRef(null);return r.current??={value};}},
-  '@/lib/plushie-touch-recorder':model,'./plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Heart',TouchFlyingHearts:'Flying'},
+  '@novame/domain':contract,react:h.react,'react/jsx-runtime':jsx,'react-native':rn,'@react-navigation/native':{useIsFocused:()=>focused},
+  'react-native-reanimated':{runOnJS:fn=>(...args)=>{progressCalls++;js.push(()=>fn(...args));},runOnUI:fn=>(...args)=>ui.push(()=>fn(...args)),useReducedMotion:()=>false,useSharedValue:value=>{const r=h.react.useRef(null);return r.current??={value};}},
+  '@/lib/plushie-touch-recorder':{...model,createTouchRecorder(...args){const r=model.createTouchRecorder(...args),checkpoint=r.checkpoint;r.checkpoint=(...a)=>{checkpointCalls++;return checkpoint(...a);};return r;}},
+  './plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Heart',TouchFlyingHearts:'Flying'},
   '@/lib/touch-heart-motion':load('apps/mobile/src/lib/touch-heart-motion.ts'),
  });
- function flush(){for(const f of ui.splice(0))f();for(const f of js.splice(0))f();}
- const render=()=>{tree=h.render(()=>PlushieTouchRecording({asset:{},photo:{id:'p'},size:300,scope:'A:B:pair',initial,
-  onComplete:c=>complete.push(c),onInterrupted:()=>errors.push('empty'),onCheckpoint:c=>{if(fail)throw Error('disk_full');saved.push(JSON.parse(JSON.stringify(c)));}}));flush();return tree;};
- return {render,complete,errors,saved,h,fail:v=>fail=v,frame(timestamp){find(tree,'Toy').props.onFrame({feedbackAt:0},{timestamp,timeSincePreviousFrame:16});flush();},
-  input(timestamp,events){find(tree,'Toy').props.inputStart.value=timestamp;find(tree,'Toy').props.onInput(events);},
-  app(status){rn.AppState.currentState=status;app(status);flush();},focus(v){focused=v;render();},get elapsed(){return find(tree,'Heart').props.clock.value;}};
+ function drain(){for(const f of ui.splice(0))f();for(const f of js.splice(0))f();}
+ const render=()=>{tree=h.render(()=>PlushieTouchRecording({asset:{},photo:{id:'p'},size:300,scope:'A:B:pair',version,
+  onComplete:c=>complete.push(c),onInterrupted:()=>errors.push('empty'),onStatus:s=>statuses.push(s),
+  onCheckpoint(){writeCalls++;throw Error('disk is unavailable');}}));drain();return tree;};
+ return {render,complete,errors,statuses,h,drain,get checkpointCalls(){return checkpointCalls;},get writeCalls(){return writeCalls;},get progressCalls(){return progressCalls;},
+  frame(timestamp,drainNow=true){find(tree,'Toy').props.onFrame({feedbackAt:0},{timestamp,timeSincePreviousFrame:16});if(drainNow)drain();},
+  input(timestamp,events){const t=find(tree,'Toy');if(t.props.inputStart.value<0)t.props.inputStart.value=timestamp;t.props.onInput(events);},
+  app(status){rn.AppState.currentState=status;app(status);drain();},focus(v){focused=v;render();},get elapsed(){return find(tree,'Heart').props.clock.value;}};
 }
-test('new v3 recording completes at exactly 30000 active ms, counts held touches at 500ms and preserves terminal cancellation',()=>{
- const q=recordingHarness({version:3,started:false,elapsedMs:0,touches:0,events:[]});q.render();q.frame(1234.6);
- q.input(1234.6,[[0,0,0,500,500]]);q.frame(31234.5);assert.equal(q.complete.length,0);
- q.frame(31234.6);assert.equal(q.complete.length,1);assert.equal(q.complete[0].version,3);assert.equal(q.complete[0].durationMs,30000);
- assert.equal(q.complete[0].touches,60);assert.equal(q.complete[0].events.at(-1)[0],30000);assert.ok(contract.validateTouchClip(q.complete[0]));q.h.unmount();
+for(const version of [1,2,3,4,5])test(`memory-only capture v${version} keeps exact duration, final validation and one completion with no periodic save`,()=>{
+ const q=recordingHarness(version),duration=contract.touchDuration(version);q.render();q.frame(1234.6);q.input(1234.6,[[0,4,0,0,0]]);
+ q.frame(1234.6+duration-.1);assert.equal(q.complete.length,0);q.frame(1234.6+duration);
+ assert.equal(q.complete.length,1);assert.equal(q.complete[0].durationMs,duration);assert.equal(q.complete[0].version,version);assert.equal(q.complete[0].touches,1);assert.ok(contract.validateTouchClip(q.complete[0]));
+ assert.equal(q.writeCalls,0);assert.equal(q.checkpointCalls,0);q.render();q.frame(999999);assert.equal(q.complete.length,1);q.h.unmount();
 });
-test('real recording component completes on logical 60000, not a second rounded absolute start; single completion survives rerender',()=>{
- const q=recordingHarness();q.render();q.frame(1234.6);q.input(1234.6,[[0,4,0,0,0]]);q.frame(61234.5);assert.equal(q.complete.length,0);
- assert.ok(q.saved.at(-1).elapsedMs<60000,'fractional checkpoint must not round an unfinished minute into completion');
- q.frame(61234.6);assert.equal(q.complete.length,1);assert.equal(q.complete[0].touches,1);assert.equal(q.errors.length,0);assert.equal(q.saved.at(-1).elapsedMs,60000);
- q.render();q.frame(90000);assert.equal(q.complete.length,1);q.h.unmount();
+test('recording progress crosses to JS only when displayed seconds change; live memory actions still update count',()=>{
+ const q=recordingHarness();q.render();q.input(1000,[[0,4,0,0,0]]);q.render();const statuses=q.statuses.length;
+ for(let t=1000;t<2000;t+=10)q.frame(t);assert.equal(q.progressCalls,0);q.render();assert.equal(q.statuses.length,statuses);
+ q.frame(2000);assert.equal(q.progressCalls,1);q.render();assert.equal(q.statuses.at(-1).seconds,29);
+ q.input(1000,[[1100,5,0,0,0]]);q.render();assert.equal(q.statuses.at(-1).count,2);assert.equal(q.writeCalls,0);q.h.unmount();
 });
-test('real recording component ignores background frames and rebases foreground resume, including cancelled held pointers',()=>{
- const q=recordingHarness();q.render();q.input(1000,[[0,4,0,0,0],[100,0,4,500,500]]);q.frame(20000);q.app('inactive');
- const saved=q.saved.at(-1);assert.equal(saved.elapsedMs,19000);assert.equal(saved.events.at(-1)[1],3);
- q.frame(120000);assert.equal(q.complete.length,0);assert.equal(q.elapsed,19000);
- q.app('active');q.frame(150000);q.frame(190999);assert.equal(q.complete.length,0);q.frame(191000);
- assert.equal(q.complete.length,1);assert.equal(q.complete[0].touches,39);assert.ok(contract.validateTouchClip(q.complete[0]));q.h.unmount();
+test('v5 held beats, sampled moves and Rub stay ordered in memory and form the same sendable clip',()=>{
+ const q=recordingHarness();q.render();q.input(1000,[[0,0,4,500,500],[200,8,4,500,500],[400,8,4,500,500],[500,2,4,600,500],
+ [600,4,0,0,0],[700,0,4,500,500],[850,1,4,650,500],[900,7,4,150,0],[1000,2,4,650,500]]);q.render();assert.equal(q.statuses.at(-1).count,4);
+ q.frame(31000);assert.equal(q.complete.length,1);assert.equal(q.complete[0].touches,4);assert.ok(contract.validateTouchClip(q.complete[0]));assert.equal(q.checkpointCalls,0);assert.equal(q.writeCalls,0);q.h.unmount();
 });
-test('focus loss and storage failure never invoke interrupted/idle; checkpoint resumes after remount and completed clip remains usable',()=>{
- const q=recordingHarness();q.render();q.input(1000,[[0,5,0,0,0]]);q.frame(18000);q.fail(true);q.focus(false);
- q.frame(100000);assert.equal(q.errors.length,0);assert.equal(q.complete.length,0);q.fail(false);q.focus(true);q.frame(150000);q.frame(193000);
- assert.equal(q.complete.length,1);assert.equal(q.complete[0].touches,1);q.h.unmount();
+test('a transient system inactive pause stays in RAM, cancels held pointers and does not count background time',()=>{
+ const q=recordingHarness();q.render();q.input(1000,[[0,4,0,0,0],[100,0,4,500,500]]);q.frame(20000);q.app('inactive');q.frame(120000);
+ assert.equal(q.elapsed,19000);assert.equal(q.complete.length,0);assert.equal(q.writeCalls,0);q.app('active');q.frame(150000);q.frame(160999);assert.equal(q.complete.length,0);q.frame(161000);
+ assert.equal(q.complete.length,1);assert.equal(q.complete[0].touches,1);assert.ok(q.complete[0].events.some(e=>e[1]===3));assert.ok(contract.validateTouchClip(q.complete[0]));q.h.unmount();
 });
-test('v2 held contact counts down and each half-second, including final cancellation; full minute remains required',()=>{
- const q=recordingHarness();q.render();q.input(1000,[[0,0,5,500,500]]);q.frame(61000);
- assert.equal(q.complete.length,1);assert.deepEqual(q.errors,[]);assert.equal(q.saved.at(-1).elapsedMs,60000);assert.equal(q.saved.at(-1).touches,120);assert.ok(contract.validateTouchClip(q.complete[0]));q.h.unmount();
+test('unmount rejects queued completion; a fresh recorder starts at zero instead of resuming an unsent capture',()=>{
+ const q=recordingHarness();q.render();q.input(1000,[[0,5,0,0,0]]);q.frame(31000,false);q.h.unmount();q.drain();assert.equal(q.complete.length,0);assert.equal(q.writeCalls,0);
+ const next=recordingHarness();next.render();assert.deepEqual(JSON.parse(JSON.stringify(next.statuses.at(-1))),{started:false,seconds:30,count:0});next.h.unmount();
+});
+test('legacy held counter keeps its original 120 points and terminal cancellation without writing a checkpoint',()=>{
+ const q=recordingHarness(2);q.render();q.input(1000,[[0,0,5,500,500]]);q.frame(61000);assert.equal(q.complete[0].touches,120);assert.equal(q.complete[0].events.at(-1)[1],3);assert.ok(contract.validateTouchClip(q.complete[0]));assert.equal(q.writeCalls,0);q.h.unmount();
 });
 function screenHarness(mode='record',options={}){
- const h=hooks(),guards=[],gestures=[],backs=[],writes=[],routes=[],read=[],queued=[];let discarded=0,data={profile:{id:'A'},partner:{id:'B',display_name:'Sam'},pairVersion:'pair',catalog:[{stable_id:'toy'}],roomPhotos:[{id:'photo',ownerId:'A'}]},diskFail=false,scope='A:B:pair',tree;
+ const h=hooks(),guards=[],gestures=[],backs=[],writes=[],routes=[],read=[],queued=[];let discarded=0,focused=true;const appListeners=new Set();let data={profile:{id:'A'},partner:{id:'B',display_name:'Sam'},pairVersion:'pair',catalog:[{stable_id:'toy'}],roomPhotos:[{id:'photo',ownerId:'A'}]},diskFail=false,scope='A:B:pair',tree;
  const m={id:'msg',sender_id:'B',recipient_id:'A',pair_version:'pair',touches:1,toy:{stable_id:'toy'},clip:{version:2,durationMs:60000,touches:1,events:[[0,4,0,0,0]]},created_at:'2026-10-25',read_at:options.readAt??null};
- const meta={version:4,items:mode==='record'?[]:[m],hasPlus:false,remaining:1,sameDomain:true,...options.meta},state={scope,meta,jobs:[],seen:[],ready:mode==='record'||options.unprepared?[]:['msg']};
+ const meta={version:5,items:mode==='record'?[]:[m],hasPlus:false,remaining:1,sameDomain:true,...options.meta},state={scope,meta,jobs:[],seen:[],ready:mode==='record'||options.unprepared?[]:['msg']};
  const {PlushieTouchScreen}=load('apps/mobile/src/components/burrow/plushie-touch-screen.tsx',{
   '@novame/domain':contract,
   './touch-note-countdown':{TouchNoteCountdown:'Countdown'},
   '@/lib/haptics':{withSoftPress:action=>action()},
-  react:h.react,'react/jsx-runtime':jsx,'react-native':{ActivityIndicator:'Busy',Pressable:'Pressable',ScrollView:'Scroll',Text:'Text',View:'View',StyleSheet:{create:v=>v,absoluteFillObject:{}},BackHandler:{addEventListener:(_event,fn)=>{backs.push(fn);return{remove:()=>backs.push('removed')};}}},
-  '@react-navigation/native':{useIsFocused:()=>true,usePreventRemove:v=>guards.push(v)},'expo-router':{router:{canGoBack:()=>true,back(){routes.push('back');},replace(p){routes.push(p);},push(p){routes.push(p);}},useLocalSearchParams:()=>({mode})},
+  react:h.react,'react/jsx-runtime':jsx,'react-native':{AppState:{currentState:'active',addEventListener(_name,fn){appListeners.add(fn);return{remove:()=>appListeners.delete(fn)};}},ActivityIndicator:'Busy',Pressable:'Pressable',ScrollView:'Scroll',Text:'Text',View:'View',StyleSheet:{create:v=>v,absoluteFillObject:{}},BackHandler:{addEventListener:(_event,fn)=>{backs.push(fn);return{remove:()=>backs.push('removed')};}}},
+  '@react-navigation/native':{useIsFocused:()=>focused,usePreventRemove:v=>guards.push(v)},'expo-router':{router:{canGoBack:()=>true,back(){routes.push('back');},replace(p){routes.push(p);},push(p){routes.push(p);}},useLocalSearchParams:()=>({mode})},
   '@expo/vector-icons':{Feather:'Icon'},'react-native-reanimated':{useReducedMotion:()=>false,useSharedValue:value=>h.react.useRef({value}).current},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:40,bottom:20})},
   '@/lib/touch-note-runtime':{touchCapabilities:async()=>options.visualOnly?{hasVibrator:false}:null,touchVisualOnly:c=>c?.hasVibrator===false,touchInitialQuality:()=> 'standard',testTouchVibration:async()=>true,touchVibrationVerified:()=>false,confirmTouchVibration(){}},
   '@/lib/app-viewport':{useAppViewport:()=>({width:390,height:844})},'@/lib/burrow-store':{useBurrow:()=>({data})},'@/lib/burrow-presentation':{roomSlots:()=>({couple_doll:{stable_id:'toy'}})},
   '@/lib/burrow-art-assets':{burrowArtForItem:item=>item&&({name:'toy',width:512,height:512})},'@/lib/burrow-toy-photos':{toyPhotoFor:photos=>photos[0]},'@/lib/plushie-touch-recorder':model,
   '@/lib/use-page-back-gesture':{usePageBackGesture:v=>gestures.push(v)},
   '@/lib/plushie-touch-store':{usePlushieTouches:()=>({...state,scope}),touchSnapshot:()=>state,touchDraft:()=>null,touchRecording:()=>null,touchGuideSeen:()=>true,touchMessage:id=>state.ready.includes(id)?m:undefined,pinTouchMessage(){},markTouchPlayed:id=>{read.push(id);state.seen.push(id);},prepareTouchPage:async()=>{},prepareTouchMessage:options.prepare??(async()=>{}),
-   refreshPlushieTouch:async()=>{},saveTouchRecording(){},saveTouchDraft:(...args)=>{writes.push(args);if(diskFail)throw Error('disk_full');},discardTouchRecording(){},discardTouchDraft(){discarded++;},queuePlushieTouch:(...args)=>{queued.push(args);return 'send-key';}},
+   refreshPlushieTouch:async()=>{},clearUnsubmittedTouchState(){},saveTouchRecording(){throw Error('unexpected checkpoint write');},saveTouchDraft(){throw Error('unexpected pre-Send draft write');},discardTouchRecording(){},discardTouchDraft(){discarded++;},queuePlushieTouch:(...args)=>{if(diskFail)throw Error('disk_full');writes.push(args);queued.push(args);return 'send-key';},recoverTouchJob:key=>state.jobs.find(j=>j.payload.key===key)?.payload.clip,discardBlockedTouchJob(){state.jobs=[];}},
   './burrow-back-button':{BurrowBackButton:'Back'},'./plushie-room-background':{PlushieRoomBackground:'Background'},'./plushie-touch-recording':{PlushieTouchRecording:'Recording'},
   './plushie-touch-playback':{PlushieTouchPlayback:'Playback'},'./plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Heart'},
   './touch-note-ui':{TouchNoteButton:'Action',TouchNoteDialog:'Dialog',TouchNoteIcon:'TouchIcon',TouchLoveFlavorIcon:'LoveFlavorIcon',touchNoteStyles:{}},'./burrow-image':{Image:'Image'},
  });
  const render=()=>tree=h.render(PlushieTouchScreen);render();render();
  const all=n=>Array.isArray(n)?n.flatMap(all):n&&typeof n==='object'?[n,...all(n.props?.children)]:[];
- return {render,guards,gestures,backs,writes,h,routes,queued,read,state,get discarded(){return discarded;},get tree(){return tree;},button:label=>all(tree).find(n=>n.props?.label===label||n.props?.accessibilityLabel===label),get recording(){return find(tree,'Recording').props;},fail:v=>diskFail=v,useAllowance(){meta.remaining=0;render();},revoke(){data={...data,partner:null};scope='';render();}};
+ return {render,guards,gestures,backs,writes,h,routes,queued,read,state,get discarded(){return discarded;},get tree(){return tree;},focus(value){focused=value;render();},app(value){for(const fn of appListeners)fn(value);},button:label=>all(tree).find(n=>n.props?.label===label||n.props?.accessibilityLabel===label),get recording(){return find(tree,'Recording').props;},fail:v=>diskFail=v,useAllowance(){meta.remaining=0;render();},revoke(){data={...data,partner:null};scope='';render();}};
 }
-test('screen locks only started recording, releases on completion even if saving fails, never drops the completed minute',()=>{
+test('screen locks only started recording; completion stays in RAM and releases navigation without touching disk',()=>{
  const q=screenHarness(),record=q.recording;assert.equal(q.guards.at(-1),false);assert.equal(q.gestures.at(-1),true);
  record.onStatus({started:true,count:1,seconds:45});q.render();assert.equal(q.guards.at(-1),true);assert.equal(q.gestures.at(-1),false);assert.equal(q.backs.at(-1)(),true);
  q.fail(true);record.onComplete({version:1,durationMs:60000,touches:1,events:[[0,4,0,0,0]]});const tree=q.render();
  assert.equal(q.guards.at(-1),false);assert.equal(q.gestures.at(-1),true);assert.equal(q.backs.at(-1),'removed');assert.equal(find(tree,'Recording'),undefined);
- assert.equal(find(tree,'Heart').props.count,1);assert.equal(q.writes[0][3],'A:B:pair');q.h.unmount();
+ assert.equal(find(tree,'Heart').props.count,1);assert.equal(q.writes.length,0,'completed unsent clip is never saved');q.h.unmount();
 });
 test('cross-domain server permission reaches recording and durable send; absent permission never mounts a new recorder',()=>{
  const q=screenHarness('record',{meta:{sameDomain:false,sendAllowed:true}});
@@ -98,6 +101,7 @@ test('allowance refresh cannot remove a running recorder while its navigation re
 test('completed page stays on outside dismissal, Yes discards without quota/send, Send exits only after durable acceptance',()=>{
  const c={version:2,durationMs:60000,touches:1,events:[[0,4,0,0,0]]},q=screenHarness();q.recording.onComplete(c);q.render();
  q.button('Close and Leave').props.onPress();q.render();
+ assert.equal(q.button('Go Back').props.cream,undefined,'discard cancellation uses the standard yellow action');
  const all=n=>Array.isArray(n)?n.flatMap(all):n&&typeof n==='object'?[n,...all(n.props?.children)]:[];
  const discard=all(q.tree).find(n=>n.type==='Dialog'&&n.props.visible);assert.ok(discard);assert.equal(discard.props.completion,true);assert.equal(discard.props.dismissBackdrop,true);discard.props.onClose();q.render();assert.ok(q.button('Send to Sam'));assert.equal(q.discarded,0);assert.equal(q.queued.length,0);
  q.button('Close and Leave').props.onPress();q.render();q.button('Yes').props.onPress();q.render();assert.equal(q.discarded,1);assert.equal(q.queued.length,0);assert.equal(q.routes.at(-1),'back');q.h.unmount();
@@ -130,4 +134,29 @@ test('read history preview has no unread banner; unopened history keeps it until
  assert.ok(read.button('Feel Sam’s touch'));assert.ok(!JSON.stringify(read.tree).includes('You have an unread Touch Note'));assert.equal(read.read.length,0);read.h.unmount();
  const fresh=screenHarness('history');fresh.button('Replay 1 touches').props.onPress();fresh.render();
  assert.ok(JSON.stringify(fresh.tree).includes('You have an unread Touch Note'));assert.equal(fresh.read.length,0);fresh.h.unmount();
+});
+
+test('a full 30-second recording publishes at most one progress tick per second and no checkpoints',()=>{
+ const q=recordingHarness();q.render();q.input(1000,[[0,4,0,0,0]]);
+ for(let elapsed=0;elapsed<30000;elapsed+=10)q.frame(1000+elapsed);
+ q.frame(31000);assert.equal(q.progressCalls,30);assert.equal(q.complete.length,1);assert.equal(q.checkpointCalls,0);assert.equal(q.writeCalls,0);q.h.unmount();
+});
+for(const event of ['background','blur'])test(`unsent capture/result is discarded on ${event}; late old callbacks cannot revive it`,()=>{
+ const q=screenHarness(),old=q.recording,c={version:5,durationMs:30000,touches:1,events:[[0,4,0,0,0]]};
+ old.onStatus({started:true,count:1,seconds:20});q.render();assert.equal(q.guards.at(-1),true);
+ if(event==='background')q.app('background');else q.focus(false);
+ old.onComplete(c);old.onStatus({started:true,count:999,seconds:0});q.render();assert.equal(q.button('Send to Sam'),undefined);assert.equal(q.guards.at(-1),false);assert.equal(q.writes.length,0);assert.equal(q.queued.length,0);
+ const next=q.recording;next.onStatus({started:true,count:2,seconds:29});q.render();assert.equal(q.guards.at(-1),true);
+ next.onComplete(c);q.render();assert.ok(q.button('Send to Sam'));assert.equal(q.writes.length,0);
+ if(event==='background')q.app('background');else {q.focus(true);q.focus(false);}
+ q.render();assert.equal(q.button('Send to Sam'),undefined);assert.equal(q.writes.length,0);q.h.unmount();
+});
+test('old callbacks after send acceptance/unmount cannot replace a new capture or submit twice',()=>{
+ const q=screenHarness(),old=q.recording,c={version:5,durationMs:30000,touches:1,events:[[0,4,0,0,0]]};old.onComplete(c);q.render();q.button('Send to Sam').props.onPress();
+ assert.equal(q.queued.length,1);old.onStatus({started:true,count:2,seconds:29});old.onComplete(c);q.render();assert.equal(q.guards.at(-1),false);q.h.unmount();old.onComplete(c);assert.equal(q.queued.length,1);
+});
+test('blocked previously submitted job remains explicitly recoverable with its original key and never auto-resumes an unsent draft',()=>{
+ const q=screenHarness(),c={version:5,durationMs:30000,touches:1,events:[[0,4,0,0,0]]};
+ q.state.jobs.push({state:'blocked',payload:{key:'original-key',toyId:'toy',photoId:'photo',clip:c}});q.render();q.button('Recover unsent Touch Note').props.onPress();q.render();
+ assert.ok(q.button('Send to Sam'));assert.equal(q.writes.length,0);q.button('Send to Sam').props.onPress();assert.equal(q.queued[0][4],'original-key');q.h.unmount();
 });

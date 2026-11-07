@@ -8,11 +8,11 @@ const catalog=categories.flatMap((category,index)=>Array.from({length:index===2?
  stable_id:`${category}-${i}`,category,title:`${category} · Variant ${i}`,price:100,item_type:'decor',tags:[],
  metadata:{slot:{cushions:'cushion',tables:'table',rugs:'rug'}[category]},
 })));
-function harness(){
+function harness(options={}){
  const h=hooks(),saved={cushion:catalog[0],table:catalog[32]},warmups=[],cancelled=[];
  const imports={...require('./coin-purchase-test-mock.cjs')().imports,react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-  'react-native':{FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
-   StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})},
+  'react-native':{Platform:{OS:options.platform??'ios'},FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
+   StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:options.height??844})},
   './burrow-image':{Image:'Image'},'./coin-ui':{CoinLabel:'CoinLabel'},'expo-router':{router:{}},
   '@/lib/retained-tab-navigation':{},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},
   '@/lib/burrow-shop-categories':{BURROW_SHOP_CATEGORIES:categories,burrowShopCategoryName:x=>x},
@@ -27,9 +27,39 @@ function harness(){
  };
  imports['@/lib/page-edge-gesture']=load('apps/mobile/src/lib/page-edge-gesture.ts');
  const components=load('apps/mobile/src/components/burrow/burrow-shop.tsx',imports);
- const data={catalog,profile:{id:'me'},inventory:[],loadouts:[],hasPlus:false};
- return {h,components,warmups,cancelled,data,saved,render:()=>h.render(()=>components.BurrowShop({data,section:'decorate',initialCategory:'cushions',away:false}))};
+ const data={catalog,profile:{id:'me'},inventory:[],loadouts:[],hasPlus:false,wallet:{balance:1000}};
+ return {h,components,warmups,cancelled,data,saved,render:()=>h.render(()=>components.BurrowShop({data,section:options.detail?'shop':'decorate',initialCategory:'cushions',away:false,ownedOnly:options.ownedOnly,initialDetail:options.detail?{itemId:catalog[0].stable_id}:undefined}))};
 }
+test('Android content-sized sheets give unused height back to the same room; short windows scroll controls without changing their actions',()=>{
+ const style=value=>Object.assign({},...([value].flat().filter(Boolean)));
+ for(const detail of [false,true])for(const height of [568,844,1000])for(const ownedOnly of [false,true]){
+  const qa=harness({platform:'android',height,detail,ownedOnly});
+  let tree=nodes(qa.render()),preview=tree.find(n=>n.type==='Preview');
+  const room=tree.find(n=>n.props?.onLayout);
+  assert.equal(style(room.props.style).flex,1);assert.equal(style(room.props.style).height,undefined);
+  const sheetNode=tree.find(n=>n.props?.maxHeight);
+  assert.ok(sheetNode.props.maxHeight>=160);
+  const sheet=sheetNode.type(sheetNode.props);
+  assert.equal(sheet.type,'Rail');assert.equal(sheet.props.style.flexGrow,0);
+  assert.equal(sheet.props.style.maxHeight,sheetNode.props.maxHeight);
+  assert.equal(sheet.props.showsVerticalScrollIndicator,false);
+  const slots=preview.props.slots;
+  room.props.onLayout({nativeEvent:{layout:{height:height-290}}});
+  tree=nodes(qa.render());preview=tree.find(n=>n.type==='Preview');
+  assert.equal(preview.props.availableHeight,height-290);assert.deepEqual(preview.props.slots,slots,'layout does not alter draft/ownership');
+  if(detail){const rail=tree.find(n=>n.type==='List');assert.equal(rail.props.style.height,86);assert.equal(rail.props.style.flexGrow,0);}
+  else{const node=tree.find(n=>n.type===qa.components.DecorationOptions);const list=node.type(node.props);assert.equal(list.props.style.height,146);assert.equal(list.props.style.flexGrow,0);}
+  qa.h.unmount();
+ }
+});
+test('iOS preview sizing and original unwrapped sheet presentation stay unchanged',()=>{
+ for(const detail of [false,true]){
+  const qa=harness({detail}),tree=nodes(qa.render()),preview=tree.find(n=>n.type==='Preview');
+  assert.equal(tree.some(n=>n.props?.onLayout),false);
+  assert.equal(preview.props.availableHeight,detail?525:844-44-34-72-Math.min(355,844*.41));
+  const sheet=tree.find(n=>n.props?.maxHeight);assert.notEqual(sheet.type(sheet.props).type,'Rail');qa.h.unmount();
+ }
+});
 test('decorator keeps the exact card geometry, with explicit separator and fixed offsets at every index',()=>{
  const h=harness(),items=catalog.slice(0,32),onSelect=()=>{},props={items,owned:new Set(),hasPlus:false,onSelect};
  let list=h.h.render(()=>h.components.DecorationOptions(props));

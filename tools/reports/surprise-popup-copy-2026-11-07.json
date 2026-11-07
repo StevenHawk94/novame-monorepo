@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-07",
+  "scope": "Two Surprise popup presentation updates only",
+  "changes": [
+    "First-use guide: how.webp, approved bullet copy and paragraph, dark Got it button; original per-account acknowledgment unchanged",
+    "Incoming: A Surprise for You! / [name] sent you something special.; existing 140-point native giftbox wobble only while visible"
+  ],
+  "preserved": [
+    "Surprise readiness and verified pair scope",
+    "First-use managed storage and trigger",
+    "Unread queue and exactly-once Open navigation",
+    "Prices, quotas, media, history, notification eligibility and startup priority",
+    "All other popup styles"
+  ],
+  "checks": {
+    "focused_component_and_lifecycle": {
+      "passed": 32,
+      "command": "node --test tools/test-surprise-picker.cjs tools/test-surprise-ready-delivery.cjs tools/test-release-device-followup.cjs"
+    },
+    "domain_isolation": {
+      "passed": 2180,
+      "command": "pnpm test:domain-isolation",
+      "log": "/private/tmp/surprise-popup-domain.log"
+    },
+    "mobile_types": {
+      "passed": true,
+      "command": "pnpm --dir apps/mobile exec tsc --noEmit",
+      "log": "/private/tmp/surprise-popup-types.log"
+    },
+    "asset_references": {
+      "passed": 7,
+      "log": "/private/tmp/surprise-popup-assets.log"
+    },
+    "targeted_diff_whitespace": true
+  },
+  "validation_boundary": "Code/component lifecycle and regression checks; no simulator or physical-device visual/frame-time measurement in this task.",
+  "release": {
+    "production_migration": false,
+    "api_admin_deploy": false,
+    "native_dependency_changes": false,
+    "app_publish": false,
+    "development_testing": "Metro Reload; existing seen-guide state is preserved."
+  }
+}

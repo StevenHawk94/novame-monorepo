@@ -51,13 +51,13 @@ export function PlushieTouchPlayback({message,size,width=size,height=size+290,pa
  const notify=useCallback((n:number,q:TouchQuality,finished:boolean)=>{if(!mounted.current||(!active.current&&!finished))return;setCount(n);setQuality(q);handlers.current.onQuality?.(q);if(finished){active.current=false;handlers.current.onFinish();}},[]);
  const pulse=useCallback((effect:TouchImpact,generation:number,requestedAt:number)=>{if(mounted.current&&active.current&&generation===acceptedHapticGeneration.current&&Date.now()-requestedAt<=180)void haptics.touchImpact(effect);},[]);
  const sample=useCallback((ms:number[],q:TouchQuality)=>{if(mounted.current)handlers.current.onSample?.({ms,quality:q});},[]);
- const clip=message.clip,hearts=useSharedValue(createPlushieHearts()),heartClock=useSharedValue(0);
+ const clip=message.clip,hearts=useSharedValue(createPlushieHearts(clip.version>=5)),heartClock=useSharedValue(0);
  const frame=useCallback((m:ToyMotion,f:FrameInfo)=>{
   'worklet';if(!enabled.value||cursor.value.done)return false;
-  const c=cursor.value,started=c.at>=0,motion=clip.version===4?hearts.value:undefined;
+  const c=cursor.value,started=c.at>=0,motion=clip.version>=4?hearts.value:undefined;
   const result=advanceTouchPlayback(c,m,clip,f.timestamp,started?f.timeSincePreviousFrame??0:0,adaptive,motion);
   if(motion){
-   if(result.finished||result.heartsChanged)hearts.value=result.finished?createPlushieHearts():motion;
+   if(result.finished||result.heartsChanged)hearts.value=result.finished?createPlushieHearts(clip.version>=5):motion;
    // The countdown keeps ticking, but idle particles and labels stop updating native views.
    if(result.finished||result.heartsChanged||motion.strokes||heartClock.value<motion.until)heartClock.value=result.elapsed;
   }
@@ -77,7 +77,7 @@ export function PlushieTouchPlayback({message,size,width=size,height=size+290,pa
   <View pointerEvents="none" style={{position:'absolute',top:height*.035,alignSelf:'center'}}><TouchHeartMeter count={count} size={meterSize} clock={clock} bursts={bursts} reduced={reduced}/></View>
   <View style={{position:'absolute',top:height*.27,left:(width-size)/2,width:size,height:size}}>
    <PlushieTouchToy asset={art} photo={message.photo??undefined} size={size} quality={quality} scope={`touch:${message.id}`} onFrame={frame} frameEnabled={enabled}/>
-   {clip.version===4&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={size} box={box} reduced={reduced} full viewport={{width,height,toyTop:height*.27}}/>}
+   {clip.version>=4&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={size} box={box} reduced={reduced} full viewport={{width,height,toyTop:height*.27}}/>}
    {clip.version<4&&!reduced&&<TouchFlyingHearts clock={clock} bursts={bursts} size={size} travelY={height*.035+meterSize/2-height*.27-size*.42}/>}
   </View>
  </View>;

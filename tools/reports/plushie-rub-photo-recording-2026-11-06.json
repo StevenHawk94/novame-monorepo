@@ -1,0 +1,84 @@
+{
+  "date": "2026-11-06",
+  "authorization": "用户确认前轮三个修复方案，并要求退出丢弃确认的 Go Back 改为黄色。",
+  "scope": "Only Plushie interaction/Touch Note client rendering, local capture validation and specified Go Back appearance. No server protocol, quotas, economy, photo upload/cache format, permissions, API deployment, migration or App publishing.",
+  "rootCauses": {
+    "recording": "Actual controller reproduced absolute timestamp rounding vs relative elapsed rounding: a reversal stamped100ms carried101ms Rub; checkpoint validator rejected before storage write; final validator returnednull. Previously all checkpoint errors were mislabeled as storage full.",
+    "rub": "Large heart clearing depended on SVG d commits while release generated multiple long paths. Native Android PathView parses d on update. Render layer now uses existing Skia with three immutable paths and persistent52slot pool; SVG fallback kept for binaries without Skia.",
+    "photo": "Receipt adopted the same local bytes but row-ID-dependent decoder/texture keys and Canvas key rebuilt presentation; first-paint handoff also unmounted native underlay. Texture target is now explicitly separated from gesture/revocation scope, and file-identical receipt reuses decoder/texture/Canvas. Native underlay stays on the same host and hides only after guarded first-paint confirmation."
+  },
+  "fixes": {
+    "clock": "Body gesture intervals and wire events share the same rounded recording-origin clock. Recorder clamps newly generated Rub markers to the actual interval; zero-duration reversal is not manufactured. Strict wire validator and stored historical clips unchanged.",
+    "feedback": "Distinguish invalid checkpoint, revoked scope and device write failures. Do not claim storage is full. Last durable valid checkpoint is not overwritten; completed memory clip can retry normal Send.",
+    "button": "Only Go Back on discard confirmation loses cream override and uses existing yellow button. Yes/discard/send behavior unchanged.",
+    "visuals": "Original stroke thresholds, particle limits/count/size/trajectory, labels, ordinary-mode exclusions, Reduce Motion and toy deformation retained. No new native dependencies, per-hit mounts or timers."
+  },
+  "validation": {
+    "domain": {
+      "tests": 2143,
+      "pass": 2143,
+      "fail": 0
+    },
+    "focusedFinal": {
+      "tests": 73,
+      "pass": 73,
+      "fail": 0
+    },
+    "mobileTypeCheck": "passed",
+    "diffCheck": "passed",
+    "fractionalControllerMatrix": "48 actual controller combinations:60/120Hz, six fractional origins, fresh/resumed offset; hundreds of reversals plus near-terminal release; all checkpoints and final v4 clip validated.",
+    "regressions": "Photo alias reuses identical decode/texture; true file change retains prior same-target image; old decode and different owner cannot reuse; native registration/zero-size/stale-paint/unmount guards; captured storage error classifications; current/legacy capture/replay and65LoveFlavor regression."
+  },
+  "native": {
+    "environment": {
+      "android": "Pixel7 AVD Android15/API35, isolated com.burrow.app.followupqa Release host",
+      "ios": "Dedicated iOS26.2 simulator, isolated com.novame.plushtouchqa Release host"
+    },
+    "android": {
+      "validV4": true,
+      "sentCommitted": true,
+      "systemPauseResume": true,
+      "discardGoBack": "yellow, checked screenshot",
+      "firstAndSecondRub": true,
+      "photoAlias": "same immutable local fixture, no real upload",
+      "noRealNetwork": true
+    },
+    "ios": {
+      "recording": "Observed first Tap, single-direction release and5Squeeze/5Bonk ->30s completion with12touches, LoveFlavor and Send. No recording-error or storage-full warning. GoBack yellow; cancellation returns valid result; simulated Send returns.",
+      "photo": "Observed local fixture first play, same-file ID adoption and immediate subsequent drag without empty face.",
+      "playback": "Fresh deterministic v4 fixture with5/14/21Rub reversals and button finals completed at00:00 and16touches; review of replay recording confirms three tiers and no retained Rub bubble.",
+      "evidence": "/private/tmp/burrow-dual-bunny-native.touch-repair/ios-interaction.mp4"
+    },
+    "androidRubVideo": {
+      "evidence": "/private/tmp/burrow-dual-bunny-native.touch-repair/android-rub.mp4",
+      "review": "Cold page first and second native reversing Rub both clear growing heart directly into Love Burst; no delayed static residue observed."
+    },
+    "limits": [
+      "Real native components/controllers and isolated MMKV were used, but server responses and photo URI are fixtures. No real upload, real paired-account send, production quota or payment was performed.",
+      "iOS live manual test covers Tap/drag/buttons; three Rub tiers are verified through the real receiver with fixed input. Android uses actual native reversing gestures.",
+      "Frame callbacks include idle/system/navigation/recording overhead and occasional long frames. No all-device/physical haptics/zero-jank guarantee or controlled GPU benchmark.",
+      "Fresh photos and cloud-ID adoption were tested as local fixtures and resource-state regressions, not through a real user camera/upload endpoint."
+    ]
+  },
+  "release": {
+    "newNativeBuildRequired": false,
+    "development": "Full Metro Reload loads these JS/Skia changes in the existing compatible development binary.",
+    "production": "Subsequent client build/release required; installed App Store/Play builds unchanged.",
+    "api": "unchanged",
+    "database": "unchanged",
+    "appPublished": false
+  },
+  "documentation": "docs/burrow-development-standards.md v1.131",
+  "evidenceDirectory": "/private/tmp/burrow-dual-bunny-native.touch-repair",
+  "sourceHashes": {
+    "apps/mobile/app/(main)/room-interaction.tsx": "07447618af3ad6b36ed47838c8f57f428c6887496ca49ce1d83911baf7fc82bb",
+    "apps/mobile/src/components/burrow/localized-toy.tsx": "310334ef59863f5cd95d619090a6ab1019fe66cd6393c91984c7de6d5fa5978d",
+    "apps/mobile/src/components/burrow/plushie-heart-effects.tsx": "272f9c22f17feeb1a00048b7983167ecdd1718596bee5f75223fd723162727ef",
+    "apps/mobile/src/components/burrow/plushie-heart-canvas.tsx": "b4257f6f9867ff16868866414ec2da3f5fac1877a7700b7fb6c54d07e6b19214",
+    "apps/mobile/src/components/burrow/plushie-touch-recording.tsx": "ba10480f20fce1ad4ecc1c4ddd389b48820124b5cec474cd7929ed413c8cd577",
+    "apps/mobile/src/components/burrow/plushie-touch-screen.tsx": "fed7c6f084b8673af9fdde0e8592a48cd0de1cf199efc6a5f52e80820520b83f",
+    "apps/mobile/src/lib/use-squishy-toy.ts": "4b63895f4c652e6d8edeb1fac113d762cd92db38252966472ac67b96f88eaa94",
+    "apps/mobile/src/lib/plushie-touch-recorder.ts": "cb449ab92cc8a0699ca5a21aef806e7fce14607a14771ba0e51fa13f2c1068db",
+    "apps/mobile/src/lib/plushie-touch-store.ts": "e45b01ca1d7529a7f27c8ac8132645edfae947ef87c47f6801a87f4cda592499"
+  }
+}

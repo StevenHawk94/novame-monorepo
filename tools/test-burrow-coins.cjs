@@ -141,6 +141,17 @@ test('readiness requires store configuration and platform, not a global live-or-
   broken=true;assert.equal((await route.GET(new Request('https://test.invalid?platform=ios'))).available,false);
   env.APPLE_IAP_KEY_ID='';broken=false;
   assert.equal((await route.GET(new Request('https://test.invalid?platform=ios'))).available,false);
+  env.APPLE_IAP_KEY_ID='id';
+  Object.assign(env,{BURROW_COIN_PURCHASE_PLATFORMS:'ios,android',GOOGLE_PUBSUB_REQUIRE_AUTH:'true',
+    GOOGLE_PUBSUB_PUSH_AUDIENCE:'audience',GOOGLE_PUBSUB_PUSH_SERVICE_ACCOUNT_EMAIL:'service',GOOGLE_PLAY_SERVICE_ACCOUNT_KEY:'configured'});
+  for(const platform of ['ios','android'])assert.equal((await route.GET(new Request('https://test.invalid?platform='+platform))).available,true);
+  assert.equal((await route.GET(new Request('https://test.invalid?platform=web'))).available,false);
+  for(const key of ['GOOGLE_PUBSUB_REQUIRE_AUTH','GOOGLE_PUBSUB_PUSH_AUDIENCE','GOOGLE_PUBSUB_PUSH_SERVICE_ACCOUNT_EMAIL','GOOGLE_PLAY_SERVICE_ACCOUNT_KEY']){
+    const value=env[key];env[key]='';
+    assert.equal((await route.GET(new Request('https://test.invalid?platform=android'))).available,false,'platform admission never bypasses '+key);
+    assert.equal((await route.GET(new Request('https://test.invalid?platform=ios'))).available,true,'Android configuration does not block Apple');
+    env[key]=value;
+  }
 });
 test('mobile pending transactions never grant or finish, Google does not double consume',async()=>{
   const h=mobile('android');await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'t',purchaseState:'pending'});assert.equal(h.calls.length,0);

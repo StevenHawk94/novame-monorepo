@@ -3,13 +3,13 @@ import {TOUCH_RULES,touchDuration,validateTouchClip,createTouchCounter,countTouc
 export type TouchRecordingCheckpoint={version:TouchVersion;started:boolean;elapsedMs:number;touches:number;events:TouchEvent[]};
 export function validTouchCheckpoint(value:unknown):value is TouchRecordingCheckpoint {
  const v=value as TouchRecordingCheckpoint;
- if(!v||![1,2,3,4].includes(v.version)||typeof v.started!=='boolean'||!Number.isSafeInteger(v.elapsedMs)||v.elapsedMs<0||v.elapsedMs>touchDuration(v.version)
+ if(!v||![1,2,3,4,5].includes(v.version)||typeof v.started!=='boolean'||!Number.isSafeInteger(v.elapsedMs)||v.elapsedMs<0||v.elapsedMs>touchDuration(v.version)
   ||!Array.isArray(v.events)||v.events.length>TOUCH_RULES.maxEvents-1||!Number.isSafeInteger(v.touches)||v.touches<0||v.touches>999)return false;
  if(!v.started)return v.elapsedMs===0&&v.touches===0&&v.events.length===0;
  if(!v.events.length||!Array.isArray(v.events.at(-1))||v.events.at(-1)![0]>v.elapsedMs)return false;
  // Validation-only action permits a zero-count partial locally; it is never
  // stored or sent. The unchanged wire validator checks coordinates/order.
- if(v.version===4)return validateTouchClip({version:4,durationMs:30000,touches:v.touches,events:v.events},true);
+ if(v.version>=4)return validateTouchClip({version:v.version,durationMs:30000,touches:v.touches,events:v.events},true);
  return validateTouchClip({version:v.version,durationMs:touchDuration(v.version),touches:v.touches||1,
   events:v.touches?v.events:[...v.events,[v.elapsedMs,4,0,0,0]]});
 }
@@ -20,7 +20,7 @@ export function createTouchRecorder(checkpoint?:TouchRecordingCheckpoint|null,ve
  const duration=touchDuration(version);
  let start:number|null=restored?.started?0:null,stopped=false,interrupted=false,count=restored?.touches??0;
  const counter=createTouchCounter(version);for(const e of restored?.events??[])countTouchEvent(counter,e);
- const events:TouchEvent[]=restored?.events.map(e=>[...e])??[],held=new Map<number,{slot:number;x:number;y:number;last:number}>();
+ const events:TouchEvent[]=restored?.events.map(e=>[...e])??[],held=new Map<number,{slot:number;x:number;y:number;last:number;rubAt:number}>();
  let last=restored?.elapsedMs??0,bytes=JSON.stringify(events).replace(/[:,]/g,'$& ').length;
  const append=(event:TouchEvent)=>{events.push(event);bytes+=JSON.stringify(event).replace(/[:,]/g,'$& ').length+2;countTouchEvent(counter,event);};
  const at=(elapsed:number)=>Math.min(duration,Math.max(last,Math.floor(elapsed)));
@@ -38,12 +38,17 @@ export function createTouchRecorder(checkpoint?:TouchRecordingCheckpoint|null,ve
    // Reserve room for held-finger cancellations. Drop excess sampling, not
    // the full clip duration, if the bounded event/JSONB budget is reached.
    const room=events.length<TOUCH_RULES.maxEvents-8&&bytes<TOUCH_RULES.maxBytes-1024;
-   if(k===4||k===5){if((version===4||count<999)&&room){append([t,k,0,0,0]);count++;}return;}
+   if(k===4||k===5){if((version>=4||count<999)&&room){append([t,k,0,0,0]);count++;}return;}
    if(k===0){if(!room||held.has(id)||held.size>=2||(version<4&&count>=999))return;
     const slot=[0,1].find(n=>![...held.values()].some(v=>v.slot===n))!;
-    held.set(id,{slot,x,y,last:t});append([t,0,slot,x,y]);return;}
+    held.set(id,{slot,x,y,last:t,rubAt:t});append([t,0,slot,x,y]);return;}
    const h=held.get(id);if(!h)return;
-   if(k===6||k===7){if(version===4&&room)append([t,k,h.slot,x,y]);return;}
+   if(k===6||k===7||k===8){if(version>=4&&room){
+    // Defensive bound for a locally generated reversal. Do not relax the wire
+    // validator or reinterpret old clips. A zero-duration sample is not a Rub.
+    if(k===7){const ms=Math.min(Math.max(0,Math.floor(x)),t-h.rubAt);if(ms<1)return;append([t,k,h.slot,ms,0]);h.rubAt=t;}
+    else {append([t,k,h.slot,x,y]);if(k===8)h.rubAt=t;}
+   }return;}
    h.x=x;h.y=y;
    if(k===1){if(!room||t-h.last<TOUCH_RULES.sampleMs)return;h.last=t;append([t,1,h.slot,x,y]);}
    else {const end=version<4&&k===2&&count>=999?3:k;append([t,end,h.slot,x,y]);held.delete(id);if(end===2)count++;}

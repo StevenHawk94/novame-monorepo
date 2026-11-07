@@ -210,3 +210,21 @@ test('fresh partner updates do not enter a queued delta or get replaced by its r
  await h.api.refreshBurrow({silent:true});assert.equal(h.design().vase,'vase1');
  h.receipt(0);await flush();assert.equal(h.design().vase,'vase1');assert.deepEqual(plain(h.calls[0].payload.slots),{lamp:'lamp1'});
 });
+
+test('known partner ownership and pending gifts stop duplicate charge before network',async()=>{
+ for(const patch of [{inventory:[...giftServer().inventory,{owner_id:'B',item_id:'lamp1'}]},{partnerGiftItemIds:['lamp1']}]){
+ const h=harness({server:{...giftServer(),...patch}});await h.api.refreshBurrow();
+ assert.throws(()=>h.api.enqueueBurrowPurchase('lamp1','B',100,'Gift lamp'));
+ assert.equal(h.calls.length,0);assert.equal(h.balance(),1000);assert.equal(purchases(h).length,0);
+ }
+});
+test('confirmed outgoing gift stays already sent across a stale refresh without pretending partner owns it',async()=>{
+ const h=harness({server:giftServer()});await h.api.refreshBurrow();h.api.enqueueBurrowPurchase('lamp1','B',100,'Gift lamp');
+ assert.ok(h.api.getBurrowSnapshot().data.pendingGiftItemIds.includes('lamp1'));
+ confirmPurchase(h);await flush();await h.api.refreshBurrow({silent:true});
+ const data=h.api.getBurrowSnapshot().data;assert.ok(data.partnerGiftItemIds.includes('lamp1'));
+ assert.equal(data.inventory.some(row=>row.owner_id==='B'&&row.item_id==='lamp1'),false);
+ h.setServer({...giftServer(),partnerGiftItemIds:[]});await h.api.refreshBurrow({silent:true});
+ assert.ok(h.api.getBurrowSnapshot().data.pendingGiftItemIds.includes('lamp1'),'optional fallback did not acknowledge the receipt; a stale empty snapshot cannot remove it');
+ assert.throws(()=>h.api.enqueueBurrowPurchase('lamp1','B',100,'Gift lamp'));assert.equal(h.calls.length,1);
+});

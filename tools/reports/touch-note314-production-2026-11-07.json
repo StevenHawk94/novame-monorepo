@@ -1,0 +1,186 @@
+{
+  "date": "2026-11-07",
+  "completedAt": "2026-11-07T10:01:37.528395+00:00",
+  "authorization": "用户明确：执行迁移和上线部署；是否 reload 就可以测试？承接上轮迁移 314 及配套 API 的限定授权请求。",
+  "scope": "Touch Note v5 migration 314 and matching four-file API only",
+  "database": {
+    "migration": 314,
+    "sourceHash": "582d97c09de77cc021cf6c9fc8a2b47934a934f2b15262d7ea047e86d5264a35",
+    "independentReadOnlyVerification": true,
+    "registered": {
+      "digest": "582d97c09de77cc021cf6c9fc8a2b47934a934f2b15262d7ea047e86d5264a35",
+      "version": "20261107000314"
+    },
+    "permissions": [
+      {
+        "anon": false,
+        "authenticated": false,
+        "name": "plushie_touch_state_v5",
+        "service": true
+      },
+      {
+        "anon": false,
+        "authenticated": false,
+        "name": "read_plushie_touch_v5",
+        "service": true
+      },
+      {
+        "anon": false,
+        "authenticated": false,
+        "name": "valid_plushie_touch_clip_v5",
+        "service": false
+      }
+    ],
+    "protectedSets": 186,
+    "unrelatedFunctionsUnchanged": true,
+    "existingFunctionSettingsAndPermissionsUnchanged": true,
+    "verifiedAt": "2026-11-07T09:56:43.374Z"
+  },
+  "api": {
+    "id": "dpl_42BHkU7qeAVwqRRMDADPogEycmgH",
+    "url": "novame-monorepo-7o5luojep-soulsayit.vercel.app",
+    "files": 300,
+    "delta": {
+      "changed": [
+        "apps/api/src/app/api/notifications/register/route.js",
+        "apps/api/src/app/api/vnext/plushie-touch/route.js",
+        "apps/api/src/lib/push-notifications.js",
+        "packages/domain/src/plushie-touch.ts"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "domain": "https://api.soulsayit.com",
+    "checks": [
+      {
+        "endpoint": "/api/vnext/bootstrap",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/surprise",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/surprise",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/cron/surprise-cleanup",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/plushie-touch?v=5",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/plushie-touch?v=4",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/plushie-touch",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/notifications/register",
+        "status": 401
+      }
+    ],
+    "verifiedAt": "2026-11-07T10:00:52.460Z",
+    "unchangedCronCount": 10
+  },
+  "compatibility": {
+    "earlyTickRejected": true,
+    "held200ms": true,
+    "invalidRejected": true,
+    "latestMigration": "20261107000314",
+    "legacyV4RejectsV5": true,
+    "v1": true,
+    "v2": true,
+    "v3": true,
+    "v4": true,
+    "v5": true
+  },
+  "candidateAuthentication": [
+    {
+      "endpoint": "/api/vnext/plushie-touch?v=5",
+      "method": "GET",
+      "status": 401
+    },
+    {
+      "endpoint": "/api/vnext/plushie-touch",
+      "method": "POST",
+      "status": 401
+    },
+    {
+      "endpoint": "/api/notifications/register",
+      "method": "POST",
+      "status": 401
+    }
+  ],
+  "deploymentAudit": {
+    "baseline": "dpl_Ar8TVdo6JiEjXBStxybd3yJhDLNk",
+    "sourceFiles": 300,
+    "changed": [
+      "apps/api/src/app/api/notifications/register/route.js",
+      "apps/api/src/app/api/vnext/plushie-touch/route.js",
+      "apps/api/src/lib/push-notifications.js",
+      "packages/domain/src/plushie-touch.ts"
+    ],
+    "added": [],
+    "removed": [],
+    "sourceVerifiedBeforePromotion": true,
+    "preservedProductionPackageAndLock": true,
+    "productionEnvironmentReused": true,
+    "environmentVariableMutations": 0,
+    "unrelatedPendingWorkspaceChangesExcluded": true
+  },
+  "checks": {
+    "domainIsolation": {
+      "passed": 2153,
+      "failed": 0,
+      "command": "pnpm test:domain-isolation"
+    },
+    "isolatedPostgreSQL": {
+      "passed": 20,
+      "failed": 0,
+      "command": "BURROW_PGLITE_PATH=<disposable PGlite runtime>/dist/index.js node --test tools/test-plushie-touch-v3-database.mjs"
+    },
+    "mobileTypeCheck": "passed",
+    "releaseFocusedTests": {
+      "passed": 17,
+      "failed": 0
+    },
+    "catalogCompatibility": {
+      "readOnly": true,
+      "versions": 16,
+      "currentProducts": 557,
+      "currentRelease": "cb024aedc3e040681bc8c514eeb5294c706b34f433b98ed600cb9a8d725d275e"
+    },
+    "reviewedImplementationHashesUnchanged": 18
+  },
+  "published": {
+    "database": true,
+    "api": true,
+    "admin": false,
+    "app": false,
+    "ota": false
+  },
+  "clientTesting": {
+    "development": "Existing development binary with the current native modules: Metro Reload loads the updated JS after server deployment; no new native changes in this scope.",
+    "store": "Installed App Store/Google Play clients require a separately authorized new client build to obtain the new UI and v5 recorder.",
+    "legacy": "Restored v1-v4 clips keep their original protocol; incapable devices are not sent v5 notifications."
+  },
+  "rollback": {
+    "apiPreviousDeployment": "dpl_Ar8TVdo6JiEjXBStxybd3yJhDLNk",
+    "oldFunctionDefinitionsAndPermissionsSavedPrivately": true,
+    "dataRollbackPerformed": false
+  },
+  "operationalNote": "One auxiliary read-only CLI connection was canceled after concurrent temporary-role refresh caused authentication retries; serialized rerun passed. The committed migration was not repeated.",
+  "limits": [
+    "No real user Touch Note send, receipt marking, allowance, wallet, photo or push transaction performed.",
+    "API auth checks and exact source/SQL verification do not establish APNs/FCM delivery or real-device haptics.",
+    "Prior simulator performance limits remain recorded in the implementation report; this release does not claim all-device zero jank."
+  ],
+  "implementationReport": "tools/reports/plushie-touch-v5-2026-11-07.json",
+  "documentation": "docs/burrow-development-standards.md v1.134"
+}

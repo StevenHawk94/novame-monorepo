@@ -1,0 +1,265 @@
+{
+  "date": "2026-11-07",
+  "scope": "Approved Plushie-only artwork, names, 200-coin pricing and API/Admin publication",
+  "approval": "catalog/approvals/plushie-art-refresh-2026-11-07.json",
+  "catalogRelease": "6bbe1f559d781e574422a0d307cb16d508b2c95aef31877e6981f61f3e1e1724",
+  "products": {
+    "active": 45,
+    "retainedIds": 22,
+    "newIds": 23,
+    "retiredWithVerifiedOriginals": 11,
+    "starter": {
+      "id": "placeholder_couple_dolls_01",
+      "name": "Pink Bunny",
+      "price": 0
+    },
+    "otherActivePrice": 200,
+    "activePlus": 8,
+    "activeNonPlus": 37,
+    "existingPlusAndTradabilityUnchanged": true,
+    "nonPlushieProductsUnchanged": true
+  },
+  "artwork": {
+    "canvas": [
+      512,
+      512
+    ],
+    "aspectRatioPreserved": true,
+    "top": 16,
+    "sourceAlphaTopTolerance": 1,
+    "surfaceAnchor": [
+      256,
+      416
+    ],
+    "centerAlphaScanTolerance": 4,
+    "cabinetSurfaceDesignY": 1039,
+    "allSharedContexts": [
+      "Home",
+      "Partner Room",
+      "Shop/Decorate",
+      "Collection/Plushie",
+      "normal and Touch Note shared face/warp renderer"
+    ],
+    "faceGeometryRegenerated": 45,
+    "cleaning": "Enclosed face alpha remnants/detached specks and connected near-white fringe within 3 source pixels; no global white deletion or generative redraw",
+    "removedFacePixels": 52875,
+    "sourceBackups": "outputs/plushie-refresh-2026-11-07/originals",
+    "review": "outputs/plushie-refresh-2026-11-07/review.html"
+  },
+  "validation": {
+    "domain": {
+      "passed": 2178,
+      "failed": 0,
+      "log": "/private/tmp/plushie-refresh-domain-final.log"
+    },
+    "focused": {
+      "passed": 44,
+      "failed": 0,
+      "log": "/private/tmp/plushie-refresh-focused.log"
+    },
+    "publicationAndPriceSupplement": {
+      "passed": 11,
+      "failed": 0,
+      "log": "/private/tmp/plushie-publication-final.log"
+    },
+    "isolatedSql": {
+      "checks": 243,
+      "actualPurchasePaths": 45,
+      "duplicateReceiptReplay": true,
+      "concurrentCatalogAndProtectedWalletRollback": true,
+      "log": "/private/tmp/plushie-refresh315-db-final.log"
+    },
+    "mobileTypes": {
+      "passed": true,
+      "log": "/private/tmp/plushie-refresh-types-final.log"
+    },
+    "adminProductionBuild": {
+      "passed": true,
+      "log": "/private/tmp/plushie-admin-build.log"
+    },
+    "assetReferences": {
+      "passed": 7,
+      "log": "/private/tmp/plushie-assets-final.log"
+    },
+    "bundles": {
+      "log": "/private/tmp/plushie-mobile-bundles.log",
+      "android": {
+        "bytes": 10162647,
+        "assets": 1454
+      },
+      "ios": {
+        "bytes": 10137420,
+        "assets": 1449
+      }
+    },
+    "catalogDeterminism": true,
+    "diffCheck": true,
+    "visualReview": "All 45 costume and photo/mask composites inspected offline; not simulator screenshots or real-device performance tests",
+    "simulators": "not run; read-only inventory found no booted devices",
+    "limits": [
+      "No claim of all OEM/device frame-rate verification",
+      "No real user purchase/upload or private-photo mutation",
+      "No App/OTA/EAS/store publication"
+    ]
+  },
+  "production": {
+    "migration": {
+      "number": 315,
+      "sourceSha256": "94b4748650d712ff19f16f18d0c878abe8d87bf71ab952db271ada88521bded8",
+      "protectedSets": 186,
+      "protectedDataUnchanged": true,
+      "functionsAndSecurityUnchanged": true,
+      "independentVerification": {
+        "readOnly": true,
+        "migration": 315,
+        "digest": "94b4748650d712ff19f16f18d0c878abe8d87bf71ab952db271ada88521bded8",
+        "active": 45,
+        "newIds": 23,
+        "retired": 11,
+        "functionsUnchanged": 533,
+        "capabilities": {
+          "versions": 17,
+          "currentRelease": "6bbe1f559d781e574422a0d307cb16d508b2c95aef31877e6981f61f3e1e1724",
+          "currentProducts": 580
+        }
+      },
+      "preflightNote": "An auxiliary CLI read-only multi-result parser initially failed; SQL transaction preflight and full before/after data/functions/security guards passed. Independent verifier uses one JSON result and the previously verified 314 function digests plus transaction security proof."
+    },
+    "api": {
+      "id": "dpl_GLQ6KSE8AK5HDdH4gvZt1C6zGiNn",
+      "url": "novame-monorepo-nfovgu71d-soulsayit.vercel.app",
+      "files": 300,
+      "domain": "api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/plushie-touch?v=5",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/surprise",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/cron/surprise-cleanup",
+          "status": 401
+        }
+      ],
+      "sourceVerified": true,
+      "cronUnchanged": true,
+      "delta": {
+        "changed": [
+          "packages/domain/src/generated/shop-catalog-release.json"
+        ],
+        "added": [],
+        "removed": []
+      },
+      "before": "dpl_42BHkU7qeAVwqRRMDADPogEycmgH"
+    },
+    "admin": {
+      "id": "dpl_BZaE5GJfnhDgQyt3ydWRpyagKer1",
+      "url": "novame-monorepo-admin-1jn9ii298-soulsayit.vercel.app",
+      "files": 994,
+      "domain": "novame-monorepo-admin.vercel.app",
+      "checks": [
+        {
+          "endpoint": "/admin/login",
+          "status": 200
+        },
+        {
+          "verifiedPublicPlushieImages": 56
+        }
+      ],
+      "sourceVerified": true,
+      "delta": {
+        "changed": [
+          "apps/admin/src/generated/shop-art.json",
+          "packages/domain/src/generated/shop-catalog-release.json"
+        ],
+        "added": [
+          "apps/admin/public/shop-art/0919ec1e638868668447bd39.webp",
+          "apps/admin/public/shop-art/0eb99c383f1f74aafd2ce739.webp",
+          "apps/admin/public/shop-art/1c9c27e4a3b30c1fa1636847.webp",
+          "apps/admin/public/shop-art/232306f7fc342ed02e996dc4.webp",
+          "apps/admin/public/shop-art/2d520d5b9b6e76648e2e0759.webp",
+          "apps/admin/public/shop-art/2e95317e1c121c85e019a891.webp",
+          "apps/admin/public/shop-art/2ea42e22f517d1966d28d2ea.webp",
+          "apps/admin/public/shop-art/348adeccb495d06b7b9dd3f5.webp",
+          "apps/admin/public/shop-art/3871fdddf1c131b74950a816.webp",
+          "apps/admin/public/shop-art/3ed8d276f3c4117379d00122.webp",
+          "apps/admin/public/shop-art/4025dfa36cde65ecd6862109.webp",
+          "apps/admin/public/shop-art/44bafd42aa26022362bbaecc.webp",
+          "apps/admin/public/shop-art/4598005411437c9de185fb34.webp",
+          "apps/admin/public/shop-art/468788ee95324950a0463dcc.webp",
+          "apps/admin/public/shop-art/56be9242d8fd424316bdcd3f.webp",
+          "apps/admin/public/shop-art/590875808010233a02c1594f.webp",
+          "apps/admin/public/shop-art/61834c89cee3bcfa2eeabb53.webp",
+          "apps/admin/public/shop-art/61d5dbf838c380d23b88dfac.webp",
+          "apps/admin/public/shop-art/67fb04479896340a86c08a90.webp",
+          "apps/admin/public/shop-art/6e2a73bf88b9fa8b326a7de8.webp",
+          "apps/admin/public/shop-art/728ea3ab0361af603b1b98b8.webp",
+          "apps/admin/public/shop-art/73ce273159da78e8285ffbce.webp",
+          "apps/admin/public/shop-art/7e778900e58df279ff849f15.webp",
+          "apps/admin/public/shop-art/8096b308c2673f0b1830d3f9.webp",
+          "apps/admin/public/shop-art/861d313ad9f586c2dd6a0e64.webp",
+          "apps/admin/public/shop-art/8f88ba3dd8f64e909c3bd3b8.webp",
+          "apps/admin/public/shop-art/9d8a2882fef454f9f0073bb4.webp",
+          "apps/admin/public/shop-art/a18af6acd48c62d29d6b0541.webp",
+          "apps/admin/public/shop-art/a8a86b0b9a62ced1e178cdee.webp",
+          "apps/admin/public/shop-art/ab7473f597db669b2a53ea02.webp",
+          "apps/admin/public/shop-art/ae40c2e7d8031355ee17ee83.webp",
+          "apps/admin/public/shop-art/af9c056658e38f1377128721.webp",
+          "apps/admin/public/shop-art/bb1fe8f1b352d062cabcead3.webp",
+          "apps/admin/public/shop-art/d14585e74f039c4bb990f308.webp",
+          "apps/admin/public/shop-art/d891822b51c248dc0c342113.webp",
+          "apps/admin/public/shop-art/df17a8dbb48888bca4794676.webp",
+          "apps/admin/public/shop-art/e4742015328f60cfd19b5d0b.webp",
+          "apps/admin/public/shop-art/e529a38a8c4a3ae15b19445b.webp",
+          "apps/admin/public/shop-art/e65d673052689cb83ee8c422.webp",
+          "apps/admin/public/shop-art/e68cbc077fa4734fe7bdc404.webp",
+          "apps/admin/public/shop-art/e7f7de5ca6d0ba542e389be0.webp",
+          "apps/admin/public/shop-art/ed7441c117dc5ddb26082078.webp",
+          "apps/admin/public/shop-art/eda31450adae340efcf8bf7d.webp",
+          "apps/admin/public/shop-art/f4b9d7a99d4b094caa534d76.webp",
+          "apps/admin/public/shop-art/fb7a072a1cb0cb58fa00c47b.webp"
+        ],
+        "removed": [
+          "apps/admin/public/shop-art/1316de7eaf6410429635ed72.webp",
+          "apps/admin/public/shop-art/174c381a76bbbc58224b1429.webp",
+          "apps/admin/public/shop-art/2004c4b870eb03bfad2a4898.webp",
+          "apps/admin/public/shop-art/30e9443b8ae07cda834909b6.webp",
+          "apps/admin/public/shop-art/3293de7e10f0999340880dc9.webp",
+          "apps/admin/public/shop-art/3c72dc38899880569ecb3646.webp",
+          "apps/admin/public/shop-art/3e2c927bd7c8bb7102223060.webp",
+          "apps/admin/public/shop-art/478e54e2babc12385e6a524a.webp",
+          "apps/admin/public/shop-art/62109e593e2930ec57dcfbbd.webp",
+          "apps/admin/public/shop-art/684aea50af11dc554c2ba7af.webp",
+          "apps/admin/public/shop-art/7484dc26b7ac43bc68ca4d30.webp",
+          "apps/admin/public/shop-art/7e46cfc66c1dfc231ea69399.webp",
+          "apps/admin/public/shop-art/9475d46ca37caf64c786cd83.webp",
+          "apps/admin/public/shop-art/9491e010e6938aabc63e00f5.webp",
+          "apps/admin/public/shop-art/98f391716aea6e4778f1275c.webp",
+          "apps/admin/public/shop-art/b0726548d7d06970da6c70f6.webp",
+          "apps/admin/public/shop-art/b908253fad5c2d85dbcf5407.webp",
+          "apps/admin/public/shop-art/ba57d6c59aeabb0ca24f8a3f.webp",
+          "apps/admin/public/shop-art/bb56f67e4fdd721e4bbe75ad.webp",
+          "apps/admin/public/shop-art/d5495fd8f43b34d279c9165f.webp",
+          "apps/admin/public/shop-art/e7a856787301e03bc1757ab9.webp",
+          "apps/admin/public/shop-art/fd970e3bf458243e28d5f195.webp"
+        ]
+      },
+      "before": "dpl_7Euz5TBR5AMHNciVWHP27JtLP5W6"
+    },
+    "paymentPlatformConfiguration": "preserved from current production, ios/android enablement unchanged",
+    "newCronOrMembershipRules": false
+  },
+  "delivery": {
+    "mobile": "Full development-client Reload; installed store bundles require a later client build for artwork",
+    "apiAdmin": "Live and independently verified",
+    "sourceWorkingTree": "Scoped changes retained; unrelated pre-existing uncommitted work not deployed"
+  },
+  "evidenceDirectory": "/private/tmp/burrow-plushie315-release.pCXzxb"
+}

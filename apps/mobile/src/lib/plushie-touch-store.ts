@@ -52,7 +52,7 @@ export function setPlushieTouchScope(next:Scope|null){
  context=next;generation++;pinned=null;verifiedScope='';pausePlushieTouch();reading=null;draining=null;preparing.clear();
  let restored=empty();
  if(next)try{const v=JSON.parse(storage.getString(kPlushieTouch.name)??'null');if(v?.scope===key(next)&&Array.isArray(v.jobs)&&Array.isArray(v.seen)
-  &&[1,2,3,4].includes(v.meta?.version)&&Array.isArray(v.meta.items)){
+  &&[1,2,3,4,5].includes(v.meta?.version)&&Array.isArray(v.meta.items)){
    restored={...restored,scope:key(next),meta:{...v.meta,items:v.meta.items.filter((m:TouchSummary)=>incoming(m,next))},seen:v.seen.filter((s:unknown)=>typeof s==='string').slice(-70),
     jobs:v.jobs.filter((j:Job)=>j.scope&&key(j.scope)===key(next)&&validateTouchClip(j.payload?.clip)&&['queued','committed','blocked'].includes(j.state)).slice(-4)};
   }}catch{}
@@ -78,10 +78,18 @@ export function touchRecording():TouchRecordingDraft|null{try{const d=JSON.parse
  return context&&live(context)&&d?.scope===key(context)&&typeof d.toyId==='string'&&typeof d.photoId==='string'&&validTouchCheckpoint(d.checkpoint)?d:null;
 }catch{return null;}}
 export function saveTouchRecording(toyId:string,photoId:string,checkpoint:TouchRecordingCheckpoint,expectedScope:string){
- if(!context||!live(context)||key(context)!==expectedScope||!validTouchCheckpoint(checkpoint))throw Error('touch_not_ready');
+ if(!context||!live(context)||key(context)!==expectedScope)throw Error('touch_recording_scope_changed');
+ if(!validTouchCheckpoint(checkpoint))throw Error('touch_recording_invalid');
  storage.set(kPlushieTouchRecording.name,JSON.stringify({scope:key(context),toyId,photoId,checkpoint}));
 }
 export function discardTouchRecording(){storage.remove(kPlushieTouchRecording.name);}
+/** Retire pre-Send checkpoints from older clients, scoped to this composer.
+ * Queued/blocked sends live in the original durable outbox and are untouched. */
+export function clearUnsubmittedTouchState(expectedScope:string){
+ if(!context||!live(context)||key(context)!==expectedScope)return;
+ discardTouchRecording();
+ if(!touchDraft()?.recoveryKey)discardTouchDraft();
+}
 export function recoverTouchJob(commandKey:string){const job=state.jobs.find(j=>j.payload.key===commandKey&&j.state==='blocked');if(!job||!context||!live(context))return null;
  saveTouchDraft(job.payload.toyId,job.payload.photoId,job.payload.clip,undefined,commandKey);return job.payload.clip;}
 export function discardBlockedTouchJob(commandKey:string,expectedScope:string){
@@ -104,7 +112,7 @@ export async function prepareTouchMessage(id:string,{direct=false}:{direct?:bool
   const response=cached?{version:state.meta?.version??3,userId:s.user,partnerId:s.partner,pairVersion:s.pair,message:cached}
     :await apiClient.get<{version:TouchVersion;userId:string;partnerId:string;pairVersion:string;message:TouchMessage}>(`/api/vnext/plushie-touch?pair=${s.pair}&v=${TOUCH_RULES.version}&id=${id}`);
   const m=response.message;
-  if(![1,2,3,4].includes(response.version)||response.userId!==s.user||response.partnerId!==s.partner||response.pairVersion!==s.pair||!m||m.id!==id
+  if(![1,2,3,4,5].includes(response.version)||response.userId!==s.user||response.partnerId!==s.partner||response.pairVersion!==s.pair||!m||m.id!==id
    ||!incoming(m,s)||!validateTouchClip(m.clip))throw Error('touch_not_ready');
   const art=burrowArtForItem(m.toy,'couple_dolls');if(!art)throw Error('touch_asset_unavailable');
   await prepareBurrowImage(art.source,1024);
@@ -124,7 +132,7 @@ export function refreshPlushieTouch():Promise<void>{
   try{
    const meta=await apiClient.get<Meta>(`/api/vnext/plushie-touch?pair=${s.pair}&v=${TOUCH_RULES.version}`);
    if(!live(s,own))return;
-   if(![1,2,3,4].includes(meta.version)||meta.userId!==s.user||meta.partnerId!==s.partner||meta.pairVersion!==s.pair||!Array.isArray(meta.items))throw Error('touch_not_ready');
+   if(![1,2,3,4,5].includes(meta.version)||meta.userId!==s.user||meta.partnerId!==s.partner||meta.pairVersion!==s.pair||!Array.isArray(meta.items))throw Error('touch_not_ready');
    // Read receipts are monotonic within this identity + relationship. A stale
    // metadata response or prepared detail must not turn a played note unread.
    const items=meta.items.filter(m=>incoming(m,s)).map(m=>({...m,read_at:m.read_at??state.meta?.items.find(old=>old.id===m.id)?.read_at??state.prepared[m.id]?.read_at??null}));

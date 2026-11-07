@@ -532,7 +532,7 @@ test('all 16 pages declare pager-managed art accurately; bunny choice icons and 
     for (const img of imgs) { assert.ok(fs.existsSync(img.props.source), img.props.source); images++; }
     for (const scroll of nodes(page).filter(node => node.type === 'ScrollView')) assert.equal(scroll.props.removeClippedSubviews, false);
   }
-  assert.equal(images, 19);
+  assert.equal(images, 20);
   assert.equal(f.purchases(), 0); assert.equal(f.sessions(), 1, 'welcome starts account-owned code preparation, never payments');
   f.controller.unmount();
 });
@@ -540,7 +540,7 @@ test('six feature pages precede name → optional photo → relationship date; p
   const h = harness(), f = screenHarness(h);
   const actual = [];
   for (let i = 0; i < 8; i++) { actual.push(f.props().step); if (i < 7) f.props().next(); }
-  assert.deepEqual(actual, ['start', 'decorate', 'toy', 'affection', 'surprise', 'games', 'explore', 'self-info']);
+  assert.deepEqual(actual, ['start', 'decorate', 'toy', 'surprise', 'affection', 'games', 'explore', 'self-info']);
   f.props().saveInfo(); assert.equal(f.props().step, 'self-info');
   f.props().setFirstName(' Sam ');
   assert.equal(f.props().validInfo, true);

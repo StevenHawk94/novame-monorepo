@@ -1,0 +1,125 @@
+{
+  "date": "2026-11-07",
+  "authorization": "用户要求部署全部未提交 API/Admin 更新并核对、执行尚未上线迁移；本轮未请求 App 发布",
+  "production": {
+    "api": {
+      "id": "dpl_2b5PnFx71MSZUSaGuCUphj4QGD7N",
+      "url": "novame-monorepo-nnu22gvtb-soulsayit.vercel.app",
+      "domain": "api.soulsayit.com",
+      "sourceVerified": true,
+      "files": 302,
+      "cronUnchanged": true
+    },
+    "admin": {
+      "id": "dpl_F769FJSFPcMfruhPhQ5x8YvE2tYP",
+      "url": "novame-monorepo-admin-lnn90ebnl-soulsayit.vercel.app",
+      "domain": "novame-monorepo-admin.vercel.app",
+      "sourceVerified": true,
+      "files": 996
+    }
+  },
+  "runtimeChanges": {
+    "api": [
+      "apps/api/src/app/api/vnext/bootstrap/route.js",
+      "apps/api/src/lib/burrow-shop-gifts.mjs",
+      "packages/domain/src/index.ts",
+      "packages/domain/src/surprise-animation.ts",
+      "packages/domain/src/surprise-collection.ts"
+    ],
+    "admin": [
+      "packages/domain/src/index.ts",
+      "packages/domain/src/plushie-touch.ts",
+      "packages/domain/src/surprise-animation.ts",
+      "packages/domain/src/surprise-collection.ts"
+    ]
+  },
+  "migrationAudit": {
+    "latest": "20261107000315",
+    "registeredCount": 194,
+    "pendingCurrentMigrations": [],
+    "recentSourceHashVerified": [
+      "20261103000305_app130_shop_capability.sql",
+      "20261103000306_replace_temporary_test_pair.sql",
+      "20261104000307_surprise_history_retention.sql",
+      "20261104000308_app131_shop_capability.sql",
+      "20261105000309_surprise_animation_templates.sql",
+      "20261105000310_replace_temporary_test_pair.sql",
+      "20261105000311_surprise_head_collection.sql",
+      "20261106000312_touch_note_v4.sql",
+      "20261106000313_replace_temporary_test_pair.sql",
+      "20261107000314_touch_note_v5.sql",
+      "20261107000315_plushie_art_refresh.sql"
+    ],
+    "retiredUnregisteredScripts": 100,
+    "historicalSqlStatementRepresentationDifferences": 113,
+    "historicalTreatment": "沿已记录的退役/历史登记规则，不重放、不补记旧脚本；当前305–315完整登记且源哈希一致。"
+  },
+  "checks": {
+    "domainTests": {
+      "passed": 2195,
+      "failed": 0,
+      "evidence": "tools/reports/resource-continuity-2026-11-07.json"
+    },
+    "mobileTypes": "passed",
+    "catalogCheck": "passed;17 capability groups;current580 supported products",
+    "giftAvailabilityFocused": {
+      "passed": 2,
+      "failed": 0
+    },
+    "productionBuilds": "API/Admin READY;source receipts match reviewed snapshots",
+    "http": [
+      {
+        "url": "https://api.soulsayit.com/api/vnext/bootstrap",
+        "method": "GET",
+        "status": 401
+      },
+      {
+        "url": "https://api.soulsayit.com/api/vnext/plushie-touch?v=5",
+        "method": "GET",
+        "status": 401
+      },
+      {
+        "url": "https://api.soulsayit.com/api/vnext/surprise",
+        "method": "GET",
+        "status": 401
+      },
+      {
+        "url": "https://api.soulsayit.com/api/cron/room-photo-cleanup",
+        "method": "GET",
+        "status": 401
+      },
+      {
+        "url": "https://api.soulsayit.com/api/vnext/command",
+        "method": "POST",
+        "status": 401
+      },
+      {
+        "url": "https://novame-monorepo-admin.vercel.app/admin/login",
+        "method": "GET",
+        "status": 200
+      }
+    ],
+    "crons": "original10 schedules unchanged",
+    "sourceFileCounts": {
+      "api": 302,
+      "admin": 996
+    }
+  },
+  "excluded": [
+    "apps/mobile native files and assets",
+    "local credentials and environment files",
+    "outputs and private QA evidence",
+    "mobile-only root patch metadata and dependency graph;production root package/lock retained"
+  ],
+  "releaseLimits": [
+    "No App/EAS/OTA/store release",
+    "No live account gift, purchase, or private resource mutation",
+    "Native head-cutout changes require rebuilding the client;API deployment alone does not install mobile fixes"
+  ],
+  "evidenceDirectory": "/private/tmp/burrow-resource-release.cFanZY",
+  "sourceCommit": "recorded in delivery",
+  "previousDeployments": {
+    "api": "dpl_GLQ6KSE8AK5HDdH4gvZt1C6zGiNn",
+    "admin": "dpl_BZaE5GJfnhDgQyt3ydWRpyagKer1"
+  }
+}

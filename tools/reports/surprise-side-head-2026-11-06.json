@@ -1,0 +1,296 @@
+{
+  "date": "2026-11-06",
+  "scope": "Only on-device Surprise head cutout. Improve turned faces without replacing models or changing the existing frontal matte/crop, photo output contract, capture UI, playback, economic or send rules.",
+  "rootCauses": [
+    "Projected face oval excludes a turned nose/lips/beard; external skin was admitted only at forehead/ears.",
+    "Connectivity cleanup used the nose as a required fully opaque seed, rejecting a valid profile when it protruded outside the oval.",
+    "Projected face width underestimates rear hair extent on strong turns, clipping hair in the segmentation input."
+  ],
+  "implementation": [
+    "Roll-invariant nose offset along the cheek baseline blends face-class confidence outside the opaque oval; this is not an Euler-angle guarantee.",
+    "Original body-skin and ear restriction remains; face support tapers below chin. Existing hair/ear/frontal rules and detached-fragment cleanup retained.",
+    "Extra crop padding only behind strongly turned heads.",
+    "Connectivity seed selected inside an existing opaque face row."
+  ],
+  "validation": {
+    "domainIsolation": {
+      "passed": 2143,
+      "failed": 0,
+      "command": "pnpm test:domain-isolation"
+    },
+    "mobileTypecheck": "pnpm --filter @novame/mobile exec tsc --noEmit passed",
+    "surpriseFocused": {
+      "passed": 38,
+      "failed": 0,
+      "command": "node --test tools/test-surprise-head-collection.cjs tools/test-surprise-camera.cjs tools/test-surprise-ready-delivery.cjs",
+      "overlapsDomainGate": true
+    },
+    "nativeMatte": {
+      "passed": 2,
+      "failed": 0,
+      "command": "node --test tools/test-surprise-head-profile.cjs",
+      "method": "Compile actual Swift and Kotlin geometry/matte helpers; synthetic opaque face with absent model confidence, both side directions with outside-oval nose, neck exclusion, disconnected fragment, unsupported background, rear crop and roll invariance.",
+      "originalImplementationFailsBothTests": true,
+      "limits": "Swift requires macOS SDK; Kotlin requires a compiler and JDK. These were both executed locally; other environments may skip unavailable tooling."
+    },
+    "ios": {
+      "environment": "iOS 26.2 isolated simulator, optimized Swift harness linked to pinned 0.10.21 frameworks. Actual makeCutout body and helpers; Expo adapter stripped and token validity fixed true only in QA. No app accounts or network.",
+      "baseline": [
+        {
+          "name": "sample1",
+          "error": "cutout_unclear"
+        },
+        {
+          "height": 261,
+          "ms": 228,
+          "name": "sample2",
+          "width": 221
+        },
+        {
+          "height": 227,
+          "name": "sample3",
+          "ms": 332,
+          "width": 211
+        },
+        {
+          "height": 295,
+          "ms": 209,
+          "name": "sample4",
+          "width": 231
+        },
+        {
+          "height": 416,
+          "name": "mirror1",
+          "width": 349,
+          "ms": 475
+        },
+        {
+          "width": 222,
+          "height": 246,
+          "ms": 251,
+          "name": "mirror2"
+        },
+        {
+          "width": 211,
+          "height": 227,
+          "name": "mirror3",
+          "ms": 209
+        },
+        {
+          "width": 229,
+          "height": 294,
+          "name": "mirror4",
+          "ms": 215
+        },
+        {
+          "height": 432,
+          "name": "woman",
+          "ms": 278,
+          "width": 342
+        },
+        {
+          "height": 431,
+          "width": 312,
+          "name": "man",
+          "ms": 207
+        },
+        {
+          "name": "blank",
+          "error": "no_face"
+        }
+      ],
+      "candidate": [
+        {
+          "width": 380,
+          "ms": 464,
+          "name": "sample1",
+          "height": 458
+        },
+        {
+          "width": 221,
+          "height": 261,
+          "ms": 196,
+          "name": "sample2"
+        },
+        {
+          "ms": 197,
+          "width": 211,
+          "height": 230,
+          "name": "sample3"
+        },
+        {
+          "width": 232,
+          "name": "sample4",
+          "ms": 206,
+          "height": 295
+        },
+        {
+          "height": 463,
+          "ms": 231,
+          "width": 380,
+          "name": "mirror1"
+        },
+        {
+          "height": 266,
+          "ms": 193,
+          "name": "mirror2",
+          "width": 222
+        },
+        {
+          "name": "mirror3",
+          "ms": 187,
+          "width": 211,
+          "height": 227
+        },
+        {
+          "width": 229,
+          "name": "mirror4",
+          "height": 294,
+          "ms": 194
+        },
+        {
+          "ms": 236,
+          "name": "woman",
+          "height": 432,
+          "width": 342
+        },
+        {
+          "height": 431,
+          "name": "man",
+          "ms": 204,
+          "width": 312
+        },
+        {
+          "error": "no_face",
+          "name": "blank"
+        }
+      ],
+      "visual": "Four supplied source photos, mirrored copies, previous female/male frontal references; light and dark backgrounds inspected.",
+      "frontalReferences": [
+        {
+          "name": "woman",
+          "rgbaPixelIdentical": true,
+          "originalSha256": "7431673634bb1b8eb80847e0c2b0577741a97ea6c3ef49a33b5c910cbd580da6",
+          "newSha256": "7431673634bb1b8eb80847e0c2b0577741a97ea6c3ef49a33b5c910cbd580da6"
+        },
+        {
+          "name": "man",
+          "rgbaPixelIdentical": true,
+          "originalSha256": "fc568c27f037278b9784c69ec2b76d917d5492d0539c610fe29e5859242832ee",
+          "newSha256": "fc568c27f037278b9784c69ec2b76d917d5492d0539c610fe29e5859242832ee"
+        }
+      ],
+      "blankRejected": "no_face"
+    },
+    "android": {
+      "environment": "Pixel 7 AVD Android 15, 2 cores/2 GiB, minified Release QA activity using actual native cutout body/helpers and unchanged pinned models, synthetic local files. No real accounts.",
+      "build": "assembleRelease passed with R8 enabled and existing consumer rules. Debug access solely to collect QA files.",
+      "candidate": [
+        {
+          "name": "sample1",
+          "width": 380,
+          "height": 454,
+          "ms": 40249
+        },
+        {
+          "name": "sample2",
+          "width": 221,
+          "height": 260,
+          "ms": 7044
+        },
+        {
+          "name": "sample3",
+          "width": 210,
+          "height": 230,
+          "ms": 9646
+        },
+        {
+          "name": "sample4",
+          "width": 231,
+          "height": 295,
+          "ms": 10453
+        },
+        {
+          "name": "mirror1",
+          "width": 380,
+          "height": 461,
+          "ms": 4564
+        },
+        {
+          "name": "mirror2",
+          "width": 222,
+          "height": 265,
+          "ms": 4705
+        },
+        {
+          "name": "mirror3",
+          "width": 210,
+          "height": 227,
+          "ms": 7803
+        },
+        {
+          "name": "mirror4",
+          "width": 229,
+          "height": 294,
+          "ms": 3477
+        },
+        {
+          "name": "woman",
+          "width": 342,
+          "height": 432,
+          "ms": 22668
+        },
+        {
+          "name": "man",
+          "width": 312,
+          "height": 431,
+          "ms": 15803
+        },
+        {
+          "name": "blank",
+          "error": "no_face",
+          "ms": 1651
+        }
+      ],
+      "visual": "All four originals and their mirrors produced cutouts, compared with iOS; frontal references also produced cutouts, blank rejected.",
+      "graphicsLimit": "macOS host GLES 3.0 hit the known segmentation GL_INVALID_ENUM. Temporary SwiftShader GLES 3.1 / 540x1200 used for sample output checks.",
+      "timingLimit": "Software-rendered QA has a 40.249s cold sample and a 22.668s frontal sample; other successful samples 3.477–15.803s. The native harness tests output independently of the unchanged production JS 20s deadline. These slow samples would time out through the real wrapper. Not a physical-device latency or end-to-end timing pass; no timeout extended or renderer/dependency changed in production."
+    },
+    "diffCheck": "git diff --check passed"
+  },
+  "artifacts": {
+    "comparison": "outputs/surprise-side-head-2026-11-06/four-samples.jpg",
+    "platformComparison": "outputs/surprise-side-head-2026-11-06/ios-android.jpg",
+    "cutouts": "outputs/surprise-side-head-2026-11-06/cutout-results.zip",
+    "privacy": "Original supplied photos, model masks and visual outputs kept locally in ignored outputs/private QA directories; not added to source, Vercel or public assets. Before image of sample1 is raw old matte; old complete function rejected it with cutout_unclear."
+  },
+  "sourceSha256": {
+    "apps/mobile/modules/surprise-head/ios/SurpriseHeadModule.swift": "9b2fe4d24706df5d4c32bf3ec889d7987975a0bf521df3c8ef7a2694cc85b866",
+    "apps/mobile/modules/surprise-head/android/src/main/java/com/burrow/surprisehead/SurpriseHeadModule.kt": "2b9626ff708b23635e741aac428760c8c385ef8ca8371242c4b74d4fcf2f7f61",
+    "apps/mobile/modules/surprise-head/README.md": "bc078b471126aac6d877eb038615923385096402a7045b996441f465c894187a",
+    "tools/test-surprise-head-profile.cjs": "281e4d7c4ba1f1d7c0ea30594d9ddf4968a7606c15b5ce9bbcb029b7d0c1696e"
+  },
+  "unchangedModelSha256": {
+    "face_landmarker.task": "64184e229b263107bc2b804c6625db1341ff2bb731874b0bcc2fe6544e0bc9ff",
+    "selfie_multiclass.tflite": "c6748b1253a99067ef71f7e26ca71096cd449baefa8f101900ea23016507e0e0"
+  },
+  "publication": {
+    "requiresNativeRebuildBothPlatforms": true,
+    "metroReloadSufficient": false,
+    "apiChanges": false,
+    "databaseChanges": false,
+    "deployed": false,
+    "appPublished": false
+  },
+  "limits": [
+    "No hand-labeled per-pixel ground truth or all-pose accuracy claim.",
+    "Low-resolution flyaway hair, occlusion and overlap with shoulders remain model limitations.",
+    "Photographic output evaluated on these samples; not universal frontal/profile guarantee or physical camera/device validation.",
+    "Existing crop worker cancellation and JS deadline/identity/output cleanup kept intact; covered by existing focused tests, not exercised through the stripped native QA adapter."
+  ],
+  "cleanup": {
+    "ios": "Dedicated simulator shut down; QA-only app removed.",
+    "android": "QA-only app removed; host GPU and original 1080x2400 / 420 dpi restored, Home foreground.",
+    "productionAccounts": "Untouched"
+  }
+}

@@ -16,16 +16,16 @@ type DollPhoto=MajorUpdateBootstrap['roomPhotos'][number]|undefined;
 export type DollAction={kind:'squeeze'|'punch';token:number};
 
 /** Same controller on binaries without Skia; only local warping is degraded. */
-export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmptyPhotoDecoration=false}:{
+export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmptyPhotoDecoration=false,anchorPulls=false}:{
   asset:BurrowArtAsset;photo?:DollPhoto;artStyle:StyleProp<ViewStyle>;state:SharedValue<ToyMotion>;
-  padding?:number;showEmptyPhotoDecoration?:boolean;
+  padding?:number;showEmptyPhotoDecoration?:boolean;anchorPulls?:boolean;
 }) {
   const flat=StyleSheet.flatten(artStyle),width=typeof flat?.width==='number'?flat.width:300;
   const height=typeof flat?.height==='number'?flat.height:width*asset.height/asset.width,scale=width/asset.width;
   const motion=useAnimatedStyle(()=>{
     const value=state.value,axes=toyAxes(value);
-    const dx=value.pulls.reduce((sum,p)=>sum+p.dx.x,0)*scale*.25;
-    const dy=value.pulls.reduce((sum,p)=>sum+p.dy.x,0)*scale*.25;
+    const dx=anchorPulls?0:value.pulls.reduce((sum,p)=>sum+p.dx.x,0)*scale*.25;
+    const dy=anchorPulls?0:value.pulls.reduce((sum,p)=>sum+p.dy.x,0)*scale*.25;
     return {transform:[{translateX:dx+(1-axes.x)*((value.geometry.baseX-padding)*scale-width/2)},
       {translateY:dy+(1-axes.y)*((value.geometry.baseY-padding)*scale-height/2)},
       {scaleX:axes.x},{scaleY:axes.y}]};
@@ -37,11 +37,11 @@ export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmpt
   </Animated.View>;
 }
 
-export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,disabled=false,showEmptyPhotoDecoration=false,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,actionsStyle,containerStyle,heartEffects=false}:{
+export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,disabled=false,showEmptyPhotoDecoration=false,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,actionsStyle,containerStyle,heartEffects=false,anchorPulls=false}:{
   asset:BurrowArtAsset;photo?:DollPhoto;style:StyleProp<ViewStyle>;artStyle:StyleProp<ViewStyle>;
   onInteract?:()=>void;onEditPhoto?:()=>void;action?:DollAction;pulse?:number;disabled?:boolean;showEmptyPhotoDecoration?:boolean;
   onControllerReady?:(handle:ToyMotionHandle|null)=>void;
-  showActions?:boolean;heartEffects?:boolean;
+  showActions?:boolean;heartEffects?:boolean;anchorPulls?:boolean;
   fillStage?:boolean;
   onStageLayout?:(height:number)=>void;
   interactionScope?:string;
@@ -56,7 +56,7 @@ export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,di
   const {state,gesture,handle,performHit,record,identity,hearts,heartClock,reduced}=useSquishyToy({geometry,left,top,disabled,onInteract,action,onControllerReady,interactionScope,heartMode:heartEffects?'daily':undefined});
   const stage=<GestureDetector gesture={gesture}><View collapsable={false} style={style} accessibilityRole="button"
     accessibilityLabel="Play with our plushies" accessibilityHint="Tap or drag to make the plushie spring back.">
-    <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} showEmptyPhotoDecoration={showEmptyPhotoDecoration}/>
+    <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} showEmptyPhotoDecoration={showEmptyPhotoDecoration} anchorPulls={anchorPulls}/>
     {heartEffects&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={width} reduced={reduced} full={false}
       box={{left:left+asset.bounds[0]*scale,top:top+asset.bounds[1]*scale,width:(asset.bounds[2]-asset.bounds[0])*scale,height:(asset.bounds[3]-asset.bounds[1])*scale}}/>}
   </View></GestureDetector>;

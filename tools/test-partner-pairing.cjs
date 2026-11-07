@@ -45,7 +45,7 @@ test('a newly confirmed rematch never inherits the invalidated previous relation
 test('rooms reveal first; closing their child prompt does not create an immediate reopen loop',()=>{
   const h=hooks(),jobs=[],calls=[];let data=snapshot(),focused=false,epoch=1;
   const {usePartnerEntryGate}=load('apps/mobile/src/lib/use-partner-entry-gate.ts',{
-    react:h.react,'@react-navigation/native':{useIsFocused:()=>focused},'./session-lifecycle':{sessionEpoch:()=>epoch},
+    react:h.react,'@react-navigation/native':{useIsFocused:()=>focused},'./session-lifecycle':{sessionEpoch:()=>epoch},'./rating-navigation':{isNavigationTransitionBusy:()=>false,subscribeNavigationTransitions:()=>()=>{}},
     './partner-pairing':{requirePartner:current=>calls.push(current.profile.id)},
     './ui-idle':{afterUiSettles:(fn,options)=>{const job={fn,options,cancelled:false};jobs.push(job);return()=>{job.cancelled=true;};}},
   });
@@ -145,7 +145,7 @@ test('cached invitation is visible on the very first render and never requests t
 test('retained Moments prompts on each real return, not on modal close or preload; repairing resets the gate',()=>{
  const h=hooks(),calls=[],jobs=[];let data=snapshot(),focused=false;
  const {usePartnerEntryGate}=load('apps/mobile/src/lib/use-partner-entry-gate.ts',{
-  react:h.react,'@react-navigation/native':{useIsFocused:()=>focused},'./session-lifecycle':{sessionEpoch:()=>1},
+  react:h.react,'@react-navigation/native':{useIsFocused:()=>focused},'./session-lifecycle':{sessionEpoch:()=>1},'./rating-navigation':{isNavigationTransitionBusy:()=>false,subscribeNavigationTransitions:()=>()=>{}},
   './partner-pairing':{requirePartner:()=>calls.push('invite')},'./ui-idle':{afterUiSettles:fn=>{jobs.push(fn);return()=>{};}},
  });
  const draw=()=>h.render(()=>usePartnerEntryGate(data));draw();assert.equal(jobs.length,0);
@@ -239,4 +239,19 @@ test('all six shared entry points use this gate and entry rooms wait until visib
   assert.match(read('src/components/burrow/couple-journal-screen.tsx'),/usePartnerEntryGate\(data\)/);
   const layout=read('app/(main)/_layout.tsx');assert.match(layout,/name="pair-partner" options=\{\{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false/);
   const onboarding=read('src/components/onboarding/burrow-onboarding-pages.tsx');assert.match(onboarding,/PairingInviteCard/);assert.match(onboarding,/PairingCodeSheet/);assert.match(onboarding,/PairingConnectedPage/);
+});
+
+test('automatic room prompt waits for native transition end and cancels on blur',()=>{
+ const h=hooks(),jobs=[],calls=[],listeners=new Set();let busy=true,focused=true;
+ const {usePartnerEntryGate}=load('apps/mobile/src/lib/use-partner-entry-gate.ts',{
+ react:h.react,'@react-navigation/native':{useIsFocused:()=>focused},'./session-lifecycle':{sessionEpoch:()=>1},
+ './rating-navigation':{isNavigationTransitionBusy:()=>busy,subscribeNavigationTransitions:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}},
+ './partner-pairing':{requirePartner:()=>calls.push('prompt')},
+ './ui-idle':{afterUiSettles:fn=>{const job={fn,cancelled:false};jobs.push(job);return()=>job.cancelled=true;}},
+ });
+ const data=snapshot(),render=()=>h.render(()=>usePartnerEntryGate(data));render();assert.equal(jobs.length,0);
+ busy=false;listeners.forEach(fn=>fn());assert.equal(jobs.length,1);
+ busy=true;listeners.forEach(fn=>fn());assert.equal(jobs[0].cancelled,true);jobs[0].fn();assert.equal(calls.length,0);
+ busy=false;listeners.forEach(fn=>fn());jobs.at(-1).fn();assert.deepEqual(calls,['prompt']);
+ focused=false;render();focused=true;render();assert.equal(listeners.size,0);assert.equal(calls.length,1);h.unmount();
 });

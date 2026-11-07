@@ -14,6 +14,7 @@ let cache: Cache | null = null;
 let flight: Promise<Prices> | null = null;
 let source:Promise<Prices|null>|null=null;
 const empty:Prices={};
+const complete=(prices:Prices)=>CARROT_PRODUCTS.every(id=>!!prices[id]);
 
 // Official localized display prices only. No user data, balances, or readiness
 // flags are persisted here. The store sheet remains the final price authority.
@@ -25,7 +26,7 @@ function readDisk() {
         && Number.isFinite(value.savedAt) && value.savedAt <= Date.now()
         && Date.now() - value.savedAt < MAX_AGE_MS && value.prices) {
         const prices = Object.fromEntries(CARROT_PRODUCTS.filter(id => typeof value.prices[id] === 'string'
-          && value.prices[id].length > 0 && value.prices[id].length < 100).map(id => [id, value.prices[id]]));
+          && value.prices[id].trim().length > 0 && value.prices[id].length < 100).map(id => [id, value.prices[id]]));
         cache = { ...value, prices };
       }
     } catch { /* Missing/corrupt cache: use a real store query, never a fake USD price. */ }
@@ -43,18 +44,31 @@ export const coinStorePrices=createStorePricingState<Prices>(async(context,force
       cache = null;
       try { storage.remove(kCoinStorePrices.name); } catch { /* Cache writes are best effort. */ }
     }
-    if (!force && cache && Date.now() - cache.savedAt < FRESH_MS) return cache.prices;
+    if (!force && cache && complete(cache.prices) && Date.now() - cache.savedAt < FRESH_MS) return cache.prices;
     // Product lookup does not require login or a server preflight. Checkout
     // still checks the authenticated server's gate before opening payment.
     const products = await fetchProducts({ skus: [...CARROT_PRODUCTS], type: 'in-app' });
-    const prices = Object.fromEntries((products ?? []).filter(p => CARROT_PRODUCTS.some(id => id === p.id)
-      && p.displayPrice).map(p => [p.id, p.displayPrice]));
+    const quoted=(rows:typeof products,ids:readonly string[])=>Object.fromEntries((rows??[])
+      .filter(p=>ids.includes(p.id)&&typeof p.displayPrice==='string'&&p.displayPrice.trim().length>0&&p.displayPrice.length<100)
+      .map(p=>[p.id,p.displayPrice]));
+    const prices:Prices=quoted(products,CARROT_PRODUCTS);
+    const missing=CARROT_PRODUCTS.filter(id=>!prices[id]);
+    // One partial native response must not pin an otherwise sellable pack as
+    // unavailable. Retry only its missing SKUs once, within this shared flight.
+    if(missing.length>0&&missing.length<CARROT_PRODUCTS.length){
+      if(storeFront.read()!==context)throw Error('Store region changed. Please retry.');
+      try{Object.assign(prices,quoted(await fetchProducts({skus:[...missing],type:'in-app'}),missing));}
+      catch{/* Keep the packs actually quoted; never invent the missing price. */}
+    }
     if (!Object.keys(prices).length) throw new Error('Store products could not be loaded. Please retry.');
     if(storeFront.read()!==context)throw Error('Store region changed. Please retry.');
     cache = { platform: Platform.OS, storefront, savedAt: Date.now(), prices };
-    try { storage.set(kCoinStorePrices.name, JSON.stringify(cache)); } catch { /* Memory cache still works. */ }
+    try {
+      if(complete(prices))storage.set(kCoinStorePrices.name,JSON.stringify(cache));
+      else storage.remove(kCoinStorePrices.name);
+    } catch { /* Display still works; persistence cannot authorize payment. */ }
     return prices;
-},Date.now,FRESH_MS,storeFront);
+},Date.now,FRESH_MS,storeFront,complete);
 export const cachedCoinPrices=():Prices=>coinStorePrices.read().pricing??empty;
 
 /** Called only after initConnection; startup, reopen, and retry share one query. */

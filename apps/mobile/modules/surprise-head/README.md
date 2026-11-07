@@ -44,5 +44,14 @@ Outside the oval, forehead skin joins the hair mask, ear skin is admitted
 locally, and beard and near-face strands may extend past the chin. The mask
 tapers toward the shoulder and drops fragments disconnected from the face.
 Both platforms use the same model files and these same geometric rules.
+
+For turned faces, a roll-invariant nose offset along the cheek baseline blends
+in the model's **face** class outside the projected oval. This retains visible
+nose/lips/beard without admitting body-skin at the neck. The offset is a geometric
+proxy, not a calibrated head angle. Frontal inputs within the original envelope
+keep the existing matte and crop. Strong turns receive extra crop space only
+behind the head, so a narrow projected face does not clip the hair. Component
+cleanup starts in the opaque face interior instead of the protruding nose.
+No extra model, live inference, service call or startup work is added.
 One clear face is required. Unusual hair, beards, occlusions and difficult
 light may need Retake. Preview must precede confirmation.

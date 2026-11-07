@@ -30,3 +30,11 @@ test('v2 routes negotiate explicit capability, keep JWT actor and atomic origina
  const v2={...body(),clip:{...body().clip,version:2}};assert.equal((await r.POST(req(v2))).status,400);
  assert.equal((await r.POST(req({...v2,protocol:2}))).status,200);assert.equal(r.calls.at(-1).name,'send_plushie_touch_v1');assert.equal(r.calls.at(-1).args.p_user,'A');
 });
+test('v5 negotiates separate readers and seen, accepts immutable held beats only with matching protocol',async()=>{
+ const r=route();await r.GET(new Request(`https://test.invalid/api/vnext/plushie-touch?pair=${pair}&v=5`));assert.equal(r.calls.at(-1).name,'plushie_touch_state_v5');
+ await r.GET(new Request(`https://test.invalid/api/vnext/plushie-touch?pair=${pair}&v=5&id=${uuid}`));assert.equal(r.calls.at(-1).name,'read_plushie_touch_v5');assert.equal(r.calls.at(-1).args.p_seen,false);
+ await r.POST(req({action:'seen',protocol:5,pairVersion:pair,messageId:uuid}));assert.equal(r.calls.at(-1).name,'read_plushie_touch_v5');assert.equal(r.calls.at(-1).args.p_seen,true);
+ const payload={...body(),protocol:5,clip:{version:5,durationMs:30000,touches:2,events:[[0,0,0,500,500],[200,8,0,500,500],[400,8,0,500,500],[500,2,0,700,500]]}};
+ assert.equal((await r.POST(req(payload))).status,200);assert.equal(r.calls.at(-1).name,'send_plushie_touch_v1');
+ for(const protocol of [undefined,1,2,3,4])assert.equal((await r.POST(req({...payload,protocol}))).status,400);
+});

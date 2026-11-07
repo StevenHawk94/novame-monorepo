@@ -8,6 +8,7 @@ function harness({renderPending,decodePending}={}){
   'expo-file-system/legacy':{cacheDirectory:'cache/',deleteAsync:async uri=>deleted.push(uri)},
   './surprise-frame-assets':{SURPRISE_DEFAULT_FACE:7,SURPRISE_FRAME_OPTIONS:[{id:'head_bedazzled'},{id:'head_holo_crush'}]},
   './surprise-portrait-renderer':{renderSurprisePortrait:async(...args)=>{renders.push(args);if(renderPending)await renderPending.promise;if(!args[2]())throw Error('session_changed');return args[3];}},
+  './prepared-surprise-bitmap':{prepareSurpriseBitmap:async uri=>{decoded.push([{uri}]);if(decodePending)await decodePending.promise;}},
   './prepared-burrow-images':{prepareBurrowImages:async sources=>{decoded.push(sources);if(decodePending)await decodePending.promise;}},
   './session-lifecycle':{sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>{identity=fn;}},
  });

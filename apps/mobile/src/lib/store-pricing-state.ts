@@ -1,7 +1,7 @@
 /** Display readiness only. This cache cannot authorize a purchase or Plus. */
 import type {StorefrontStamp} from './storefront-state';
 type Scope={read():StorefrontStamp|null;load(force?:boolean):Promise<StorefrontStamp>;subscribe(fn:()=>void):()=>void};
-export function createStorePricingState<T>(fetch:(scope?:StorefrontStamp,force?:boolean)=>Promise<T>,now=Date.now,maxAge=5*60_000,scope?:Scope) {
+export function createStorePricingState<T>(fetch:(scope?:StorefrontStamp,force?:boolean)=>Promise<T>,now=Date.now,maxAge=5*60_000,scope?:Scope,canReuse:(pricing:T)=>boolean=()=>true) {
   type Snapshot={pricing:T|null;status:'idle'|'loading'|'ready'|'error'};
   let snapshot:Snapshot={pricing:null,status:'idle'},generation=0,at=0;
   let flight:Promise<T|null>|null=null;
@@ -24,7 +24,7 @@ export function createStorePricingState<T>(fetch:(scope?:StorefrontStamp,force?:
     reset,
     load(force=false):Promise<T|null>{
       if(flight)return flight;
-      if(!force&&snapshot.pricing&&valid()&&now()-at<maxAge)return Promise.resolve(snapshot.pricing);
+      if(!force&&snapshot.pricing&&valid()&&canReuse(snapshot.pricing)&&now()-at<maxAge)return Promise.resolve(snapshot.pricing);
       const token=generation;
       publish({pricing:force?null:snapshot.pricing,status:'loading'});
       const request=Promise.resolve().then(async()=>{

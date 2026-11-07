@@ -44,28 +44,27 @@ test('Android page actions remain route scoped; protected modes veto the gesture
  unregister();assert.equal(api.androidPageBackAction('detail'),undefined);unnew();
 });
 function surpriseUI(platform,uri){
- const h=hooks(),jsx=(type,props)=>({type,props});let resolutions=0,loops=0;
- const recording=71;
+ const h=hooks(),jsx=(type,props)=>({type,props});let resolutions=0,loops=0,stops=0;
+ const recording=require('../apps/mobile/assets/animations/recording.json');
  const api=load('apps/mobile/src/components/burrow/surprise-composer-ui.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Platform:{OS:platform},Image:{resolveAssetSource:()=>{resolutions++;return{uri};}},
    View:'View',Text:'Text',StyleSheet:{create:x=>x,absoluteFill:{}},Animated:{View:'AnimatedView',Value:class{setValue(){}interpolate(){return{};}},
-    timing:()=>({}),sequence:()=>({}),loop:()=>{loops++;return{start(){},stop(){}};}},Easing:{inOut:x=>x,sin:()=>{}}},
+    timing:()=>({}),sequence:()=>({}),loop:()=>{loops++;return{start(){},stop(){stops++;}};}},Easing:{inOut:x=>x,sin:()=>{}}},
   'lottie-react-native':{default:'Lottie'},'./burrow-image':{Image:'Image'},'@/components/ui/native-animated-content':{NativeAnimatedContent:'StableHost'},
   '@/lib/metro-asset-uri':load('apps/mobile/src/lib/metro-asset-uri.ts',{}, {URL,URLSearchParams}),
-  '../../../assets/animations/recording.lottie':recording,
+  '../../../assets/animations/recording.json':recording,
   '../../../assets/burrow-webp/surprise-room/giftbox.webp':72,
- });return{h,api,recording,resolutions:()=>resolutions,loops:()=>loops};
+ });return{h,api,recording,resolutions:()=>resolutions,loops:()=>loops,stops:()=>stops};
 }
-test('recording ZIP URL is repaired only on Android Metro; embedded Android and iOS sources retain their original resource protocol',()=>{
- const raw='http://localhost:8081/assets/?unstable_path=.%2Fassets%2Fanimations/recording.lottie?platform=android&hash=abc';
+test('recording uses the same embedded vector composition on Android and iOS without a Metro/archive read',()=>{
  for(const platform of ['android','ios']){
-  const h=surpriseUI(platform,raw),tree=h.h.render(()=>h.api.RecordingOrb({running:true})),source=tree.props.children[0].props.source;
-  if(platform==='android')assert.equal(new URL(source.uri).pathname,'/assets/assets/animations/recording.lottie');
-  else{assert.equal(source,h.recording);assert.equal(h.resolutions(),0);}
-  h.h.unmount();
+  const h=surpriseUI(platform,'unused'),tree=h.h.render(()=>h.api.RecordingOrb({running:false})),source=tree.props.children[0].props.source;
+  assert.equal(source,h.recording);assert.equal(h.resolutions(),0);
+  assert.ok(source.layers.length>0);assert.ok(source.assets.every(asset=>!asset.p),'no external bitmap resources');
+  assert.equal(tree.props.children[0].props.autoPlay,false);
+  const active=h.h.render(()=>h.api.RecordingOrb({running:true}));assert.equal(active.props.children[0].props.source,source);
+  assert.equal(active.props.children[0].props.autoPlay,true);h.h.unmount();
  }
- const h=surpriseUI('android','assets_animations_recording'),source=h.h.render(()=>h.api.RecordingOrb({})).props.children[0].props.source;
- assert.equal(source,h.recording);h.h.unmount();
 });
 test('gift loop retains the exact interpolation and animation through unrelated React updates on Android; iOS keeps its existing host',()=>{
  for(const platform of ['android','ios']){
@@ -73,5 +72,14 @@ test('gift loop retains the exact interpolation and animation through unrelated 
   const next=h.h.render(()=>h.api.SurpriseGiftbox({wobble:true}));assert.equal(h.loops(),1);
   assert.equal(first.props.style.transform[0].rotate,next.props.style.transform[0].rotate);
   assert.equal(next.type,platform==='android'?'StableHost':'AnimatedView');h.h.unmount();
+ }
+});
+
+test('gift wobble stops when hidden and releases its native loop on unmount on both platforms',()=>{
+ for(const platform of ['android','ios']){
+  const h=surpriseUI(platform,'embedded');h.h.render(()=>h.api.SurpriseGiftbox({wobble:true}));assert.equal(h.loops(),1);
+  h.h.render(()=>h.api.SurpriseGiftbox({wobble:false}));assert.equal(h.stops(),1);
+  h.h.render(()=>h.api.SurpriseGiftbox({wobble:true}));assert.equal(h.loops(),2);
+  h.h.unmount();assert.equal(h.stops(),2);
  }
 });

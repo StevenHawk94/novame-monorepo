@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-07",
+  "status": "local fixes validated; API/Admin deployed in subsequent authorized release",
+  "scope": [
+    "Surprise semantic hair retention and bounded ROI expansion",
+    "own room photo continuity through pairing",
+    "partner gift ownership and pending receipt projection",
+    "bounded native Shop preview preparation",
+    "cache-first photo/audio/history display"
+  ],
+  "changes": {
+    "hair": "Preserve semantic hair independently of neck/skin cutoff. At most one full-frame inference if high-confidence hair touches artificial crop edge; unchanged models and opaque face protection.",
+    "photos": "Retain last-good current-owner photos across non-null solo DTO pairing barrier; authoritative deletion and identity invalidation remain effective.",
+    "gifts": "Keep durable intent then optimistic feedback. Disable known-owned and pending gifts separately. Preserve original retry intent and scoped receipt overlays; optional bootstrap failure cannot erase committed pending state.",
+    "shop": "Warm current and up to four neighboring original scene assets using bounded shared native preparation; memoize preview slot props and cancel stale idle work.",
+    "resources": "Deduplicate Surprise media paths and repair only missing media. Restore scoped Moments/Love Note history for display without claiming exact notification readiness."
+  },
+  "verification": {
+    "domain_isolation": {
+      "passed": 2195,
+      "failed": 0,
+      "skipped": 0,
+      "log": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/resource-continuity-2026-11-07/domain-tests.log"
+    },
+    "mobile_types": "pnpm --dir apps/mobile exec tsc --noEmit passed",
+    "git_diff_check": "passed before report creation; rerun at delivery",
+    "gift_store_final": {
+      "passed": 21,
+      "log": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/resource-continuity-2026-11-07/gift-final.log"
+    },
+    "native_cutout": {
+      "ios": "iOS 26.2 simulator, current Swift implementation",
+      "android": "Pixel 7 API 35 arm64 emulator, current Kotlin implementation",
+      "cases_per_platform": "10 face inputs accepted; blank rejected",
+      "visual_review": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/resource-continuity-2026-11-07/native-hair-comparison.jpg",
+      "limits": "Raised-chin woman retains a straight chin boundary; low-resolution fringe remains imperfect. No guarantee for every hairstyle/pose."
+    },
+    "shared_native_ui": {
+      "method": "Isolated fixtures import current shared photo/display/cache/native renderer and art preparation sources. Identity/store/network boundaries are mocked. This is not full production app end-to-end verification.",
+      "flows": [
+        "cold and offline restart from four persisted self/partner photo files",
+        "non-null solo pairing barrier then pair confirmation",
+        "own to partner room and return",
+        "five consecutive room preview changes"
+      ],
+      "cache": "four file cache hits, zero photo network requests on both platforms; own photos retained across pairing barrier",
+      "ios": "Warm RAF p95 18.22ms/max29.84ms; partner native decode about19–28ms",
+      "android": "Warm five selection-to-image callbacks51/52/23/48/30ms; RAF p95 24.38ms/max170.20ms; partner native decode170–212ms",
+      "performance_limits": "Software emulator numbers are not physical-device guarantees. First Android run overlapped full tests and showed System UI ANR; retained cold log, excluded from app performance conclusion; rerun after load ended. Not a zero-stutter claim."
+    }
+  },
+  "preserved_rules": [
+    "wallet/economy/Plus/quota",
+    "server transaction authority and idempotency",
+    "private history scope and notification readiness",
+    "retention budgets",
+    "startup priority and click priority"
+  ],
+  "release": {
+    "database_migration_required": false,
+    "api_candidate_changed": true,
+    "production_deployed": true,
+    "app_published": false,
+    "native_rebuild_required": "Yes, for Surprise head-cutout native changes; Metro reload alone is insufficient.",
+    "production_evidence": "tools/reports/resource-continuity-production-2026-11-07.json"
+  },
+  "not_verified": [
+    "real account cross-device gift execution",
+    "real payment",
+    "full production app every page and scenario",
+    "all physical devices"
+  ],
+  "evidence_directory": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/resource-continuity-2026-11-07",
+  "standards": "docs/burrow-development-standards.md v1.142"
+}

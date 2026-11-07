@@ -55,7 +55,7 @@ async function generate(){
  return JSON.stringify(result,null,2)+'\n';
 }
 if(require.main===module)generate().then(output=>{
- if(process.argv.includes('--check')){if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==output)throw Error('Plushie clipping geometry is stale; run node tools/generate-plushie-face-masks.cjs');console.log('33 Plushie masks match original alpha, canvas and photo bounds');}
+ if(process.argv.includes('--check')){if(!fs.existsSync(target)||fs.readFileSync(target,'utf8')!==output)throw Error('Plushie clipping geometry is stale; run node tools/generate-plushie-face-masks.cjs');console.log('Plushie masks match current alpha, canvas and photo bounds');}
  else{fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,output);console.log(target);}
 }).catch(e=>{console.error(e);process.exitCode=1;});
 module.exports={faceMask,generate};

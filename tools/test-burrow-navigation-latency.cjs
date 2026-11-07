@@ -35,18 +35,18 @@ test('real native StackRouter reuses the prepared room and pops to the identical
   assert.equal(state.routes.length,1);
 });
 function preloader(){
-  const h=hooks(),jobs=[],calls=[];let d=data(),epoch=1,focused=true,foreground='active',ready=true,preloadedRoutes=[];
+  const h=hooks(),jobs=[],calls=[],art=[];let d=data(),epoch=1,focused=true,foreground='active',ready=true,preloadedRoutes=[];
   const parent={getState:()=>({routeNames:['tabs','burrow-detail'],routes:[{name:'tabs'}],preloadedRoutes}),
     preload:(name,params)=>{calls.push({name,params});preloadedRoutes.push({name,params});}};
   const navigation={getParent:()=>parent,isFocused:()=>focused};
   const api=load(base+'burrow-destination-preload.ts',{
     react:h.react,'react-native':{AppState:{get currentState(){return foreground;},addEventListener:()=>({remove(){}})}},'@react-navigation/native':{useNavigation:()=>navigation},
-    './burrow-attention':{useNotificationContentReady:()=>ready},
+    './burrow-attention':{useNotificationContentReady:()=>ready},'./burrow-page-art':{warmBurrowPageArt:async kind=>art.push(kind)},
     './burrow-store':{getBurrowSnapshot:()=>({data:d})},'./session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=> 'me'},
     './speculative-preload':{stageSpeculativeJobs:batch=>{const own=batch.map(job=>({...job,live:true}));jobs.push(...own);return()=>own.forEach(job=>job.live=false);}},
     './burrow-page-entry':{burrowPageIsReady:()=>ready},'./burrow-destination-model':model,
   });
-  return {render:(source='home')=>h.render(()=>api.useBurrowDestinationPreload(source,focused,d)),calls,jobs,
+  return {render:(source='home')=>h.render(()=>api.useBurrowDestinationPreload(source,focused,d)),calls,jobs,art,
     run(){jobs.filter(job=>job.live).forEach(job=>job.run());},unmount:h.unmount,
     set data(next){d=next;},get data(){return d;},blur(){focused=false;},background(){foreground='background';},switch(){epoch++;},deny(){ready=false;}};
 }
@@ -94,4 +94,8 @@ test('Home asset preparation no longer reruns on blur and preparation uses desig
   assert.match(source,/\},\[section,homeDesign,attempt\]\)/);assert.doesNotMatch(source,/\[section,homeDesign,attempt,focused\]/);
   assert.match(source,/const preparedDesign=useMemo/);
   assert.match(fs.readFileSync('apps/mobile/src/components/burrow/affection-hub.tsx','utf8'),/ReceiveModal visible=\{focused&&inbox\}/);
+});
+
+test('Burrow prepares only Memories paper while Home preloads retain their original resources',()=>{
+ const h=preloader();h.render('burrow');assert.equal(h.art.length,0);h.run();assert.deepEqual(h.art,['journal']);assert.deepEqual(h.calls.map(c=>c.params.section),['memories_room']);h.unmount();
 });
