@@ -1,6 +1,6 @@
 {
-  "appVersion": "1.0.29",
-  "catalogRelease": "c5688d79be994fb85a5e288d0e9ea503c69a74b9a94c9a6e49aa4ad992792838",
+  "appVersion": "1.0.31",
+  "catalogRelease": "cb024aedc3e040681bc8c514eeb5294c706b34f433b98ed600cb9a8d725d275e",
   "categories": {
     "outfits": [
       {
@@ -6738,508 +6738,312 @@
     ],
     "surprises": [
       {
-        "name": "Pumpkin",
-        "url": "/shop-art/7cf8e86ed8ab8030f9cbccd9.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Bedazzled",
+        "url": "/shop-art/abd07393b9c458f0b0fa9af2.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "pumpkin"
+        "frameId": "head_bedazzled"
       },
       {
-        "name": "Santa Claus",
-        "url": "/shop-art/9aebf739a89571439bf5ea76.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Holo Crush",
+        "url": "/shop-art/6b048a99fd48d5c822557ce7.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "santa"
+        "frameId": "head_holo_crush"
       },
       {
-        "name": "Birthday Cake",
-        "url": "/shop-art/e4b2c94f983624dc98efdf15.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Disco Bae",
+        "url": "/shop-art/b92e28275abb6b4170ea48c9.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "birthday"
+        "frameId": "head_disco_bae"
       },
       {
-        "name": "Ghost",
-        "url": "/shop-art/69aef0633c071aaa55697e44.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Charm Drop",
+        "url": "/shop-art/a121837bf662f9f93a0a94d9.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "ghost"
+        "frameId": "head_charm_drop"
       },
       {
-        "name": "Goodnight Cap",
-        "url": "/shop-art/063e9200e9e9c220a563ef9e.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Starfall",
+        "url": "/shop-art/c3548644b81757c0674a29e0.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "good_night"
+        "frameId": "head_starfall"
       },
       {
-        "name": "Witch Cauldron",
-        "url": "/shop-art/1d79b5640eb227dd80797aba.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Gem Reveal",
+        "url": "/shop-art/66a77a55fb95d98a9a449ba0.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "witch_cauldron"
+        "frameId": "head_gem_reveal"
       },
       {
-        "name": "Bat",
-        "url": "/shop-art/02df165dc8245ab75d06de59.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Gloss Pass",
+        "url": "/shop-art/b25ccc9a6dda99df243cadef.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "bat"
+        "frameId": "head_gloss_pass"
       },
       {
-        "name": "Spicy Devil",
-        "url": "/shop-art/11dec7ce000f1f2c4210a232.webp",
-        "width": 768,
-        "height": 768,
+        "name": "POV: You Miss Me",
+        "url": "/shop-art/9071a9128a3901f851125bbe.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "spicy_mood"
+        "frameId": "head_pov_you_miss_me"
       },
       {
-        "name": "Christmas Ornament",
-        "url": "/shop-art/97733e1a7fe369fa01da3798.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Reaction Stack",
+        "url": "/shop-art/1850e4cae75068f81fc6d00f.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "christmas_ornament"
+        "frameId": "head_reaction_stack"
       },
       {
-        "name": "Snow Globe",
-        "url": "/shop-art/e72e21d0217714aec25576bb.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Cuteness Overload",
+        "url": "/shop-art/0e70e09692a15f60399db3ce.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "snow_globe"
+        "frameId": "head_cuteness_overload"
       },
       {
-        "name": "Christmas Elf",
-        "url": "/shop-art/bd8699f254d639e22671224c.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Side Quest",
+        "url": "/shop-art/b63ab98692097d5f38823f21.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "christmas_elf"
+        "frameId": "head_side_quest"
       },
       {
-        "name": "Christmas Stocking",
-        "url": "/shop-art/ecb6df0cc1ff2a8be37839ed.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Photo Booth Fail",
+        "url": "/shop-art/f353a0eac28ca0564cfe61a8.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "christmas_stocking"
+        "frameId": "head_photo_booth_fail"
       },
       {
-        "name": "Christmas Wreath",
-        "url": "/shop-art/ff87a0a828a38808832b57f9.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Heart Catch",
+        "url": "/shop-art/aee4a8a78556e363315c01e7.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "christmas_wreath"
+        "frameId": "head_heart_catch"
       },
       {
-        "name": "Snowman",
-        "url": "/shop-art/d60b7c47670b9d5e56dc7e16.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Pillow Peek",
+        "url": "/shop-art/9c78e309e08ccf83d1c19411.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "snowman"
+        "frameId": "head_pillow_peek"
       },
       {
-        "name": "Gingerbread Man",
-        "url": "/shop-art/82bfe30a9754f428c7466ed8.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Peace Offering",
+        "url": "/shop-art/8262a43170769885fb33fc9e.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "gingerbread_man"
+        "frameId": "head_peace_offering"
       },
       {
-        "name": "Champagne",
-        "url": "/shop-art/1c57926925a70a473d7fdf38.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Good Morning",
+        "url": "/shop-art/6c142313a8502df1b48a66f1.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "champagne"
+        "frameId": "head_good_morning"
       },
       {
-        "name": "Nightcap",
-        "url": "/shop-art/aeaffbf014f8c36e9c4110d2.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Santa Side Quest",
+        "url": "/shop-art/6c7eb4e8b95e4d46e6dcf951.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "nightcap"
+        "frameId": "head_santa_side_quest"
       },
       {
-        "name": "Alarm Clock",
-        "url": "/shop-art/8e8d30713aafdad2d3d9ebe1.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Tree Topper",
+        "url": "/shop-art/36a4a226f480568dbe6f6e1a.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "alarm_clock"
+        "frameId": "head_tree_topper"
       },
       {
-        "name": "Four Leaf Clover",
-        "url": "/shop-art/98b42f73271e08da7bf989d3.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Sleigh Mode",
+        "url": "/shop-art/7def8c9ac1aa13ddea565c04.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "four_leaf_clover"
+        "frameId": "head_sleigh_mode"
       },
       {
-        "name": "Sweet Heart",
-        "url": "/shop-art/eb1d11b6c39cd79c017ed2e2.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Roll Model",
+        "url": "/shop-art/5b1d9a173668824724540ff6.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "heart"
+        "frameId": "head_roll_model"
       },
       {
-        "name": "Ice Cream",
-        "url": "/shop-art/bc7c413975c5e01e6a78899c.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Gratitude Receipt",
+        "url": "/shop-art/7e909f1c38aabf6fda046539.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "ice_cream"
+        "frameId": "head_gratitude_receipt"
       },
       {
-        "name": "Coffee Mug",
-        "url": "/shop-art/43653dab47369c36e68e17c3.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Cake Jump Scare",
+        "url": "/shop-art/c3ea5fac330efbe2aef1797c.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "coffee_mug"
-      },
-      {
-        "name": "Gold Trophy",
-        "url": "/shop-art/ba2c4a00971359615a854993.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "gold_trophy"
-      },
-      {
-        "name": "Easter Egg",
-        "url": "/shop-art/0cb7df4ed906b5030526bfc5.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "easter"
-      },
-      {
-        "name": "Popcorn",
-        "url": "/shop-art/61067bb274a098a37a486b4b.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "popcorn"
-      },
-      {
-        "name": "Pizza",
-        "url": "/shop-art/a20319a8a03de77027826bdc.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "pizza"
-      },
-      {
-        "name": "Game Controller",
-        "url": "/shop-art/316fa931861cb614c854d7f3.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "game_controller"
-      },
-      {
-        "name": "Lollipop",
-        "url": "/shop-art/3f01b776022ec6d58e78512c.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "lollipop"
-      },
-      {
-        "name": "Love Polaroid",
-        "url": "/shop-art/2902a4111244760d77f24610.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "love_polaroid"
-      },
-      {
-        "name": "Fried Egg",
-        "url": "/shop-art/6043069a5572ac03ce3faa40.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "fried_egg"
-      },
-      {
-        "name": "Wrapped Gift",
-        "url": "/shop-art/fbaf2f7c46ddf461e32fadd4.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "wrapped_gift"
-      },
-      {
-        "name": "Party Hat",
-        "url": "/shop-art/6d95bc35db10d32d3c63ac99.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "party_hat"
-      },
-      {
-        "name": "Birthday Balloons",
-        "url": "/shop-art/08cf8ab83cca6a730f2a42a4.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "birthday_balloons"
-      },
-      {
-        "name": "Olive Branch",
-        "url": "/shop-art/dd8ede44a614799fd7190d71.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "olive_branch"
-      },
-      {
-        "name": "White Flag",
-        "url": "/shop-art/f6343ea6a162c69f9088dc26.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "white_flag"
-      },
-      {
-        "name": "Rainbow",
-        "url": "/shop-art/7e5565861fff62f4de6f602e.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "rainbow"
+        "frameId": "head_cake_jump_scare"
       }
     ]
   },
@@ -15325,182 +15129,52 @@
       }
     },
     "surprise:alarm_clock": {
-      "status": "active",
-      "preview": {
-        "name": "Alarm Clock",
-        "url": "/shop-art/8e8d30713aafdad2d3d9ebe1.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "alarm_clock"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:autumn_pumpkin": {
       "status": "retired",
       "preview": null
     },
     "surprise:bat": {
-      "status": "active",
-      "preview": {
-        "name": "Bat",
-        "url": "/shop-art/02df165dc8245ab75d06de59.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "bat"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:birthday": {
-      "status": "active",
-      "preview": {
-        "name": "Birthday Cake",
-        "url": "/shop-art/e4b2c94f983624dc98efdf15.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "birthday"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:birthday_balloons": {
-      "status": "active",
-      "preview": {
-        "name": "Birthday Balloons",
-        "url": "/shop-art/08cf8ab83cca6a730f2a42a4.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "birthday_balloons"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:birthday_cake": {
       "status": "retired",
       "preview": null
     },
     "surprise:champagne": {
-      "status": "active",
-      "preview": {
-        "name": "Champagne",
-        "url": "/shop-art/1c57926925a70a473d7fdf38.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "champagne"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:christmas_elf": {
-      "status": "active",
-      "preview": {
-        "name": "Christmas Elf",
-        "url": "/shop-art/bd8699f254d639e22671224c.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "christmas_elf"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:christmas_ornament": {
-      "status": "active",
-      "preview": {
-        "name": "Christmas Ornament",
-        "url": "/shop-art/97733e1a7fe369fa01da3798.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "christmas_ornament"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:christmas_stocking": {
-      "status": "active",
-      "preview": {
-        "name": "Christmas Stocking",
-        "url": "/shop-art/ecb6df0cc1ff2a8be37839ed.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "christmas_stocking"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:christmas_wreath": {
-      "status": "active",
-      "preview": {
-        "name": "Christmas Wreath",
-        "url": "/shop-art/ff87a0a828a38808832b57f9.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "christmas_wreath"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:coffee_mug": {
-      "status": "active",
-      "preview": {
-        "name": "Coffee Mug",
-        "url": "/shop-art/43653dab47369c36e68e17c3.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "coffee_mug"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:cuddle_time": {
       "status": "retired",
@@ -15511,224 +15185,442 @@
       "preview": null
     },
     "surprise:easter": {
-      "status": "active",
-      "preview": {
-        "name": "Easter Egg",
-        "url": "/shop-art/0cb7df4ed906b5030526bfc5.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "easter"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:feel_better": {
       "status": "retired",
       "preview": null
     },
     "surprise:four_leaf_clover": {
-      "status": "active",
-      "preview": {
-        "name": "Four Leaf Clover",
-        "url": "/shop-art/98b42f73271e08da7bf989d3.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "four_leaf_clover"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:fried_egg": {
-      "status": "active",
-      "preview": {
-        "name": "Fried Egg",
-        "url": "/shop-art/6043069a5572ac03ce3faa40.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "fried_egg"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:game_controller": {
-      "status": "active",
-      "preview": {
-        "name": "Game Controller",
-        "url": "/shop-art/316fa931861cb614c854d7f3.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "game_controller"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:ghost": {
-      "status": "active",
-      "preview": {
-        "name": "Ghost",
-        "url": "/shop-art/69aef0633c071aaa55697e44.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "ghost"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:gingerbread_man": {
-      "status": "active",
-      "preview": {
-        "name": "Gingerbread Man",
-        "url": "/shop-art/82bfe30a9754f428c7466ed8.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "gingerbread_man"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:gold_trophy": {
-      "status": "active",
-      "preview": {
-        "name": "Gold Trophy",
-        "url": "/shop-art/ba2c4a00971359615a854993.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "gold_trophy"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:good_morning": {
       "status": "retired",
       "preview": null
     },
     "surprise:good_night": {
-      "status": "active",
-      "preview": {
-        "name": "Goodnight Cap",
-        "url": "/shop-art/063e9200e9e9c220a563ef9e.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "good_night"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:halloween": {
       "status": "retired",
       "preview": null
     },
-    "surprise:heart": {
+    "surprise:head_bedazzled": {
       "status": "active",
       "preview": {
-        "name": "Sweet Heart",
-        "url": "/shop-art/eb1d11b6c39cd79c017ed2e2.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Bedazzled",
+        "url": "/shop-art/abd07393b9c458f0b0fa9af2.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "heart"
+        "frameId": "head_bedazzled"
       }
     },
-    "surprise:ice_cream": {
+    "surprise:head_cake_jump_scare": {
       "status": "active",
       "preview": {
-        "name": "Ice Cream",
-        "url": "/shop-art/bc7c413975c5e01e6a78899c.webp",
-        "width": 768,
-        "height": 768,
+        "name": "Cake Jump Scare",
+        "url": "/shop-art/c3ea5fac330efbe2aef1797c.webp",
+        "width": 256,
+        "height": 256,
         "bounds": [
           0,
           0,
-          768,
-          768
+          256,
+          256
         ],
         "squareThumbnail": false,
-        "frameId": "ice_cream"
+        "frameId": "head_cake_jump_scare"
       }
+    },
+    "surprise:head_charm_drop": {
+      "status": "active",
+      "preview": {
+        "name": "Charm Drop",
+        "url": "/shop-art/a121837bf662f9f93a0a94d9.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_charm_drop"
+      }
+    },
+    "surprise:head_cuteness_overload": {
+      "status": "active",
+      "preview": {
+        "name": "Cuteness Overload",
+        "url": "/shop-art/0e70e09692a15f60399db3ce.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_cuteness_overload"
+      }
+    },
+    "surprise:head_disco_bae": {
+      "status": "active",
+      "preview": {
+        "name": "Disco Bae",
+        "url": "/shop-art/b92e28275abb6b4170ea48c9.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_disco_bae"
+      }
+    },
+    "surprise:head_gem_reveal": {
+      "status": "active",
+      "preview": {
+        "name": "Gem Reveal",
+        "url": "/shop-art/66a77a55fb95d98a9a449ba0.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_gem_reveal"
+      }
+    },
+    "surprise:head_gloss_pass": {
+      "status": "active",
+      "preview": {
+        "name": "Gloss Pass",
+        "url": "/shop-art/b25ccc9a6dda99df243cadef.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_gloss_pass"
+      }
+    },
+    "surprise:head_good_morning": {
+      "status": "active",
+      "preview": {
+        "name": "Good Morning",
+        "url": "/shop-art/6c142313a8502df1b48a66f1.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_good_morning"
+      }
+    },
+    "surprise:head_gratitude_receipt": {
+      "status": "active",
+      "preview": {
+        "name": "Gratitude Receipt",
+        "url": "/shop-art/7e909f1c38aabf6fda046539.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_gratitude_receipt"
+      }
+    },
+    "surprise:head_heart_catch": {
+      "status": "active",
+      "preview": {
+        "name": "Heart Catch",
+        "url": "/shop-art/aee4a8a78556e363315c01e7.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_heart_catch"
+      }
+    },
+    "surprise:head_holo_crush": {
+      "status": "active",
+      "preview": {
+        "name": "Holo Crush",
+        "url": "/shop-art/6b048a99fd48d5c822557ce7.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_holo_crush"
+      }
+    },
+    "surprise:head_peace_offering": {
+      "status": "active",
+      "preview": {
+        "name": "Peace Offering",
+        "url": "/shop-art/8262a43170769885fb33fc9e.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_peace_offering"
+      }
+    },
+    "surprise:head_photo_booth_fail": {
+      "status": "active",
+      "preview": {
+        "name": "Photo Booth Fail",
+        "url": "/shop-art/f353a0eac28ca0564cfe61a8.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_photo_booth_fail"
+      }
+    },
+    "surprise:head_pillow_peek": {
+      "status": "active",
+      "preview": {
+        "name": "Pillow Peek",
+        "url": "/shop-art/9c78e309e08ccf83d1c19411.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_pillow_peek"
+      }
+    },
+    "surprise:head_pov_you_miss_me": {
+      "status": "active",
+      "preview": {
+        "name": "POV: You Miss Me",
+        "url": "/shop-art/9071a9128a3901f851125bbe.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_pov_you_miss_me"
+      }
+    },
+    "surprise:head_reaction_stack": {
+      "status": "active",
+      "preview": {
+        "name": "Reaction Stack",
+        "url": "/shop-art/1850e4cae75068f81fc6d00f.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_reaction_stack"
+      }
+    },
+    "surprise:head_roll_model": {
+      "status": "active",
+      "preview": {
+        "name": "Roll Model",
+        "url": "/shop-art/5b1d9a173668824724540ff6.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_roll_model"
+      }
+    },
+    "surprise:head_santa_side_quest": {
+      "status": "active",
+      "preview": {
+        "name": "Santa Side Quest",
+        "url": "/shop-art/6c7eb4e8b95e4d46e6dcf951.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_santa_side_quest"
+      }
+    },
+    "surprise:head_side_quest": {
+      "status": "active",
+      "preview": {
+        "name": "Side Quest",
+        "url": "/shop-art/b63ab98692097d5f38823f21.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_side_quest"
+      }
+    },
+    "surprise:head_sleigh_mode": {
+      "status": "active",
+      "preview": {
+        "name": "Sleigh Mode",
+        "url": "/shop-art/7def8c9ac1aa13ddea565c04.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_sleigh_mode"
+      }
+    },
+    "surprise:head_starfall": {
+      "status": "active",
+      "preview": {
+        "name": "Starfall",
+        "url": "/shop-art/c3548644b81757c0674a29e0.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_starfall"
+      }
+    },
+    "surprise:head_tree_topper": {
+      "status": "active",
+      "preview": {
+        "name": "Tree Topper",
+        "url": "/shop-art/36a4a226f480568dbe6f6e1a.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ],
+        "squareThumbnail": false,
+        "frameId": "head_tree_topper"
+      }
+    },
+    "surprise:heart": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:ice_cream": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:kiss_you": {
       "status": "retired",
       "preview": null
     },
     "surprise:lollipop": {
-      "status": "active",
-      "preview": {
-        "name": "Lollipop",
-        "url": "/shop-art/3f01b776022ec6d58e78512c.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "lollipop"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:love_polaroid": {
-      "status": "active",
-      "preview": {
-        "name": "Love Polaroid",
-        "url": "/shop-art/2902a4111244760d77f24610.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "love_polaroid"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:movie_night": {
       "status": "retired",
@@ -15739,195 +15631,52 @@
       "preview": null
     },
     "surprise:nightcap": {
-      "status": "active",
-      "preview": {
-        "name": "Nightcap",
-        "url": "/shop-art/aeaffbf014f8c36e9c4110d2.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "nightcap"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:olive_branch": {
-      "status": "active",
-      "preview": {
-        "name": "Olive Branch",
-        "url": "/shop-art/dd8ede44a614799fd7190d71.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "olive_branch"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:party_hat": {
-      "status": "active",
-      "preview": {
-        "name": "Party Hat",
-        "url": "/shop-art/6d95bc35db10d32d3c63ac99.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "party_hat"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:pizza": {
-      "status": "active",
-      "preview": {
-        "name": "Pizza",
-        "url": "/shop-art/a20319a8a03de77027826bdc.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "pizza"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:popcorn": {
-      "status": "active",
-      "preview": {
-        "name": "Popcorn",
-        "url": "/shop-art/61067bb274a098a37a486b4b.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "popcorn"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:proud_of_you": {
       "status": "retired",
       "preview": null
     },
     "surprise:pumpkin": {
-      "status": "active",
-      "preview": {
-        "name": "Pumpkin",
-        "url": "/shop-art/7cf8e86ed8ab8030f9cbccd9.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "pumpkin"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:rainbow": {
-      "status": "active",
-      "preview": {
-        "name": "Rainbow",
-        "url": "/shop-art/7e5565861fff62f4de6f602e.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "rainbow"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:santa": {
-      "status": "active",
-      "preview": {
-        "name": "Santa Claus",
-        "url": "/shop-art/9aebf739a89571439bf5ea76.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "santa"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:snow_globe": {
-      "status": "active",
-      "preview": {
-        "name": "Snow Globe",
-        "url": "/shop-art/e72e21d0217714aec25576bb.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "snow_globe"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:snowman": {
-      "status": "active",
-      "preview": {
-        "name": "Snowman",
-        "url": "/shop-art/d60b7c47670b9d5e56dc7e16.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "snowman"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:spicy_mood": {
-      "status": "active",
-      "preview": {
-        "name": "Spicy Devil",
-        "url": "/shop-art/11dec7ce000f1f2c4210a232.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "spicy_mood"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:sweet_dreams": {
       "status": "retired",
@@ -15946,55 +15695,16 @@
       "preview": null
     },
     "surprise:white_flag": {
-      "status": "active",
-      "preview": {
-        "name": "White Flag",
-        "url": "/shop-art/f6343ea6a162c69f9088dc26.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "white_flag"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:witch_cauldron": {
-      "status": "active",
-      "preview": {
-        "name": "Witch Cauldron",
-        "url": "/shop-art/1d79b5640eb227dd80797aba.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "witch_cauldron"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:wrapped_gift": {
-      "status": "active",
-      "preview": {
-        "name": "Wrapped Gift",
-        "url": "/shop-art/fbaf2f7c46ddf461e32fadd4.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ],
-        "squareThumbnail": false,
-        "frameId": "wrapped_gift"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:you_got_this": {
       "status": "retired",

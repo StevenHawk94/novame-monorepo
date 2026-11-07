@@ -1,0 +1,261 @@
+{
+  "date": "2026-11-04",
+  "status": "migration307_committed_cleanup_api_live_and_verified",
+  "authorization": "User explicitly approved migration307 and corresponding API; no App/Admin/OTA release",
+  "scope": [
+    "Free latest5 per received/sent direction",
+    "Thirty-day recovery starts at overflow; latest5 retained",
+    "Existing shared Plus restores surviving history and resets grace",
+    "Expired media only; immutable financial receipts remain"
+  ],
+  "migration": {
+    "version": 307,
+    "source": "supabase/migrations/20261104000307_surprise_history_retention.sql",
+    "sha256": "487b8a7fb39c7054be857f06277328cfb0d6e3da448a8031b8b7a7618fad2efd",
+    "previous": 306,
+    "guardedTransaction": {
+      "existingPermissionsUnchanged": true,
+      "functions": [
+        {
+          "body": "6c38f4cbf3d107bc60e446bedc11abc9",
+          "signature": "burrow_surprise_history_v1(uuid,text,timestamp with time zone,uuid)"
+        },
+        {
+          "body": "151a2849dc3a99e584e637bc6476c05b",
+          "signature": "collect_surprise_garbage_v1()"
+        },
+        {
+          "body": "f40793ce9eb43198acc02dca5700b02b",
+          "signature": "maintain_surprise_history_v1(integer)"
+        },
+        {
+          "body": "06486bdb0f1b9116c7622b434b897aa8",
+          "signature": "note_surprise_history_plus_v1()"
+        },
+        {
+          "body": "0ef21ed9f69461647402f824d8ce7eeb",
+          "signature": "note_surprise_history_sent_v1()"
+        },
+        {
+          "body": "e2a09f97a4f158e9be1dfc0dd80edc2f",
+          "signature": "read_burrow_surprises_v1(uuid,uuid,boolean)"
+        },
+        {
+          "body": "f7de0f53250af5fc458092a1c9f062b0",
+          "signature": "refresh_surprise_retention_v1(uuid,uuid,text,boolean)"
+        },
+        {
+          "body": "90d9f72f6188d1162ecef99f9f47623f",
+          "signature": "visible_surprise_history_v1(uuid,uuid,text)"
+        }
+      ],
+      "historicalMediaUntouched": true,
+      "migration": 307,
+      "protectedDataUnchanged": true,
+      "protectedSets": 184,
+      "scheduledScopes": 5,
+      "sha256": "487b8a7fb39c7054be857f06277328cfb0d6e3da448a8031b8b7a7618fad2efd",
+      "unrelatedFunctionsUnchanged": true
+    },
+    "independentVerification": {
+      "functions": [
+        {
+          "signature": "burrow_surprise_history_v1(uuid,text,timestamp with time zone,uuid)",
+          "body": "6c38f4cbf3d107bc60e446bedc11abc9",
+          "anon": false,
+          "authenticated": false,
+          "service": true
+        },
+        {
+          "signature": "collect_surprise_garbage_v1()",
+          "body": "151a2849dc3a99e584e637bc6476c05b",
+          "anon": false,
+          "authenticated": false,
+          "service": true
+        },
+        {
+          "signature": "maintain_surprise_history_v1(integer)",
+          "body": "f40793ce9eb43198acc02dca5700b02b",
+          "anon": false,
+          "authenticated": false,
+          "service": true
+        },
+        {
+          "signature": "note_surprise_history_plus_v1()",
+          "body": "06486bdb0f1b9116c7622b434b897aa8",
+          "anon": false,
+          "authenticated": false,
+          "service": true
+        },
+        {
+          "signature": "note_surprise_history_sent_v1()",
+          "body": "0ef21ed9f69461647402f824d8ce7eeb",
+          "anon": false,
+          "authenticated": false,
+          "service": true
+        },
+        {
+          "signature": "read_burrow_surprises_v1(uuid,uuid,boolean)",
+          "body": "e2a09f97a4f158e9be1dfc0dd80edc2f",
+          "anon": false,
+          "authenticated": false,
+          "service": true
+        },
+        {
+          "signature": "refresh_surprise_retention_v1(uuid,uuid,text,boolean)",
+          "body": "f7de0f53250af5fc458092a1c9f062b0",
+          "anon": false,
+          "authenticated": false,
+          "service": true
+        },
+        {
+          "signature": "visible_surprise_history_v1(uuid,uuid,text)",
+          "body": "90d9f72f6188d1162ecef99f9f47623f",
+          "anon": false,
+          "authenticated": false,
+          "service": true
+        }
+      ],
+      "latestMigration": "20261104000307",
+      "sha256": "487b8a7fb39c7054be857f06277328cfb0d6e3da448a8031b8b7a7618fad2efd",
+      "verifiedAt": "2026-11-04T16:54:30.272Z"
+    },
+    "preflight": "Three replaced functions retained their original settings/search_path; initial draft corrected before production and all24 SQL tests rerun. No production migration rewrite or historical content deletion."
+  },
+  "validation": {
+    "domain": {
+      "passed": 2058,
+      "failed": 0
+    },
+    "mobileTypes": {
+      "passed": true,
+      "exitCode": 0
+    },
+    "isolatedSQL": {
+      "business": 20,
+      "productionGuard": 4,
+      "failed": 0,
+      "rollbackNegativeCases": [
+        "wallet mutation",
+        "unauthorized table grant",
+        "changed dependency",
+        "duplicate migration"
+      ]
+    },
+    "clientRuntimeSourcesUnchangedFromNativeEvidence": true,
+    "nativeEvidence": "tools/reports/surprise-fullpath-retention-2026-11-04.json"
+  },
+  "api": {
+    "id": "dpl_2CaRYs1S92GAsenwGPDRdhrn7X5v",
+    "url": "novame-monorepo-p5k9hs2h9-soulsayit.vercel.app",
+    "verifiedFiles": 300,
+    "changed": [
+      "apps/api/src/app/api/cron/surprise-cleanup/route.js"
+    ],
+    "domain": "https://api.soulsayit.com",
+    "checks": [
+      {
+        "endpoint": "/api/vnext/bootstrap",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/command",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/update-profile",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/surprise",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/cron/surprise-cleanup",
+        "status": 401
+      }
+    ],
+    "unchangedCronCount": 10,
+    "verifiedAt": "2026-11-04T16:59:50.154Z",
+    "previousDeployment": "dpl_92wnWDZBMdr4fxoVVGj2JNJUybtp",
+    "onlySourceChange": [
+      "apps/api/src/app/api/cron/surprise-cleanup/route.js"
+    ],
+    "cronDefinitions": [
+      {
+        "path": "/api/cron/avatar-cleanup",
+        "schedule": "50 * * * *"
+      },
+      {
+        "path": "/api/cron/bunny-court",
+        "schedule": "*/5 * * * *"
+      },
+      {
+        "path": "/api/cron/connection-analysis",
+        "schedule": "*/5 * * * *"
+      },
+      {
+        "path": "/api/cron/insights-rollup",
+        "schedule": "5 * * * *"
+      },
+      {
+        "path": "/api/cron/memory-photo-cleanup",
+        "schedule": "35 * * * *"
+      },
+      {
+        "path": "/api/cron/plushie-touch-cleanup",
+        "schedule": "15 * * * *"
+      },
+      {
+        "path": "/api/cron/push-notifications",
+        "schedule": "* * * * *"
+      },
+      {
+        "path": "/api/cron/room-photo-cleanup",
+        "schedule": "*/5 * * * *"
+      },
+      {
+        "path": "/api/cron/store-reconcile",
+        "schedule": "*/5 * * * *"
+      },
+      {
+        "path": "/api/cron/surprise-cleanup",
+        "schedule": "25 * * * *"
+      }
+    ],
+    "productionDependencyFilesPreserved": true
+  },
+  "productionCleanupSmoke": {
+    "executed": false,
+    "automaticApprovalRejected": true,
+    "reason": "Manual invocation could run recovery/maintenance and permanently delete real media; separate authorization for manually invoking production cleanup was not established. No credential read or manual endpoint invocation occurred.",
+    "alternativesCompleted": [
+      "Independent read-only DB source/function/ACL verification",
+      "Unauthenticated cleanup endpoint401",
+      "Exact READY deployment source audit",
+      "Production alias and original ten enabled cron schedules verified"
+    ],
+    "normalScheduledCleanup": "Existing schedule remains25 * * * *"
+  },
+  "unchanged": [
+    "shared Plus resolver",
+    "wallets",
+    "prices",
+    "economic domains",
+    "original send settlement/refund/idempotency",
+    "unrelated public function bodies and all existing function settings/ACLs",
+    "existing rows and historical media at migration commit",
+    "original ten cron definitions"
+  ],
+  "client": {
+    "deployed": false,
+    "appOrOTA": false,
+    "note": "Vercel does not replace installed mobile JS. Camera/playback/local trimming/UI fixes need Metro reload or a later installed client release; API cannot erase offline files from older clients."
+  },
+  "admin": {
+    "deployed": false,
+    "reason": "No related functional change"
+  },
+  "evidenceRoot": "/private/tmp/burrow-surprise307-release.20261104",
+  "document": "docs/burrow-development-standards.md v1.104"
+}

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, PanResponder, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, PanResponder, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import {AppModal as Modal} from '@/components/layout/app-modal';
@@ -29,6 +29,12 @@ import {useRoomPhotoResource} from '@/lib/use-room-photo-uri';
 import {RoomPhotoPlaceholder} from './room-photo-placeholder';
 import {currentFramePhotoFor} from '@/lib/current-room-photo';
 
+async function renderPhotoAdjustment(asset:{uri:string;width:number;height:number},crop:PhotoCrop,output:{width:number;height:number},quality:number,base64:boolean){
+ if(crop.rotation||crop.originX<0||crop.originY<0||crop.originX+crop.width>asset.width||crop.originY+crop.height>asset.height)
+  return (await import('@/lib/render-photo-adjustment')).renderPhotoAdjustment(asset,crop,output,quality,base64);
+ const {rotation,...nativeCrop}=crop;
+ return manipulateAsync(asset.uri,[{crop:nativeCrop},{resize:output}],{format:SaveFormat.JPEG,compress:quality,base64});
+}
 type Photo = { id: string; updatedAt: string };
 type MemoryTarget = { entryId: string; slot: number; photo?: Photo; canEdit: boolean };
 // Memory photos retain short-lived links. Room/Toy photos instead use an
@@ -55,10 +61,7 @@ export async function pickRoomPhoto(source: 'camera' | 'library', kind: 'frame' 
 export async function uploadRoomPhoto(data: MajorUpdateBootstrap, ownerId: string, kind: 'frame' | 'doll', asset: Pick<ImagePicker.ImagePickerAsset, 'uri' | 'width' | 'height'>, crop?: PhotoCrop, toyId?: string) {
   if (kind === 'doll' && !toyId) throw Error('toy_required');
   const epoch = sessionEpoch();
-  const image = await manipulateAsync(asset.uri, [
-    { crop: crop ?? centeredRoomPhotoCrop(asset.width, asset.height, kind) },
-    { resize: kind === 'frame' ? FRAME_PHOTO_OUTPUT_SIZE : { width: 512, height: 512 } },
-  ], { format: SaveFormat.JPEG, compress: .8, base64: true });
+  const image = await renderPhotoAdjustment(asset,crop??centeredRoomPhotoCrop(asset.width,asset.height,kind),kind==='frame'?FRAME_PHOTO_OUTPUT_SIZE:{width:512,height:512},.8,true);
   if (!image.base64 || epoch !== sessionEpoch()) throw new Error('photo_session_changed');
   if(kind==='frame'){
     await enqueueFramePhoto(data,ownerId,image.base64,randomUUID());
@@ -121,9 +124,9 @@ export function RoomPhoto({ photo, circle = false, memory = false, room = false 
   }, [key, retry, memory]));
   if(!memory)return <View style={[styles.image,{overflow:'hidden'},circle&&{borderRadius:200}]}>
     <RoomPhotoPlaceholder kind={circle?'doll':'frame'}/>
-    {resource.uri&&<Image key={resource.uri} source={{uri:resource.uri}} contentFit="cover" cachePolicy="memory-disk"
+    {resource.uri&&<Image key={`${resource.uri}:${resource.generation}`} source={{uri:resource.uri}} contentFit="cover" cachePolicy="memory-disk"
       style={StyleSheet.absoluteFillObject} onError={()=>resource.onError(resource.uri!)} accessibilityLabel={circle?'Plushie face photo':'Room photo'}/>}
-    {resource.pendingUri&&<Image key={resource.pendingUri} source={{uri:resource.pendingUri}} contentFit="cover" cachePolicy="memory-disk"
+    {resource.pendingUri&&<Image key={`${resource.pendingUri}:${resource.generation}`} source={{uri:resource.pendingUri}} contentFit="cover" cachePolicy="memory-disk"
       style={[StyleSheet.absoluteFillObject,{opacity:0}]} onDisplay={()=>resource.onLoad(resource.pendingUri!)} onError={()=>resource.onError(resource.pendingUri!)} accessible={false}/>}
   </View>;
   return url ? <Image source={{ uri: url }} cachePolicy={memory ? 'none' : 'memory-disk'} contentFit="cover"
@@ -143,7 +146,7 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
   const [draft, setDraft] = useState<(PhotoDraft & { uri: string }) | null>(null);
   const [pendingFrameAsset, setPendingFrameAsset] = useState<ImagePicker.ImagePickerAsset | null>(null);
   const [pendingToyAsset,setPendingToyAsset]=useState<ImagePicker.ImagePickerAsset|null>(null);
-  const [cameraFacing,setCameraFacing]=useState<'front'|'back'>('front');
+  const [cameraFacing,setCameraFacing]=useState<'front'|'back'>(Platform.OS==='android'&&kind==='frame'?'back':'front');
   const [position,setPosition]=useState({x:0,y:0,zoom:1});
   const positionRef=useRef(position);
   positionRef.current=position;
@@ -165,8 +168,8 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
   });return()=>app.remove();},[]);
   const cameraRef = useRef<CameraView>(null);
   const cameraSwitching=useRef(false);
-  const liveCamera=useRef({revision:cameraRevision,active:false});
-  liveCamera.current={revision:cameraRevision,active:cameraOpen&&cameraActive&&cameraFocused&&!!cameraPermission?.granted&&!capturedPhotoUri};
+  const liveCamera=useRef({revision:cameraRevision,active:false,facing:cameraFacing});
+  liveCamera.current={revision:cameraRevision,facing:cameraFacing,active:cameraOpen&&cameraActive&&cameraFocused&&!!cameraPermission?.granted&&!capturedPhotoUri};
   useEffect(()=>{
     if(!liveCamera.current.active||cameraReady||cameraFailed)return;
     const timer=setTimeout(()=>{setCameraFailed(true);setError('Camera did not start. Please retry.');},8000);
@@ -199,14 +202,11 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
   const canEdit = memory ? memory.canEdit : kind === 'doll'
     ? !!toyId && (ownerId === data.profile.id || ownerId === data.partner?.id) && !toyPhotoChangedToday(data, toyId, ownerId)
     : ownerId === data.profile.id && (!data.photoUsage || data.photoUsage.localDate!==data.localDate || data.photoUsage.frame.remaining>0);
-  async function preparePhoto(uri: string, width: number, height: number, crop?:{originX:number;originY:number;width:number;height:number}) {
+  async function preparePhoto(uri: string, width: number, height: number, crop?:PhotoCrop) {
       const targetKind = kind === 'frame' && !memory ? 'frame' : 'doll';
       // Doll and memory photos stay square; a frame draft stays 201:290 all the
       // way through its preview, saved JPEG and Home display.
-      const image = await manipulateAsync(uri, [
-        { crop: crop ?? centeredRoomPhotoCrop(width, height, targetKind) },
-        { resize: targetKind === 'frame' ? FRAME_PHOTO_OUTPUT_SIZE : { width: 512, height: 512 } },
-      ], { format: SaveFormat.JPEG, compress: 0.8, base64: true });
+      const image = await renderPhotoAdjustment({uri,width,height},crop??centeredRoomPhotoCrop(width,height,targetKind),targetKind==='frame'?FRAME_PHOTO_OUTPUT_SIZE:{width:512,height:512},.8,true);
       if (current() && image.base64) {
         const next={uri:image.uri,base64:image.base64,key:randomUUID(),expectedPhotoId:memory?.photo?.id??null,savedAt:Date.now()};
         setDraft(next);
@@ -222,10 +222,15 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
       // The system photo picker grants access to the chosen image without a
       // library permission prompt. Requesting that permission first can crash
       // an older development client before the picker is even presented.
-      if (camera && kind === 'doll' && toyAsset) {
+      if (camera && (kind === 'doll' && toyAsset || Platform.OS === 'android' && kind === 'frame' && !memory)) {
         const permission = cameraPermission?.granted ? cameraPermission : await requestCameraPermission();
         if (!current()) return;
-        if (!permission.granted) { Alert.alert('Camera permission needed', 'Allow camera access in Settings to take a plushie photo.'); if(captureOnly)onClose(); return; }
+        if (!permission.granted) { Alert.alert('Camera permission needed', kind==='doll'?'Allow camera access in Settings to take a plushie photo.':'Allow camera access in Settings to take a room photo.'); if(captureOnly)onClose(); return; }
+        if(Platform.OS==='android'&&!cameraOpen){
+          cameraSwitching.current=false;
+          liveCamera.current={...liveCamera.current,revision:liveCamera.current.revision+1,active:false};
+          setCameraReady(false);setCameraFailed(false);setCameraRevision(value=>value+1);
+        }
         setCapturedPhotoUri(null);
         setCameraOpen(true);
         return;
@@ -293,8 +298,9 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
   },[initialSource]);
   function flipCamera(){
     if(operationInFlight.current||cameraSwitching.current||!cameraReady||!cameraActive)return;
-    cameraSwitching.current=true;liveCamera.current={...liveCamera.current,revision:liveCamera.current.revision+1};
-    setCameraReady(false);setCameraFailed(false);setError(null);setCameraRevision(n=>n+1);setCameraFacing(f=>f==='front'?'back':'front');
+    const facing=cameraFacing==='front'?'back':'front';
+    cameraSwitching.current=true;liveCamera.current={...liveCamera.current,facing,revision:liveCamera.current.revision+(Platform.OS==='android'?0:1)};
+    setCameraReady(false);setCameraFailed(false);setError(null);if(Platform.OS!=='android')setCameraRevision(n=>n+1);setCameraFacing(facing);
   }
   async function takeToyPhoto() {
     if(cameraSwitching.current||!cameraReady||!cameraActive||!cameraFocused||!cameraPermission?.granted)return;
@@ -309,6 +315,7 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
     try {
       const captured = await cameraRef.current.takePictureAsync({ quality: .9, exif: false });
       if (!captured || !current()) return;
+      if(kind==='frame'&&!memory){setPendingFrameAsset(captured);setCameraOpen(false);return;}
       // Hold the exact shutter frame over the camera while encoding/uploading.
       // Unmounting the live preview before takePictureAsync resolves can cancel the capture.
       setCapturedPhotoUri(captured.uri);
@@ -422,17 +429,17 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
     const side=Math.max(w,h)*position.zoom;
     return {x:(w-side)/2+position.x,y:(h-side)/2+position.y,width:side,height:side};
   })():undefined;
-  const content = cameraOpen && toyAsset ? <View style={styles.cameraPage} onLayout={event=>setCameraArea(event.nativeEvent.layout)}>
+  const content = cameraOpen && (toyAsset || Platform.OS==='android'&&kind==='frame'&&!memory) ? <View style={styles.cameraPage} onLayout={event=>setCameraArea(event.nativeEvent.layout)}>
       {cameraFocused&&cameraActive&&cameraPermission?.granted&&!capturedPhotoUri&&!cameraFailed&&<CameraView key={cameraRevision} ref={cameraRef} facing={cameraFacing} mirror={cameraFacing==='front'} style={StyleSheet.absoluteFillObject}
-        onCameraReady={()=>{if(liveCamera.current.active&&liveCamera.current.revision===cameraRevision){cameraSwitching.current=false;setCameraReady(true);}}} onMountError={()=>{if(liveCamera.current.active&&liveCamera.current.revision===cameraRevision){cameraSwitching.current=false;setCameraReady(false);setCameraFailed(true);setError('Camera unavailable. Please retry.');}}} />}
+        onCameraReady={()=>{if(liveCamera.current.active&&liveCamera.current.revision===cameraRevision&&liveCamera.current.facing===cameraFacing){cameraSwitching.current=false;setCameraReady(true);}}} onMountError={()=>{if(liveCamera.current.active&&liveCamera.current.revision===cameraRevision&&liveCamera.current.facing===cameraFacing){cameraSwitching.current=false;setCameraReady(false);setCameraFailed(true);setError('Camera unavailable. Please retry.');}}} />}
       {capturedPhotoUri&&<Image source={{uri:capturedPhotoUri}} contentFit="cover" style={StyleSheet.absoluteFillObject} pointerEvents="none" />}
-      <View style={[styles.cameraHeader,{paddingTop:insets.top+12}]}><BurrowBackButton light onPress={()=>captureOnly?onClose():setCameraOpen(false)}/><Text style={styles.cameraTitle}>Align your face</Text><Pressable accessibilityRole="button" accessibilityLabel="Flip camera" disabled={busy||cameraProcessing||!cameraActive||!cameraReady} onPress={flipCamera} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:28,color:'#FFF'}}>↻</Text></Pressable></View>
-      <View pointerEvents="none" onLayout={event=>setCameraStage(event.nativeEvent.layout)} style={[styles.toyPreview,{position:'absolute',left:((cameraArea.width||screenWidth)-toySize)/2,top:insets.top+70+Math.max(0,((cameraArea.height||screenHeight)-insets.top-insets.bottom-200-toyHeight)/2),width:toySize,height:toyHeight}]}><Image source={toyAsset.source} contentFit="fill" style={[styles.toyArt,toyArt]}/></View>
+      <View style={[styles.cameraHeader,{paddingTop:insets.top+12}]}><BurrowBackButton light onPress={()=>captureOnly?onClose():setCameraOpen(false)}/><Text style={styles.cameraTitle}>{toyAsset?'Align your face':'Take a photo'}</Text><Pressable accessibilityRole="button" accessibilityLabel="Flip camera" disabled={busy||cameraProcessing||!cameraActive||!cameraReady} onPress={flipCamera} style={{width:44,height:44,alignItems:'center',justifyContent:'center'}}><Text style={{fontSize:28,color:'#FFF'}}>↻</Text></Pressable></View>
+      {toyAsset&&<View pointerEvents="none" onLayout={event=>setCameraStage(event.nativeEvent.layout)} style={[styles.toyPreview,{position:'absolute',left:((cameraArea.width||screenWidth)-toySize)/2,top:insets.top+70+Math.max(0,((cameraArea.height||screenHeight)-insets.top-insets.bottom-200-toyHeight)/2),width:toySize,height:toyHeight}]}><Image source={toyAsset.source} contentFit="fill" style={[styles.toyArt,toyArt]}/></View>}
       {cameraFailed&&<Pressable accessibilityRole="button" accessibilityLabel="Retry camera" onPress={()=>{setCameraFailed(false);setCameraReady(false);setCameraRevision(value=>value+1);setError(null);}} style={styles.cameraProcessing}><Text style={styles.cameraProcessingTitle}>Retry camera</Text></Pressable>}
       {cameraProcessing&&<View style={styles.cameraProcessing} accessibilityRole="progressbar" accessibilityLabel="Processing your photo">
         <ActivityIndicator size="large" color="#FFF" />
         <Text style={styles.cameraProcessingTitle}>Processing your photo...</Text>
-        <Text style={styles.cameraProcessingHint}>Please wait a moment while we save it to your plushie.</Text>
+        <Text style={styles.cameraProcessingHint}>{kind==='frame'?'Please wait a moment while we prepare your photo.':'Please wait a moment while we save it to your plushie.'}</Text>
       </View>}
       {error&&<Text style={styles.cameraTitle}>{error}</Text>}
       <View style={[styles.cameraActions,{paddingBottom:insets.bottom+24}]}><Pressable accessibilityRole="button" accessibilityLabel="Take photo" disabled={busy||!cameraReady||!cameraActive} onPress={()=>void takeToyPhoto()} style={({pressed})=>[styles.shutter,(pressed||cameraProcessing)&&styles.shutterPressed]}>{cameraProcessing?<ActivityIndicator color="#4C2B22"/>:<View style={styles.shutterInner}/>}</Pressable></View>

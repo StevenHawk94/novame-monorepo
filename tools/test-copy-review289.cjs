@@ -45,7 +45,7 @@ for(const entry of audit.entries.filter(e=>e.status==='applied'&&!/[\u3400-\u9ff
    'TXT-3968':'Plus 权益与方案','TXT-3991':'Plus 权益与方案','TXT-4056':'订阅支付回执','TXT-4094':'Moments 时间线','TXT-4399':'burrow-store','TXT-0632':'房间公共控制页',
   }[entry.id];
   const candidates=originalRowPage==='Memories Room 问答与历史'?[base+'burrow/couple-journal-screen.tsx']:pages[originalRowPage]??originals;
-  const expected=audit.touchV3Followup?.overrides[entry.id]??(entry.id==='TXT-0719'?'Fit the face inside your plushie’s face opening.':entry.decision);
+  const expected=audit.touchV4Followup?.overrides[entry.id]??audit.touchV3Followup?.overrides[entry.id]??(entry.id==='TXT-0719'?'Fit the face inside your plushie’s face opening.':entry.decision);
   assert.ok(candidates.some(p=>strings.get(p)?.includes(norm(expected))),entry.id+': '+expected);
  });
 }
@@ -53,7 +53,7 @@ test('dynamic approved names, prices and outcome use the current partner/value w
  assert.ok(source('apps/mobile/app/(main)/room-interaction.tsx').includes('Add your face so ${partnerName} can give you a squeeze.'));
  const home=source(base+'burrow/home-art-scene.tsx');assert.ok(home.includes('Make {partnerRoom.name}’s day with a gift.'));assert.ok(home.includes('Fertilize your partner’s flower.'));
  const affection=source(base+'burrow/affection-gesture.tsx');assert.ok(affection.includes('A warm hug is on its way to ${name}.'));assert.ok(affection.includes('Your thanks are on their way to ${name}.'));
- const surprise=source(base+'burrow/surprise-room-screen.tsx');assert.ok(surprise.includes('Costs ${price} coins per send.'));assert.equal(surprise.split('${name} can view your surprise once it’s ready.').length-1,2);
+ const surprise=source(base+'burrow/surprise-room-screen.tsx');assert.ok(surprise.includes("for ${price.toLocaleString()} coins?")&&surprise.includes('headSurpriseAnimation(draft.frame)?.name'));assert.equal(surprise.split('${name} can view your surprise once it’s ready.').length-1,2);
  assert.ok(source(base+'burrow/game-room-screen.tsx').includes("session.result.outcome==='lose'?`${partnerName} won this round!`"));
  const store=source('apps/mobile/src/lib/burrow-store.ts');assert.ok(store.includes('Could not apply this room change. Please try again.'));assert.doesNotMatch(store,/Purchase could not be completed \(\$|Could not apply this room change \(\$/);
 });
@@ -95,18 +95,19 @@ test('visible Plushie terms include system permission overlays and accessibility
  assert.ok(source('apps/mobile/src/lib/burrow-toy-photos.ts').includes("kind === 'doll'"));
 });
 test('withdrawn product rename stays withdrawn; later explicitly approved art refresh cannot change other products or historical capabilities',()=>{
- const manifest=JSON.parse(source('catalog/burrow-shop-products.json'));
+ const manifest=JSON.parse(require('./surprise-head-catalog-test-utils.cjs')().manifestBytes.toString());
  const p=manifest.products.find(p=>p.id==='burrow_kettle_01_07');assert.equal(p.title,'Rabbit Carrots');
  const refresh=JSON.parse(source('catalog/approvals/shop-art-refresh-2026-10-30.json'));
  for(const before of refresh.baselineProducts){const row=manifest.products.find(p=>p.id===before.id),changed=refresh.products.find(p=>p.id===before.id);
   assert.ok(row);assert.equal(crypto.createHash('sha256').update(JSON.stringify(row)).digest('hex'),changed?.hash??before.hash,before.id);
  }
- const release=JSON.parse(source('catalog/generated/shop-catalog-release.json'));
+ const release=require('./surprise-head-catalog-test-utils.cjs')().release;
  const versionOnly=JSON.parse(source('catalog/approvals/app126-version-capability-2026-10-30.json'));
- const previous=JSON.parse(source('catalog/approvals/app127-version-capability-2026-10-31.json')),previousLatest=JSON.parse(source('catalog/approvals/app128-version-capability-2026-11-01.json')),latest=JSON.parse(source('catalog/approvals/app129-version-capability-2026-11-02.json'));
- assert.equal(latest.previousRelease,previousLatest.release);assert.equal(previousLatest.previousRelease,previous.release);assert.equal(previous.previousRelease,versionOnly.release);assert.equal(versionOnly.previousRelease,refresh.release);assert.equal(release.release,latest.release);
+ const previous=JSON.parse(source('catalog/approvals/app127-version-capability-2026-10-31.json')),previousLatest=JSON.parse(source('catalog/approvals/app128-version-capability-2026-11-01.json')),previousFinal=JSON.parse(source('catalog/approvals/app129-version-capability-2026-11-02.json'));
+ const latest=require('../catalog/approvals/app130-version-capability-2026-11-03.json');const build=require('../catalog/approvals/app131-version-capability-2026-11-04.json');assert.equal(build.previousRelease,latest.release);assert.equal(latest.previousRelease,previousFinal.release);
+ assert.equal(previousFinal.previousRelease,previousLatest.release);assert.equal(previousLatest.previousRelease,previous.release);assert.equal(previous.previousRelease,versionOnly.release);assert.equal(versionOnly.previousRelease,refresh.release);assert.equal(release.release,build.release);
  assert.deepEqual(release.clients[release.release],release.clients[refresh.release]);
- assert.equal(crypto.createHash('sha256').update(source('catalog/burrow-shop-products.json')).digest('hex'),versionOnly.manifestSha256);
+ assert.equal(crypto.createHash('sha256').update(require('./surprise-head-catalog-test-utils.cjs')().manifestBytes.toString()).digest('hex'),versionOnly.manifestSha256);
  for(const [key,ids]of Object.entries(refresh.oldClients))assert.deepEqual(release.clients[key],ids,key);
  assert.equal(release.clients['68b83c9113fa987a24a94414cdf34dc9a2f1e9e0c6ec1923ed807c28e1050f91'],undefined);
  assert.equal(audit.entries.find(e=>e.id==='TXT-3724').status,'rename-revoked');

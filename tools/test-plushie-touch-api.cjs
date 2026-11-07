@@ -21,7 +21,7 @@ test('unauthenticated, unavailable security limiter, malformed/oversized clips a
 test('Push routes bind the immutable message ID; missing IDs cannot redirect a stale touch to unrelated current content',()=>{
  const {systemNotificationDestination}=load('apps/mobile/src/lib/system-notification-routing.ts');
  assert.equal(systemNotificationDestination({type:'plushie_touch'}),null);
- const destination=systemNotificationDestination({type:'plushie_touch',messageId:uuid});assert.equal(destination.params.messageId,uuid);assert.equal(destination.params.mode,'inbox');
+ const destination=systemNotificationDestination({type:'plushie_touch',messageId:uuid});assert.equal(destination.params.messageId,uuid);assert.equal(destination.params.section,'partner_room');
 });
 test('v2 routes negotiate explicit capability, keep JWT actor and atomic original send receipt; old reads stay v1',async()=>{
  const r=route();await r.GET(new Request(`https://test.invalid/api/vnext/plushie-touch?pair=${pair}&v=2`));assert.equal(r.calls[0].name,'plushie_touch_state_v2');

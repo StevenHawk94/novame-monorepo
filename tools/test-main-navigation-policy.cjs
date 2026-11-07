@@ -3,19 +3,20 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {load,hooks}=require('./lifecycle-test-utils.cjs');
 const edge=load('apps/mobile/src/lib/page-edge-gesture.ts');
-const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'./page-edge-gesture':edge});
+const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},'./page-edge-gesture':edge});
 const jsx=(type,props,key)=>({type,props,key});
 const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
 
-function layout() {
-  const imports={react:{useEffect(){}},'react/jsx-runtime':{jsx,jsxs:jsx},
+function layout(platform='ios') {
+  const localPolicy=platform==='ios'?policy:load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:platform}},'./page-edge-gesture':edge});
+  const imports={'@/components/main/android-interactive-card':{androidInteractiveScreenLayout:({children})=>children},react:{useEffect(){}},'react/jsx-runtime':{jsx,jsxs:jsx},
     'react-native':{AppState:{}},'expo-router':{Stack:Object.assign('Stack',{Screen:'Screen'})},
     '@/lib/rating-navigation':{ratingNavigationListeners:()=>({})},
     '@/lib/use-reflect-settlement-recovery':{useReflectSettlementRecovery(){}},
     '@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},
     '@/lib/burrow-store':{getBurrowSnapshot:()=>({data:null})},
     '@/lib/burrow-attention':{unreadBurrowUpdateIds:()=>[]},
-    '@/lib/main-navigation-options':policy,
+    '@/lib/main-navigation-options':localPolicy,
     '@/lib/page-edge-gesture':edge,
     '@/lib/auth':{},'@/lib/onboarding':{},'@/lib/avatar-upload-queue':{},
   };
@@ -24,7 +25,7 @@ function layout() {
   // Components remain JSX nodes: this test inspects the real layout's options,
   // including per-route functions, without mounting cameras/session gates.
   for(const [path,name] of [['rating/official-rating-gate','OfficialRatingGate'],['main/home-entry-gate','HomeEntryGate'],['burrow/burrow-environment-gate','BurrowEnvironmentGate'],
-    ['ui/android-compact-typography','AndroidCompactTypographyProvider'],['burrow/burrow-music','BurrowMusicGate'],
+    ['ui/android-compact-typography','AndroidCompactTypographyProvider'],['main/android-page-back-boundary','AndroidPageBackBoundary'],['burrow/burrow-music','BurrowMusicGate'],
     ['burrow/adventure-arrival-gate','AdventureArrivalGate'],['burrow/burrow-sync-gate','BurrowSyncGate'],['burrow/game-sync-gate','GameSyncGate'],['burrow/surprise-arrival-gate','SurpriseArrivalGate'],['burrow/burrow-page-entry-overlay','BurrowPageEntryOverlay']])
     imports[`@/components/${path}`]={[name]:name};
   const tree=load('apps/mobile/app/(main)/_layout.tsx',imports).default();
@@ -34,6 +35,16 @@ function layout() {
     return {...stack.props.screenOptions,...(typeof specific==='function'?specific({route:{params}}):specific)};};
   resolve.names=[...screens.keys()];return resolve;
 }
+
+test('all Android horizontal native hosts stay transparent, including every static and dynamic override; iOS colors remain',()=>{
+ const options=layout('android');
+ for(const name of options.names)for(const section of ['adventure','affection','partner_room','friends_room','memories_room','decorate'])for(const adventureFade of [undefined,'1']){
+  const value=options(name,{section,adventureFade});if(value.animation==='slide_from_right')assert.equal(value.contentStyle?.backgroundColor,'transparent',name+':'+section);
+ }
+ assert.equal(layout()('burrow-detail',{section:'affection'}).contentStyle.backgroundColor,'#EF8392');
+ assert.equal(layout()('burrow-detail',{section:'adventure'}).contentStyle.backgroundColor,'#5c2c19');
+ assert.equal(options('partner-connected').contentStyle.backgroundColor,'#572B1A','full-screen protected presentation is unchanged');
+});
 
 test('one transition owner: root tabs cannot swipe/pop, hierarchical cards use edge-only right transitions',()=>{
   const options=layout();
@@ -147,8 +158,8 @@ test('root authentication/onboarding boundary is not a dismissible screen',()=>{
 test('page gesture policy updates before paint and never installs a full-screen recognizer',()=>{
   const h=hooks(),values=[],navigation={setOptions:options=>values.push(options)};
   const api=load('apps/mobile/src/lib/use-page-back-gesture.ts',{react:h.react,
-    './page-edge-gesture':edge,
-    '@react-navigation/native':{useNavigation:()=>navigation,useIsFocused:()=>true}});
+    './page-edge-gesture':edge,'react-native':{Platform:{OS:'ios'}},'./android-page-back':load('apps/mobile/src/lib/android-page-back.ts'),
+    '@react-navigation/native':{useRoute:()=>({key:'qa'}),useNavigation:()=>navigation,useIsFocused:()=>true}});
   for(const enabled of [true,false,false,true])h.render(()=>api.usePageBackGesture(enabled));
   assert.deepEqual(values.map(value=>value.gestureEnabled),[true,false,true]);
   assert.ok(values.every(value=>value.fullScreenGestureEnabled===false));h.unmount();
@@ -158,7 +169,8 @@ test('hidden preloaded pages never set native options; focus applies the current
   const h=hooks(),values=[];let focused=false;
   const navigation={setOptions:options=>{assert.ok(focused,'placeholder routes cannot set options');values.push(options);}};
   const api=load('apps/mobile/src/lib/use-page-back-gesture.ts',{react:h.react,'./page-edge-gesture':edge,
-    '@react-navigation/native':{useNavigation:()=>navigation,useIsFocused:()=>focused}});
+    'react-native':{Platform:{OS:'ios'}},'./android-page-back':load('apps/mobile/src/lib/android-page-back.ts'),
+    '@react-navigation/native':{useRoute:()=>({key:'qa'}),useNavigation:()=>navigation,useIsFocused:()=>focused}});
   h.render(()=>api.usePageBackGesture(true));h.render(()=>api.usePageBackGesture(false));assert.equal(values.length,0);
   focused=true;h.render(()=>api.usePageBackGesture(false));assert.equal(values.at(-1).gestureEnabled,false);
   focused=false;h.render(()=>api.usePageBackGesture(true));assert.equal(values.length,1);

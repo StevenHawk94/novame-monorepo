@@ -42,7 +42,8 @@ test('arrival gate refreshes on launch but never forces a result route over Home
 });
 test('deadline and background resume refresh badges without navigation; inactive dialogs do not refresh',async()=>{
   const g=gateHarness();g.render();g.state.data={...g.state.data};g.resumes[0].resolve();await flush();g.render();
-  const timer=[...g.timers.values()][0];assert.equal(timer.ms,28800000);timer.fn();await flush();assert.equal(g.refreshes(),1);
+  assert.ok([...g.timers.values()].some(timer=>timer.ms===28500000),'the app-wide final-five-minute read is scheduled independently');
+  const timer=[...g.timers.values()].find(timer=>timer.ms===28800000);assert.ok(timer,'trusted arrival keeps its original deadline');timer.fn();await flush();assert.equal(g.refreshes(),1);
   g.state.data=snapshot('result_ready');g.render();assert.equal(g.state.pushes.length,0);
   g.app('inactive');g.render();g.app('active');g.render();assert.equal(g.resumes.length,1);
   g.app('background');g.render();g.app('active');g.render();assert.equal(g.resumes.length,2);

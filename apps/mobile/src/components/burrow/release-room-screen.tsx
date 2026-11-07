@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {Platform} from 'react-native';
+import {afterUiSettles} from '@/lib/ui-idle';
 import { ActivityIndicator, AppState, ScrollView, StyleSheet, Text, View, type LayoutRectangle } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
@@ -156,8 +158,9 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
     schedule();
    }
   }
-  void read();
-  return()=>{stopped=true;if(timer!==undefined)clearTimeout(timer);controller?.abort();if(statusRead.current===controller)statusRead.current=null;};
+  const cancel=Platform.OS==='android'?afterUiSettles(()=>{void read();},{delayMs:220}):undefined;
+  if(Platform.OS!=='android')void read();
+  return()=>{stopped=true;cancel?.();if(timer!==undefined)clearTimeout(timer);controller?.abort();if(statusRead.current===controller)statusRead.current=null;};
  },[scope,phase,focused,foreground,day,data.hasPlus]);
  useEffect(()=>{
   if(visitOpened.current||!status||!friendContext)return;

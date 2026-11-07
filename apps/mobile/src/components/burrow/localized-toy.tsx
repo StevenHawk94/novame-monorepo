@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Canvas, ClipOp, Fill, Group, ImageShader, Path, Shader, Skia, useImage, type SkImage } from '@shopify/react-native-skia';
+import {PlushieHeartEffects} from './plushie-heart-effects';
+import type {HeartSequence} from '@/lib/plushie-heart-effects';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AppState, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Canvas, ClipOp, Fill, Group, ImageShader, Path, Shader, Skia, useImage, useCanvasRef, type SkImage } from '@shopify/react-native-skia';
+import { useIsFocused } from '@react-navigation/native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useDerivedValue, type SharedValue,type FrameInfo } from 'react-native-reanimated';
 import type {TouchQuality,TouchEvent} from '@novame/domain';
@@ -8,7 +11,7 @@ import { resolveBurrowImageSource } from './burrow-image';
 import type { BurrowArtAsset } from '@/lib/burrow-art-assets';
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
 import { dollFaceBounds } from '@/lib/burrow-doll-face';
-import { subscribeSessionIdentity } from '@/lib/session-lifecycle';
+import { sessionEpoch, subscribeSessionIdentity } from '@/lib/session-lifecycle';
 import { TOY_TEXTURE_PADDING, TOY_WARP_SKSL } from '@/lib/burrow-toy-warp';
 import { toyShaderUniforms, type ToyMotion } from '@/lib/squishy-toy-motion';
 import { useSquishyToy, type ToyMotionHandle } from '@/lib/use-squishy-toy';
@@ -18,7 +21,15 @@ import { SquishyToyControls } from './squishy-toy-controls';
 import {plushieFaceMask} from '@/lib/plushie-face-mask';
 
 type DollPhoto=MajorUpdateBootstrap['roomPhotos'][number]|undefined;
-type Texture={key:string;image:SkImage};
+type Texture={key:string;target:string;image:SkImage};
+/** Each decoder instance owns one immutable source. Skia useImage deliberately
+ * retains its prior result while loading; a keyed resource cannot label that
+ * old image as a new photo revision. No second visual/interactive tree. */
+function ToyImageResource({source,token,kind,onReady}:{source:string|number;token:string;kind:'costume'|'face';onReady:(kind:'costume'|'face',token:string,image:SkImage)=>void}){
+ const image=useImage(source);
+ useEffect(()=>{if(image)onReady(kind,token,image);},[image,kind,token,onReady]);
+ return null;
+}
 const textureCache=new Map<string,SkImage>();
 subscribeSessionIdentity(()=>{textureCache.clear();});
 const warpEffect=Skia.RuntimeEffect.Make(TOY_WARP_SKSL);
@@ -71,17 +82,37 @@ function ToyHeart({state,index,scale}:{state:SharedValue<ToyMotion>;index:number
   return heartPath?<Group opacity={opacity} transform={transform}><Path path={heartPath} color="#F16A82"/></Group>:null;
 }
 
-function ToyCanvas({state,texture,left,top,width,height,scale,onLayout}:{
+function ToyCanvas({state,texture,left,top,width,height,scale,onPainted,painted}:{
   state:SharedValue<ToyMotion>;texture:SkImage;
   left:number;top:number;width:number;height:number;scale:number;
-  onLayout:()=>void;
+  onPainted:()=>void;painted:boolean;
 }) {
   const uniforms=useDerivedValue(()=>toyShaderUniforms(state.value,scale));
-  // The layout is already known. Skia 2.2's onSize mapper dereferences a null
-  // native view after dismissal; neither onSize nor snapshot polling is needed
-  // to render an already decoded, composed texture at these fixed dimensions.
-  return <View pointerEvents="none" onLayout={onLayout} style={{position:'absolute',left,top,width,height}}>
-      <Canvas style={{width,height}}>
+  const canvas=useCanvasRef(),focused=useIsFocused();
+  const [foreground,setForeground]=useState(AppState.currentState==='active');
+  useEffect(()=>{const sub=AppState.addEventListener('change',value=>setForeground(value==='active'));return()=>sub.remove();},[]);
+  useEffect(()=>{
+    if(painted||!focused||!foreground||width<=0||height<=0)return;
+    let live=true,frame=0,attempts=0;
+    // Same bounded native readiness protocol as the room bunny. Layout and
+    // JS RAF alone do not prove Skia submitted a frame. No RN child snapshot,
+    // synchronous Metal capture or unsafe onSize mapper is involved.
+    const verify=()=>{frame=requestAnimationFrame(()=>{
+      if(!live)return;
+      const view=canvas.current;
+      const registry=(globalThis as typeof globalThis&{SkiaViewApi?:{size(id:number):{width:number;height:number}}}).SkiaViewApi;
+      try{
+        const size=view&&registry?.size(view.getNativeId());
+        if(!size||size.width<=0||size.height<=0){if(++attempts<30)verify();return;}
+        void view!.makeImageSnapshotAsync().then(image=>{
+          image.dispose();if(live)onPainted();
+        }).catch(()=>{if(live&&++attempts<30)verify();});
+      }catch{if(++attempts<30)verify();}
+    });};
+    verify();return()=>{live=false;cancelAnimationFrame(frame);};
+  },[painted,focused,foreground,width,height,texture,onPainted,canvas]);
+  return <View pointerEvents="none" style={{position:'absolute',left,top,width,height}}>
+      <Canvas ref={canvas} style={{width,height}}>
         <Fill><Shader source={warpEffect!} uniforms={uniforms}><ImageShader image={texture} fit="fill" rect={{x:0,y:0,width,height}}/></Shader></Fill>
       </Canvas>
     </View>;
@@ -104,7 +135,7 @@ function ToyHeartLayer({state,left,top,width,height,scale}:{
 }
 
 export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,
- quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,retainTexture=true,actionsStyle,containerStyle}:{
+ quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,retainTexture=true,actionsStyle,containerStyle,heartMode,heartViewport,heartResume}:{
   asset:BurrowArtAsset;photo?:DollPhoto;size:number;artStyle:StyleProp<ViewStyle>;action?:DollAction;
   onInteract:()=>void;onControllerReady?:(handle:ToyMotionHandle|null)=>void;
   showActions?:boolean;
@@ -114,38 +145,31 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
   quality?:TouchQuality;onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;inputDuration?:number;
   inputOffset?:SharedValue<number>;actionsStyle?:StyleProp<ViewStyle>;containerStyle?:StyleProp<ViewStyle>;
   onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;readOnly?:boolean;hideHearts?:boolean;retainTexture?:boolean;
-  frameEnabled?:SharedValue<boolean>;
+  frameEnabled?:SharedValue<boolean>;heartMode?:'daily'|'touch';heartViewport?:{width:number;height:number;toyTop:number};heartResume?:SharedValue<(HeartSequence&{revision:number})|null>;
 }) {
   const photoUri=useRoomPhotoUri(photo),costumeSource=resolveBurrowImageSource(asset.source);
-  const costume=useImage(quality!=='full'?null:typeof costumeSource==='number'?costumeSource:
-    costumeSource&&typeof costumeSource==='object'&&'uri' in costumeSource?costumeSource.uri:null);
-  const face=useImage(quality==='full'?photoUri:null),faceBounds=dollFaceBounds(asset);
+  const source=typeof costumeSource==='number'?costumeSource:
+    costumeSource&&typeof costumeSource==='object'&&'uri' in costumeSource?costumeSource.uri:undefined;
+  const faceBounds=dollFaceBounds(asset);
   const padding=Math.max(TOY_TEXTURE_PADDING,Math.ceil(asset.height*.18+(faceBounds[2]-faceBounds[0])*.18));
-  const key=`squishy-v4-face-mask:${JSON.stringify(asset.source)}:${asset.width}:${asset.height}:${faceBounds.join(',')}:${padding}:${photo?.id??'empty'}:${photo?.updatedAt??''}`;
+  const target=`${sessionEpoch()}:${JSON.stringify(asset.source)}:${photo?.ownerId??''}:${photo?.toyId??''}:${interactionScope??''}`;
+  const costumeToken=JSON.stringify(source),faceToken=JSON.stringify([photo?.id,photo?.updatedAt,photoUri]);
+  const tokens=useRef({costume:costumeToken,face:faceToken});tokens.current={costume:costumeToken,face:faceToken};
+  const [decoded,setDecoded]=useState<Partial<Record<'costume'|'face',{token:string;image:SkImage}>>>({});
+  const acceptImage=useCallback((kind:'costume'|'face',token:string,image:SkImage)=>{
+    if(tokens.current[kind]===token)setDecoded(value=>value[kind]?.token===token&&value[kind]?.image===image?value:{...value,[kind]:{token,image}});
+  },[]);
+  const costume=decoded.costume?.token===costumeToken?decoded.costume.image:null;
+  const face=decoded.face?.token===faceToken?decoded.face.image:null;
+  const key=`squishy-v5-face-mask:${target}:${asset.width}:${asset.height}:${faceBounds.join(',')}:${padding}:${faceToken}`;
   const [texture,setTexture]=useState<Texture|null>(()=>{
-    const image=retainTexture?textureCache.get(key):null;return image?{key,image}:null;
+    const image=retainTexture?textureCache.get(key):null;return image?{key,target,image}:null;
   });
   const readyTexture=texture?.key===key?texture.image:retainTexture?textureCache.get(key)??null:null;
+  const retainedTexture=!readyTexture&&photo&&texture?.target===target?texture:null;
+  const renderTexture=readyTexture??retainedTexture?.image;
+  const renderKey=retainedTexture?.key??key;
   const [paintedKey,setPaintedKey]=useState<string|null>(null);
-  const paint=useRef<{key:string;live:boolean;frame:number|null}>({key,live:true,frame:null});
-  // A composed/cached texture is not a painted native Canvas. Keep the
-  // predecoded image underneath through native layout and two paint frames;
-  // replacing the native view as soon as useImage resolves exposed a blank.
-  paint.current.key=key;
-  useLayoutEffect(()=>{
-    paint.current.live=true;
-    return()=>{paint.current.live=false;if(paint.current.frame!==null)cancelAnimationFrame(paint.current.frame);};
-  },[key]);
-  const onCanvasLayout=useCallback(()=>{
-    if(!paint.current.live||paint.current.key!==key)return;
-    if(paint.current.frame!==null)cancelAnimationFrame(paint.current.frame);
-    paint.current.frame=requestAnimationFrame(()=>{
-      paint.current.frame=requestAnimationFrame(()=>{
-        paint.current.frame=null;
-        if(paint.current.live&&paint.current.key===key)setPaintedKey(key);
-      });
-    });
-  },[key]);
   const [unavailableKey,setUnavailableKey]=useState<string|null>(null);
   const warpUnavailable=quality!=='full'||!warpEffect||unavailableKey===key;
   const flattened=StyleSheet.flatten(artStyle);
@@ -153,28 +177,35 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
   const artWidth=typeof flattened?.width==='number'?flattened.width:size,scale=artWidth/asset.width;
   const canvasLeft=artLeft-padding*scale,canvasTop=artTop-padding*scale;
   const canvasWidth=(asset.width+padding*2)*scale,canvasHeight=(asset.height+padding*2)*scale;
+  const paintKey=`${renderKey}:${canvasLeft}:${canvasTop}:${canvasWidth}:${canvasHeight}`;
+  const onPainted=useCallback(()=>setPaintedKey(paintKey),[paintKey]);
   const geometry=useMemo(()=>({baseX:padding+(asset.bounds[0]+asset.bounds[2])/2,baseY:padding+asset.bounds[3],
     headX:padding+(faceBounds[0]+faceBounds[2])/2,headTop:padding+asset.bounds[1],
     headWidth:faceBounds[2]-faceBounds[0],scale,bounds:asset.bounds.map(n=>n+padding)}),
     [asset.bounds[0],asset.bounds[1],asset.bounds[2],asset.bounds[3],padding,scale,faceBounds[0],faceBounds[2]]);
-  const {state,gesture,handle,performHit,record,identity}=useSquishyToy({geometry,left:canvasLeft,top:canvasTop,onInteract,onControllerReady,action,interactionScope,onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly});
+  const mode=heartMode;
+  const {state,gesture,handle,performHit,record,identity,hearts,heartClock,reduced}=useSquishyToy({geometry,left:canvasLeft,top:canvasTop,onInteract,onControllerReady,action,interactionScope,onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly,heartMode:mode,heartResume});
 
   useEffect(()=>{
     if(quality!=='full'){setTexture(null);return;}
-    const cached=retainTexture?textureCache.get(key):null;if(cached){setTexture({key,image:cached});return;}
-    if(!costume||(photo&&!face))return;
+    const cached=retainTexture?textureCache.get(key):null;if(cached){setTexture({key,target,image:cached});return;}
+    if(!costume||(photo&&(!photoUri||!face)))return;
     const composite=composeTexture(costume,photo?face:null,asset,padding);
     if(!composite){setUnavailableKey(key);return;}
     if(retainTexture)textureCache.set(key,composite);
     if(textureCache.size>4){const old=textureCache.keys().next().value!;textureCache.delete(old);}
-    setTexture({key,image:composite});
-  },[key,costume,face,asset,padding,!!photo,quality,retainTexture]);
+    setTexture({key,target,image:composite});
+  },[key,target,costume,face,photoUri,asset,padding,!!photo,quality,retainTexture]);
 
   const stage=<GestureDetector gesture={gesture}><View collapsable={false} style={{width:size,height:size,alignSelf:'center',overflow:'visible'}}>
-    {(warpUnavailable||!readyTexture||paintedKey!==key)&&<NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} padding={padding}/>}
-    {!warpUnavailable&&readyTexture&&<ToyCanvas key={key} state={state} texture={readyTexture}
-      left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale} onLayout={onCanvasLayout}/>}
-    {!hideHearts&&<ToyHeartLayer state={state} left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale}/>}
+    {quality==='full'&&source!=null&&<ToyImageResource key={`costume:${costumeToken}`} source={source} token={costumeToken} kind="costume" onReady={acceptImage}/>}
+    {quality==='full'&&photoUri&&<ToyImageResource key={`face:${faceToken}`} source={photoUri} token={faceToken} kind="face" onReady={acceptImage}/>}
+    {(warpUnavailable||!renderTexture||paintedKey!==paintKey)&&<NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} padding={padding}/>}
+    {!warpUnavailable&&renderTexture&&<ToyCanvas key={renderKey} state={state} texture={renderTexture}
+      left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale} onPainted={onPainted} painted={paintedKey===paintKey}/>}
+    {mode&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={size} reduced={reduced} full={mode==='touch'} viewport={heartViewport}
+      box={{left:artLeft+asset.bounds[0]*scale,top:artTop+asset.bounds[1]*scale,width:(asset.bounds[2]-asset.bounds[0])*scale,height:(asset.bounds[3]-asset.bounds[1])*scale}}/>}
+    {!hideHearts&&!mode&&<ToyHeartLayer state={state} left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale}/>}
   </View></GestureDetector>;
   return <View style={containerStyle?[fillStage?{flex:1,overflow:'visible' as const}:undefined,containerStyle]:fillStage?{flex:1,overflow:'visible'}:undefined}>{fillStage?<View testID="plushie-centered-stage" onLayout={event=>onStageLayout?.(event.nativeEvent.layout.height)} style={{flex:1,justifyContent:'center',overflow:'visible'}}>{stage}</View>:stage}
     {showActions&&(actionsStyle?<View style={actionsStyle}><SquishyToyControls onHit={performHit} onRecord={record} handle={handle} identity={identity} bodyGesture={gesture}/></View>:

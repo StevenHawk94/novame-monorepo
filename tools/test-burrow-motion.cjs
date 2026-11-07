@@ -1,23 +1,23 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {load,hooks}=require('./lifecycle-test-utils.cjs');
+const {load,hooks,flush}=require('./lifecycle-test-utils.cjs');
 const {model,motionHarness}=require('./motion-test-utils.cjs');
 const jsx=(type,props,key)=>({type,props,key});
-function setup(file){
+function setup(file,platform='ios',navigation){
   const h=hooks(),motion=motionHarness(h);
   const api=load(`apps/mobile/src/components/burrow/${file}.tsx`,{
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-    'react-native':{View:'View',Modal:'Modal',TextInput:'Input',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})},
-    'react-native-reanimated':motion.reanimated,'@/lib/burrow-motion':model,
+    'react-native':{Platform:{OS:platform},View:'View',Modal:'Modal',TextInput:'Input',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})},
+    '@react-navigation/native':{NavigationContext:{value:navigation}},'react-native-reanimated':motion.reanimated,'@/lib/burrow-motion':model,
   });
   return {h,motion,api};
 }
 test('motion tokens keep navigation/rewards short; native coin formatting handles boundaries',()=>{
   assert.equal(model.BURROW_MOTION.page,300);assert.ok(model.BURROW_MOTION.chest<1000);
-  assert.equal(model.BURROW_MOTION.coinFlight,720);
-  assert.equal(model.BURROW_MOTION.coinHold,1000);
-  assert.deepEqual(JSON.parse(JSON.stringify(model.coinArrivalTiming(0))),{flightEnd:960,countDelay:720,countDuration:240});
-  assert.deepEqual(JSON.parse(JSON.stringify(model.coinArrivalTiming(400))),{flightEnd:960,countDelay:320,countDuration:240});
-  assert.deepEqual(JSON.parse(JSON.stringify(model.coinArrivalTiming(800))),{flightEnd:960,countDelay:0,countDuration:160});
+  assert.equal(model.BURROW_MOTION.coinFlight,900);
+  assert.equal(model.BURROW_MOTION.coinHold,1500);
+  assert.deepEqual(JSON.parse(JSON.stringify(model.coinArrivalTiming(0))),{flightEnd:1200,countDelay:900,countDuration:300});
+  assert.deepEqual(JSON.parse(JSON.stringify(model.coinArrivalTiming(400))),{flightEnd:1200,countDelay:500,countDuration:300});
+  assert.deepEqual(JSON.parse(JSON.stringify(model.coinArrivalTiming(800))),{flightEnd:1200,countDelay:100,countDuration:300});
   assert.equal(model.coinArrivalTiming(2000).countDuration,180,'late receipt correction never replays flights');
   for(const [input,output] of [[0,'0'],[999.6,'1,000'],[1240,'1,240'],[99998,'99,998'],[99999,'99999+'],[100500,'99999+'],[99999999,'99999+'],[-1240,'-1,240'],[Infinity,'0'],[NaN,'0']])
     assert.equal(model.formatAnimatedCoins(input),output);
@@ -75,4 +75,15 @@ test('wallet digits update natively with compact digit-dependent width and a sta
   assert.ok(next.props.style.at(-1).width>initial.props.style.at(-1).width);
   assert.equal(next.props.defaultValue,'999');assert.equal(next.props.editable,false);
   assert.equal(next.props.pointerEvents,'none');x.h.unmount();
+});
+
+test('Android beforeRemove owns the exit even when native closing events disappear; prevented returns keep internal motion',async()=>{
+ const events={};const x=setup('adventure-stage-transition','android',{addListener:(name,fn)=>{events[name]=fn;return()=>{};}});
+ const props={stageKey:'entry',children:'A'},render=()=>x.h.render(()=>x.api.AdventureStageTransition(props)).props.children;
+ assert.equal(render().props.exiting().animations.opacity.config.duration,300);
+ props.stageKey='next';assert.equal(render().props.exiting().animations.opacity.config.duration,300);
+ const guarded={defaultPrevented:false};events.beforeRemove(guarded);guarded.defaultPrevented=true;await flush();
+ assert.equal(render().props.exiting().animations.opacity.config.duration,300,'a later business guard keeps the original internal transition');
+ events.beforeRemove({defaultPrevented:true});assert.equal(render().props.exiting().animations.opacity.config.duration,300);
+ events.beforeRemove({defaultPrevented:false});assert.equal(render().props.exiting().animations.opacity.config.duration,0,'no dependency on late transitionStart/End');assert.deepEqual(Object.keys(events),['beforeRemove']);x.h.unmount();
 });

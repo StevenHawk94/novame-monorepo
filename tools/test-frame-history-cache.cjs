@@ -1,15 +1,17 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {load,deferred,flush}=require('./lifecycle-test-utils.cjs');
 function harness(){
- const values=new Map(),calls=[],identities=new Set();let epoch=1,owner='A',data={profile:{id:'A'},partner:{id:'B'},pairVersion:'v1',pairAccessVerified:true},now=Date.now();
+ const values=new Map(),calls=[],identities=new Set();let epoch=1,owner='A',invalidated=false,restored=false,data={profile:{id:'A'},partner:{id:'B'},pairVersion:'v1',pairAccessVerified:true},now=Date.now();
  let response=()=>Promise.resolve({items:[photo('one',now)],hasPlus:true,nextCursor:null});
  const imports={'./api':{apiClient:{get:path=>{calls.push(path);return response(path);}}},'./async-lifecycle':{withDeadline:x=>x},
-  './burrow-store':{getBurrowSnapshot:()=>({data})},'./session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>owner,subscribeSessionIdentity:fn=>{identities.add(fn);}},
+  './burrow-store':{getBurrowSnapshot:()=>({data,pairInvalidated:invalidated}),canPresentRestoredRoomAppearance:()=>restored},'./session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>owner,subscribeSessionIdentity:fn=>{identities.add(fn);}},
+  './room-photo-presentation':load('apps/mobile/src/lib/room-photo-presentation.ts',{'./session-lifecycle':{sessionUserId:()=>owner}}),
   './storage':{storage:{getString:k=>values.get(k),set:(k,v)=>values.set(k,v)}},'../shared/storage/keys':{kBurrowFrameHistory:{name:'history'}}};
  const open=()=>load('apps/mobile/src/lib/frame-photo-history.ts',imports,{Date:Object.assign(class extends Date{static now(){return now;}},{parse:Date.parse})});
  const api=open();return {api,open,values,calls,get scope(){return api.frameHistoryScope();},get now(){return now;},
-  advance:ms=>now+=ms,respond:fn=>response=fn,pair:()=>data={...data,pairVersion:'v2'},deny:()=>data={...data,pairAccessVerified:false},
-  switch(){epoch++;owner='C';data={profile:{id:'C'}};values.clear();identities.forEach(fn=>fn());}};
+  advance:ms=>now+=ms,respond:fn=>response=fn,pair:()=>data={...data,pairVersion:'v2'},deny:()=>{restored=false;invalidated=true;data={...data,pairAccessVerified:false};},
+  cold:()=>{restored=true;invalidated=true;data={...data,pairAccessVerified:false,roomPhotoCacheScope:`${owner}:${data.partner?.id??''}:${data.pairVersion??''}`};},verify:()=>{restored=false;invalidated=false;data={...data,pairAccessVerified:true};},
+  solo:()=>{data={profile:{id:owner}};invalidated=false;restored=false;},switch(){epoch++;owner='C';data={profile:{id:'C'}};values.clear();identities.forEach(fn=>fn());}};
 }
 function photo(id,at){return {id,createdAt:new Date(at).toISOString(),updatedAt:new Date(at).toISOString(),url:'https://private.invalid/'+id,expiresAt:at+120000};}
 test('history opens from a bounded persisted index; no signed URLs/paths/bytes are persisted',async()=>{
@@ -18,6 +20,24 @@ test('history opens from a bounded persisted index; no signed URLs/paths/bytes a
  assert.equal(h.open().cachedFrameHistory(h.scope).items[0].id,'one');
  await h.api.readFrameHistory(h.scope,{revision:'one'});assert.equal(h.calls.length,1,'reopening a fresh head does not fetch again');
  h.advance(60001);await h.api.readFrameHistory(h.scope,{revision:'one'});assert.equal(h.calls.length,2);
+});
+test('offline cold restart paints the known index, without granting URL/download or network permission',async()=>{
+ const h=harness(),scope=h.scope;await h.api.readFrameHistory(scope,{revision:'one'});
+ h.cold();const cold=h.open();
+ assert.equal(cold.frameHistoryScope(),scope);assert.equal(cold.frameHistoryCurrent(scope),false);
+ assert.equal(cold.frameHistoryCacheCurrent(scope),true);
+ const photo=cold.cachedFrameHistory(scope).items[0];assert.equal(photo.id,'one');assert.equal(photo.url,undefined);
+ await assert.rejects(cold.readFrameHistory(scope),/session_changed/);
+ await assert.rejects(cold.frameHistoryPhotoUrl(scope,photo),/session_changed/);
+ assert.equal(h.calls.length,1,'cached presentation cannot create a new private request');
+ h.verify();assert.equal(cold.frameHistoryCurrent(scope),true);
+ h.deny();assert.equal(cold.cachedFrameHistory(scope),null);assert.equal(cold.frameHistoryCacheCurrent(scope),false);
+});
+test('a solo owner can paint saved history behind the initial identity barrier but cannot create a network read',async()=>{
+ const h=harness();h.solo();const scope=h.scope;await h.api.readFrameHistory(scope);
+ h.cold();const cold=h.open();assert.equal(cold.frameHistoryScope(),scope);assert.equal(cold.cachedFrameHistory(scope).items.length,1);
+ assert.equal(cold.frameHistoryCurrent(scope),false);await assert.rejects(cold.readFrameHistory(scope),/session_changed/);
+ h.deny();assert.equal(cold.cachedFrameHistory(scope),null);
 });
 test('metadata refresh never clears the cached page while offline; changed current photo bypasses freshness',async()=>{
  const h=harness();await h.api.readFrameHistory(h.scope,{revision:'one'});h.respond(()=>Promise.reject(Error('offline')));

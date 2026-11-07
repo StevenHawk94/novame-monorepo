@@ -1,0 +1,148 @@
+{
+  "date": "2026-11-05",
+  "scope": "Affection Sent burst presentation and Receive heart size/orientation only",
+  "causes": [
+    "Sent clock started before Canvas layout, particle commit and native drawing preparation; cold setup consumed the high-energy early burst",
+    "Old burst canvas confined to 38% high icon slot, clipping outward paths",
+    "Correlated fixed seeds made adjacent particles form a ring instead of varied firework scatter",
+    "Previous native QA mounted standalone Sent host and did not expose real parent cold transition and clipping"
+  ],
+  "changes": {
+    "sent": "Same full-card layer prepared only during existing sending transit; anchor measured from unchanged success slot; Canvas commit + two UI frames gate full 1020ms burst; cached 24 decorrelated fixed trajectories; original 960ms icon pulse retained",
+    "receive": "All idle and collection hearts exactly 2x previous size and angle 0; original x/y/opacity/timing frozen by pre-change pose fixtures",
+    "unchanged": [
+      "six gesture inputs and completion counts",
+      "1850ms transit, reliable send/receipt and acknowledgement",
+      "group queue, every group collection, final close",
+      "coin/economy/quota/permissions",
+      "audio files, triggers and natural tails",
+      "unrelated dirty worktree files"
+    ]
+  },
+  "validation": {
+    "domainIsolation": {
+      "passed": 2107,
+      "failed": 0,
+      "log": "/private/tmp/burrow-affection-followup-2026-11-05/domain-final.log"
+    },
+    "targeted": {
+      "passed": 67,
+      "failed": 0,
+      "log": "/private/tmp/burrow-affection-followup-2026-11-05/focused-final.log"
+    },
+    "mobileTypes": {
+      "exitCode": 0,
+      "log": "/private/tmp/burrow-affection-followup-2026-11-05/types-final.log"
+    },
+    "diffCheck": "passed",
+    "tests": [
+      "delayed/missing Canvas and anchor do not consume burst time",
+      "same prepared component retained across real parent sending/sent stages",
+      "six icon types, reduced motion, background/focus/unmount and late warmup",
+      "real Babel Worklets helper captures",
+      "pre-change pose fixtures preserve all receive geometry/opacity, size exactly doubled and upright",
+      "grouping, late arrivals, exact-once acknowledgement, dismissal and audio contract"
+    ]
+  },
+  "native": {
+    "method": "Independent QA apps with actual AffectionGesture at production card size and actual ReceiveModal; dev:false minified Hermes JS in existing native binaries; synthetic statuses/records, no production accounts; native audio stubbed",
+    "ios": {
+      "environment": "iPhone 16e / iOS 26.2 simulator",
+      "checks": [
+        "actual ten Spice taps -> existing transit -> complete centered Sent",
+        "frame-by-frame full-card burst recording",
+        "second Sent type Gratitude",
+        "six receipt groups each collected once, last closes, underlying Done immediately usable"
+      ],
+      "first": {
+        "preparationAndTransit": {
+          "frames": 90,
+          "meanMs": 19.096934260262383,
+          "p95Ms": 33.333333015441895,
+          "maxMs": 128.26295852661133,
+          "over34": 1,
+          "over50": 1
+        },
+        "sentWindow": {
+          "frames": 92,
+          "meanMs": 16.855497287667315,
+          "p95Ms": 16.666666984558105,
+          "maxMs": 33.33333349227905,
+          "over34": 0,
+          "over50": 0
+        }
+      },
+      "second": {
+        "preparationAndTransit": {
+          "frames": 107,
+          "meanMs": 17.22259462659604,
+          "p95Ms": 16.666666984558105,
+          "maxMs": 49.00720834732056,
+          "over34": 2,
+          "over50": 0
+        },
+        "sentWindow": {
+          "frames": 93,
+          "meanMs": 16.7887697117303,
+          "p95Ms": 16.666666984558105,
+          "maxMs": 28.022249698638916,
+          "over34": 0,
+          "over50": 0
+        }
+      }
+    },
+    "android": {
+      "environment": "Pixel 7 / Android 15 API35 / 4 cores / 3072MiB; Apple M1 Metal hardware GLES renderer",
+      "checks": [
+        "actual parent sending/Sent complete and settled",
+        "upright enlarged idle and collection hearts",
+        "all six groups each acknowledged once; final closes"
+      ],
+      "first": {
+        "preparationAndTransit": {
+          "frames": 25,
+          "meanMs": 69.33333056000062,
+          "p95Ms": 133.333328000037,
+          "maxMs": 283.3333220001077,
+          "over34": 18,
+          "over50": 11
+        },
+        "sentWindow": {
+          "frames": 94,
+          "meanMs": 17.37588582978772,
+          "p95Ms": 16.66666600003373,
+          "maxMs": 49.99999799998477,
+          "over34": 1,
+          "over50": 0
+        }
+      }
+    },
+    "measurement": "UI frame callback; phases split by actual QA Sent state timestamp. No concurrent build/domain tests, recording or viewer polling during retained samples. Sent window includes burst + settled tail, not independent GPU/compositor telemetry. Initial busy-host Android sample excluded from performance conclusions but retained in android-queue-events.json; initial iOS video sampler replaced because direct JS reading of mutated shared array omitted late UI samples. Retained samples snapshot raw array on UI runtime.",
+    "limits": [
+      "Cold preparation/transit still has long frames (iOS ~128ms, Android ~283ms); moved before visible Sent clock, not a guarantee of zero jank throughout the flow",
+      "Targeted simulator presentation, not iPhone 13 Pro Max / Samsung physical device or production full network/economy end-to-end test",
+      "Current native Sent samples cover Spice/Gratitude on iOS and Spice on Android; all six type bindings covered by controller tests",
+      "Existing coin overlay and real audio not played in this isolated QA; existing domain/audio regressions passed",
+      "UI event overhead/host load may vary; no all-device zero-frame-drop claim"
+    ]
+  },
+  "artifacts": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-followup-2026-11-05",
+  "sourceSha256": {
+    "apps/mobile/src/components/burrow/affection-gesture.tsx": "cd33ccd6e0d35fef0725a1fb69a659f04b70de686b853644ed8ff68c38ad60c3",
+    "apps/mobile/src/components/burrow/affection-sent-visual.tsx": "d12e20b55e88cee05fa277d99a570d4e458139a6c5932c25f9444cbc5f388aaa",
+    "apps/mobile/src/components/burrow/affection-heart-burst.tsx": "2b2da45bd1ccdeb491eebc78de5f256c81e05da366e77c434b45e5613923a856",
+    "apps/mobile/src/components/burrow/affection-heart-particles.tsx": "dbc6aa4bfe61fe8ed8b46f0400507cd5092457eef442c8e141e21142a44c67f6",
+    "apps/mobile/src/lib/affection-heart-motion.ts": "80b2aa273ff2a26378c8dca0d816d8b16b6338dd4f586aaf24ea5db928a93482"
+  },
+  "delivery": {
+    "apiChanged": false,
+    "migrationNeeded": false,
+    "newDependency": false,
+    "nativeRebuildNeeded": false,
+    "deployed": false,
+    "publishedApp": false,
+    "testing": "Metro Reload / future client build",
+    "standards": "docs/burrow-development-standards.md v1.114, section 10",
+    "cleanup": "Owned QA simulators and localhost viewer stopped; pre-existing user simulator left untouched"
+  }
+}

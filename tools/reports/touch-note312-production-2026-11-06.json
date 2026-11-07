@@ -1,0 +1,147 @@
+{
+  "date": "2026-11-06",
+  "completedAt": "2026-11-07T03:01:51.924Z",
+  "authorization": "用户明确：上线迁移 312 和配套 API",
+  "scope": "Touch Note v4 database and corresponding API only",
+  "database": {
+    "migration": 312,
+    "sourceHash": "bad4c23b3e1de095ab995ac90013c70881ba3d56c7a0027ce6bc0ebc6189257b",
+    "independentReadOnlyVerification": true,
+    "registered": {
+      "digest": "bad4c23b3e1de095ab995ac90013c70881ba3d56c7a0027ce6bc0ebc6189257b",
+      "version": "20261106000312"
+    },
+    "permissions": [
+      {
+        "anon": false,
+        "authenticated": false,
+        "name": "plushie_touch_state_v4",
+        "service": true
+      },
+      {
+        "anon": false,
+        "authenticated": false,
+        "name": "read_plushie_touch_v4",
+        "service": true
+      },
+      {
+        "anon": false,
+        "authenticated": false,
+        "name": "valid_plushie_touch_clip_v4",
+        "service": false
+      }
+    ],
+    "protectedSets": 186,
+    "unrelatedFunctionsUnchanged": true,
+    "existingFunctionSettingsAndPermissionsUnchanged": true,
+    "verifiedAt": "2026-11-07T02:59:35.283Z"
+  },
+  "api": {
+    "id": "dpl_HjTBwpYijwYFhKs8XgPn5RNsa6Vk",
+    "url": "novame-monorepo-1nkefwu7f-soulsayit.vercel.app",
+    "files": 300,
+    "delta": {
+      "changed": [
+        "apps/api/src/app/api/notifications/register/route.js",
+        "apps/api/src/app/api/vnext/plushie-touch/route.js",
+        "apps/api/src/lib/push-notifications.js",
+        "packages/domain/src/plushie-touch.ts"
+      ],
+      "added": [],
+      "removed": []
+    },
+    "domain": "https://api.soulsayit.com",
+    "checks": [
+      {
+        "endpoint": "/api/vnext/bootstrap",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/surprise",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/surprise",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/cron/surprise-cleanup",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/plushie-touch?v=4",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/plushie-touch",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/notifications/register",
+        "status": 401
+      }
+    ],
+    "verifiedAt": "2026-11-07T03:00:45.618Z",
+    "unchangedCronCount": 10
+  },
+  "compatibility": {
+    "invalidRejected": true,
+    "latestMigration": "20261106000312",
+    "v1": true,
+    "v2": true,
+    "v3": true,
+    "v4": true
+  },
+  "tests": {
+    "isolatedSQL": {
+      "passed": 17,
+      "failed": 0,
+      "command": "BURROW_PGLITE_PATH=<isolated-runtime> node --test tools/test-plushie-touch-v3-database.mjs"
+    },
+    "domainIsolation": {
+      "passed": 2125,
+      "failed": 0,
+      "command": "pnpm test:domain-isolation"
+    },
+    "mobileTypeCheck": {
+      "passed": true,
+      "command": "pnpm --filter @novame/mobile type-check"
+    },
+    "catalogCompatibility": {
+      "readOnly": true,
+      "versions": 16,
+      "currentProducts": 557,
+      "currentRelease": "cb024aedc3e040681bc8c514eeb5294c706b34f433b98ed600cb9a8d725d275e"
+    }
+  },
+  "deploymentAudit": {
+    "sourceFiles": 300,
+    "changed": [
+      "apps/api/src/app/api/notifications/register/route.js",
+      "apps/api/src/app/api/vnext/plushie-touch/route.js",
+      "apps/api/src/lib/push-notifications.js",
+      "packages/domain/src/plushie-touch.ts"
+    ],
+    "added": [],
+    "removed": [],
+    "preservedProductionPackageAndLock": true,
+    "sourceVerifiedBeforePromotion": true,
+    "unrelatedPendingWorkspaceChangesExcluded": true
+  },
+  "guardObservation": {
+    "firstAttempt": "Rejected and rolled back; new internal validator inherited service_role execute from Supabase production default privileges.",
+    "resolution": "Explicitly revoke execute on new internal validator from service_role. Preserve service-only reader RPCs and every existing function ACL; 17 isolated SQL cases pass, including production defaults and rollback checks."
+  },
+  "published": {
+    "database": true,
+    "api": true,
+    "admin": false,
+    "app": false,
+    "ota": false
+  },
+  "limits": [
+    "No real user send, wallet, allowance or push transactions were performed.",
+    "This release does not update installed client UI or imply real-device APNs/FCM delivery validation."
+  ],
+  "documentation": "docs/burrow-development-standards.md v1.124"
+}

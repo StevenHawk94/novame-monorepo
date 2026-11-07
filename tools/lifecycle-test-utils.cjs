@@ -34,7 +34,23 @@ function load(file, imports = {}, globals = {}) {
         ...load('apps/mobile/src/components/burrow/update-badge.tsx',{'react-native':{StyleSheet:{create:x=>x},Text:'Text',View:'View'},'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},'@/lib/burrow-attention':{badgeLabel:count=>count>0?(count>9?'9+':String(count)):null}}),
         ...(imports[name]??{UpdateBadge:'UpdateBadge'}),
       };
+      if(['@/lib/adventure-journal-jobs','./adventure-journal-jobs'].includes(name)&&Object.hasOwn(imports,name))return {readAdventureJournalJob:()=>undefined,...imports[name]};
+      if(['@/lib/burrow-store','./burrow-store'].includes(name)&&Object.hasOwn(imports,name)&&!imports[name].getBurrowSnapshot&&imports[name].useBurrowSnapshot)return {...imports[name],getBurrowSnapshot:imports[name].useBurrowSnapshot};
+      if(['./avatar-upload-queue','@/lib/avatar-upload-queue'].includes(name)&&Object.hasOwn(imports,name))return {pendingOnboardingAvatarUri:()=>null,retainOnboardingAvatar:()=>()=>{},subscribeOnboardingAvatar:()=>()=>{},...imports[name]};
+      if(name==='react-native'&&Object.hasOwn(imports,name))return {Platform:{OS:'ios'},...imports[name]};
+      if(name==='./surprise-media-cache'&&Object.hasOwn(imports,name))return{removeLegacySurpriseMedia:async()=>{},...imports[name]};
       if(Object.hasOwn(imports,name))return imports[name];
+      if(file.endsWith('surprise-frame-assets.ts')&&name.endsWith('.webp'))return name;
+      if(name==='@/lib/surprise-frame-assets')return load('apps/mobile/src/lib/surprise-frame-assets.ts',{},globals);
+      if(name==='./surprise-collection-canvas')return{SurpriseCollectionCanvas:'SurpriseCollectionCanvas'};
+      if(name==='@/lib/affection-heart-motion')return load('apps/mobile/src/lib/affection-heart-motion.ts');
+      if(name==='./affection-heart-particles')return {ReceiveHeartMotion:'ReceiveHeartMotion'};
+      if(name==='@/lib/surprise-avatar-motion')return load('apps/mobile/src/lib/surprise-avatar-motion.ts');
+      if(name==='./surprise-animation-picker')return load('apps/mobile/src/components/burrow/surprise-animation-picker.tsx',{
+        'react/jsx-runtime':imports['react/jsx-runtime'],'react-native':imports['react-native'],
+        './surprise-composer-ui':imports['./surprise-composer-ui'],
+      });
+      if(name==='@/lib/adventure-clock-calibration')return {useAdventureClockCalibration:()=>undefined,adventureIntentRemaining:()=>undefined,calibrateAdventureClock(){}};
       // Legacy page fixtures do not own the fresh-onboarding visual guide.
       // Its dedicated suite injects the real managed state and lifecycle.
       if(['@/lib/home-room-guide','./home-room-guide'].includes(name))return {armHomeRoomGuide(){},clearHomeRoomGuide(){},useHomeRoomGuide:()=>null,dismissHomeRoomGuide(){}};
@@ -58,7 +74,10 @@ function load(file, imports = {}, globals = {}) {
         });
       }
       if(['./touch-note-haptics','@/lib/touch-note-haptics','./touch-note-presentation','@/lib/touch-note-presentation'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
-      if(name==='@novame/domain')return {...load('packages/domain/src/room-care.ts'),...load('packages/domain/src/profile-name.ts')};
+      if(name==='./plushie-heart-effects'&&file.endsWith('.tsx'))return {PlushieHeartEffects:'PlushieHeartEffects'};
+      if(['./plushie-heart-gestures','./plushie-heart-effects','@/lib/plushie-heart-effects'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
+      if(name==='@/lib/plushie-love-flavors')return load('apps/mobile/src/lib/plushie-love-flavors.ts',{'@novame/domain':load('packages/domain/src/plushie-touch.ts')});
+      if(name==='@novame/domain')return {...load('packages/domain/src/room-care.ts'),...load('packages/domain/src/profile-name.ts'),...load('packages/domain/src/surprise-animation.ts'),...load('packages/domain/src/plushie-touch.ts')};
       if(['./room-care-model','@/lib/room-care-model'].includes(name))return load('apps/mobile/src/lib/room-care-model.ts');
       if(name==='./burrow-care-cooldown')return load('apps/mobile/src/lib/burrow-care-cooldown.ts');
       if(name==='@/lib/room-care-contract.mjs')return load('apps/api/src/lib/room-care-contract.mjs');
@@ -251,6 +270,7 @@ function load(file, imports = {}, globals = {}) {
       if(['./ui-work-priority','@/lib/ui-work-priority','./interaction-timing','@/lib/interaction-timing',
         './retained-page-model','@/lib/home-design-handoff'].includes(name))
         return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts',{},globals);
+      if(file.endsWith('surprise-animation.ts')&&name==='./surprise-collection')return load('packages/domain/src/surprise-collection.ts',{},globals);
       if(name==='@/lib/bunny-idle-scheduling')return load('apps/mobile/src/lib/bunny-idle-scheduling.ts',{},globals);
       if(name==='@/lib/love-note-editor-layout')return load('apps/mobile/src/lib/love-note-editor-layout.ts',{},globals);
       // The actual RN AnimatedProps graph is covered separately against the
@@ -281,6 +301,8 @@ function load(file, imports = {}, globals = {}) {
       // Layered artwork has its own pixel/renderer tests; lifecycle tests keep
       // native image/decode boundaries inert unless explicitly provided.
       if(name==='./window-artwork')return{WindowArtwork:'WindowArtwork',SeasonalWindowArtwork:'SeasonalWindowArtwork'};
+      // Fixed background geometry/decoded-ref parity has its own renderer suite.
+      if(name==='./affection-background')return{AffectionBackground:'AffectionBackground'};
       if(name==='./room-photo-placeholder')return{RoomPhotoPlaceholder:'RoomPhotoPlaceholder'};
       if(['./coin-wallet','./coin-wallet-face','@/lib/coin-wallet-layout','./coin-wallet-context','@/lib/coin-wallet-registry',
         '@/components/layout/adaptive-app-frame','./coin-command-outbox','@/lib/coin-command-outbox'].includes(name)){

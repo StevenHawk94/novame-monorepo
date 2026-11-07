@@ -16,6 +16,19 @@ export function teamStateFor(data:{profile:{id:string};partner:{id:string}|null;
  return value?.userId===data.profile.id&&(value.partnerId??null)===(data.partner?.id??null)
   &&(value.pairVersion??null)===(data.pairVersion??null)&&value.adventureId===data.activeAdventure?.id?value:null;
 }
+/** An omitted optional read is not a solo/revocation receipt. Never carry a
+ * team across an identity, relationship or journey, or resurrect explicit null. */
+export function mergeAdventureTeam<T extends Parameters<typeof teamStateFor>[0]>(previous:T|null,next:T):T{
+ const prior=previous&&teamStateFor(previous);
+ if(!prior||!next.activeAdventure||previous!.profile.id!==next.profile.id
+  ||previous!.partner?.id!==next.partner?.id||previous!.pairVersion!==next.pairVersion
+  ||previous!.activeAdventure?.id!==next.activeAdventure.id)return next;
+ const incoming=teamStateFor(next);
+ if(next.adventureTeam===undefined)return {...next,adventureTeam:prior};
+ if(incoming?.team&&prior.team?.id===incoming.team.id&&incoming.team.version<prior.team.version)
+  return {...next,adventureTeam:{...incoming,team:prior.team}};
+ return next;
+}
 /** Display prediction only. Start v5 still rechecks eligibility under locks.
  * Never reuse the leader's personal Adventure/result ID for this user's trip. */
 export function previewAdventureJoin(state:AdventureTeamState|undefined|null,scope:{userId:string;partnerId:string|null;pairVersion:string|null},now:number){

@@ -1,0 +1,165 @@
+{
+  "date": "2026-11-04",
+  "status": "local_fix_and_scoped_validation_complete",
+  "userEnvironment": "iOS development client/Metro",
+  "rootCause": "Shared interactive ref was computed only during parent render. A null/inactive/background render latched it false; the AppState callback reset gestures but never restored the ref on active. SpiceFire could resume independently while its parent still rejected taps. Same begin/visual completion gate serves all six Affection types.",
+  "fix": [
+    "Use latest focus ref in the existing AppState subscription",
+    "Synchronize input gate on native active/inactive/background events and on subscription attachment, without waiting for a React render",
+    "Retain old interrupted-gesture reset and disabled/completed/focus safeguards",
+    "Revoke input on unmount and ignore queued lifecycle callbacks after cleanup"
+  ],
+  "unchanged": [
+    "Ten Spice taps",
+    "Original hold/pinch/sway/trace thresholds",
+    "Artwork and pulse/particles",
+    "Haptics",
+    "Reliable send intent/idempotency and settlement",
+    "Quota/Plus/pair/domain rules",
+    "Other pages, native packages and startup priorities"
+  ],
+  "validation": {
+    "counterexample": {
+      "suite": "tools/test-burrow-affection.cjs",
+      "preFixTotal": 37,
+      "preFixPassed": 25,
+      "preFixFailed": 12,
+      "covered": [
+        "First native AppState unknown/inactive/background then active without parent render",
+        "Inactive render then foreground and existing press callback",
+        "All six accessible inputs",
+        "Blur/unmount callbacks",
+        "Interrupted Spice count reset"
+      ]
+    },
+    "focused": {
+      "passed": 53,
+      "failed": 0,
+      "overlapsDomainSuite": true
+    },
+    "domain": {
+      "passed": 2072,
+      "failed": 0,
+      "command": "pnpm test:domain-isolation"
+    },
+    "types": {
+      "passed": true,
+      "command": "pnpm --filter @novame/mobile exec tsc --noEmit"
+    },
+    "native": {
+      "device": "Burrow Photo Recovery QA; iOS26.2 isolated simulator",
+      "nativeHost": "Existing independent Debug QA shell with minified non-development Hermes JS",
+      "preFix": {
+        "physicalSimulatorTapsBefore": 3,
+        "lightRequestsBefore": 3,
+        "backgroundForeground": [
+          "inactive",
+          "background",
+          "active"
+        ],
+        "furtherNativeTaps": 10,
+        "lightRequestsAfter": 3,
+        "completed": 0,
+        "appState": "active"
+      },
+      "postFix": {
+        "physicalSimulatorSpiceTapsAfterResume": 10,
+        "spiceCompletionCount": 1,
+        "completedTypes": [
+          {
+            "type": "spicy",
+            "metrics": {
+              "durationMs": 1701,
+              "taps": 10,
+              "turns": 0,
+              "scale": 1,
+              "pathPoints": 0,
+              "holdMs": 0
+            }
+          },
+          {
+            "type": "hug",
+            "metrics": {
+              "durationMs": 3040,
+              "taps": 0,
+              "turns": 0,
+              "scale": 1,
+              "pathPoints": 0,
+              "holdMs": 0
+            }
+          },
+          {
+            "type": "cuddle",
+            "metrics": {
+              "durationMs": 99,
+              "taps": 0,
+              "turns": 10,
+              "scale": 1,
+              "pathPoints": 0,
+              "holdMs": 0
+            }
+          },
+          {
+            "type": "kiss",
+            "metrics": {
+              "durationMs": 3034,
+              "taps": 0,
+              "turns": 0,
+              "scale": 1.6,
+              "pathPoints": 0,
+              "holdMs": 3034
+            }
+          },
+          {
+            "type": "gratitude",
+            "metrics": {
+              "durationMs": 3016,
+              "taps": 0,
+              "turns": 0,
+              "scale": 1,
+              "pathPoints": 0,
+              "holdMs": 3016
+            }
+          },
+          {
+            "type": "miss_you",
+            "metrics": {
+              "assistedHoldMs": 3028,
+              "durationMs": 3028
+            }
+          }
+        ]
+      },
+      "seams": [
+        "No account or network business API",
+        "QA haptics record requests instead of physical feedback",
+        "Post-send visual replaced with a Text marker",
+        "Hug/Cuddle/Kiss/Gratitude use original PanResponder callbacks replayed by QA button; MissYou uses actual native accessibility activate action",
+        "Spice taps and Home/icon background/foreground use actual Simulator UI input; SVG/Reanimated/Pressable/navigation are real"
+      ],
+      "limits": "This is not physical iPhone or Android native coverage, a whole-App FPS measurement, physical multi-touch acceptance for all modes, real payment/send validation or a guarantee of no other input issue. Primary trace and two-finger qualification also covered in unit/controller regressions.",
+      "cleanup": "Owned QA simulator restored to shutdown; pre-existing unrelated booted simulator untouched."
+    }
+  },
+  "implementation": {
+    "runtimeFiles": [
+      "apps/mobile/src/components/burrow/affection-gesture.tsx"
+    ],
+    "sha256": "c006f9349fc2a52a6a7c058762d7ed333eeceeba5dd4290960d2087760556afb",
+    "newTimers": 0,
+    "newNetworkRequests": 0,
+    "newNativeDependencies": 0
+  },
+  "delivery": {
+    "apiRequired": false,
+    "migrationRequired": false,
+    "requiresNativeRebuild": false,
+    "metroReloadRequired": true,
+    "newEASBuild": false,
+    "vercelDeployed": false,
+    "appPublished": false,
+    "note": "The previously uploaded1.0.31(61)/Android19 source archive predates this fix and is not retroactively changed."
+  },
+  "evidenceRoot": "/private/tmp/burrow-affection-input-20261104/",
+  "documentation": "docs/burrow-development-standards.md v1.106"
+}

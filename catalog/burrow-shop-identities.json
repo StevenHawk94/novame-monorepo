@@ -1739,278 +1739,382 @@
     "surprise:alarm_clock": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:autumn_pumpkin": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:bat": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:birthday": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:birthday_balloons": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:birthday_cake": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:champagne": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:christmas_elf": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:christmas_ornament": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:christmas_stocking": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:christmas_wreath": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:coffee_mug": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:cuddle_time": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:dinner_date": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:easter": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:feel_better": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:four_leaf_clover": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:fried_egg": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:game_controller": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:ghost": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:gingerbread_man": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:gold_trophy": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:good_morning": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:good_night": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:halloween": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:heart": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:ice_cream": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:kiss_you": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:lollipop": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:love_polaroid": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:movie_night": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:new_year": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:nightcap": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:olive_branch": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:party_hat": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:pizza": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:popcorn": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:proud_of_you": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:pumpkin": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:rainbow": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:santa": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:snow_globe": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:snowman": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:spicy_mood": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:sweet_dreams": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:thank_you": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:valentine": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:welcome_home": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:white_flag": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:witch_cauldron": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:wrapped_gift": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "surprise:you_got_this": {
       "category": "surprises",
       "type": "surprise",
       "slot": null,
-      "legacyMissingArt": true
+      "legacyMissingArt": true,
+      "retiredArtRemoved": true,
+      "retiredArtRemovalApproval": "2026-11-05: user permits removal of all legacy Surprise frames and history; financial receipts retained"
     },
     "burrow_art_tables_03": {
       "category": "tables",
@@ -3209,6 +3313,116 @@
       "category": "light_strings",
       "type": "decor",
       "slot": "light_string"
+    },
+    "surprise:head_bedazzled": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_cake_jump_scare": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_charm_drop": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_cuteness_overload": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_disco_bae": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_gem_reveal": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_gloss_pass": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_good_morning": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_gratitude_receipt": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_heart_catch": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_holo_crush": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_peace_offering": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_photo_booth_fail": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_pillow_peek": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_pov_you_miss_me": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_reaction_stack": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_roll_model": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_santa_side_quest": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_side_quest": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_sleigh_mode": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_starfall": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
+    },
+    "surprise:head_tree_topper": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null
     }
   }
 }

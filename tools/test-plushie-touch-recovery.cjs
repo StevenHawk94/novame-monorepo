@@ -52,7 +52,7 @@ test('v2 held contact counts down and each half-second, including final cancella
 function screenHarness(mode='record',options={}){
  const h=hooks(),guards=[],gestures=[],backs=[],writes=[],routes=[],read=[],queued=[];let discarded=0,data={profile:{id:'A'},partner:{id:'B',display_name:'Sam'},pairVersion:'pair',catalog:[{stable_id:'toy'}],roomPhotos:[{id:'photo',ownerId:'A'}]},diskFail=false,scope='A:B:pair',tree;
  const m={id:'msg',sender_id:'B',recipient_id:'A',pair_version:'pair',touches:1,toy:{stable_id:'toy'},clip:{version:2,durationMs:60000,touches:1,events:[[0,4,0,0,0]]},created_at:'2026-10-25',read_at:options.readAt??null};
- const meta={version:3,items:mode==='record'?[]:[m],hasPlus:false,remaining:1,sameDomain:true,...options.meta},state={scope,meta,jobs:[],seen:[],ready:mode==='record'||options.unprepared?[]:['msg']};
+ const meta={version:4,items:mode==='record'?[]:[m],hasPlus:false,remaining:1,sameDomain:true,...options.meta},state={scope,meta,jobs:[],seen:[],ready:mode==='record'||options.unprepared?[]:['msg']};
  const {PlushieTouchScreen}=load('apps/mobile/src/components/burrow/plushie-touch-screen.tsx',{
   '@novame/domain':contract,
   './touch-note-countdown':{TouchNoteCountdown:'Countdown'},
@@ -68,7 +68,7 @@ function screenHarness(mode='record',options={}){
    refreshPlushieTouch:async()=>{},saveTouchRecording(){},saveTouchDraft:(...args)=>{writes.push(args);if(diskFail)throw Error('disk_full');},discardTouchRecording(){},discardTouchDraft(){discarded++;},queuePlushieTouch:(...args)=>{queued.push(args);return 'send-key';}},
   './burrow-back-button':{BurrowBackButton:'Back'},'./plushie-room-background':{PlushieRoomBackground:'Background'},'./plushie-touch-recording':{PlushieTouchRecording:'Recording'},
   './plushie-touch-playback':{PlushieTouchPlayback:'Playback'},'./plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Heart'},
-  './touch-note-ui':{TouchNoteButton:'Action',TouchNoteDialog:'Dialog',TouchNoteIcon:'TouchIcon',touchNoteStyles:{}},'./burrow-image':{Image:'Image'},
+  './touch-note-ui':{TouchNoteButton:'Action',TouchNoteDialog:'Dialog',TouchNoteIcon:'TouchIcon',TouchLoveFlavorIcon:'LoveFlavorIcon',touchNoteStyles:{}},'./burrow-image':{Image:'Image'},
  });
  const render=()=>tree=h.render(PlushieTouchScreen);render();render();
  const all=n=>Array.isArray(n)?n.flatMap(all):n&&typeof n==='object'?[n,...all(n.props?.children)]:[];
@@ -84,7 +84,7 @@ test('screen locks only started recording, releases on completion even if saving
 test('cross-domain server permission reaches recording and durable send; absent permission never mounts a new recorder',()=>{
  const q=screenHarness('record',{meta:{sameDomain:false,sendAllowed:true}});
  assert.ok(q.recording);q.recording.onComplete({version:2,durationMs:60000,touches:1,events:[[0,4,0,0,0]]});q.render();
- assert.equal(q.button('Send Touch Note').props.disabled,false);q.button('Send Touch Note').props.onPress();q.render();
+ assert.equal(q.button('Send to Sam').props.disabled,false);q.button('Send to Sam').props.onPress();q.render();
  assert.equal(q.queued.length,1);assert.equal(q.routes.at(-1),'back');assert.equal(q.state.meta.sameDomain,false);assert.equal(q.state.meta.hasPlus,false);q.h.unmount();
  const denied=screenHarness('record',{meta:{sameDomain:false}});assert.equal(find(denied.tree,'Recording'),undefined);denied.h.unmount();
 });
@@ -97,12 +97,12 @@ test('allowance refresh cannot remove a running recorder while its navigation re
 });
 test('completed page stays on outside dismissal, Yes discards without quota/send, Send exits only after durable acceptance',()=>{
  const c={version:2,durationMs:60000,touches:1,events:[[0,4,0,0,0]]},q=screenHarness();q.recording.onComplete(c);q.render();
- q.button('Close and Leave').props.onPress();q.render();const dialog=find(q.tree,'Dialog'); // Dialog order is guide, discard, haptic.
+ q.button('Close and Leave').props.onPress();q.render();
  const all=n=>Array.isArray(n)?n.flatMap(all):n&&typeof n==='object'?[n,...all(n.props?.children)]:[];
- const discard=all(q.tree).find(n=>n.type==='Dialog'&&n.props.visible);assert.ok(discard);discard.props.onClose();q.render();assert.ok(q.button('Send Touch Note'));assert.equal(q.discarded,0);assert.equal(q.queued.length,0);
+ const discard=all(q.tree).find(n=>n.type==='Dialog'&&n.props.visible);assert.ok(discard);assert.equal(discard.props.completion,true);assert.equal(discard.props.dismissBackdrop,true);discard.props.onClose();q.render();assert.ok(q.button('Send to Sam'));assert.equal(q.discarded,0);assert.equal(q.queued.length,0);
  q.button('Close and Leave').props.onPress();q.render();q.button('Yes').props.onPress();q.render();assert.equal(q.discarded,1);assert.equal(q.queued.length,0);assert.equal(q.routes.at(-1),'back');q.h.unmount();
- const send=screenHarness();send.recording.onComplete(c);send.render();send.fail(true);send.button('Send Touch Note').props.onPress();send.render();assert.equal(send.routes.length,0);assert.equal(send.queued.length,0);
- send.fail(false);send.button('Send Touch Note').props.onPress();assert.equal(send.queued.length,1);assert.equal(send.routes.at(-1),'back');send.h.unmount();
+ const send=screenHarness();send.recording.onComplete(c);send.render();send.fail(true);send.button('Send to Sam').props.onPress();send.render();assert.equal(send.routes.length,0);assert.equal(send.queued.length,0);
+ send.fail(false);send.button('Send to Sam').props.onPress();assert.equal(send.queued.length,1);assert.equal(send.routes.at(-1),'back');send.h.unmount();
 });
 test('recipient explicitly tests haptics, plays one note, pauses/continues the same mount, replays, then exits to partner default',async()=>{
  const q=screenHarness('inbox');assert.equal(q.read.length,0);q.button('Feel Sam’s touch').props.onPress();await flush();q.render();

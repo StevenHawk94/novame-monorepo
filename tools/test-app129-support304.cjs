@@ -1,11 +1,12 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const current=require('../catalog/approvals/app129-version-capability-2026-11-02.json'),prior=require('../catalog/approvals/app128-version-capability-2026-11-01.json');
-const release=require('../packages/domain/src/generated/shop-catalog-release.json'),sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const release=require('./surprise-head-catalog-test-utils.cjs')().release,sha=x=>crypto.createHash('sha256').update(x).digest('hex');
 test('App 1.0.29 appends only the identical approved support set; product data, prior versions and native modules remain intact',()=>{
- assert.equal(require('../apps/mobile/app.json').expo.version,current.version);assert.equal(release.release,current.release);assert.equal(current.previousRelease,prior.release);
- assert.equal(sha(fs.readFileSync('catalog/burrow-shop-products.json')),current.manifestSha256);assert.equal(current.manifestSha256,prior.manifestSha256);
+ const latest=require('../catalog/approvals/app130-version-capability-2026-11-03.json');const build=require('../catalog/approvals/app131-version-capability-2026-11-04.json');assert.equal(build.previousRelease,latest.release);assert.equal(latest.previousRelease,current.release);
+ assert.equal(require('../apps/mobile/app.json').expo.version,build.version);assert.equal(release.release,build.release);assert.equal(current.previousRelease,prior.release);
+ assert.equal(sha(require('./surprise-head-catalog-test-utils.cjs')().manifestBytes),current.manifestSha256);assert.equal(current.manifestSha256,prior.manifestSha256);
  assert.equal(sha(JSON.stringify(release.products)),current.productIndexSha256);assert.equal(current.productIndexSha256,prior.productIndexSha256);
- assert.equal(Object.keys(release.clients).length,current.clientVersions);assert.equal(release.clients[current.release].length,current.supportedItems);
+ assert.equal(Object.keys(release.clients).length,current.clientVersions+2);assert.equal(release.clients[current.release].length,current.supportedItems);
  assert.deepEqual(release.clients[current.release],release.clients[current.previousRelease]);assert.equal(sha(JSON.stringify([...release.clients[current.release]].sort())),current.supportedSetSha256);
  const sql=fs.readFileSync('supabase/migrations/20261102000304_app129_shop_capability.sql','utf8');
  assert.doesNotMatch(sql,/publish_burrow_shop_catalog_v1|update\s+|delete\s+from|insert\s+into\s+(?!public\.burrow_shop_release_support)/i);

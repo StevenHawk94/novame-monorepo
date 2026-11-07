@@ -122,7 +122,7 @@ test('Tap Your Day and native input transitions use the same soil, without a bac
  const tap=fs.readFileSync('apps/mobile/app/(main)/reflect-guided.tsx','utf8');
  assert.match(tap,/backgroundColor: ADVENTURE_LOG_BACKGROUND/);
  assert.doesNotMatch(tap,/ExpoImage|BURROW_BACKGROUNDS|#925735/);
- const options=load('apps/mobile/src/lib/main-navigation-options.ts',{
+ const options=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},
   './page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts'),
   './burrow-surface':load('apps/mobile/src/lib/burrow-surface.ts'),
  });

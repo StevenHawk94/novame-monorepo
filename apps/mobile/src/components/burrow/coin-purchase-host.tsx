@@ -32,12 +32,12 @@ export function CoinPurchaseHost() {
           <Pressable accessibilityRole="button" accessibilityLabel="Close purchase confirmation" hitSlop={10}
             onPress={() => settleCoinPurchase(offer.id, false)} style={s.close}><Text style={s.closeText}>×</Text></Pressable>
           <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={s.body}>
-            <Text accessibilityRole="header" style={s.title}>{`Purchase ${offer.name} for ${offer.price.toLocaleString()} coins?`}</Text>
+            <Text accessibilityRole="header" style={s.title}>{offer.title??`Purchase ${offer.name} for ${offer.price.toLocaleString()} coins?`}</Text>
             <View pointerEvents="none" style={s.artwork}>{offer.artwork}</View>
             {!!offer.description && <Text style={s.description}>{offer.description}</Text>}
           </ScrollView>
-          <Pressable accessibilityRole="button" accessibilityLabel="Purchase" onPress={() => settleCoinPurchase(offer.id, true)}
-            style={({ pressed }) => [s.purchase, pressed && { opacity: .85 }]}><Text style={s.purchaseText}>Purchase</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel={offer.confirmLabel??'Purchase'} onPress={() => settleCoinPurchase(offer.id, true)}
+            style={({ pressed }) => [s.purchase, pressed && { opacity: .85 }]}><Text style={s.purchaseText}>{offer.confirmLabel??'Purchase'}</Text></Pressable>
         </View>
       </View>
     </ScreenOverlay>}

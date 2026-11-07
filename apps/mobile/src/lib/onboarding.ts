@@ -66,6 +66,10 @@ export function markIntroSeen(): void {
   storage.set(kOnboardingIntroSeen.name, 'true');
 }
 
+export function clearOnboardingAnnouncementPending(): void {
+  storage.remove(kOnboardingAnnouncementPending.name);
+}
+
 /** Whether this phone has seen the onboarding intro. */
 export function hasSeenIntro(): boolean {
   return storage.getString(kOnboardingIntroSeen.name) === 'true';

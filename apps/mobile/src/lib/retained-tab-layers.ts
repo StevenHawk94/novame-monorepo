@@ -66,5 +66,6 @@ export function retainedTabDirection(previous: RetainedTabState, next: RetainedT
 }
 
 export function shouldExitRetainedTab(dx: number, vx: number, width: number): boolean {
+  'worklet';
   return dx > width * .28 || (dx > 10 && vx > .65);
 }

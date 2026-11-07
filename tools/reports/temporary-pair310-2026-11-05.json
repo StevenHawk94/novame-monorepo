@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-05",
+  "task": "Replace the expired full paired-testing exception with BWYHYJ / VPRWNG, explicitly reauthorized for a fresh 168 hours",
+  "authority": "User explicitly confirmed: 按原范围重新开通 7 天，授权限定数据库迁移. No temporary own Plus, coins or quota grant authorized.",
+  "migration": "20261105000310",
+  "sourceSha256": "d3c84dd22a4f0a29e965d3a042758a3adb47e446f4fb71516348f02f6661b98f",
+  "production": {
+    "status": "applied and independently verified read-only",
+    "verifiedAt": "2026-11-05T15:02:51.931Z",
+    "activePair": [
+      "BWYHYJ",
+      "VPRWNG"
+    ],
+    "retiredPair": [
+      "4FX5MV",
+      "RC82ZF"
+    ],
+    "allHistoricalConfigurationsRetainedAndDisabled": true,
+    "currentRelationshipFrozen": true,
+    "allowedBothDirections": true,
+    "oldExceptionAllowed": false,
+    "enabledAt": "2026-11-05T15:01:59.318797+00:00",
+    "expiresAt": "2026-11-12T15:01:59.318797+00:00",
+    "expiresAtBeijing": "2026-11-12T23:01:59.318797+08:00",
+    "fullWindowHours": 168,
+    "absoluteExpiryMaterializedInConstraint": true,
+    "protectedDataSets": 185,
+    "protectedDataUnchanged": true,
+    "allFunctionsUnchanged": true,
+    "allPermissionsUnchanged": true,
+    "domainsUnchanged": [
+      "production",
+      "production"
+    ],
+    "ownPlusUnchanged": [
+      false,
+      false
+    ],
+    "effectivePlusAfter": [
+      false,
+      false
+    ],
+    "rlsAndServiceOnlyRpcVerified": true,
+    "apiAdminDeploymentRequired": false,
+    "appPublished": false,
+    "userTransactionsPerformed": false
+  },
+  "scopeUnchanged": [
+    "Couple Adventure/Nudge",
+    "Sharing an actually valid own Plus",
+    "Game",
+    "Surprise/gifts",
+    "Touch Note"
+  ],
+  "validation": {
+    "isolatedExactSourceAndProtectedTransaction": {
+      "passed": 12,
+      "failed": 0,
+      "covers": [
+        "new pair allowed both directions",
+        "actual active subscription only, no fake label grant",
+        "disabled/expired/re-pair/one-way/third-party boundaries",
+        "old immutable admissions retained",
+        "new transfer admission exact pair only",
+        "old pair cannot be re-enabled",
+        "absolute deadline prevents coordinated rolling renewal",
+        "stale relationship and configuration guards",
+        "injected wallet mutation rolls back"
+      ]
+    },
+    "domain": {
+      "command": "pnpm test:domain-isolation",
+      "passed": 2104,
+      "failed": 0
+    },
+    "mobileTypeCheck": "passed",
+    "releaseScriptSyntaxAndDiffCheck": "passed"
+  },
+  "limits": [
+    "Both accounts are currently Production without active own Plus. This exception does not invent a subscription or unlock Plus-only items without valid entitlement.",
+    "Normal same-domain eligibility remains in place after the exception expires; only this temporary exception is disabled.",
+    "No real purchases, gifts, Surprise, Adventure, Touch Note or push events were triggered as tests.",
+    "No migration other than the explicitly authorized 310, no API/Admin/App deployment."
+  ],
+  "evidenceDirectory": "/private/tmp/burrow-testpair310-review",
+  "documentation": "docs/burrow-development-standards.md v1.113"
+}

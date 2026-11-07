@@ -13562,7 +13562,7 @@
       "category": "surprises",
       "title": "Alarm Clock",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -13578,17 +13578,7 @@
         "frameId": "alarm_clock",
         "sourceFile": "20_Alarm_Clock.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/20_Alarm_Clock.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:autumn_pumpkin",
@@ -13620,7 +13610,7 @@
       "category": "surprises",
       "title": "Bat",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -13636,17 +13626,7 @@
         "frameId": "bat",
         "sourceFile": "04_Bat.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/04_Bat.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:birthday",
@@ -13654,7 +13634,7 @@
       "category": "surprises",
       "title": "Birthday Cake",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -13670,17 +13650,7 @@
         "frameId": "birthday",
         "sourceFile": "02_Birthday_Cake.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/02_Birthday_Cake.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:birthday_balloons",
@@ -13688,7 +13658,7 @@
       "category": "surprises",
       "title": "Birthday Balloons",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": true,
@@ -13704,17 +13674,7 @@
         "frameId": "birthday_balloons",
         "sourceFile": "40_Birthday_Balloons.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/40_Birthday_Balloons.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:birthday_cake",
@@ -13746,7 +13706,7 @@
       "category": "surprises",
       "title": "Champagne",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": true,
@@ -13762,17 +13722,7 @@
         "frameId": "champagne",
         "sourceFile": "16_Champagne.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/16_Champagne.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:christmas_elf",
@@ -13780,7 +13730,7 @@
       "category": "surprises",
       "title": "Christmas Elf",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": true,
@@ -13796,17 +13746,7 @@
         "frameId": "christmas_elf",
         "sourceFile": "07_Christmas_Elf.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/07_Christmas_Elf.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:christmas_ornament",
@@ -13814,7 +13754,7 @@
       "category": "surprises",
       "title": "Christmas Ornament",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -13830,17 +13770,7 @@
         "frameId": "christmas_ornament",
         "sourceFile": "05_Christmas_Ornament.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/05_Christmas_Ornament.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:christmas_stocking",
@@ -13848,7 +13778,7 @@
       "category": "surprises",
       "title": "Christmas Stocking",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 140,
         "plusOnly": false,
@@ -13864,17 +13794,7 @@
         "frameId": "christmas_stocking",
         "sourceFile": "08_Christmas_Stocking.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/08_Christmas_Stocking.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:christmas_wreath",
@@ -13882,7 +13802,7 @@
       "category": "surprises",
       "title": "Christmas Wreath",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": true,
@@ -13898,17 +13818,7 @@
         "frameId": "christmas_wreath",
         "sourceFile": "09_Christmas_Wreath.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/09_Christmas_Wreath.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:coffee_mug",
@@ -13916,7 +13826,7 @@
       "category": "surprises",
       "title": "Coffee Mug",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -13932,17 +13842,7 @@
         "frameId": "coffee_mug",
         "sourceFile": "27_Coffee_Mug.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/27_Coffee_Mug.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:cuddle_time",
@@ -13996,7 +13896,7 @@
       "category": "surprises",
       "title": "Easter Egg",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 100,
         "plusOnly": false,
@@ -14012,17 +13912,7 @@
         "frameId": "easter",
         "sourceFile": "29_Easter_Egg.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/29_Easter_Egg.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:feel_better",
@@ -14053,7 +13943,7 @@
       "category": "surprises",
       "title": "Four Leaf Clover",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -14069,17 +13959,7 @@
         "frameId": "four_leaf_clover",
         "sourceFile": "21_Four_Leaf_Clover.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/21_Four_Leaf_Clover.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:fried_egg",
@@ -14087,7 +13967,7 @@
       "category": "surprises",
       "title": "Fried Egg",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -14103,17 +13983,7 @@
         "frameId": "fried_egg",
         "sourceFile": "36_Fried_Egg.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/36_Fried_Egg.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:game_controller",
@@ -14121,7 +13991,7 @@
       "category": "surprises",
       "title": "Game Controller",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": true,
@@ -14137,17 +14007,7 @@
         "frameId": "game_controller",
         "sourceFile": "32_Game_Controller.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/32_Game_Controller.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:ghost",
@@ -14155,7 +14015,7 @@
       "category": "surprises",
       "title": "Ghost",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 100,
         "plusOnly": false,
@@ -14171,17 +14031,7 @@
         "frameId": "ghost",
         "sourceFile": "02_Ghost.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/02_Ghost.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:gingerbread_man",
@@ -14189,7 +14039,7 @@
       "category": "surprises",
       "title": "Gingerbread Man",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -14205,17 +14055,7 @@
         "frameId": "gingerbread_man",
         "sourceFile": "12_Gingerbread_Man.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/12_Gingerbread_Man.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:gold_trophy",
@@ -14223,7 +14063,7 @@
       "category": "surprises",
       "title": "Gold Trophy",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -14239,17 +14079,7 @@
         "frameId": "gold_trophy",
         "sourceFile": "28_Gold_Trophy.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/28_Gold_Trophy.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:good_morning",
@@ -14280,7 +14110,7 @@
       "category": "surprises",
       "title": "Goodnight Cap",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -14296,17 +14126,7 @@
         "frameId": "good_night",
         "sourceFile": "03_Goodnight_Cap.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/03_Goodnight_Cap.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:halloween",
@@ -14337,7 +14157,7 @@
       "category": "surprises",
       "title": "Sweet Heart",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -14353,17 +14173,7 @@
         "frameId": "heart",
         "sourceFile": "22_Sweet_Heart.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/22_Sweet_Heart.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:ice_cream",
@@ -14371,7 +14181,7 @@
       "category": "surprises",
       "title": "Ice Cream",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -14387,17 +14197,7 @@
         "frameId": "ice_cream",
         "sourceFile": "26_Ice_Cream.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/26_Ice_Cream.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:kiss_you",
@@ -14428,7 +14228,7 @@
       "category": "surprises",
       "title": "Lollipop",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": true,
@@ -14444,17 +14244,7 @@
         "frameId": "lollipop",
         "sourceFile": "34_Lollipop.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/34_Lollipop.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:love_polaroid",
@@ -14462,7 +14252,7 @@
       "category": "surprises",
       "title": "Love Polaroid",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -14478,17 +14268,7 @@
         "frameId": "love_polaroid",
         "sourceFile": "35_Love_Polaroid.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/35_Love_Polaroid.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:movie_night",
@@ -14542,7 +14322,7 @@
       "category": "surprises",
       "title": "Nightcap",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 130,
         "plusOnly": false,
@@ -14558,17 +14338,7 @@
         "frameId": "nightcap",
         "sourceFile": "18_Nightcap.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/18_Nightcap.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:olive_branch",
@@ -14576,7 +14346,7 @@
       "category": "surprises",
       "title": "Olive Branch",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -14592,17 +14362,7 @@
         "frameId": "olive_branch",
         "sourceFile": "41_Olive_Branch.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/41_Olive_Branch.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:party_hat",
@@ -14610,7 +14370,7 @@
       "category": "surprises",
       "title": "Party Hat",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 300,
         "plusOnly": false,
@@ -14626,17 +14386,7 @@
         "frameId": "party_hat",
         "sourceFile": "39_Party_Hat.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/39_Party_Hat.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:pizza",
@@ -14644,7 +14394,7 @@
       "category": "surprises",
       "title": "Pizza",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -14660,17 +14410,7 @@
         "frameId": "pizza",
         "sourceFile": "31_Pizza.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/31_Pizza.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:popcorn",
@@ -14678,7 +14418,7 @@
       "category": "surprises",
       "title": "Popcorn",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 50,
         "plusOnly": false,
@@ -14694,17 +14434,7 @@
         "frameId": "popcorn",
         "sourceFile": "30_Popcorn.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/30_Popcorn.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:proud_of_you",
@@ -14735,7 +14465,7 @@
       "category": "surprises",
       "title": "Pumpkin",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -14751,17 +14481,7 @@
         "frameId": "pumpkin",
         "sourceFile": "01_Pumpkin.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/01_Pumpkin.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:rainbow",
@@ -14769,7 +14489,7 @@
       "category": "surprises",
       "title": "Rainbow",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 200,
         "plusOnly": true,
@@ -14785,17 +14505,7 @@
         "frameId": "rainbow",
         "sourceFile": "51_Rainbow.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/51_Rainbow.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:santa",
@@ -14803,7 +14513,7 @@
       "category": "surprises",
       "title": "Santa Claus",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 100,
         "plusOnly": false,
@@ -14819,17 +14529,7 @@
         "frameId": "santa",
         "sourceFile": "01_Santa_Claus.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/01_Santa_Claus.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:snow_globe",
@@ -14837,7 +14537,7 @@
       "category": "surprises",
       "title": "Snow Globe",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": true,
@@ -14853,17 +14553,7 @@
         "frameId": "snow_globe",
         "sourceFile": "06_Snow_Globe.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/06_Snow_Globe.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:snowman",
@@ -14871,7 +14561,7 @@
       "category": "surprises",
       "title": "Snowman",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": false,
@@ -14887,17 +14577,7 @@
         "frameId": "snowman",
         "sourceFile": "11_Snowman.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/11_Snowman.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:spicy_mood",
@@ -14905,7 +14585,7 @@
       "category": "surprises",
       "title": "Spicy Devil",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": true,
@@ -14921,17 +14601,7 @@
         "frameId": "spicy_mood",
         "sourceFile": "04_Spicy_Devil.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/04_Spicy_Devil.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:sweet_dreams",
@@ -15031,7 +14701,7 @@
       "category": "surprises",
       "title": "White Flag",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 80,
         "plusOnly": false,
@@ -15047,17 +14717,7 @@
         "frameId": "white_flag",
         "sourceFile": "42_White_Flag.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/42_White_Flag.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:witch_cauldron",
@@ -15065,7 +14725,7 @@
       "category": "surprises",
       "title": "Witch Cauldron",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 120,
         "plusOnly": true,
@@ -15081,17 +14741,7 @@
         "frameId": "witch_cauldron",
         "sourceFile": "03_Witch_Cauldron.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/03_Witch_Cauldron.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:wrapped_gift",
@@ -15099,7 +14749,7 @@
       "category": "surprises",
       "title": "Wrapped Gift",
       "description": "Pay per send. Preview and replay are free.",
-      "status": "active",
+      "status": "retired",
       "seed": {
         "price": 150,
         "plusOnly": false,
@@ -15115,17 +14765,7 @@
         "frameId": "wrapped_gift",
         "sourceFile": "38_Wrapped_Gift.webp"
       },
-      "art": {
-        "file": "burrow-webp/surprise-room/38_Wrapped_Gift.webp",
-        "width": 768,
-        "height": 768,
-        "bounds": [
-          0,
-          0,
-          768,
-          768
-        ]
-      }
+      "art": null
     },
     {
       "id": "surprise:you_got_this",
@@ -24319,6 +23959,908 @@
           26,
           625,
           167
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_bedazzled",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Bedazzled",
+      "description": "Send your head cutout and voice with Bedazzled.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/01-bedazzled.webp",
+        "ordinal": 1
+      },
+      "metadata": {
+        "artOrdinal": 1,
+        "frameId": "head_bedazzled",
+        "animationId": 10,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/01-bedazzled.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_holo_crush",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Holo Crush",
+      "description": "Send your head cutout and voice with Holo Crush.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/02-holo-crush.webp",
+        "ordinal": 2
+      },
+      "metadata": {
+        "artOrdinal": 2,
+        "frameId": "head_holo_crush",
+        "animationId": 11,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/02-holo-crush.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_disco_bae",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Disco Bae",
+      "description": "Send your head cutout and voice with Disco Bae.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/03-disco-bae.webp",
+        "ordinal": 3
+      },
+      "metadata": {
+        "artOrdinal": 3,
+        "frameId": "head_disco_bae",
+        "animationId": 12,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/03-disco-bae.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_charm_drop",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Charm Drop",
+      "description": "Send your head cutout and voice with Charm Drop.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/04-charm-drop.webp",
+        "ordinal": 4
+      },
+      "metadata": {
+        "artOrdinal": 4,
+        "frameId": "head_charm_drop",
+        "animationId": 13,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/04-charm-drop.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_starfall",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Starfall",
+      "description": "Send your head cutout and voice with Starfall.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/05-starfall.webp",
+        "ordinal": 5
+      },
+      "metadata": {
+        "artOrdinal": 5,
+        "frameId": "head_starfall",
+        "animationId": 14,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/05-starfall.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_gem_reveal",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Gem Reveal",
+      "description": "Send your head cutout and voice with Gem Reveal.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/06-gem-reveal.webp",
+        "ordinal": 6
+      },
+      "metadata": {
+        "artOrdinal": 6,
+        "frameId": "head_gem_reveal",
+        "animationId": 15,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/06-gem-reveal.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_gloss_pass",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Gloss Pass",
+      "description": "Send your head cutout and voice with Gloss Pass.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/07-gloss-pass.webp",
+        "ordinal": 7
+      },
+      "metadata": {
+        "artOrdinal": 7,
+        "frameId": "head_gloss_pass",
+        "animationId": 16,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/07-gloss-pass.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_pov_you_miss_me",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "POV: You Miss Me",
+      "description": "Send your head cutout and voice with POV: You Miss Me.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/08-pov-you-miss-me.webp",
+        "ordinal": 8
+      },
+      "metadata": {
+        "artOrdinal": 8,
+        "frameId": "head_pov_you_miss_me",
+        "animationId": 17,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/08-pov-you-miss-me.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_reaction_stack",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Reaction Stack",
+      "description": "Send your head cutout and voice with Reaction Stack.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/09-reaction-stack.webp",
+        "ordinal": 9
+      },
+      "metadata": {
+        "artOrdinal": 9,
+        "frameId": "head_reaction_stack",
+        "animationId": 18,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/09-reaction-stack.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_cuteness_overload",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Cuteness Overload",
+      "description": "Send your head cutout and voice with Cuteness Overload.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/10-cuteness-overload.webp",
+        "ordinal": 10
+      },
+      "metadata": {
+        "artOrdinal": 10,
+        "frameId": "head_cuteness_overload",
+        "animationId": 19,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/10-cuteness-overload.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_side_quest",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Side Quest",
+      "description": "Send your head cutout and voice with Side Quest.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/11-side-quest.webp",
+        "ordinal": 11
+      },
+      "metadata": {
+        "artOrdinal": 11,
+        "frameId": "head_side_quest",
+        "animationId": 20,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/11-side-quest.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_photo_booth_fail",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Photo Booth Fail",
+      "description": "Send your head cutout and voice with Photo Booth Fail.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/12-photo-booth-fail.webp",
+        "ordinal": 12
+      },
+      "metadata": {
+        "artOrdinal": 12,
+        "frameId": "head_photo_booth_fail",
+        "animationId": 21,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/12-photo-booth-fail.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_heart_catch",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Heart Catch",
+      "description": "Send your head cutout and voice with Heart Catch.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/13-heart-catch.webp",
+        "ordinal": 13
+      },
+      "metadata": {
+        "artOrdinal": 13,
+        "frameId": "head_heart_catch",
+        "animationId": 22,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/13-heart-catch.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_pillow_peek",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Pillow Peek",
+      "description": "Send your head cutout and voice with Pillow Peek.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/14-pillow-peek.webp",
+        "ordinal": 14
+      },
+      "metadata": {
+        "artOrdinal": 14,
+        "frameId": "head_pillow_peek",
+        "animationId": 23,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/14-pillow-peek.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_peace_offering",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Peace Offering",
+      "description": "Send your head cutout and voice with Peace Offering.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/15-peace-offering.webp",
+        "ordinal": 15
+      },
+      "metadata": {
+        "artOrdinal": 15,
+        "frameId": "head_peace_offering",
+        "animationId": 24,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/15-peace-offering.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_good_morning",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Good Morning",
+      "description": "Send your head cutout and voice with Good Morning.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/16-good-morning.webp",
+        "ordinal": 16
+      },
+      "metadata": {
+        "artOrdinal": 16,
+        "frameId": "head_good_morning",
+        "animationId": 25,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/16-good-morning.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_santa_side_quest",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Santa Side Quest",
+      "description": "Send your head cutout and voice with Santa Side Quest.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/17-santa-side-quest.webp",
+        "ordinal": 17
+      },
+      "metadata": {
+        "artOrdinal": 17,
+        "frameId": "head_santa_side_quest",
+        "animationId": 26,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/17-santa-side-quest.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_tree_topper",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Tree Topper",
+      "description": "Send your head cutout and voice with Tree Topper.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/18-tree-topper.webp",
+        "ordinal": 18
+      },
+      "metadata": {
+        "artOrdinal": 18,
+        "frameId": "head_tree_topper",
+        "animationId": 27,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/18-tree-topper.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_sleigh_mode",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Sleigh Mode",
+      "description": "Send your head cutout and voice with Sleigh Mode.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/19-sleigh-mode.webp",
+        "ordinal": 19
+      },
+      "metadata": {
+        "artOrdinal": 19,
+        "frameId": "head_sleigh_mode",
+        "animationId": 28,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/19-sleigh-mode.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_roll_model",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Roll Model",
+      "description": "Send your head cutout and voice with Roll Model.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/20-roll-model.webp",
+        "ordinal": 20
+      },
+      "metadata": {
+        "artOrdinal": 20,
+        "frameId": "head_roll_model",
+        "animationId": 29,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/20-roll-model.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_gratitude_receipt",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Gratitude Receipt",
+      "description": "Send your head cutout and voice with Gratitude Receipt.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/21-gratitude-receipt.webp",
+        "ordinal": 21
+      },
+      "metadata": {
+        "artOrdinal": 21,
+        "frameId": "head_gratitude_receipt",
+        "animationId": 30,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/21-gratitude-receipt.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
+        ]
+      }
+    },
+    {
+      "id": "surprise:head_cake_jump_scare",
+      "type": "surprise",
+      "category": "surprises",
+      "title": "Cake Jump Scare",
+      "description": "Send your head cutout and voice with Cake Jump Scare.",
+      "status": "active",
+      "seed": {
+        "price": 200,
+        "plusOnly": false,
+        "tradable": false
+      },
+      "tags": [
+        "burrow",
+        "surprise"
+      ],
+      "asset": {
+        "renderer": "bundled",
+        "artCategory": "surprises",
+        "file": "burrow-webp/surprise-room/animation-images/22-cake-jump-scare.webp",
+        "ordinal": 22
+      },
+      "metadata": {
+        "artOrdinal": 22,
+        "frameId": "head_cake_jump_scare",
+        "animationId": 31,
+        "headCutout": true,
+        "mediaVersion": 2
+      },
+      "art": {
+        "file": "burrow-webp/surprise-room/animation-images/22-cake-jump-scare.webp",
+        "width": 256,
+        "height": 256,
+        "bounds": [
+          0,
+          0,
+          256,
+          256
         ]
       }
     }

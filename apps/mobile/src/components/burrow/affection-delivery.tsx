@@ -70,11 +70,11 @@ export function AffectionDelivery({ sender, recipient, type, phase, deliveryId, 
   const status = phase === 'ready' ? 'Ready to send' : phase === 'sending'
     ? `Your ${AFFECTION_COPY[type].label} is on its way` : `${AFFECTION_COPY[type].label} sent`;
   return <View style={styles.panel}>
-    <Text style={styles.caption}>Across the distance</Text>
     <View style={styles.row}>
       <Avatar person={sender} otherUserId={recipient?.id} fallback="You" size={avatarSize}/>
       <View style={styles.trail} onLayout={event => setTrailWidth(event.nativeEvent.layout.width)}
         accessible accessibilityLabel={phase === 'sending' ? 'Affection travelling to your person' : 'A path between you and your person'}>
+        <Text style={styles.caption} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.75}>Across the distance</Text>
         <Svg width="100%" height={70} viewBox={`0 0 ${trailWidth} 70`} pointerEvents="none">
           <Line x1={4} y1={35} x2={trailWidth - 14} y2={35} stroke="#FFF9F4" strokeWidth={6} strokeDasharray="1 13" strokeLinecap="round"/>
           <Line x1={trailWidth - 20} y1={35} x2={trailWidth - 12} y2={35} stroke="#FFF9F4" strokeWidth={3}/>
@@ -97,7 +97,7 @@ export function AffectionDelivery({ sender, recipient, type, phase, deliveryId, 
 
 const styles = StyleSheet.create({
   panel: { width: '100%', alignItems: 'center', gap: 12 },
-  caption: { color: '#FFF8F5', fontSize: 17, fontWeight: '500' },
+  caption: { position: 'absolute', left: 0, right: 0, bottom: 43, color: '#FFF8F5', fontSize: 15, lineHeight: 22, fontWeight: '700', textAlign: 'center' },
   row: { width: '100%', flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
   person: { alignItems: 'center', gap: 5 },
   avatarShell: { borderWidth: 4, borderColor: '#FFF9F4', overflow: 'hidden', justifyContent: 'center', alignItems: 'center', backgroundColor: '#E9ADA9' },

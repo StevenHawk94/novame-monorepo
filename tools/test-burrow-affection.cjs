@@ -21,10 +21,10 @@ test('all six Affection icons use the replacement WebPs with exact filename casi
   assert.doesNotMatch(hub,/MissYouIcon|react-native-svg/,'legacy SVG must not override the new Miss You icon');
 });
 
-function harness(type = 'kiss') {
+function harness(type = 'kiss', initialAppState = 'active') {
   const h = hooks(), time = clock(), calls = [], hapticCalls = [], springs = [];
   let handlers, appListener, tick, focused = true, status = 'ready', done = 0;
-  const app = { currentState: 'active', addEventListener: (_name, fn) => {
+  const app = { currentState: initialAppState, addEventListener: (_name, fn) => {
     appListener = fn; return { remove() {} };
   } };
   const jsx = (kind, props) => ({ type: kind, props });
@@ -80,9 +80,9 @@ function harness(type = 'kiss') {
     return find(node.props?.children, label);
   }
   const labels = {
-    hug: 'Press and hold until the hearts meet', spicy: 'Tap ten times', cuddle: 'Sway left and right ten times',
+    hug: 'Press and hold until the hearts meet', spicy: 'Tap 10 times', cuddle: 'Sway the heart left and right',
     gratitude: 'Pinch two fingers in and hold', kiss: 'Spread two fingers apart and hold',
-    miss_you: 'Draw a heart in one stroke',
+    miss_you: 'Draw in one stroke from the dot.',
   };
   return {
     calls, hapticCalls, springs, motion, heartPoints: HEART_TRACE_POINTS, kissArtScale, cuddleFill, hugArtPose, render, done: () => done, setStatus(value) { status = value; }, handlers: () => handlers,
@@ -99,8 +99,13 @@ function harness(type = 'kiss') {
       assert.ok(node); node.props.onAccessibilityAction();
     },
     tapSpark() { const node = find(render(), 'Tap to add a spark'); assert.ok(node); node.props.onPress(); },
+    sparkPress() { const node = find(render(), 'Tap to add a spark'); assert.ok(node); return node.props.onPress; },
+    accessiblePress() { const node = find(render(), `${labels[type]}. Gesture area.`); assert.ok(node); return node.props.onAccessibilityAction; },
+    appState(value) { app.currentState = value; appListener(value); },
     background() { app.currentState = 'background'; appListener('background'); },
     blur() { focused = false; render(); },
+    focus() { focused = true; render(); },
+    unmount: h.unmount,
   };
 }
 
@@ -119,18 +124,58 @@ function hasComponent(node, name) {
 
 test('each card keeps its heading, instruction and footer visible', () => {
   const copy = {
-    kiss: ['Make Your Kiss Bigger', 'Spread two fingers apart and hold', 'Hold for 3 seconds'],
-    hug: ['Hold Your Hug Close', 'Press and hold until the hearts meet', 'Hold for 3 seconds'],
-    spicy: ['Turn Up the Heat', 'Tap ten times', 'Sends on the 10th tap'],
-    cuddle: ['Rock It Into a Cuddle', 'Sway left and right ten times', 'Sends after the tenth sway'],
-    gratitude: ['Bring Your Thanks Together', 'Pinch two fingers in and hold', 'Hold for 3 seconds'],
-    miss_you: ['Trace the Distance Closed', 'Draw a heart in one stroke', 'Lift to send when complete'],
+    kiss: ['Make the kiss bigger', 'Spread two fingers apart and hold', 'Hold for 3 seconds'],
+    hug: ['Pull them close', 'Press and hold until the hearts meet', 'Hold for 3 seconds'],
+    spicy: ['Turn up the heat', 'Tap 10 times', 'Sends on the 10th tap'],
+    cuddle: ['Fill the heart', 'Sway the heart left and right', 'Sends on the 10th swipe'],
+    gratitude: ['Grow the heart', 'Pinch two fingers in and hold', 'Hold for 3 seconds'],
+    miss_you: ['Draw a heart', 'Draw in one stroke from the dot.', 'Lift your finger to send'],
   };
   for (const [type, captions] of Object.entries(copy)) {
     const h = harness(type);
     const text = renderedText(h.render());
     for (const caption of captions) assert.ok(text.includes(caption), `${type}: ${caption}`);
   }
+});
+
+for (const initial of [null, 'inactive', 'background']) test(`Spice accepts native taps after ${initial} becomes active without a parent render`, () => {
+  const h = harness('spicy', initial), press = h.sparkPress();
+  h.appState('active');
+  for (let i = 0; i < 10; i++) press();
+  h.advance(80);
+  assert.equal(h.calls.length, 1);assert.equal(h.calls[0].taps, 10);h.unmount();
+});
+
+test('Spice resumes after an inactive render; the existing native callback can count ten taps', () => {
+  const h = harness('spicy'), press = h.sparkPress();
+  h.appState('inactive');h.render();h.appState('active');
+  for (let i = 0; i < 10; i++) press();
+  h.advance(80);assert.equal(h.calls.length, 1);assert.equal(h.calls[0].taps, 10);h.unmount();
+});
+
+for (const type of ['hug','spicy','cuddle','gratitude','kiss','miss_you']) test(`${type} foreground enables the existing accessible input without relying on a render`, () => {
+  const h = harness(type, 'inactive'), activate = h.accessiblePress();
+  h.appState('active');activate();h.advance(3000);
+  assert.equal(h.calls.length, 1);assert.ok(h.calls[0].assistedHoldMs >= 3000);h.unmount();
+});
+
+test('foreground cannot enable a blurred or unmounted Spice callback', () => {
+  const h = harness('spicy'), press = h.sparkPress();h.blur();h.appState('active');
+  for (let i = 0; i < 10; i++) press();h.advance(1000);assert.equal(h.calls.length, 0);
+  h.focus();const activePress = h.sparkPress();h.unmount();h.appState('active');
+  for (let i = 0; i < 10; i++) activePress();h.advance(1000);assert.equal(h.calls.length, 0);
+});
+
+test('inactive and active in one batch cancels the old hold, then accepts a fresh hold', () => {
+  const h = harness('hug');h.render();h.handlers().onPanResponderGrant({nativeEvent:{touches:[{}]}});h.advance(2000);
+  h.appState('inactive');h.appState('active');h.advance(4000);assert.equal(h.calls.length, 0);
+  h.handlers().onPanResponderGrant({nativeEvent:{touches:[{}]}});h.advance(3000);assert.equal(h.calls.length, 1);h.unmount();
+});
+
+test('Spice foreground starts a fresh count instead of sending the interrupted partial gesture', () => {
+  const h = harness('spicy'), press = h.sparkPress();for (let i = 0; i < 8; i++) press();
+  h.appState('inactive');h.render();h.appState('active');press();h.advance(200);assert.equal(h.calls.length, 0);
+  for (let i = 0; i < 9; i++) press();h.advance(80);assert.equal(h.calls.length, 1);assert.equal(h.calls[0].taps, 10);h.unmount();
 });
 
 test('all six first-use demos share supplied finger.webp, preserving aspect and mirrored two-finger poses',()=>{
@@ -155,7 +200,7 @@ test('sending keeps the final gesture card in place during delivery', () => {
   h.render();
   h.setStatus('sending');
   const text = renderedText(h.render());
-  assert.match(text, /Make Your Kiss Bigger/);
+  assert.match(text, /Make the kiss bigger/);
   assert.doesNotMatch(text, /Kiss Sent|Sending/);
 });
 
@@ -402,4 +447,17 @@ test('Miss You sends only after a one-stroke heart is finished and lifted', () =
   assert.equal(h.calls.length, 1);
   assert.equal(h.calls[0].pathPoints, h.heartPoints.length);
   assert.ok(h.hapticCalls.filter(value => value === 'selection').length >= 10);
+});
+
+test('actual gesture retains one full-card prepared Sent layer across transit and measures the real icon slot',()=>{
+ const h=harness('spicy'),nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
+ const visual=t=>nodes(t).find(n=>n.type?.name==='AffectionSentVisual');
+ assert.equal(visual(h.render()),undefined,'ordinary gesture entry does not mount particles');
+ h.setStatus('sending');const warm=visual(h.render());assert.equal(warm.props.active,false);assert.equal(warm.props.source,undefined);
+ h.setStatus('sent');let tree=h.render();assert.equal(visual(tree).type,warm.type);assert.equal(tree.props.children[1],visual(tree),'canvas is full card, outside the small success slot');
+ const content=nodes(tree).find(n=>n.props.style?.justifyContent==='space-between'&&n.props.onLayout);
+ assert.ok(content);content.props.onLayout({nativeEvent:{layout:{x:20,y:26,width:350,height:310}}});
+ const slot=nodes(tree).find(n=>n.props.style?.height==='38%');slot.props.onLayout({nativeEvent:{layout:{x:0,y:20,width:350,height:118}}});
+ tree=h.render();assert.equal(visual(tree).props.active,true);assert.deepEqual(JSON.parse(JSON.stringify(visual(tree).props.source)),{x:195,y:105});
+ h.unmount();
 });

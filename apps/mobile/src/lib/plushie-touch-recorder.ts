@@ -3,12 +3,13 @@ import {TOUCH_RULES,touchDuration,validateTouchClip,createTouchCounter,countTouc
 export type TouchRecordingCheckpoint={version:TouchVersion;started:boolean;elapsedMs:number;touches:number;events:TouchEvent[]};
 export function validTouchCheckpoint(value:unknown):value is TouchRecordingCheckpoint {
  const v=value as TouchRecordingCheckpoint;
- if(!v||![1,2,3].includes(v.version)||typeof v.started!=='boolean'||!Number.isSafeInteger(v.elapsedMs)||v.elapsedMs<0||v.elapsedMs>touchDuration(v.version)
+ if(!v||![1,2,3,4].includes(v.version)||typeof v.started!=='boolean'||!Number.isSafeInteger(v.elapsedMs)||v.elapsedMs<0||v.elapsedMs>touchDuration(v.version)
   ||!Array.isArray(v.events)||v.events.length>TOUCH_RULES.maxEvents-1||!Number.isSafeInteger(v.touches)||v.touches<0||v.touches>999)return false;
  if(!v.started)return v.elapsedMs===0&&v.touches===0&&v.events.length===0;
  if(!v.events.length||!Array.isArray(v.events.at(-1))||v.events.at(-1)![0]>v.elapsedMs)return false;
  // Validation-only action permits a zero-count partial locally; it is never
  // stored or sent. The unchanged wire validator checks coordinates/order.
+ if(v.version===4)return validateTouchClip({version:4,durationMs:30000,touches:v.touches,events:v.events},true);
  return validateTouchClip({version:v.version,durationMs:touchDuration(v.version),touches:v.touches||1,
   events:v.touches?v.events:[...v.events,[v.elapsedMs,4,0,0,0]]});
 }
@@ -37,13 +38,15 @@ export function createTouchRecorder(checkpoint?:TouchRecordingCheckpoint|null,ve
    // Reserve room for held-finger cancellations. Drop excess sampling, not
    // the full clip duration, if the bounded event/JSONB budget is reached.
    const room=events.length<TOUCH_RULES.maxEvents-8&&bytes<TOUCH_RULES.maxBytes-1024;
-   if(k>=4){if(count<999&&room){append([t,k,0,0,0]);count++;}return;}
-   if(k===0){if(!room||held.has(id)||held.size>=2||count>=999)return;
+   if(k===4||k===5){if((version===4||count<999)&&room){append([t,k,0,0,0]);count++;}return;}
+   if(k===0){if(!room||held.has(id)||held.size>=2||(version<4&&count>=999))return;
     const slot=[0,1].find(n=>![...held.values()].some(v=>v.slot===n))!;
     held.set(id,{slot,x,y,last:t});append([t,0,slot,x,y]);return;}
-   const h=held.get(id);if(!h)return;h.x=x;h.y=y;
+   const h=held.get(id);if(!h)return;
+   if(k===6||k===7){if(version===4&&room)append([t,k,h.slot,x,y]);return;}
+   h.x=x;h.y=y;
    if(k===1){if(!room||t-h.last<TOUCH_RULES.sampleMs)return;h.last=t;append([t,1,h.slot,x,y]);}
-   else {const end=k===2&&count>=999?3:k;append([t,end,h.slot,x,y]);held.delete(id);if(end===2)count++;}
+   else {const end=version<4&&k===2&&count>=999?3:k;append([t,end,h.slot,x,y]);held.delete(id);if(end===2)count++;}
   },
   elapsed(now:number){return start===null?0:at(now-start);},
   advance(elapsed:number){if(start!==null){advanceTouchCounter(counter,at(elapsed));}},

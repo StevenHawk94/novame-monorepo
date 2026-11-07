@@ -2,7 +2,7 @@
   "expo": {
     "name": "Burrow",
     "slug": "novame-mobile",
-    "version": "1.0.29",
+    "version": "1.0.31",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "novame",
@@ -38,7 +38,7 @@
         "backgroundColor": "#3f150b"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": true,
+      "predictiveBackGestureEnabled": false,
       "permissions": [
         "android.permission.RECORD_AUDIO",
         "android.permission.POST_NOTIFICATIONS",
@@ -86,6 +86,8 @@
           }
         }
       ],
+      "./plugins/with-android-autolink-inputs",
+      "./plugins/with-android-card-motion",
       "./plugins/with-android-r8-optimization",
       [
         "@react-native-google-signin/google-signin",

@@ -1,0 +1,211 @@
+{
+  "date": "2026-11-06",
+  "authorization": "User explicitly requested production migration 311 and deployment of all pending API/Admin updates.",
+  "status": "production_verified",
+  "database": {
+    "bucketMime": [
+      "image/webp",
+      "image/jpeg",
+      "audio/mp4"
+    ],
+    "catalogRelease": "cb024aedc3e040681bc8c514eeb5294c706b34f433b98ed600cb9a8d725d275e",
+    "latest": "20261105000311",
+    "legacyPaidPendingPreserved": 0,
+    "legacyVisible": 0,
+    "newActiveProducts": 22,
+    "newFunctions": [
+      {
+        "definitionMd5": "1f692bbe3dc93fd0e701200084faee76",
+        "name": "burrow_surprise_head_status_v2"
+      },
+      {
+        "definitionMd5": "6dfbc875132bbf96604bcd5fe179ecd9",
+        "name": "pay_burrow_surprise_head_v2"
+      },
+      {
+        "definitionMd5": "85bfb965661495d934af7a06e7b28102",
+        "name": "prepare_burrow_surprise_head_v2"
+      },
+      {
+        "definitionMd5": "4bb8321058aa530f19e4b42e80314b86",
+        "name": "retire_legacy_surprise_history_v2"
+      }
+    ],
+    "oldHistoryRetired": 6,
+    "protectedTables": 186,
+    "registered": "20261105000311",
+    "sha256": "4dc8ce56ec18be04284fd72eda468e084e2907d7895b8d5a58fb11c5a8a65665",
+    "supportProducts": 557,
+    "independentReadOnlyVerification": true,
+    "existingFunctionsSettingsAndPermissionsPreserved": true,
+    "protectedDataProjectionUnchanged": true,
+    "clientShopSupport": {
+      "versions": 16,
+      "currentRelease": "cb024aedc3e040681bc8c514eeb5294c706b34f433b98ed600cb9a8d725d275e",
+      "currentProducts": 557,
+      "readOnly": true
+    },
+    "realTransactionSmokeTests": false,
+    "legacyMediaDisposal": "Existing scheduled Surprise cleanup. Production history rows were marked retired; no manual cleanup was invoked."
+  },
+  "vercel": {
+    "api": {
+      "id": "dpl_Ayh6SEjHNbLo1hhUX3vSp19SqZA8",
+      "url": "novame-monorepo-c5le8hz9w-soulsayit.vercel.app",
+      "files": 300,
+      "delta": {
+        "changed": [
+          "apps/api/src/app/api/cron/surprise-cleanup/route.js",
+          "apps/api/src/app/api/vnext/surprise/route.js",
+          "apps/api/src/lib/burrow-surprise.mjs",
+          "packages/domain/src/generated/shop-catalog-release.json"
+        ],
+        "added": [],
+        "removed": []
+      },
+      "domain": "https://api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/surprise",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/surprise",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/cron/surprise-cleanup",
+          "status": 401
+        }
+      ],
+      "verifiedAt": "2026-11-06T13:31:19.186Z",
+      "unchangedCronCount": 10,
+      "previousDeployment": {
+        "id": "dpl_81AuV1pDYUyCpSgzidKDqngH4Cuw",
+        "url": "novame-monorepo-1kcklyjyc-soulsayit.vercel.app"
+      }
+    },
+    "admin": {
+      "id": "dpl_7Euz5TBR5AMHNciVWHP27JtLP5W6",
+      "url": "novame-monorepo-admin-jr9en0rvg-soulsayit.vercel.app",
+      "files": 971,
+      "delta": {
+        "changed": [
+          "apps/admin/src/generated/shop-art.json",
+          "packages/domain/src/generated/shop-catalog-release.json"
+        ],
+        "added": [
+          "apps/admin/public/shop-art/0e70e09692a15f60399db3ce.webp",
+          "apps/admin/public/shop-art/1850e4cae75068f81fc6d00f.webp",
+          "apps/admin/public/shop-art/36a4a226f480568dbe6f6e1a.webp",
+          "apps/admin/public/shop-art/5b1d9a173668824724540ff6.webp",
+          "apps/admin/public/shop-art/66a77a55fb95d98a9a449ba0.webp",
+          "apps/admin/public/shop-art/6b048a99fd48d5c822557ce7.webp",
+          "apps/admin/public/shop-art/6c142313a8502df1b48a66f1.webp",
+          "apps/admin/public/shop-art/6c7eb4e8b95e4d46e6dcf951.webp",
+          "apps/admin/public/shop-art/7def8c9ac1aa13ddea565c04.webp",
+          "apps/admin/public/shop-art/7e909f1c38aabf6fda046539.webp",
+          "apps/admin/public/shop-art/8262a43170769885fb33fc9e.webp",
+          "apps/admin/public/shop-art/9071a9128a3901f851125bbe.webp",
+          "apps/admin/public/shop-art/9c78e309e08ccf83d1c19411.webp",
+          "apps/admin/public/shop-art/a121837bf662f9f93a0a94d9.webp",
+          "apps/admin/public/shop-art/abd07393b9c458f0b0fa9af2.webp",
+          "apps/admin/public/shop-art/aee4a8a78556e363315c01e7.webp",
+          "apps/admin/public/shop-art/b25ccc9a6dda99df243cadef.webp",
+          "apps/admin/public/shop-art/b63ab98692097d5f38823f21.webp",
+          "apps/admin/public/shop-art/b92e28275abb6b4170ea48c9.webp",
+          "apps/admin/public/shop-art/c3548644b81757c0674a29e0.webp",
+          "apps/admin/public/shop-art/c3ea5fac330efbe2aef1797c.webp",
+          "apps/admin/public/shop-art/f353a0eac28ca0564cfe61a8.webp"
+        ],
+        "removed": [
+          "apps/admin/public/shop-art/02df165dc8245ab75d06de59.webp",
+          "apps/admin/public/shop-art/063e9200e9e9c220a563ef9e.webp",
+          "apps/admin/public/shop-art/08cf8ab83cca6a730f2a42a4.webp",
+          "apps/admin/public/shop-art/0cb7df4ed906b5030526bfc5.webp",
+          "apps/admin/public/shop-art/11dec7ce000f1f2c4210a232.webp",
+          "apps/admin/public/shop-art/1c57926925a70a473d7fdf38.webp",
+          "apps/admin/public/shop-art/1d79b5640eb227dd80797aba.webp",
+          "apps/admin/public/shop-art/2902a4111244760d77f24610.webp",
+          "apps/admin/public/shop-art/316fa931861cb614c854d7f3.webp",
+          "apps/admin/public/shop-art/3f01b776022ec6d58e78512c.webp",
+          "apps/admin/public/shop-art/43653dab47369c36e68e17c3.webp",
+          "apps/admin/public/shop-art/6043069a5572ac03ce3faa40.webp",
+          "apps/admin/public/shop-art/61067bb274a098a37a486b4b.webp",
+          "apps/admin/public/shop-art/69aef0633c071aaa55697e44.webp",
+          "apps/admin/public/shop-art/6d95bc35db10d32d3c63ac99.webp",
+          "apps/admin/public/shop-art/7cf8e86ed8ab8030f9cbccd9.webp",
+          "apps/admin/public/shop-art/7e5565861fff62f4de6f602e.webp",
+          "apps/admin/public/shop-art/82bfe30a9754f428c7466ed8.webp",
+          "apps/admin/public/shop-art/8e8d30713aafdad2d3d9ebe1.webp",
+          "apps/admin/public/shop-art/97733e1a7fe369fa01da3798.webp",
+          "apps/admin/public/shop-art/98b42f73271e08da7bf989d3.webp",
+          "apps/admin/public/shop-art/9aebf739a89571439bf5ea76.webp",
+          "apps/admin/public/shop-art/a20319a8a03de77027826bdc.webp",
+          "apps/admin/public/shop-art/aeaffbf014f8c36e9c4110d2.webp",
+          "apps/admin/public/shop-art/ba2c4a00971359615a854993.webp",
+          "apps/admin/public/shop-art/bc7c413975c5e01e6a78899c.webp",
+          "apps/admin/public/shop-art/bd8699f254d639e22671224c.webp",
+          "apps/admin/public/shop-art/d60b7c47670b9d5e56dc7e16.webp",
+          "apps/admin/public/shop-art/dd8ede44a614799fd7190d71.webp",
+          "apps/admin/public/shop-art/e4b2c94f983624dc98efdf15.webp",
+          "apps/admin/public/shop-art/e72e21d0217714aec25576bb.webp",
+          "apps/admin/public/shop-art/eb1d11b6c39cd79c017ed2e2.webp",
+          "apps/admin/public/shop-art/ecb6df0cc1ff2a8be37839ed.webp",
+          "apps/admin/public/shop-art/f6343ea6a162c69f9088dc26.webp",
+          "apps/admin/public/shop-art/fbaf2f7c46ddf461e32fadd4.webp",
+          "apps/admin/public/shop-art/ff87a0a828a38808832b57f9.webp"
+        ]
+      },
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "checks": [
+        {
+          "endpoint": "/admin/login",
+          "status": 200
+        }
+      ],
+      "verifiedAt": "2026-11-06T13:32:31.225Z",
+      "liveNewArtVerified": 22,
+      "previousDeployment": {
+        "id": "dpl_4p1vxgrfawPUQ8uNEk6DSEZujK6P",
+        "url": "novame-monorepo-admin-b2bbhy57o-soulsayit.vercel.app"
+      }
+    },
+    "candidateSourceTreesVerifiedBeforePromotion": true,
+    "sourceScope": "All pending API/Admin runtime differences and generated Shop release metadata. Existing production dependencies and mobile-only files stayed outside the release delta."
+  },
+  "validation": {
+    "domainIsolation": {
+      "tests": 2115,
+      "pass": 2115,
+      "fail": 0
+    },
+    "mobileTypecheck": "passed",
+    "catalogCheck": "passed",
+    "focused": {
+      "tests": 38,
+      "pass": 38,
+      "fail": 0
+    },
+    "isolatedMigration311": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0
+    },
+    "isolatedProductionGuardAndReadOnlyVerification": {
+      "tests": 6,
+      "pass": 6,
+      "fail": 0
+    },
+    "testFixtureCorrection": "Assign distinct send timestamps for order-sensitive assertions. now() is transaction-stable and previously made UUID ties random."
+  },
+  "mobile": {
+    "newNativeBuildRequired": true,
+    "storeOrOTAReleasePerformed": false,
+    "previousDeviceValidation": "tools/reports/surprise-head-collection-2026-11-06.json"
+  }
+}

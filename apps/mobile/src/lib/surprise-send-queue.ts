@@ -1,10 +1,11 @@
 import { useSyncExternalStore } from 'react';
+import {surpriseAnimationId,isSurpriseAnimationId} from '@novame/domain';
 import { AppState } from 'react-native';
 import { storage } from './storage';
 import { kSurpriseOutbox } from '@/shared/storage/keys';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { apiClient } from './api';
-import { sendSurprise, saveSurpriseDraft, readSurpriseDraft, releaseSurpriseFile, type SurpriseDraft } from './surprise-api';
+import { sendSurprise, saveSurpriseDraft, readSurpriseDraft, releaseSurpriseFile, normalizeSurpriseDraftFiles, type SurpriseDraft } from './surprise-api';
 import { uploadSurpriseInBackground, clearConfirmedSurpriseUploads } from './surprise-send-transport';
 import { rememberSurprises } from './surprise-history-cache';
 import { keepSentSurpriseMedia } from './surprise-media-cache';
@@ -30,7 +31,7 @@ function hydrate(){
   const user=sessionUserId();if(user===loadedFor)return;loadedFor=user;jobs=[];
   try{const saved=JSON.parse(storage.getString(kSurpriseOutbox.name)||'[]');
     if(Array.isArray(saved))jobs=saved.filter(j=>j?.draft?.userId===user&&typeof j.draft.key==='string'&&typeof j.queuedAt==='number')
-      .map(j=>({...j,state:j.state==='sending'?'queued':j.state}));
+      .map(j=>({...j,draft:normalizeSurpriseDraftFiles(j.draft),state:j.state==='sending'?'queued':j.state}));
   }catch{}
   jobs.forEach(project);
 }
@@ -55,8 +56,10 @@ export function setSurpriseDeliveryContext(next:Context|null){
 const scopeOrEmpty=(value:Context|null)=>value?scope(value):'';
 /** Persist intent before acknowledging it. Project spending, never fake a server receipt. */
 export function enqueueSurprise(draft:SurpriseDraft){
+  if(draft.animationId!==undefined&&!isSurpriseAnimationId(draft.animationId))throw Error('invalid_request');
   hydrate();if(!context||!matchesContext({draft} as SurpriseSendJob)||!draft.locked||!draft.photoUri||!draft.audioUri)throw Error('pair_changed');
   const previous=jobs.find(j=>j.draft.key===draft.key);
+  if(previous&&previous.draft.animationId!==draft.animationId)throw Error('idempotency_conflict');
   if(previous){if(previous.state==='failed')change(draft.key,{state:'queued',error:undefined,reason:undefined});}
   else{
     if(jobs.filter(j=>j.state!=='sent').length>=20)throw Error('outbox_full');
@@ -93,8 +96,9 @@ export function resumeSurpriseOutbox():Promise<void>{
       try{
         change(job.draft.key,{state:'sending',error:undefined});
         // Lost acknowledgements recover cheaply, without rereading/reuploading media.
-        const status=await withDeadline(apiClient.get<{committed:boolean;paid?:boolean;id?:string;sentAt?:string;wallet?:{balance:number;version:number};coinState?:CoinWalletState}>(`/api/vnext/surprise?key=${encodeURIComponent(job.draft.key)}&partnerId=${encodeURIComponent(job.draft.partnerId)}&pairVersion=${encodeURIComponent(job.draft.pairVersion)}`));
+        const status=await withDeadline(apiClient.get<{committed:boolean;paid?:boolean;id?:string;sentAt?:string;animationVersion?:number;headVersion?:number;wallet?:{balance:number;version:number};coinState?:CoinWalletState}>(`/api/vnext/surprise?key=${encodeURIComponent(job.draft.key)}&partnerId=${encodeURIComponent(job.draft.partnerId)}&pairVersion=${encodeURIComponent(job.draft.pairVersion)}${(job.draft.animationId??0)>=10?'&head=1':''}`));
         if(!current())return;
+        if(!status.committed&&((job.draft.animationId??0)>=10?status.headVersion!==1:job.draft.animationId!==undefined&&status.animationVersion!==1))throw Error('surprise_animation_unavailable');
         const paid=(receipt:{wallet?:{balance:number;version:number};coinState?:CoinWalletState})=>{
           if(!current())return;
           change(job.draft.key,{paid:true});settleCoinSpend(spendKey(job.draft),receipt.wallet,receipt.coinState);
@@ -114,7 +118,7 @@ export function resumeSurpriseOutbox():Promise<void>{
         try{await keepSentSurpriseMedia(job.draft.userId,job.draft.pairVersion,receipt.id,job.draft.photoUri!,job.draft.audioUri!);archived=true;}catch{}
         if(!current())return;
         const message={id:receipt.id,sender_id:job.draft.userId,recipient_id:job.draft.partnerId,
-          frame:job.draft.frame,duration_ms:job.draft.durationMs!,sent_at:sentAt,opened_at:null};
+          frame:job.draft.frame,animation_id:surpriseAnimationId(job.draft.animationId),duration_ms:job.draft.durationMs!,sent_at:sentAt,opened_at:null};
         rememberSurprises(scope(job.draft),[message]);
         void prepareSurprise(scope(job.draft),message).catch(()=>{});
         change(job.draft.key,{state:'sent',sentId:receipt.id,sentAt,error:undefined});
@@ -158,14 +162,14 @@ export function resumeSurpriseOutbox():Promise<void>{
 }
 export function surpriseSendFailure(job:SurpriseSendJob){
   if(job.reason==='local_media_missing')return 'Your saved photo or recording is missing. Any undelivered payment was returned. Make a new surprise.';
-  if(job.reason==='audio_too_short')return 'Record at least one full second, then send again.';
+  if(job.reason==='audio_too_short')return (job.draft.animationId??0)>=10?'Record at least 10 seconds, then send again.':'Record at least one full second, then send again.';
   if(job.reason==='photo_invalid')return 'This photo could not be used. Retake your photo.';
   if(job.reason?.startsWith('audio_'))return 'This recording could not be used. Please record again.';
   const messages:Record<string,string>={invalid_request:'This photo or recording could not be used. Please make a new surprise.',
     not_paired:'Pair with your person before sending.',pair_changed:'Your pairing changed. Make a new surprise for your current partner.',
     price_changed:'The price changed. Review the current price before sending again.',price_confirmation_required:'Review the current price before sending again.',
-    insufficient_balance:'Not enough coins. Your surprise is saved.',plus_required:'This frame requires Plus.',draft_expired:'This upload expired. Make a new surprise.',
-    idempotency_conflict:'This send needs verification. Do not pay again; retry to check its receipt.',not_for_sale:'This frame is no longer available.',
+    insufficient_balance:'Not enough coins. Your surprise is saved.',plus_required:'This animation requires Plus.',draft_expired:'This upload expired. Make a new surprise.',
+    idempotency_conflict:'This send needs verification. Do not pay again; retry to check its receipt.',not_for_sale:'This animation is no longer available.',
     economic_domain_mismatch:'Test accounts and live accounts cannot send paid gifts to each other.'};
   return messages[job.error??'']??'Still waiting for confirmation. Your surprise is saved and will not be charged twice.';
 }

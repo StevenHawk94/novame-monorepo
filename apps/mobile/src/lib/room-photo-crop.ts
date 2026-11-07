@@ -1,4 +1,4 @@
-export type PhotoCrop = { originX: number; originY: number; width: number; height: number };
+export type PhotoCrop = { originX: number; originY: number; width: number; height: number; rotation?:number };
 export type RoomPhotoKind = 'frame' | 'doll';
 
 // Shared by cropper, saved JPEG, artwork inset and all photo previews.

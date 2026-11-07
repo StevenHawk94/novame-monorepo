@@ -1,8 +1,11 @@
 type Rect={x:number;y:number;width:number;height:number};
 export type EditorKeyboard={screenX:number;screenY:number;width:number;height:number};
 /** Cold estimates only; calibrated frames are reused on the next visit. */
-export function loveNoteKeyboardBudget(height:number,tablet=false){
+export function loveNoteKeyboardBudget(height:number,tablet=false,android=false){
   if(tablet)return Math.min(420,height*.4);
+  // Android's docked IME includes its toolbar, suggestions and navigation
+  // area. Reserve these on the FIRST visit too, before a calibration exists.
+  if(android)return height<=700?height*.5:height<=850?Math.min(390,height*.46):Math.min(410,height*.44);
   return height<=700?height*.42:height<=850?Math.min(340,height*.4):Math.min(360,height*.39);
 }
 /** Reader grows only inside its original full-page budget. The lower bound

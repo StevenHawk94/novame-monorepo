@@ -21,8 +21,10 @@ export function preparedImageKey(source: Source): string | null {
   return value && !Array.isArray(value) && 'uri' in value && typeof value.uri === 'string'
     ? normalizeMetroAssetUri(value.uri) : null;
 }
-export function preparedBurrowImage(source: Source): ImageRef | undefined {
-  const key = preparedImageKey(source), entry = key ? ready.get(key) : null;
+const thumbnailKey=(key:string,size:number)=>`thumbnail:${Math.ceil(size/128)*128}:${key}`;
+export function preparedBurrowImage(source: Source, thumbnailSize?:number): ImageRef | undefined {
+  const base = preparedImageKey(source),key=base&&thumbnailSize?thumbnailKey(base,thumbnailSize):base;
+  const entry = key ? ready.get(key) : null;
   if (!key || !entry) return undefined;
   ready.delete(key); ready.set(key, entry);
   return entry.image;
@@ -57,14 +59,16 @@ export function retainGiftImages(sources:readonly Source[]){
   giftKeys=new Set(sources.map(preparedImageKey).filter((key):key is string=>!!key));trim();
 }
 /** Native refs are consumed by the real view, not decoded a second time. */
-export async function prepareBurrowImage(source: Source, size = 1600): Promise<ImageRef> {
-  const key = preparedImageKey(source);
-  if (!key) throw new Error('image_source_missing');
+export async function prepareBurrowImage(source: Source, size = 1600,thumbnail=false): Promise<ImageRef> {
+  const base = preparedImageKey(source);
+  if (!base) throw new Error('image_source_missing');
+  if(thumbnail)size=Math.ceil(size/128)*128;
+  const key=thumbnail?thumbnailKey(base,size):base;
   const cached = ready.get(key);
   if (cached && cached.size >= size) return cached.image;
   const active = pending.get(key);
-  if (active) { await active; return prepareBurrowImage(source, size); }
-  const task = decodeNativeImage({ uri: key }, { maxWidth: size, maxHeight: size }).then(image => {
+  if (active) { await active; return prepareBurrowImage(source, size,thumbnail); }
+  const task = decodeNativeImage({ uri: base }, { maxWidth: size, maxHeight: size }).then(image => {
     ready.set(key, { image, size, pixels: image.width * image.height * image.scale ** 2 });
     trim(); return image;
   }).finally(() => { if (pending.get(key) === task) pending.delete(key); });
@@ -72,10 +76,10 @@ export async function prepareBurrowImage(source: Source, size = 1600): Promise<I
   return task;
 }
 /** Bounded concurrency, never decode the entire catalogue at once. */
-export async function prepareBurrowImages(sources: readonly Source[], size = 1600) {
+export async function prepareBurrowImages(sources: readonly Source[], size = 1600,sizeForSource?:(source:Source)=>number) {
   const unique = [...new Map(sources.map(source => [preparedImageKey(source), source])).values()];
   let cursor = 0;
   await Promise.all([0, 1].map(async () => {
-    while (cursor < unique.length) await prepareBurrowImage(unique[cursor++], size);
+    while (cursor < unique.length) {const source=unique[cursor++];await prepareBurrowImage(source,sizeForSource?.(source)??size);}
   }));
 }

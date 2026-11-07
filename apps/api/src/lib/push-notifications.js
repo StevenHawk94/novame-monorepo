@@ -62,7 +62,7 @@ export async function drainPushNotificationOutbox(db,limit=50,{newestFirst=false
    if(row.event_type==='adventure_invite')query=query.gte('adventure_version',5)
    if(row.event_type==='plushie_touch'){
     const required=context.data.touchVersion
-    if(![1,2,3].includes(required))throw Error('unsupported_touch_version')
+    if(![1,2,3,4].includes(required))throw Error('unsupported_touch_version')
     query=query.gte('plushie_touch_version',required)
    }
    const tokens=await checked(query)

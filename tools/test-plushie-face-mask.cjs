@@ -4,7 +4,7 @@ const masks=require('../apps/mobile/src/lib/generated/plushie-face-masks.json');
 const lib=load('apps/mobile/src/lib/plushie-face-mask.ts',{'./generated/plushie-face-masks.json':masks});
 const file='apps/mobile/src/lib/burrow-art-assets.ts',imports=Object.fromEntries([...fs.readFileSync(file,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)].map(m=>[m[2],path.resolve(path.dirname(file),m[2])]));
 const toys=load(file,imports).BURROW_ART.couple_dolls;
-const {plushieFacePaintBounds}=load('apps/mobile/src/lib/plushie-face-paint-bounds.ts');
+const {plushieFacePaintBounds}=load('apps/mobile/src/lib/plushie-face-paint-bounds.ts',{'./generated/plushie-face-masks.json':require('../apps/mobile/src/lib/generated/plushie-face-masks.json')});
 const sharp=createRequire(createRequire(path.resolve('apps/api/package.json')).resolve('next/package.json'))('sharp');
 test('all 33 alpha-derived masks cover every existing face pixel and zero exterior transparent pixels',async()=>{
  assert.equal(Object.keys(masks).length,33);let leaky=0;
@@ -22,7 +22,7 @@ test('all 33 alpha-derived masks cover every existing face pixel and zero exteri
   }
   if(oldLeaks)leaky++;
  }
- assert.equal(leaky,16);
+ assert.equal(leaky,17,'expanded face planes include one additional exterior gap; none may show photo pixels');
  assert.equal(await generate(),fs.readFileSync('apps/mobile/src/lib/generated/plushie-face-masks.json','utf8'));
 });
 test('geometry is only applied to the matching costume canvas and photo bounds',()=>{
@@ -43,7 +43,7 @@ test('white seam overlay touches only near-white pixels connected to the face; a
  }
  assert.ok(pixels>0,'real source white fringe is covered, not a no-op mask');
 });
-test('Love Bunny photo covers all 230 previously truncated transition pixels; other 32 paint bounds are unchanged',async()=>{
+test('all costumes cover their complete enclosed transition pixels without changing source identity',async()=>{
  const toy=toys.find(t=>t.name==='Love Bunny');
  assert.deepEqual(Array.from(plushieFacePaintBounds(toy)),[153,134,359,321]);
  const {data,info}=await sharp(toy.source).ensureAlpha().raw().toBuffer({resolveWithObject:true});
@@ -55,7 +55,15 @@ test('Love Bunny photo covers all 230 previously truncated transition pixels; ot
   if(x<l||x>=r||y<t||y>=b){assert.ok(data[p*4+3]>=16);covered++;}
  }
  assert.equal(covered,230);
- for(const other of toys.filter(a=>a!==toy))assert.equal(plushieFacePaintBounds(other),other.photoBounds);
+ for(const other of toys.filter(a=>a!==toy)){
+  const {data,info}=await sharp(other.source).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+  const bounds=plushieFacePaintBounds(other),shape=faceMask(data,info.width,info.height,bounds),[l,t,r,b]=bounds;
+  for(let p=0;p<shape.mask.length;p++)if(shape.mask[p]||shape.fringe[p]){
+   const x=p%info.width,y=Math.floor(p/info.width);assert.ok(x>=l&&x<r&&y>=t&&y<b,`${other.name} transition cropped`);
+  }
+  assert.ok(bounds[0]>=other.photoBounds[0]-3&&bounds[1]>=other.photoBounds[1]-3);
+  assert.ok(bounds[2]<=other.photoBounds[2]+3&&bounds[3]<=other.photoBounds[3]+3);
+ }
  assert.equal(plushieFacePaintBounds({...toy,width:600}),toy.photoBounds,'different artwork cannot inherit this inset');
  assert.equal(plushieFacePaintBounds({...toy,photoBounds:[0,0,100,100]})[0],0);
  const geometry=load('apps/mobile/src/lib/burrow-doll-face.ts',{'./burrow-art-assets':{BURROW_ART:{couple_dolls:toys}},'./room-photo-crop':{FRAME_PHOTO_BOUNDS:[]},'./plushie-face-paint-bounds':{plushieFacePaintBounds}});

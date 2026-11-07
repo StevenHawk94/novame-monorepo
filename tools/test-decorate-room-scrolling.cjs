@@ -90,6 +90,7 @@ test('A then B each immediately publish their own preview without waiting for pr
 test('speculative decoding is globally bounded, replaces stale categories, preserves original resolution and tolerates failure',async()=>{
  const calls=[],pending=[];
  const module=load('apps/mobile/src/lib/burrow-shop-thumbnails.ts',{
+  'react-native':{Platform:{OS:'ios'}},'./room-photo-crop':{},'./ui-idle':{},
   './burrow-art-assets':{burrowArtForItem:item=>({source:item.stable_id,thumbnail:'thumb-'+item.stable_id,width:500,height:800})},
   './prepared-burrow-images':{preparedBurrowImage:source=>source==='cached',prepareBurrowImage:(source,size)=>{
    const job=deferred();calls.push({source,size});pending.push(job);return job.promise;

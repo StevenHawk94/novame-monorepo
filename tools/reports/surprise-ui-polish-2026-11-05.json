@@ -1,0 +1,34 @@
+{
+  "date": "2026-11-05",
+  "status": "local_client_update_and_scoped_regression_complete",
+  "scope": "Client-only Surprise presentation polish explicitly requested by user",
+  "changes": [
+    "Remove common twenty decorative vertical spark nodes and spark style: quick Preview, ten animation Preview, live receive, Received/Sent replay",
+    "Photo review copy: Cute! Keep it?",
+    "Record a message recording/review orb size210 to315 (+50%); playback orb remains60",
+    "Selector help: Tap preview to see how it works."
+  ],
+  "unchanged": [
+    "All ten animation paths/count/speed and shared image cache",
+    "One existing Lottie instance and loading/playback lifecycle",
+    "Audio, original recorder duration and permissions",
+    "Send confirmation, pricing, payment, idempotency, retention and shared Plus",
+    "Server/API/schema and other features"
+  ],
+  "validation": {
+    "focusedPassed": 86,
+    "focusedFailed": 0,
+    "nativeScope": "No new simulator/performance claim for this presentation-only adjustment; preceding native animation evidence remains in surprise-animation309-2026-11-04.json. Recording screen keeps its existing ScrollView, centered hero and stacked actions.",
+    "domainPassed": 2083,
+    "domainFailed": 0,
+    "mobileTypesPassed": true,
+    "diffWhitespaceCheck": true
+  },
+  "runtimeHashes": {
+    "apps/mobile/src/components/burrow/surprise-rain.tsx": "e6f10799f3c74b8a35560531b307c6860261a231345a468097256f79097bb659",
+    "apps/mobile/src/components/burrow/surprise-room-screen.tsx": "4e7bb9ce24cfad0661bfa0ed58c1065ba1a03d8c631a9ebd8cfdde196eb6507f",
+    "apps/mobile/src/components/burrow/surprise-animation-picker.tsx": "dd3d6b2039358415df8730dbfc5da413a185713836f631a1494f14379a27ccc1"
+  },
+  "publication": "Local client changes only. Metro reload or later client build; no API/database/OTA/store publication this round.",
+  "document": "docs/burrow-development-standards.md v1.109"
+}

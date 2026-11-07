@@ -1,11 +1,12 @@
 const{test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
 const approval=require('../catalog/approvals/app126-version-capability-2026-10-30.json'),old=require('../catalog/approvals/shop-art-refresh-2026-10-30.json');
-const release=require('../packages/domain/src/generated/shop-catalog-release.json'),sha=b=>crypto.createHash('sha256').update(b).digest('hex');
+const release=require('./surprise-head-catalog-test-utils.cjs')().release,sha=b=>crypto.createHash('sha256').update(b).digest('hex');
 test('App 1.0.26 changes only approved capability identity, preserves all products/art and appends the exact supported set',()=>{
- const previous=require('../catalog/approvals/app127-version-capability-2026-10-31.json'),previousLatest=require('../catalog/approvals/app128-version-capability-2026-11-01.json'),latest=require('../catalog/approvals/app129-version-capability-2026-11-02.json');
- assert.equal(require('../apps/mobile/app.json').expo.version,latest.version);assert.equal(release.release,latest.release);assert.equal(latest.previousRelease,previousLatest.release);assert.equal(previousLatest.previousRelease,previous.release);assert.equal(previous.previousRelease,approval.release);assert.equal(approval.previousRelease,old.release);
- assert.equal(sha(fs.readFileSync('catalog/burrow-shop-products.json')),approval.manifestSha256);assert.equal(sha(JSON.stringify(release.products)),approval.productIndexSha256);
- assert.deepEqual(Object.keys(release.clients).sort(),[...Object.keys(old.oldClients),old.release,approval.release,previous.release,previousLatest.release,latest.release].sort());assert.equal(Object.keys(release.clients).length,approval.clientVersions+3);
+ const previous=require('../catalog/approvals/app127-version-capability-2026-10-31.json'),previousLatest=require('../catalog/approvals/app128-version-capability-2026-11-01.json'),previousFinal=require('../catalog/approvals/app129-version-capability-2026-11-02.json');
+ const latest=require('../catalog/approvals/app130-version-capability-2026-11-03.json');const build=require('../catalog/approvals/app131-version-capability-2026-11-04.json');assert.equal(build.previousRelease,latest.release);assert.equal(latest.previousRelease,previousFinal.release);
+ assert.equal(require('../apps/mobile/app.json').expo.version,build.version);assert.equal(release.release,build.release);assert.equal(previousFinal.previousRelease,previousLatest.release);assert.equal(previousLatest.previousRelease,previous.release);assert.equal(previous.previousRelease,approval.release);assert.equal(approval.previousRelease,old.release);
+ assert.equal(sha(require('./surprise-head-catalog-test-utils.cjs')().manifestBytes),approval.manifestSha256);assert.equal(sha(JSON.stringify(release.products)),approval.productIndexSha256);
+ assert.deepEqual(Object.keys(release.clients).sort(),[...Object.keys(old.oldClients),old.release,approval.release,previous.release,previousLatest.release,previousFinal.release,latest.release,build.release].sort());assert.equal(Object.keys(release.clients).length,approval.clientVersions+5);
  assert.equal(release.clients[approval.release].length,571);assert.deepEqual(release.clients[approval.release],release.clients[old.release]);
  assert.equal(sha(JSON.stringify([...release.clients[approval.release]].sort())),approval.supportedSetSha256);
  for(const[v,ids]of Object.entries(old.oldClients))assert.deepEqual(release.clients[v],ids);

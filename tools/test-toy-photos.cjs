@@ -52,7 +52,7 @@ const registry='apps/mobile/src/lib/burrow-art-assets.ts';
 const art=load(registry,Object.fromEntries([...fs.readFileSync(registry,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)]
   .map(m=>[m[2],path.resolve(path.dirname(registry),m[2])])));
 const rect=load('apps/mobile/src/lib/burrow-doll-face.ts',{'./burrow-art-assets':art,'./room-photo-crop':load('apps/mobile/src/lib/room-photo-crop.ts'),
- './plushie-face-paint-bounds':load('apps/mobile/src/lib/plushie-face-paint-bounds.ts')});
+ './plushie-face-paint-bounds':load('apps/mobile/src/lib/plushie-face-paint-bounds.ts',{'./generated/plushie-face-masks.json':require('../apps/mobile/src/lib/generated/plushie-face-masks.json')})});
 const toy=(id,ordinal)=>({stable_id:id,category:'couple_dolls',metadata:{slot:'couple_doll',artOrdinal:ordinal}});
 const native={View:'View',Text:'Text',Pressable:'Pressable',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})};
 for(const file of ['home-art-scene','room-scene-art'])test(`${file}: switching A → new B → A restores A; uploading B shows its own face`,()=>{

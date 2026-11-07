@@ -29,6 +29,9 @@ export const subscribeRoomPhotoDisplay=(fn:()=>void)=>{listeners.add(fn);return(
  * Cache restoration alone cannot verify a relationship. */
 export function configureRoomPhotoDisplay(data:Access|null,invalidated=false,onConflict?:()=>void,restoring=false){
  if(onConflict)refresh=onConflict;
+ // A read barrier revokes business access, not the last-known appearance.
+ // Explicit unpair/account changes still take the destructive path below.
+ if(!data&&restoring)return;
  const personal=!data&&invalidated&&!restoring&&owner===sessionUserId()?photos.filter(p=>p.ownerId===owner):[];
  const next=data&&data.profile.id===sessionUserId()&&(!invalidated||restoring)
   ?`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`:personal.length?`${owner}::`:'';

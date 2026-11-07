@@ -1,0 +1,309 @@
+{
+  "date": "2026-11-03",
+  "version": "1.0.30",
+  "status": "complete_vercel_migration_ios_build_apple_upload_and_android_aab_finished",
+  "authority": "User authorized pending Vercel deployment, version bump, iOS EAS Build/Submit and Android AAB; separately authorized limited305 and pairedAPI/Admin. No AppReview/public release/GooglePlay submission.",
+  "sourceTraceability": "Uncommitted reviewed source; Git commit rejected by automatic review as not authorized. EAS_NO_VCS explicit repository root, archive bytes tracked by SHA256 manifest.",
+  "validation": {
+    "domainPassed": 1915,
+    "domainFailed": 0,
+    "isolated305Passed": 6,
+    "mobileTypecheck": "passed",
+    "catalogCheck": "passed",
+    "archive": {
+      "ios": {
+        "files": 2748,
+        "resolvedAssetReferences": 2384,
+        "bytes": 50596821,
+        "version": "1.0.30",
+        "rootIgnoreApplied": true,
+        "secretsAndLocalOutputsExcluded": true,
+        "customNativeModulesIncluded": true,
+        "sourceManifest": "f7fcf1797fad0f067e732a28dde0f4f09ef0318a7a1350ab3a33ad5552d39af9"
+      },
+      "android": {
+        "files": 2748,
+        "resolvedAssetReferences": 2384,
+        "bytes": 50596821,
+        "version": "1.0.30",
+        "rootIgnoreApplied": true,
+        "secretsAndLocalOutputsExcluded": true,
+        "customNativeModulesIncluded": true,
+        "sourceManifest": "f7fcf1797fad0f067e732a28dde0f4f09ef0318a7a1350ab3a33ad5552d39af9"
+      }
+    },
+    "cleanNativePrebuild": {
+      "source": "actual root-ignore EAS archive",
+      "version": "1.0.30",
+      "iosWidgetTargetAbsent": true,
+      "androidWidgetAbsent": true,
+      "androidPredictiveBackDisabled": true,
+      "androidSlideDurationsMs": [
+        220,
+        220,
+        220,
+        220
+      ],
+      "iosGlobalModularHeadersAbsent": true,
+      "nativeBrandingGate": "prebuild passed",
+      "originalNativeDirectoriesUntouched": true
+    },
+    "limits": "Native/simulator coverage and remaining slow frames in android-refinement report; no new real-user payment/production media writes.",
+    "actualIpa": {
+      "version": "1.0.30",
+      "build": "60",
+      "bundleIdentifier": "com.novame.app",
+      "platforms": [
+        "iPhoneOS"
+      ],
+      "nativeAppExtensions": 0,
+      "widgetExtensionAbsent": true,
+      "nativeClassesPresent": {
+        "CoinHapticsModule": true,
+        "MonsterAudioModule": true,
+        "WidgetSyncModule": true
+      },
+      "primaryIcon": {
+        "CFBundleIconFiles": [
+          "AppIcon60x60"
+        ],
+        "CFBundleIconName": "AppIcon"
+      },
+      "iconPath": "Payload/Burrow.app/AppIcon60x60@2x.png",
+      "ipaBytes": 71402130,
+      "ipaSha256": "7c9e450bd621fb8009f94056b4bd8681d36adc7c5d76d59006e10d3f05c1cdc5",
+      "compiledIconVisualCheck": "Actual IPA primary icon decoded and visually reviewed: current brown background and sleeping bunny. No device OS cache assertion."
+    },
+    "actualAab": {
+      "version": "1.0.30",
+      "versionCode": 18,
+      "package": "com.burrow.app",
+      "artifactType": "signed AAB",
+      "bytes": 155530785,
+      "sha256": "8af595fe92fd3fe83975aa61a370b61faaa27100ab8516fafe42bd6840f49f67",
+      "widgetProviderAbsent": true,
+      "predictiveBackDisabled": true,
+      "nativeClassesPresent": {
+        "AndroidActivityModule": true,
+        "AndroidSceneModule": true,
+        "CoinHapticsModule": true,
+        "MonsterAudioModule": true
+      },
+      "r8ClassNamesResolvedThroughMapping": true,
+      "nativeExportNamesPresent": {
+        "BurrowAndroidActivity": true,
+        "BurrowAndroidScene": true,
+        "CoinHaptics": true,
+        "MonsterAudio": true
+      },
+      "actualNativeSlideDurationsMs": {
+        "rns_slide_in_from_left": 220,
+        "rns_slide_in_from_right": 220,
+        "rns_slide_out_to_left": 220,
+        "rns_slide_out_to_right": 220
+      },
+      "verificationNote": "R8 removes original class names. Verified each original native module through embedded ProGuard mapping to its actual DEX class descriptor, plus preserved Expo export name; four compiled slide resources220ms and manifest verified."
+    },
+    "platformSizeAudit": {
+      "android": {
+        "compressedFileBytes": 155530785,
+        "uncompressedBytes": 422871910,
+        "libsByAbiRawAndCompressed": {
+          "arm64-v8a": [
+            37217480,
+            13430575
+          ],
+          "armeabi-v7a": [
+            26223064,
+            11890691
+          ],
+          "x86": [
+            40661400,
+            14811666
+          ],
+          "x86_64": [
+            41487016,
+            14943446
+          ]
+        },
+        "mediaCount": {
+          ".ttf": 43,
+          ".webp": 1384,
+          ".lottie": 2,
+          ".mp3": 8
+        },
+        "nativeModuleExportNames": {
+          "BurrowAndroidActivity": true,
+          "BurrowAndroidScene": true,
+          "CoinHaptics": true,
+          "MonsterAudio": true
+        },
+        "arm64OnlyZipPayloadBytes": 113196884
+      },
+      "ios": {
+        "compressedFileBytes": 71402130,
+        "uncompressedBytes": 171315728,
+        "libsByAbiRawAndCompressed": {},
+        "mediaCount": {
+          ".ttf": 42,
+          ".mp3": 8,
+          ".webp": 1369,
+          ".lottie": 2
+        }
+      },
+      "sharedMedia": {
+        ".ttf": {
+          "iosUnique": 38,
+          "androidUnique": 39,
+          "iosMissingOnAndroid": 1
+        },
+        ".mp3": {
+          "iosUnique": 8,
+          "androidUnique": 8,
+          "iosMissingOnAndroid": 0
+        },
+        ".webp": {
+          "iosUnique": 1369,
+          "androidUnique": 1384,
+          "iosMissingOnAndroid": 0
+        },
+        ".lottie": {
+          "iosUnique": 2,
+          "androidUnique": 2,
+          "iosMissingOnAndroid": 0
+        }
+      },
+      "sharedFontException": "Only iOS GoogleSignIn.bundle/Roboto-Bold.ttf lacks an identical Android copy; platform SDK resource difference.",
+      "notes": [
+        "User-reported67MB/111MB display surfaces were not provided; do not assert exact download or install sizes from upload archive.",
+        "AAB155.53MB and IPA71.40MB are original upload artifacts, not directly comparable to phone/store sizes.",
+        "All1369 iOS WebP,8MP3,2Lottie hashes are present unchanged in Android.",
+        "Android AAB includes four ABIs and BUNDLE-METADATA debug symbols/mapping; metadata is not part of delivered APKs.",
+        "Apple processing/device variants/DRM and TestFlight metadata change measured sizes."
+      ],
+      "officialSources": [
+        "https://developer.android.com/guide/app-bundle/app-bundle-format",
+        "https://developer.apple.com/documentation/xcode/reducing-your-app-s-size"
+      ]
+    }
+  },
+  "migration305": {
+    "functionsUnchanged": true,
+    "migration": 305,
+    "permissionsUnchanged": true,
+    "protectedDataUnchanged": true,
+    "protectedSets": 185,
+    "registeredProducts": 571,
+    "release": "bbd4d3a3ad19f5affba826f9aee29b5c7158856d31c60e1dd5c36f0a25438de3",
+    "sha256": "a407a4440ef539e4fb014a20d4ad520f216b5880aecc716cbaf1b831b33dc6b9"
+  },
+  "migrationIndependentVerification": {
+    "migration": 305,
+    "registered": 571,
+    "previousVersionsUnchanged": true,
+    "activeReleaseUnchanged": true,
+    "sha256": "a407a4440ef539e4fb014a20d4ad520f216b5880aecc716cbaf1b831b33dc6b9"
+  },
+  "vercel": {
+    "api": {
+      "id": "dpl_92wnWDZBMdr4fxoVVGj2JNJUybtp",
+      "url": "novame-monorepo-jati5gdiw-soulsayit.vercel.app",
+      "verifiedFiles": 300,
+      "changed": [
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/command",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/update-profile",
+          "status": 401
+        }
+      ],
+      "unchangedCronCount": 10,
+      "verifiedAt": "2026-11-03T16:17:46.515Z"
+    },
+    "admin": {
+      "id": "dpl_Hg23RzUcGPdUs1xLj8eghk8Hkn1c",
+      "url": "novame-monorepo-admin-wwf5ns1eu-soulsayit.vercel.app",
+      "verifiedFiles": 985,
+      "changed": [
+        "apps/admin/src/generated/shop-art.json",
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "checks": [
+        {
+          "endpoint": "/admin/login",
+          "status": 200
+        }
+      ],
+      "verifiedAt": "2026-11-03T16:17:45.708Z"
+    }
+  },
+  "eas": {
+    "rootIgnoreApplied": true,
+    "remoteAutoIncrement": true,
+    "ios": {
+      "id": "4ddc1f24-42af-4dc0-a93b-1de9c3df778c",
+      "status": "FINISHED",
+      "version": "1.0.30",
+      "build": "60",
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/4ddc1f24-42af-4dc0-a93b-1de9c3df778c",
+      "submissions": [
+        {
+          "id": "8e49e724-90ca-4ea5-8c57-d6d9536d9687",
+          "status": "FINISHED",
+          "error": null,
+          "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/submissions/8e49e724-90ca-4ea5-8c57-d6d9536d9687"
+        }
+      ],
+      "fingerprint": {
+        "id": "01a1a235-a306-7afe-857b-3cd8bf86c0c6",
+        "hash": "3904032bae045f1a86f7c7f8ed550bd5fe73cb42",
+        "__typename": "Fingerprint"
+      },
+      "artifact": "https://expo.dev/artifacts/eas/i82tE9VlP8VB933x3AjoWVmgnCk8bHBteMLZPyZOIGM.ipa",
+      "completedAt": "2026-11-03T16:27:44.238Z",
+      "error": null,
+      "createdAt": "2026-11-03T16:19:46.514Z",
+      "appleUploadComplete": true
+    },
+    "android": {
+      "id": "800b3de1-3413-47c0-a370-d1b33a3603ff",
+      "status": "FINISHED",
+      "version": "1.0.30",
+      "build": "18",
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/800b3de1-3413-47c0-a370-d1b33a3603ff",
+      "submissions": [],
+      "submitToGooglePlay": false,
+      "fingerprint": {
+        "id": "01a1a235-9644-7823-aa57-7f1f5dc6adb2",
+        "hash": "623bd99dca048eb3114da83ef64bff05138d4b1b",
+        "__typename": "Fingerprint"
+      },
+      "error": null,
+      "createdAt": "2026-11-03T16:19:43.130Z",
+      "artifact": "https://expo.dev/artifacts/eas/ItubS0NHN3seMeplhtgOvbNX7oeeOAeIKTn9fBC7Lak.aab",
+      "completedAt": "2026-11-03T17:42:38.993Z"
+    },
+    "uploadMegabytes": 42.7
+  },
+  "evidenceDirectory": "/private/tmp/burrow-release130.Wcfh5z",
+  "documentation": "docs/burrow-development-standards.md v1.99",
+  "allEasJobsCompleted": true,
+  "lastCheckedAt": "2026-11-04T02:28:18.537111+00:00",
+  "remaining": [],
+  "limits": [
+    "No AppReview/public release/GooglePlay upload, announcement or force-update.",
+    "Native/simulator coverage and remaining slow frames documented in android-refinement report; no all-device smoothness claim.",
+    "Git commit automatically rejected as deployment/build authorization did not explicitly include committing existing dirty work. All source left uncommitted and unstaged; EAS_NO_VCS root archive remains traceable."
+  ]
+}

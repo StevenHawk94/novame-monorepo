@@ -2,8 +2,7 @@ import {type ForceUpdateResult} from './force-update';
 import {prepareAnnouncementImage,flushAnnouncementReads,type Announcement} from './announcements-api';
 import {fetchLaunchSignal} from './launch-signal-client';
 import {getCurrentSession} from './auth';
-import {hasSeenIntro} from './onboarding';
-import {clearOnboardingAnnouncementPending} from './onboarding-announcement-entry';
+import {clearOnboardingAnnouncementPending,hasSeenIntro} from './onboarding';
 import {createLaunchVisualBudget,launchBudgetRemainingMs,extendLaunchBudgetForAnnouncement,type LaunchVisualBudget} from './home-entry-readiness';
 import {sessionUserId,sessionEpoch} from './session-lifecycle';
 

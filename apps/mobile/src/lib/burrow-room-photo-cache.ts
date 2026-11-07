@@ -93,6 +93,19 @@ export function cachedRoomPhotoUri(photo?: RoomPhotoVersion): string | null {
   return hit ?? null;
 }
 
+/** Native view cancellation is not corruption. Recheck only an errored file,
+ * outside the navigation path, before revoking an already-visible photo. */
+export async function roomPhotoFileIsValid(photo:RoomPhotoVersion,uri:string):Promise<boolean>{
+ const epoch=sessionEpoch();
+ if(cachedRoomPhotoUri(photo)!==uri)return true;
+ try{
+  if(BURROW_ROOM_PHOTO_DIRECTORY&&uri.startsWith(BURROW_ROOM_PHOTO_DIRECTORY)
+   &&!(await FileSystem.getInfoAsync(uri)).exists)return false;
+  const {width,height}=await NativeImage.getSize(uri);
+  return epoch!==sessionEpoch()||width>0&&height>0;
+ }catch{return epoch!==sessionEpoch();}
+}
+
 /** The uploaded crop is copied out of Expo's disposable cache before closing. */
 export async function keepRoomPhotoPreview(photo: RoomPhotoVersion, sourceUri: string): Promise<string> {
   const key = roomPhotoVersionKey(photo);
@@ -142,7 +155,15 @@ export function loadRoomPhoto(photo: RoomPhotoVersion, resolveUrl?: () => Promis
           if (!valid()) throw Error('session_changed');
           return cached;
         }
-        catch (error) { if (!valid()) throw error; }
+        catch (error) {
+          // A retained last-good file cannot be discarded by a speculative
+          // decode failure on a hidden/restoring page. Real view errors use
+          // the independent file recheck before releasing this lease.
+          if (!valid()) throw error;
+          if(pins.has(key)&&await roomPhotoFileIsValid(photo,cached)){
+            if(!valid())throw Error('session_changed');return cached;
+          }
+        }
       }
       if (!valid()) throw Error('session_changed');
       invalidateRoomPhotoCache(photo);

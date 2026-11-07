@@ -1,12 +1,12 @@
 import {memo,useCallback,useEffect,useId,useMemo,useRef,useState} from 'react';
-import {StyleSheet,Text,View} from 'react-native';
+import {Platform,StyleSheet,Text,View} from 'react-native';
 import {Pressable} from '@/components/ui/feedback-pressable';
 import {useAppViewport} from '@/lib/app-viewport';
-import Animated,{runOnJS,runOnUI,useAnimatedProps,useDerivedValue,useFrameCallback,useReducedMotion,useSharedValue,type SharedValue} from 'react-native-reanimated';
+import Animated,{runOnJS,runOnUI,useAnimatedProps,useAnimatedReaction,useDerivedValue,useFrameCallback,useReducedMotion,useSharedValue,type SharedValue} from 'react-native-reanimated';
 import Svg,{Circle,ClipPath,Defs,Ellipse,G,LinearGradient,Path,RadialGradient,Rect,Stop} from 'react-native-svg';
 import type {RoomCareAction} from '@novame/domain';
 import reference from '@/lib/garden-care-art.json';
-import {preparedGardenParticles,gardenFrame,gardenFlowerLayout,gardenToolTransform,GARDEN_DURATION} from '@/lib/garden-care-motion';
+import {preparedGardenParticles,gardenFrame,gardenFlowerLayout,gardenToolTransform,gardenFoodClips,GARDEN_DURATION} from '@/lib/garden-care-motion';
 import type {BurrowArtAsset} from '@/lib/burrow-art-assets';
 import {Image} from './burrow-image';
 import {useCareHoldFeedback} from './care-interaction';
@@ -18,6 +18,18 @@ const elements:Record<string,React.ElementType>={svg:Svg,defs:Defs,rect:Rect,g:G
  linearGradient:LinearGradient,radialGradient:RadialGradient,stop:Stop};
 function FoodClip({frame}:{frame:SharedValue<Frame>}){
  const props=useAnimatedProps(()=>({d:frame.value.mask}));return <MovingPath animatedProps={props}/>;
+}
+function AndroidFoodGroup({frame,action,id,props,children}:{frame:SharedValue<Frame>;action:'carrot'|'leaf';id:string;props:Record<string,unknown>;children:React.ReactNode}){
+ const clips=gardenFoodClips(action);
+ // Defs-only animated Path changes do not invalidate Android's consuming
+ // clip. Change the consumer's reference only at the original 18 bite edges.
+ const [bite,setBite]=useState(0);
+ // Only 18 bite edges cross to React (never per-frame). Keep the public SVG
+ // prop extraction path: raw animated strings otherwise bypass/duplicate it.
+ useAnimatedReaction(()=>Math.max(0,clips.indexOf(frame.value.mask)),(next,previous)=>{
+  if(next!==previous)runOnJS(setBite)(next);
+ },[clips]);
+ return <G {...props} clipPath={`url(#${id}-${bite})`}>{children}</G>;
 }
 function RotatingArt({frame,water,children}:{frame:SharedValue<Frame>;water:boolean;children:React.ReactNode}){
  const tool=gardenToolTransform(water?'water':'fertilizer');
@@ -36,12 +48,17 @@ function Jet({frame,index}:{frame:SharedValue<Frame>;index:number}){
 }
 function ReferenceNode({node,prefix,frame,action,root,size}:{node:Node;prefix:string;frame:SharedValue<Frame>;action:RoomCareAction;root?:boolean;size:number}){
  const id=node.props.id;
- if(node.tag==='mask')return <ClipPath id={prefix+id}><FoodClip frame={frame}/></ClipPath>;
+ const androidFood=Platform?.OS==='android'&&(action==='carrot'||action==='leaf');
+ if(node.tag==='mask')return androidFood?gardenFoodClips(action as 'carrot'|'leaf').map((d,i)=><ClipPath key={i} id={`${prefix}${id}-${i}`}><Path d={d}/></ClipPath>):<ClipPath id={prefix+id}><FoodClip frame={frame}/></ClipPath>;
  const children=node.children.map((n,i)=><ReferenceNode key={i} node={n} prefix={prefix} frame={frame} action={action} size={size}/>);
  if(['crumbs','carrotCrumbs','grains','waterDrops'].includes(id??''))return <G>{Array.from({length:16},(_,i)=><Particles key={i} action={action} frame={frame} index={i}/>)}</G>;
  if(id==='waterJets')return <G><Jet frame={frame} index={0}/><Jet frame={frame} index={1}/></G>;
  if(id==='bagRotate'||id==='waterRotate')return <RotatingArt frame={frame} water={id==='waterRotate'}>{children}</RotatingArt>;
  const props:Record<string,unknown>={};for(const [key,value]of Object.entries(node.props))if(value!==undefined)props[key==='mask'?'clipPath':key]=key==='id'?prefix+value:value.replace(/url\(#([^)]*)\)/g,(_,v)=>`url(#${prefix}${v})`);
+ if(androidFood&&node.tag==='g'&&node.props.mask){
+  const maskId=node.props.mask.match(/url\(#([^)]*)\)/)?.[1];
+  if(maskId)return <AndroidFoodGroup frame={frame} action={action as 'carrot'|'leaf'} id={prefix+maskId} props={props}>{children}</AndroidFoodGroup>;
+ }
  // react-native-svg extracts stop.props directly before React renders them;
  // a recursive wrapper here would silently turn every gradient stop black.
  if(node.tag==='linearGradient'||node.tag==='radialGradient'){

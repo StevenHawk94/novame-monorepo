@@ -1,0 +1,180 @@
+{
+  "date": "2026-11-04",
+  "status": "local_validation_passed_followed_by_authorized_production_release",
+  "approved_scope": [
+    "Fix Surprise Received/Sent first-play stalls without an extra mandatory Play screen",
+    "Keep camera frame holes transparent; never show sample portraits over live capture",
+    "Free: latest five successfully sent records per direction; Plus: all surviving history",
+    "Thirty-day recovery begins when outside latest five; regaining shared Plus cancels the deadline; later loss starts a new window",
+    "Remove excess local archive media; delete expired server photo/audio through existing cleanup; never delete financial receipts"
+  ],
+  "implementation": {
+    "playback": "Actual keyed Skia image readiness precedes native play; play acknowledgement differs from play() return; preparation and startup have separate 15-second UI deadlines, late leases are released, genuine decoder slowness never invalidates good disk files.",
+    "camera": "Dedicated hook-free raw frame renderer; public transparentCenter boundary also excludes bundled default portraits. Private history without a cached photo uses its empty frame, not a sample face.",
+    "history": "Retains selected tab on replay return; Free filters UI, cache, inbox and direct media preparation; prevents stale Plus responses/bootstrap and delayed trims from undoing newer policy.",
+    "server": "Candidate migration 307 centralizes history visibility before pagination/media signing. Existing shared-Plus resolver and immutable paid completion remain unchanged. Bounded maintenance uses existing cron schedule and durable media tombstones; storage failures are retryable."
+  },
+  "validation": {
+    "domain_isolation": {
+      "passed": 2058,
+      "failed": 0,
+      "command": "pnpm test:domain-isolation"
+    },
+    "mobile_types": {
+      "passed": true,
+      "command": "pnpm --filter @novame/mobile exec tsc --noEmit"
+    },
+    "isolated_database": {
+      "passed": 20,
+      "failed": 0,
+      "engine": "PGlite 0.3.7",
+      "suites": [
+        "test-surprise-retention307-database.cjs",
+        "test-surprise-paid261-database.cjs"
+      ],
+      "cases": [
+        "5 received/5 sent mirror",
+        "forged cursor/direct ID denied",
+        "current pair/stranger isolation",
+        "real shared Plus and >20 pagination",
+        "overflow starts at displacement",
+        "29 days 23 hours retained; 30 days expired",
+        "Plus recovery/downgrade fresh grace",
+        "Plus pulse between cleanup runs",
+        "expired media cannot be restored",
+        "wallet/immutable receipt/completion function preserved",
+        "private helper/table ACL",
+        "existing paid delivery/cancellation/refund/idempotency"
+      ]
+    },
+    "native": {
+      "android": {
+        "device": "Pixel 7 emulator, Android 15 API 35, 2 CPU / 2 GB",
+        "package": "independent R8 QA host",
+        "passed": [
+          "Camera transparency Santa and Alarm Clock, lens flip, actual capture",
+          "Actual system gallery selection; drag and zoom slider to 0.5x; save",
+          "Native microphone permission; actual AAC/M4A recording and review",
+          "Preview, native background pay/upload/deliver in both directions",
+          "Received Open -> native playing -> natural EOF -> completion",
+          "Sent and Received history first play, repeat play, same-page Replay, selected Sent tab preserved",
+          "Cold process restart: previously received media reused, media HTTP reads stayed at 2",
+          "Free 5/5 actual lists; shared Plus restored 7/7; label"
+        ],
+        "audio_samples": [
+          "AAC 44100 Hz mono; 54.961633 seconds / 453066 bytes",
+          "Native short clip approximately 4.49 seconds"
+        ],
+        "proxy": "Original emulator proxy 10.0.2.2:7897 restored; test reverse removed; emulator stopped"
+      },
+      "ios": {
+        "device": "Owned iPhone 16e simulator, iOS 26.2",
+        "package": "independent simulator QA host",
+        "passed": [
+          "Actual system photo picker, drag/zoom/save",
+          "Transparent Heart camera frame; simulator physical camera unavailable, gallery path used",
+          "Actual native microphone permission, recording/review, photo rain preview",
+          "Fresh native file-body background pay/upload/deliver confirmed by actual API and SQL",
+          "Received automatic Open; native pause/resume; EOF; Send back",
+          "Sent/Received history first play and repeated play; Sent tab preserved",
+          "Final-code cold-start history replay; Free actual 5/5 lists",
+          "Actual persisted Free metadata 5/5; all three cached archive media IDs in allowed latest ten"
+        ],
+        "last_uploaded_audio": "AAC 44100 Hz mono; 34.063673 seconds / 327120 bytes",
+        "cleanup": "Owned QA simulator stopped; pre-existing other iOS simulator left unchanged"
+      },
+      "fixture_server": "Loopback fixture stopped after evidence saved"
+    },
+    "financial_fixture": {
+      "successful_sent": 15,
+      "native_successful_sends": 3,
+      "additional_actual_API_quota_seed_records": 12,
+      "initial_two_wallet_total": 20000,
+      "final_two_wallet_total": 19200,
+      "ledger_net": -800,
+      "note": "One discarded QA signature-reinstall intent hit existing local_media_missing rejection and refunded; no extra successful spend. Production accounts never used."
+    },
+    "catalog_consistency": "pnpm catalog:check passed",
+    "diff_whitespace": "git diff --check passed for scoped modified files"
+  },
+  "test_seams_and_limits": [
+    "Real business UI, API route/codec, SQL paid pipeline, send queue, background upload/download, private media cache, native recorder/player and Skia renderer were exercised. Authentication/bootstrap and storage transport endpoints were isolated synthetic fixtures; no real subscription or wallet was used.",
+    "QA file-body endpoint substituted loopback only. Android QA manifest alone allowed cleartext local transport; production manifest unchanged. Old proxy initially interfered, then was disabled only for the isolated local run and restored.",
+    "iOS reused native QA shell initially lacked the Xcode simulator identity section, causing URLSession daemon rejection. The QA shell identity section was supplied with native instruction bytes verified identical; no production binary/native dependency was changed. Reinstallation relocated the test data container; a prior absolute-path draft correctly failed/refunded, and a new complete native send passed. This is recorded, not counted as a successful send.",
+    "The 36 default portrait assets already existed before this task. A QA-only asset resolver transported their exact bytes because the reused shell did not embed those new filenames. All 36 transparent frame boundaries passed component tests; only the named representatives were physically observed in native simulators.",
+    "Synthetic real native recordings can contain silence from emulator input. Native playing/EOF and codec/file validation were verified; these do not measure real-device microphone or speaker quality.",
+    "PGlite verifies actual SQL semantics, not production PostgreSQL multi-session load/concurrency. Simulator observations are not an all-device FPS or zero-bug guarantee. APNs/FCM delivery, StoreKit/Play Billing, unrelated pages and real-user data were outside this scoped native run."
+  ],
+  "source_audit": {
+    "changed_existing_files_this_task": [
+      "apps/mobile/src/lib/surprise-inbox.ts",
+      "apps/mobile/src/lib/surprise-preparation.ts",
+      "apps/mobile/src/lib/surprise-media-cache.ts",
+      "apps/mobile/src/lib/surprise-api.ts",
+      "apps/mobile/src/lib/surprise-history-cache.ts",
+      "apps/mobile/src/components/burrow/surprise-room-screen.tsx",
+      "apps/mobile/src/components/burrow/surprise-camera.tsx",
+      "apps/mobile/src/components/burrow/surprise-playback-overlay.tsx",
+      "apps/mobile/src/components/burrow/surprise-rain.tsx",
+      "apps/mobile/src/components/burrow/surprise-art.tsx",
+      "apps/mobile/src/components/burrow/surprise-arrival-gate.tsx",
+      "apps/mobile/src/components/burrow/surprise-history.tsx",
+      "apps/api/src/app/api/cron/surprise-cleanup/route.js",
+      "tools/test-surprise.cjs",
+      "tools/test-surprise-ready-delivery.cjs",
+      "tools/test-surprise-camera.cjs",
+      "tools/test-surprise-history.cjs",
+      "tools/test-surprise-default-face.cjs",
+      "tools/test-domain-release.cjs",
+      "tools/test-surprise-ui.cjs",
+      "docs/burrow-development-standards.md"
+    ],
+    "protected_sources_unchanged": [
+      "apps/api/src/app/api/vnext/surprise/route.js",
+      "apps/mobile/src/lib/surprise-send-queue.ts",
+      "apps/mobile/src/lib/surprise-send-transport.ts",
+      "apps/mobile/src/lib/surprise-preview.ts",
+      "apps/mobile/src/components/burrow/surprise-audio-resources.tsx"
+    ],
+    "new_runtime_file": "supabase/migrations/20261104000307_surprise_history_retention.sql",
+    "new_tests": [
+      "tools/test-surprise-retention.cjs",
+      "tools/test-surprise-retention307-database.cjs"
+    ],
+    "runtime_hashes": {
+      "apps/mobile/src/lib/surprise-inbox.ts": "62c1004fdfa68739e33dead74ae5d8a4d368e6f48eac0057986d2a1584945332",
+      "apps/mobile/src/lib/surprise-preparation.ts": "eca56ede88362594d824aef076b3f62b5d7537d01262054a4c22b311b0006537",
+      "apps/mobile/src/lib/surprise-media-cache.ts": "069bb439ce2dc8322548a361f9ab1052ff351d72bd57f8c3a19804e71f9b7d33",
+      "apps/mobile/src/lib/surprise-api.ts": "61032d94211a77f9580b8d87496ab80083e6544f15fe0b888764bcacbfd4096e",
+      "apps/mobile/src/lib/surprise-history-cache.ts": "6513f3327a39583227bde28d4143bd323f9cf8798432cf31a6a4a6ef9312eb98",
+      "apps/mobile/src/components/burrow/surprise-room-screen.tsx": "71328acc28a530c914254f9d30d6c4bb3151de22038c80023446822a787de742",
+      "apps/mobile/src/components/burrow/surprise-camera.tsx": "2dc2a26f243201e07f1cd1bd57919a2fbfa788fed0b38e935855484b0e3fe09e",
+      "apps/mobile/src/components/burrow/surprise-playback-overlay.tsx": "9783a022a068b1450773223a0e422fd820d78333c3f4bc54b49a9dd3205bb74b",
+      "apps/mobile/src/components/burrow/surprise-rain.tsx": "6aa6eb730383968b658f4a1006c05617751d740bd285e4aaf61ed94cf5696e83",
+      "apps/mobile/src/components/burrow/surprise-art.tsx": "5078749af9ed46a2fb74d8027e91833ec132b1f76b73d5a9cb6b9c6a86ff998a",
+      "apps/mobile/src/components/burrow/surprise-arrival-gate.tsx": "478da8a23a9e86e2f3c6f5dea5d3cf7141ee7b4475f3edaa11c0996755d18cbb",
+      "apps/mobile/src/components/burrow/surprise-history.tsx": "46cae493442465e27f7790482723947124dea8248870e1cc08b69123a7dc6f65",
+      "apps/api/src/app/api/cron/surprise-cleanup/route.js": "982743dc4ef5d44351f7144b60444971866d680836ade091a427c96fb8af6771"
+    },
+    "migration_sha256": "22b5ccc9b2133e7058b84ab072c7e98184d7dd203b511557b8da91aad8dafc33"
+  },
+  "deployment": {
+    "production_migration_307": "committed and independently verified; see production report",
+    "api": "one cleanup route deployed and verified on api.soulsayit.com",
+    "admin": "no functional change required",
+    "mobile": "JS changes require reload/development test or a later installed-client release; no new native library",
+    "app_or_ota_release": "not performed or authorized",
+    "unchanged": "shared Plus resolver, wallet ownership, prices, economic domains, send idempotency, original notifications, quotas of other features and startup priorities",
+    "production_report": "tools/reports/surprise-retention307-production-2026-11-04.json"
+  },
+  "evidence_root": "/private/tmp/burrow-surprise-fullpath-2026-11-04",
+  "documents": [
+    "docs/burrow-development-standards.md v1.104"
+  ],
+  "final_migration_source": {
+    "sha256": "487b8a7fb39c7054be857f06277328cfb0d6e3da448a8031b8b7a7618fad2efd",
+    "preflightPreservesOriginalFunctionSettings": true,
+    "revalidatedSQLTests": 24,
+    "previousDraftHash": "22b5ccc9b2133e7058b84ab072c7e98184d7dd203b511557b8da91aad8dafc33"
+  }
+}

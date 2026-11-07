@@ -15,7 +15,7 @@ export async function GET(request){
   if(!pair(version)||(id&&!uuid(id)))return reply({error:'invalid_request'},400)
   const db=appMajorUpdateServiceClient();if(!await majorUpdateEnabled(db))return reply({error:'feature_disabled'},403)
   await securityRateLimit(db,request,user,'touch-read',90,60)
-  const suffix=p.get('v')==='3'?'v3':p.get('v')==='2'?'v2':'v1'
+  const suffix=p.get('v')==='4'?'v4':p.get('v')==='3'?'v3':p.get('v')==='2'?'v2':'v1'
   return result(await db.rpc(id?`read_plushie_touch_${suffix}`:`plushie_touch_state_${suffix}`,id?{p_user:user,p_pair:version,p_id:id,p_seen:false}:{p_user:user,p_pair:version}))
  }catch(error){return securityFailure(error)}
 }
@@ -29,7 +29,7 @@ export async function POST(request){
   await securityRateLimit(db,request,user,'touch-write',30,60)
   if(b.action==='seen'){
    if(!uuid(b.messageId))return reply({error:'invalid_request'},400)
-   return result(await db.rpc(b.protocol===3?'read_plushie_touch_v3':b.protocol===2?'read_plushie_touch_v2':'read_plushie_touch_v1',{p_user:user,p_pair:b.pairVersion,p_id:b.messageId,p_seen:true}))
+   return result(await db.rpc(b.protocol===4?'read_plushie_touch_v4':b.protocol===3?'read_plushie_touch_v3':b.protocol===2?'read_plushie_touch_v2':'read_plushie_touch_v1',{p_user:user,p_pair:b.pairVersion,p_id:b.messageId,p_seen:true}))
   }
   if(b.action!=='send'||!uuid(b.partnerId)||!uuid(b.key)||!uuid(b.photoId)||typeof b.toyId!=='string'||b.toyId.length>160
    ||!/^\d{4}-\d{2}-\d{2}$/.test(b.localDate??'')||!validateTouchClip(b.clip)||(b.clip.version>=2&&b.protocol!==b.clip.version))return reply({error:'invalid_request'},400)

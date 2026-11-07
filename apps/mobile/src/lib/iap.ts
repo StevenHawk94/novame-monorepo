@@ -920,9 +920,13 @@ export async function restoreSubscriptions(): Promise<{
     try {
       await initIAP();
     } catch {
-      return { restored: false };
+      return { restored: false, error: 'The app store is temporarily unavailable. Please try again.' };
     }
   }
+
+  // initializeIAP logs a connection failure and returns without installing
+  // listeners. That is unknown store state, not an authoritative empty list.
+  if (!initialized) return { restored: false, error: 'The app store is temporarily unavailable. Please try again.' };
 
   try {
     await restorePurchases(); // sync, no return value

@@ -1,3 +1,5 @@
+import {cancelBurrowPageEntry} from '@/lib/burrow-page-entry';
+import {prioritizeSystemNotification} from '@/lib/system-notification-open';
 
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform, View,StyleSheet,type AppStateStatus } from 'react-native';
@@ -245,6 +247,7 @@ function RootLayout() {
     return()=>{active=false;};
   }, []);
 
+  useEffect(()=>{if(isReady)prioritizeSystemNotification(Notifications.getLastNotificationResponse()?.notification.request.content.data);},[isReady]);
   useEffect(() => {
     if (!isReady || !fontsLoaded) return;
     let active = true;
@@ -257,7 +260,8 @@ function RootLayout() {
         const id=response.notification.request.identifier;
         if(handledNotificationResponses.current.has(id))return;
         handledNotificationResponses.current.add(id);
-        setTimeout(()=>{if(active)openPreparedBurrow(destination as never);},0);
+        cancelBurrowPageEntry();prioritizeSystemNotification(data);
+        setTimeout(()=>{if(active)router.navigate(destination as never);},0);
         Notifications.clearLastNotificationResponse();return;
       }
       if (['game_ready','game_invite'].includes(String(data?.type)) && typeof data?.sessionId === 'string') {

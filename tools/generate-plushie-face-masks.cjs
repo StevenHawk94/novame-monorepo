@@ -5,7 +5,6 @@ const {load}=require('./lifecycle-test-utils.cjs');
 const root=path.resolve(__dirname,'..'),source=path.join(root,'apps/mobile/src/lib/burrow-art-assets.ts');
 const sharp=createRequire(createRequire(path.join(root,'apps/api/package.json')).resolve('next/package.json'))('sharp');
 const target=path.join(root,'apps/mobile/src/lib/generated/plushie-face-masks.json');
-const {plushieFacePaintBounds}=load('apps/mobile/src/lib/plushie-face-paint-bounds.ts');
 function faceMask(data,width,height,bounds){
  const [l,t,r,b]=bounds,seed=Math.floor((t+b)/2)*width+Math.floor((l+r)/2),face=new Uint8Array(width*height),queue=[seed];
  if(data[seed*4+3]>=16)throw Error('Face center is not transparent');face[seed]=1;
@@ -40,9 +39,18 @@ async function generate(){
  const imports=Object.fromEntries([...fs.readFileSync(source,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)].map(m=>[m[2],path.resolve(path.dirname(source),m[2])]));
  const toys=load('apps/mobile/src/lib/burrow-art-assets.ts',imports).BURROW_ART.couple_dolls,result={};
  for(const toy of toys){const bytes=fs.readFileSync(toy.source),{data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true});
-  const paintBounds=plushieFacePaintBounds(toy),shape=faceMask(data,info.width,info.height,paintBounds);
+  // The photograph must reach the whole enclosed antialiased edge, not just
+  // the original hand-entered crop rectangle. Derive once from this source.
+  const initial=faceMask(data,info.width,info.height,toy.photoBounds);
+  const paintBounds=[...toy.photoBounds];
+  for(let p=0;p<initial.mask.length;p++)if(initial.mask[p]||initial.fringe[p]){
+   const x=p%info.width,y=Math.floor(p/info.width);
+   paintBounds[0]=Math.min(paintBounds[0],x);paintBounds[1]=Math.min(paintBounds[1],y);
+   paintBounds[2]=Math.max(paintBounds[2],x+1);paintBounds[3]=Math.max(paintBounds[3],y+1);
+  }
+  const shape=faceMask(data,info.width,info.height,paintBounds);
   result[toy.name]={sourceSha256:crypto.createHash('sha256').update(bytes).digest('hex'),canvas:[toy.width,toy.height],bounds:toy.photoBounds,
-   ...(paintBounds!==toy.photoBounds?{paintBounds}:{}),width:shape.width,height:shape.height,path:shape.path,edgePath:shape.edgePath};
+   ...(paintBounds.some((v,i)=>v!==toy.photoBounds[i])?{paintBounds}:{}),width:shape.width,height:shape.height,path:shape.path,edgePath:shape.edgePath};
  }
  return JSON.stringify(result,null,2)+'\n';
 }

@@ -1,0 +1,13 @@
+{
+  "date": "2026-11-04",
+  "confirmation": "User explicitly authorized isolated-validated limited migration308, identical571-item support registration, matchingAPI/Admin metadata deployment, iOS EAS production Build/Submit to App Store Connect and Android production AAB on2026-11-04. No AppReview/public release/GooglePlay submission or economic/test-permission changes.",
+  "productionAuthorized": true,
+  "version": "1.0.31",
+  "previousRelease": "bbd4d3a3ad19f5affba826f9aee29b5c7158856d31c60e1dd5c36f0a25438de3",
+  "release": "1c4c9383540894a4c7691acb158921e24469dc2a4af559741bb00982ce9d73da",
+  "supportedItems": 571,
+  "clientVersions": 15,
+  "manifestSha256": "1e75ef8b4e7a0b9c8c179fbcf7beccb4686fa668eec7d7e12861c0eac3a1dccd",
+  "productIndexSha256": "2ef7b050f196b3683417f9b47e6ed4702a5ef5be2b8783a66fd44e1d4b0f0dbf",
+  "supportedSetSha256": "70c0da28998c5ab99332ae5245fcb122034a33135e149426877e77e2fa72717f"
+}

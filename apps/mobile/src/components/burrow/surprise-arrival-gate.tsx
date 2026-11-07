@@ -12,6 +12,7 @@ import { useHomeEntry } from '@/lib/use-home-entry';
 import { registerOverlay, useOverlayPresent } from '@/lib/overlay-presence';
 import { useMajorUpdateEnabled } from '@/lib/use-major-update';
 import { SurpriseAction, SurpriseCard, SurpriseGiftbox } from './surprise-composer-ui';
+import {configureSurpriseHistory} from '@/lib/surprise-history-cache';
 const oldestFirst=(a:Surprise,b:Surprise)=>Date.parse(a.sent_at)-Date.parse(b.sent_at)||a.id.localeCompare(b.id);
 
 /** Start under the launch cover. Five seconds is a soft warmup budget, never
@@ -50,6 +51,7 @@ export function SurpriseArrivalGate(){
     const sub=AppState.addEventListener('change',state=>{setActive(state==='active');if(state==='active')refresh();});
     const timer=setInterval(refresh,60000);return()=>{live=false;if(retry)clearTimeout(retry);sub.remove();notified();clearInterval(timer);};
   },[enabled,scope,verified]);
+  useLayoutEffect(()=>{if(enabled&&scope)configureSurpriseHistory(scope,!!data?.hasPlus);},[enabled,scope,data?.hasPlus]);
   useLayoutEffect(()=>visible?registerOverlay(owner.current):undefined,[visible]);
   useEffect(()=>{
     if(!enabled||!scope||!verified||!active)return;

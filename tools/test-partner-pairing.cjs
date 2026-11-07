@@ -91,7 +91,7 @@ test('Moments footer navigates first without opening an invitation over Home',()
 test('all six Affection options prompt while unpaired; paired users enter their selected interaction normally',()=>{
   const h=hooks(),paths=[],labels=['cuddle','kiss','miss_you','hug','spicy','gratitude'];let data={...snapshot(),affectionInbox:[],unread:{affection:0},serverNow:'2026-10-14T00:00:00Z'};
   const {AffectionHub}=load('apps/mobile/src/components/burrow/affection-hub.tsx',{
-    './affection-heart-burst':{AffectionHeartBurst:'AffectionHeartBurst',AFFECTION_BURST_DURATION:960},
+    'react-native-reanimated':{},'./affection-heart-particles':{ReceiveHeartMotion:'ReceiveHeartMotion'},
     '@/lib/burrow-attention':{useBurrowAttention:()=>({affection:0})},
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Button',ScrollView:'Scroll',StyleSheet:{create:s=>s,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})},
     '@react-navigation/native':{useIsFocused:()=>false},'expo-router':{router:{push:path=>paths.push(path)}},

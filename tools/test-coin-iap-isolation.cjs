@@ -4,15 +4,15 @@ const {load,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
 class ApiError extends Error{constructor(body){super('HTTP 409');this.status=409;this.body=body;}}
 const subscription={id:'sub-1',productId:'novame.plus.yearly',purchaseToken:'subscription',purchaseState:'purchased'};
 const coin={id:'coin-1',productId:'burrow.coin.200',purchaseToken:'coin',purchaseState:'purchased'};
-function harness({conflict=false,slow=false,coinsBusy=false,coinsBusyAfterSession=false}={}){
+function harness({conflict=false,slow=false,coinsBusy=false,coinsBusyAfterSession=false,storeOffline=false,emptyPurchases=false,platform='ios'}={}){
  const time=clock(),gate=deferred(),calls=[],errors=[],complete=[];let update,error,epoch=1,coinBusy=coinsBusy;
  const api=load('apps/mobile/src/lib/iap.ts',{
-  'react-native':{Platform:{OS:'ios'}},'./paywall-presentation':{},
+  'react-native':{Platform:{OS:platform}},'./paywall-presentation':{},
   './carrot-iap':{isCarrotProduct:id=>id?.startsWith('burrow.coin.'),handleCarrotPurchase:async p=>{calls.push('coin:'+p.id);return true;},handleCarrotError:()=>false,coinPurchaseBusy:()=>coinBusy,setSubscriptionPurchaseGuard(){}},
   './coin-store-prices':{prewarmCoinPrices:()=>calls.push('prices')},'expo-crypto':{CryptoDigestAlgorithm:{SHA256:'sha256'},CryptoEncoding:{HEX:'hex'},digestStringAsync:async()=> 'account-hash'},
   './session-lifecycle':{sessionEpoch:()=>epoch},
-  'expo-iap':{initConnection:async()=>calls.push('connect'),purchaseUpdatedListener:fn=>{update=fn;return{remove(){}};},purchaseErrorListener:fn=>{error=fn;return{remove(){}};},
-   getAvailablePurchases:async()=>[subscription,coin],finishTransaction:async()=>calls.push('finish'),createPurchaseError:x=>x,ErrorCode:{UserCancelled:'cancelled',PurchaseVerificationFailed:'verify'},endConnection:async()=>{},
+  'expo-iap':{initConnection:async()=>{calls.push('connect');if(storeOffline)throw Error('store offline');},purchaseUpdatedListener:fn=>{update=fn;return{remove(){}};},purchaseErrorListener:fn=>{error=fn;return{remove(){}};},
+   restorePurchases:async()=>calls.push('restore'),getAvailablePurchases:async()=>emptyPurchases?[]:[subscription,coin],finishTransaction:async()=>calls.push('finish'),createPurchaseError:x=>x,ErrorCode:{UserCancelled:'cancelled',PurchaseVerificationFailed:'verify'},endConnection:async()=>{},
    isEligibleForIntroOfferIOS:async()=>false,fetchProducts:async()=>[],requestPurchase:async()=>{calls.push('request-subscription');return{id:'active'};}},
   './api':{apiClient:{post:async()=>{calls.push('verify');if(slow)return gate.promise;if(conflict)throw new ApiError({code:'PURCHASE_ACCOUNT_CONFLICT',storeEnvironment:'sandbox'});return{success:true,tier:'plus'};}}},
   '@novame/api-client':{ApiError},'./quota-flag':{clearQuotaExhausted(){}},'./me-stats':{refreshMeStats:async()=>{}},'./auth':{ensureSession:async()=>{if(coinsBusyAfterSession)coinBusy=true;return true;}},
@@ -23,6 +23,14 @@ function harness({conflict=false,slow=false,coinsBusy=false,coinsBusyAfterSessio
  api.onPurchaseError(e=>errors.push(e));api.onPurchaseComplete(e=>complete.push(e));
  return{api,calls,errors,complete,gate,switchAccount:()=>epoch++,update:p=>update(p),error:e=>error(e)};
 }
+for(const platform of ['ios','android'])test(`${platform} restore distinguishes unavailable store from an authoritative empty purchase list`,async()=>{
+ const offline=harness({storeOffline:true,platform});const result=await offline.api.restoreSubscriptions();
+ assert.equal(result.restored,false);assert.match(result.error,/store is temporarily unavailable/);
+ assert.equal(offline.calls.includes('restore'),false);assert.equal(offline.calls.includes('verify'),false);
+ assert.equal(offline.calls.includes('tier-confirmed'),false);
+ const empty=harness({emptyPurchases:true,platform});const verified=await empty.api.restoreSubscriptions();
+ assert.equal(verified.restored,false);assert.equal(verified.error,undefined);assert.ok(empty.calls.includes('restore'));
+});
 test('store readiness resolves before stalled subscription recovery; coin lane proceeds independently',async()=>{
  const h=harness({slow:true});await h.api.initIAP();await flush();
  assert.ok(h.calls.includes('verify'));assert.ok(h.calls.includes('coin:coin-1'));

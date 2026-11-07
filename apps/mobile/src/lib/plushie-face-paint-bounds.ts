@@ -1,12 +1,11 @@
 import type { BurrowArtAsset } from './burrow-art-assets';
+import masks from './generated/plushie-face-masks.json';
 
-/** Rendering-only bleed beneath Love Bunny's semi-transparent inner outline.
- * Keep the catalog's product/crop identity and the original artwork unchanged. */
+/** Source-bound, offline geometry; never changes artwork/crop identity. */
 export function plushieFacePaintBounds(asset: Pick<BurrowArtAsset, 'name' | 'width' | 'height' | 'photoBounds'>) {
-  const bounds = asset.photoBounds;
-  if (asset.name === 'Love Bunny' && asset.width === 512 && asset.height === 512
-    && bounds?.every((v, i) => v === [155, 136, 357, 319][i])) {
-    return [153, 134, 359, 321] as const;
-  }
-  return bounds;
+  const mask=masks[asset.name as keyof typeof masks];
+  if(mask&&asset.width===mask.canvas[0]&&asset.height===mask.canvas[1]
+    &&asset.photoBounds?.every((value,index)=>value===mask.bounds[index]))
+    return ('paintBounds' in mask?mask.paintBounds:asset.photoBounds) as readonly [number,number,number,number];
+  return asset.photoBounds;
 }

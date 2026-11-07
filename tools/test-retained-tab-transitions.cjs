@@ -8,14 +8,14 @@ const routes=['index','burrow','shop','friends','collection','quests'].map(name=
 const state=(selected,trail=[selected],preloaded=[])=>({index:routes.findIndex(r=>r.key===selected),routes,
   history:trail.map(key=>({type:'route',key})),preloadedRouteKeys:preloaded});
 
-function harness(initial=state('index')) {
-  const h=hooks(),animations=[],events=[],entry=load('apps/mobile/src/lib/home-entry-readiness.ts');let current=initial,focused=true,helpers=null;
+function harness(initial=state('index'),platform='android') {
+  const h=hooks(),animations=[],events=[],entry=load('apps/mobile/src/lib/home-entry-readiness.ts'),back=load('apps/mobile/src/lib/retained-tab-back.ts');let current=initial,focused=true,helpers=null,hardware;
   const jsx=(type,props,key)=>({type,props,key});
   const navigation={canGoBack:()=>current.history.length>1,goBack(){current=state(current.history.at(-2).key,current.history.slice(0,-1).map(it=>it.key));},navigate:name=>current=state(name),emit:event=>events.push(event)};
   const descriptors=Object.fromEntries(routes.map(route=>[route.key,{render:()=>({screen:route.key})}]));
   const component=load('apps/mobile/src/components/main/retained-tabs-navigator.tsx',{
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-    'react-native':{Animated:{Value:class {constructor(value){this.value=value;this.writes=[];}setValue(value){this.value=value;this.writes.push(value);}stopAnimation(){}
+    'react-native':{Platform:{OS:platform},BackHandler:{addEventListener:(_name,fn)=>{hardware=fn;return{remove(){if(hardware===fn)hardware=undefined;}};}},Animated:{Value:class {constructor(value){this.value=value;this.writes=[];}setValue(value){this.value=value;this.writes.push(value);}stopAnimation(){}
       interpolate(config){const parent=this;return{config,get value(){const [a,b,c]=config.inputRange,[x,y,z]=config.outputRange;return parent.value<=b?x:(parent.value>=c?z:y+(z-y)*(parent.value-b)/(c-b));}};}},View:'AnimatedView',
       timing(value,options){const job={value,options};animations.push(job);return {start(done){job.done=done;},stop(){job.stopped=true;}};}},
       Easing:{out:fn=>fn,cubic:t=>t*t*t},PanResponder:{create:handlers=>({panHandlers:handlers})},StyleSheet:{create:s=>s,absoluteFillObject:{position:'absolute',top:0,bottom:0,left:0,right:0}},View:'View',useWindowDimensions:()=>({width:400})},
@@ -24,6 +24,7 @@ function harness(initial=state('index')) {
     'expo-router':{withLayoutContext:fn=>fn},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34,left:0,right:0})},
     '@/lib/burrow-home-layout':{homeTabBarHeight:()=>92},'@/lib/retained-tab-layers':api,'./bottom-tab-bar':{BottomTabBar:'BottomTabBar'},
     '@/lib/page-edge-gesture':edge,
+    '@/lib/retained-tab-back':back,
     '@/lib/home-entry-readiness':entry,
   },{requestAnimationFrame:fn=>{fn();return 1;},cancelAnimationFrame(){}});
   const render=()=>h.render(()=>component.RetainedTabs({})).props.children;
@@ -31,8 +32,15 @@ function harness(initial=state('index')) {
   const scene=(tree,key)=>scenes(tree).find(item=>item.key===key);
   const style=item=>Object.assign({},...item.props.style);
   const finish=()=>{const job=animations.at(-1);job.value.setValue(job.options.toValue);job.done({finished:true});return render();};
-  return {render,scene,style,scenes,finish,animations,events,navigation,entry,current:()=>current,renewNavigation:()=>helpers={...navigation},go:next=>current=next,focus:next=>focused=next,unmount:h.unmount};
+  return {render,scene,style,scenes,finish,animations,events,navigation,entry,back:()=>back.requestRetainedTabBack(),hardware:()=>hardware?.(),current:()=>current,renewNavigation:()=>helpers={...navigation},go:next=>current=next,focus:next=>focused=next,unmount:h.unmount};
 }
+test('Android button/hardware exit keeps route focus until offscreen and cannot double-pop; iOS has no new button interception',()=>{
+ const h=harness(state('burrow',['index','burrow']));let tree=h.render();assert.equal(h.back(),true);
+ assert.equal(h.current().routes[h.current().index].key,'burrow','focus remains on outgoing page');tree=h.render();
+ assert.equal(h.scene(tree,'index').props.pointerEvents,'auto','exposed Home is live during the exit');assert.equal(h.hardware(),true);
+ assert.equal(h.animations.length,1);h.finish();assert.equal(h.current().routes[h.current().index].key,'index');h.unmount();
+ const ios=harness(state('burrow',['index','burrow']),'ios');ios.render();assert.equal(ios.back(),false);assert.equal(ios.hardware(),undefined);ios.unmount();
+});
 
 test('Splash input readiness follows actual Home hit testing, revokes on blur and observes a new attempt without rerendering',()=>{
   const h=harness();h.entry.setHomeEntryExperience('burrow');h.entry.beginHomeEntry();
@@ -62,6 +70,22 @@ test('warm Burrow keeps one native AnimatedProps graph through preload, entry, e
   assert.equal(node.value,400);h.finish();h.unmount();
 });
 
+test('Android draw visibility excludes speculative pages but preserves both transition and history layers without remounting',()=>{
+ const h=harness(state('index',['index'],['shop','burrow']));let tree=h.render();
+ const hidden=h.scene(tree,'shop');assert.equal(hidden.props.androidSceneVisible,false);
+ assert.equal(h.scene(tree,'index').props.androidSceneVisible,true);
+ h.go(state('shop',['index','shop']));tree=h.render();
+ assert.equal(h.scene(tree,'shop').props.androidSceneVisible,true);assert.equal(h.scene(tree,'shop').key,hidden.key);
+ assert.equal(h.scene(tree,'index').props.androidSceneVisible,true);h.finish();
+ h.go(state('index'));tree=h.render();assert.equal(h.scene(tree,'shop').props.androidSceneVisible,true,'outgoing card keeps drawing until its existing exit ends');
+ tree=h.finish();assert.equal(h.scene(tree,'shop').props.androidSceneVisible,false);assert.equal(h.scene(tree,'shop').key,hidden.key);
+ assert.equal(h.scene(tree,'index').props.pointerEvents,'auto');h.unmount();
+});
+
+test('iOS retained scenes receive no Android visibility prop or AnimatedProps changes',()=>{
+ const h=harness(state('index',['index'],['shop']),'ios');const tree=h.render();
+ assert.equal(h.scene(tree,'shop').props.androidSceneVisible,undefined);assert.equal(h.scene(tree,'index').props.androidSceneVisible,undefined);h.unmount();
+});
 test('first My Room return never flushes a redundant JS-driven Home offset during navigator render',()=>{
   const h=harness(state('index',['index'],['burrow','quests']));let tree=h.render();
   const home=h.style(h.scene(tree,'index')).transform[0].translateX;

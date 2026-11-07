@@ -82,7 +82,7 @@ test('audio is local, optional and independent of wallet/BGM/recording; visual t
  const bank=read('src/lib/scene-sound-bank.ts');assert.doesNotMatch(bank,/setInterval|setTimeout|addListener|useState/);
  const policy=read('src/lib/foreground-audio-mode.ts');assert.match(policy,/interruptionMode: 'mixWithOthers'/);assert.match(policy,/playsInSilentMode: false/);
  const detail=read('src/components/burrow/affection-detail-screen.tsx');assert.match(detail,/phase==='sending'.*operation.current/);assert.match(detail,/sounds.play\('heartbeat'\)/);assert.doesNotMatch(detail,/sounds.play\('clink'\)/);
- const receiver=read('src/components/burrow/affection-hub.tsx');assert.match(receiver,/sounds.play\('clink'\);\s*Animated.timing\(burst/);
+ const receiver=read('src/components/burrow/affection-hub.tsx');assert.match(receiver,/onReceive\(snapshot.ids\);sounds.play\('clink'\)/);
  const reward=read('src/components/burrow/adventure-reward-screen.tsx');assert.match(reward,/if \(openLock.current \|\| disabled \|\| emptyGift\) return/);assert.match(reward,/onOpen\?\.\(\)/);
  const game=read('src/components/burrow/game-room-screen.tsx');assert.match(game,/!fromHistory&&!session.resultViewedAt&&!gameResultViewed/);assert.match(game,/resultVisit.current.sounded=true;sounds.play\('clink'\)/);
  assert.match(game,/celebration===scope\+':'.*session.id&&<ReflectCelebration/);

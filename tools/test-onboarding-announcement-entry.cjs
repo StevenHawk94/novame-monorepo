@@ -6,6 +6,7 @@ function harness({disk=new Map([['pending','true']]),user='A',remaining=5000,col
  const api=load('apps/mobile/src/lib/onboarding-announcement-entry.ts',{
   react:{useSyncExternalStore:(_s,get)=>get()},'./storage':{storage:{getString:k=>disk.get(k),remove:k=>disk.delete(k)}},
   '../shared/storage/keys':{kOnboardingAnnouncementPending:{name:'pending'}},
+  './onboarding':{clearOnboardingAnnouncementPending:()=>disk.delete('pending')},
   './launch-notices':{prepareLaunchNotices:async(_budget,id)=>{const d=deferred();requests.push(d);calls.push(id);let timer;
    try{return {update:{required:false,message:null},announcement:await Promise.race([d.promise,new Promise(resolve=>{timer=time.globals.setTimeout(()=>resolve(null),remaining);})])};}
    finally{time.globals.clearTimeout(timer);}}},
@@ -45,7 +46,7 @@ test('account changes revoke pending private content; returning users and cold-s
  const h=harness();h.api.beginOnboardingAnnouncement();h.switch('B');h.requests[0].resolve({id:'private-A'});await flush();
  assert.equal(h.state().phase,'idle');h.time.advance(0);assert.equal(h.owners.size,0);
  const returning=harness({disk:new Map()});returning.api.beginOnboardingAnnouncement();assert.equal(returning.calls.length,0);
- const restored=harness();restored.api.clearOnboardingAnnouncementPending();restored.api.beginOnboardingAnnouncement();assert.equal(restored.calls.length,0);
+ const restored=harness();restored.disk.delete('pending');restored.api.beginOnboardingAnnouncement();assert.equal(restored.calls.length,0);
 });
 test('no auth identity defers the handoff rather than consuming the first-Home flag',()=>{
  const h=harness({user:null});h.api.beginOnboardingAnnouncement();assert.equal(h.disk.get('pending'),'true');assert.equal(h.calls.length,0);
@@ -58,11 +59,11 @@ test('a returning first Home never races the cold root check or consumes a force
 test('real onboarding completion arms once; retrying completion cannot re-arm an already consumed handoff',()=>{
  const disk=new Map();
  const api=load('apps/mobile/src/lib/onboarding.ts',{
-  './api':{apiClient:{}},'./storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v)}},
+  './api':{apiClient:{}},'./storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v),remove:k=>disk.delete(k)}},
   '../shared/storage/keys':{kOnboardingIntroSeen:{name:'seen'},kOnboardingState:{name:'state'},kOnboardingAnnouncementPending:{name:'pending'}},
  });
  api.markIntroSeen();assert.equal(disk.get('seen'),'true');assert.equal(disk.get('pending'),'true');
- disk.delete('pending');api.markIntroSeen();assert.equal(disk.has('pending'),false);
+ api.clearOnboardingAnnouncementPending();api.markIntroSeen();assert.equal(disk.has('pending'),false);
 });
 test('first-Home layout is the entry trigger; app root places its cover alongside cold-start announcements',()=>{
  const gate=fs.readFileSync('apps/mobile/src/components/main/home-entry-gate.tsx','utf8');assert.match(gate,/useLayoutEffect\(\(\)=>\{if\(atHome\)beginOnboardingAnnouncement\(\)/);

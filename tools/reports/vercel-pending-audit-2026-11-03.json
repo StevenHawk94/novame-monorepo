@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-03",
+  "authorization": "User requested deploying all pending applicable updates to Vercel; no EAS/OTA/store or database action requested.",
+  "status": "verified_no_vercel_runtime_changes_to_publish",
+  "productionAudit": [
+    {
+      "name": "api",
+      "id": "dpl_FAb5treiJ3JH7LxuN8j5EBRcdU9w",
+      "url": "novame-monorepo-crgk8zpp8-soulsayit.vercel.app",
+      "sourceFiles": 300,
+      "changed": [
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "localNotDeployed": [],
+      "mobileOnlyLockfileDifference": false
+    },
+    {
+      "name": "admin",
+      "id": "dpl_6eH3DKeyUnnZgDPMAQKo61j7yxB5",
+      "url": "novame-monorepo-admin-6v69llraf-soulsayit.vercel.app",
+      "sourceFiles": 985,
+      "changed": [
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "localNotDeployed": [],
+      "mobileOnlyLockfileDifference": false
+    }
+  ],
+  "dependencyClassification": [
+    {
+      "kind": "api",
+      "apiAdminDependencyGraphUnchanged": true,
+      "rootDifference": "mobile-only react-native-svg Android patch",
+      "lockDifference": "apps/mobile native-stack importer and SVG patch metadata only",
+      "runtimeSourceFiles": 298,
+      "unmatchedRuntimeFiles": 0
+    },
+    {
+      "kind": "admin",
+      "apiAdminDependencyGraphUnchanged": true,
+      "rootDifference": "mobile-only react-native-svg Android patch",
+      "lockDifference": "apps/mobile native-stack importer and SVG patch metadata only",
+      "runtimeSourceFiles": 983,
+      "unmatchedRuntimeFiles": 0
+    }
+  ],
+  "live": {
+    "verifiedAt": "2026-11-03T12:05:33.694Z",
+    "checks": [
+      {
+        "name": "api",
+        "deployment": "dpl_FAb5treiJ3JH7LxuN8j5EBRcdU9w",
+        "domain": "api.soulsayit.com",
+        "readyState": "READY",
+        "aliasVerified": true,
+        "cronsUnchanged": 10
+      },
+      {
+        "name": "admin",
+        "deployment": "dpl_6eH3DKeyUnnZgDPMAQKo61j7yxB5",
+        "domain": "novame-monorepo-admin.vercel.app",
+        "readyState": "READY",
+        "aliasVerified": true
+      }
+    ]
+  },
+  "http": {
+    "apiBootstrap": 401,
+    "adminLogin": 200,
+    "transport": "Existing system HTTP/HTTPS proxy; no network settings changed. Direct requests encountered local TLS/timeout failures; checks passed using configured proxy."
+  },
+  "disposition": {
+    "newDeploymentsCreated": 0,
+    "productionAliasesChanged": false,
+    "databaseChanged": false,
+    "mobilePublished": false,
+    "gitCommitted": false,
+    "reason": "All API/Admin runtime bytes match live production. Root JSON only adds mobile SVG patch; lockfile differences are mobile native-stack importer and SVG patch metadata. Do not upload mobile/native output or redeploy unchanged services."
+  },
+  "validation": {
+    "sourceReceiptFiles": {
+      "api": 300,
+      "admin": 985
+    },
+    "unmatchedRuntimeFiles": 0,
+    "additionalLocalApiAdminSourceFiles": 0,
+    "cronCountUnchanged": 10,
+    "deploymentSourceAuditTest": "1/1 passed",
+    "gitDiffCheck": "passed",
+    "priorMobileChecks": "1865 domain tests, mobile typecheck and catalog passed before this audit; no mobile source modified this turn."
+  },
+  "androidRebuildAdvice": {
+    "observed": "Existing generated AndroidManifest retains enableOnBackInvokedCallback=true despite current app config; expo run alone can reuse generated native config.",
+    "commands": [
+      "cd /Users/nihao/Desktop/Github/novame/apps/mobile",
+      "npx expo prebuild --clean --platform android",
+      "npx expo run:android --device"
+    ],
+    "notExecutedThisTurn": true,
+    "iosUntouched": true
+  },
+  "evidenceDirectory": "/private/tmp/burrow-vercel-audit-2026-11-03"
+}

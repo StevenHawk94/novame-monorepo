@@ -1,0 +1,327 @@
+{
+  "date": "2026-11-02",
+  "baselineCommit": "d709f1141a1e1c854366c06be96fa352adbfccf2",
+  "appVersion": "1.0.29",
+  "status": "Local fixes and scoped verification complete; physical-device performance/payment/haptic acceptance remains pending.",
+  "authorization": {
+    "sharedBehaviorChanges": [
+      "offline cached frame history",
+      "Restore store-unavailable error"
+    ],
+    "otherChanges": "Android only",
+    "productionMigration": false,
+    "deployment": false,
+    "appPublication": false,
+    "versionChange": false
+  },
+  "environment": {
+    "android": "Pixel_7 AVD, Android 15/API35 ARM64 Google APIs, 2 cores/2048MiB, 1080x2400 density420; small 360x640dp check; no Play Store",
+    "ios": "iPhone17Pro simulator iOS26.2, isolated photo QA with no real account/backend",
+    "androidNewAccountsOnly": true
+  },
+  "checks": {
+    "domainIsolation": {
+      "passed": 1852,
+      "failed": 0,
+      "log": "/private/tmp/burrow-android-fixes-domain-final4.log"
+    },
+    "mobileTypeCheck": "passed",
+    "catalogCheck": {
+      "passed": true,
+      "fingerprint": "c5688d79be994fb85a5e288d0e9ea503c69a74b9a94c9a6e49aa4ad992792838",
+      "products": 630,
+      "active": 542
+    },
+    "nativeAndroidReleaseBuild": "passed (isolated release/Hermes QA APK)",
+    "navigationCycles": 20,
+    "iosPhotoCold": {
+      "cold": true,
+      "renders": [
+        {
+          "label": "SELF",
+          "version": "2026-11-01T12:00:00Z",
+          "visible": true,
+          "pending": false,
+          "gap": false
+        },
+        {
+          "label": "PARTNER",
+          "version": "2026-11-01T12:01:00Z",
+          "visible": true,
+          "pending": true,
+          "gap": false
+        },
+        {
+          "label": "SELF",
+          "version": "2026-11-01T12:00:00Z",
+          "visible": true,
+          "pending": false,
+          "gap": false
+        },
+        {
+          "label": "PARTNER",
+          "version": "2026-11-01T12:01:00Z",
+          "visible": true,
+          "pending": false,
+          "gap": false
+        },
+        {
+          "label": "SELF",
+          "version": "2026-11-01T12:00:00Z",
+          "visible": true,
+          "pending": false,
+          "gap": false
+        },
+        {
+          "label": "PARTNER",
+          "version": "2026-11-01T12:01:00Z",
+          "visible": true,
+          "pending": false,
+          "gap": false
+        }
+      ],
+      "displays": [
+        "PARTNER Expo SharedRef"
+      ],
+      "errors": [],
+      "networkRequests": 0,
+      "initialPointers": {
+        "own": true,
+        "partner": true
+      },
+      "legacyScopeMigrated": true,
+      "finalPointers": {
+        "own": true,
+        "partner": true
+      },
+      "filesValid": [
+        true,
+        true
+      ],
+      "pass": true
+    }
+  },
+  "fixes": [
+    {
+      "id": "AND-NAV-01",
+      "scope": "Android",
+      "change": "Disable the RN 0.81/API35 unsupported predictive-back path; preserve existing JS navigation/protected-flow handlers.",
+      "validation": "20 screenshot-confirmed Plushie open / hardware Back cycles passed; route/protection regressions passed.",
+      "evidence": [
+        "fix-verified-navigation.json"
+      ]
+    },
+    {
+      "id": "AND-AUDIO-01",
+      "scope": "Android",
+      "change": "Skip duplicate microphone requests when granted; distinguish a permission pause from an actual Activity stop with an Android-only optional lifecycle module.",
+      "validation": "Native first permission -> timer 00:01; granted repeat -> 00:02; native stop produced playable recording; Home/return did not auto-record. Permission/lifecycle regressions passed.",
+      "evidence": [
+        "fix-b-record-after-grant.png",
+        "fix-b-record-already-granted.png",
+        "fix-b-record-return-settled.png"
+      ]
+    },
+    {
+      "id": "AND-PHOTO-01",
+      "scope": "Android",
+      "change": "Patch react-native-svg Android ImageView to emit successful load on bitmap cache hits and reject duplicate/stale URI completion.",
+      "validation": "Own and partner current photos visible after offline cold restart in real QA accounts; detail and room cross-page paths checked.",
+      "evidence": [
+        "fix2-offline-cold-home.png",
+        "fix-b-cached-partner-offline-final.png"
+      ]
+    },
+    {
+      "id": "AND-ART-01",
+      "scope": "Android",
+      "change": "Use the same 19 immutable food bite clips; update standard G clipPath only on bite boundaries instead of animating a Defs path.",
+      "validation": "Native carrot/leaf partial, pause/resume, and full disappearance passed. All four actual care controllers exercised in isolated fixture. Water/fertilizer fixture flower metadata was incomplete, so those fixture screenshots are NOT accepted as product flower-layout validation. Pour geometry was unchanged.",
+      "evidence": [
+        "fix-native-carrot-half.jpg",
+        "fix-native-leaf-half.jpg"
+      ]
+    },
+    {
+      "id": "AND-MEMORY-02",
+      "scope": "Android",
+      "change": "Keep Back above the decorative full-width title.",
+      "validation": "Native Memories loaded existing question/answer; center Back returned to Burrow.",
+      "evidence": [
+        "fix-memories-page.png",
+        "fix-memories-back-return.png"
+      ]
+    },
+    {
+      "id": "SHARED-HISTORY-01",
+      "scope": "iOS + Android",
+      "change": "Allow restored known-scope history metadata and private files to paint during cold identity verification. New API/URL/download/write operations still require current verified scope.",
+      "validation": "Android offline cold history shows cached thumbnail instead of permanent Loading. Cold pair barrier, solo cache, unpair/switch/stale callback tests passed. iOS real native photo-resource cold probe passed with both pointers restored and zero network calls; this is not a native full-history UI test on iOS.",
+      "evidence": [
+        "fix2-history-offline-ready.png",
+        "fix-ios-photo-cold.json",
+        "fix-ios-photo-cold.png"
+      ]
+    },
+    {
+      "id": "SHARED-IAP-01",
+      "scope": "iOS + Android",
+      "change": "Restore returns store-unavailable when initialization did not establish a connection; authoritative empty purchases retain the existing no-purchases behavior.",
+      "validation": "Both platform mocked store regressions passed; Android real no-store Restore displayed the exact unavailable message. No real payment attempted.",
+      "evidence": [
+        "fix-restore-unavailable.png"
+      ]
+    },
+    {
+      "id": "AND-IME-01",
+      "scope": "Android",
+      "change": "Reserve a larger first-visit docked-keyboard budget; leave exact iOS layout formula unchanged.",
+      "validation": "360x640dp first visit: input bounds stayed [36,276][684,456], Send [36,528][684,624] remained above Gboard.",
+      "evidence": [
+        "fix-small-love-no-keyboard.png",
+        "fix-small-love-keyboard.png"
+      ]
+    },
+    {
+      "id": "AND-PERF-01",
+      "scope": "Android",
+      "change": "Bound room-decoration and bunny textures; retain hidden tab content/layout but skip its native display-list drawing until visible. iOS path unchanged.",
+      "validation": "Native hierarchy confirms five hidden hosts INVISIBLE (4), current host VISIBLE (0), all bounds and mounted children retained. 20 verified navigation cycles passed. Warm Home 12-second trace: app texture uploads 17042 -> 3, RenderThread CPU 11.210s -> 0.884s. FrameTimeline samples 85 -> 229; mean presented duration 145.43ms -> 63.38ms. This is meaningful improvement, NOT a smoothness pass: emulator still has slow frames and host/system resource interference.",
+      "evidence": [
+        "fix-comparative-performance.json",
+        "fix-guard-native-view-summary.txt",
+        "fix-verified-navigation.json"
+      ]
+    },
+    {
+      "id": "AND-HAPTIC-01",
+      "scope": "Android",
+      "change": "Retain seven 900–1200ms slots and amplitude30; use 20ms pulses with 30ms gaps and account for Handler dispatch age. Preserve late-skip/cancellation.",
+      "validation": "Scheduling source/regressions and native compilation passed. Seven physically distinguishable Light sensations are NOT verified in an emulator. iOS unchanged.",
+      "evidence": []
+    }
+  ],
+  "performance": {
+    "fix-home-warm": {
+      "texture_uploads": [
+        {
+          "count": "17046",
+          "wall_seconds": "3.055470"
+        }
+      ],
+      "thread_cpu": [
+        {
+          "name": "RenderThread",
+          "cpu_seconds": "11.210000"
+        },
+        {
+          "name": "com.burrow.app",
+          "cpu_seconds": "0.666000"
+        },
+        {
+          "name": "mqt_v_js",
+          "cpu_seconds": "0.046000"
+        },
+        {
+          "name": "DefaultExecutor",
+          "cpu_seconds": "0.017000"
+        },
+        {
+          "name": "binder:8294_C",
+          "cpu_seconds": "0.010000"
+        }
+      ],
+      "frames": [
+        {
+          "pid": "8294",
+          "layer_name": "TX - com.burrow.app/com.burrow.app.MainActivity#492",
+          "count": "85",
+          "mean_ms": "145.430000"
+        }
+      ],
+      "app_texture_uploads": [
+        {
+          "count": "17042",
+          "wall_seconds": "3.055170"
+        }
+      ]
+    },
+    "fix-guard-warm": {
+      "texture_uploads": [
+        {
+          "count": "3",
+          "wall_seconds": "0.051710"
+        }
+      ],
+      "thread_cpu": [
+        {
+          "name": "com.burrow.app",
+          "cpu_seconds": "1.151000"
+        },
+        {
+          "name": "RenderThread",
+          "cpu_seconds": "0.884000"
+        },
+        {
+          "name": "glide-disk-cach",
+          "cpu_seconds": "0.108000"
+        },
+        {
+          "name": "Profile Saver",
+          "cpu_seconds": "0.095000"
+        },
+        {
+          "name": "Jit thread pool",
+          "cpu_seconds": "0.089000"
+        }
+      ],
+      "frames": [
+        {
+          "pid": "4084",
+          "layer_name": "TX - com.burrow.app/com.burrow.app.MainActivity#173",
+          "count": "229",
+          "mean_ms": "63.380000"
+        }
+      ],
+      "app_texture_uploads": [
+        {
+          "count": "3",
+          "wall_seconds": "0.051710"
+        }
+      ]
+    }
+  },
+  "package": {
+    "qaOnly": true,
+    "file": "/private/tmp/burrow-android-audit-2026-11-02/fixed-final-1.0.29.apk",
+    "sha256": "03f480adfcd71e994edeac88367e539ee6b801ea6dcaf7274ca81ab6fa7ca5b2",
+    "bytes": 94094704,
+    "baselineBytes": 94083680,
+    "newAndroidNativeBuildRequired": true
+  },
+  "formatDecision": "No GIF/Rive migration. react-native-svg supports Android; interactive timing remains in existing controllers. Bunny renderer is already Skia. Rive would require separately scoped asset/state-machine/native-runtime work.",
+  "limitations": [
+    "No claim of all mainstream physical Android devices, all historical cases or zero jank. Current emulator still shows slow frames.",
+    "Actual Google Play payment sheet/transactions not tested: user authorized purchase entries and errors only; emulator has no Play Store/license account.",
+    "No physical haptic, push delivery, microphone waveform/sound-quality, low-memory physical-device or thermal/power verification. Emulator host microphone disabled during recording tests.",
+    "Host QEMU HangDetector termination and system Digital Wellbeing ANR occurred during testing; not classified as Burrow crashes. Blind navigation samples and traces capturing Splash were discarded.",
+    "First iOS photo fixture run was interrupted by an Apple account system prompt and recorded FAIL. It was not accepted as a pass. After dismissing the prompt, a newly generated cold run passed; no credentials entered.",
+    "Historical test-back-navigation-ui.cjs has two independently verified pre-existing baseline failures; historical SQL care tests could not start without @electric-sql/pglite. No SQL changed; these are not counted as passing.",
+    "Four care fixture controllers passed; water/fertilizer fixture flower metadata was incomplete, so those images do not validate product flower layout."
+  ],
+  "cleanup": {
+    "androidProxy": "restored null",
+    "network": "airplane off, wifi/data enabled",
+    "display": "1080x2400 / density420 restored",
+    "user11ScreenTimeoutMs": 60000,
+    "stayAwake": 0,
+    "bluetooth": "restored enabled",
+    "adbd": "restored shell",
+    "baselineAPK": "restored",
+    "temporaryFixtureUser12": "removed",
+    "androidEmulator": "stopped",
+    "iosSimulator": "stopped",
+    "testAccounts": "retained; no grants or balances directly modified"
+  },
+  "documentation": "docs/burrow-development-standards.md v1.95"
+}

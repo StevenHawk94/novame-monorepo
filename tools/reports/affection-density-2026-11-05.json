@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-05",
+  "scope": "Across caption typography/spacing and Receive extra-heart density/half-speed presentation only",
+  "authorization": "User requests caption gap x2, size -2 and bold; 50% more extra Receive hearts and speed -50%",
+  "change": {
+    "caption": {
+      "gapFromLineCenter": {
+        "old": 4,
+        "new": 8
+      },
+      "fontSize": {
+        "old": 17,
+        "new": 15
+      },
+      "fontWeight": {
+        "old": "500",
+        "new": "700"
+      }
+    },
+    "receive": {
+      "idleSlotsUnchanged": 20,
+      "extraHearts": {
+        "old": 26,
+        "new": 39
+      },
+      "fixedPool": 59,
+      "playbackRate": 0.5,
+      "gatherMs": 1600,
+      "buttonPulseMs": 580,
+      "totalMs": 2180,
+      "lostCallbackFallbackMs": 2430,
+      "note": "Half speed means twice the original 1090ms total duration. Both gather trajectories and button pulse use half speed. Idle loop unchanged."
+    }
+  },
+  "unchanged": [
+    "upright double-size hearts",
+    "same normalized gather paths and opacity",
+    "all 24 Sent burst particles and timing",
+    "acknowledge exact IDs immediately at Receive tap",
+    "per-group receive/last close, stale-callback/double-tap/interruption guards",
+    "all six gesture rules and latest user copy",
+    "audio/BGM policy",
+    "quota/permissions/economy/cache/startup"
+  ],
+  "validation": {
+    "domainIsolation": {
+      "passed": 2113,
+      "failed": 0,
+      "log": "/private/tmp/burrow-affection-density-2026-11-05-domain.log"
+    },
+    "targeted": {
+      "passed": 28,
+      "failed": 0,
+      "log": "/private/tmp/burrow-affection-density-2026-11-05-focused.log"
+    },
+    "types": {
+      "exitCode": 0,
+      "log": "/private/tmp/burrow-affection-density-2026-11-05-types.log"
+    },
+    "diffCheck": "passed",
+    "coverage": [
+      "every one of 39 extra hearts appears and reaches the actual button",
+      "same pre-change pose fixture at 2x elapsed time",
+      "fixed 59-slot renderer, no new tap-time nodes",
+      "normal completion exactly 2180ms; no callback at old deadline; fallback only at 2430ms",
+      "group queue and cancellation preserve exact-once business receipt",
+      "Sent burst/timing and idle loop unchanged",
+      "caption gap/font/bold/single-line fit"
+    ]
+  },
+  "native": {
+    "environment": "Independent iPhone16e iOS26.2 simulator, existing native binary + dev:false minified JS; actual AffectionDelivery/ReceiveModal/Skia renderer; synthetic two-group inbox; simple placeholder avatar component and stubbed audio/business boundaries",
+    "checks": [
+      "caption at normal and 320pt constrained width",
+      "two groups half-speed gather and button pulse",
+      "final close returns to accessible Open inbox and Narrow controls"
+    ],
+    "quietSamples": [
+      {
+        "kind": "sample",
+        "at": 1793939142968,
+        "n": 151,
+        "p95": 16.666666984558105,
+        "max": 83.62683296203613,
+        "over50": 1
+      },
+      {
+        "kind": "sample",
+        "at": 1793939187413,
+        "n": 149,
+        "p95": 16.666666984558105,
+        "max": 76.68749952316284,
+        "over50": 1
+      }
+    ],
+    "lastTapToCloseMs": 2249,
+    "measurement": "UI frame callbacks over 2700ms per accepted group; exclude any first frame interval beginning before capture start. No concurrent build/domain/type tests, recording, or AX/screenshot reads during quiet capture. UI automation performed before tap and after QA metrics file completed.",
+    "limits": [
+      "Two quiet samples each retain one >50ms interval, maxima about 83.6ms/76.7ms; no zero-jank/all-device guarantee",
+      "Initial measurement mixed AX reads and a pre-window frame interval; full initial values (including 1101.7ms/513.3ms) retained in events-first.json, not used for a quantitative attribution or quiet-animation conclusion",
+      "No new Android native run, physical-device, GPU compositor, real audio or production-account receipt validation in this task",
+      "320pt sample is a constrained QA canvas, not an independent physical small-device test"
+    ],
+    "artifacts": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-density-2026-11-05"
+  },
+  "sourceSha256": {
+    "apps/mobile/src/lib/affection-heart-motion.ts": "a7ce2dd033b74f5a735c3dd7b2f610ba2bdfc732db35b83d386627c05e10df25",
+    "apps/mobile/src/components/burrow/affection-delivery.tsx": "0ff1b1327bef2abc92948848565a683a71784303481f81a8cd7c43627f481c2c"
+  },
+  "delivery": {
+    "apiChanged": false,
+    "migrationNeeded": false,
+    "newDependency": false,
+    "nativeRebuildNeeded": false,
+    "deployed": false,
+    "publishedApp": false,
+    "testing": "Metro Reload / future client build",
+    "standards": "docs/burrow-development-standards.md v1.117 section 10",
+    "cleanup": "Owned QA simulator shut down; pre-existing user simulator left untouched"
+  }
+}

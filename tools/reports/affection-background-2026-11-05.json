@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-05",
+  "scope": "Affection fixed background only; six gesture copy proposals remain unimplemented pending confirmation",
+  "authorization": "User: 背景位置按你建议执行; asks to list present and proposed purpose/action/count copy",
+  "change": "One memoized AffectionBackground for Hub/Detail/Limit. Asset-metadata aspect ratio, App viewport cover frame at top 0 and horizontally centered; explicit matching-aspect image rectangle uses fill, so URI/ImageRef native alignment paths cannot choose different crop offsets. No new effects, IO, warming or native dependency. Existing shared Image/cache untouched.",
+  "validation": {
+    "domainPassed": 2110,
+    "domainFailed": 0,
+    "domainLog": "/private/tmp/burrow-affection-background-2026-11-05-domain.log",
+    "typesExitCode": 0,
+    "typesLog": "/private/tmp/burrow-affection-background-2026-11-05-types-final.log",
+    "geometryAndRendererTests": 3,
+    "diffCheck": "passed"
+  },
+  "native": {
+    "environment": "Independent iPhone16e iOS26.2 simulator; reused native shell with dev:false minified JS; no production accounts",
+    "actualComponents": [
+      "AffectionBackground",
+      "burrow-image",
+      "prepared-burrow-images",
+      "native-image-decoder"
+    ],
+    "procedure": "Cold original numeric asset -> actual prepareBurrowImage(...,1600) -> context publication triggers decoded ref switch; synthetic labels Select/Hug/Spice/Cuddle/Gratitude/Kiss/MissYou/Limit update foreground state, then local help/receive-shaped overlay shows/hides. These are synthetic presentation labels, not actual full business routes. Actual three production entry integrations verified by source/renderer and existing domain regression.",
+    "screenshots": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-background-2026-11-05",
+    "region": [
+      0,
+      800,
+      1170,
+      2432
+    ],
+    "coldVsWarm": {
+      "bestVerticalShiftPixels": 0,
+      "meanAbsoluteRgbDifferenceAtZero": 0.0982,
+      "atMinusOnePixel": 0.2518,
+      "atPlusOnePixel": 0.2374,
+      "note": "Small decode/resampling color differences; not bit-identical pixels but geometric registration unchanged"
+    },
+    "warmVsAfterStateAndOverlayUpdates": {
+      "differenceBounds": null,
+      "meanRgbDifference": [
+        0,
+        0,
+        0
+      ]
+    },
+    "limits": [
+      "No Android native rerun in this task; shared geometry tests include small/tall/wide/tablet-like viewports",
+      "No physical-device, GPU frame-time or all-route navigation benchmark; this is background alignment verification",
+      "All copy and gesture rules remain unchanged"
+    ]
+  },
+  "sourceSha256": {
+    "apps/mobile/src/components/burrow/affection-background.tsx": "9859a9926a568f5a73fd683d7aae56784e6cbe44b1fab08cc98230df6cbb1d66",
+    "apps/mobile/src/components/burrow/affection-hub.tsx": "2d62cfbdb8d5d11cd8ca548c7e5f8412badebee6fba85566524efba035ce0fb2",
+    "apps/mobile/src/components/burrow/affection-detail-screen.tsx": "147629ae28d1105529537fdb8b8207824cf081c4f272b6ee1260ba3f96e00815",
+    "apps/mobile/src/components/burrow/affection-limit-screen.tsx": "274f7663ab7477d747338d47f26d689c4edab25551fd397fa2a3866da4551fe5"
+  },
+  "delivery": {
+    "apiChanged": false,
+    "migrationNeeded": false,
+    "nativeRebuildNeeded": false,
+    "publishedApp": false,
+    "deployed": false,
+    "testing": "Metro Reload / future client build",
+    "standards": "docs/burrow-development-standards.md v1.115, section 10",
+    "cleanup": "Owned QA simulator shut down; pre-existing user simulator untouched"
+  }
+}

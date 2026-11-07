@@ -7,7 +7,7 @@ import { sessionEpoch, subscribeSessionIdentity } from './session-lifecycle';
 import { withDeadline } from './async-lifecycle';
 
 export type SurpriseMedia = { photoUrl: string; audioUrl: string; portraitUri?: string };
-type Entry = { bytes: number; usedAt: number };
+type Entry = { bytes: number; usedAt: number; contentVersion?:2 };
 const flights = new Map<string, Promise<SurpriseMedia>>();
 const pinned = new Map<string,number>();
 const downloads=new Map<string,Set<{cancelAsync:()=>Promise<void>}>>();
@@ -27,7 +27,7 @@ function index(user:string,pair:string): Record<string,Entry> {
 const allowed=(user:string,pair:string,epoch:number)=>epoch===sessionEpoch()&&!revoked.has(`${user}:${pair}`);
 function paths(user:string,pair:string,id:string, directory=SURPRISE_MEDIA_DIRECTORY): SurpriseMedia {
   const prefix=`${directory}${user}-${pair}-${id}`;
-  return {photoUrl:`${prefix}.jpg`,audioUrl:`${prefix}.m4a`};
+  return {photoUrl:`${prefix}.webp`,audioUrl:`${prefix}.m4a`};
 }
 export function cachedSurpriseMedia(user:string,pair:string,id:string): SurpriseMedia|null {
   return valid(user,pair,id)&&SURPRISE_MEDIA_DIRECTORY&&index(user,pair)[id] ? paths(user,pair,id) : null;
@@ -42,7 +42,7 @@ async function complete(media:SurpriseMedia) {
 }
 async function remember(user:string,pair:string,id:string,bytes:number,epoch:number) {
   if(!allowed(user,pair,epoch))throw Error('session_changed');
-  const entries=index(user,pair);entries[id]={bytes,usedAt:Date.now()};
+  const entries=index(user,pair);entries[id]={bytes,usedAt:Date.now(),contentVersion:2};
   // Evict whole pairs by actual access time; never an in-use/opening message.
   let total=Object.values(entries).reduce((sum,row)=>sum+(Number(row.bytes)||0),0);
   const removing:string[]=[];
@@ -115,6 +115,17 @@ export async function keepSentSurpriseMedia(user:string,pair:string,id:string,ph
   const bytes=await complete(local);if(!bytes)throw Error('media_unavailable');
   await remember(user,pair,id,bytes,epoch);
 }
+/** Explicit prelaunch reset approved for old Surprise history only. Never
+ * touches drafts, paid outboxes, room photos, or a new collection media ID. */
+export async function removeLegacySurpriseMedia(user:string,pair:string){
+ if(!SURPRISE_MEDIA_DIRECTORY||!/^[a-f0-9-]{36}$/.test(user)||!/^[a-f0-9]{32}$/.test(pair))return;
+ const epoch=sessionEpoch(),entries=index(user,pair),old=Object.entries(entries).filter(([,row])=>row.contentVersion!==2).map(([id])=>id);
+ if(!old.length)return;
+ for(const id of old)delete entries[id];storage.set(key(user,pair),JSON.stringify(entries));
+ const names=await FS.readDirectoryAsync(SURPRISE_MEDIA_DIRECTORY).catch(()=>[]);
+ if(epoch!==sessionEpoch())return;
+ await Promise.all(names.filter(name=>old.some(id=>name.startsWith(`${user}-${pair}-${id}.`))&&/^[a-z0-9.-]+$/.test(name)).map(name=>FS.deleteAsync(`${SURPRISE_MEDIA_DIRECTORY}${name}`,{idempotent:true})));
+}
 export async function clearSurpriseMediaScope(user:string,pair:string) {
   if(!/^[a-f0-9-]{36}$/.test(user)||!/^[a-f0-9]{32}$/.test(pair))return;
   revoked.add(`${user}:${pair}`);
@@ -129,6 +140,16 @@ export async function invalidateSurpriseMedia(user:string,pair:string,id:string)
   if(!valid(user,pair,id)||!SURPRISE_MEDIA_DIRECTORY)return;
   const entries=index(user,pair);delete entries[id];storage.set(key(user,pair),JSON.stringify(entries));
   const files=paths(user,pair,id);await Promise.all([files.photoUrl,files.audioUrl,portraitPath(files.photoUrl)].map(uri=>FS.deleteAsync(uri,{idempotent:true})));
+}
+/** Free history trims only completed archive media, never draft/outbox files.
+ * Active playback retains its pin; a later reconciliation removes it. */
+export async function pruneSurpriseMedia(user:string,pair:string,keep:ReadonlySet<string>,current=()=>true){
+  if(!SURPRISE_MEDIA_DIRECTORY||!/^[a-f0-9-]{36}$/.test(user)||!/^[a-f0-9]{32}$/.test(pair))return;
+  const epoch=sessionEpoch();await waitForSurpriseCleanup();if(!allowed(user,pair,epoch)||!current())return;
+  const entries=index(user,pair),removed:string[]=[];
+  for(const id of Object.keys(entries))if(!keep.has(id)&&!pinned.has(`${user}:${pair}:${id}`)){delete entries[id];removed.push(id);}
+  storage.set(key(user,pair),JSON.stringify(entries));
+  await Promise.all(removed.map(id=>{const media=paths(user,pair,id);return Promise.all([media.photoUrl,media.audioUrl,portraitPath(media.photoUrl)].map(uri=>FS.deleteAsync(uri,{idempotent:true})));}));
 }
 export const portraitPath=(photo:string)=>photo.replace(/\.jpg$/,'.portrait.png');
 export async function rememberSurprisePortrait(user:string,pair:string,id:string){

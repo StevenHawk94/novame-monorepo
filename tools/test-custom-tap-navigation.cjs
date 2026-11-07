@@ -181,7 +181,7 @@ test('entry scroll gate, sideways gestures and native closing cannot accidentall
 });
 test('Menu/settings and current Adventure inputs retain edge back; old aliases have no transition', () => {
   const edge=load('apps/mobile/src/lib/page-edge-gesture.ts');
-  const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'./page-edge-gesture':edge});
+  const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},'./page-edge-gesture':edge});
   const { default: MainLayout } = load('apps/mobile/app/(main)/_layout.tsx', {
     '@/components/burrow/burrow-toast-host':{BurrowToastHost:'BurrowToastHost'},
     '@/lib/profile-avatar-local':{syncLocalProfileAvatar(){},onProfileAvatarCommitted:()=>()=>{}},

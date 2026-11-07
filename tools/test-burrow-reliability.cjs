@@ -143,6 +143,25 @@ function storeHarness({ cached = false, outbox,deliveryRows=[] } = {}) {
   }, { ...time.globals, performance: { now: () => time.globals.Date.now() } });
   return { api, requests, time, session, store };
 }
+test('cold appearance restoration does not clear the auth barrier, and authenticated revocation clears presentation',async()=>{
+ const h=storeHarness({cached:true});
+ assert.equal(h.api.canPresentRestoredRoomAppearance(),true);
+ h.session.change('A');
+ assert.equal(h.api.getBurrowSnapshot().pairInvalidated,true,'restoration cannot grant any business authorization');
+ assert.equal(h.api.canPresentRestoredRoomAppearance(),true,'same-owner disk restoration remains presentation-only');
+ h.api.invalidateBurrowPair();assert.equal(h.api.canPresentRestoredRoomAppearance(),false);
+ h.session.change('C');assert.equal(h.api.canPresentRestoredRoomAppearance(),false);
+});
+test('same-room read barrier preserves prepared visual scope without keeping messages or business access',async()=>{
+ const h=storeHarness({cached:true}),appearance=h.api.getBurrowSnapshot().data;
+ h.api.invalidateBurrowPair({retainSolo:true,revalidate:true});
+ assert.equal(h.api.getBurrowSnapshot().data,null,'no private DTO survives the read barrier');
+ assert.equal(h.api.getBurrowSnapshot().pairInvalidated,true);
+ assert.equal(h.api.canPresentRestoredRoomAppearance(appearance),true,'Home may reuse its already-prepared same-owner visual');
+ for(const patch of [{profile:{id:'C'}},{partner:{id:'C'}},{pairVersion:'other'}])assert.equal(h.api.canPresentRestoredRoomAppearance({...appearance,...patch}),false);
+ h.api.invalidateBurrowPair();assert.equal(h.api.canPresentRestoredRoomAppearance(appearance),false,'explicit unpair revokes that presentation');
+ h.session.change('C');assert.equal(h.api.canPresentRestoredRoomAppearance(appearance),false);
+});
 test('cross-midnight final intent permits a new local log/Start without changing the global day, and stale old reads cannot replace it',async()=>{
  const rows=[{owner:'A',scope:'A:B:one',id:'old',treasure:true,finish:true,treasureSaved:false,responseSaved:false,journeyDay:'2026-10-05'}];
  const h=storeHarness({deliveryRows:rows}),base={...snapshot(),localDate:'2026-10-05',economicTimezone:'UTC',dailyAdventureUsed:true,

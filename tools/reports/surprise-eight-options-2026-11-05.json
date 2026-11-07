@@ -1,0 +1,68 @@
+{
+  "date": "2026-11-05",
+  "status": "local_client_update_and_scoped_regression_complete",
+  "userRequest": "Remove Peekaboo and Snek Train; leave eight animations",
+  "currentOptions": [
+    {
+      "id": 0,
+      "name": "Rainstorm"
+    },
+    {
+      "id": 2,
+      "name": "Squad Rush"
+    },
+    {
+      "id": 3,
+      "name": "Orbit Mode"
+    },
+    {
+      "id": 4,
+      "name": "Jelly Bounce"
+    },
+    {
+      "id": 5,
+      "name": "Fully Unhinged"
+    },
+    {
+      "id": 7,
+      "name": "Vibe Wave"
+    },
+    {
+      "id": 8,
+      "name": "Infinite Me"
+    },
+    {
+      "id": 9,
+      "name": "Heart Parade"
+    }
+  ],
+  "compatibility": [
+    "Permanent wire IDs are not renumbered; server0–9 protocol and migrations unchanged",
+    "Editable old drafts using retired IDs normalize to Rainstorm consistently in selection, Preview and new submission",
+    "Already locked/paid intentions retain their original ID and exact digest for retry",
+    "Received/Sent history and old-client messages keep their original playback"
+  ],
+  "validation": {
+    "focusedPassed": 105,
+    "focusedFailed": 0,
+    "covered": [
+      "Real picker rendering has eight choices",
+      "Single-tap saves original permanent IDs through Preview and confirmation",
+      "Retired editable drafts, frozen sends, received history",
+      "Existing send queue and paid client serialization",
+      "Shared playback surface lifecycle"
+    ],
+    "nativeScope": "No new simulator/performance claim for this option-list-only change; existing renderers remain untouched.",
+    "domainPassed": 2086,
+    "domainFailed": 0,
+    "mobileTypesPassed": true,
+    "diffWhitespaceCheck": true
+  },
+  "runtimeHashes": {
+    "packages/domain/src/surprise-animation.ts": "0584f780fe9a975fbcc94f876fb92aca897ad9d653380dbd6371c6cf4b356c4d",
+    "apps/mobile/src/components/burrow/surprise-animation-picker.tsx": "d99aa96f75e62d6d62a27047828cfff3330060292c29b0cf1b30594961dbce0d",
+    "apps/mobile/src/components/burrow/surprise-room-screen.tsx": "0812560f5a10cae9a2fffbd44b4909193bd4aa1dd3fc9e73f7169bef1fe02086"
+  },
+  "publication": "Client-only; Metro reload or subsequent client build. No API/schema/OTA/store publishing.",
+  "document": "docs/burrow-development-standards.md v1.110"
+}

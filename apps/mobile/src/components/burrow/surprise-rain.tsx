@@ -1,50 +1,55 @@
-import { memo, useEffect, useRef, useState } from 'react';
-import { AccessibilityInfo, Animated, Easing, StyleSheet, View } from 'react-native';
-import { SurprisePortrait } from './surprise-art';
-import { useSurprisePreview } from '@/lib/surprise-preview';
-
-function FallingFace({index,width,height,frame,uri,playing,count,portraitUri}:{index:number;width:number;height:number;frame:string;uri?:string;playing:boolean;count:number;portraitUri?:string}) {
-  const phase=useRef((index*17%count)/count).current;
-  const progress=useRef(new Animated.Value(phase)).current;
-  const resume=useRef(phase);
-  // One shared motion profile for head-tap, recorded preview and received rain.
-  // Keep the previous 20% reduction, then slow the current speed another 30%.
-  // Speed reductions increase the travel duration by the reciprocal factor.
-  const size=width*(.17+(index*31%65)/650), duration=(1400+(index*47%400))/.8/.7;
-  useEffect(()=>{
-    if(!playing)return;
-    // Spread the first wave across the viewport immediately, then recycle at the top.
-    // A stopped preview remains a composed rain scene over its real underlay.
-    const start=resume.current;progress.setValue(start);
-    const fall=(time:number)=>Animated.timing(progress,{toValue:1,duration:time,easing:Easing.linear,useNativeDriver:true,isInteraction:false});
-    const first=fall(duration*(1-start));let live=true;let loop:Animated.CompositeAnimation|undefined;
-    first.start(({finished})=>{
-      if(!live||!finished)return;
-      progress.setValue(0);
-      // A loop of a single native timing runs wholly on the native thread.
-      // Looping Animated.sequence would require JS callbacks on every cycle.
-      loop=Animated.loop(fall(duration));loop.start();
-    });
-    return()=>{live=false;first.stop();loop?.stop();progress.stopAnimation(value=>{resume.current=value;});};
-  },[playing,width,height]);
-  const x=(index*.61803398875%1)*(width+size)-size*.7;
-  return <Animated.View pointerEvents="none" renderToHardwareTextureAndroid shouldRasterizeIOS style={{position:'absolute',left:x,top:-size,opacity:.95,
-    transform:[{translateY:progress.interpolate({inputRange:[0,1],outputRange:[0,height+size*2]})},
-      {translateX:progress.interpolate({inputRange:[0,.5,1],outputRange:[-10,16,-5]})},
-      {rotate:progress.interpolate({inputRange:[0,1],outputRange:[`${index%2?-20:15}deg`,`${index%2?25:-15}deg`]})}]}}>
-    <SurprisePortrait frame={frame} uri={uri} portraitUri={portraitUri} size={size}/>
-  </Animated.View>;
-}
-/** Fixed-size recycled native animations: particle count never grows with audio length. */
-export const SurpriseRain=memo(function SurpriseRain({frame,uri,playing,portraitUri}:{frame:string;uri?:string;playing:boolean;transparent?:boolean;portraitUri?:string}) {
-  const portrait=useSurprisePreview(frame,uri,portraitUri);
-  const [area,setArea]=useState({width:0,height:0});const [reduce,setReduce]=useState(false);
-  useEffect(()=>{let live=true;void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(live)setReduce(value);});const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce);return()=>{live=false;sub.remove();};},[]);
-  const count=18;
-  return <View pointerEvents="none" style={s.root} onLayout={event=>setArea({width:event.nativeEvent.layout.width,height:event.nativeEvent.layout.height})}>
-    {Array.from({length:20},(_,i)=><View key={`spark${i}`} style={[s.spark,{left:`${i*37%100}%`,top:`${i*23%100}%`,height:10+i%4*8,opacity:.12+i%3*.1}]}/>)}
-    {portrait&&(reduce?<View style={s.still}><SurprisePortrait frame={frame} uri={uri} portraitUri={portrait} size={230}/></View>
-      :area.width>0&&Array.from({length:count},(_,index)=><FallingFace key={index} index={index} count={count} {...area} frame={frame} uri={uri} portraitUri={portrait} playing={playing}/>))}
-  </View>;
+import {memo,useEffect,useLayoutEffect,useState} from 'react';
+import {AccessibilityInfo,AppState,StyleSheet,View} from 'react-native';
+import {useIsFocused} from '@react-navigation/native';
+import {Canvas,Group,Image,useImage,type SkImage} from '@shopify/react-native-skia';
+import {useDerivedValue,useFrameCallback,useSharedValue,type SharedValue} from 'react-native-reanimated';
+import {SurprisePortrait} from './surprise-art';
+import {useSurprisePreview} from '@/lib/surprise-preview';
+import {SURPRISE_RAIN_COUNT,surpriseRainProgress} from '@/lib/surprise-rain-motion';
+import {SURPRISE_ANIMATIONS,surpriseAnimationId} from '@novame/domain';
+import {surpriseAvatarPose} from '@/lib/surprise-avatar-motion';
+import {SurpriseCollectionCanvas} from './surprise-collection-canvas';
+const TemplateFace=memo(function TemplateFace({index,width,height,image,clock,effect}:{index:number;width:number;height:number;image:SkImage;clock:SharedValue<number>;effect:string}){
+ const scale=Math.min(width/390,height/780);
+ const transform=useDerivedValue(()=>{
+  const p=surpriseAvatarPose(effect,index,clock.value/1000),size=p.width*scale;
+  return [{translateX:p.x*width/390},{translateY:p.y*height/780},{rotate:p.angle},
+   {scaleX:p.sx*size},{scaleY:p.sy*size}];
+ });
+ const opacity=useDerivedValue(()=>surpriseAvatarPose(effect,index,clock.value/1000).opacity);
+ return <Group transform={transform} opacity={opacity}><Image image={image} x={-.5} y={-.5} width={1} height={1} fit="fill"/></Group>;
 });
-const s=StyleSheet.create({root:{...StyleSheet.absoluteFillObject,backgroundColor:'transparent',overflow:'hidden'},spark:{position:'absolute',width:2,borderRadius:2,backgroundColor:'#EABC86'},still:{flex:1,justifyContent:'center',alignItems:'center'}});
+const FallingFace=memo(function FallingFace({index,width,height,image,clock}:{index:number;width:number;height:number;image:SkImage;clock:SharedValue<number>}){
+ const size=width*(.17+(index*31%65)/650),left=(index*.61803398875%1)*(width+size)-size*.7;
+ const transform=useDerivedValue(()=>{
+  const {phase,travel}=surpriseRainProgress(clock.value,index);
+  return [{translateX:left+Math.sin(phase*Math.PI*2)*11},{translateY:-size+travel*(height+size*2)},
+   {translateX:size/2},{translateY:size/2},{rotate:((index%2?-20:15)+(index%2?45:-30)*phase)*Math.PI/180},{translateX:-size/2},{translateY:-size/2}];
+ });
+ return <Group transform={transform} opacity={.95}><Image image={image} x={0} y={0} width={size} height={size} fit="fill"/></Group>;
+});
+/** One native canvas and one bitmap decoder, instead of twenty animated native
+ * view/image hierarchies. The immutable portrait key prevents old-image reuse. */
+const FallingCanvas=memo(function FallingCanvas({portrait,width,height,playing,onReady,animationId=0}:{portrait:string;width:number;height:number;playing:boolean;onReady?:()=>void;animationId?:number}){
+ const image=useImage(portrait),clock=useSharedValue(0),last=useSharedValue(-1);
+ const template=SURPRISE_ANIMATIONS[surpriseAnimationId(animationId)];
+ useLayoutEffect(()=>{if(image)onReady?.();},[image,onReady]);
+ const animation=useFrameCallback(f=>{if(last.value>=0)clock.value+=Math.max(0,f.timestamp-last.value);last.value=f.timestamp;},false);
+ useEffect(()=>{last.value=-1;animation.setActive(!!image&&playing);return()=>animation.setActive(false);},[image,playing,animation,last]);
+ return image?<Canvas pointerEvents="none" style={StyleSheet.absoluteFill}>
+  {Array.from({length:template.id===0?SURPRISE_RAIN_COUNT:template.count},(_,index)=>template.id===0
+   ?<FallingFace key={index} index={index} width={width} height={height} image={image} clock={clock}/>
+   :<TemplateFace key={index} index={index} width={width} height={height} image={image} clock={clock} effect={template.key}/>)}
+ </Canvas>:null;
+});
+export const SurpriseRain=memo(function SurpriseRain({frame,uri,playing,portraitUri,onReady,animationId=10,replay=0}:{frame:string;uri?:string;playing:boolean;transparent?:boolean;portraitUri?:string;onReady?:()=>void;animationId?:number;replay?:number}){
+ const portrait=useSurprisePreview(frame,uri,portraitUri),focused=useIsFocused();
+ const [area,setArea]=useState({width:0,height:0}),[reduce,setReduce]=useState(false),[active,setActive]=useState(AppState.currentState==='active');
+ useEffect(()=>{let live=true;void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(live)setReduce(value);});
+  const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce),app=AppState.addEventListener('change',v=>setActive(v==='active'));
+  return()=>{live=false;sub.remove();app.remove();};},[]);
+ return <View pointerEvents="none" style={s.root} onLayout={e=>{const {width,height}=e.nativeEvent.layout;setArea(a=>a.width===width&&a.height===height?a:{width,height});}}>
+  {portrait&&(animationId>=10?area.width>0&&<SurpriseCollectionCanvas uri={portrait} {...area} playing={playing&&focused&&active} animationId={animationId} replay={replay} onReady={onReady} reduce={reduce}/>:reduce?<View style={s.still}><SurprisePortrait frame={frame} uri={uri} portraitUri={portrait} onLoad={onReady} size={230}/></View>:area.width>0&&<FallingCanvas key={`${portrait}:${animationId}`} portrait={portrait} {...area} animationId={animationId} onReady={onReady} playing={playing&&focused&&active}/>)}
+ </View>;
+});
+const s=StyleSheet.create({root:{...StyleSheet.absoluteFillObject,backgroundColor:'transparent',overflow:'hidden'},still:{flex:1,justifyContent:'center',alignItems:'center'}});

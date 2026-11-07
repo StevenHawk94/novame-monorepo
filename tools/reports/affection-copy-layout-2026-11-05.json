@@ -1,0 +1,58 @@
+{
+  "date": "2026-11-05",
+  "scope": "Six Affection gesture copy and detail/delivery layout only",
+  "authorization": "User supplied final six-row heading/instruction/footer table; remove detail top title and right question mark; place Across the distance close to the arrow line",
+  "changes": {
+    "copy": "User-supplied sentence case and wording, including Tap 10 times / Sends on the 10th swipe / Draw in one stroke from the dot.",
+    "header": "Original Back remains; detail type title, question control and now-unreachable help modal/state/overlay registration removed. Screen-reader gesture activation remains.",
+    "caption": "Inside actual arrow strip, horizontally centered, bottom at y31 vs line center y35; one line, font-size fitting down to .75 on narrow phones"
+  },
+  "unchanged": [
+    "fixed background",
+    "six gesture algorithms/thresholds/counts/durations",
+    "reliable send and idempotency",
+    "read/group queue and receive effects",
+    "sent visuals and audio",
+    "economy/quota/permissions",
+    "navigation and original Back guard"
+  ],
+  "validation": {
+    "targeted": {
+      "passed": 71,
+      "failed": 0,
+      "log": "/private/tmp/burrow-affection-copy-layout-2026-11-05-focused.log"
+    },
+    "types": {
+      "exitCode": 0,
+      "log": "/private/tmp/burrow-affection-copy-layout-2026-11-05-types.log"
+    },
+    "coverage": [
+      "all six actual rendered card copy sets",
+      "Back-only detail header and no orphan help modal",
+      "caption parent, centering, four-point line gap and narrow-screen settings in ready/sending/sent",
+      "existing three-second/ten-step/trace interactions, interruptions, send receipts, return and sound contracts"
+    ],
+    "nativeRerun": false,
+    "limits": "Text/JSX/geometry/controller verification; no fresh simulator or physical-device visual/performance benchmark this task.",
+    "domainIsolation": {
+      "passed": 2111,
+      "failed": 0,
+      "log": "/private/tmp/burrow-affection-copy-layout-2026-11-05-domain.log"
+    },
+    "diffCheck": "passed"
+  },
+  "sourceSha256": {
+    "apps/mobile/src/components/burrow/affection-gesture.tsx": "05e57edda699f5f79d57cb8fdd57bd5b91c78fbb837ff25e6df6e6e59a24aa11",
+    "apps/mobile/src/components/burrow/affection-detail-screen.tsx": "348baa0c956b64a1aa5847f6398a7dd4d32bc49dd9f93ce0992517ff8217734d",
+    "apps/mobile/src/components/burrow/affection-delivery.tsx": "a2f17809a647afb86aeb862ff059192e3673f9eefd901927f4f3e0be21856117"
+  },
+  "delivery": {
+    "nativeRebuildNeeded": false,
+    "apiChanged": false,
+    "migrationNeeded": false,
+    "deployed": false,
+    "publishedApp": false,
+    "testing": "Metro Reload / future client build",
+    "standards": "docs/burrow-development-standards.md v1.116, section 10"
+  }
+}

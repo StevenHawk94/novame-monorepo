@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useMemo,useRef,useState,useSyncExternalStore} from 'react';
+import {afterUiSettles} from '@/lib/ui-idle';
 import { AppState, BackHandler, Keyboard, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {router} from 'expo-router';
@@ -80,8 +81,11 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
     }catch{if(alive.current&&currentScope.current===scope&&token===sequence.current)setError('Could not sync. Your words are safe. Tap to retry.');}
     finally{if(alive.current&&token===sequence.current)setLoadingMore(false);}
   },[scope,zone,snapshot?.nextBefore,version,initialPageId]);
-  useEffect(()=>{if(!focused||!data)return;configureJournal(data);
-    if((loaded.current!==version&&preparedCoupleJournalVersion(scope)!==version)||!cachedCoupleJournal(scope))void load();
+  useEffect(()=>{if(!focused||!data)return;
+    const reconcile=()=>{configureJournal(data);
+      if((loaded.current!==version&&preparedCoupleJournalVersion(scope)!==version)||!cachedCoupleJournal(scope))void load();};
+    if(Platform.OS==='android')return afterUiSettles(reconcile,{delayMs:220});
+    reconcile();
   },[focused,scope,version,load]);
   useEffect(()=>{if(focused)leaving.current=false;},[focused]);
   // Prepare the next index/body batch before making its arrow actionable.
@@ -177,7 +181,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
       {!!error&&<Pressable accessibilityRole="button" onPress={()=>void load(view==='history'&&!!snapshot?.hasMore)}><Text style={styles.error}>{error}</Text></Pressable>}
     </ScrollView>
     {view!=='history'&&<Text pointerEvents="none" style={[styles.footer,{bottom:insets.bottom+18}]}>After you both save your answers, a new page will be ready the next day.</Text>}
-    <View style={[styles.topBar,{top:insets.top+12}]}><BurrowBackButton light accessibilityLabel="Back" onPress={back}/><Text pointerEvents="none" style={[styles.topTitle,ROOM_TITLE_STYLE]}>Memories Room</Text>
+    <View style={[styles.topBar,{top:insets.top+12}]}><BurrowBackButton light accessibilityLabel="Back" onPress={back} style={Platform.OS==='android'?styles.androidBack:undefined}/><Text pointerEvents="none" style={[styles.topTitle,ROOM_TITLE_STYLE]}>Memories Room</Text>
       {view==='today'?<Pressable accessibilityRole="button" accessibilityLabel="Open journal history" style={styles.historyButton} onPress={openHistory}><Feather name="clock" size={26} color="#FFF0DA"/>{historyDot&&<View style={[styles.dot,styles.historyDot]}/>}</Pressable>:<View/>}</View>
     <AppModal visible={!!full} transparent animationType="fade" onRequestClose={()=>setFull(null)}>
       <View style={styles.modalBackdrop}><Pressable accessibilityRole="button" accessibilityLabel="Close full answer" onPress={()=>setFull(null)} style={StyleSheet.absoluteFillObject}/>
@@ -188,6 +192,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
   </View>;
 }
 const styles=StyleSheet.create({
+  androidBack:{zIndex:1},
   paper:{position:'absolute',overflow:'hidden'},paperContent:{paddingBottom:16},arrowMask:{position:'absolute',backgroundColor:'#3D2517',borderRadius:4},
   root:{flex:1,backgroundColor:'#3D2517'},topBar:{position:'absolute',left:16,right:16,height:44,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},topTitle:{position:'absolute',left:0,right:0,textAlign:'center',color:'#FFF6EB',fontWeight:'600'},historyButton:{width:44,height:44,alignItems:'center',justifyContent:'center'},
   marker:{fontSize:10,letterSpacing:3,color:'#81715F',textAlign:'center'},heartRow:{flexDirection:'row',alignItems:'center',gap:24,marginVertical:16},line:{flex:1,height:1,backgroundColor:'#DCCBBB'},heart:{color:'#FF9FBB',fontSize:31},question:{fontFamily:serif,fontSize:21,lineHeight:27,color:'#38271E',textAlign:'center',marginTop:8,marginBottom:26},

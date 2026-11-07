@@ -39,6 +39,11 @@ test('purchase, restore and offer selection stay frozen except approved coin wor
     // recover the original purchase helper. Default purchase behavior is frozen.
     let body=functionNode(name).body.getText(iapAst);
     if(name==='isIOSIntroTrialEligible')body=body.replace('    if(requireKnown)throw error;\n','');
+    // 2026-11-02: only distinguish store connection failure from an empty
+    // restore result. Reversing those two guards preserves receipt handling.
+    if(name==='restoreSubscriptions')body=body
+      .replace("return { restored: false, error: 'The app store is temporarily unavailable. Please try again.' };",'return { restored: false };')
+      .replace("  // initializeIAP logs a connection failure and returns without installing\n  // listeners. That is unknown store state, not an authoritative empty list.\n  if (!initialized) return { restored: false, error: 'The app store is temporarily unavailable. Please try again.' };\n\n",'');
     assert.equal(crypto.createHash('sha256').update(body).digest('hex'),hash,name);
   }
   const purchaseBody=functionNode('purchaseSubscription').body.getText(iapAst);

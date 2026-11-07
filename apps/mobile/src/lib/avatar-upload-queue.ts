@@ -17,6 +17,17 @@ interface AvatarUploadJob {
 }
 
 const inFlight = new Map<string, Promise<boolean>>();
+const previewListeners=new Set<()=>void>();
+type CompletedAvatar={userId:string;localUri:string;avatarUrl:string};
+const completedListeners=new Set<(avatar:CompletedAvatar)=>Promise<void>>();
+export const retainOnboardingAvatar=(fn:(avatar:CompletedAvatar)=>Promise<void>)=>{completedListeners.add(fn);return()=>{completedListeners.delete(fn);};};
+const previewChanged=()=>previewListeners.forEach(fn=>{try{fn();}catch{/* Optional avatar presentation. */}});
+export const subscribeOnboardingAvatar=(fn:()=>void)=>{previewListeners.add(fn);return()=>{previewListeners.delete(fn);};};
+/** Only a job already bound to this account may supply a passive local preview. */
+export function pendingOnboardingAvatarUri(userId:string){
+  const job=readJob();
+  return job?.userId===userId&&ONBOARDING_AVATAR_PATH&&job.localUri===ONBOARDING_AVATAR_PATH?job.localUri:null;
+}
 let cancelledGeneration = 0;
 /** A later Menu crop supersedes an unfinished onboarding crop. Network work
  * may finish, but must never publish it or recreate the retired local job. */
@@ -25,6 +36,7 @@ export function supersedeOnboardingAvatar(userId:string):Promise<unknown>{
   if(pending&&(!pending.userId||pending.userId===userId)){
     cancelledGeneration++;
     storage.remove(kOnboardingAvatarUpload.name);
+    previewChanged();
     void deleteOnboardingAvatar();
   }
   return inFlight.get(userId)??Promise.resolve();
@@ -43,6 +55,7 @@ function readJob(): AvatarUploadJob | null {
 
 function writeJob(job: AvatarUploadJob): void {
   storage.set(kOnboardingAvatarUpload.name, JSON.stringify(job));
+  previewChanged();
 }
 
 /** Copy the processed JPEG out of Expo's cache so an OS cleanup cannot lose it. */
@@ -137,7 +150,12 @@ export function syncProfileAvatar(
 
       const latest = readJob();
       if (latest?.localUri === current.localUri && latest.userId === userId) {
+        // Preserve the existing account-private preview before retiring the
+        // upload draft. Cache failures never reverse an accepted upload.
+        if(!cancelled()&&!completed.superseded&&completed.avatarUrl)await Promise.allSettled([...completedListeners].map(fn=>Promise.resolve().then(()=>fn({userId,localUri:current.localUri,avatarUrl:completed.avatarUrl}))));
+        if(readJob()?.localUri!==current.localUri||readJob()?.userId!==userId)return true;
         storage.remove(kOnboardingAvatarUpload.name);
+        previewChanged();
         await deleteOnboardingAvatar();
       }
       return true;

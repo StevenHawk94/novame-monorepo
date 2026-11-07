@@ -85,7 +85,7 @@ test('Free limit uses the heart background, supplied Plus icon, exact requested 
   assert.match(text(tree),/Want to send more\?/);
   assert.match(text(tree),/Plus gives you 6x more love every day, for both of you\./);
   assert.ok(all.some(n=>n.props?.style?.some?.(s=>s.backgroundColor==='#f9f2e5')),'opaque reference card');
-  assert.ok(all.some(n=>n.type==='Image'&&n.props.source==='hearts.webp'));
+  assert.ok(all.some(n=>n.type==='AffectionBackground'),'reuse the fixed heart background verified by its renderer suite');
   assert.ok(all.some(n=>n.type==='Image'&&n.props.source==='plus.webp'));
   all.find(n=>n.props?.accessibilityLabel==='Try Plus').props.onPress();
   all.find(n=>n.props?.accessibilityLabel==='2 unread affection').props.onPress();
@@ -114,7 +114,7 @@ test('Plus limit uses the requested pink-heart card and OK exits Affection to Ho
 test('cached affection hub immediately shows the Free limit, preserves inbox, and removes the old cooldown alert',()=>{
   const h=hooks();let current={...data(),affectionInbox:[]},opened=0,focused=false;
   const {AffectionHub}=load('apps/mobile/src/components/burrow/affection-hub.tsx',{
-    './affection-heart-burst':{AffectionHeartBurst:'AffectionHeartBurst',AFFECTION_BURST_DURATION:960},
+    'react-native-reanimated':{},'./affection-heart-particles':{ReceiveHeartMotion:'ReceiveHeartMotion'},
     '@/lib/partner-pairing':{requirePartner:()=>false},
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{...native,AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},
     '@react-navigation/native':{useIsFocused:()=>focused},'expo-router':{router:{push:()=>opened++}},
@@ -146,7 +146,7 @@ test('Home intercepts completed Adventure before navigating; native Affection tr
   assert.match(home,/onAdventure=\{\(\)=>\{\s*const latest=getBurrowSnapshot\(\)/);
   assert.match(home,/adventureEntryState\(latest.data,at,readAdventureDeliveryRows\(\)\).kind==='napping'/);
   assert.match(home,/registerOverlay/);assert.match(home,/modalOpen=.*nappingOpen/);
-  const options=load('apps/mobile/src/lib/main-navigation-options.ts',{'./page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts')});
+  const options=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},'./page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts')});
   assert.equal(options.burrowDetailOptions({section:'affection'}).contentStyle.backgroundColor,'#EF8392');
 });
 
@@ -179,6 +179,17 @@ function detailHarness(initial,{canGoBack=true,autoConfirm=true}={}) {
   return {render:()=>h.render(()=>AffectionDetailScreen({type:'hug'})),unmount:h.unmount,
     ratings,navigation,settle,change:value=>{current=value;},fail:()=>{failed=true;},sends:()=>sends,confirmed:()=>confirmed};
 }
+test('Affection detail header retains the original Back control and no title, question button or help overlay',()=>{
+ const h=detailHarness({...data(),lastAffectionAt:null});
+ const tree=h.render(),all=nodes(tree);
+ const header=all.find(n=>n.type==='View'&&Array.isArray(n.props.style)&&n.props.style.some(s=>s.paddingTop===55));
+ assert.ok(header);assert.equal(nodes(header).filter(n=>n.type==='Back').length,1);
+ assert.equal(nodes(header).filter(n=>n.type==='Text').length,0);
+ assert.equal(all.some(n=>n.props?.accessibilityLabel==='How to send this affection'),false);
+ assert.equal(all.some(n=>n.type==='Modal'),false);
+ assert.ok(all.some(n=>n.type==='AffectionBackground'));assert.ok(all.some(n=>n.type==='Gesture'));
+ h.unmount();
+});
 for(const canGoBack of [true,false])test(`Affection Sent Done exits once without re-sending, including no-stack entry (${canGoBack})`,async()=>{
  const h=detailHarness({...data(),lastAffectionAt:null},{canGoBack});
  nodes(h.render()).find(n=>n.type==='Gesture').props.onComplete({durationMs:3000});await flush();

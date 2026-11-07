@@ -1,0 +1,541 @@
+{
+  "date": "2026-11-06",
+  "status": "local_implementation_and_scoped_dual_platform_validation_complete",
+  "scope": "Replace only the Surprise creation and playback collection with 22 independent, fixed scenes and an on-device selfie cutout",
+  "catalog": {
+    "release": "cb024aedc3e040681bc8c514eeb5294c706b34f433b98ed600cb9a8d725d275e",
+    "products": [
+      "surprise:head_bedazzled",
+      "surprise:head_cake_jump_scare",
+      "surprise:head_charm_drop",
+      "surprise:head_cuteness_overload",
+      "surprise:head_disco_bae",
+      "surprise:head_gem_reveal",
+      "surprise:head_gloss_pass",
+      "surprise:head_good_morning",
+      "surprise:head_gratitude_receipt",
+      "surprise:head_heart_catch",
+      "surprise:head_holo_crush",
+      "surprise:head_peace_offering",
+      "surprise:head_photo_booth_fail",
+      "surprise:head_pillow_peek",
+      "surprise:head_pov_you_miss_me",
+      "surprise:head_reaction_stack",
+      "surprise:head_roll_model",
+      "surprise:head_santa_side_quest",
+      "surprise:head_side_quest",
+      "surprise:head_sleigh_mode",
+      "surprise:head_starfall",
+      "surprise:head_tree_topper"
+    ],
+    "defaultPriceCoins": 200,
+    "defaultPlusOnly": false,
+    "legacyHistory": "Remove from active history and let the existing cleaner dispose of media; preserve the ledger, send receipts and paid in-flight recovery",
+    "nonSurpriseManifestSha256": "0f0ee7e8a9cd6173c20a53a984c325970e77d0e8888c51f8cfacb7f5c0d7a38e"
+  },
+  "validation": {
+    "domainIsolation": {
+      "passed": 2115,
+      "failed": 0
+    },
+    "mobileTypecheck": "pnpm --filter @novame/mobile exec tsc --noEmit passed",
+    "catalogCheck": "pnpm catalog:check passed",
+    "catalogTests": {
+      "passed": 13,
+      "failed": 0
+    },
+    "headTestsAfterR8Fix": {
+      "passed": 7,
+      "failed": 0
+    },
+    "apiTests": {
+      "passed": 21,
+      "failed": 0
+    },
+    "isolatedMigration311Tests": {
+      "passed": 6,
+      "failed": 0
+    },
+    "native": {
+      "ios": {
+        "device": "iPhone 16e simulator / iOS 26.2",
+        "completed": [
+          "Native model cutout from fixed selfie input",
+          "Voice recording and sender preview",
+          "Paid send and Sent replay",
+          "Receiver first play, pause/resume, natural EOF and Received replay",
+          "22 scene visual tour with 8-second samples"
+        ],
+        "renderFrameIntervalMs": [
+          {
+            "id": 10,
+            "name": "Bedazzled",
+            "frames": 476,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 39.77,
+            "over50": 0
+          },
+          {
+            "id": 11,
+            "name": "Holo Crush",
+            "frames": 476,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 37.03,
+            "over50": 0
+          },
+          {
+            "id": 12,
+            "name": "Disco Bae",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 13,
+            "name": "Charm Drop",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 33.33,
+            "over50": 0
+          },
+          {
+            "id": 14,
+            "name": "Starfall",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 15,
+            "name": "Gem Reveal",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 16,
+            "name": "Gloss Pass",
+            "frames": 477,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 43.28,
+            "over50": 0
+          },
+          {
+            "id": 17,
+            "name": "POV: You Miss Me",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 18,
+            "name": "Reaction Stack",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 19,
+            "name": "Cuteness Overload",
+            "frames": 478,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 41.51,
+            "over50": 0
+          },
+          {
+            "id": 20,
+            "name": "Side Quest",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 21,
+            "name": "Photo Booth Fail",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 22,
+            "name": "Heart Catch",
+            "frames": 480,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 23,
+            "name": "Pillow Peek",
+            "frames": 477,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 27.85,
+            "over50": 0
+          },
+          {
+            "id": 24,
+            "name": "Peace Offering",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 25,
+            "name": "Good Morning",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 33.33,
+            "over50": 0
+          },
+          {
+            "id": 26,
+            "name": "Santa Side Quest",
+            "frames": 478,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 45.69,
+            "over50": 0
+          },
+          {
+            "id": 27,
+            "name": "Tree Topper",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 28,
+            "name": "Sleigh Mode",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 29,
+            "name": "Roll Model",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 33.33,
+            "over50": 0
+          },
+          {
+            "id": 30,
+            "name": "Gratitude Receipt",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 31,
+            "name": "Cake Jump Scare",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          }
+        ],
+        "screenshotContactSheetCaptured": true,
+        "limitation": "iOS simulator cannot capture a real selfie; fixed input enters the real native cutout. Physical capture and headset playback were not verified."
+      },
+      "android": {
+        "device": "Pixel 7 AVD / Android 15, two cores, 2 GiB",
+        "build": "Minified Release with MediaPipe protobuf-lite consumer rules; isolated UI bundle using synthetic paired accounts and loopback HTTP fixture",
+        "completed": [
+          "native camera opened, flipped, captured a virtual scene and rejected its absent face",
+          "native MediaPipe cutout returned transparent media for the selfie fixture",
+          "native microphone recorded a valid take and rejected an early stop",
+          "preview and replay, price confirmation cancellation, send and first Sent history replay passed",
+          "received surprise plays, completes, replays and is playable in Received history",
+          "22 scene tour with 8-second samples"
+        ],
+        "cutout": {
+          "width": 365,
+          "height": 512,
+          "ms": 12851
+        },
+        "cutoutEnvironment": "SwiftShader at 540x1200. macOS host GLES 3.0 cannot initialize MediaPipe segmentation GL postprocessing, and full-resolution software rendering exceeded the 20-second deadline.",
+        "mediaVerification": {
+          "format": "WEBP",
+          "mode": "RGBA",
+          "alphaExtrema": [
+            0,
+            255
+          ],
+          "photoBytes": 20838,
+          "audioSeconds": 18.947
+        },
+        "microphonePermission": "Platform permission prompt observed. Successful recording and send ran after granting microphone permission to the isolated package.",
+        "oneDebitCoins": 200,
+        "uploadedMedia": [
+          "face.webp",
+          "voice.m4a"
+        ],
+        "mediaReads": 2,
+        "cameraEnvironment": "Hardware graphics mode, 1080x2400 output, front/back emulated camera. Camera switching and no-face Retake passed.",
+        "frameSampleEnvironment": "Hardware graphics mode at original 1080x2400 and 420 dpi. Software renderer was used only to validate the cutout and its downstream workflow.",
+        "priorHardwareTours": [
+          {
+            "dpi": 210,
+            "samples": 10328,
+            "over50Ms": 15,
+            "worstSceneP95Ms": 33.33,
+            "maxMs": 416.67
+          },
+          {
+            "dpi": 420,
+            "afterEmulatorBoot": true,
+            "samples": 9914,
+            "over50Ms": 47,
+            "worstSceneP95Ms": 100,
+            "maxMs": 316.67
+          }
+        ],
+        "renderFrameIntervalMs": [
+          {
+            "id": 10,
+            "name": "Bedazzled",
+            "frames": 455,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 216.67,
+            "over50": 3
+          },
+          {
+            "id": 11,
+            "name": "Holo Crush",
+            "frames": 459,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 50.0,
+            "over50": 0
+          },
+          {
+            "id": 12,
+            "name": "Disco Bae",
+            "frames": 474,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 66.67,
+            "over50": 1
+          },
+          {
+            "id": 13,
+            "name": "Charm Drop",
+            "frames": 478,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 14,
+            "name": "Starfall",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 15,
+            "name": "Gem Reveal",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 16,
+            "name": "Gloss Pass",
+            "frames": 478,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 50.0,
+            "over50": 0
+          },
+          {
+            "id": 17,
+            "name": "POV: You Miss Me",
+            "frames": 480,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 18,
+            "name": "Reaction Stack",
+            "frames": 480,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 19,
+            "name": "Cuteness Overload",
+            "frames": 480,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 20,
+            "name": "Side Quest",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 21,
+            "name": "Photo Booth Fail",
+            "frames": 480,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 22,
+            "name": "Heart Catch",
+            "frames": 480,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 23,
+            "name": "Pillow Peek",
+            "frames": 472,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 83.33,
+            "over50": 2
+          },
+          {
+            "id": 24,
+            "name": "Peace Offering",
+            "frames": 476,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 50.0,
+            "over50": 0
+          },
+          {
+            "id": 25,
+            "name": "Good Morning",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 26,
+            "name": "Santa Side Quest",
+            "frames": 480,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 27,
+            "name": "Tree Topper",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 28,
+            "name": "Sleigh Mode",
+            "frames": 478,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 50.0,
+            "over50": 0
+          },
+          {
+            "id": 29,
+            "name": "Roll Model",
+            "frames": 431,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 816.67,
+            "over50": 1
+          },
+          {
+            "id": 30,
+            "name": "Gratitude Receipt",
+            "frames": 480,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          },
+          {
+            "id": 31,
+            "name": "Cake Jump Scare",
+            "frames": 479,
+            "median": 16.67,
+            "p95": 16.67,
+            "max": 16.67,
+            "over50": 0
+          }
+        ]
+      }
+    }
+  },
+  "deployment": {
+    "migration": "20261105000311_surprise_head_collection.sql",
+    "appliedToProduction": false,
+    "apiOrAdminDeployed": false,
+    "appPublished": false,
+    "requiresNewNativeBuild": true
+  },
+  "limits": [
+    "Synthetic accounts and local storage/API fixtures only",
+    "Frame intervals are simulator UI clock samples, not a guarantee of frame pacing on physical devices",
+    "Real APNs/FCM delivery and store release were outside this isolated test",
+    "Android GLES 3.0 host renderer cannot initialize the pinned MediaPipe segmentation postprocessor. Validate the intended physical Android device matrix before production rollout."
+  ]
+}

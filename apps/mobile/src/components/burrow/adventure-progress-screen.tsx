@@ -10,6 +10,7 @@ import { AdventureDiggingRoute } from './adventure-digging-route';
 import { BurrowBackButton } from './burrow-back-button';
 import { adventureCountdown, adventureOrdinal, adventureProgressLayout } from '@/lib/adventure-screen-layout';
 import { createAdventurePresentationClock } from '@/lib/adventure-presentation-clock';
+import { adventureIntentRemaining, useAdventureClockCalibration } from '@/lib/adventure-clock-calibration';
 import { burrowClock } from '@/lib/burrow-store';
 import { retryAdventureJournalJob, useAdventureJournalJob } from '@/lib/adventure-journal-jobs';
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
@@ -33,11 +34,14 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
   const pending=journey.id.startsWith('pending:')||journey.localStartPending===true;
   const scope=`${data.profile.id}:${data.partner?.id??'solo'}:${data.pairVersion??''}`;
   const clock=useRef(createAdventurePresentationClock());
+  const calibration=useAdventureClockCalibration(data);
   // The queue's receipt is persisted just before the Bootstrap projection.
   // Its selector may briefly return no job between those two notifications;
   // that must not create a new clock/character lifetime.
   const display=clock.current.read({identity:scope,adventureId:journey.id,pending,
-    startedAt:journey.started_at,endsAt:journey.ends_at,now,clockNow:burrowClock(),team});
+    startedAt:journey.started_at,endsAt:journey.ends_at,now,clockNow:burrowClock(),team,
+    optimisticRemaining:pending||journal?.receipt?.endsAt===journey.ends_at?adventureIntentRemaining(journal):undefined,
+    calibration:calibration?.endsAt===Date.parse(journey.ends_at)?calibration:undefined});
   const {progress,remaining}=display;
   useSceneSounds(remaining>0);
   const mode=adventureOngoingPresentation({state:coordination,paired:!!data.partner,name:data.partner?.display_name||'your partner',

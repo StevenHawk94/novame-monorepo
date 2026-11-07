@@ -248,6 +248,13 @@ export default function MeScreen() {
   const onRateUs = async () => {
     void haptics.light();
     try {
+      // Explicit user intent needs a visible destination. Play's in-app API
+      // may succeed without a dialog; automatic milestones still use that API.
+      if (Platform.OS === 'android') {
+        try { await Linking.openURL('market://details?id=com.burrow.app&showAllReviews=true'); }
+        catch { await Linking.openURL('https://play.google.com/store/apps/details?id=com.burrow.app&showAllReviews=true'); }
+        return;
+      }
       if (await StoreReview.hasAction()) {
         await StoreReview.requestReview();
       }

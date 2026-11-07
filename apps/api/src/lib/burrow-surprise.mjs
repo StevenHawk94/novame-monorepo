@@ -1,6 +1,29 @@
 import { decodeRoomPhoto, photoUUID } from './burrow-photo.mjs'
+// Edge/Node codec counterpart of domain/surprise-animation; parity is tested.
+export const isSurpriseAnimationId=value=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=31
+export const surpriseDigestInput=(frame,duration,photo,audio,animationId)=>JSON.stringify(animationId===undefined
+  ?[frame,duration,photo,audio]:[animationId>=10?'surprise-head-v2':'surprise-animation-v1',frame,duration,photo,audio,animationId])
 export const SURPRISE_BUCKET = 'burrow-surprises'
-export const SURPRISE_FRAMES = ["pumpkin","santa","birthday","ghost","good_night","witch_cauldron","bat","spicy_mood","christmas_ornament","snow_globe","christmas_elf","christmas_stocking","christmas_wreath","snowman","gingerbread_man","champagne","nightcap","alarm_clock","four_leaf_clover","heart","ice_cream","coffee_mug","gold_trophy","easter","popcorn","pizza","game_controller","lollipop","love_polaroid","fried_egg","wrapped_gift","party_hat","birthday_balloons","olive_branch","white_flag","rainbow"]
+/** New content binds each permanent animation to its own quoted product. */
+export const isHeadSurprise=(frame,id)=>typeof frame==='string'&&frame.startsWith('head_')&&SURPRISE_FRAMES.indexOf(frame)===id-10
+export function decodeSurpriseHead(base64){
+  if(typeof base64!=='string'||base64.length>1398104||base64.length%4||/[^A-Za-z0-9+/]/.test(base64.replace(/={1,2}$/, '')))throw Error('invalid_request')
+  const b=Uint8Array.from(atob(base64),c=>c.charCodeAt(0)),v=new DataView(b.buffer),tag=at=>String.fromCharCode(...b.slice(at,at+4))
+  if(b.length<30||b.length>1048576||tag(0)!=='RIFF'||tag(8)!=='WEBP'||v.getUint32(4,true)+8!==b.length)throw Error('invalid_request')
+  let width=0,height=0,alpha=false,pixels=false,at=12,alphaChunk=false
+  const seen=new Set()
+  for(;at+8<=b.length;){const name=tag(at),length=v.getUint32(at+4,true),p=at+8;if(p+length+(length%2)>b.length||seen.has(name))throw Error('invalid_request');seen.add(name)
+    if(name==='VP8X'){if(length!==10)throw Error('invalid_request');width=1+b[p+4]+b[p+5]*256+b[p+6]*65536;height=1+b[p+7]+b[p+8]*256+b[p+9]*65536;alpha=!!(b[p]&16);if(b[p]&2)throw Error('invalid_request')}
+    if(name==='ALPH')alphaChunk=true
+    if(name==='VP8L'){if(pixels||length<5||b[p]!==47)throw Error('invalid_request');const n=v.getUint32(p+1,true),w=(n&16383)+1,h=((n>>>14)&16383)+1;if(width&&width!==w||height&&height!==h)throw Error('invalid_request');width=w;height=h;alpha=!!(n&0x10000000);alphaChunk=alpha;pixels=true}
+    if(name==='VP8 '){if(pixels||length<10||b[p+3]!==157||b[p+4]!==1||b[p+5]!==42)throw Error('invalid_request');const w=v.getUint16(p+6,true)&16383,h=v.getUint16(p+8,true)&16383;if(width&&width!==w||height&&height!==h)throw Error('invalid_request');width=w;height=h;pixels=true}
+    if(name==='ANIM'||name==='ANMF')throw Error('invalid_request');at=p+length+(length%2)
+  }
+  if(at!==b.length||!pixels||!alpha||!alphaChunk||Math.min(width,height)<64||Math.max(width,height)>1024)throw Error('invalid_request')
+  return b
+}
+const LEGACY_SURPRISE_FRAMES = ["pumpkin", "santa", "birthday", "ghost", "good_night", "witch_cauldron", "bat", "spicy_mood", "christmas_ornament", "snow_globe", "christmas_elf", "christmas_stocking", "christmas_wreath", "snowman", "gingerbread_man", "champagne", "nightcap", "alarm_clock", "four_leaf_clover", "heart", "ice_cream", "coffee_mug", "gold_trophy", "easter", "popcorn", "pizza", "game_controller", "lollipop", "love_polaroid", "fried_egg", "wrapped_gift", "party_hat", "birthday_balloons", "olive_branch", "white_flag", "rainbow"];
+export const SURPRISE_FRAMES = ["head_bedazzled","head_holo_crush","head_disco_bae","head_charm_drop","head_starfall","head_gem_reveal","head_gloss_pass","head_pov_you_miss_me","head_reaction_stack","head_cuteness_overload","head_side_quest","head_photo_booth_fail","head_heart_catch","head_pillow_peek","head_peace_offering","head_good_morning","head_santa_side_quest","head_tree_topper","head_sleigh_mode","head_roll_model","head_gratitude_receipt","head_cake_jump_scare"]
 /** Inspect container duration and audio-only tracks, not the client stopwatch. */
 export function surpriseAudioDuration(bytes) {
   const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)
@@ -52,16 +75,19 @@ export async function readSurpriseBody(request) {
   } catch { throw Error('invalid_request') } finally { reader.releaseLock() }
 }
 export function decodeSurprise(body) {
+  if(typeof body.frame==='string'&&body.frame.startsWith('head_')&&!isHeadSurprise(body.frame,body.animationId))throw Error('invalid_request')
   if (!photoUUID(body.key) || !photoUUID(body.partnerId) || !/^[a-f0-9]{32}$/.test(body.pairVersion ?? '')
-      || !SURPRISE_FRAMES.includes(body.frame) || !Number.isInteger(body.durationMs) || body.durationMs < 1000 || body.durationMs > 60000)
+      || !SURPRISE_FRAMES.includes(body.frame)&&!LEGACY_SURPRISE_FRAMES.includes(body.frame) || !Number.isInteger(body.durationMs) || body.durationMs < (isHeadSurprise(body.frame,body.animationId)?10000:1000) || body.durationMs > 60000)
     throw Error('invalid_request')
-  let photo;try{photo=decodeRoomPhoto(body.photo,'surprise')}catch{const error=Error('invalid_request');error.reason='photo_invalid';throw error}
+  const head=isHeadSurprise(body.frame,body.animationId)
+  let photo;try{photo=head?decodeSurpriseHead(body.photo):decodeRoomPhoto(body.photo,'surprise')}catch{const error=Error('invalid_request');error.reason='photo_invalid';throw error}
   if (typeof body.audio !== 'string' || body.audio.length > 2_097_152 || body.audio.length % 4
       || /[^A-Za-z0-9+/]/.test(body.audio.replace(/={1,2}$/, ''))) throw Error('invalid_request')
   const audio = Uint8Array.from(atob(body.audio), c => c.charCodeAt(0))
   // Native recording is AAC in an ISO-BMFF .m4a, never arbitrary uploads.
   if (audio.length < 32 || audio.length > 1_572_864 || String.fromCharCode(...audio.slice(4,8)) !== 'ftyp') throw Error('invalid_request')
   let durationMs;try{durationMs=surpriseAudioDuration(audio)}catch(error){error.reason??='audio_invalid';throw error}
+  if(head&&durationMs<10000){const error=Error('invalid_request');error.reason='audio_too_short';throw error}
   // The encoded audio's bounded, audio-only duration is authoritative. A JS
   // stopwatch/status mismatch cannot extend it, and must not reject a valid
   // second recording after a native interruption or stale recorder tick.

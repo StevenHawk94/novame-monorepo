@@ -1,0 +1,179 @@
+{
+  "date": "2026-11-05",
+  "scope": "Affection Sent burst, Receive idle hearts and per-group button collection only",
+  "authorization": [
+    "User supplied burrow-heart-motion.html and approved code implementation",
+    "Preserve grouped queue; every Receive animates independently; close only after final group"
+  ],
+  "behavior": {
+    "sent": {
+      "particles": 24,
+      "origin": "actual icon center",
+      "durationMs": 1020,
+      "iconPulseMs": 960
+    },
+    "idle": {
+      "reusableSlots": 20,
+      "emissionIntervalMs": 200,
+      "initialDelayMs": 515
+    },
+    "receive": {
+      "extraHearts": 26,
+      "gatherMs": 800,
+      "buttonPulseMs": 290,
+      "advanceAfterMs": 1090,
+      "lostCallbackFallbackMs": 1340,
+      "frozen": "exact IDs, count, partner name, queue-count layout",
+      "businessReceipt": "existing onReceive at tap; animation changes presentation only"
+    },
+    "rendering": "one Skia Canvas per visible visual; cached unit path, fixed templates, UI runtime clock, no per-particle timers or per-frame React state"
+  },
+  "unchanged": [
+    "six Affection gesture rules",
+    "reliable send/transit",
+    "quota and economy",
+    "grouping and existing read/ack protocol",
+    "sound resource, trigger count, natural-tail ownership",
+    "existing card copy, icons and close options",
+    "all unrelated uncommitted changes"
+  ],
+  "validation": {
+    "domainIsolation": {
+      "command": "pnpm test:domain-isolation",
+      "passed": 2104,
+      "failed": 0,
+      "log": "/private/tmp/burrow-affection-heart-2026-11-05/domain-confirmed.log"
+    },
+    "targeted": {
+      "command": "node --test tools/test-affection-heart-motion.cjs tools/test-affection-inbox.cjs tools/test-affection-sent-visual.cjs tools/test-scene-sounds.cjs",
+      "passed": 27,
+      "failed": 0,
+      "log": "/private/tmp/burrow-affection-heart-2026-11-05/focused-confirmed.log"
+    },
+    "mobileTypes": {
+      "command": "pnpm --filter @novame/mobile exec tsc --noEmit",
+      "exitCode": 0,
+      "log": "/private/tmp/burrow-affection-heart-2026-11-05/types-confirmed.log"
+    },
+    "diffCheck": "passed",
+    "coverage": [
+      "24 burst paths centered/finite/bounded",
+      "20-slot idle loop sustained over 30s math clock",
+      "all 46 receive slots reach true button anchor",
+      "all six receive groups each advance once; last closes",
+      "late arrivals retain own subsequent group",
+      "stale callbacks/double tap/old press closure/manual close/hidden/unmount",
+      "background and layout interruption settle presentation without extra receipt",
+      "lost native callback bounded fallback",
+      "reduced motion has no canvas/idle timer",
+      "sent focus/background/unknown state does not replay",
+      "existing audio triggers and natural-tail policy",
+      "actual Babel Worklets closures and pre-fix initialization-order reproduction"
+    ]
+  },
+  "native": {
+    "mode": "Independent synthetic QA apps, actual modified components; existing native binaries with minified dev:false JS; no real accounts or business endpoints",
+    "ios": {
+      "device": "iPhone 16e simulator / iOS 26.2",
+      "receivedGroups": 6,
+      "sentTypes": [
+        "cuddle",
+        "kiss",
+        "miss_you",
+        "hug",
+        "spicy",
+        "gratitude"
+      ],
+      "checks": [
+        "visible floating hearts above card",
+        "real gather trajectories + button rebound + next group",
+        "final group closes",
+        "idle close returns to usable underlying scene",
+        "all six Sent icons and centered bursts"
+      ],
+      "events": [
+        "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-hearts-2026-11-05/ios-events-fixed.json",
+        "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-hearts-2026-11-05/ios-events-final.json"
+      ],
+      "frames": {
+        "platform": "ios",
+        "frames": 899,
+        "mean": 16.690070588278427,
+        "p95": 16.666666984558105,
+        "max": 33.33333349227905,
+        "over34": 0,
+        "over50": 0
+      },
+      "measurement": "15s quiet warm modal; initial busy-host recording sample excluded and retained in earlier temp recordings"
+    },
+    "android": {
+      "device": "Pixel 7 / Android 15 API 35",
+      "hardware": "4 CPU cores, 3072MiB, Apple M1 host Metal/OpenGL ES hardware renderer",
+      "receivedGroups": 6,
+      "sentTypes": [
+        "spicy",
+        "hug",
+        "gratitude"
+      ],
+      "checks": [
+        "visible idle loop",
+        "each synthetic group acknowledged once",
+        "six groups then final close",
+        "idle X dismissal does not receive",
+        "Sent burst settles to original icon"
+      ],
+      "events": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-hearts-2026-11-05/android-events-final.json",
+      "frames": {
+        "platform": "android",
+        "frames": 880,
+        "mean": 17.06439325681819,
+        "p95": 16.66666600003373,
+        "max": 99.99999599996954,
+        "over34": 5,
+        "over50": 2
+      },
+      "measurement": "15s with live screen polling disabled after start; 5 frame intervals >34ms, including 2 >50ms, max≈100ms; no claim of zero slow frames"
+    },
+    "resolvedDuringQA": {
+      "symptom": "Receive triggered native Hermes JSError: undefined is not a function",
+      "cause": "Worklets closure captured range helper before initialization; normal TypeScript/JS function hoisting tests did not expose it",
+      "fix": "initialize helper before callers; real Babel Worklets closure regression test added",
+      "result": "fixed native iOS and Android receive groups completed without recurrence"
+    },
+    "limits": [
+      "Targeted presentation validation, not production network/send/receipt or all-device end-to-end verification",
+      "Native audio was stubbed in isolated shell; actual audio adapter regressions passed; no audible/tactile device claim",
+      "Reduced-motion and late-callback combinations covered by controller/renderer tests, not every native OS setting",
+      "Final idle-dismiss synchronous lock guard additionally exercised by tests and Android; earlier corrected iOS native run covered the same visible closing path",
+      "Simulator host briefly showed Messages/Bluetooth system-process prompts during Android boot; dismissed before app checks; not app failures"
+    ]
+  },
+  "artifacts": {
+    "receiveClip": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-hearts-2026-11-05/receive-gather.mp4",
+    "gatherFrames": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-hearts-2026-11-05/ios-gather-grid.jpg",
+    "androidIdle": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-affection-hearts-2026-11-05/android-current.png",
+    "originalRecordings": [
+      "/private/tmp/burrow-affection-heart-2026-11-05/native/ios-fixed-flow.mp4",
+      "/private/tmp/burrow-affection-heart-2026-11-05/native/ios-sent.mp4",
+      "/private/tmp/burrow-affection-heart-2026-11-05/native/android-flow.mp4",
+      "/private/tmp/burrow-affection-heart-2026-11-05/native/android-sent.mp4"
+    ]
+  },
+  "sourceSha256": {
+    "apps/mobile/src/lib/affection-heart-motion.ts": "c116c04f4c8c4f67af4724f3e93d5eab0009da7df775a750b75d4a2efe123753",
+    "apps/mobile/src/components/burrow/affection-heart-particles.tsx": "b1c190493a1a905b89ea1b23c0881d180afe86591ee57bcce360fa65fd2eec94",
+    "apps/mobile/src/components/burrow/affection-heart-burst.tsx": "34085cb46c388772a87b3c92a21d6a78208a65001b5f87e68886adad7a4f5687",
+    "apps/mobile/src/components/burrow/affection-sent-visual.tsx": "b03f5075c1a6de8ec8cb8cea7d2477a99757f8a4f3bf32bba376267f1e8dd055",
+    "apps/mobile/src/components/burrow/affection-hub.tsx": "583a6f12af1fb1b3453624fa24a9dbe345ca4c89c0a3347edc521bf9a519fb2a"
+  },
+  "delivery": {
+    "nativeDependencyAdded": false,
+    "apiChangedThisTask": false,
+    "migrationNeeded": false,
+    "deployed": false,
+    "publishedApp": false,
+    "testing": "Metro Reload; existing Skia/Reanimated native build sufficient",
+    "cleanup": "Owned iOS simulator and Android emulator stopped; localhost viewer closed/server stopped; pre-existing simulator left untouched"
+  },
+  "standards": "docs/burrow-development-standards.md v1.112; sections 2.4 and 10"
+}

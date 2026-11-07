@@ -7,7 +7,7 @@ const playback=load('apps/mobile/src/lib/plushie-touch-motion.ts',{'@novame/doma
 const geometry={baseX:256,baseY:512,headWidth:202,scale:.7,bounds:[106,13,406,512]};
 const clip3=()=>({version:3,durationMs:30000,touches:60,events:[[0,0,0,500,500],[30000,3,0,500,500]]});
 test('v3 is 30s only; old v1/v2 remain 60s and are not reinterpreted',()=>{
- assert.equal(domain.TOUCH_RULES.durationMs,30000);assert.equal(domain.TOUCH_RULES.version,3);assert.ok(domain.validateTouchClip(clip3()));
+ assert.equal(domain.TOUCH_RULES.durationMs,30000);assert.equal(domain.touchDuration(3),30000);assert.ok(domain.validateTouchClip(clip3()));
  for(const version of [1,2]){const r=rec.createTouchRecorder(null,version);r.input([0,4,0,0,0]);assert.equal(r.finishElapsed(30000),null);assert.ok(domain.validateTouchClip(r.finishElapsed(60000)));}
  for(const c of [{...clip3(),durationMs:60000},{...clip3(),version:2},{...clip3(),touches:150},{...clip3(),events:[[0,4,0,0,0],[30000,5,0,0,0]]},{...clip3(),events:[[0,0,0,500,500],[30001,3,0,500,500]]}])assert.equal(domain.validateTouchClip(c),false);
 });
@@ -41,7 +41,7 @@ test('countdown uses message duration, rounds up, clamps at zero and formats bot
  assert.equal(tactile.touchCountdown(60000,0),'01:00');assert.equal(tactile.touchCountdown(30000,40000),'00:00');
 });
 test('exact approved intro and all four quota/guide variants share one presentation source',()=>{
- assert.equal(copy.TOUCH_NOTE_INTRO,'Rub, pull, squeeze, and bonk your plushie. Every move is saved as a Touch Note and sent to your partner, so they can see and feel it through vibration in your room, just the way you played.');
+ assert.equal(copy.TOUCH_NOTE_INTRO,'Tap, rub, squeeze, and bonk your plushie. Every move is saved as a Touch Note and sent to your partner, so they can see and feel it through vibration in your room, just the way you played.');
  assert.deepEqual({...copy.touchNoteEntryCopy(true,false)},{body:'You’ve used your free Touch Note for this month. Get Plus to send one every day.',button:'Get Plus',footer:''});
  assert.deepEqual({...copy.touchNoteEntryCopy(true,true)},{body:'You’ve already sent a Touch Note today. Your next one unlocks tomorrow.',button:'OK',footer:''});
  for(const plus of [true,false]){const v=copy.touchNoteEntryCopy(false,plus);assert.equal(v.body,copy.TOUCH_NOTE_INTRO);assert.equal(v.button,'Start');assert.equal(v.footer,plus?'1 Touch Note left today.':'1 Touch Note left this month.');}

@@ -76,7 +76,7 @@ test('durable Adventure inputs retain edge back; legacy submissions and settleme
     assert.match(layout,new RegExp('name="'+route+'" options=\\{majorUpdate \\? MAIN_ADVENTURE_INPUT_OPTIONS[\\s\\S]*?gestureEnabled: false'));
   const read=file=>fs.readFileSync(path.join(root,file),'utf8');
   const edge=load('apps/mobile/src/lib/page-edge-gesture.ts',{});
-  const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'./page-edge-gesture':edge});
+  const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},'./page-edge-gesture':edge});
   assert.equal(policy.MAIN_ADVENTURE_INPUT_OPTIONS.gestureEnabled,true);
   assert.equal(policy.MAIN_ADVENTURE_INPUT_OPTIONS.fullScreenGestureEnabled,false);
   assert.match(layout,/name="shared-memory-create"[^\n]+gestureEnabled: false/);

@@ -89,7 +89,8 @@ test('the stage uses one UI clock and native gestures, fixed Canvas particles an
   assert.match(hook,/manager\.activate\(\)/);assert.match(hook,/manager\.end\(\)/);assert.match(hook,/LEFT_EDGE_BACK_WIDTH/);
   const stage=fs.readFileSync('apps/mobile/src/components/burrow/localized-toy.tsx','utf8');
   assert.doesNotMatch(stage,/PanResponder|setHearts|setCircle|FloatingHeart|withSequence/);
-  assert.doesNotMatch(stage,/\.makeImageSnapshotAsync\(/,'async native view readback can dereference an unregistered Canvas');
+  assert.match(stage,/registry\?\.size\(view.getNativeId\(\)\)/,'native surface readiness must precede any asynchronous first-paint acknowledgement');
+  assert.match(stage,/if\(!size\|\|size.width<=0\|\|size.height<=0\)/,'unregistered or zero-size views must never be captured');
   assert.doesNotMatch(stage,/canvasRef|onSize=|\.readPixels\(/,'no late native view access during dismissal');
   assert.match(stage,/Skia\.Surface\.Make\(/,'photo composition uses a view-independent CPU surface');
   assert.match(stage,/length:12/);assert.match(stage,/1024\/Math\.max/);
@@ -104,29 +105,35 @@ test('the stage uses one UI clock and native gestures, fixed Canvas particles an
   }
 });
 
-test('Canvas retains the native plushie until its paint handoff, without size subscriptions, readbacks or timers',()=>{
-  const {clock}=require('./lifecycle-test-utils.cjs'),time=clock(),h=hooks(),jsx=(type,props)=>({type,props});
-  let compositions=0,nextFrame=0;const frames=new Map();
+test('Canvas handoff waits for a registered native surface and completed first paint; stale/removed canvases cannot publish',async()=>{
+  const {clock,deferred,flush}=require('./lifecycle-test-utils.cjs'),time=clock(),h=hooks(),child=hooks(),jsx=(type,props)=>({type,props});
+  let activeHooks=h;
+  const react=Object.fromEntries(Object.keys(h.react).map(key=>[key,(...args)=>activeHooks.react[key](...args)]));
+  const renderCanvas=surface=>{activeHooks=child;try{return child.render(()=>surface.type(surface.props));}finally{activeHooks=h;}};
+  let compositions=0,nextFrame=0,registered=false,captures=0;const frames=new Map(),capture=deferred();
+  const canvasRef={current:{getNativeId:()=>42,makeImageSnapshotAsync:()=>{captures++;return capture.promise;}}};
   const frame=()=>{const batch=[...frames.values()];frames.clear();batch.forEach(fn=>fn());};
   const image={makeNonTextureImage(){return this;}},canvas={clear(){},scale(){},drawImage(){}};
   const asset={source:1,width:512,height:512,bounds:[106,13,406,512],photoBounds:[155,136,357,319]};
   const {LocalizedToy}=load('apps/mobile/src/components/burrow/localized-toy.tsx',{
-    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',StyleSheet:{flatten:x=>x}},
-    '@shopify/react-native-skia':{Canvas:'Canvas',Fill:'Fill',Group:'Group',ImageShader:'ImageShader',Path:'Path',Shader:'Shader',
+    react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',StyleSheet:{flatten:x=>x}},
+    '@react-navigation/native':{useIsFocused:()=>true},
+    '@shopify/react-native-skia':{useCanvasRef:()=>canvasRef,Canvas:'Canvas',Fill:'Fill',Group:'Group',ImageShader:'ImageShader',Path:'Path',Shader:'Shader',
       Skia:{RuntimeEffect:{Make:()=>({})},Path:{MakeFromSVGString:()=>({})},Color:x=>x,
         Surface:{Make:()=>{compositions++;return {getCanvas:()=>canvas,flush(){},makeImageSnapshot:()=>image};}}},
       useImage:source=>source?image:null},
     'react-native-gesture-handler':{GestureDetector:'Gesture'},'react-native-reanimated':{useDerivedValue:fn=>({get value(){return fn();}})},
     './burrow-image':{resolveBurrowImageSource:x=>x},'@/lib/burrow-doll-face':{dollFaceBounds:a=>a.photoBounds},
-    '@/lib/session-lifecycle':{subscribeSessionIdentity(){}},'@/lib/burrow-toy-warp':warp,'@/lib/squishy-toy-motion':m,
+    '@/lib/session-lifecycle':{sessionEpoch:()=>1,subscribeSessionIdentity(){}},'@/lib/burrow-toy-warp':warp,'@/lib/squishy-toy-motion':m,
     '@/lib/use-squishy-toy':{useSquishyToy:()=>({state:{},gesture:{},handle:{},identity:{}})},
     '@/lib/use-room-photo-uri':{useRoomPhotoUri:()=>null},'./interactive-doll':{NativeDollSurface:'Native'},'./squishy-toy-controls':{SquishyToyControls:'Controls'},
-  },{...time.globals,requestAnimationFrame:fn=>{const id=++nextFrame;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
+  },{...time.globals,SkiaViewApi:{size:()=>registered?{width:300,height:300}:{width:0,height:0}},requestAnimationFrame:fn=>{const id=++nextFrame;frames.set(id,fn);return id;},cancelAnimationFrame:id=>frames.delete(id)});
   const render=()=>h.render(()=>LocalizedToy({asset,size:300,artStyle:{width:300,left:0,top:0},onInteract(){},showActions:true,fillStage:true}));
   const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
-  render();let tree=render();const surface=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas');assert.ok(surface);
-  const shaderTree=surface.type(surface.props),nativeCanvas=nodes(shaderTree).find(n=>n.type==='Canvas');
-  assert.ok(nativeCanvas);assert.equal(nativeCanvas.props.onSize,undefined);assert.equal(nativeCanvas.props.ref,undefined);
+  let resourceHooks=hooks();let resources=nodes(render()).filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource');
+  activeHooks=resourceHooks;resourceHooks.render(()=>resources[0].type(resources[0].props));activeHooks=h;render();let tree=render();const surface=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas');assert.ok(surface);
+  const shaderTree=renderCanvas(surface),nativeCanvas=nodes(shaderTree).find(n=>n.type==='Canvas');
+  assert.ok(nativeCanvas);assert.equal(nativeCanvas.props.onSize,undefined);assert.equal(nativeCanvas.props.ref,canvasRef);
   assert.equal(nodes(shaderTree).some(n=>typeof n.type==='function'&&n.type.name==='ToyHeart'),false,'body shader viewport cannot clip the separate particles');
   const particles=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyHeartLayer');assert.ok(particles);
   const overlay=particles.type(particles.props),overlayNodes=nodes(overlay),offset=overlayNodes.find(n=>n.type==='Group').props.transform[0].translateY;
@@ -151,14 +158,16 @@ test('Canvas retains the native plushie until its paint handoff, without size su
   const centered=nodes(tree).find(n=>n.props?.testID==='plushie-centered-stage');assert.equal(centered.props.style.overflow,'visible');
   assert.equal(compositions,1);assert.equal(time.timers.size,0);
   assert.ok(nodes(tree).some(n=>n.type==='Native'),'texture creation cannot remove the first-frame image');
-  shaderTree.props.onLayout();frame();assert.ok(nodes(render()).some(n=>n.type==='Native'));
-  frame();assert.equal(nodes(render()).some(n=>n.type==='Native'),false);
+  frame();frame();assert.equal(captures,0,'two JS frames do not prove native registration');assert.ok(nodes(render()).some(n=>n.type==='Native'));
+  registered=true;frame();assert.equal(captures,1);assert.ok(nodes(render()).some(n=>n.type==='Native'),'registered surface still needs completed paint');
+  let disposed=0;capture.resolve({dispose:()=>disposed++});await flush();assert.equal(disposed,1);
+  assert.equal(nodes(render()).some(n=>n.type==='Native'),false);
   // A changed costume must retain its native view again, even when an old
   // Canvas layout callback arrives after the new render.
-  asset.source=2;render();tree=render();assert.equal(compositions,2);
-  assert.ok(nodes(tree).some(n=>n.type==='Native'));surface.props.onLayout();assert.equal(frames.size,0);
-  const next=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas');next.props.onLayout();assert.equal(frames.size,1);
-  h.unmount();assert.equal(frames.size,0);next.props.onLayout();assert.equal(frames.size,0);
+  asset.source=2;tree=render();resourceHooks.unmount();resourceHooks=hooks();resources=nodes(tree).filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource');activeHooks=resourceHooks;resourceHooks.render(()=>resources[0].type(resources[0].props));activeHooks=h;render();tree=render();assert.equal(compositions,2);
+  assert.ok(nodes(tree).some(n=>n.type==='Native'));surface.props.onPainted();assert.ok(nodes(render()).some(n=>n.type==='Native'),'old paint cannot acknowledge a new texture');
+  const next=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas');renderCanvas(next);assert.equal(frames.size,1);
+  resourceHooks.unmount();child.unmount();h.unmount();assert.equal(frames.size,0);
   time.advance(1000);assert.equal(time.timers.size,0,'nothing can sample a detached drawable');
 });
 
@@ -274,4 +283,26 @@ test('shader compiles and actual pixels show whole-body 30% squash with a fixed 
   const reds=Array.from({length:1000},(_,y)=>y).filter(y=>punched[(y*880+440)*4]>200);
   const blues=Array.from({length:1080},(_,y)=>y).filter(y=>punched[(y*880+440)*4+2]>200);
   assert.ok(Math.abs(reds[0]-440)<=1);assert.equal(blues.length,140);assert.equal(blues.at(-1),999);
+});
+
+test('photo revision decode cannot poison a new texture key with an old face; current target retains its last valid texture until replacement',()=>{
+ const h=hooks(),jsx=(type,props,key)=>({type,props,key}),nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
+ let photo={id:'A',updatedAt:'one',ownerId:'me',toyId:'bunny'},uri='file:///A.jpg',compositions=[],lastFace;
+ const costume={tag:'costume'},faceA={tag:'A',width:()=>512,height:()=>512},faceB={...faceA,tag:'B'};
+ const asset={source:7,width:512,height:512,bounds:[100,0,400,500],photoBounds:[155,136,357,319]};
+ const canvas={clear(){},scale(){},save(){},restore(){},drawImageRect:image=>lastFace=image.tag,drawImage(){}};
+ const api=load('apps/mobile/src/components/burrow/localized-toy.tsx',{
+ react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',StyleSheet:{flatten:x=>x}},
+ '@react-navigation/native':{useIsFocused:()=>true},'@shopify/react-native-skia':{Skia:{RuntimeEffect:{Make:()=>({})},Path:{MakeFromSVGString:()=>null},Color:x=>x,Paint:()=>({}),Surface:{Make:()=>({getCanvas:()=>canvas,flush(){},makeImageSnapshot:()=>{const v={tag:lastFace,makeNonTextureImage(){return this;}};compositions.push(v);return v;}})}},useImage:()=>null},
+ 'react-native-gesture-handler':{GestureDetector:'Gesture'},'react-native-reanimated':{},'./burrow-image':{resolveBurrowImageSource:x=>x},'@/lib/burrow-doll-face':{dollFaceBounds:a=>a.photoBounds},'@/lib/plushie-face-mask':{plushieFaceMask:()=>null},
+ '@/lib/session-lifecycle':{sessionEpoch:()=>1,subscribeSessionIdentity(){}},'@/lib/burrow-toy-warp':warp,'@/lib/squishy-toy-motion':m,'@/lib/use-squishy-toy':{useSquishyToy:()=>({})},'@/lib/use-room-photo-uri':{useRoomPhotoUri:()=>uri},'./interactive-doll':{NativeDollSurface:'Native'},'./squishy-toy-controls':{SquishyToyControls:'Controls'}});
+ const render=()=>nodes(h.render(()=>api.LocalizedToy({asset,photo,size:300,artStyle:{width:300},interactionScope:'same-target',onInteract(){}})));
+ let tree=render(),resources=tree.filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource'),old=resources.find(n=>n.props.kind==='face');
+ for(const r of resources)r.props.onReady(r.props.kind,r.props.token,r.props.kind==='face'?faceA:costume);
+ render();tree=render();assert.equal(compositions.length,1);assert.equal(compositions[0].tag,'A');
+ photo={...photo,id:'B',updatedAt:'two'};uri='file:///B.jpg';tree=render();let resource=tree.find(n=>n.props?.kind==='face');assert.notEqual(resource.key,old.key);assert.equal(compositions.length,1);
+ old.props.onReady('face',old.props.token,faceA);tree=render();assert.equal(compositions.length,1,'old decode cannot compose under B key');
+ assert.equal(tree.find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas').props.texture.tag,'A','same toy keeps its last valid face');
+ resource.props.onReady('face',resource.props.token,faceB);render();tree=render();assert.equal(compositions.length,2);assert.equal(tree.find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas').props.texture.tag,'B');
+ render();assert.equal(compositions.length,2);h.unmount();
 });

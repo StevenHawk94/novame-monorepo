@@ -1,4 +1,4 @@
-import { Image as NativeImage } from 'react-native';
+import { Image as NativeImage, Platform } from 'react-native';
 import { Skia, type SkImage } from '@shopify/react-native-skia';
 import { OUTFIT_LAYERS, type OutfitKey } from './burrow-outfit-assets';
 import {bunnyLayers,type BunnyVariant} from './bunny-variant-assets';
@@ -9,6 +9,18 @@ export type BunnySuite = Record<BunnyLayer, SkImage>;
 const ready = new Map<string, BunnySuite>();
 const pending = new Map<string, Promise<BunnySuite>>();
 let queue = Promise.resolve();
+function androidTexture(image:SkImage):SkImage{
+ if(Platform?.OS!=='android')return image;
+ // CPU raster resize once while preparing, not on Skia's render frame.
+ // A typical room draws this 1189px canvas at ~300–500 physical pixels.
+ const width=768,height=Math.round(1323*width/1189),surface=Skia.Surface.Make(width,height);
+ if(!surface)return image;
+ try{
+  surface.getCanvas().drawImageRect(image,{x:0,y:0,width:1189,height:1323},{x:0,y:0,width,height},Skia.Paint());
+  const resized=surface.makeImageSnapshot();
+  image.dispose();return resized;
+ }catch{return image;}finally{surface.dispose();}
+}
 /** At most two decoded outfits, not all full-size outfit textures. */
 export function prepareBunny(key: OutfitKey,variant:BunnyVariant='biscuit'): Promise<BunnySuite> {
   const cacheKey=`${key}:${variant}:ef9ba3-v2`,layers=bunnyLayers(key,variant);
@@ -27,7 +39,7 @@ export function prepareBunny(key: OutfitKey,variant:BunnyVariant='biscuit'): Pro
         if (!image || image.width() !== 1189 || image.height() !== 1323) {
           image?.dispose(); throw Error(`Invalid full-canvas bunny layer: ${key}/${layer}`);
         }
-        images[layer] = image;
+        images[layer] = androidTexture(image);
       }
       const suite = images as BunnySuite;
       ready.set(cacheKey, suite);

@@ -14,7 +14,7 @@ import {dailyPlusBonusAvailable,type DailyPlusBonusState,type HomeWalletAnchor} 
 import {ownsModalSlot,releaseModalSlot,requestModalSlot,useActiveModalSlot} from '@/lib/modal-coordinator';
 import {registerOverlay} from '@/lib/overlay-presence';
 import {sessionEpoch,sessionUserId} from '@/lib/session-lifecycle';
-import {BURROW_MOTION,coinArrivalTiming} from '@/lib/burrow-motion';
+import {BURROW_MOTION} from '@/lib/burrow-motion';
 type Receipt=Awaited<ReturnType<typeof claimDailyPlusBonus>>;
 type Props={bonus?:DailyPlusBonusState;localDate:string;balance:number;anchor:HomeWalletAnchor|null;enabled:boolean};
 export function DailyPlusBonus({userId,...props}:Props&{userId:string}){
@@ -47,9 +47,9 @@ export function DailyPlusBonusPresentation({bonus,localDate,anchor,enabled,onCla
  useEffect(()=>{if(!enabled&&(phase==='flying'||phase==='closing'))setPhase('done');},[enabled,phase]);
  useEffect(()=>{
   if(phase!=='flying')return;
-  // The animation deadline never depends on a request or receipt. Background
-  // and page changes consume the celebration instead of replaying it later.
-  const timer=setTimeout(()=>{if(alive.current)setPhase('closing');},coinArrivalTiming(0).flightEnd+BURROW_MOTION.coinHold);
+  // Retire only this card at one second on both platforms. The global
+  // wallet flight and the original durable claim continue independently.
+  const timer=setTimeout(()=>{if(alive.current)setPhase('closing');},Math.max(0,1000-BURROW_MOTION.coinFade));
   return()=>clearTimeout(timer);
  },[phase]);
  useEffect(()=>{
@@ -79,8 +79,8 @@ export function DailyPlusBonusPresentation({bonus,localDate,anchor,enabled,onCla
    locked.current=false;setError('Your bonus is still available. Please try again.');setPhase('ready');onRefresh();
   });
  }
- // Keep this native popup and its wallet portal through the shared coin
- // presentation, then fade out together. The monetary intent never waits here.
+ // Portal ownership returns to the root when this popup closes. The same
+ // global clock/particles continue; this surface never restarts their flight.
  return <Modal visible={popupVisible} transparent animationType="none" statusBarTranslucent navigationBarTranslucent onRequestClose={()=>{if(phase==='ready')setPhase('done');}}>
   <View style={s.scrim} accessibilityViewIsModal>
    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{backgroundColor:'#00000099'},scrim]}/>

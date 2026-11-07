@@ -1,4 +1,4 @@
-import { Platform, TurboModuleRegistry } from 'react-native';
+import { Dimensions, PixelRatio, Platform, TurboModuleRegistry } from 'react-native';
 import type { MajorUpdateBootstrap, MajorUpdateCatalogItem } from './app-major-update-api';
 import { BURROW_FIXED_ART, HOME_BACKGROUND_FLOOR, burrowArtFor, burrowArtForItem } from './burrow-art-assets';
 import { HOME_ART_PLACEMENTS } from './burrow-home-layout';
@@ -13,10 +13,13 @@ import { loadRoomPhoto } from './burrow-room-photo-cache';
 import { COIN_UI_ASSET } from './coin-ui-asset';
 import {prepareBurrowEnvironment,refreshBurrowEnvironment} from './burrow-environment-state';
 
-export function homeArtSources(slots: Record<string, MajorUpdateCatalogItem>, season: string) {
+function homeBackdropSources(slots: Record<string, MajorUpdateCatalogItem>, season: string) {
   const background=burrowArtFor('backgrounds', { autumn: 1, spring: 2, summer: 3, winter: 4 }[season]);
   return [HOME_BACKGROUND_FLOOR.source,background?.source,background?.nightSource,
-    burrowArtForItem(slots.wallpaper, 'wallpapers')?.source,
+    burrowArtForItem(slots.wallpaper, 'wallpapers')?.source].filter((source):source is NonNullable<typeof source>=>source!=null);
+}
+export function homeArtSources(slots: Record<string, MajorUpdateCatalogItem>, season: string) {
+  return [...homeBackdropSources(slots,season),
     ...HOME_ART_PLACEMENTS.map(item => burrowArtForItem(slots[item.slot], item.category)?.source),
     burrowArtForItem(slots.frame, 'frames')?.source, burrowArtForItem(slots.couple_doll, 'couple_dolls')?.source,
     BURROW_FIXED_ART.letter.source, COIN_UI_ASSET,
@@ -35,7 +38,7 @@ function homePreparation(data?:MajorUpdateBootstrap|null) {
   const photos=data?.roomPhotos.filter(photo=>photo.ownerId===data.profile.id
     &&(photo.kind==='frame'||photo.kind==='doll'&&photo.toyId===slots.couple_doll?.stable_id))??[];
   const key=`${sources.map(preparedImageKey).join('|')}:${outfitKey(slots.outfit)}:${variant}:${photos.map(photo=>`${photo.id}:${photo.updatedAt}`).join('|')}`;
-  return {slots,sources,bunny,photos,key,variant};
+  return {slots,sources,bunny,photos,key,variant,season};
 }
 /** The returning retained Home may consume a predecoded design synchronously,
  * without revealing its old preparedHome while a focus effect catches up. */
@@ -44,13 +47,22 @@ export function isHomeArtPrepared(data:MajorUpdateBootstrap) {
   return readyKeys.has(key)&&[...sources,...bunny].every(source=>!!preparedBurrowImage(source));
 }
 export function prepareHomeArt(data?: MajorUpdateBootstrap | null) {
-  const {slots,sources,bunny,photos,key,variant}=homePreparation(data);
+  const {slots,sources,bunny,photos,key,variant,season}=homePreparation(data);
   const environment=prepareBurrowEnvironment({owner:data?.profile.id??'',timeZone:data?.profile.timezone_name,country:countryForVisit()});
   if (prepared?.key === key) return Promise.all([prepared.promise,environment]).then(()=>{});
   const entry = { key, promise: Promise.resolve() };
   entry.promise = (async () => {
     await environment;
-    await prepareBurrowImages(sources);
+    // Keep full-room backgrounds sharp, but don't upload a 1600px furniture
+    // bitmap for a few-hundred-pixel Android view. Same queue/concurrency and
+    // native refs; iOS keeps its exact preparation sizes and source behavior.
+    let sizeForSource:((source:Parameters<typeof preparedImageKey>[0])=>number)|undefined;
+    if(Platform.OS==='android'){
+      const decorationSize=Math.max(512,Math.min(1536,Math.ceil(Dimensions.get('window').width*PixelRatio.get()*.75/128)*128));
+      const backgrounds=new Set(homeBackdropSources(slots,season).map(preparedImageKey));
+      sizeForSource=source=>backgrounds.has(preparedImageKey(source))?1600:decorationSize;
+    }
+    await prepareBurrowImages(sources,1600,sizeForSource);
     await prepareBurrowImages(bunny,512);
     // Animated Skia and Expo Image have separate native image representations.
     if (Platform.OS !== 'web' && (globalThis.SkiaApi || TurboModuleRegistry.get('RNSkiaModule'))) {

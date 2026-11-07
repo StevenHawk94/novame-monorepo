@@ -138,3 +138,10 @@ test('touch gate coalesces only its own signal; feature cleanup never shuts down
  signals.notifyPlushieTouchSignal('A');signals.notifyPlushieTouchSignal('A');time.advance(119);assert.equal(refreshed,1);time.advance(1);assert.equal(refreshed,2);
  signals.notifyPlushieTouchSignal('A');h.unmount();time.advance(500);signals.notifyPlushieTouchSignal('A');time.advance(500);assert.equal(refreshed,2);assert.equal(removed,1);
 });
+
+test('notification exact-ID preparation can precede metadata without inventing unread or consuming a receipt',async()=>{
+ const q=harness(),id='exact-push';q.meta={...q.meta,items:[q.row(id)]};
+ assert.equal(q.touchSnapshot().meta,null);await q.prepareTouchMessage(id,{direct:true});
+ assert.ok(q.touchSnapshot().ready.includes(id));assert.equal(q.touchSnapshot().prepared[id].id,id);assert.equal(q.touchSnapshot().meta,null);assert.equal(q.usePlushieTouchBadge(),0);
+ assert.equal(q.calls.filter(c=>c.post).length,0);await q.refreshPlushieTouch();assert.equal(q.usePlushieTouchBadge(),1);q.pausePlushieTouch();
+});

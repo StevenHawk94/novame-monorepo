@@ -28,7 +28,7 @@ export type AdventureJournalJob = {
   draftScope?: string; draftTarget?: string; draftKey?: string;
   draft?: PreparedReflect; snapshot?: ReflectSnapshot; confirmedRecordId?: string;
   startPlan?:{version:5;catalogRelease:string;partnerId:string|null;pairVersion:string|null};
-  startKey: string; startedAt?: string; previewEndsAt?: string; previewTeam?:AdventureTeam; receipt?: { id: string; endsAt: string; display?: AdventureDisplay;team?:AdventureTeam };
+  startKey: string; startedAt?: string; localStartedAt?: number; previewEndsAt?: string; previewTeam?:AdventureTeam; receipt?: { id: string; endsAt: string; display?: AdventureDisplay;team?:AdventureTeam };
   error?: string; blocked?: boolean;
   rewardPresented?: boolean;
   quest?: QuestIntent;
@@ -116,7 +116,7 @@ export function requestAdventureJournalStart(id: string) {
   const startedAt = job.startedAt ?? new Date(now).toISOString();
   const previewTeam=job.startedAt?job.previewTeam:job.startPlan?.version===5?previewAdventureJoin(hint?.state,{
     userId:job.owner,partnerId:job.startPlan.partnerId,pairVersion:job.startPlan.pairVersion},now):undefined;
-  update(id, { startedAt, previewTeam,previewEndsAt: job.previewEndsAt ?? previewTeam?.endsAt
+  update(id, { startedAt, localStartedAt: job.localStartedAt ?? Date.now()-Math.max(0,now-Date.parse(startedAt)), previewTeam,previewEndsAt: job.previewEndsAt ?? previewTeam?.endsAt
     ?? new Date(Date.parse(startedAt) + adventureDurationMs(!!snap.data?.hasPlus)).toISOString(), blocked: false, error: undefined });
   project(readAdventureJournalJob(id)!); void resumeAdventureJournalJobs(); return true;
 }

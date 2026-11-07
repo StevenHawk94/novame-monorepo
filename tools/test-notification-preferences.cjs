@@ -77,7 +77,7 @@ test('foreground presentation always silent; routing reuses prepared content wit
  const policy=load('apps/mobile/src/lib/notification-presentation.ts').foregroundNotificationPresentation;
  assert.deepEqual({...policy()},{shouldPlaySound:false,shouldSetBadge:false,shouldShowBanner:false,shouldShowList:false});
  const destination=load('apps/mobile/src/lib/system-notification-routing.ts').systemNotificationDestination;
- assert.equal(destination({type:'adventure_completed'}).params.section,'adventure');assert.equal(destination({type:'gift_received'}).params.section,'shop');assert.equal(destination({type:'partner_daily_moment'}).params.section,'moments');
+ assert.equal(destination({type:'adventure_completed'}).params.screen,'index');assert.equal(destination({type:'gift_received'}).params.section,'shop');assert.equal(destination({type:'partner_daily_moment'}).params.section,'moments');
  const root=fs.readFileSync('apps/mobile/app/_layout.tsx','utf8');assert.match(root,/addNotificationReceivedListener/);assert.match(root,/recipientUserId!==sessionUserId\(\)/);
 });
 test('preferences API derives identity from token and rejects malformed saves; legacy registration cannot overwrite account choices',async()=>{

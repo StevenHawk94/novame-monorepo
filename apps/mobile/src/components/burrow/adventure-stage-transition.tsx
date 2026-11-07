@@ -1,7 +1,8 @@
-import { useEffect, useRef, type ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useContext, useEffect, useRef, type ReactNode } from 'react';
+import { Platform, StyleSheet, View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
-import Animated, { Easing, ReduceMotion, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, ReduceMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { BURROW_MOTION } from '@/lib/burrow-motion';
 
 /** Page children must own their opaque background and header inside this layer.
@@ -11,6 +12,20 @@ export function AdventureStageTransition({ stageKey, children, direction = 'forw
   stageKey: string; children: ReactNode; direction?: 'forward' | 'back'; compact?: boolean; nativePage?:boolean;
 }) {
   const { width } = useWindowDimensions();
+  const navigation=useContext(NavigationContext),nativeClosing=useSharedValue(false);
+  useEffect(()=>{
+    if(Platform.OS!=='android'||!navigation)return;
+    // Internal stages keep their drawing underneath the next stage. A native
+    // route pop already owns that drawing and must not retain it a second time.
+    const removing=navigation.addListener('beforeRemove',event=>{
+      if(event.defaultPrevented)return;
+      nativeClosing.value=true;
+      // Other listeners (recording/claim/discard) may prevent this same action.
+      // Observe their final decision without delaying or unlocking navigation.
+      void Promise.resolve().then(()=>{if(event.defaultPrevented)nativeClosing.value=false;});
+    });
+    return removing;
+  },[navigation,nativeClosing]);
   const appeared = useRef(false);
   const layer = useRef({ key: stageKey, order: 0 });
   // Native exiting drawings can outlive their React sibling. Explicit ordering
@@ -34,9 +49,10 @@ export function AdventureStageTransition({ stageKey, children, direction = 'forw
   };
   const exit = () => {
     'worklet';
+    const exitDuration=nativeClosing.value?0:duration;
     return { initialValues: { opacity: 1, transform: [{ translateX: 0 }] },
-      animations: { opacity: withTiming(compact ? 0 : 1, { duration, reduceMotion: ReduceMotion.System }),
-        transform: [{ translateX: withTiming(compact ? -sign * 8 : 0, { duration,
+      animations: { opacity: withTiming(compact ? 0 : 1, { duration:exitDuration, reduceMotion: ReduceMotion.System }),
+        transform: [{ translateX: withTiming(compact ? -sign * 8 : 0, { duration:exitDuration,
           easing: Easing.out(Easing.cubic), reduceMotion: ReduceMotion.System }) }] } };
   };
   return <View style={s.viewport} collapsable={false}>

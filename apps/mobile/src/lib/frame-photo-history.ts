@@ -1,9 +1,10 @@
 import {apiClient} from './api';
 import {withDeadline} from './async-lifecycle';
-import {getBurrowSnapshot} from './burrow-store';
+import {getBurrowSnapshot,canPresentRestoredRoomAppearance} from './burrow-store';
 import {sessionEpoch,sessionUserId,subscribeSessionIdentity} from './session-lifecycle';
 import {storage} from './storage';
 import {kBurrowFrameHistory} from '../shared/storage/keys';
+import {canPresentCachedPartnerRoom} from './room-photo-presentation';
 
 export type FrameHistoryPhoto={id:string;createdAt:string;updatedAt:string;url?:string;expiresAt?:number};
 export type FrameHistoryCursor={createdAt:string;id:string};
@@ -14,16 +15,23 @@ const flights=new Map<string,Promise<FrameHistoryPage>>();
 const heads=new Map<string,number>();
 subscribeSessionIdentity(()=>{cached=null;flights.clear();heads.clear();});
 export function frameHistoryScope(){
- const data=getBurrowSnapshot().data;
- return data&&data.profile.id===sessionUserId()&&(!data.partner||data.pairAccessVerified)
+ const {data,pairInvalidated}=getBurrowSnapshot();
+ // A cold relationship check is not a revocation. Only the already-known
+ // account/relationship index may paint offline; this grants no new reads.
+ return data&&(!pairInvalidated||canPresentRestoredRoomAppearance())&&data.profile.id===sessionUserId()
+  &&(!data.partner||data.pairAccessVerified===true||canPresentCachedPartnerRoom(data))
   ?`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`:'';
 }
-export const frameHistoryCurrent=(scope:string)=>!!scope&&scope===frameHistoryScope();
+export const frameHistoryCacheCurrent=(scope:string)=>!!scope&&scope===frameHistoryScope();
+export function frameHistoryCurrent(scope:string){
+ const data=getBurrowSnapshot().data;
+ return !getBurrowSnapshot().pairInvalidated&&frameHistoryCacheCurrent(scope)&&!!data&&(!data.partner||data.pairAccessVerified===true);
+}
 export function visibleFrameHistory(items:FrameHistoryPhoto[],paid:boolean,now=Date.now()){
  return items.filter(item=>paid||Date.parse(item.createdAt)>=now-7*86400000);
 }
 function record(scope:string):Record|null{
- if(!frameHistoryCurrent(scope))return null;
+ if(!frameHistoryCacheCurrent(scope))return null;
  if(cached?.scope===scope)return cached;
  try{
   const saved=JSON.parse(storage.getString(kBurrowFrameHistory.name)||'null');

@@ -1,0 +1,249 @@
+{
+  "date": "2026-11-04",
+  "version": "1.0.31",
+  "status": "complete_308_vercel_ios61_apple_upload_and_android19_aab_finished",
+  "authority": "User authorized exact SurpriseHistory copy replacement, version bump, iOS EAS Build/Submit and Android AAB; separately explicitly authorized limited308 and matchingAPI/Admin.",
+  "copy": {
+    "free": "Free: Keep your 5 latest surprises.\nOlder ones can be restored with Plus for 30 days after receipt.",
+    "plusUnchanged": true,
+    "displayOnly": true,
+    "existingOverflowBasedRetentionUnchanged": true
+  },
+  "sourceTraceability": "Reviewed uncommitted workspace; no Git commit requested/performed. EAS_NO_VCS explicit repository root and SHA256 actual upload-archive manifests.",
+  "validation": {
+    "domainPassed": 2059,
+    "domainFailed": 0,
+    "isolated308Passed": 6,
+    "versionContractsPassed": 49,
+    "mobileTypecheck": "passed",
+    "catalogCheck": "passed",
+    "archive": {
+      "ios": {
+        "files": 2791,
+        "resolvedAssetReferences": 2421,
+        "bytes": 53290669,
+        "version": "1.0.31",
+        "rootIgnoreApplied": true,
+        "secretsAndLocalOutputsExcluded": true,
+        "customNativeModulesIncluded": true,
+        "sourceManifest": "de697b4e435eb4e2ad00b0ba335fd82169d3fa70477e3c0e94a764e5fd2c1256"
+      },
+      "android": {
+        "files": 2791,
+        "resolvedAssetReferences": 2421,
+        "bytes": 53290669,
+        "version": "1.0.31",
+        "rootIgnoreApplied": true,
+        "secretsAndLocalOutputsExcluded": true,
+        "customNativeModulesIncluded": true,
+        "sourceManifest": "de697b4e435eb4e2ad00b0ba335fd82169d3fa70477e3c0e94a764e5fd2c1256"
+      }
+    },
+    "cleanNativePrebuild": {
+      "source": "actual root-ignore EAS archive",
+      "version": "1.0.31",
+      "iosWidgetTargetAbsent": true,
+      "androidWidgetAbsent": true,
+      "androidPredictiveBackDisabled": true,
+      "androidSlideDurationsMs": [
+        220,
+        220,
+        220,
+        220
+      ],
+      "iosGlobalModularHeadersAbsent": true,
+      "nativeBrandingGate": "clean prebuild passed",
+      "originalNativeDirectoriesUntouched": true
+    },
+    "limits": "Actual1.0.31(61) IPA and1.0.31(19) signed AAB verified, including new SurpriseHistory copy and absent Widget extensions/providers. Bound Apple submission FINISHED. Existing isolated native coverage in November4 reports retained; no new real payments or manual cleanup. App Review/public release/GooglePlay upload not performed. Later Affection input fix is a separate local delta, not in these uploaded artifacts.",
+    "cloudDoctor": {
+      "nonBlockingChecksFailed": 3,
+      "details": [
+        "Existing monorepo Metro overrides differ from Expo defaults",
+        "expo-linking is not a direct peer declaration",
+        "Existing pinned SDK/navigation/Sentry/TypeScript versions differ from current doctor recommendations"
+      ],
+      "existingDependencyVersionsUnchanged": true,
+      "note": "Native build continues; no dependency upgrades or Metro behavior changes introduced in this copy/version-only release.",
+      "nativeExpoLinkingPresentInBuildLogs": true
+    },
+    "actualIpa": {
+      "version": "1.0.31",
+      "build": "61",
+      "bundleIdentifier": "com.novame.app",
+      "platforms": [
+        "iPhoneOS"
+      ],
+      "nativeAppExtensions": 0,
+      "widgetExtensionAbsent": true,
+      "nativeClassesPresent": {
+        "CoinHapticsModule": true,
+        "MonsterAudioModule": true,
+        "WidgetSyncModule": true
+      },
+      "primaryIcon": {
+        "CFBundleIconFiles": [
+          "AppIcon60x60"
+        ],
+        "CFBundleIconName": "AppIcon"
+      },
+      "iconPath": "Payload/Burrow.app/AppIcon60x60@2x.png",
+      "ipaBytes": 74081867,
+      "ipaSha256": "fb1eea23a21d337cb7af155a85ef9c483ee42e2fe03036647edbc66ee2804f58",
+      "surpriseHistoryNewCopyPresentInActualHermesBundle": true,
+      "compiledIconVisualCheck": "Decoded actual IPA icon visually verified: current brown background and sleeping bunny."
+    },
+    "actualAab": {
+      "version": "1.0.31",
+      "versionCode": 19,
+      "package": "com.burrow.app",
+      "artifactType": "signed AAB",
+      "bytes": 158215942,
+      "sha256": "297fe6f9a204750478db39b9be3cecfb395415b597d1275763590c250e4bea3f",
+      "widgetProviderAbsent": true,
+      "predictiveBackDisabled": true,
+      "nativeClassesPresent": {
+        "AndroidActivityModule": true,
+        "AndroidSceneModule": true,
+        "CoinHapticsModule": true,
+        "MonsterAudioModule": true
+      },
+      "r8ClassNamesResolvedThroughMapping": true,
+      "nativeExportNamesPresent": {
+        "BurrowAndroidActivity": true,
+        "BurrowAndroidScene": true,
+        "CoinHaptics": true,
+        "MonsterAudio": true
+      },
+      "actualNativeSlideDurationsMs": {
+        "rns_slide_in_from_left": 220,
+        "rns_slide_in_from_right": 220,
+        "rns_slide_out_to_left": 220,
+        "rns_slide_out_to_right": 220
+      },
+      "surpriseHistoryNewCopyPresentInActualHermesBundle": true
+    }
+  },
+  "migration": {
+    "functionsUnchanged": true,
+    "migration": 308,
+    "permissionsUnchanged": true,
+    "protectedDataUnchanged": true,
+    "protectedSets": 187,
+    "registeredProducts": 571,
+    "release": "1c4c9383540894a4c7691acb158921e24469dc2a4af559741bb00982ce9d73da",
+    "sha256": "505609a6b57193d2498d70255a66ade2fbf2eea28e235e881e0c380f3766848f",
+    "independentVerification": {
+      "migration": 308,
+      "registered": 571,
+      "previousVersionsUnchanged": true,
+      "activeReleaseUnchanged": true,
+      "sha256": "505609a6b57193d2498d70255a66ade2fbf2eea28e235e881e0c380f3766848f"
+    }
+  },
+  "vercel": {
+    "api": {
+      "id": "dpl_CNwbmek76MqE2py2f7y9Ja5wVGTf",
+      "url": "novame-monorepo-65ooeivgb-soulsayit.vercel.app",
+      "verifiedFiles": 300,
+      "changed": [
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/command",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/update-profile",
+          "status": 401
+        }
+      ],
+      "unchangedCronCount": 10,
+      "verifiedAt": "2026-11-04T17:15:21.194Z"
+    },
+    "admin": {
+      "id": "dpl_4p1vxgrfawPUQ8uNEk6DSEZujK6P",
+      "url": "novame-monorepo-admin-b2bbhy57o-soulsayit.vercel.app",
+      "verifiedFiles": 985,
+      "changed": [
+        "apps/admin/src/generated/shop-art.json",
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "checks": [
+        {
+          "endpoint": "/admin/login",
+          "status": 200
+        }
+      ],
+      "verifiedAt": "2026-11-04T17:14:44.367Z"
+    }
+  },
+  "release": {
+    "ios": {
+      "id": "09881cd9-3b32-4494-a833-556cb5557ac0",
+      "version": "1.0.31",
+      "build": "61",
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/09881cd9-3b32-4494-a833-556cb5557ac0",
+      "status": "FINISHED"
+    },
+    "appleSubmission": {
+      "id": "0eb8b70d-e8dc-4a02-9a06-7b2ff62a84a0",
+      "boundBuild": "09881cd9-3b32-4494-a833-556cb5557ac0",
+      "status": "FINISHED",
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/submissions/0eb8b70d-e8dc-4a02-9a06-7b2ff62a84a0"
+    },
+    "android": {
+      "id": "e3ff115f-8649-43ff-ac57-e448916517c9",
+      "version": "1.0.31",
+      "versionCode": 19,
+      "status": "FINISHED",
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/e3ff115f-8649-43ff-ac57-e448916517c9",
+      "artifactUrl": "https://expo.dev/artifacts/eas/PdFDl6VyqcsYDDYz0jEaEei5yTlHIUF4oFhXDXys6K8.aab"
+    },
+    "appleAppReview": false,
+    "publicRelease": false,
+    "googlePlaySubmission": false
+  },
+  "evidenceRoot": "/private/tmp/burrow-release131.20261104",
+  "document": "docs/burrow-development-standards.md v1.105",
+  "lastCloudObservation": {
+    "at": "2026-11-05T03:44:16.420Z",
+    "builds": [
+      {
+        "platform": "ios",
+        "id": "09881cd9-3b32-4494-a833-556cb5557ac0",
+        "status": "FINISHED",
+        "version": "1.0.31",
+        "build": "61",
+        "error": null,
+        "logCount": 2,
+        "artifactReady": true
+      },
+      {
+        "platform": "android",
+        "id": "e3ff115f-8649-43ff-ac57-e448916517c9",
+        "status": "FINISHED",
+        "version": "1.0.31",
+        "build": "19",
+        "error": null,
+        "logCount": 1,
+        "artifactReady": true
+      }
+    ],
+    "submission": {
+      "id": "0eb8b70d-e8dc-4a02-9a06-7b2ff62a84a0",
+      "status": "FINISHED",
+      "boundBuild": "09881cd9-3b32-4494-a833-556cb5557ac0",
+      "error": null
+    }
+  },
+  "completedAt": "2026-11-05T03:48:17.482Z",
+  "laterLocalDelta": "Affection AppState input-gate fix in tools/reports/affection-input-lifecycle-2026-11-04.json was implemented after these source archives were uploaded and is NOT included in iOS61/Android19. No duplicate build or release created."
+}

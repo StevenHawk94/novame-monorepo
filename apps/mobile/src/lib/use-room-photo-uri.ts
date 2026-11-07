@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
 import {AppState} from 'react-native';
 import {useFocusEffect} from '@react-navigation/native';
-import {cachedRoomPhotoUri,invalidateRoomPhotoCache,loadRoomPhoto} from './burrow-room-photo-cache';
+import {cachedRoomPhotoUri,invalidateRoomPhotoCache,loadRoomPhoto,roomPhotoFileIsValid} from './burrow-room-photo-cache';
 import {sessionEpoch,subscribeSessionIdentity} from './session-lifecycle';
 import {displayedRoomPhoto,forgetDisplayedRoomPhoto,markRoomPhotoDisplayed,reconcileRoomPhotoFailure,
  roomPhotoDisplayKey,subscribeRoomPhotoDisplay,type DisplayPhoto} from './room-photo-display';
@@ -23,9 +23,14 @@ export function useRoomPhotoResource(photo?:DisplayPhoto,resolveUrl?:()=>Promise
  const pendingUri=room&&scope&&candidate!==uri?candidate:null;
  const currentView=useRef({key,scope});currentView.current={key,scope};
  const mounted=useRef(true),epoch=sessionEpoch();
+ const focused=useRef(false);
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
  useEffect(()=>room?subscribeRoomPhotoDisplay(()=>update(n=>n+1)):undefined,[room]);
  useEffect(()=>{failures.current=0;return()=>{if(timer.current)clearTimeout(timer.current);};},[key,scope]);
+ useFocusEffect(useCallback(()=>{
+  focused.current=true;
+  return()=>{focused.current=false;};
+ },[]));
  useFocusEffect(useCallback(()=>{
   if(!photo||room&&!scope||passive)return;
   let live=true,request=0;const epoch=sessionEpoch();
@@ -52,9 +57,16 @@ export function useRoomPhotoResource(photo?:DisplayPhoto,resolveUrl?:()=>Promise
  const onError=(event?:unknown)=>{
   const failed=typeof event==='string'?event:undefined;
   if(!mounted.current||epoch!==sessionEpoch()||currentView.current.key!==key||currentView.current.scope!==scope||room&&scope!==roomPhotoDisplayKey(photo))return;
+  if(!focused.current||AppState.currentState!=='active')return;
   const broken=failed&&visible?.uri===failed?visible.photo:photo;
-  if(broken){forgetDisplayedRoomPhoto(broken,failed);invalidateRoomPhotoCache(broken);}setResolved(null);
-  if(failures.current++<2){if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setRetry(n=>n+1),1000*failures.current);}
+  const current=()=>mounted.current&&focused.current&&AppState.currentState==='active'&&epoch===sessionEpoch()
+   &&currentView.current.key===key&&currentView.current.scope===scope&&(!room||scope===roomPhotoDisplayKey(photo));
+  void (async()=>{
+   const healthy=broken&&failed?await roomPhotoFileIsValid(broken,failed):false;
+   if(!current()||broken&&failed&&cachedRoomPhotoUri(broken)!==failed)return;
+   if(!healthy){if(broken){forgetDisplayedRoomPhoto(broken,failed);invalidateRoomPhotoCache(broken);}setResolved(null);}
+   if(failures.current++<2){if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setRetry(n=>n+1),1000*failures.current);}
+  })();
  };
  // A committed upload adopts the exact already-painted crop file. It needs
  // no second native load event (the native image source has not changed).
@@ -65,8 +77,12 @@ export function useRoomPhotoResource(photo?:DisplayPhoto,resolveUrl?:()=>Promise
  // that never acknowledges without dropping the good visible underlay.
  useEffect(()=>{
   if(!pendingUri||passive)return;
-  const wait=setTimeout(()=>onError(pendingUri),8000);return()=>clearTimeout(wait);
+  // Missing paint acknowledgement is not proof of corrupt bytes. Hidden
+  // retained pages cannot acknowledge SVG display; never delete their cache.
+  const wait=setTimeout(()=>{
+   if(focused.current&&AppState.currentState==='active'&&failures.current++<2)setRetry(n=>n+1);
+  },8000);return()=>clearTimeout(wait);
  },[pendingUri,key,scope,passive]);
- return {uri,pendingUri,onLoad,onError};
+ return {uri,pendingUri,onLoad,onError,generation:retry};
 }
 export function useRoomPhotoUri(photo?:DisplayPhoto){return useRoomPhotoResource(photo).uri;}

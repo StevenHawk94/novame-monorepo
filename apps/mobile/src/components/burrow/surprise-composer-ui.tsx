@@ -1,11 +1,18 @@
-import { memo, useEffect, useRef, type ReactNode } from 'react';
-import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { memo, useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { Animated, Easing, Image as NativeImage, Platform, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import LottieView from 'lottie-react-native';
 import { Image } from './burrow-image';
+import { normalizeMetroAssetUri } from '@/lib/metro-asset-uri';
+import { NativeAnimatedContent } from '@/components/ui/native-animated-content';
 
 export const SURPRISE_CREAM='#FAF3E5',SURPRISE_INK='#4A2917';
 const RECORDING=require('../../../assets/animations/recording.lottie');
+// Metro's query-path hides the .lottie suffix from Android's ZIP detector.
+// Keep numeric embedded resources unchanged; only repair the dev URL.
+const recordingUri=Platform.OS==='android'?NativeImage.resolveAssetSource(RECORDING)?.uri:undefined;
+const normalizedRecordingUri=recordingUri?normalizeMetroAssetUri(recordingUri):undefined;
+const recordingSource=recordingUri&&normalizedRecordingUri!==recordingUri?{uri:normalizedRecordingUri!}:RECORDING;
 export function SurpriseAction({title,onPress,dark=false,disabled=false}:{title:string;onPress:()=>void;dark?:boolean;disabled?:boolean}){
  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
   style={({pressed})=>[s.button,dark&&s.dark,{opacity:disabled?.45:1,transform:[{translateY:pressed?3:0}]}]}>
@@ -16,13 +23,14 @@ export const RecordingOrb=memo(function RecordingOrb({running=false,time,size=21
  const ref=useRef<LottieView>(null);
  useEffect(()=>{if(running)ref.current?.play();else{ref.current?.reset();ref.current?.pause();}},[running]);
  return <View style={{width:size,height:size,alignItems:'center',justifyContent:'center'}} pointerEvents="none">
-  <LottieView ref={ref} source={RECORDING} autoPlay={running} loop={running} onAnimationLoaded={()=>{if(running)ref.current?.play();else ref.current?.pause();}}
+  <LottieView ref={ref} source={recordingSource} autoPlay={running} loop={running} onAnimationLoaded={()=>{if(running)ref.current?.play();else ref.current?.pause();}}
    resizeMode="contain" style={StyleSheet.absoluteFill}/>
   {time!==undefined&&<Text style={{fontSize:size*.13,fontWeight:'600',color:'#FFF'}}>{time}</Text>}
  </View>;
 });
 export function SurpriseGiftbox({size=170,wobble=false}:{size?:number;wobble?:boolean}){
  const rotation=useRef(new Animated.Value(0)).current;
+ const angle=useMemo(()=>rotation.interpolate({inputRange:[-1,1],outputRange:['-7deg','7deg']}),[rotation]);
  useEffect(()=>{
   if(!wobble){rotation.setValue(0);return;}
   const motion=Animated.loop(Animated.sequence([
@@ -32,9 +40,12 @@ export function SurpriseGiftbox({size=170,wobble=false}:{size?:number;wobble?:bo
    Animated.timing(rotation,{toValue:0,duration:700,useNativeDriver:true,isInteraction:false}),
   ]));motion.start();return()=>motion.stop();
  },[wobble,rotation]);
- return <Animated.View pointerEvents="none" style={{width:size,height:size,transform:[{rotate:rotation.interpolate({inputRange:[-1,1],outputRange:['-7deg','7deg']})}]}}>
-  <Image source={require('../../../assets/burrow-webp/surprise-room/giftbox.webp')} contentFit="contain" style={StyleSheet.absoluteFill}/>
- </Animated.View>;
+ const style={width:size,height:size,transform:[{rotate:angle}]};
+ const art=()=> <Image source={require('../../../assets/burrow-webp/surprise-room/giftbox.webp')} contentFit="contain" style={StyleSheet.absoluteFill}/>;
+ // Keep Android's native AnimatedProps graph attached when recording/audio
+ // state redraws the preview. A changing JSX child can restore rotation=0.
+ return Platform.OS==='android'?<NativeAnimatedContent pointerEvents="none" style={style} renderScene={art}/>
+  :<Animated.View pointerEvents="none" style={style}>{art()}</Animated.View>;
 }
 export function SurpriseCard({title,copy,children,onClose,dim=true}:{title:string;copy?:string;children:ReactNode;onClose?:()=>void;dim?:boolean}){
  return <View style={[s.scrim,!dim&&{backgroundColor:'transparent'}]}><View style={s.card} accessibilityViewIsModal>

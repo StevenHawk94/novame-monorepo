@@ -1,0 +1,87 @@
+{
+  "date": "2026-11-03",
+  "task": "Replace existing temporary pair with 4FX5MV / RC82ZF, unchanged scope and original expiry",
+  "authority": "User explicitly requested replacement of the currently permitted matched test users with these two codes. No additional feature, expiry extension, account pairing or own Plus grant authorized.",
+  "migration": "20261103000306",
+  "sourceSha256": "2c442107a5fe8db521ec61f0d8695e9c509367a37d4decc7ca047230e2a226c5",
+  "production": {
+    "status": "applied and independently verified read-only",
+    "verifiedAt": "2026-11-04T04:30:47.213Z",
+    "activePair": [
+      "4FX5MV",
+      "RC82ZF"
+    ],
+    "disabledPair": [
+      "GXT8NM",
+      "8X8JPV"
+    ],
+    "allHistoricalConfigurationsRetainedAndDisabled": true,
+    "allowedBothDirections": true,
+    "oldAllowed": false,
+    "expiresAt": "2026-11-04T16:29:48.916233Z",
+    "expiresAtBeijing": "2026-11-05T00:29:48.916233+08:00",
+    "originalExpiryNotExtended": true,
+    "frozenCurrentRelationship": true,
+    "domainsAtVerification": [
+      "sandbox",
+      "sandbox"
+    ],
+    "ownPlusAtVerification": [
+      false,
+      false
+    ],
+    "effectivePlusAtVerification": [
+      false,
+      false
+    ],
+    "protectedDataSets": 183,
+    "protectedDataUnchanged": true,
+    "allFunctionsUnchanged": true,
+    "allPermissionsUnchanged": true,
+    "RlsAndServiceOnlyRpcVerified": true,
+    "apiAdminDeploymentRequired": false,
+    "appPublished": false,
+    "userTransactionsPerformed": false
+  },
+  "scopeUnchanged": [
+    "Couple Adventure/Nudge",
+    "Sharing a legitimately active own Plus",
+    "Game",
+    "Surprise/gifts",
+    "Touch Note"
+  ],
+  "validation": {
+    "domain": {
+      "passed": 1915,
+      "failed": 0
+    },
+    "isolatedExactSqlTransaction": {
+      "passed": 11,
+      "failed": 0,
+      "covers": [
+        "new pair allowed both directions",
+        "old pair disabled",
+        "real Plus only",
+        "expiry/disabled/re-pair/one-way/third-party boundary",
+        "old immutable admissions retained",
+        "new transfer admission exact pair only",
+        "hard constraints reject old enable/expiry extension/other accounts",
+        "stale relationship rejected",
+        "injected wallet write rolls back"
+      ]
+    },
+    "mobileTypeCheck": "passed",
+    "releaseScriptSyntaxAndDiffCheck": "passed"
+  },
+  "preflight": {
+    "firstApplyStoppedBeforeAnyWrite": true,
+    "reason": "Both users changed from production to sandbox between inspection and execution. Protection rejected stale expected facts. Re-inspection confirmed exact same pair; second apply preserved their current sandbox domains."
+  },
+  "limits": [
+    "The exception shares only a genuinely active own Plus; neither account currently has one. It does not grant a subscription, free purchases, coins or extra quota.",
+    "No real account purchases, gifts, Surprise, Adventure, Touch Note or notifications were executed for verification.",
+    "Existing API dynamically reads the server permission. No client, API/Admin deployment or native rebuild required."
+  ],
+  "evidenceDirectory": "/private/tmp/burrow-testpair306.f8fie86y",
+  "documentation": "docs/burrow-development-standards.md v1.100"
+}

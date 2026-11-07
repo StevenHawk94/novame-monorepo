@@ -49,9 +49,9 @@ test('unapproved deletion/reused identity/missing art fail; ordinary retirement 
  const retired=clone(manifest);retired.products.find(x=>x.id===p.id).status='retired';assert.ok(validate(retired,ledger));
  const noArt=clone(retired);noArt.products.find(x=>x.id===p.id).art=null;assert.throws(()=>validate(noArt,ledger),/Missing artwork/);
 });
-test('only the 28 explicitly approved retired identities may omit their historical artwork',()=>{
+test('only the separately approved retired identities may omit their historical artwork',()=>{
  const removed=manifest.products.filter(p=>ledger.identities[p.id]?.retiredArtRemoved);
- assert.equal(removed.length,28);assert.equal(art.SHOP_REMOVED_ART_IDS.size,28);
+ const approved=require('../catalog/approvals/surprise-head-2026-11-06.json');const previousIds=approved.priorRetiredArtIds;assert.deepEqual(removed.map(p=>p.id).sort(),[...new Set([...previousIds,...approved.retiredIds])].sort());assert.equal(art.SHOP_REMOVED_ART_IDS.size,removed.length);
  for(const p of removed){
   assert.equal(p.status,'retired');assert.equal(p.art,null);assert.equal(p.asset.file,undefined);
   assert.ok(art.SHOP_REMOVED_ART_IDS.has(p.id));assert.equal(art.SHOP_PRODUCT_ART[p.id],undefined);

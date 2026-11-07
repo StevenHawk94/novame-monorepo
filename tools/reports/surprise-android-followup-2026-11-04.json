@@ -1,0 +1,154 @@
+{
+  "date": "2026-11-04",
+  "standards": "docs/burrow-development-standards.md v1.102",
+  "scope": "用户批准四项回归修复和模拟器验证。仅本地客户端/素材/测试/规范；保留任务开始前全部未提交修改。未执行生产迁移、API/Admin、OTA、Git提交或App发布。",
+  "issues": [
+    {
+      "id": 1,
+      "problem": "Surprise Room 进程重启后默认头像空白，稍后才出现",
+      "cause": "前轮原子展示等待运行时默认头像合成及空闲预热，未就绪时渲染空占位。",
+      "fix": "36款现有默认face+frame离线生成透明lossless WebP，冷首屏、恢复默认直接使用同一张静态绑定资源。用户照片仍沿原受管私有缓存和合成路径；不新增Splash等待。",
+      "validation": [
+        "36款生成字节与原图/真实脸孔几何一致性校验",
+        "Android实际Surprise选择页终止进程后两次冷启动：完整face+frame显示",
+        "iOS实际Surprise选择页终止进程后首次进入：完整face+frame显示",
+        "其他frame/恢复默认、上传照片、退休frame回退由专项回归保护"
+      ],
+      "evidence": [
+        "cold-final-0.png",
+        "cold-final-1.png",
+        "ios-default-cold.png",
+        "defaults-montage.png"
+      ]
+    },
+    {
+      "id": 2,
+      "problem": "Surprise History Received/Sent 卡住，需要退出重进",
+      "cause": "历史元数据存在不等于播放器仍存在；三条未读预热优先保留会在新历史条目的准备/取得租约空档回收其播放器。此外快速本地加载可能早于被动状态监听，Android EOF的独立isLoaded getter也可变false。",
+      "fix": "公共prepareSurprisePlayback先预约再准备/取得有效播放器租约，媒体文件与活动播放器均有有界保留；取消和身份/关系切换释放迟到租约。先挂监听再读原生状态；EOF按有效可seek状态复用；防重复启动锁，原页可重试和15秒启动超时。Android Activity非用户续播由页面意图守卫检测暂停。",
+      "validation": [
+        "缓存元数据但音频已回收、三条未读同时预热、无重复下载、正在播放时淘汰预算保护",
+        "原生Android：Received首次+3次Replay均自然结束，4次使用相同player UUID；Sent首次自然结束",
+        "最终生命周期包：Received完成、后台中断、回前台停在Resume、显式Resume后自然完成",
+        "iOS实际History Received首次、EOF后Replay、Sent首次均显示Pause/倒数并自然返回Replay",
+        "离页/切后台/切号/解绑/迟到准备/连续点Replay等生命周期回归"
+      ],
+      "evidence": [
+        "android-audio-final.log",
+        "android-audio-lifecycle-final.log",
+        "android-native-final.log",
+        "final-sent-eof.png",
+        "background-final-paused.png",
+        "ios-received-replay.png"
+      ]
+    },
+    {
+      "id": 3,
+      "problem": "Android部分页面跟手退出露出固定底色",
+      "cause": "原生Stack contentStyle在移动screenLayout之外；路由覆盖背景保持不动，盖住真实上一级页面。",
+      "fix": "普通横向卡片的原生host集中透明，背景继续由真实移动页面绘制。iOS颜色、tab、纵向sheet、受保护fullscreen及播放overlay语义不变。",
+      "validation": [
+        "实际AffectionHub/AdventureEntry：按住中途露出真实绿色上级QA页面，未出现固定粉/棕色层",
+        "Adventure反向拖回取消后仍留在原页，提交退出后恢复上级交互",
+        "执行真实主Stack options，覆盖所有已注册普通横向静态/动态覆盖；保留iOS原色和受保护路由断言",
+        "Love Note真实内容及loading/empty根背景仍为原色，Android native host透明"
+      ],
+      "evidence": [
+        "affection-held-ready.png",
+        "adventure-held.png",
+        "adventure-cancel.png"
+      ]
+    },
+    {
+      "id": 4,
+      "problem": "Android三类共用裁剪器在实际弹窗里无法拖动及滑杆缩放",
+      "cause": "Android原生Modal独立触摸根节点，不受App外层GestureHandlerRootView接管。普通页面测通不能覆盖Modal。",
+      "fix": "仅Android PhotoAdjuster内增加局部GestureHandlerRootView及unstable_forceActive；保留iOS原View、现有几何/留边/尺寸/质量/保存锁。",
+      "validation": [
+        "Android实际PlushiePhotoCropper Modal：图片平移、滑杆1.0到3.3并保存",
+        "Android实际FramePhotoCropper Modal：平移、滑杆、双指3.0到0.7再3.0；缩小留边后导出并关闭原Modal显示结果",
+        "Android实际SurpriseCamera上传：从原生相册选择本地测试图，平移、滑杆1.0到2.9、双指2.9到0.6再2.7，保存后回上级",
+        "iOS相框Modal烟测：轨道定位3.4、按钮调整、原生JPEG导出与显示成功。CUA拖动输入无法证明完整拖程，未计作iOS全手势验证；iOS原View分支未改。",
+        "几何、旋转、留边、大小屏预算、保存重入及Worklet保护由领域回归覆盖"
+      ],
+      "evidence": [
+        "plushie-modal-pan.png",
+        "plushie-modal-slider.png",
+        "frame-modal-pan.png",
+        "frame-modal-border.png",
+        "frame-modal-saved.png",
+        "pinch-native-final.log",
+        "surprise-upload-pan.png",
+        "surprise-upload-slider.png",
+        "surprise-upload-saved.png",
+        "ios-crop-saved.png",
+        "ios-native-events.json"
+      ]
+    }
+  ],
+  "environment": {
+    "android": "Pixel_7 / Android15 API35 arm64 /1080x2400 density420/2 CPU、2GB/Apple M1 host GPU；独立com.burrow.app.followupqa Release/R8原生容器+本轮Release JS。",
+    "ios": "独立Burrow Photo Recovery QA/iOS26.2/com.novame.followupqa，已有原生容器复制最终Release JS及素材后签名安装。",
+    "isolation": "实际产品组件、原生播放器、SVG/Skia解码、原生导航及Modal；本地固定账号事实/媒体和API seam，不使用真实账号/网络上传/扣款/通知。未操作连接的Samsung手机。",
+    "assetTransport": "独立旧Android原生QA容器没有新增资源表项；仅测试容器把36个真实静态require解析到相同生成WebP的Documents文件。生产registry与打包路径保持真实静态require，Android/iOS Metro导出分别包含813/809素材文件。iOS测试容器素材复制布局最初与Metro的assets/assets解析不符，纠正QA目录后原生frame解码成功；没有为此修改产品逻辑。",
+    "boundaries": "覆盖本轮四项回归，不代表整App所有机型/历史数据/真实双账号服务端流程测试通过。模拟器原生播放状态/自然结束不等于真机扬声器实听；未做全设备60fps或零慢帧保证。Android/iOS专用QA模拟器已关闭，其他已运行模拟器未操作。"
+  },
+  "assets": {
+    "count": 36,
+    "bytes": 2649234,
+    "sourceArtworkEdited": false,
+    "privatePhotosBundled": false,
+    "generator": "tools/generate-surprise-default-portraits.cjs --check"
+  },
+  "changedFromTurnBaseline": [
+    "apps/mobile/src/lib/main-navigation-options.ts",
+    "apps/mobile/src/lib/surprise-preview.ts",
+    "apps/mobile/src/lib/surprise-preparation.ts",
+    "apps/mobile/src/components/burrow/surprise-room-screen.tsx",
+    "apps/mobile/src/components/burrow/photo-adjuster.tsx",
+    "apps/mobile/src/components/burrow/surprise-audio-resources.tsx",
+    "apps/mobile/src/components/burrow/surprise-art.tsx",
+    "apps/mobile/app/(main)/_layout.tsx",
+    "tools/test-surprise-preview.cjs",
+    "tools/test-photo-adjuster.cjs",
+    "tools/test-love-notes.cjs",
+    "tools/test-surprise-ready-delivery.cjs",
+    "tools/test-surprise-audio-resources.cjs",
+    "tools/test-main-navigation-policy.cjs",
+    "tools/test-surprise-default-face.cjs",
+    "tools/test-domain-release.cjs",
+    "tools/test-surprise-ui.cjs",
+    "docs/burrow-development-standards.md"
+  ],
+  "newFiles": [
+    "tools/generate-surprise-default-portraits.cjs",
+    "apps/mobile/src/lib/surprise-default-portraits.ts",
+    "apps/mobile/assets/burrow-webp/surprise-room/default-portraits/*.webp"
+  ],
+  "checks": {
+    "domainIsolation": {
+      "command": "pnpm test:domain-isolation",
+      "passed": 2041,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 92526.804709,
+      "log": "/private/tmp/burrow-followup-fixes-2026-11-04/domain-delivery.log"
+    },
+    "mobileTypes": {
+      "command": "pnpm --filter @novame/mobile type-check",
+      "exitCode": 0,
+      "log": "/private/tmp/burrow-followup-fixes-2026-11-04/types-final.log"
+    },
+    "catalog": {
+      "command": "node tools/sync-shop-catalog.cjs --check",
+      "exitCode": 0,
+      "products": 630,
+      "active": 542,
+      "pricesAndIdentityChanged": false
+    },
+    "diffCheck": "git diff --check passed",
+    "regressionGateCoverage": "完整领域门禁新增纳入原先未覆盖的surprise preview/audio resources/UI/ready-delivery/playback overlay套件。首次2041项中旧Love Note固定JSX底色断言失败；更新为两平台host策略+真实移动页面背景保护后，50项相关回归通过，随后重跑完整门禁。"
+  },
+  "evidenceRoot": "/private/tmp/burrow-followup-fixes-2026-11-04",
+  "delivery": "客户端本地更新；无需本轮API/DB或新增原生依赖。正式安装包仍须后续客户端发布才包含本轮代码与默认合成素材。"
+}

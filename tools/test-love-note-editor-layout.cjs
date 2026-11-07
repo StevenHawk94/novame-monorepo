@@ -14,7 +14,7 @@ test('received paper matches the composer floor, grows with native text, caps an
 });
 const frame={x:0,y:0,width:390,height:844},keyboard={screenX:0,screenY:544,width:390,height:300};
 test('all letter entries inherit the normal sliding card; other room/back gestures remain unchanged',()=>{
- const {roomInteractionOptions:options}=load('apps/mobile/src/lib/main-navigation-options.ts',{
+ const {roomInteractionOptions:options}=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},
   './page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts'),'./burrow-surface':{ADVENTURE_LOG_BACKGROUND:'#5c2c19'},
  });
  assert.equal(options({kind:'letter',compose:'1'},true).animation,undefined);assert.equal(options({kind:'letter'},false).animation,undefined);
@@ -68,6 +68,17 @@ test('oversize keyboards scroll rather than shrinking paper; compact/standard/ta
  assert.equal(model.loveNoteKeyboardBudget(1200,true),420);
  const c=host(),initial=c.render();c.emit('keyboardDidShow',{screenX:0,screenY:394,width:390,height:450});
  const v=c.render();assert.equal(v.availableHeight,initial.availableHeight);assert.equal(v.overflow,true);c.h.unmount();
+});
+test('Android cold small-phone budget includes Gboard toolbar/navigation while iOS keeps its original envelope',()=>{
+ for(const height of [568,640,667,780,844,914]){
+  const ios=model.loveNoteKeyboardBudget(height,false,false),android=model.loveNoteKeyboardBudget(height,false,true);
+  assert.ok(android>ios);assert.ok(height-android>=280);
+ }
+ assert.equal(model.loveNoteKeyboardBudget(640,false,true),320);
+ assert.equal(model.loveNoteKeyboardBudget(640,false,false),268.8);
+ assert.equal(model.loveNoteKeyboardBudget(1200,true,true),model.loveNoteKeyboardBudget(1200,true,false));
+ const c=host('android'),initial=c.render();c.emit('keyboardDidShow',{screenX:0,screenY:450,width:390,height:394});
+ assert.equal(c.render().availableHeight,initial.availableHeight,'keyboard show cannot shrink the paper');c.h.unmount();
 });
 test('external keyboard/no show has a usable editor immediately, no recovery timer or blank state',()=>{
  const c=host();assert.equal(c.render().ready,true);assert.equal(c.time.timers.size,0);

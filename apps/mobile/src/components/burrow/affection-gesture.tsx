@@ -21,12 +21,12 @@ const GESTURE_FINGER=require('../../../assets/burrow-webp/affection page icons/f
 
 type Copy = { label: string; symbol: string; hint: string; heading: string; instruction: string; encouragement: string; footnote: string; pageTitle: string };
 export const AFFECTION_COPY: Record<AffectionType, Copy> = {
-  hug: { label: 'Hug', symbol: '♥', hint: 'Press and hold until the hearts meet', heading: 'Hold Your Hug Close', instruction: 'Press and hold until the hearts meet', encouragement: 'Keep holding until the hearts meet', footnote: 'Hold for 3 seconds', pageTitle: 'Send a Hug' },
-  spicy: { label: 'Spice', symbol: '♥', hint: 'Tap ten times', heading: 'Turn Up the Heat', instruction: 'Tap ten times', encouragement: 'Each tap makes the heart grow', footnote: 'Sends on the 10th tap', pageTitle: 'Send Some Spice' },
-  cuddle: { label: 'Cuddle', symbol: '♥', hint: 'Sway left and right ten times', heading: 'Rock It Into a Cuddle', instruction: 'Sway left and right ten times', encouragement: 'The heart fills as you sway', footnote: 'Sends after the tenth sway', pageTitle: 'Send a Cuddle' },
-  gratitude: { label: 'Gratitude', symbol: '♥', hint: 'Pinch two fingers in and hold', heading: 'Bring Your Thanks Together', instruction: 'Pinch two fingers in and hold', encouragement: 'Hold when your fingers meet', footnote: 'Hold for 3 seconds', pageTitle: 'Send Gratitude' },
-  kiss: { label: 'Kiss', symbol: '♥', hint: 'Spread two fingers apart and hold', heading: 'Make Your Kiss Bigger', instruction: 'Spread two fingers apart and hold', encouragement: 'The kiss grows while you hold', footnote: 'Hold for 3 seconds', pageTitle: 'Send a Kiss' },
-  miss_you: { label: 'Miss You', symbol: '♥', hint: 'Draw a heart in one stroke', heading: 'Trace the Distance Closed', instruction: 'Draw a heart in one stroke', encouragement: 'Follow the shape in one stroke', footnote: 'Lift to send when complete', pageTitle: 'Say I Miss You' },
+  hug: { label: 'Hug', symbol: '♥', hint: 'Press and hold until the hearts meet', heading: 'Pull them close', instruction: 'Press and hold until the hearts meet', encouragement: 'Keep holding until the hearts meet', footnote: 'Hold for 3 seconds', pageTitle: 'Send a Hug' },
+  spicy: { label: 'Spice', symbol: '♥', hint: 'Tap 10 times', heading: 'Turn up the heat', instruction: 'Tap 10 times', encouragement: 'Each tap makes the heart grow', footnote: 'Sends on the 10th tap', pageTitle: 'Send Some Spice' },
+  cuddle: { label: 'Cuddle', symbol: '♥', hint: 'Sway the heart left and right', heading: 'Fill the heart', instruction: 'Sway the heart left and right', encouragement: 'The heart fills as you sway', footnote: 'Sends on the 10th swipe', pageTitle: 'Send a Cuddle' },
+  gratitude: { label: 'Gratitude', symbol: '♥', hint: 'Pinch two fingers in and hold', heading: 'Grow the heart', instruction: 'Pinch two fingers in and hold', encouragement: 'Hold when your fingers meet', footnote: 'Hold for 3 seconds', pageTitle: 'Send Gratitude' },
+  kiss: { label: 'Kiss', symbol: '♥', hint: 'Spread two fingers apart and hold', heading: 'Make the kiss bigger', instruction: 'Spread two fingers apart and hold', encouragement: 'The kiss grows while you hold', footnote: 'Hold for 3 seconds', pageTitle: 'Send a Kiss' },
+  miss_you: { label: 'Miss You', symbol: '♥', hint: 'Draw in one stroke from the dot.', heading: 'Draw a heart', instruction: 'Draw in one stroke from the dot.', encouragement: 'Follow the shape in one stroke', footnote: 'Lift your finger to send', pageTitle: 'Say I Miss You' },
 };
 
 export const AFFECTION_SENT_COPY: Record<AffectionType, { title: string; description: (name: string) => string }> = {
@@ -238,6 +238,8 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
   type: AffectionType; disabled: boolean; status?: 'ready' | 'sending' | 'sent'; recipientName?: string;
   onComplete: (metrics: Record<string, number>) => void; onDone?: () => void;
 }) {
+  const [sentContent,setSentContent]=useState({x:0,y:0,width:0,height:0}),[sentSlot,setSentSlot]=useState({x:0,y:0,width:0,height:0});
+  const sentSource=useMemo(()=>sentContent.width&&sentSlot.width?{x:sentContent.x+sentSlot.x+sentSlot.width/2,y:sentContent.y+sentSlot.y+sentSlot.height/2}:undefined,[sentContent,sentSlot]);
   const [progress, setProgress] = useState(0);
   const progressMotion=useSharedValue(0),announcedProgress=useRef(-1);
   const [taps, setTaps] = useState(0);
@@ -245,6 +247,7 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
   const pulse = useRef(new Animated.Value(1)).current;
   const swayMotion = useRef(new Animated.Value(0)).current;
   const focused = useIsFocused();
+  const focusedRef = useRef(focused); focusedRef.current = focused;
   const callback = useRef(onComplete); callback.current = onComplete;
   const disabledRef = useRef(disabled); disabledRef.current = disabled;
   const interactive = useRef(focused && AppState.currentState === 'active');
@@ -332,8 +335,17 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
     return true;
   };
   useEffect(() => {
-    const sub = AppState.addEventListener('change', state => { if (state !== 'active') reset(); });
-    return () => { sub.remove(); stopTimer(); timeline.current.generation++; cancelAnimation(progressMotion); swayMotion.stopAnimation(); };
+    let live = true;
+    const updateInteraction = (state: typeof AppState.currentState) => {
+      if (!live) return;
+      // AppState can resolve after mount (notably Metro), or resume without a
+      // parent render. Restore input directly; a child flame render cannot do it.
+      interactive.current = focusedRef.current && state === 'active';
+      if (state !== 'active') reset();
+    };
+    const sub = AppState.addEventListener('change', updateInteraction);
+    updateInteraction(AppState.currentState);
+    return () => { live = false; interactive.current = false; sub.remove(); stopTimer(); timeline.current.generation++; cancelAnimation(progressMotion); swayMotion.stopAnimation(); };
   }, []);
   useEffect(() => { if (!focused) reset(); }, [focused]);
   const responder = useMemo(() => PanResponder.create({
@@ -454,6 +466,7 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
     ] } : undefined;
   return <View style={styles.card}>
     <CardGradient pointerEvents="none" colors={['#FFF5EF', '#FFEBE5', '#FFF3ED']} locations={[0, .54, 1]} style={StyleSheet.absoluteFillObject}/>
+    {status!=='ready'&&<AffectionSentVisual key={type} type={type} active={status==='sent'} source={sentSource}/>}
     {status !== 'sent' ? <>
       <View style={styles.prompt}>
         <Text style={styles.heading}>{copy.heading}</Text>
@@ -477,10 +490,8 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
       </View>
       <Text style={styles.footnote}>{copy.footnote}</Text>
       <View accessible accessibilityLabel={`Gesture progress ${Math.round(progress * 100)} percent`} style={styles.a11yProgress}/>
-    </> : <View key="affection-sent" collapsable={false} style={styles.successContent}>
-      <View style={styles.successVisual}>
-        <AffectionSentVisual key={type} type={type}/>
-      </View>
+    </> : <View key="affection-sent" collapsable={false} style={styles.successContent} onLayout={e=>setSentContent(e.nativeEvent.layout)}>
+      <View style={styles.successVisual} onLayout={e=>setSentSlot(e.nativeEvent.layout)}/>
       <View style={styles.successWords}>
         <Text style={styles.sentTitle}>{sentCopy.title}</Text>
         <Text style={styles.sentBody}>{sentCopy.description(recipientName)}</Text>

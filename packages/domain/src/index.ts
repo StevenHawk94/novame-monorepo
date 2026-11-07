@@ -1,4 +1,5 @@
 export * from './dimensions';
+export * from './surprise-animation';
 export * from './skins';
 export * from './locales';
 export * from './prompts';

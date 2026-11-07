@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-03",
+  "scope": "本轮本地修复与隔离验证；不含生产发布",
+  "platforms": {
+    "android": "Samsung S10 SM-G9730 / Android 11 / arm64；R8 Release 独立 QA 包，原 App 和真实账号未操作",
+    "ios": "iOS 26.2 Simulator / 独立 QA App；未安装到 iPhone 13 Pro Max，未覆盖其实际 iOS 版本"
+  },
+  "checks": {
+    "domain": "1865 passed / 0 failed",
+    "mobileTypecheck": "passed",
+    "catalog": "passed; release c5688d79… unchanged",
+    "androidBuild": "assembleDebug passed; assembleRelease R8/shrink passed with local QA applicationIdSuffix; Sentry upload disabled only for local QA",
+    "diffCheck": "passed"
+  },
+  "issues": [
+    {
+      "id": "S1",
+      "issue": "Plushie 首次互动闪帧",
+      "cause": "原兜底仅以布局和 JS RAF 推测画布已绘制，不能证明原生首帧就绪。",
+      "fix": "相同纹理/几何的原生兜底保留到受保护的异步 Skia 首帧确认，旧纹理和卸载回调不能提前撤掉。",
+      "verification": "生命周期/未注册画布回归；S10 连续三次入场首击、拉伸、Squeeze/Bonk 录屏；iOS 原生组件交互。"
+    },
+    {
+      "id": "S2",
+      "issue": "Affection 接收音频被动画截断",
+      "cause": "Receive 子弹窗隐藏时主动 stop，短于音频长度。",
+      "fix": "取消子弹窗隐藏 stop；保留原页面失焦、后台、静音、私有音频及身份变化停止规则。",
+      "verification": "S10 原生 ended=true，1.466s/1.463s；iOS ended=true，1.464s/1.464s；两次接收及失焦回归。"
+    },
+    {
+      "id": "S3",
+      "issue": "Adventure 初始倒计时回跳",
+      "cause": "未确认 Start 先展示预测数字，再按真实回执重新校时。",
+      "fix": "持久保存意图后立即进入；确认前显示 Starting…，确认后用权威剩余时间，不改计时、次数或速度。",
+      "verification": "实际 iOS/S10 组件从 Starting… 到确认数字；原计时校准回归保持。"
+    },
+    {
+      "id": "S4",
+      "issue": "后加入方另一头像消失",
+      "cause": "补充队伍查询超时省略字段，客户端降为 Solo；旧版本队伍也可能覆盖更新版本。",
+      "fix": "仅同账号、伙伴、关系版本、行程保留已确认队伍；显式 Solo、新作用域仍撤销；旧版本不能回滚新版本。",
+      "verification": "缺失/显式清除/换身份/换关系/换行程/旧版本回归；两平台实际双头像。未在真实账号完成整场多人冒险。"
+    },
+    {
+      "id": "S5",
+      "issue": "Adventure 返回 Home 照片变空",
+      "cause": "关系重新核验暂时清空业务 DTO，同时撤掉照片指针、owner 和房间外观；隐藏页的原生取消/未应答也会误删健康缓存。",
+      "fix": "业务校验继续；同作用域仅保留最近成功外观和 owner。真实文件错误先验证，未应答不等于损坏。显式解绑/身份切换仍清理。",
+      "verification": "读屏照片在核验期间保留；SVG 小图替换成功；健康/损坏文件、旧回调、解绑等回归。"
+    },
+    {
+      "id": "A1",
+      "issue": "Burrow/Shop 按钮返回闪屏",
+      "cause": "按钮先改变导航焦点，Home 恢复和退出合成并发；与原手势退出路径不同。",
+      "fix": "Android 按钮/硬件返回复用原移出屏幕后交接控制器，下层可点击区随原生位置及时恢复。",
+      "verification": "S10 4 轮录屏+6 轮不录屏，每轮 Shop/Burrow 共 20 次卡片进入及返回；重复 Back 回归。"
+    },
+    {
+      "id": "A2",
+      "issue": "新 Plushie 照片小图不刷新",
+      "cause": "本地原生 autolinking 缓存未追踪根 pnpm 锁与补丁，仍可能编译旧 SVG 图片缓存成功事件逻辑。",
+      "fix": "插件将根锁文件及实际补丁作为 autolinking 输入；核对 APK 含 loadedUri 补丁，现有统一照片管线不变。",
+      "verification": "新 debug APK/Release QA 构建通过；S10 真实 SVG 小图从黄色本地照片直接替换为蓝色，无需重启。"
+    },
+    {
+      "id": "A3",
+      "issue": "子页面右滑返回不生效",
+      "cause": "native-stack 的 iOS interactive-pop 配置不会为 Android 自动提供同样手势。",
+      "fix": "仅 Android 24 点左边缘调用当前页真实 Back 动作；原内部步骤/Discard/录制/领取/攻击守卫优先，不抢全屏滚动。",
+      "verification": "S10 普通子页左边缘退出、Guard 页不退出；路由变更/多指/竖滑/保护守卫回归。不是完整 iOS 跟手交互式 pop。"
+    },
+    {
+      "id": "A4",
+      "issue": "Shop 打开/退出慢帧",
+      "cause": "首批多个分类与较大图片同时构建和解码，和转场竞争。",
+      "fix": "Android 限首批/窗口/批量；闲时预备当前可见项，以独立分辨率键复用统一解码，不降级房间与大预览图。",
+      "verification": "S10 不录屏暖缓存样本 346 帧，5 帧 janky(1.45%)，P95 11ms。首次+录屏样本 245 帧/36 janky，P95 27ms、P99 48ms，仍存在冷打开慢帧。"
+    },
+    {
+      "id": "A5",
+      "issue": "Rate Us 无官方弹窗",
+      "cause": "Google in-app review 有配额/资格门槛；Metro 侧载不自动满足，静默返回不等于 API 故障。",
+      "fix": "Android 主动 Menu 进入商店评价链接，失败回退 HTTPS；自动里程碑依旧官方 API 和原频次。iOS 不变。",
+      "verification": "回归检查分支；S10 只读确认 Google Play 可处理链接（另有 Galaxy/UC 处理器，可能出现选择器）。未提交评价，未宣称自动弹窗必现。"
+    },
+    {
+      "id": "A6",
+      "issue": "录音 Lottie 与礼盒不播放",
+      "cause": "Metro 特殊 URL 的后缀被 ? 截断，ZIP 被 Lottie 当 JSON；礼盒是图片原生 Animated，节点/宿主重建会重置动画图。",
+      "fix": "Android 仅规范化特殊 Metro URL；嵌入素材/iOS source 不变。礼盒复用稳定插值节点与 Android 原生内容宿主，不换 GIF/Rive。",
+      "verification": "S10 录音和礼盒连续截图实际变化；无关状态每 200ms 更新下礼盒仍摆动；URL/节点回归及 Release 构建。"
+    }
+  ],
+  "performance": {
+    "warm": {
+      "frames": 346,
+      "janky": 5,
+      "percent": 1.45,
+      "p95Ms": 11,
+      "p99Ms": 18,
+      "recording": false
+    },
+    "coldAndRecording": {
+      "frames": 245,
+      "janky": 36,
+      "percent": 14.69,
+      "p95Ms": 27,
+      "p99Ms": 48,
+      "recording": true
+    },
+    "limits": "Actual retained navigator + Shop grid/cards/local fictional fixtures; not entire production Home/network/payment. No before/after baseline. gfxinfo rendering duration is not touch-to-visible latency or a zero-jank guarantee."
+  },
+  "nativeEvidence": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-device-followup-2026-11-03",
+  "limitations": [
+    "未进行真实账号双机全旅程、真实上传服务往返或商店支付。",
+    "S10 Android 11 不属于本次两个动画缺失的根因；Debug/Metro 开销不能等同 Release 性能。",
+    "Android 原生 SVG/自动链接变化必须重新编译安装，Metro clear 或 Vercel 不能补装。",
+    "Android 边缘手势调用原生退出转场，不声称完整 iOS 跟手 pop。",
+    "官方自动评分仍取决于 Google Play 资格/配额；未提交评价。",
+    "本轮未修改经济、权限、额度、通知资格或启动优先级；未迁移、部署或发布。"
+  ],
+  "artifacts": {
+    "first-paint-native.mp4": "7cf163cd92dcdf6f8faadb6a40fbeb7b615c28d1afb97c25338a2a3eba9658e6",
+    "nav-native.mp4": "d9fa92b263f0f2a06963520c9734a94d7688119fd01caa84cfbe75d1fee91072",
+    "recording-running-0.png": "8b7ea3515be26780ca587a79b198763dc5109270025d1c79b579965eabd2db1d",
+    "recording-running-1.png": "ea25d88646418b54053a0dcf08df3c32c48e18613b908c76ca842fae14e888d1",
+    "gift-running-0.png": "21e6f40587df9540d569bc6447b7f2816b20f3937ff82cfb78eaea244e8e8ed8",
+    "gift-running-1.png": "e35c6658e49f8bd5fb5e4718eece3f5dde7f5e7405a208e705fcc2855453e3c6",
+    "svg-photo-before.png": "c45d63b7e5dd08ab1cbb753829adf3a332d42e5de0f6e7591c6e51aeb04566cd",
+    "svg-photo-updated.png": "0c57d05fc41bd6167b1314139011f05cefa646e3dc7813e3d007a686b80eb89c",
+    "svg-photo-revalidate.png": "19d0fa00278b2fae73d6fdb1a21c75164fdc3c207dfa6d6f5ebca3afa506ed05",
+    "adventure-pending.png": "853832ce11242a16266517048fec39705c1d9bee23337bd4df8b234b005d5975",
+    "adventure-confirmed.png": "215c8404b76d5fff5395ba062bb97f1f093d8044895a17e49e8aed834593c0ad",
+    "guard-after-edge.png": "5aa67f0c51a0535a1e142c71e1480cc87032d77dd6b4b91230f670220693d0b7",
+    "nav-gfxinfo.txt": "980d6d9b7a2faafaa4f6dd2e2573ba675a34f81d21a984e5c82137e17aba342f",
+    "nav-warm-gfxinfo.txt": "60799a118a3cf4507cbca7c2a29cfd59edc7a3e25f3fd60e419b87a736350aca",
+    "audio-native-ios.json": "a1e36b605b19ac079fe5ee2bef25e4126fbbbd2ebcb8393b0708b011a1c8d3d6",
+    "audio-native-android.log": "f5a361dd7aa3a9889cdcf4f1fda74e199dfd70ae757b8351e9bbb30c2a9228a2",
+    "final-native-errors.log": "8cd686f4d0bde6480c53709f3ba3bec5fb2677347c50f9558faa6fce034f82d2"
+  },
+  "cleanup": "Removed only com.burrow.app.followupqa and the three agent-created /sdcard/followup-*.mp4 test recordings; original com.burrow.app remains installed; no proxy/display/lock settings changed. Stopped isolated iOS QA App."
+}

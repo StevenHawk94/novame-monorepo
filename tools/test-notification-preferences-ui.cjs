@@ -101,7 +101,7 @@ test('Menu and pairing permission entries use the same real edge-back preference
  assert.doesNotMatch(menu,/<Modal\s+visible=\{notificationPickerOpen\}/);
  const route=fs.readFileSync('apps/mobile/app/(main)/(modals)/notification-settings.tsx','utf8');
  assert.match(route,/<NotificationPreferencesScreen onClose=\{\(\) => router.back\(\)\}/);assert.doesNotMatch(route,/NotificationSetup|ScreenOverlay/);
- const options=load('apps/mobile/src/lib/main-navigation-options.ts',{'./page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts'),'./burrow-surface':{ADVENTURE_LOG_BACKGROUND:'#5c2c19'}}).MAIN_CARD_OPTIONS;
+ const options=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},'./page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts'),'./burrow-surface':{ADVENTURE_LOG_BACKGROUND:'#5c2c19'}}).MAIN_CARD_OPTIONS;
  assert.equal(options.presentation,'card');assert.equal(options.gestureEnabled,true);assert.equal(options.gestureDirection,'horizontal');assert.equal(options.fullScreenGestureEnabled,false);
  assert.match(fs.readFileSync('apps/mobile/app/(main)/(modals)/_layout.tsx','utf8'),/name="notification-settings" options=\{MAIN_CARD_OPTIONS\}/);
 });

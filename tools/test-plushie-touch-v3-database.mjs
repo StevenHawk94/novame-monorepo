@@ -3,6 +3,7 @@ import fs from 'node:fs';import {randomUUID} from 'node:crypto';
 import {before,after,beforeEach,afterEach,test} from 'node:test';import assert from 'node:assert/strict';
 import {securityTestDb} from './security-test-db.mjs';
 import {touch292Transaction,touch292Functions} from './release-touch-shop292293.mjs';
+import {touch312Transaction,digest as touch312Digest} from './release-touch-note312.mjs';
 import {createRequire} from 'node:module';
 const {load}=createRequire(import.meta.url)('./lifecycle-test-utils.cjs'),domain=load('packages/domain/src/plushie-touch.ts');
 const recorder=load('apps/mobile/src/lib/plushie-touch-recorder.ts',{'@novame/domain':domain});
@@ -108,4 +109,72 @@ test('old v1/v2 clients cannot consume v3 seen or content; v3 reads old 60s; pus
  assert.equal((await rpc('system_notification_context_v1',[B,'plushie_touch',payload])).touchVersion,3);
  assert.equal((await rpc('read_plushie_touch_v3',[C,pv,fresh.messageId,false])).error,'pair_changed');await q('delete from pairings where user_id in($1,$2)',[A,B]);
  assert.equal((await q('select count(*)::int n from plushie_touch_messages'))[0].n,0);assert.equal((await rpc('read_plushie_touch_v3',[B,pv,fresh.messageId,false])).error,'pair_changed');
+});
+test('312 registers v4 without touching data, preserves the writer and prevents v3 seen or push capability downgrades',async()=>{
+ const sql=src('20261106000312_touch_note_v4').replace(/^begin;$/m,'').replace(/^commit;$/m,'');
+ const rows=()=>q('select id,clip,read_at from plushie_touch_messages order by id');
+ const before=await rows();
+ const writer=(await q("select pg_get_functiondef('send_plushie_touch_v1(uuid,uuid,text,date,uuid,text,uuid,jsonb)'::regprocedure) d"))[0].d;
+ await db.exec(sql);
+ assert.deepEqual(await rows(),before);
+ assert.equal((await q("select pg_get_functiondef('send_plushie_touch_v1(uuid,uuid,text,date,uuid,text,uuid,jsonb)'::regprocedure) d"))[0].d,writer);
+ const v4={version:4,durationMs:30000,touches:4,events:[[0,0,0,500,500],[800,7,0,750,0],[1700,7,0,760,0],[1800,2,0,500,500],
+  [2100,0,0,500,500],[2190,6,0,500,500],[2190,2,0,500,500],[2500,4,0,0,0]]};
+ for(const c of [v4,clip(),{...v4,touches:3},{...v4,events:[...v4.events,[30000,4,0,0,0]]},{...v4,events:v4.events.filter(e=>e[1]!==2)}]){
+  assert.equal(await rpc('valid_plushie_touch_clip_v4',[c]),domain.validateTouchClip(c));
+ }
+ const input=await args(A,{clip:v4}),sent=await rpc('send_plushie_touch_v1',input);
+ assert.equal(sent.success,true);assert.deepEqual(await rpc('send_plushie_touch_v1',input),sent);
+ assert.equal((await rpc('plushie_touch_state_v3',[B,pv])).items.length,0);
+ assert.equal((await rpc('read_plushie_touch_v3',[B,pv,sent.messageId,true])).error,'not_found');
+ assert.equal((await rpc('plushie_touch_state_v4',[B,pv])).items[0].id,sent.messageId);
+ assert.equal((await rpc('read_plushie_touch_v4',[A,pv,sent.messageId,true])).error,'not_found');
+ assert.equal((await rpc('system_notification_context_v1',[B,'plushie_touch',{messageId:sent.messageId,pairVersion:pv}])).touchVersion,4);
+ assert.equal((await rpc('read_plushie_touch_v4',[B,pv,sent.messageId,false])).message.read_at,null);
+ assert.ok((await rpc('read_plushie_touch_v4',[B,pv,sent.messageId,true])).message.read_at);
+ for(const name of ['plushie_touch_state_v4(uuid,text)','read_plushie_touch_v4(uuid,text,uuid,boolean)']){
+  for(const role of ['anon','authenticated'])assert.equal((await q("select has_function_privilege($1,$2,'execute') ok",[role,name]))[0].ok,false);
+  assert.equal((await q("select has_function_privilege('service_role',$1,'execute') ok",[name]))[0].ok,true);
+ }
+});
+
+async function release312Fixture(){
+ await db.exec("insert into supabase_migrations.schema_migrations(version) values('20261105000311');create schema if not exists cron;create table if not exists cron.job(jobid bigint primary key,schedule text);insert into cron.job values(312,'25 * * * *');");
+ const expected=await q("select oid::regprocedure::text signature,md5(pg_get_functiondef(oid)) digest from pg_proc where pronamespace='public'::regnamespace and prokind='f'");
+ return touch312Transaction(expected).replace(/^begin isolation level repeatable read;\n/,'').replace(/commit;$/,'');
+}
+test('312 production wrapper registers the exact source and preserves all protected rows, settings and permissions',async()=>{
+ const sql=await release312Fixture();
+ const result=(await db.exec(sql)).flatMap(r=>r.rows??[]).find(r=>r.verified)?.verified;
+ assert.equal(result?.protectedDataUnchanged,true);assert.ok(result.protectedSets>0);
+ assert.equal(result.existingFunctionSettingsAndPermissionsUnchanged,true);
+ assert.equal((await q("select encode(sha256(convert_to(statements[1],'UTF8')),'hex') digest from supabase_migrations.schema_migrations where version='20261106000312'"))[0].digest,touch312Digest);
+});
+test('312 preserves its private boundary with Supabase production default function grants',async()=>{
+ await db.exec('alter default privileges in schema public grant execute on functions to service_role,anon,authenticated;');
+ await db.exec(await release312Fixture());
+ for(const role of ['service_role','anon','authenticated'])assert.equal((await q("select has_function_privilege($1,'valid_plushie_touch_clip_v4(jsonb)','execute') ok",[role]))[0].ok,false);
+ for(const name of ['plushie_touch_state_v4(uuid,text)','read_plushie_touch_v4(uuid,text,uuid,boolean)']){
+  assert.equal((await q("select has_function_privilege('service_role',$1,'execute') ok",[name]))[0].ok,true);
+  for(const role of ['anon','authenticated'])assert.equal((await q("select has_function_privilege($1,$2,'execute') ok",[role,name]))[0].ok,false);
+ }
+});
+test('312 production wrapper rejects stale reviewed dependencies before creating functions',async()=>{
+ const sql=(await release312Fixture()).replace(/is distinct from '[0-9a-f]{32}'/,"is distinct from '00000000000000000000000000000000'");
+ await db.exec('savepoint rejected312');await assert.rejects(db.exec(sql),/Reviewed312 dependency changed/);
+ await db.exec('rollback to savepoint rejected312');
+ assert.equal((await q("select count(*)::int n from pg_proc where proname='read_plushie_touch_v4'"))[0].n,0);
+});
+for(const [label,mutation,error] of [
+ ['business data',"update wallets set carrot_balance=carrot_balance+1;",/312 protected rows changed/],
+ ['table permissions',"revoke all on wallets from authenticated;",/312 table security changed/],
+ ['function settings',"alter function public.read_plushie_touch_v3(uuid,text,uuid,boolean) set statement_timeout='1s';",/312 existing function settings or permissions changed/],
+ ['new reader permissions',"grant execute on function public.read_plushie_touch_v4(uuid,text,uuid,boolean) to authenticated;",/312 private function boundary changed/],
+ ['unrelated functions',"alter function public.send_plushie_touch_v1(uuid,uuid,text,date,uuid,text,uuid,jsonb) set statement_timeout='1s';",/312 unrelated function changed/],
+])test('312 production wrapper rolls back unauthorized '+label,async()=>{
+ const sql=(await release312Fixture()).replace("notify pgrst,'reload schema';",mutation+"notify pgrst,'reload schema';");
+ await db.exec('savepoint rejected312');await assert.rejects(db.exec(sql),error);
+ await db.exec('rollback to savepoint rejected312');
+ assert.equal((await q("select count(*)::int n from pg_proc where proname='read_plushie_touch_v4'"))[0].n,0);
+ assert.equal((await q("select count(*)::int n from supabase_migrations.schema_migrations where version='20261106000312'"))[0].n,0);
 });

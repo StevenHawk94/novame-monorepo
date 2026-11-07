@@ -1,9 +1,10 @@
-import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import {AppModal as Modal} from '@/components/layout/app-modal';
 import { useIsFocused } from '@react-navigation/native';
+import UIAnimated,{useAnimatedStyle,useSharedValue} from 'react-native-reanimated';
 import { Image } from './burrow-image';
 import { router, type Href } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,14 +12,15 @@ import type { AffectionType } from '@novame/domain';
 import { freeAffectionUsedToday } from '@/lib/burrow-daily-entry';
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
 import { markAffectionRead } from '@/lib/app-major-update-api';
-import { BURROW_BACKGROUNDS } from '@/lib/burrow-art-assets';
+import {AffectionBackground} from './affection-background';
 import { burrowClock, receiveBurrowAffectionLocally, confirmReceivedAffections, refreshBurrow, runBurrowAction } from '@/lib/burrow-store';
 import { BURROW_AFFECTION_ICONS } from '@/lib/burrow-ui-assets';
 import { haptics } from '@/lib/haptics';
 import { AFFECTION_COPY } from './affection-gesture';
 import { BurrowBackButton } from './burrow-back-button';
 import { AffectionLimitScreen } from './affection-limit-screen';
-import { AffectionHeartBurst, AFFECTION_BURST_DURATION } from './affection-heart-burst';
+import {ReceiveHeartMotion} from './affection-heart-particles';
+import {collectButtonScale,HEART_COLLECT_MS} from '@/lib/affection-heart-motion';
 import { requirePartner } from '@/lib/partner-pairing';
 import { useBurrowAttention } from '@/lib/burrow-attention';
 import {groupAffectionInbox,affectionReceivedCopy,type AffectionGroup} from '@/lib/affection-inbox';
@@ -32,55 +34,83 @@ export function ReceiveModal({ visible, messages, partnerName, onClose, onReceiv
   onClose: () => void; onReceive: (ids: string[]) => void;
 }) {
   const sounds=useSceneSounds();
-  useEffect(()=>{if(!visible)sounds.stop();},[visible,sounds.stop]);
+  // Receiving acknowledges the exact current group immediately. Only its
+  // presentation waits for gather completion; late callbacks cannot close a new group.
+  type Rect={x:number;y:number;width:number;height:number};
+  type Frozen=AffectionGroup&{queueCount:number;name:string};
   const [selected,setSelected]=useState<AffectionType|undefined>(()=>messages[0]?.affection_type);
-  const [frozen,setFrozen]=useState<AffectionGroup|null>(null);
-  const accepted=useRef(new Set<string>()),locked=useRef(false);
-  const generation=useRef(0);
+  const [frozen,setFrozen]=useState<Frozen|null>(null);
+  const accepted=useRef(new Set<string>()),locked=useRef(false),generation=useRef(0),sequence=useRef(0);
+  const batch=useRef<{id:number;generation:number}|null>(null),deadline=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+  const viewport=useRef({width:0,height:0});
   const live=useRef(messages);live.current=messages;
-  const [receiving, setReceiving] = useState(false);
-  const burst = useRef(new Animated.Value(0)).current;
-  useLayoutEffect(() => {generation.current++;
-    if (visible) {accepted.current.clear();setSelected(messages[0]?.affection_type);setFrozen(null);locked.current=false;setReceiving(false);burst.setValue(0);}
-    return()=>{generation.current++;burst.stopAnimation();};
-  }, [visible]);
+  const [receiving,setReceiving]=useState(false),[presentation,setPresentation]=useState(0),[collectionId,setCollectionId]=useState(0);
+  const [foreground,setForeground]=useState(AppState.currentState==='active');
+  const [card,setCard]=useState<Rect>({x:0,y:0,width:0,height:0}),[icon,setIcon]=useState<Rect>({x:0,y:0,width:0,height:0}),[button,setButton]=useState<Rect>({x:0,y:0,width:0,height:0});
+  const clock=useSharedValue(0),buttonStyle=useAnimatedStyle(()=>({transform:[{scale:collectButtonScale(clock.value)}]}));
   const queue=messages.map(g=>({...g,ids:g.ids.filter(id=>!accepted.current.has(id))})).filter(g=>g.ids.length);
-  const message = frozen??queue.find(g=>g.affection_type===selected)??queue[0];
-  function receive() {
-    if (!message || locked.current) return;
-    locked.current=true;
-    const version=generation.current;
-    const batch={...message,ids:[...message.ids]};setFrozen(batch);
-    batch.ids.forEach(id=>accepted.current.add(id));
-    setReceiving(true);
-    void haptics.medium().catch(() => {});
-    onReceive(batch.ids);
-    burst.setValue(0);
-    sounds.play('clink');
-    Animated.timing(burst, { toValue: 1, duration: AFFECTION_BURST_DURATION, useNativeDriver: true }).start(({ finished }) => {
-      if (!finished||version!==generation.current) return;
-      const next=live.current.find(g=>g.ids.some(id=>!accepted.current.has(id)));
-      setFrozen(null);setSelected(next?.affection_type);locked.current=false;setReceiving(false);burst.setValue(0);
-      if(!next)onClose();
-    });
+  const message=frozen??queue.find(g=>g.affection_type===selected)??queue[0];
+  const finishRef=useRef<(id:number)=>void>(()=>{});
+  function finish(id:number){
+    const current=batch.current;if(!current||current.id!==id||current.generation!==generation.current)return;
+    batch.current=null;if(deadline.current)clearTimeout(deadline.current);deadline.current=undefined;
+    const next=live.current.find(g=>g.ids.some(id=>!accepted.current.has(id)));
+    setFrozen(null);setSelected(next?.affection_type);locked.current=false;setReceiving(false);setPresentation(n=>n+1);
+    if(!next)onClose();
   }
+  finishRef.current=finish;
+  function dismiss(){
+    generation.current++;batch.current=null;locked.current=true;
+    if(deadline.current)clearTimeout(deadline.current);deadline.current=undefined;
+    onClose();
+  }
+  useLayoutEffect(()=>{
+    generation.current++;
+    if(visible){accepted.current.clear();setSelected(messages[0]?.affection_type);setFrozen(null);locked.current=false;setReceiving(false);setPresentation(n=>n+1);}
+    return()=>{generation.current++;batch.current=null;locked.current=true;if(deadline.current)clearTimeout(deadline.current);deadline.current=undefined;};
+  },[visible]);
+  useEffect(()=>{
+    let active=true;setForeground(AppState.currentState==='active');
+    const sub=AppState.addEventListener('change',state=>{
+      if(!active)return;setForeground(state==='active');
+      // Background interruption settles presentation only, never receives twice.
+      if(state!=='active'&&batch.current)finishRef.current(batch.current.id);
+    });return()=>{active=false;sub.remove();};
+  },[]);
+  function receive(){
+    if(!visible||AppState.currentState!=='active'||!message||locked.current)return;
+    const ids=message.ids.filter(id=>!accepted.current.has(id));if(!ids.length)return;
+    locked.current=true;const id=++sequence.current;batch.current={id,generation:generation.current};
+    const snapshot={...message,ids,queueCount:queue.length,name:partnerName};setFrozen(snapshot);
+    snapshot.ids.forEach(id=>accepted.current.add(id));setCollectionId(id);setReceiving(true);
+    void haptics.medium().catch(()=>{});onReceive(snapshot.ids);sounds.play('clink');
+    // Lost/interrupted native callbacks must not leave Receive permanently locked.
+    deadline.current=setTimeout(()=>finishRef.current(id),HEART_COLLECT_MS+250);
+  }
+  const queueCount=frozen?.queueCount??queue.length;
+  const source=useMemo(()=>card.width&&icon.width?{x:card.x+icon.x+icon.width/2,y:card.y+icon.y+icon.height/2}:undefined,[card,icon]);
+  const target=useMemo(()=>card.width&&button.width?{x:card.x+button.x+button.width/2,y:card.y+button.y+button.height/2}:undefined,[card,button]);
   if (!message) return null;
   const type = message.affection_type;
-  const copy=affectionReceivedCopy(type,partnerName,message.ids.length);
-  return <Modal transparent visible={visible} animationType="fade" onRequestClose={onClose} presentationStyle="overFullScreen">
-    <View style={styles.scrim}>
-      <Pressable style={StyleSheet.absoluteFillObject} onPress={onClose}/>
-      <View style={styles.receiveCard} accessibilityViewIsModal>
-        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={onClose} style={styles.close}><Text style={styles.closeText}>×</Text></Pressable>
-        <Image source={BURROW_AFFECTION_ICONS[type]} contentFit="contain" style={styles.receiveIcon}/>
+  const copy=affectionReceivedCopy(type,frozen?.name??partnerName,message.ids.length);
+  return <Modal transparent visible={visible} animationType="fade" onRequestClose={dismiss} presentationStyle="overFullScreen">
+    <View style={styles.scrim} onLayout={e=>{
+      const next=e.nativeEvent.layout,old=viewport.current;viewport.current=next;
+      if(old.width&&(old.width!==next.width||old.height!==next.height)&&batch.current)finishRef.current(batch.current.id);
+    }}>
+      <Pressable style={StyleSheet.absoluteFillObject} onPress={dismiss}/>
+      <View style={styles.receiveCard} accessibilityViewIsModal onLayout={e=>setCard(e.nativeEvent.layout)}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Close" onPress={dismiss} style={styles.close}><Text style={styles.closeText}>×</Text></Pressable>
+        <Image source={BURROW_AFFECTION_ICONS[type]} contentFit="contain" style={styles.receiveIcon} onLayout={e=>setIcon(e.nativeEvent.layout)}/>
         <Text style={styles.receiveTitle}>{copy.title}</Text>
         <Text style={styles.receiveSubtitle}>{copy.body}</Text>
-        <Pressable accessibilityRole="button" disabled={receiving} onPress={receive} style={[styles.receiveButton, receiving && { opacity: .7 }]}><Text style={styles.receiveButtonText}>{receiving ? 'Receiving…' : 'Receive'}</Text></Pressable>
-        {queue.length > 1 && <Text style={styles.queueCount}>{queue.length} little moments waiting</Text>}
+        <UIAnimated.View style={[styles.receiveButtonMotion,buttonStyle]} onLayout={e=>setButton(e.nativeEvent.layout)}>
+          <Pressable accessibilityRole="button" disabled={receiving} onPress={receive} style={[styles.receiveButton, receiving && { opacity: .7 }]}><Text style={styles.receiveButtonText}>{receiving ? 'Receiving…' : 'Receive'}</Text></Pressable>
+        </UIAnimated.View>
+        {queueCount > 1 && <Text style={styles.queueCount}>{queueCount} little moments waiting</Text>}
       </View>
-      {receiving && <View pointerEvents="none" style={styles.burstLayer}>
-        <AffectionHeartBurst progress={burst}/>
-      </View>}
+      <ReceiveHeartMotion active={visible&&foreground} receiving={receiving} collectionId={collectionId} presentation={presentation}
+        source={source} target={target} clock={clock} onComplete={finish}/>
     </View>
   </Modal>;
 }
@@ -138,7 +168,7 @@ export const AffectionHub=memo(function AffectionHub({ data, loading, initialInb
       onClose={()=>setInbox(false)} onReceive={receive}/>}
   </View>;
   return <View style={styles.root}>
-    <Image source={BURROW_BACKGROUNDS.affectionSend} contentFit="cover" contentPosition="top" style={StyleSheet.absoluteFillObject}/>
+    <AffectionBackground/>
     <ScrollView style={styles.scroll} contentContainerStyle={[styles.content, { paddingTop: insets.top + 14, paddingBottom: insets.bottom + 30 }]} showsVerticalScrollIndicator={false}>
       <View style={styles.top}><BurrowBackButton onPress={() => router.back()}/>
         {data && updates.affection > 0 && <Pressable accessibilityRole="button" accessibilityLabel={`${updates.affection} unread affection`} onPress={() => setInbox(true)} style={styles.inboxBadge}><UpdateBadge count={updates.affection} exact size={tabUpdateBadgeSize(width)} style={styles.inboxIndicator}/></Pressable>}
@@ -176,8 +206,8 @@ const styles = StyleSheet.create({
   receiveIcon: { width: 125, height: 125 },
   receiveTitle: { color: '#201310', fontSize: 23, lineHeight: 30, fontWeight: '800', textAlign: 'center' },
   receiveSubtitle: { color: '#4C2B22', fontSize: 17, textAlign: 'center' },
-  receiveButton: { width: '100%', minHeight: 55, backgroundColor: '#633B32', borderRadius: 27, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
+  receiveButton: { width: '100%', minHeight: 55, backgroundColor: '#633B32', borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  receiveButtonMotion:{width:'100%',marginTop:8},
   receiveButtonText: { color: '#FFF9F3', fontSize: 20, fontWeight: '800' },
   queueCount: { color: '#9F756C', fontSize: 13 },
-  burstLayer: { ...StyleSheet.absoluteFillObject, justifyContent: 'center', alignItems: 'center' },
 });

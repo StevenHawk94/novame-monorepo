@@ -1,0 +1,76 @@
+diff --git a/android/src/main/java/com/horcrux/svg/ImageView.java b/android/src/main/java/com/horcrux/svg/ImageView.java
+index d3abd8574d88d752d897c82e034792de9ec2219e..0fa81e02a9a752169eeba05e7446e013104201d6 100644
+--- a/android/src/main/java/com/horcrux/svg/ImageView.java
++++ b/android/src/main/java/com/horcrux/svg/ImageView.java
+@@ -46,6 +46,7 @@ class ImageView extends RenderableView {
+   private SVGLength mW;
+   private SVGLength mH;
+   private String uriString;
++  private String loadedUri;
+   private int mImageWidth;
+   private int mImageHeight;
+   private String mAlign;
+@@ -78,7 +79,9 @@ class ImageView extends RenderableView {
+ 
+   public void setSrc(@Nullable ReadableMap src) {
+     if (src != null) {
+-      uriString = src.getString("uri");
++      String nextUri = src.getString("uri");
++      if (nextUri == null || !nextUri.equals(uriString)) loadedUri = null;
++      uriString = nextUri;
+ 
+       if (uriString == null || uriString.isEmpty()) {
+         // TODO: give warning about this
+@@ -133,6 +136,7 @@ class ImageView extends RenderableView {
+   }
+ 
+   private void loadBitmap(final ImagePipeline imagePipeline, final ImageRequest request) {
++    final String requestedUri = uriString;
+     mLoading.set(true);
+     final DataSource<CloseableReference<CloseableImage>> dataSource =
+         imagePipeline.fetchDecodedImage(request, mContext);
+@@ -140,16 +144,7 @@ class ImageView extends RenderableView {
+         new BaseBitmapDataSubscriber() {
+           @Override
+           public void onNewResultImpl(Bitmap bitmap) {
+-            final EventDispatcher mEventDispatcher =
+-                UIManagerHelper.getEventDispatcherForReactTag(mContext, getId());
+-            mEventDispatcher.dispatchEvent(
+-                new SvgLoadEvent(
+-                    UIManagerHelper.getSurfaceId(ImageView.this),
+-                    getId(),
+-                    mContext,
+-                    uriString,
+-                    bitmap.getWidth(),
+-                    bitmap.getHeight()));
++            dispatchLoad(bitmap, requestedUri);
+             mLoading.set(false);
+             SvgView view = getSvgView();
+             if (view != null) {
+@@ -241,6 +236,9 @@ class ImageView extends RenderableView {
+         }
+ 
+         doRender(canvas, paint, bitmap, opacity);
++        // A valid bitmap-cache hit is just as ready as a fresh fetch. Room
++        // photos must receive success without another network/decode cycle.
++        dispatchLoad(bitmap, uriString);
+ 
+       } catch (Exception e) {
+         throw new IllegalStateException(e);
+@@ -254,4 +252,16 @@ class ImageView extends RenderableView {
+       dataSource.close();
+     }
+   }
++
++  private void dispatchLoad(@Nullable Bitmap bitmap, @Nullable String requestedUri) {
++    if (bitmap == null || bitmap.isRecycled() || requestedUri == null
++        || !requestedUri.equals(uriString) || requestedUri.equals(loadedUri)) return;
++    final EventDispatcher dispatcher =
++        UIManagerHelper.getEventDispatcherForReactTag(mContext, getId());
++    if (dispatcher == null) return;
++    loadedUri = requestedUri;
++    dispatcher.dispatchEvent(new SvgLoadEvent(
++        UIManagerHelper.getSurfaceId(ImageView.this), getId(), mContext,
++        requestedUri, bitmap.getWidth(), bitmap.getHeight()));
++  }
+ }

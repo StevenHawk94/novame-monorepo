@@ -1,0 +1,122 @@
+{
+  "date": "2026-11-04",
+  "scope": "本轮用户批准的九项交互、照片及通知打开修复；保留任务开始前未提交修改。仅本地客户端交付，未执行迁移、API/Admin、OTA、Git提交或App发布。",
+  "standards": "docs/burrow-development-standards.md v1.101",
+  "checks": {
+    "domainIsolation": {
+      "command": "pnpm test:domain-isolation",
+      "passed": 1949,
+      "failed": 0,
+      "skipped": 0,
+      "durationMs": 149684,
+      "log": "/private/tmp/burrow-nine-fixes-2026-11-04/domain-final.log"
+    },
+    "mobileTypes": {
+      "command": "pnpm --filter @novame/mobile exec tsc --noEmit",
+      "exitCode": 0,
+      "log": "/private/tmp/burrow-nine-fixes-2026-11-04/types-final.log"
+    },
+    "faceMasks": {
+      "command": "node tools/generate-plushie-face-masks.cjs --check",
+      "matched": 33,
+      "clippedFringe": 0,
+      "clippedUnderlay": 0,
+      "sourceArtworkEdited": false,
+      "log": "/private/tmp/burrow-nine-fixes-2026-11-04/masks-delivery.log",
+      "visualReview": "/private/tmp/burrow-nine-fixes-2026-11-04/current-face-composites.png"
+    },
+    "diffCheck": "git diff --check passed"
+  },
+  "environment": {
+    "android": "Pixel_7 / Android15 API35 arm64 / 1080x2400 density420 / 2 CPU、2GB / Apple M1 host GPU；独立 com.burrow.app.followupqa Release/R8 native 容器 + 本轮最终 Metro Release JS。",
+    "ios": "iOS26.2 模拟器 / Burrow Photo Recovery QA / 独立 com.novame.followupqa；已有原生模块、Release JS 重新打包签名安装。",
+    "testIsolation": "真实本轮组件、原生导航、SVG/Skia解码和图片导出；本地固定账号事实/图片、网络默认拒绝。没有操作真实用户、上传服务端照片、支付、发送通知或消耗额度。",
+    "hostLimits": "8GB macOS。两端模拟器分开运行；正式动画采样不并行完整领域测试。最初自动软件渲染及录屏采样不作为最终性能结果。",
+    "restoration": "模拟器恢复手势导航，QA App停止，两端模拟器关闭。"
+  },
+  "issues": [
+    {
+      "id": 1,
+      "problem": "部分 Plushie 脸部白边",
+      "cause": "既有白边识别与照片补绘已存在，但照片矩形会裁掉矩形外的 fringe/underlay，造成与 Love Bunny 类似残边。",
+      "fix": "生成器为33款推导最小补绘范围，并以生成记录校验原图尺寸/原始照片区域后使用。保持原白边识别阈值及透明外沿，不批量去掉白色衣服/发色，不修改原始素材字节。",
+      "validation": "33款合成图逐图检查，fringe/underlay均在绘制范围内；原图alpha、外部透明间隙及Love Bunny边缘保护回归通过。"
+    },
+    {
+      "id": 2,
+      "problem": "Daily Plus Bonus Claim 后停留太久",
+      "fix": "iOS/Android共用700ms等待+既有300ms淡出，约1秒关闭卡片；原全局金币、钱包、音效和触觉独立继续。磁盘失败/确定拒绝仍允许重试，未知结果不伪造失败。",
+      "native": "双平台点击Claim实测卡片关闭且底层立即恢复交互。隔离Claim故意不返回网络回执，证明关闭不等待服务端。精确计时、双击及失败由生命周期测试覆盖。",
+      "evidence": ["ios-bonus-final.mp4", "bonus-actual-final.mp4"]
+    },
+    {
+      "id": 3,
+      "problem": "Plushie 新照片必须重启才更新",
+      "cause": "useImage可暂时保留旧解码图；若同时把它写入新照片版本的纹理键，旧图会被误缓存为新版本。",
+      "fix": "按照片ID/updatedAt/URI建立独立解码资源；迟到回调须匹配当前版本、身份与互动目标，才可提交纹理。新版本准备期间只保留同一目标旧有效图，不借用其他房间或历史照片。",
+      "native": "双平台大互动图及Home式小预览由橙色照片切换紫色新照片，均无需退出/重启即可同步；重挂载后仍是新版本。",
+      "evidence": ["photos-B.png", "photos-remount-B.png", "ios-photos-replaced.png"]
+    },
+    {
+      "id": 4,
+      "problem": "三类照片只能放大、布局错位",
+      "fix": "Plushie、上传Surprise、Photo Frame共用安全区内居中的PhotoAdjuster；可缩小留奶油色边、拖动、旋转和Reset。原照片比例与输出分辨率/压缩参数不变；普通裁剪仍走原生manipulator，旋转/留边走有界CPU Skia导出，未使用子视图截图。保存锁防止重复及系统返回中断。",
+      "native": "双平台三种裁剪适配及保存结果已检查。最终预览映射修正后再次原生验证Frame：1.0→0.4时色块面积Android比值0.1600、iOS比值约0.1577，与0.4平方一致；预览实际变小且保存结果包含同样留边。",
+      "regressionCaughtDuringQA": "原动画props helper间接捕获SharedValue会导致仅倍率数字更新、图片不更新。最终mapper直接订阅zoom/x/y；新增真实Worklets Babel编译闭包回归防止复发。Surprise裁剪路径使用canvas坐标，避免重复平移。",
+      "smallScreen": "320×568、390×844、428×926布局预算与Save可见性回归通过；不等同所有字体设置/OEM真机逐台验收。",
+      "output": {"plushie": "512-square JPEG quality0.8", "frame": "603×870 JPEG quality0.8", "surprise": "width512 JPEG quality0.82，原比例"},
+      "evidence": ["android-mapper-before.png", "android-mapper-after.png", "android-frame-final-saved.png", "ios-mapper-before.png", "ios-mapper-after.png", "ios-surprise-border.png", "ios-plushie-saved.png"]
+    },
+    {
+      "id": 5,
+      "problem": "Surprise 降落成团、播放前期卡顿",
+      "fix": "18→20固定头像槽（整数约+11%）；等距相位+落程内小幅速度差异，避免独立周期累积成波次。共享预合成portrait、一次解码、一个Skia Canvas和UI时钟，不建立20份原生图片动画视图、不逐帧React/随机/解码。失焦/后台/暂停停止时钟，恢复不补后台时间；减少动态效果保持静态。",
+      "native": "双平台实际降落和暂停/继续已检查。iOS暂停前后两张截图头像位置不变，截图颜色存在轻微捕获差异，不声称逐字节一致。Android冷/暖启动采样见performance。",
+      "regressionCaughtDuringQA": "Worklets默认参数不能隐式读取未序列化常量；count默认值改为字面量20，并新增真实序列化worklet执行回归。",
+      "evidence": ["Rain-canvas-first.png", "ios-rain-paused.png", "ios-rain-paused-second.png"]
+    },
+    {
+      "id": 6,
+      "problem": "Touch Note 播放文字不居中",
+      "fix": "返回按钮和倒计时两侧固定同宽64，标题及正文水平居中。原播放计时/震动/片段/读状态/额度不变。",
+      "validation": "播放页面布局和既有Touch Note领域/生命周期回归通过；未在隔离QA中向真实账号发送并播放生产Touch Note。"
+    },
+    {
+      "id": 7,
+      "problem": "Surprise 默认脸恢复闪一下",
+      "fix": "选中frame在compose既有空闲预备；已知默认frame只显示准备完成的单张face+frame合成图，准备中保留固定空间，避免先脸后frame。未知/下架旧frame继续原fallback语义。",
+      "native": "双平台默认组合重挂载/切换frame检查，无单独默认脸先出现。",
+      "evidence": ["ios-default-restored.png"]
+    },
+    {
+      "id": 8,
+      "problem": "通知点击后进入内容有延迟/目的地不对应",
+      "fix": "通知点击立即导航，精确ID数据准备与启动并行，不等待整类列表；Game邀请/结果→Game Room含sessionId，Touch→Partner Room含messageId，Surprise/Affection/Adventure→Home，其余原目的地不变。使用原认证API/缓存，身份/关系校验、超时和幂等保留，不因推送虚构已读或资格。没有精确读取接口的小记录复用已有bootstrap。",
+      "validation": "真实路由函数和准备控制器测试覆盖全部类型、精确ID读取、未准备时订阅、身份切换、关系变化、并行/去重及15秒有界等待；Touch精确片段先准备、后meta授权红点测试通过。",
+      "boundary": "没有改服务端投递资格/重试。App被系统杀掉时不能保证先下载内容再发送推送；真实APNs/FCM投递与外部网络不在隔离模拟器验收范围。"
+    },
+    {
+      "id": 9,
+      "problem": "Android 非Tab页面只有不可逆手势触发",
+      "fix": "继续既有native-stack，以透明card露出真实前页；UI线程跟手，可逆回拉取消，完成才执行一次原退出回调并避免第二段动画。仅焦点当前、无覆盖层、原退出允许的横向card启用；保留protected/内部阶段/录制/领奖/战斗门禁、按钮220ms、系统Back和Tab机制。iOS不挂载Android宿主。",
+      "native": "Pixel7在三键导航下验证实际页面拖动、露出真实前页、回拉取消、提交一次返回、受保护页不退出、关闭后立即可点击。根宿主collapsable=false保证原生触摸层；非焦点页只绘制、不接受点击/无障碍焦点。",
+      "boundary": "Android系统手势导航占用的最外侧区域仍由OS管理，不宣称已实现所有OEM的系统predictive-back逐帧行为；应用内边缘跟手与原系统Back并存。",
+      "evidence": ["card-follow-actual.png", "card-cancel-actual.png", "card-commit-actual.png", "protected-actual.png"]
+    }
+  ],
+  "performance": {
+    "method": "最终singleCanvas方案；Android host GPU，约8秒一轮，无录屏，无另一平台模拟器/并行构建；dumpsys gfxinfo。",
+    "cold": {"frames":482,"janky":3,"jankyPercent":0.62,"p95Ms":23,"legacyJankyPercent":82.37,"evidence":"RainCold-canvas-gfx.txt"},
+    "warm": {"frames":485,"janky":0,"jankyPercent":0,"p95Ms":16,"legacyJankyPercent":0,"evidence":"RainWarm-canvas-gfx.txt"},
+    "interpretation": "最终暖样本无系统帧期限miss；冷样本仍有慢帧，legacy与新帧期限指标口径不同，不能称全设备/冷启动始终60fps或零卡顿。未进行iPhone/Samsung真机本轮性能量化。"
+  },
+  "evidenceRoot": "/private/tmp/burrow-nine-fixes-2026-11-04",
+  "release": {
+    "migrationNeeded": false,
+    "apiAdminNeeded": false,
+    "newNativeLibrary": false,
+    "newArtworkAsset": false,
+    "productionPublished": false,
+    "delivery": "需重载开发客户端或后续正常发布新版App才能到用户设备；Vercel部署不能替代客户端更新。"
+  }
+}

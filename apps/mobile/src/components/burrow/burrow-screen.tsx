@@ -27,7 +27,7 @@ import {
   markAffectionRead, refillRoomNeed, saveRoomLoadout,
   startAdventure, visitPartnerRoom, type MajorUpdateBootstrap, type MajorUpdateCatalogItem,
 } from '@/lib/app-major-update-api';
-import { burrowClock, burrowErrorMessage, enqueueBurrowPurchase, getBurrowSnapshot, refreshBurrow, runBurrowAction, setBurrowLoadoutLocally, startBurrowAdventureLocally, useBurrow } from '@/lib/burrow-store';
+import { burrowClock, burrowErrorMessage, canPresentRestoredRoomAppearance, enqueueBurrowPurchase, getBurrowSnapshot, refreshBurrow, runBurrowAction, setBurrowLoadoutLocally, startBurrowAdventureLocally, useBurrow } from '@/lib/burrow-store';
 import { showInsufficientCoins } from '@/lib/insufficient-coins';
 import { useCoinPurchaseConfirmation } from '@/lib/use-coin-purchase-confirmation';
 import { ScreenOverlay } from '@/components/ui/screen-overlay';
@@ -271,8 +271,9 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   const sceneSlots=useMemo(()=>data&&needsRoomSlots?roomSlots(data,owner??data.profile.id,section==='our_room'||roomType==='our'):{},
     [needsRoomSlots,data?.catalog,data?.loadouts,data?.adventureCollection?.displays,data?.profile.id,data?.partner?.id,owner,section,roomType]);
   const preparedDesign=useMemo(()=>homeDesign&&isHomeArtPrepared(homeDesign)?homeDesign:null,[homeDesign,preparedHome,attempt]);
-  const homeVisual=section==='home'&&preparedDesign?preparedDesign:preparedHome&&data&&preparedHome.profile.id===data.profile.id
-    &&preparedHome.partner?.id===data.partner?.id&&preparedHome.pairVersion===data.pairVersion?preparedHome:null;
+  const homeVisual=section==='home'&&preparedDesign?preparedDesign:preparedHome&&((data&&preparedHome.profile.id===data.profile.id
+    &&preparedHome.partner?.id===data.partner?.id&&preparedHome.pairVersion===data.pairVersion)
+    ||(!data&&canPresentRestoredRoomAppearance(preparedHome)))?preparedHome:null;
   const homeSlots=useMemo(()=>homeVisual?roomSlots(homeVisual,homeVisual.profile.id):sceneSlots,[homeVisual,sceneSlots]);
   useLayoutEffect(()=>section==='home'?retainHomeDesignHost():undefined,[section]);
   useLayoutEffect(()=>{
@@ -498,7 +499,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
           for its own data/art; never invent a wallet or expose partial setup. */}
       {section==='home'?<View style={s.homeCanvas} onLayout={()=>markHomeEntryAsset('burrow-layout',attempt)}><HomeArtScene
         timeZone={data?.profile.timezone_name} now={now}
-        balance={data?.wallet.balance??null} slots={homeSlots} photos={homeVisual?.roomPhotos??data?.roomPhotos} ownerId={data?.profile.id??''}
+        balance={data?.wallet.balance??null} slots={homeSlots} photos={homeVisual?.roomPhotos??data?.roomPhotos} ownerId={data?.profile.id??homeVisual?.profile.id??''}
         onWalletAnchor={setWalletAnchor}
         roomGuide={!!roomGuide} onDismissRoomGuide={()=>{if(roomGuide)dismissHomeRoomGuide(roomGuide);}}
         away={adventureIsAway(adventure,now)} busy={busy} updates={attention}
@@ -518,7 +519,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
       {!data?<View style={s.loading}>{loading?<ActivityIndicator color="#FFF1DB"/>:<Text style={s.creamCopy}>Your burrow needs a connection to load.</Text>}</View>:<PageScrollView key={section} style={{flex:1}} onLayout={()=>markHomeEntryAsset('burrow-layout',attempt)} contentContainerStyle={section==='burrow'?s.mapContent:[adventureEntry?adventureStyles.entryScroll:section==='quests'?s.mapContent:s.content,{paddingBottom:adventureEntry?insets.bottom:isTab?24:insets.bottom+24}]} {...burrowPageScrollBehavior(section)} refreshControl={section==='burrow'||section==='carrot_shop'||section==='quests'?undefined:<RefreshControl refreshing={pullRefreshing} onRefresh={()=>{setPullRefreshing(true);void refreshBurrow().finally(()=>setPullRefreshing(false));}} tintColor="#FFF1DB"/>}>{content()}</PageScrollView>}</>}
       {section==='home'?(!roomGuide&&<HomeSyncFeedback/>):error&&<View style={s.error} accessibilityRole="alert"><Text style={s.body}>{burrowErrorMessage(error)}</Text><Action secondary label="Refresh" disabled={busy||loading} onPress={()=>void refreshBurrow()}/></View>}
       {busy&&<View style={s.busy} pointerEvents="none"><ActivityIndicator color="#FFF"/><Text style={s.creamCopy}>Saving your little moment…</Text></View>}
-      {(section==='burrow'||(adventureEntry&&!isTab))&&<BurrowBackButton onPress={()=>router.canGoBack()?router.back():openBurrow('home')} style={{position:'absolute',top:insets.top+12,left:18,zIndex:10}}/>}
+      {(section==='burrow'||(adventureEntry&&!isTab))&&<BurrowBackButton retainedTab={asTab} onPress={()=>router.canGoBack()?router.back():openBurrow('home')} style={{position:'absolute',top:insets.top+12,left:18,zIndex:10}}/>}
     </View>
     {section==='home'&&data&&<DailyPlusBonus key={`${data.profile.id}:${data.localDate}`} userId={data.profile.id}
       bonus={data.dailyPlusBonus} localDate={data.localDate} balance={data.wallet.balance} anchor={walletAnchor}

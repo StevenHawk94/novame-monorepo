@@ -4,6 +4,7 @@ const jsx=(type,props)=>({type,props});
 test('preview shares two workers with the rail; replaces only queued stale art and tolerates leaving/failure',async()=>{
  const calls=[],pending=[],cache=new Set();
  const api=load('apps/mobile/src/lib/burrow-shop-thumbnails.ts',{
+  'react-native':{Platform:{OS:'ios'}},'./room-photo-crop':{},'./ui-idle':{},
   './burrow-art-assets':{burrowArtForItem:i=>({source:i.stable_id,width:800,height:600})},
   './prepared-burrow-images':{preparedBurrowImage:s=>cache.has(s),prepareBurrowImage:(source,size)=>{
    const d=deferred();calls.push({source,size});pending.push(d);return d.promise;

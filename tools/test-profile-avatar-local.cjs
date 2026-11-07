@@ -1,10 +1,10 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,clock,deferred,flush}=require('./lifecycle-test-utils.cjs');
 function harness(){
- const time=clock(),saved=new Map(),files=new Map(),events=[],identities=[],active=[];let owner='me',epoch=1,sequence=0;
+ const time=clock(),saved=new Map(),files=new Map(),events=[],identities=[],active=[];let owner='me',epoch=1,sequence=0,retain;let onboardingUri=null;
  let prepare=async()=>({kind:'success',path:'me/a.jpg',token:'signed'}),upload=async()=>({}),complete=async()=>({kind:'success',avatarUrl:'https://new'});
  const imports={
- 'base64-arraybuffer':{decode:()=>new ArrayBuffer(4)},'expo-crypto':{randomUUID:()=>`key-${++sequence}`},
+ 'base64-arraybuffer':{decode:()=>new ArrayBuffer(4)},'expo-crypto':{randomUUID:()=>`00000000-0000-4000-8000-${String(++sequence).padStart(12,'0')}`},
  'expo-file-system/legacy':{EncodingType:{Base64:'base64'},makeDirectoryAsync:async()=>{},copyAsync:async({from,to})=>{if(!files.has(from))throw Error('no file');files.set(to,files.get(from));},readAsStringAsync:async uri=>{if(!files.has(uri))throw Error('no file');return files.get(uri);},deleteAsync:async uri=>{events.push(['delete',uri]);files.delete(uri);}},
  'react-native':{AppState:{currentState:'active',addEventListener:(_,fn)=>active.push(fn)}},
  '../shared/storage/artifacts':{PROFILE_AVATAR_DIRECTORY:'file:///private/avatar/',waitForProfileAvatarCleanup:async()=>{}},
@@ -13,12 +13,13 @@ function harness(){
  './session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>owner,subscribeSessionIdentity:fn=>identities.push(fn)},
  './supabase':{supabase:{storage:{from:()=>({uploadToSignedUrl:(...args)=>{events.push(['upload',...args]);return upload(...args);}})}}},
  './async-lifecycle':{withDeadline:promise=>promise},
- './avatar-upload-queue':{supersedeOnboardingAvatar:async()=>{}},
+ './avatar':load('apps/mobile/src/lib/avatar.ts'),
+ './avatar-upload-queue':{retainOnboardingAvatar:fn=>{retain=fn;return()=>{};},pendingOnboardingAvatarUri:()=>onboardingUri,subscribeOnboardingAvatar:()=>()=>{},supersedeOnboardingAvatar:async()=>{}},
  };
  const read=()=>load('apps/mobile/src/lib/profile-avatar-local.ts',imports,time.globals);let api=read();
  return{time,saved,files,events,get api(){return api;},state:()=>JSON.parse(saved.get('avatar')||'null'),
  save:async(value='first',previous='https://old')=>{files.set('file:///crop',value);return api.saveLocalProfileAvatar(owner,'file:///crop',previous);},
- prepare:fn=>{prepare=fn;},upload:fn=>{upload=fn;},complete:fn=>{complete=fn;},
+ retain:avatar=>retain(avatar),onboarding:uri=>{onboardingUri=uri;},prepare:fn=>{prepare=fn;},upload:fn=>{upload=fn;},complete:fn=>{complete=fn;},
  account:()=>{owner='other';epoch++;identities.forEach(fn=>fn());},reload:()=>{api=read();},
  };
 }
@@ -68,4 +69,17 @@ test('unfinished onboarding prepare is cancelled without recreating old job or p
 test('observer failure cannot delete accepted local file or turn a committed avatar into a retry',async()=>{
  const h=harness();h.api.subscribeLocalProfileAvatar(()=>{throw Error('observer');});h.api.onProfileAvatarCommitted(()=>{throw Error('observer');});
  const uri=await h.save();await h.api.syncLocalProfileAvatar();assert.equal(h.files.has(uri),true);assert.equal(h.state().pending,false);
+});
+
+test('passive pairing reads only its own bound onboarding crop; committed bytes enter the existing private avatar cache',async()=>{
+ const h=harness();h.files.set('file:///onboarding.jpg','onboarding-bytes');h.onboarding('file:///onboarding.jpg');
+ assert.equal(h.api.localProfileAvatarUri('me','default-1'),'file:///onboarding.jpg');assert.equal(h.api.localProfileAvatarUri('other'),null);
+ await h.retain({userId:'me',localUri:'file:///onboarding.jpg',avatarUrl:'https://committed'});h.onboarding(null);
+ const local=h.api.localProfileAvatarUri('me','default-1');assert.ok(local.startsWith('file:///private/avatar/'));assert.equal(h.files.get(local),'onboarding-bytes');
+ h.reload();assert.equal(h.api.localProfileAvatarUri('me','https://committed'),local);assert.equal(h.api.localProfileAvatarUri('me','https://newer-device'),null);
+});
+test('completed onboarding cannot replace a newer Menu avatar or adopt another account’s local bytes',async()=>{
+ const h=harness();h.files.set('file:///onboarding.jpg','old');await h.retain({userId:'other',localUri:'file:///onboarding.jpg',avatarUrl:'https://other'});assert.equal(h.state(),null);
+ const current=await h.save('new-menu');await h.retain({userId:'me',localUri:'file:///onboarding.jpg',avatarUrl:'https://old-onboard'});
+ assert.equal(h.state().localUri,current);assert.equal(h.state().pending,true);
 });

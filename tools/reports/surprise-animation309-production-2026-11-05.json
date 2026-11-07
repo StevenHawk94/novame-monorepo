@@ -1,0 +1,223 @@
+{
+  "date": "2026-11-05",
+  "status": "migration309_committed_api_live_and_independently_verified",
+  "authorization": "User explicitly requested migration309 and corresponding API production release; no App/Admin/OTA, manual cleanup or real user transaction testing.",
+  "scope": [
+    "Persist optional animation choice0–9 through original Surprise transaction",
+    "Default legacy records to Rainstorm",
+    "Preserve financial/retention/Plus/notification eligibility",
+    "Only two corresponding Surprise API runtime source changes"
+  ],
+  "migration": {
+    "version": 309,
+    "source": "supabase/migrations/20261105000309_surprise_animation_templates.sql",
+    "previous": 308,
+    "sha256": "be45e5d0ee5a3a2c52237a451657ffd7f169216017112e82eea60d21f8a5c519",
+    "guardedTransaction": {
+      "existingPermissionsUnchanged": true,
+      "functions": [
+        {
+          "body": "2cfc0a0f062bf37b2677ddeba349813f",
+          "signature": "burrow_surprise_history_v1(uuid,text,timestamp with time zone,uuid)"
+        },
+        {
+          "body": "85331298edade656c39901e3e5ff9c8d",
+          "signature": "pay_burrow_surprise_animation_v1(uuid,uuid,text,uuid,text,integer,text,integer,integer)"
+        },
+        {
+          "body": "62bd130faef381bf2eae16f9ce6f971b",
+          "signature": "prepare_burrow_surprise_animation_v1(uuid,uuid,text,uuid,text,integer,text,integer,integer)"
+        },
+        {
+          "body": "b4f4b3712a7660eb8a8c126fc3fd18ec",
+          "signature": "read_burrow_surprises_v1(uuid,uuid,boolean)"
+        }
+      ],
+      "historicalAnimationZero": true,
+      "migration": 309,
+      "protectedDataUnchanged": true,
+      "protectedSets": 186,
+      "sha256": "be45e5d0ee5a3a2c52237a451657ffd7f169216017112e82eea60d21f8a5c519",
+      "unrelatedFunctionsUnchanged": true
+    },
+    "independentVerification": {
+      "column": {
+        "default": "0",
+        "notNull": true,
+        "type": "smallint"
+      },
+      "constraint": "CHECK (((animation_id >= 0) AND (animation_id <= 9)))",
+      "functions": [
+        {
+          "anon": false,
+          "authenticated": false,
+          "body": "2cfc0a0f062bf37b2677ddeba349813f",
+          "name": "burrow_surprise_history_v1",
+          "service": true,
+          "signature": "burrow_surprise_history_v1(uuid,text,timestamp with time zone,uuid)"
+        },
+        {
+          "anon": false,
+          "authenticated": false,
+          "body": "85331298edade656c39901e3e5ff9c8d",
+          "name": "pay_burrow_surprise_animation_v1",
+          "service": true,
+          "signature": "pay_burrow_surprise_animation_v1(uuid,uuid,text,uuid,text,integer,text,integer,integer)"
+        },
+        {
+          "anon": false,
+          "authenticated": false,
+          "body": "62bd130faef381bf2eae16f9ce6f971b",
+          "name": "prepare_burrow_surprise_animation_v1",
+          "service": true,
+          "signature": "prepare_burrow_surprise_animation_v1(uuid,uuid,text,uuid,text,integer,text,integer,integer)"
+        },
+        {
+          "anon": false,
+          "authenticated": false,
+          "body": "b4f4b3712a7660eb8a8c126fc3fd18ec",
+          "name": "read_burrow_surprises_v1",
+          "service": true,
+          "signature": "read_burrow_surprises_v1(uuid,uuid,boolean)"
+        }
+      ],
+      "latestMigration": "20261105000309",
+      "sha256": "be45e5d0ee5a3a2c52237a451657ffd7f169216017112e82eea60d21f8a5c519",
+      "verifiedAt": "2026-11-05T11:52:28.565Z"
+    },
+    "savedOriginalFunctions": 521,
+    "preflightCorrection": {
+      "originalCandidateSha256": "4457e049a93c110c56090667f6ec27c6049d74f42fe54c6335b971b87a8dc4c5",
+      "issue": "Original production readers use search_path=public. Candidate CREATE OR REPLACE would have reset it to public,pg_temp. Final source saves/restores all old per-function settings; financial/read body logic unchanged.",
+      "verification": "Exact guarded source exercised with production-style search_path plus additional statement_timeout=7s; mutation/ACL/config/dependency drift/duplicate migration rollback tests passed before production."
+    }
+  },
+  "validation": {
+    "domainPassed": 2083,
+    "mobileTypesPassed": true,
+    "apiProtocolPassed": 49,
+    "isolatedDatabase": {
+      "animationBusiness": 6,
+      "retention": 9,
+      "paidDelivery": 11,
+      "exactProductionGuard": 6,
+      "total": 32,
+      "failed": 0
+    },
+    "previousNativeEvidence": "tools/reports/surprise-animation309-2026-11-04.json",
+    "nativeRebuildNotRepeated": "Only SQL settings preservation and release/verification tooling changed this round. Client runtime and API business bytes remain identical to prior reviewed report."
+  },
+  "api": {
+    "status": "live_and_verified",
+    "previousDeployment": "dpl_CNwbmek76MqE2py2f7y9Ja5wVGTf",
+    "approvedChangedFiles": [
+      "apps/api/src/app/api/vnext/surprise/route.js",
+      "apps/api/src/lib/burrow-surprise.mjs"
+    ],
+    "snapshotFiles": 300,
+    "candidateUrl": "https://novame-monorepo-1kcklyjyc-soulsayit.vercel.app",
+    "productionDependencyFilesPreserved": true,
+    "shopSupport": {
+      "versions": 15,
+      "currentRelease": "1c4c9383540894a4c7691acb158921e24469dc2a4af559741bb00982ce9d73da",
+      "currentProducts": 571
+    },
+    "id": "dpl_81AuV1pDYUyCpSgzidKDqngH4Cuw",
+    "url": "novame-monorepo-1kcklyjyc-soulsayit.vercel.app",
+    "verifiedFiles": 300,
+    "changed": [
+      "apps/api/src/app/api/vnext/surprise/route.js",
+      "apps/api/src/lib/burrow-surprise.mjs"
+    ],
+    "domain": "https://api.soulsayit.com",
+    "checks": [
+      {
+        "endpoint": "/api/vnext/bootstrap",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/command",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/update-profile",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/vnext/surprise",
+        "status": 401
+      },
+      {
+        "endpoint": "/api/cron/surprise-cleanup",
+        "status": 401
+      }
+    ],
+    "unchangedCronCount": 10,
+    "verifiedAt": "2026-11-05T11:56:36.168Z",
+    "productionSharedDomainPackageEntryPreserved": true,
+    "cronDefinitions": [
+      {
+        "path": "/api/cron/avatar-cleanup",
+        "schedule": "50 * * * *"
+      },
+      {
+        "path": "/api/cron/bunny-court",
+        "schedule": "*/5 * * * *"
+      },
+      {
+        "path": "/api/cron/connection-analysis",
+        "schedule": "*/5 * * * *"
+      },
+      {
+        "path": "/api/cron/insights-rollup",
+        "schedule": "5 * * * *"
+      },
+      {
+        "path": "/api/cron/memory-photo-cleanup",
+        "schedule": "35 * * * *"
+      },
+      {
+        "path": "/api/cron/plushie-touch-cleanup",
+        "schedule": "15 * * * *"
+      },
+      {
+        "path": "/api/cron/push-notifications",
+        "schedule": "* * * * *"
+      },
+      {
+        "path": "/api/cron/room-photo-cleanup",
+        "schedule": "*/5 * * * *"
+      },
+      {
+        "path": "/api/cron/store-reconcile",
+        "schedule": "*/5 * * * *"
+      },
+      {
+        "path": "/api/cron/surprise-cleanup",
+        "schedule": "25 * * * *"
+      }
+    ]
+  },
+  "unchanged": [
+    "All original wallet/ledger/inventory/photos/order rows within protected transaction",
+    "All existing table RLS/ACL/policies",
+    "Existing function owners/security-definer flags/ACLs/proconfig",
+    "Unrelated public function bodies",
+    "Original pay/prepare/complete/cancel/refund and shared Plus resolver",
+    "Surprise307 retention/maintenance/cleanup",
+    "Catalog prices, Plus flags, economy domains and test permissions"
+  ],
+  "productionSmokeLimits": "No real account send/debit, no manual maintenance/cleanup; verify exact source/function signatures/ACLs, unauthenticated API gates, production alias and existing cron schedules.",
+  "client": {
+    "published": false,
+    "note": "Existing App Store binaries do not change with API deployment; updated development client JS can be reloaded, and the mobile UI enters a later separately authorized build.",
+    "developmentReload": "Updated Metro JS may now use animation API capability1. Existing AppStore/TestFlight binaries stay unchanged."
+  },
+  "admin": {
+    "deployed": false,
+    "reason": "No related functional change authorized or needed."
+  },
+  "evidenceRoot": "/private/tmp/burrow-surprise309-release.20261105",
+  "document": "docs/burrow-development-standards.md v1.108",
+  "publicationCompletedAt": "2026-11-05T11:56:36.168Z"
+}

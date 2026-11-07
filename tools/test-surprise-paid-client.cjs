@@ -36,3 +36,11 @@ test('receipt-confirmed paid retries skip another payment request; missing durab
  const h=harness();await h.send(draft,true);assert.equal(h.calls.some(x=>x?.action==='pay'),false);assert.equal(h.calls.at(-1).action,'deliver_paid');
  const missing=harness({missing:true});await assert.rejects(missing.send(),e=>e.status===400&&e.body.reason==='local_media_missing');assert.equal(missing.calls.length,0);
 });
+
+test('selected animation is included in both paid requests and their versioned digest; retries retain it',async()=>{
+ const h=harness();await h.send({...draft,animationId:7});const pay=h.calls.find(x=>x?.action==='pay_animation'),delivery=h.calls.find(x=>x?.action==='deliver_paid_animation');
+ assert.equal(pay.animationId,7);assert.equal(delivery.animationId,7);
+ assert.equal(pay.digest,createHash('sha256').update(JSON.stringify(['surprise-animation-v1','santa',12000,'PHOTO','AUDIO',7])).digest('hex'));
+ const q=harness();await q.send({...draft,animationId:7},true);assert.equal(q.calls.some(x=>x?.action==='pay_animation'),false);assert.equal(q.calls.at(-1).animationId,7);
+ const bad=harness();await assert.rejects(bad.send({...draft,animationId:10}),/invalid_request/);assert.equal(bad.calls.length,0);
+});

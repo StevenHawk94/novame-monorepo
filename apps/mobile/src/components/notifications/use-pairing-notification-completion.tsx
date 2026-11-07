@@ -70,7 +70,7 @@ export function usePairingNotificationCompletion({owner,partner,pairVersion,onCo
   useEffect(()=>{
     if(!enabled)return;
     setActive(AppState.currentState==='active');
-    const sub=AppState.addEventListener('change',value=>setActive(value==='active'));
+    const sub=AppState.addEventListener('change',value=>{setActive(value==='active');if(value==='active')probe.current=null;});
     return()=>sub.remove();
   },[enabled]);
   useEffect(()=>{
@@ -85,13 +85,16 @@ export function usePairingNotificationCompletion({owner,partner,pairVersion,onCo
     return()=>{offStatus?.();offStore?.();};
   },[enabled,owner,partner,pairVersion,confirmedPresentation]);
   function check(){
-    if(!partner)return Promise.resolve('skip' as const);
+    if(!partner||getNotificationPreferences()?.promptSeen)return Promise.resolve('skip' as const);
     if(probe.current)return probe.current;
-    probe.current=withDeadline(Promise.all([syncNotificationPreferences(),checkNotificationPermission()]),2500).then(([ok,permission])=>{
+    // Prompt-seen is a durable local fact. Account reconciliation may improve
+    // it in parallel, but a slow/offline read must not consume the only invite.
+    void syncNotificationPreferences().catch(()=>{});
+    probe.current=withDeadline(checkNotificationPermission(),2500).then(permission=>{
       if(!valid()||getNotificationPreferences()?.promptSeen)return 'skip' as const;
       if(permission==='granted'){try{markNotificationPromptSeen();}catch{}return 'skip' as const;}
-      return ok?'ask' as const:'skip' as const;
-    }).catch(()=>'skip' as const);
+      return 'ask' as const;
+    }).catch(()=>{probe.current=null;return 'skip' as const;});
     return probe.current;
   }
   // Prepare while the user reads success, never wait behind Home/Paywall.
@@ -147,7 +150,7 @@ export function usePairingNotificationCompletion({owner,partner,pairVersion,onCo
     const result=await check();
     if(!alive()||current!==operation.current)return;
     if(!valid()){revoke();return;}
-    if(result==='ask')setPhase('ask');else finish();
+    if(result==='ask'&&!getNotificationPreferences()?.promptSeen)setPhase('ask');else finish();
   }
   useEffect(()=>{
     if(!enabled||!focused||phase==='preferences'||phase==='opening')return;

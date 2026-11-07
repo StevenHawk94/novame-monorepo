@@ -1,0 +1,406 @@
+{
+  "date": "2026-11-04",
+  "status": "local_implementation_and_scoped_dual_platform_validation_complete",
+  "scope": "Ten deterministic Surprise animations, explicit Preview/Send selector and shared coin confirmation; no production actions",
+  "approvedAnimations": [
+    "Rainstorm",
+    "Peekaboo",
+    "Squad Rush",
+    "Orbit Mode",
+    "Jelly Bounce",
+    "Fully Unhinged",
+    "Snek Train",
+    "Vibe Wave",
+    "Infinite Me",
+    "Heart Parade"
+  ],
+  "implementation": {
+    "default": 0,
+    "wire": "Optional immutable animationId; persisted animation_id; legacy missing/unknown read falls back to Rainstorm",
+    "renderer": "Existing single Skia canvas and decoded composed portrait; one UI clock; fixed 4–35 primitives; no per-frame React/IO/randomness",
+    "newNativeDependencies": 0,
+    "mediaUploads": "Existing photo and voice only; no rendered animation/video upload",
+    "confirmation": "Existing Shop confirmation host; photo/frame and current price; only accepted confirmation enqueues existing immutable send intent",
+    "compatibility": "Versioned digest for new intents; exact old serialization/actions retained for old paid outboxes; new action names and status capability prevent charge-through-old-API downgrade"
+  },
+  "protectedRules": [
+    "Independent wallets and rooms",
+    "Existing prices and catalog",
+    "Shared Plus eligibility",
+    "Free latest five each direction, overflow thirty-day recovery and cleanup",
+    "Existing recorder, photo crop/compression and media cache",
+    "Actual media-duration validation",
+    "Pair version and economic-domain eligibility",
+    "Existing prepare/pay/complete/cancel/refund functions",
+    "Notification qualification, opened/read gates and startup priorities"
+  ],
+  "validation": {
+    "domain": {
+      "passed": 2083,
+      "failed": 0,
+      "command": "pnpm test:domain-isolation"
+    },
+    "mobileTypes": {
+      "passed": true,
+      "command": "pnpm --filter @novame/mobile exec tsc --noEmit"
+    },
+    "database": {
+      "animation309": 6,
+      "retention307": 9,
+      "paid261": 11,
+      "failed": 0,
+      "engine": "PGlite 0.3.7; real migration definitions and existing entitlement/domain/ledger functions; synthetic storage/catalog fixtures; not concurrent production PostgreSQL load"
+    },
+    "catalog": {
+      "testsPassed": 13,
+      "integrityCheck": true
+    },
+    "scenarios": [
+      "Ten permanent IDs, strict new validation, safe read fallback",
+      "Versioned new digest and byte-exact old paid retry",
+      "All deterministic pose functions finite through hour-long timestamps",
+      "Choice persistence, Preview return, original audio EOF",
+      "Confirmation cancel, duplicate taps, blur/unmount/account switch",
+      "Bounded sender composition preparation and retry",
+      "Old API capability absence: no payment and original intent retained",
+      "Receipt/upload retries, invalid media, known/unknown cancellation, insufficient balance and Plus denial",
+      "Account/pair changes, background and delayed native callbacks",
+      "Inbox and both history directions preserve animation metadata",
+      "Existing Free/Plus retention and financial function/ACL invariance"
+    ],
+    "native": {
+      "testEnvironment": "Independent QA app IDs and loopback API/actual SQL pipeline; synthetic A/B accounts and generated test image; real native camera/gallery/crop, recorder/player, Skia and filesystem",
+      "ios": {
+        "device": "Owned iPhone 16e simulator / iOS26.2",
+        "completed": [
+          "Gallery upload and shared crop with zoom-out",
+          "Native recording",
+          "All ten selection/Preview controls",
+          "Photo/price confirmation cancel and send",
+          "Heart Parade sent with one debit",
+          "Receive play, pause/resume, natural EOF",
+          "Received/Sent first and repeat replay",
+          "Process restart replay reused media; media reads unchanged at 4"
+        ],
+        "finalBundleFollowup": "Final minified bundle installed; switched receiver and first-played Android-origin VibeWave with correct portrait/audio; natural EOF returned to detail; final renderer page visibly confirmed all ten checks completed.",
+        "rendererSampling": {
+          "method": "UI frame callback after image-ready; each mode10s except VibeWave60s; Android QA emulator stopped; no bundle/test job or screenshot polling during sample",
+          "results": [
+            {
+              "id": 0,
+              "name": "Rainstorm",
+              "frames": 597,
+              "mean": 16.75041876046901,
+              "p95": 16.666666984558105,
+              "max": 69.62045812606812,
+              "over34": 1,
+              "over50": 1,
+              "total": 10044
+            },
+            {
+              "id": 1,
+              "name": "Peekaboo",
+              "frames": 600,
+              "mean": 16.666666666666668,
+              "p95": 16.666666984558105,
+              "max": 16.666666984558105,
+              "over34": 0,
+              "over50": 0,
+              "total": 10088
+            },
+            {
+              "id": 2,
+              "name": "Squad Rush",
+              "frames": 600,
+              "mean": 16.666666666666668,
+              "p95": 16.666666984558105,
+              "max": 16.666666984558105,
+              "over34": 0,
+              "over50": 0,
+              "total": 10037
+            },
+            {
+              "id": 3,
+              "name": "Orbit Mode",
+              "frames": 600,
+              "mean": 16.666666666666668,
+              "p95": 16.666666984558105,
+              "max": 16.666666984558105,
+              "over34": 0,
+              "over50": 0,
+              "total": 10033
+            },
+            {
+              "id": 4,
+              "name": "Jelly Bounce",
+              "frames": 600,
+              "mean": 16.666666666666668,
+              "p95": 16.666666984558105,
+              "max": 16.666666984558105,
+              "over34": 0,
+              "over50": 0,
+              "total": 10051
+            },
+            {
+              "id": 5,
+              "name": "Fully Unhinged",
+              "frames": 599,
+              "mean": 16.69449081803005,
+              "p95": 16.666666984558105,
+              "max": 33.333333015441895,
+              "over34": 0,
+              "over50": 0,
+              "total": 10050
+            },
+            {
+              "id": 6,
+              "name": "Snek Train",
+              "frames": 600,
+              "mean": 16.666666666666668,
+              "p95": 16.666666984558105,
+              "max": 16.666666984558105,
+              "over34": 0,
+              "over50": 0,
+              "total": 10029
+            },
+            {
+              "id": 7,
+              "name": "Vibe Wave",
+              "frames": 3600,
+              "mean": 16.666666666666668,
+              "p95": 16.666666984558105,
+              "max": 16.666666984558105,
+              "over34": 0,
+              "over50": 0,
+              "total": 60104
+            },
+            {
+              "id": 8,
+              "name": "Infinite Me",
+              "frames": 600,
+              "mean": 16.682982083161672,
+              "p95": 16.666666984558105,
+              "max": 26.45591640472412,
+              "over34": 0,
+              "over50": 0,
+              "total": 10106
+            },
+            {
+              "id": 9,
+              "name": "Heart Parade",
+              "frames": 600,
+              "mean": 16.666666666666668,
+              "p95": 16.666666984558105,
+              "max": 16.666666984558105,
+              "over34": 0,
+              "over50": 0,
+              "total": 10022
+            }
+          ],
+          "interpretation": "All modes P95≈16.67ms, average16.67–16.75ms. Existing Rainstorm had one69.62ms interval; retained, no zero-jank or physical-device claim."
+        }
+      },
+      "android": {
+        "device": "Pixel 7 / Android15 API35",
+        "completed": [
+          "Transparent camera frame without example face",
+          "Camera capture and gallery upload",
+          "Shared crop zoom-out and save",
+          "Native recording through sixty-second cap",
+          "Ten selector controls and previews",
+          "Photo/price confirmation cancel and send",
+          "Vibe Wave sent with one debit",
+          "Receive play and natural EOF",
+          "Received first/repeat and Sent replay",
+          "Process restart Received replay reused media; reads unchanged at 8"
+        ],
+        "rendererSampling": {
+          "method": "UI frame callback, ten modes; nine ×10s and VibeWave ×60s; no screen polling or other owned simulator/build/test workload",
+          "hardware": "Pixel7 AVD, API35, AppleM1 host GPU, 4 cores/3072MB; 8GB host. This is not a physical Pixel7 benchmark",
+          "results": [
+            {
+              "id": 0,
+              "name": "Rainstorm",
+              "frames": 600,
+              "mean": 16.69444377666669,
+              "p95": 16.66666600003373,
+              "max": 33.33333200000925,
+              "over34": 0,
+              "over50": 0,
+              "total": 10541
+            },
+            {
+              "id": 1,
+              "name": "Peekaboo",
+              "frames": 598,
+              "mean": 16.75027803678932,
+              "p95": 16.66666600003373,
+              "max": 66.6666640000185,
+              "over34": 1,
+              "over50": 1,
+              "total": 10079
+            },
+            {
+              "id": 2,
+              "name": "Squad Rush",
+              "frames": 600,
+              "mean": 16.694443776666596,
+              "p95": 16.66666600003373,
+              "max": 33.33333200000925,
+              "over34": 0,
+              "over50": 0,
+              "total": 10066
+            },
+            {
+              "id": 3,
+              "name": "Orbit Mode",
+              "frames": 600,
+              "mean": 16.69444377666669,
+              "p95": 16.66666600003373,
+              "max": 33.33333200000925,
+              "over34": 0,
+              "over50": 0,
+              "total": 10066
+            },
+            {
+              "id": 4,
+              "name": "Jelly Bounce",
+              "frames": 601,
+              "mean": 16.666666000000024,
+              "p95": 16.66666600003373,
+              "max": 16.66666600003373,
+              "over34": 0,
+              "over50": 0,
+              "total": 10056
+            },
+            {
+              "id": 5,
+              "name": "Fully Unhinged",
+              "frames": 583,
+              "mean": 17.181245739279614,
+              "p95": 16.66666600003373,
+              "max": 199.9999919999973,
+              "over34": 2,
+              "over50": 2,
+              "total": 10063
+            },
+            {
+              "id": 6,
+              "name": "Snek Train",
+              "frames": 601,
+              "mean": 16.666666000000024,
+              "p95": 16.66666600003373,
+              "max": 16.66666600003373,
+              "over34": 0,
+              "over50": 0,
+              "total": 10099
+            },
+            {
+              "id": 7,
+              "name": "Vibe Wave",
+              "frames": 3601,
+              "mean": 16.666665999999992,
+              "p95": 16.66666600003373,
+              "max": 16.66666600003373,
+              "over34": 0,
+              "over50": 0,
+              "total": 60266
+            },
+            {
+              "id": 8,
+              "name": "Infinite Me",
+              "frames": 600,
+              "mean": 16.69444377666669,
+              "p95": 16.66666600003373,
+              "max": 33.33333200000925,
+              "over34": 0,
+              "over50": 0,
+              "total": 10068
+            },
+            {
+              "id": 9,
+              "name": "Heart Parade",
+              "frames": 601,
+              "mean": 16.666666000000024,
+              "p95": 16.66666600003373,
+              "max": 16.66666600003373,
+              "over34": 0,
+              "over50": 0,
+              "total": 10067
+            }
+          ],
+          "interpretation": "P95 16.67ms for every mode, mean16.67–17.18ms; isolated long frames retained, not zero-jank/all-device proof"
+        },
+        "environmentIncident": "Initial emulator OS boot ANRs and stalled captures were excluded from App results. Software GPU sampling degraded old Rainstorm and small templates alike; retained as inconclusive environment run. Final sample uses Apple M1 hardware OpenGL translator, four cores/3GB with screen polling off.",
+        "sourceHash": "92e722323cfafd84fed4d24eaf87249b2c27b915a684c968db16a9f12bee2584"
+      },
+      "mediaReadRecovery": {
+        "iosBeforeAfter": [
+          4,
+          4
+        ],
+        "androidBeforeAfter": [
+          8,
+          8
+        ]
+      },
+      "financialReceipts": {
+        "successfulSends": 2,
+        "debits": 2,
+        "eachCoins": 50,
+        "animationIds": [
+          9,
+          7
+        ],
+        "cancelCreatedAdditionalDebit": false
+      }
+    },
+    "diffWhitespaceCheck": true
+  },
+  "publication": {
+    "migration309": "Production committed and independently verified2026-11-05",
+    "api": "Corresponding two-file API live2026-11-05",
+    "app": "not built/submitted/published in this task",
+    "requiredOrder": "Separate explicit production authorization, migration309 then matching API then new client",
+    "oldClients": "Continue Rainstorm; no existing intent rewritten",
+    "productionReport": "tools/reports/surprise-animation309-production-2026-11-05.json"
+  },
+  "limits": [
+    "A scoped simulator/regression pass does not prove every device or absence of all other bugs",
+    "No production payment, real StoreKit/Play Billing, actual APNs/FCM or physical-device GPU/thermal claim",
+    "No production multi-session PostgreSQL concurrency/load test",
+    "Camera simulator snapshots can be synthetic/black; hardware camera quality is outside this animation update",
+    "Android emulator used -no-audio: native player acknowledgements, elapsed time, pause/EOF and data path were checked; audible speaker fidelity was not certified.",
+    "These are animation renderer UI-frame samples after image-ready, not end-to-end startup/transition FPS or a proof of all hardware configurations."
+  ],
+  "candidateMigration": {
+    "file": "supabase/migrations/20261105000309_surprise_animation_templates.sql",
+    "sha256": "4457e049a93c110c56090667f6ec27c6049d74f42fe54c6335b971b87a8dc4c5"
+  },
+  "worktreeScope": "Pre-existing uncommitted changes were retained. This task changed only Surprise implementation/API/domain/schema/tests plus optional confirmation-copy properties whose existing defaults remain unchanged. No version bump, deployment, signing change to product, or new native dependency.",
+  "evidenceLocation": "Temporary isolated native bundles, raw logs, screenshots, SQL/API/media event receipts and raw frame samples: /private/tmp/burrow-surprise-animations-2026-11-04 (temporary; summary embedded here).",
+  "reviewedRuntimeFiles": {
+    "apps/api/src/app/api/vnext/surprise/route.js": "51a91879fa26dc40e7b6370777acabc6f020e82f762bb81768e659f86d58a016",
+    "apps/api/src/lib/burrow-surprise.mjs": "a6b776fdd237f54623bd084a026284c6a73871046c3c967ba75835f194e35e8f",
+    "apps/mobile/src/components/burrow/coin-purchase-host.tsx": "776007761956f8f5072bfb972b75298600b86a531e25d7f9fc21937102f94571",
+    "apps/mobile/src/components/burrow/surprise-animation-picker.tsx": "42fa95e57543639d0cc5c3aa6f5421d02969f99ea6b4ee7857da4bc079dcef57",
+    "apps/mobile/src/components/burrow/surprise-playback-overlay.tsx": "0178c36936af45852a0a4a423b1d9823784d2888a4c94ec10e428828948891ac",
+    "apps/mobile/src/components/burrow/surprise-rain.tsx": "92e722323cfafd84fed4d24eaf87249b2c27b915a684c968db16a9f12bee2584",
+    "apps/mobile/src/components/burrow/surprise-room-screen.tsx": "fda8320690359ea8ba9fc014b3d680f4f737c22e80cedc008e61c4d336819153",
+    "apps/mobile/src/lib/coin-purchase-prompt.ts": "dcdf43b4e79b45f05a182b05c6998eace669dc4525f2fb757bf1dea34c4c9b29",
+    "apps/mobile/src/lib/surprise-api.ts": "6731c830045671c6d654f906301a899baa18a0cc292bbc916eab69165355e1b4",
+    "apps/mobile/src/lib/surprise-avatar-motion.ts": "e379dcbc8811683ebd34bce4e3afbbe17bb003a289ff0bdee3c19915936d499b",
+    "apps/mobile/src/lib/surprise-history-cache.ts": "63321498a26e0e84be027c69b20f25ec815f2520b84a54be30ade92e0dc995ca",
+    "apps/mobile/src/lib/surprise-preparation.ts": "9b97629220f0c25c65dc597e611df48eb5e9406a75b46de1f68d4c56f3f87de8",
+    "apps/mobile/src/lib/surprise-send-queue.ts": "ee80080a108f68f70498787218f4e7a7567fede0a3f38b34f28b03420793a7a7",
+    "packages/domain/src/surprise-animation.ts": "c0031f8eac5d16ea71a87419527eead5cd88e2dd530db4f543c8ef7098eb977c",
+    "packages/domain/src/index.ts": "b076b6ed918e2994eeaf738baa1134baa943d39d998f55791266d67c8d98b742",
+    "supabase/migrations/20261105000309_surprise_animation_templates.sql": "4457e049a93c110c56090667f6ec27c6049d74f42fe54c6335b971b87a8dc4c5"
+  },
+  "cleanup": "Owned Android emulator and iOS QA device stopped; temporary CUA viewer closed; loopback test servers stopped. Existing other iOS simulator left untouched. Android proxy remained original :0 and no reverse mapping remained.",
+  "sourceFollowup": {
+    "date": "2026-11-05",
+    "finalMigrationSha256": "be45e5d0ee5a3a2c52237a451657ffd7f169216017112e82eea60d21f8a5c519",
+    "note": "Preserve original reader proconfig during CREATE OR REPLACE. Client/API runtime reviewed hashes above remain unchanged; candidate hash above records the earlier local native fixture. Final exact SQL and protected production wrapper passed32 isolated tests before commit."
+  }
+}

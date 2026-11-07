@@ -3,7 +3,7 @@ import {drainPushNotificationOutbox} from '@/lib/push-notifications'
 import { appMajorUpdateServiceClient, authenticatedUserId, majorUpdateEnabled } from '@/lib/app-major-update'
 import { readRewardWallet } from '@/lib/burrow-reward-wallet.mjs'
 import { photoUUID } from '@/lib/burrow-photo.mjs'
-import { SURPRISE_BUCKET, readSurpriseBody, decodeSurprise } from '@/lib/burrow-surprise.mjs'
+import { SURPRISE_BUCKET, readSurpriseBody, decodeSurprise, isSurpriseAnimationId, surpriseDigestInput, isHeadSurprise } from '@/lib/burrow-surprise.mjs'
 import { shopItemSupported } from '@/lib/shop-catalog-release.mjs'
 export const runtime = 'edge'
 export const maxDuration = 60
@@ -20,11 +20,11 @@ export async function GET(request) {
     if(params.has('key')){
       const key=params.get('key'),partner=params.get('partnerId'),version=params.get('pairVersion')
       if(id||history||!photoUUID(key)||!photoUUID(partner)||!/^[a-f0-9]{32}$/.test(version??''))return failure('invalid_request')
-      const status=await db.rpc('burrow_surprise_send_status_v1',{p_user:user,p_key:key,p_partner:partner,p_version:version})
+      const status=await db.rpc(params.get('head')==='1'?'burrow_surprise_head_status_v2':'burrow_surprise_send_status_v1',{p_user:user,p_key:key,p_partner:partner,p_version:version})
       if(status.error)throw status.error
       if(status.data.error)return failure(status.data.error)
       const wallet=status.data.committed||status.data.paid?await readRewardWallet(db,user):null
-      return reply({...status.data,...(wallet?{wallet:wallet.wallet,coinState:wallet}:{})})
+      return reply({...status.data,animationVersion:1,...(wallet?{wallet:wallet.wallet,coinState:wallet}:{})})
     }
     if (history) {
       const before=params.get('before'), beforeId=params.get('beforeId')
@@ -49,7 +49,17 @@ export async function POST(request) {
   try {
     const user = await authenticatedUserId(request); if (!user) return reply({error:'Unauthorized'},401)
     stage='read_body'
-    const body = await readSurpriseBody(request)
+    const wire = await readSurpriseBody(request)
+    if(!wire||typeof wire!=='object'||Array.isArray(wire))return failure('invalid_request')
+    const headAction=wire.action==='pay_head'||wire.action==='deliver_paid_head'
+    const animationAction=headAction||wire.action==='pay_animation'||wire.action==='deliver_paid_animation'
+    if(animationAction&&!Object.prototype.hasOwnProperty.call(wire,'animationId'))return failure('invalid_request')
+    // Old APIs reject these action names BEFORE payment. A rolling API rollback
+    // must never silently accept a new intent but discard its animation choice.
+    const body=animationAction?{...wire,action:wire.action==='pay_animation'||wire.action==='pay_head'?'pay':'deliver_paid'}:wire
+    const hasAnimation=Object.prototype.hasOwnProperty.call(body,'animationId')
+    if(hasAnimation&&!isSurpriseAnimationId(body.animationId))return failure('invalid_request')
+    if(headAction? !isHeadSurprise(body.frame,body.animationId):body.animationId>=10||String(body.frame??'').startsWith('head_'))return failure('invalid_request')
     const db = appMajorUpdateServiceClient()
     if (!await majorUpdateEnabled(db)) return reply({error:'feature_disabled'},403)
     if (body.action === 'open') {
@@ -68,14 +78,14 @@ export async function POST(request) {
     }
     if(body.action==='pay'){
       if(!photoUUID(body.key)||!photoUUID(body.partnerId)||!/^[a-f0-9]{32}$/.test(body.pairVersion??'')
-        ||!/^[a-f0-9]{64}$/.test(body.digest??'')||!Number.isInteger(body.durationMs)||body.durationMs<1000||body.durationMs>60000
+        ||!/^[a-f0-9]{64}$/.test(body.digest??'')||!Number.isInteger(body.durationMs)||body.durationMs<(headAction?10000:1000)||body.durationMs>60000
         ||!Number.isInteger(body.expectedPrice)||body.expectedPrice<1||body.expectedPrice>99999
         ||!shopItemSupported('surprise:'+body.frame,request)||body.photo!=null||body.audio!=null)return failure('invalid_request')
       const limit=await db.rpc('check_rate_limit',{p_bucket:`surprise-pay:${user}`,p_limit:60,p_window_seconds:3600})
       if(limit.error||!limit.data)throw Error('rate_limit_unavailable')
       if(!limit.data.allowed)return reply({error:'upload_limit'},429)
-      const result=await db.rpc('pay_burrow_surprise_v1',{p_user:user,p_partner:body.partnerId,p_version:body.pairVersion,
-        p_key:body.key,p_frame:body.frame,p_duration:body.durationMs,p_digest:body.digest,p_expected_price:body.expectedPrice})
+      const result=await db.rpc(headAction?'pay_burrow_surprise_head_v2':hasAnimation?'pay_burrow_surprise_animation_v1':'pay_burrow_surprise_v1',{p_user:user,p_partner:body.partnerId,p_version:body.pairVersion,
+        p_key:body.key,p_frame:body.frame,p_duration:body.durationMs,p_digest:body.digest,p_expected_price:body.expectedPrice,...(hasAnimation?{p_animation_id:body.animationId}:{})})
       if(result.error)throw result.error
       if(result.data.error)return failure(result.data.error)
       const wallet=await readRewardWallet(db,user)
@@ -92,7 +102,7 @@ export async function POST(request) {
     const limit = await db.rpc('check_rate_limit',{p_bucket:`surprise:${user}`,p_limit:30,p_window_seconds:3600})
     if (limit.error || !limit.data) throw Error('rate_limit_unavailable')
     if (!limit.data.allowed) return reply({error:'upload_limit'},429)
-    const digestBytes = new TextEncoder().encode(JSON.stringify([body.frame,body.durationMs,body.photo,body.audio]))
+    const digestBytes = new TextEncoder().encode(surpriseDigestInput(body.frame,body.durationMs,body.photo,body.audio,hasAnimation?body.animationId:undefined))
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',digestBytes)),b=>b.toString(16).padStart(2,'0')).join('')
     stage='prepare_ticket'
     if(body.action==='deliver_paid'){
@@ -101,13 +111,13 @@ export async function POST(request) {
       if(status.data.error)return failure(status.data.error)
       if(!status.data.paid)return failure('payment_required')
     }
-    const prepared = await db.rpc('prepare_burrow_surprise_v2',{p_user:user,p_partner:body.partnerId,p_version:body.pairVersion,
-      p_key:body.key,p_frame:body.frame,p_duration:durationMs,p_digest:digest,p_expected_price:body.expectedPrice??null})
+    const prepared = await db.rpc(headAction?'prepare_burrow_surprise_head_v2':hasAnimation?'prepare_burrow_surprise_animation_v1':'prepare_burrow_surprise_v2',{p_user:user,p_partner:body.partnerId,p_version:body.pairVersion,
+      p_key:body.key,p_frame:body.frame,p_duration:durationMs,p_digest:digest,p_expected_price:body.expectedPrice??null,...(hasAnimation?{p_animation_id:body.animationId}:{})})
     if (prepared.error) throw prepared.error
     if (prepared.data.error) {console.warn('[surprise/send]',JSON.stringify({stage,code:prepared.data.error,ms:Date.now()-started}));return failure(prepared.data.error)}
     if (!prepared.data.committed) {
       stage='upload_media'
-      await Promise.all([[prepared.data.photoPath,photo,'image/jpeg'],[prepared.data.audioPath,audio,'audio/mp4']].map(async([path,bytes,contentType])=>{
+      await Promise.all([[prepared.data.photoPath,photo,headAction?'image/webp':'image/jpeg'],[prepared.data.audioPath,audio,'audio/mp4']].map(async([path,bytes,contentType])=>{
         const result = await db.storage.from(SURPRISE_BUCKET).upload(path,bytes,{contentType,upsert:false,cacheControl:'0'})
         if (result.error && !['409','Duplicate'].includes(String(result.error.statusCode??result.error.code))) throw result.error
       }))

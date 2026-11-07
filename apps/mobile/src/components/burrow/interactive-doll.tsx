@@ -9,6 +9,7 @@ import { dollFaceBounds, dollFaceRect } from '@/lib/burrow-doll-face';
 import { toyAxes, type ToyMotion } from '@/lib/squishy-toy-motion';
 import { useSquishyToy, type ToyMotionHandle } from '@/lib/use-squishy-toy';
 import { SquishyToyControls } from './squishy-toy-controls';
+import {PlushieHeartEffects} from './plushie-heart-effects';
 import {PlushieFaceMask} from './plushie-face-mask';
 
 type DollPhoto=MajorUpdateBootstrap['roomPhotos'][number]|undefined;
@@ -36,11 +37,11 @@ export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmpt
   </Animated.View>;
 }
 
-export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,disabled=false,showEmptyPhotoDecoration=false,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,actionsStyle,containerStyle}:{
+export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,disabled=false,showEmptyPhotoDecoration=false,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,actionsStyle,containerStyle,heartEffects=false}:{
   asset:BurrowArtAsset;photo?:DollPhoto;style:StyleProp<ViewStyle>;artStyle:StyleProp<ViewStyle>;
   onInteract?:()=>void;onEditPhoto?:()=>void;action?:DollAction;pulse?:number;disabled?:boolean;showEmptyPhotoDecoration?:boolean;
   onControllerReady?:(handle:ToyMotionHandle|null)=>void;
-  showActions?:boolean;
+  showActions?:boolean;heartEffects?:boolean;
   fillStage?:boolean;
   onStageLayout?:(height:number)=>void;
   interactionScope?:string;
@@ -52,10 +53,12 @@ export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,di
   const geometry=useMemo(()=>({baseX:(asset.bounds[0]+asset.bounds[2])/2,baseY:asset.bounds[3],
     headX:(face[0]+face[2])/2,headTop:asset.bounds[1],
     headWidth:face[2]-face[0],scale,bounds:[...asset.bounds]}),[asset.bounds[0],asset.bounds[1],asset.bounds[2],asset.bounds[3],scale,face[0],face[2]]);
-  const {state,gesture,handle,performHit,record,identity}=useSquishyToy({geometry,left,top,disabled,onInteract,action,onControllerReady,interactionScope});
+  const {state,gesture,handle,performHit,record,identity,hearts,heartClock,reduced}=useSquishyToy({geometry,left,top,disabled,onInteract,action,onControllerReady,interactionScope,heartMode:heartEffects?'daily':undefined});
   const stage=<GestureDetector gesture={gesture}><View collapsable={false} style={style} accessibilityRole="button"
     accessibilityLabel="Play with our plushies" accessibilityHint="Tap or drag to make the plushie spring back.">
     <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} showEmptyPhotoDecoration={showEmptyPhotoDecoration}/>
+    {heartEffects&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={width} reduced={reduced} full={false}
+      box={{left:left+asset.bounds[0]*scale,top:top+asset.bounds[1]*scale,width:(asset.bounds[2]-asset.bounds[0])*scale,height:(asset.bounds[3]-asset.bounds[1])*scale}}/>}
   </View></GestureDetector>;
   const controls=showActions&&!disabled?<SquishyToyControls onHit={performHit} onRecord={record} handle={handle} identity={identity} bodyGesture={gesture}/>:null;
   if(fillStage)return <View style={{flex:1}}><View testID="plushie-centered-stage" onLayout={event=>onStageLayout?.(event.nativeEvent.layout.height)} style={{flex:1,justifyContent:'center'}}>{stage}</View>{controls}</View>;

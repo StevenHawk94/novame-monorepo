@@ -17,14 +17,14 @@ test('confirmed Free/Plus team never shows 6h/3h plus stale clock seconds and st
   }
  }
 });
-test('pending to confirmed team corrects numeric time once, keeps the path monotonic, then counts real seconds',()=>{
+test('pending to confirmed team preserves the immediate numeric countdown, keeps the path monotonic, then counts real seconds',()=>{
  const c=createAdventurePresentationClock(),duration=21600000;
  c.read(input(0,{endsAt:iso(duration)}));const pending=c.read(input(5000,{endsAt:iso(duration)}));
  const t=team(duration,{startedAt:iso(8000),progressAt:iso(8000),endsAt:iso(duration+8000)});
  let previous=pending;
  for(let elapsed=5000;elapsed<15000;elapsed+=1000){
   const s=c.read(input(elapsed,{pending:false,adventureId:'real',startedAt:iso(8000),endsAt:t.endsAt,team:t}));
-  assert.equal(s.remaining,duration-(elapsed-5000));assert.ok(s.progress>=previous.progress);assert.equal(s.lifetime,pending.lifetime);previous=s;
+  assert.equal(s.remaining,duration-elapsed);assert.ok(s.progress>=previous.progress);assert.equal(s.lifetime,pending.lifetime);previous=s;
  }
 });
 test('optimistic clock moves immediately through slow prepare, finalize and start requests without a server receipt',()=>{
@@ -42,9 +42,9 @@ test('a backwards server-clock correction just before entry cannot create a new 
  const c=createAdventurePresentationClock();assert.equal(c.read(input(0,{now:base-15000})).remaining,60000);
  const s=c.read(input(1000,{now:base-14000}));assert.equal(s.remaining,59000);near(s.progress,1/60);
 });
-test('late start confirmation corrects quietly, reaches the real deadline and does not restart correction each tick',()=>{
+test('explicit final-window calibration corrects once, reaches the real deadline and does not restart correction each tick',()=>{
  const c=createAdventurePresentationClock();c.read(input(0));c.read(input(17000));
- const confirmed={adventureId:'real',pending:false,startedAt:iso(17000),endsAt:iso(77000)};
+ const confirmed={adventureId:'real',pending:false,startedAt:iso(17000),endsAt:iso(77000),calibration:{revision:1,serverNow:base+17000,endsAt:base+77000,receivedAt:27000}};
  let s=c.read(input(17000,confirmed));near(s.progress,17/60);assert.equal(s.remaining,60000);
  assert.equal(s.motion.duration,34000);assert.equal(s.motion.afterwards,26000);const revision=s.timeline;
  for(let ms=18000;ms<=51000;ms+=1000){
@@ -67,8 +67,8 @@ test('server clock correction never runs the numeric countdown faster; shortened
  const c=createAdventurePresentationClock();c.read(input(0,{pending:false,adventureId:'real'}));
  let s=c.read(input(10000,{pending:false,adventureId:'real'}));
  const correction={pending:false,adventureId:'real',now:base+12000};
- s=c.read(input(10000,correction));assert.equal(s.remaining,48000);
- const r=c.read(input(14000,{...correction,now:base+16000}));assert.equal(r.remaining,44000);
+ s=c.read(input(10000,correction));assert.equal(s.remaining,50000);
+ const r=c.read(input(14000,{...correction,now:base+16000}));assert.equal(r.remaining,46000);
  assert.ok(r.progress>s.progress);
  const shortened=c.read(input(15000,{pending:false,adventureId:'real',endsAt:iso(40000),now:base+17000}));
  assert.ok(shortened.remaining<=r.remaining);assert.ok(shortened.progress>=r.progress);
@@ -98,8 +98,8 @@ test('eight-hour prediction starts immediately and absorbs a delayed server conf
  const request=input(0,{endsAt:iso(duration)}),before=JSON.stringify(request);c.read(request);
  const s=c.read({...request,now:base+17000,clockNow:27000});assert.equal(s.remaining,duration-17000);near(s.progress,17000/duration);
  const confirmed={adventureId:'real',pending:false,startedAt:iso(17000),endsAt:iso(duration+17000)};
- const after=c.read(input(17000,confirmed));assert.equal(after.remaining,duration);assert.equal(after.lifetime,s.lifetime);
- const corrected=c.read(input(51000,confirmed));assert.equal(corrected.remaining,duration-34000);
+ const after=c.read(input(17000,confirmed));assert.equal(after.remaining,duration-17000);assert.equal(after.lifetime,s.lifetime);
+ const corrected=c.read(input(51000,confirmed));assert.equal(corrected.remaining,duration-51000);
  assert.equal(JSON.stringify(request),before);
 });
 test('pending expiry never calls server settlement; confirmed receipt alone schedules the actual deadline',()=>{
@@ -109,11 +109,11 @@ test('pending expiry never calls server settlement; confirmed receipt alone sche
  const {AdventureArrivalGate}=load('apps/mobile/src/components/burrow/adventure-arrival-gate.tsx',{
   react:h.react,'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},
   '@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},
-  '@/lib/burrow-store':{useBurrowSnapshot:()=>value,burrowClock:()=>time.globals.Date.now(),cacheAdventureDisplay(){},
+  '@/lib/burrow-store':{useBurrowSnapshot:()=>value,getBurrowSnapshot:()=>value,burrowClock:()=>time.globals.Date.now(),cacheAdventureDisplay(){},
    refreshBurrowAfterCurrent:async()=>{},projectBurrowAdventureArrival:id=>calls.push(['arrive',id])},
   '@/lib/app-major-update-api':{fetchAdventureDisplay(){throw Error('already prepared');},settleAdventure:id=>{calls.push(['settle',id]);return Promise.resolve();}},
   '@/lib/adventure-prefetch':{warmAdventureCompletion:async()=>{}},
-  '@/lib/adventure-journal-jobs':{pauseAdventureJournalJobs(){},resumeAdventureJournalJobs(){},restoreAdventureJournalProjection(){}},
+  '@/lib/adventure-journal-jobs':{pauseAdventureJournalJobs(){},resumeAdventureJournalJobs(){},restoreAdventureJournalProjection(){},readAdventureJournalJob:()=>undefined},
   '@/lib/adventure-delivery':{pauseAdventureDelivery(){},resumeAdventureDelivery(){}},'@/lib/session-lifecycle':{sessionEpoch:()=>1},
  },time.globals);
  h.render(AdventureArrivalGate);time.advance(120000);assert.equal(calls.length,0);

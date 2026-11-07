@@ -9,7 +9,8 @@ import { prepareProfileAvatarUpload, completeProfileAvatarUpload } from './accou
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { supabase } from './supabase';
 import { withDeadline } from './async-lifecycle';
-import { supersedeOnboardingAvatar } from './avatar-upload-queue';
+import { pendingOnboardingAvatarUri, retainOnboardingAvatar, subscribeOnboardingAvatar, supersedeOnboardingAvatar } from './avatar-upload-queue';
+import {isDefaultAvatarId} from './avatar';
 type Avatar = {
     userId: string;
     key: string;
@@ -63,14 +64,26 @@ export function localProfileAvatarUri(userId: string | null | undefined, remoteU
     try {
         const row = read();
         if (!row)
-            return null;
-        return row.pending || remoteUrl === undefined || (remoteUrl ?? '') === row.remoteUrl || (remoteUrl ?? '') === row.previousUrl ? row.localUri : null;
+            return pendingOnboardingAvatarUri(userId);
+        return row.pending || remoteUrl === undefined || isDefaultAvatarId(remoteUrl) || (remoteUrl ?? '') === row.remoteUrl || (remoteUrl ?? '') === row.previousUrl ? row.localUri : null;
     }
     catch {
         return null;
     }
 }
 export const subscribeLocalProfileAvatar = (fn: () => void) => { listeners.add(fn); return () => { listeners.delete(fn); }; };
+subscribeOnboardingAvatar(emit);
+retainOnboardingAvatar(async avatar=>{
+    if(avatar.userId!==sessionUserId()||read()||!PROFILE_AVATAR_DIRECTORY)return;
+    const epoch=sessionEpoch(),key=randomUUID(),localUri=`${PROFILE_AVATAR_DIRECTORY}${key}.jpg`;
+    try{
+        await waitForProfileAvatarCleanup();
+        await FileSystem.makeDirectoryAsync(PROFILE_AVATAR_DIRECTORY,{intermediates:true});
+        await FileSystem.copyAsync({from:avatar.localUri,to:localUri});
+        if(epoch!==sessionEpoch()||avatar.userId!==sessionUserId()||read()) {removeLocal(localUri);return;}
+        write({userId:avatar.userId,key,localUri,previousUrl:'',remoteUrl:avatar.avatarUrl,pending:false,attempts:0});
+    }catch{removeLocal(localUri);}
+});
 export const onProfileAvatarCommitted = (fn: () => void) => { committed.add(fn); return () => { committed.delete(fn); }; };
 /** Called only after native crop/encode. Disk acceptance, not upload, closes UI. */
 export async function saveLocalProfileAvatar(userId: string, uri: string, previousUrl = '') {

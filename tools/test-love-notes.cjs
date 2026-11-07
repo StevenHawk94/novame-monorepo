@@ -324,7 +324,14 @@ test('disabled composer performs no request; a shared reading request may finish
 test('new routes inherit global edge-back policy with their own opaque moving backgrounds',()=>{
   const layout=fs.readFileSync('apps/mobile/app/(main)/_layout.tsx','utf8');
   for(const route of ['love-note-history','love-note-detail']){
-    assert.ok(layout.includes(`name="${route}" options={{ contentStyle: { backgroundColor: '#FFFAF2' } }}`));
+    assert.ok(layout.includes(`name="${route}" options={{ contentStyle: mainCardContentStyle('#FFFAF2') }}`));
+    assert.match(fs.readFileSync(`apps/mobile/app/(main)/${route}.tsx`,'utf8'),/root:\{flex:1,backgroundColor:'#FFFAF2'\}/,'the real moving route still paints its own loading/empty background');
   }
   assert.match(layout,/screenOptions=\{MAIN_CARD_OPTIONS\}/);
+  const edge=load('apps/mobile/src/lib/page-edge-gesture.ts');
+  for(const platform of ['ios','android']){
+    const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:platform}},'./page-edge-gesture':edge});
+    assert.equal(policy.mainCardContentStyle('#FFFAF2').backgroundColor,platform==='android'?'transparent':'#FFFAF2');
+  }
+  assert.match(fs.readFileSync('apps/mobile/src/components/burrow/love-note-screen.tsx','utf8'),/root:\{flex:1,backgroundColor:'#FFFAF2'\}/);
 });

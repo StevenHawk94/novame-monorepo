@@ -116,3 +116,23 @@ test('revoking a partner hides only that partner: the current owner photo retain
  assert.equal(h.display.displayedRoomPhoto(old),null);assert.equal(h.display.displayedRoomPhoto(own).uri,ownUri);
  h.switchOwner();assert.equal(h.display.displayedRoomPhoto(own),null);h.hook.unmount();
 });
+test('read-only relationship revalidation retains both last-good photos, then authenticated deletion/unpair still clears',async()=>{
+ const own={...old,id:'own',ownerId:'A'},h=harness();h.context([own,old]);
+ const a=await h.seed(own),b=await h.seed(old);
+ h.display.configureRoomPhotoDisplay(null,true,undefined,true);
+ assert.equal(h.display.displayedRoomPhoto(own).uri,a);assert.equal(h.display.displayedRoomPhoto(old).uri,b);
+ h.context([own,old]);assert.equal(h.render(old).uri,b);await flush();assert.equal(h.requests.length,0);
+ h.context([own]);assert.equal(h.display.displayedRoomPhoto(old),null,'authoritative deletion still wins');
+ assert.equal(h.display.displayedRoomPhoto(own).uri,a);h.invalidate();assert.equal(h.display.displayedRoomPhoto(old),null);h.hook.unmount();
+});
+test('native view error cannot delete a healthy last-good file; missing bytes still recover through the shared cache',async()=>{
+ const h=harness();h.context();const uri=await h.seed(old);let r=h.render();await flush();
+ r.onError(uri);await flush();assert.equal(h.render().uri,uri);assert.ok(h.files.has(uri));assert.equal(h.requests.length,0);
+ h.files.delete(uri);r=h.render();r.onError(uri);await flush();assert.equal(h.render().uri,null);h.hook.unmount();
+});
+test('absent SVG paint acknowledgement never deletes a valid candidate or its visible underlay',async()=>{
+ const h=harness();h.context();const uri=await h.seed(old);h.context([fresh]);h.render(fresh);await flush();h.requests[0].resolve('https://private.invalid/new');await flush();
+ const r=h.render(fresh),candidate=r.pendingUri;assert.ok(candidate);h.time.advance(8000);await flush();h.render(fresh);
+ assert.ok(h.files.has(candidate));assert.equal(h.cache.cachedRoomPhotoUri(fresh),candidate);assert.equal(h.display.displayedRoomPhoto(fresh).uri,uri);
+ h.hook.unmount();assert.equal(h.time.timers.size,0);
+});

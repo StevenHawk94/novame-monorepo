@@ -9,6 +9,8 @@ import { HomeEntryGate } from '@/components/main/home-entry-gate';
 import { BurrowEnvironmentGate } from '@/components/burrow/burrow-environment-gate';
 import { useReflectSettlementRecovery } from '@/lib/use-reflect-settlement-recovery';
 import { AndroidCompactTypographyProvider } from '@/components/ui/android-compact-typography';
+import {androidInteractiveScreenLayout} from '@/components/main/android-interactive-card';
+import { AndroidPageBackBoundary } from '@/components/main/android-page-back-boundary';
 import { getCurrentSession } from '@/lib/auth';
 import { syncOnboardingCompanion, syncOnboardingProfile } from '@/lib/onboarding';
 import { syncProfileAvatar } from '@/lib/avatar-upload-queue';
@@ -28,7 +30,7 @@ import { GameSyncGate } from '@/components/burrow/game-sync-gate';
 import {PlushieTouchSyncGate} from '@/components/burrow/plushie-touch-sync-gate';
 import { BurrowPageEntryOverlay } from '@/components/burrow/burrow-page-entry-overlay';
 import { SurpriseArrivalGate } from '@/components/burrow/surprise-arrival-gate';
-import { MAIN_CARD_OPTIONS, MAIN_ADVENTURE_INPUT_OPTIONS, MAIN_TAB_OPTIONS, burrowDetailOptions,roomInteractionOptions } from '@/lib/main-navigation-options';
+import { MAIN_CARD_OPTIONS, MAIN_ADVENTURE_INPUT_OPTIONS, MAIN_TAB_OPTIONS, burrowDetailOptions,roomInteractionOptions,mainCardContentStyle } from '@/lib/main-navigation-options';
 import { useMajorUpdateEnabled } from '@/lib/use-major-update';
 import {burrowDestinationId} from '@/lib/burrow-destination-model';
 
@@ -70,10 +72,11 @@ export default function MainLayout() {
     return () => { active = false; subscription.remove();avatarChanged(); resetNavigationTransitions(); };
   }, []);
   return (
-    <AndroidCompactTypographyProvider>
+    <AndroidCompactTypographyProvider><AndroidPageBackBoundary>
       <HomeEntryGate>
         <BurrowEnvironmentGate enabled={majorUpdate}>
         <Stack
+          screenLayout={androidInteractiveScreenLayout}
           screenListeners={ratingNavigationListeners}
           screenOptions={MAIN_CARD_OPTIONS}
         >
@@ -85,29 +88,29 @@ export default function MainLayout() {
             const data=getBurrowSnapshot().data;
             return roomInteractionOptions(route.params as Record<string,unknown>|undefined,!data||unreadBurrowUpdateIds(data,'letters').length>0);
           }} />
-          <Stack.Screen name="plushie-touch" options={{ contentStyle: { backgroundColor: '#502B1E' } }} />
-          <Stack.Screen name="love-note-history" options={{ contentStyle: { backgroundColor: '#FFFAF2' } }} />
-          <Stack.Screen name="love-note-detail" options={{ contentStyle: { backgroundColor: '#FFFAF2' } }} />
-          <Stack.Screen name="gift-library" options={{ contentStyle: { backgroundColor: '#874727' } }} />
-          <Stack.Screen name="gift-preview" options={{ contentStyle: { backgroundColor: '#FFF8EC' } }} />
-          <Stack.Screen name="music-player" options={{ contentStyle: { backgroundColor: '#24150F' } }} />
+          <Stack.Screen name="plushie-touch" options={{ contentStyle: mainCardContentStyle('#502B1E') }} />
+          <Stack.Screen name="love-note-history" options={{ contentStyle: mainCardContentStyle('#FFFAF2') }} />
+          <Stack.Screen name="love-note-detail" options={{ contentStyle: mainCardContentStyle('#FFFAF2') }} />
+          <Stack.Screen name="gift-library" options={{ contentStyle: mainCardContentStyle('#874727') }} />
+          <Stack.Screen name="gift-preview" options={{ contentStyle: mainCardContentStyle('#FFF8EC') }} />
+          <Stack.Screen name="music-player" options={{ contentStyle: mainCardContentStyle('#24150F') }} />
           <Stack.Screen name="menu" options={{
             ...MAIN_CARD_OPTIONS,
-            contentStyle: { backgroundColor: '#FFF9F0' },
+            contentStyle: mainCardContentStyle('#FFF9F0'),
           }} />
-          <Stack.Screen name="toy-collection" options={{ fullScreenGestureEnabled: false, contentStyle: { backgroundColor: '#FFFAF2' } }} />
-          <Stack.Screen name="toy-shop" options={{ fullScreenGestureEnabled: false, contentStyle: { backgroundColor: '#FFFAF2' } }} />
+          <Stack.Screen name="toy-collection" options={{ fullScreenGestureEnabled: false, contentStyle: mainCardContentStyle('#FFFAF2') }} />
+          <Stack.Screen name="toy-shop" options={{ fullScreenGestureEnabled: false, contentStyle: mainCardContentStyle('#FFFAF2') }} />
           <Stack.Screen name="coin-shop" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="insufficient-coins" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="pair-partner" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="partner-connected" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#572B1A' } }} />
           <Stack.Screen name="pairing-notification-settings" options={MAIN_CARD_OPTIONS} />
           <Stack.Screen name="burrow-detail" getId={burrowDestinationId} options={({ route }) => burrowDetailOptions(route.params as Record<string, unknown>)} />
-          <Stack.Screen name="affection-detail" options={{ contentStyle: { backgroundColor: '#ED8390' } }} />
+          <Stack.Screen name="affection-detail" options={{ contentStyle: mainCardContentStyle('#ED8390') }} />
           <Stack.Screen name="game-room" />
           <Stack.Screen name="surprise-room" options={({route})=>(route.params as {receive?:string}|undefined)?.receive==='1'
             ? {presentation:'transparentModal',animation:'fade',gestureEnabled:false,contentStyle:{backgroundColor:'transparent'}}
-            : {contentStyle:{backgroundColor:'#492817'}}}/>
+            : {contentStyle:mainCardContentStyle('#492817')}}/>
           <Stack.Screen name="moment-detail" />
           <Stack.Screen name="shop-detail" />
           {/* This group contains settings/detail pages, not a sheet. Actual
@@ -167,6 +170,6 @@ export default function MainLayout() {
         <BurrowToastHost />
         </BurrowEnvironmentGate>
       </HomeEntryGate>
-    </AndroidCompactTypographyProvider>
+    </AndroidPageBackBoundary></AndroidCompactTypographyProvider>
   );
 }

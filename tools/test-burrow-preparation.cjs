@@ -23,6 +23,12 @@ test('failed decode is retryable and batch decode never starts more than two job
  const batch=h.api.prepareBurrowImages([2,3,4,4],256);assert.equal(h.calls.length,4);
  h.done(2);await flush();assert.equal(h.calls.length,5);h.done(3);h.done(4);await batch;
 });
+test('small shop thumbnails and full Home/preview refs remain separate within the shared bounded cache',async()=>{
+ const h=images(),full=h.api.prepareBurrowImage(1,1600);h.done(0);const room=await full;
+ const small=h.api.prepareBurrowImage(1,290,true);assert.equal(h.calls[1].options.maxWidth,384);h.done(1);const thumb=await small;
+ assert.notEqual(thumb,room);assert.equal(h.api.preparedBurrowImage(1),room);assert.equal(h.api.preparedBurrowImage(1,290),thumb);
+ assert.equal(await h.api.prepareBurrowImage(1,290,true),thumb);assert.equal(h.calls.length,2);
+});
 test('LRU remains bounded while Home and the incoming page stay resident',async()=>{
  const h=images();h.api.retainHomeImages([1]);h.api.retainPageImages([2]);
  for(let n=1;n<=80;n++){const work=h.api.prepareBurrowImage(n,100);h.done(h.reads.length-1);await work;}
@@ -58,6 +64,24 @@ test('onboarding Home preparation includes both local periods and cannot resolve
  assert.equal(api.isHomeArtPrepared(data),true,'returning Home can choose prepared new art in its first render');
  assert.ok(calls.includes('photo:visible'));assert.ok(calls.includes('photo:frame'));
  assert.ok(!calls.includes('photo:unused'));assert.ok(!calls.includes('photo:private'));
+});
+for(const platform of ['android','ios'])test(`${platform} Home retains backgrounds and bounds only Android decor decode`,async()=>{
+ const calls=[];
+ const api=load('apps/mobile/src/lib/home-art-preparation.ts',{
+  'react-native':{Platform:{OS:platform},Dimensions:{get:()=>({width:412})},PixelRatio:{get:()=>2.625},TurboModuleRegistry:{get:()=>null}},
+  './burrow-art-assets':{HOME_BACKGROUND_FLOOR:{source:1},BURROW_FIXED_ART:{letter:{source:6}},burrowArtFor:()=>({source:2,nightSource:3}),burrowArtForItem:item=>item?{source:item.source}:null},
+  './burrow-home-layout':{HOME_ART_PLACEMENTS:[{slot:'flower',category:'flowers'}]},
+  './burrow-presentation':{roomSlots:()=>({wallpaper:{source:4},flower:{source:5}})},
+  './burrow-map-model':{burrowMapEnvironment:()=>({season:'autumn'})},'./use-burrow-storefront':{countryForVisit:()=> 'US'},
+  './burrow-outfit-assets':{outfitKey:()=> 'default'},'./bunny-variant-assets':{bunnyLayers:()=>({body:8})},'./bunny-identity':{bunnyVariant:()=> 'pinky'},
+  './prepared-burrow-images':{prepareBurrowImages:async(s,size,select)=>s.forEach(source=>calls.push([source,select?.(source)??size])),preparedImageKey:String,retainHomeImages(){}},
+  './burrow-room-photo-cache':{loadRoomPhoto:async()=>{throw Error('no photos requested');}},'./coin-ui-asset':{COIN_UI_ASSET:7},
+  './burrow-environment-state':{prepareBurrowEnvironment:async()=>{},refreshBurrowEnvironment:async()=>{}},
+ });
+ await api.prepareHomeArt({profile:{id:'A'},roomPhotos:[]});
+ assert.deepEqual(calls.slice(0,4),[[1,1600],[2,1600],[3,1600],[4,1600]]);
+ assert.deepEqual(calls.slice(4,7),[5,6,7].map(source=>[source,platform==='android'?896:1600]));
+ assert.deepEqual(calls.at(-1),[8,512]);
 });
 test('foreground warmup is staggered, scope-fenced and cancelled before unseen jobs start',async()=>{
  const jobs=[],calls=[];let data={catalogComplete:true,profile:{id:'A'},partner:null},epoch=1,state='active';
@@ -114,7 +138,7 @@ test('a complete Home survives a year without opening another owner or promoting
 test('onboarding prepares actual Home resources, and the actual renderer reuses native refs',()=>{
  const read=path=>fs.readFileSync('apps/mobile/'+path,'utf8');
  assert.match(read('app/(onboarding)/index.tsx'),/prepareHomeArt/);
- assert.match(read('src/components/burrow/burrow-image.tsx'),/preparedBurrowImage\(props.source\)/);
+ assert.match(read('src/components/burrow/burrow-image.tsx'),/preparedBurrowImage\(props.source,thumbnailSize\)/);
  assert.match(read('src/components/burrow/outfit-bunny-native.tsx'),/return prepareBunny\(outfit,variant\)/);
  assert.match(read('src/components/burrow/burrow-screen.tsx'),/setPreparedHome\(homeDesign\)/);
  assert.doesNotMatch(read('src/lib/burrow-cache.ts'),/MAX_CACHE_AGE/);

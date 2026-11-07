@@ -68,24 +68,24 @@ function unwarp(s:ToyMotion,x:number,y:number) {
   const axes=toyAxes(s),g=s.geometry;
   return {x:g.baseX+(x-g.baseX)/axes.x,y:g.baseY+(y-g.baseY)/axes.y};
 }
-export function feedback(s:ToyMotion,x:number,y:number) {
+export function feedback(s:ToyMotion,x:number,y:number,visual=true) {
   'worklet';
   if(s.clock-s.feedbackAt<140)return false;
   s.feedbackAt=s.clock;
-  if(!s.reduced)for(let i=0;i<3;i++) {
+  if(visual&&!s.reduced)for(let i=0;i<3;i++) {
     const p=s.particles[(s.particleSerial++)%s.particles.length];
     p.x=x;p.y=y;p.age=-i*35;p.life=2000;p.dx=(i-1)*25;p.dy=-170-i*18;
   }
   s.active=!s.reduced;return true;
 }
-export function hitToy(s:ToyMotion,kind:ToyHit) {
+export function hitToy(s:ToyMotion,kind:ToyHit,visual=true) {
   'worklet';
   if(!s.reduced) {
     const drive=kind==='squeeze'?s.squeeze:s.punch,comp=kind==='squeeze'?s.squeezeComp:s.punchComp;
     attack(drive,-.3,kind==='squeeze'?55:44);
     comp.pending={delay:5,duration:110,to:.15};s.active=true;
   }
-  return feedback(s,(s.geometry.headX??s.geometry.baseX)-12,s.geometry.headTop??s.geometry.bounds[1]);
+  return feedback(s,(s.geometry.headX??s.geometry.baseX)-12,s.geometry.headTop??s.geometry.bounds[1],visual);
 }
 function bulge(s:ToyMotion,x:number,y:number) {
   'worklet';
@@ -101,14 +101,14 @@ function bulge(s:ToyMotion,x:number,y:number) {
   const r=s.rubs[index];r.radius=s.geometry.headWidth*.58;
   attack(r.spring,.55,80);attack(s.breath,-.012,50);s.active=true;return index;
 }
-export function beginToyTouch(s:ToyMotion,id:number,x:number,y:number) {
+export function beginToyTouch(s:ToyMotion,id:number,x:number,y:number,visual=true) {
   'worklet';
   if(s.touches.length>=2||s.touches.some(t=>t.id===id))return {accepted:false,feedback:false};
   const point=unwarp(s,x,y),b=s.geometry.bounds;
   if(point.x<b[0]||point.y<b[1]||point.x>b[2]||point.y>b[3])return {accepted:false,feedback:false};
   const rub=s.reduced?-1:bulge(s,point.x,point.y);
   s.touches.push({id,x:point.x,y:point.y,moved:false,slot:-1,startX:0,startY:0,rub});
-  return {accepted:true,feedback:feedback(s,point.x,point.y)};
+  return {accepted:true,feedback:feedback(s,point.x,point.y,visual)};
 }
 export function moveToyTouch(s:ToyMotion,id:number,x:number,y:number) {
   'worklet';

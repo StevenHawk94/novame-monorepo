@@ -175,7 +175,7 @@ test('the redesigned screen shares countdown/progress timestamps, retains header
  const route=fs.readFileSync('apps/mobile/src/components/burrow/adventure-digging-route.tsx','utf8');
  assert.doesNotMatch(route,/setInterval|setTimeout|runOnJS|getPointAtLength|measure\(/);
 });
-test('the same ongoing page visibly counts down before every receipt and silently corrects without remounting',()=>{
+test('durably saved Start shows numbers immediately; ordinary receipt never resets them',()=>{
  const h=hooks();let clockNow=0,journal={id:'job'};
  const {AdventureProgressScreen}=load('apps/mobile/src/components/burrow/adventure-progress-screen.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Button',StyleSheet:{create:s=>s,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})},
@@ -193,16 +193,17 @@ test('the same ongoing page visibly counts down before every receipt and silentl
   data.activeAdventure={...data.activeAdventure,id,ends_at:iso(end)};
   const all=render(elapsed),route=all.find(n=>n.type==='Route');key??=route.key;
   assert.equal(route.key,key);assert.equal(route.props.pending,true);near(route.props.progress,elapsed/60000);assert.equal(route.props.remaining,60000-elapsed);
-  assert.equal(route.props.timeline,'1:0');assert.ok(all.some(n=>n.type==='Text'&&n.props.children===layout.adventureCountdown(60000-elapsed).padStart(8,'0')));
+  assert.equal(route.props.timeline,'1:0');assert.ok(!all.some(n=>n.type==='Text'&&n.props.children==='Starting…'));
+  assert.ok(all.some(n=>n.type==='Text'&&n.props.children===layout.adventureCountdown(60000-elapsed).padStart(8,'0')),'durable intent supplies an immediate display-only countdown');
  }
  journal=undefined;
  const interim=render(5500).find(n=>n.type==='Route');assert.equal(interim.key,key,'receipt persistence before store projection must not remount the character');
  near(interim.props.progress,5.5/60);journal={id:'job'};
  data.activeAdventure={id:'real-adventure',started_at:iso(5000),ends_at:iso(65000)};
  let all=render(6000),route=all.find(n=>n.type==='Route');assert.equal(route.key,key);assert.equal(route.props.pending,false);near(route.props.progress,6/60);
- assert.equal(route.props.remaining,59000);assert.ok(all.some(n=>n.type==='Text'&&n.props.children==='00:00:59'));
+ assert.equal(route.props.remaining,54000);assert.ok(all.some(n=>n.type==='Text'&&n.props.children==='00:00:54'));
  const timeline=route.props.timeline;route=render(7000).find(n=>n.type==='Route');assert.equal(route.props.timeline,timeline);assert.equal(route.key,key);
- near(route.props.remaining,58000); // Correct once to the receipt, then one real second is one displayed second.
+ near(route.props.remaining,53000); // The receipt does not rewind the immediate countdown.
  data.profile={id:'other'};route=render(7000).find(n=>n.type==='Route');assert.notEqual(route.key,key,'different account never retains the old animation');h.unmount();
 });
 test('a server correction runs the two clock segments on the UI thread without restarting the decorative loop',()=>{

@@ -1,0 +1,278 @@
+{
+  "date": "2026-11-06",
+  "verifiedAt": "2026-11-07T03:07:42.218Z",
+  "authorization": "用户：311也还没迁移是吗？有其他未迁移或者未提交的修改也一并迁移和提交部署了",
+  "migrationAudit": {
+    "productionLatest": "20261106000312",
+    "registeredCount": 191,
+    "pendingBurrowMigrations": [],
+    "recentSourceHashes": [
+      {
+        "migration": "20261103000305_app130_shop_capability.sql",
+        "registered": true,
+        "hashMatches": true
+      },
+      {
+        "migration": "20261103000306_replace_temporary_test_pair.sql",
+        "registered": true,
+        "hashMatches": true
+      },
+      {
+        "migration": "20261104000307_surprise_history_retention.sql",
+        "registered": true,
+        "hashMatches": true
+      },
+      {
+        "migration": "20261104000308_app131_shop_capability.sql",
+        "registered": true,
+        "hashMatches": true
+      },
+      {
+        "migration": "20261105000309_surprise_animation_templates.sql",
+        "registered": true,
+        "hashMatches": true
+      },
+      {
+        "migration": "20261105000310_replace_temporary_test_pair.sql",
+        "registered": true,
+        "hashMatches": true
+      },
+      {
+        "migration": "20261105000311_surprise_head_collection.sql",
+        "registered": true,
+        "hashMatches": true
+      },
+      {
+        "migration": "20261106000312_touch_note_v4.sql",
+        "registered": true,
+        "hashMatches": true
+      }
+    ],
+    "retiredNovaMeUnrecorded": 100,
+    "retiredTreatment": "Same retired pre-099 scripts documented in 1.84/production298: not replayed or falsely registered."
+  },
+  "vercelAudit": {
+    "runtime": [
+      {
+        "name": "api",
+        "id": "dpl_HjTBwpYijwYFhKs8XgPn5RNsa6Vk",
+        "url": "novame-monorepo-1nkefwu7f-soulsayit.vercel.app",
+        "sourceFiles": 300,
+        "changed": [
+          "package.json",
+          "packages/domain/src/index.ts",
+          "pnpm-lock.yaml"
+        ],
+        "localNotDeployed": [],
+        "mobileOnlyLockfileDifference": false,
+        "pendingServerRuntimeFiles": [],
+        "serverDependenciesUnchanged": true,
+        "mobileOnlyRootDependencyDelta": [
+          "react-native-svg patch",
+          "mobile direct native-stack"
+        ],
+        "unusedSharedSourceDelta": [
+          "mobile Surprise animation exports"
+        ]
+      },
+      {
+        "name": "admin",
+        "id": "dpl_7Euz5TBR5AMHNciVWHP27JtLP5W6",
+        "url": "novame-monorepo-admin-jr9en0rvg-soulsayit.vercel.app",
+        "sourceFiles": 971,
+        "changed": [
+          "package.json",
+          "packages/domain/src/index.ts",
+          "packages/domain/src/plushie-touch.ts",
+          "pnpm-lock.yaml"
+        ],
+        "localNotDeployed": [],
+        "mobileOnlyLockfileDifference": false,
+        "pendingServerRuntimeFiles": [],
+        "serverDependenciesUnchanged": true,
+        "mobileOnlyRootDependencyDelta": [
+          "react-native-svg patch",
+          "mobile direct native-stack"
+        ],
+        "unusedSharedSourceDelta": [
+          "mobile Surprise animation exports",
+          "Touch Note helper unused by Admin"
+        ]
+      }
+    ],
+    "api": {
+      "id": "dpl_HjTBwpYijwYFhKs8XgPn5RNsa6Vk",
+      "url": "novame-monorepo-1nkefwu7f-soulsayit.vercel.app",
+      "files": 300,
+      "delta": {
+        "changed": [
+          "apps/api/src/app/api/notifications/register/route.js",
+          "apps/api/src/app/api/vnext/plushie-touch/route.js",
+          "apps/api/src/lib/push-notifications.js",
+          "packages/domain/src/plushie-touch.ts"
+        ],
+        "added": [],
+        "removed": []
+      },
+      "domain": "https://api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/surprise",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/surprise",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/cron/surprise-cleanup",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/plushie-touch?v=4",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/plushie-touch",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/notifications/register",
+          "status": 401
+        }
+      ],
+      "verifiedAt": "2026-11-07T03:06:13.435Z",
+      "unchangedCronCount": 10
+    },
+    "admin": {
+      "id": "dpl_7Euz5TBR5AMHNciVWHP27JtLP5W6",
+      "url": "novame-monorepo-admin-jr9en0rvg-soulsayit.vercel.app",
+      "files": 971,
+      "delta": {
+        "changed": [
+          "apps/admin/src/generated/shop-art.json",
+          "packages/domain/src/generated/shop-catalog-release.json"
+        ],
+        "added": [
+          "apps/admin/public/shop-art/0e70e09692a15f60399db3ce.webp",
+          "apps/admin/public/shop-art/1850e4cae75068f81fc6d00f.webp",
+          "apps/admin/public/shop-art/36a4a226f480568dbe6f6e1a.webp",
+          "apps/admin/public/shop-art/5b1d9a173668824724540ff6.webp",
+          "apps/admin/public/shop-art/66a77a55fb95d98a9a449ba0.webp",
+          "apps/admin/public/shop-art/6b048a99fd48d5c822557ce7.webp",
+          "apps/admin/public/shop-art/6c142313a8502df1b48a66f1.webp",
+          "apps/admin/public/shop-art/6c7eb4e8b95e4d46e6dcf951.webp",
+          "apps/admin/public/shop-art/7def8c9ac1aa13ddea565c04.webp",
+          "apps/admin/public/shop-art/7e909f1c38aabf6fda046539.webp",
+          "apps/admin/public/shop-art/8262a43170769885fb33fc9e.webp",
+          "apps/admin/public/shop-art/9071a9128a3901f851125bbe.webp",
+          "apps/admin/public/shop-art/9c78e309e08ccf83d1c19411.webp",
+          "apps/admin/public/shop-art/a121837bf662f9f93a0a94d9.webp",
+          "apps/admin/public/shop-art/abd07393b9c458f0b0fa9af2.webp",
+          "apps/admin/public/shop-art/aee4a8a78556e363315c01e7.webp",
+          "apps/admin/public/shop-art/b25ccc9a6dda99df243cadef.webp",
+          "apps/admin/public/shop-art/b63ab98692097d5f38823f21.webp",
+          "apps/admin/public/shop-art/b92e28275abb6b4170ea48c9.webp",
+          "apps/admin/public/shop-art/c3548644b81757c0674a29e0.webp",
+          "apps/admin/public/shop-art/c3ea5fac330efbe2aef1797c.webp",
+          "apps/admin/public/shop-art/f353a0eac28ca0564cfe61a8.webp"
+        ],
+        "removed": [
+          "apps/admin/public/shop-art/02df165dc8245ab75d06de59.webp",
+          "apps/admin/public/shop-art/063e9200e9e9c220a563ef9e.webp",
+          "apps/admin/public/shop-art/08cf8ab83cca6a730f2a42a4.webp",
+          "apps/admin/public/shop-art/0cb7df4ed906b5030526bfc5.webp",
+          "apps/admin/public/shop-art/11dec7ce000f1f2c4210a232.webp",
+          "apps/admin/public/shop-art/1c57926925a70a473d7fdf38.webp",
+          "apps/admin/public/shop-art/1d79b5640eb227dd80797aba.webp",
+          "apps/admin/public/shop-art/2902a4111244760d77f24610.webp",
+          "apps/admin/public/shop-art/316fa931861cb614c854d7f3.webp",
+          "apps/admin/public/shop-art/3f01b776022ec6d58e78512c.webp",
+          "apps/admin/public/shop-art/43653dab47369c36e68e17c3.webp",
+          "apps/admin/public/shop-art/6043069a5572ac03ce3faa40.webp",
+          "apps/admin/public/shop-art/61067bb274a098a37a486b4b.webp",
+          "apps/admin/public/shop-art/69aef0633c071aaa55697e44.webp",
+          "apps/admin/public/shop-art/6d95bc35db10d32d3c63ac99.webp",
+          "apps/admin/public/shop-art/7cf8e86ed8ab8030f9cbccd9.webp",
+          "apps/admin/public/shop-art/7e5565861fff62f4de6f602e.webp",
+          "apps/admin/public/shop-art/82bfe30a9754f428c7466ed8.webp",
+          "apps/admin/public/shop-art/8e8d30713aafdad2d3d9ebe1.webp",
+          "apps/admin/public/shop-art/97733e1a7fe369fa01da3798.webp",
+          "apps/admin/public/shop-art/98b42f73271e08da7bf989d3.webp",
+          "apps/admin/public/shop-art/9aebf739a89571439bf5ea76.webp",
+          "apps/admin/public/shop-art/a20319a8a03de77027826bdc.webp",
+          "apps/admin/public/shop-art/aeaffbf014f8c36e9c4110d2.webp",
+          "apps/admin/public/shop-art/ba2c4a00971359615a854993.webp",
+          "apps/admin/public/shop-art/bc7c413975c5e01e6a78899c.webp",
+          "apps/admin/public/shop-art/bd8699f254d639e22671224c.webp",
+          "apps/admin/public/shop-art/d60b7c47670b9d5e56dc7e16.webp",
+          "apps/admin/public/shop-art/dd8ede44a614799fd7190d71.webp",
+          "apps/admin/public/shop-art/e4b2c94f983624dc98efdf15.webp",
+          "apps/admin/public/shop-art/e72e21d0217714aec25576bb.webp",
+          "apps/admin/public/shop-art/eb1d11b6c39cd79c017ed2e2.webp",
+          "apps/admin/public/shop-art/ecb6df0cc1ff2a8be37839ed.webp",
+          "apps/admin/public/shop-art/f6343ea6a162c69f9088dc26.webp",
+          "apps/admin/public/shop-art/fbaf2f7c46ddf461e32fadd4.webp",
+          "apps/admin/public/shop-art/ff87a0a828a38808832b57f9.webp"
+        ]
+      },
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "checks": [
+        {
+          "endpoint": "/admin/login",
+          "status": 200
+        }
+      ],
+      "verifiedAt": "2026-11-07T03:06:34.536Z",
+      "liveNewArtVerified": 22
+    },
+    "decision": "No pending API/Admin business runtime, assets, release metadata or server dependencies. Keep verified live deployments; do not redeploy mobile-only source/dependency deltas."
+  },
+  "git": {
+    "previousHead": "d709f1141a1e1c854366c06be96fa352adbfccf2",
+    "scope": "All current authorized non-ignored pending source, native modules/models, assets, migrations, tests and documentation.",
+    "fileReview": {
+      "changedFilesExpanded": 454,
+      "existingFiles": 382,
+      "existingMiB": 27.17,
+      "largeFiles": [
+        {
+          "path": "apps/mobile/modules/surprise-head/ios/Models/selfie_multiclass.tflite",
+          "MiB": 15.61
+        }
+      ],
+      "credentialPatternReview": [],
+      "untrackedCount": 172
+    },
+    "pushPerformed": false
+  },
+  "checks": {
+    "domainIsolation": {
+      "passed": 2125,
+      "failed": 0
+    },
+    "mobileTypeCheck": "passed",
+    "catalogCheck": "passed",
+    "mobileAssetReferences": {
+      "passed": 7,
+      "failed": 0
+    },
+    "diffWhitespace": {
+      "source": "passed",
+      "unifiedDiffPatch": "Required blank context markers carry one space; preserve exact previously tested patch bytes and pnpm hash."
+    }
+  },
+  "productionActions": {
+    "newMigration": false,
+    "replayedMigration": false,
+    "newVercelDeployment": false,
+    "appBuild": false,
+    "appSubmit": false,
+    "ota": false
+  },
+  "documentation": "docs/burrow-development-standards.md v1.125"
+}

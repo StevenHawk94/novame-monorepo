@@ -7,6 +7,7 @@ import {configureAvatarPair} from './avatar';
 import { useFocusEffect } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { AppState, InteractionManager } from 'react-native';
+import { mergeAdventureTeam } from './cooperative-adventure';
 import { randomUUID } from 'expo-crypto';
 import { fetchMajorUpdateBootstrap, type AdventureDisplay, type MajorUpdateBootstrap } from './app-major-update-api';
 import { mergeAdventureArrival } from './adventure-arrival';
@@ -57,6 +58,13 @@ import {currentFramePhotoFor} from './current-room-photo';
 
 type State = { data: MajorUpdateBootstrap | null; loading: boolean; busy: boolean; error: string | null; errorOrigin:'read'|'action'|null; syncError: string | null; syncFailures:number; receivedAt: number; pairInvalidated: boolean };
 let state: State = { data: null, loading: false, busy: false, error: null, errorOrigin:null, syncError: null, syncFailures:0, receivedAt: 0, pairInvalidated: false };
+// Presentation only: the initial session barrier is not an authenticated
+// unpair. Keep this separate from every business/read authorization flag.
+let restoringCachedRoomAppearance=false;
+let restoredRoomAppearanceScope='';
+const appearanceScope=(data:MajorUpdateBootstrap)=>`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`;
+export const canPresentRestoredRoomAppearance=(candidate:MajorUpdateBootstrap|null=state.data)=>restoringCachedRoomAppearance&&!!candidate
+ &&candidate.profile.id===sessionUserId()&&appearanceScope(candidate)===restoredRoomAppearanceScope;
 let pairGeneration=0;
 let pendingPersistence: ReturnType<typeof InteractionManager.runAfterInteractions> | null = null;
 let persistenceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -104,6 +112,8 @@ let musicToken = 0;
 const subscribe = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener); }; };
 export const subscribeBurrowSnapshot=subscribe;
 const publish = (patch: Partial<State>, restoringRoomAppearance=false) => {
+  if(restoringRoomAppearance&&patch.data){restoringCachedRoomAppearance=true;restoredRoomAppearanceScope=appearanceScope(patch.data);}
+  else if(!restoringRoomAppearance&&'pairInvalidated' in patch){restoringCachedRoomAppearance=false;restoredRoomAppearanceScope='';}
   // Keep read recovery separate from commands even when both use the same
   // timeout code. Display metadata is transient and never persisted as fact.
   if ('error' in patch) patch.errorOrigin=patch.error?patch.errorOrigin??'action':null;
@@ -923,6 +933,9 @@ export function confirmBurrowPair(owner:string,partner:{userId:string;displayNam
 }
 /** Drop private pair data immediately; late snapshots cannot restore it. */
 export function invalidateBurrowPair({ retainSolo = false, revalidate = false }: { retainSolo?: boolean; revalidate?: boolean } = {}) {
+  if(revalidate&&state.data&&state.data.profile.id===sessionUserId()){
+    restoringCachedRoomAppearance=true;restoredRoomAppearanceScope=appearanceScope(state.data);
+  }
   // Adopting a first partner from a personal Solo DTO is not revocation of a
   // just-confirmed presentation receipt. Unpair/reset always advances it.
   // A broadcast is a privacy invalidation, not an authenticated unpair. Keep
@@ -954,9 +967,10 @@ export function invalidateBurrowPair({ retainSolo = false, revalidate = false }:
   revision++; flight = null; pendingKeys.clear(); confirmedPhotos.clear(); confirmedInventory.clear(); confirmedLoadouts.clear(); confirmedShelfGifts.clear(); musicSelection = null; operations.clear(); followup = null; latestRefreshAfter = 0;
   persistKeys(); // A restart must not restore previous-pair command/retry keys.
   if (refreshTimer) clearTimeout(refreshTimer); refreshTimer = null;
-  publish({ data: personal, loading: false, busy: false, error: null, syncError: null, receivedAt: personal ? state.receivedAt : 0, pairInvalidated: true });
+  publish({ data: personal, loading: false, busy: false, error: null, syncError: null, receivedAt: personal ? state.receivedAt : 0, pairInvalidated: true },revalidate);
 }
 subscribeSessionIdentity(() => {
+  restoringCachedRoomAppearance=false;restoredRoomAppearanceScope='';
   pairGeneration++;
   photoOutbox.reset();
   framePhotoOutbox.reset();
@@ -1050,6 +1064,7 @@ export function refreshBurrow({ silent = false }: { silent?: boolean } = {}) {
       if(data.roomCare===undefined&&state.data?.profile.id===data.profile.id&&state.data.partner?.id===data.partner?.id
         &&state.data.pairVersion===data.pairVersion)data={...data,roomCare:state.data.roomCare};
       data=mergeRoomCare(state.data,data);
+      data=mergeAdventureTeam(state.data,data);
       // Optional display failures must not erase a confirmed same-day value.
       // Never carry quotas/bonus or partner metadata into a new day, tier or
       // relationship. Wallet, catalogue and hasPlus always come from the core.

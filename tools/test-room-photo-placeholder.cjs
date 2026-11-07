@@ -61,7 +61,7 @@ test('opened toy collection keeps the original empty face and each saved toy pho
 test('opened toy/editor never show room decoration; rooms opt in without changing photo loading', () => {
   const toy = fs.readFileSync('apps/mobile/src/components/burrow/localized-toy.tsx', 'utf8');
   assert.ok(!toy.includes('RoomPhotoPlaceholder'));
-  assert.match(toy,/if\s*\(\s*!costume\s*\|\|\s*\(\s*photo\s*&&\s*!face\s*\)\s*\)\s*return\s*;/);
+  assert.match(toy,/if\(!costume\|\|\(photo&&\(!photoUri\|\|!face\)\)\)return;/);
   const photo = fs.readFileSync('apps/mobile/src/components/burrow/room-photo.tsx', 'utf8');
   assert.match(photo,/if\(!memory\)return/,'private room renderer owns the unified camera/last-good underlay');
   assert.match(photo,/<RoomPhotoPlaceholder kind=\{circle\?'doll':'frame'\}/);
@@ -85,7 +85,7 @@ test('opened toy/editor never show room decoration; rooms opt in without changin
 test('Rage Room pushes from right; only active battle owns the full swipe arena instead of edge-back', () => {
   const layout = fs.readFileSync('apps/mobile/app/(main)/_layout.tsx', 'utf8');
   assert.match(layout,/<Stack.Screen name="tame-enemy" options=\{MAIN_CARD_OPTIONS\}/);
-  const options=load('apps/mobile/src/lib/main-navigation-options.ts',{
+  const options=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},
     './page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts'),
   }).MAIN_CARD_OPTIONS;
   assert.equal(options.presentation,'card');assert.equal(options.animation,'slide_from_right');

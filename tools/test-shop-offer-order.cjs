@@ -29,8 +29,8 @@ test('original workbook values stay exact except the explicitly approved Cabinet
  const generated=require('../catalog/generated/shop-catalog-release.json');
  assert.equal(approved.records.length,496);assert.equal(new Set(approved.records.map(p=>p.id)).size,496);
  assert.equal(approved.records.filter(p=>p.plusOnly).length,153);
- const refresh=require('../catalog/approvals/shop-art-refresh-2026-10-30.json');
- assert.deepEqual(manifest.products.filter(p=>p.status==='active').map(p=>p.id).sort(),[...approved.records.map(p=>p.id).filter(id=>!refresh.retiredIds.includes(id)),...refresh.newIds].sort());
+ const refresh=require('../catalog/approvals/shop-art-refresh-2026-10-30.json');const head=require('./surprise-head-catalog-test-utils.cjs')().approval;
+ assert.deepEqual(manifest.products.filter(p=>p.status==='active').map(p=>p.id).sort(),[...approved.records.map(p=>p.id).filter(id=>!refresh.retiredIds.includes(id)&&!head.retiredIds.includes(id)),...refresh.newIds,...head.newIds].sort());
  for(const p of approved.records)for(const catalog of [manifest,generated]){
   const row=catalog.products.find(r=>r.id===p.id);
   const override=refresh.products.find(r=>r.id===p.id);

@@ -1,6 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,hooks,clock,flush}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props)=>({type,props});
+const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
 function harness(){
  const h=hooks(),time=clock(),animations=[],listeners=new Set();
  let phase='ready',id='first',ends=0,reducedListener;
@@ -52,4 +53,22 @@ test('stale callbacks cannot end the next send and unmount never produces a late
  const second=h.animations.at(-1);second.callback({finished:true});assert.equal(h.ends,1);
  h.phase('ready');h.render();h.id('third');h.phase('sending');h.render();const third=h.animations.at(-1);
  h.unmount();third.callback({finished:true});h.time.advance(5000);assert.equal(h.ends,1);
+});
+
+test('Across caption sits inside the arrow strip, centered just above its line in every delivery phase',()=>{
+ const h=harness();
+ for(const phase of ['ready','sending','sent']){
+  h.phase(phase);const tree=h.render(),all=nodes(tree);
+  const captions=all.filter(n=>n.type==='Text'&&n.props.children==='Across the distance');
+  assert.equal(captions.length,1);
+  const trail=all.find(n=>n.type==='View'&&typeof n.props.onLayout==='function');
+  assert.ok(nodes(trail).includes(captions[0]),'caption follows the real arrow strip, not a separate panel row');
+  const caption=captions[0],s=caption.props.style,line=nodes(trail).find(n=>n.type==='Line');
+  assert.equal(s.position,'absolute');assert.equal(s.left,0);assert.equal(s.right,0);assert.equal(s.textAlign,'center');
+  assert.equal(line.props.y1-(trail.props.style.height-s.bottom),8,'double the previous four-point gap to the line center');
+  assert.equal(s.fontSize,15);assert.equal(s.fontWeight,'700');
+  assert.equal(caption.props.numberOfLines,1);assert.equal(caption.props.adjustsFontSizeToFit,true);
+  assert.equal(caption.props.minimumFontScale,.75,'narrow phones retain a single caption');
+ }
+ h.unmount();
 });

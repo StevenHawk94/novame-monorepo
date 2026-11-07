@@ -5,7 +5,7 @@ const jsx=(type,props)=>({type,props});
 function nodes(node,out=[]){if(!node||typeof node!=='object')return out;out.push(node);for(const c of [node.props?.children].flat(Infinity))nodes(c,out);return out;}
 function flow(origin='main',options={}){
  const parent=hooks(),child=hooks(),time=clock(),identity={owner:'A',epoch:1},pairListeners=new Set(),storeListeners=new Set(),sessionListeners=new Set();
- let focused=true,generation=0,seen=false,completed=0,cancelled=0,requests=0,route=origin==='onboarding'?['(onboarding)']:['(main)',options.page??'affection'];
+ const appListeners=new Set();let focused=true,generation=0,seen=false,completed=0,cancelled=0,requests=0,route=origin==='onboarding'?['(onboarding)']:['(main)',options.page??'affection'];
  const original=route.join('/'),routes=[],back=new Set(),os=deferred();
  const snapshot={data:origin==='onboarding'?null:{profile:{id:'A'},partner:{id:'B'},pairVersion:'v1',pairAccessVerified:true},receivedAt:1000,pairInvalidated:origin==='onboarding'};
  const life={sessionUserId:()=>identity.owner,sessionEpoch:()=>identity.epoch,subscribeSessionIdentity:fn=>{sessionListeners.add(fn);return()=>sessionListeners.delete(fn);}};
@@ -13,11 +13,11 @@ function flow(origin='main',options={}){
  const registry=load('apps/mobile/src/lib/pairing-notification-return.ts',{'./session-lifecycle':life});
  const scope=load('apps/mobile/src/lib/pairing-presentation-scope.ts',{'./session-lifecycle':life,'./burrow-store':store});
  const proof=scope.capturePairingPresentationScope('A','B','v1');
- const preferences={getNotificationPreferences:()=>({promptSeen:seen,preferences:domain.defaultNotificationPreferences()}),markNotificationPromptSeen:()=>{seen=true;},syncNotificationPreferences:async()=>true};
- const permission={checkNotificationPermission:async()=>options.permission??'undetermined',requestNotificationPermission:()=>{requests++;return os.promise;}};
+ const preferences={getNotificationPreferences:()=>({promptSeen:seen,preferences:domain.defaultNotificationPreferences()}),markNotificationPromptSeen:()=>{seen=true;},syncNotificationPreferences:()=>options.sync??Promise.resolve(true)};
+ const permission={checkNotificationPermission:()=>options.permissionRead?options.permissionRead():Promise.resolve(options.permission??'undetermined'),requestNotificationPermission:()=>{requests++;return os.promise;}};
  const native={Text:'Text',View:'View',Pressable:'Button',ScrollView:'Scroll',ActivityIndicator:'Spinner',StyleSheet:{create:x=>x},
   BackHandler:{addEventListener:(_,fn)=>{back.add(fn);return{remove:()=>back.delete(fn)};}},
-  AppState:{currentState:'active',addEventListener:()=>({remove(){}})},Linking:{openSettings:async()=>{}}};
+  AppState:{currentState:'active',addEventListener:(_,fn)=>{appListeners.add(fn);return{remove:()=>appListeners.delete(fn)};}},Linking:{openSettings:async()=>{}}};
  const setup=load('apps/mobile/src/components/notifications/notification-preferences-screen.tsx',{
   react:child.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':native,'@novame/domain':domain,'expo-linear-gradient':{LinearGradient:'Gradient'},
   '@expo/vector-icons':{MaterialIcons:'Icon'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:20,bottom:20})},
@@ -37,7 +37,7 @@ function flow(origin='main',options={}){
  const renderSetup=()=>child.render(()=>setup.NotificationSetup(render().invitation.props.children.props));
  return {render,renderSetup,snapshot,identity,routes,registry,proof,original,parent,child,os,back,time,
   get completed(){return completed;},get cancelled(){return cancelled;},get requests(){return requests;},get route(){return route.join('/');},
-  focused:v=>focused=v,source:()=>{route=original.split('/');},pair:status=>pairListeners.forEach(fn=>fn(status)),
+  markSeen:()=>{seen=true;},app:value=>{native.AppState.currentState=value;appListeners.forEach(fn=>fn(value));},focused:v=>focused=v,source:()=>{route=original.split('/');},pair:status=>pairListeners.forEach(fn=>fn(status)),
   revalidate(){snapshot.pairInvalidated=true;storeListeners.forEach(fn=>fn());},
   confirmed(){snapshot.pairInvalidated=false;storeListeners.forEach(fn=>fn());},
   revoke(){generation++;storeListeners.forEach(fn=>fn());},
@@ -98,4 +98,20 @@ test('an unrelated root page covering success releases its invitation and click 
  const f=flow();await f.open();const old=f.render().invitation.props.children.props;await f.turnOn();f.focused(false);f.render();
  assert.equal(old.onPreferences(),false);old.onClose();f.os.resolve('granted');await flush();
  assert.equal(f.render().invitation.props.visible,false);assert.equal(f.routes.length,0);f.focused(true);f.render();assert.equal(f.completed,0);f.dispose();
+});
+
+test('slow/offline account preferences cannot swallow the one-time invitation or block Continue',async()=>{
+ for(const sync of [new Promise(()=>{}),Promise.resolve(false)]){const f=flow('main',{sync});await f.open();assert.equal(f.completed,0);
+ f.render().invitation.props.children.props.onClose();assert.equal(f.completed,1);f.dispose();}
+});
+test('native OS-check failure retains the existing bounded continuation; a late answer cannot cover the returned source',async()=>{
+ const pending=deferred(),f=flow('main',{permissionRead:()=>pending.promise});f.render();const closing=f.render().requestClose();f.time.advance(2501);await flush();await closing;
+ assert.equal(f.completed,1);assert.equal(f.render().checking,false);pending.resolve('undetermined');await flush();assert.equal(f.render().invitation.props.visible,false);f.dispose();
+});
+
+test('server prompt-seen arriving while reading success supersedes an earlier cached ask',async()=>{
+ const f=flow();f.render();await flush();f.markSeen();await f.render().requestClose();assert.equal(f.completed,1);assert.equal(f.render().invitation.props.visible,false);f.dispose();
+});
+test('permission enabled in Settings while success is backgrounded is rechecked before closing',async()=>{
+ let permission='undetermined';const f=flow('main',{permissionRead:()=>Promise.resolve(permission)});f.render();await flush();f.app('background');f.render();permission='granted';f.app('active');f.render();await f.render().requestClose();assert.equal(f.completed,1);assert.equal(f.render().invitation.props.visible,false);f.dispose();
 });

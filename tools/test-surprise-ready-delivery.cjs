@@ -23,7 +23,7 @@ test('sender originals become durable replay media; restart and replay need no n
  await c.keepSentSurpriseMedia(A,PAIR,ID,'draft/face','draft/audio');
  const restarted=cacheHarness(c);let authorizations=0;
  const media=await restarted.resolveSurpriseMedia(A,PAIR,ID,async()=>{authorizations++;throw Error('offline');});
- assert.equal(media.photoUrl,`doc/${A}-${PAIR}-${ID}.jpg`);assert.equal(authorizations,0);assert.equal(c.fetches.length,0);
+ assert.equal(media.photoUrl,`doc/${A}-${PAIR}-${ID}.webp`);assert.equal(authorizations,0);assert.equal(c.fetches.length,0);
 });
 test('concurrent preloads share one authorization/download; incomplete pairs redownload safely',async()=>{
  const pending=deferred(),c=cacheHarness({download:()=>pending.promise});let authorizations=0;
@@ -34,7 +34,7 @@ test('concurrent preloads share one authorization/download; incomplete pairs red
  assert.ok([...c.disk.values()].every(x=>!x.includes('private-face')&&!x.includes('private-audio')));
 });
 test('legacy temporary files are promoted without losing history or requiring a second download',async()=>{
- const c=cacheHarness();const prefix=`cache/${A}-${PAIR}-${ID}`;c.files.set(prefix+'.jpg',12);c.files.set(prefix+'.m4a',24);
+ const c=cacheHarness();const prefix=`cache/${A}-${PAIR}-${ID}`;c.files.set(prefix+'.webp',12);c.files.set(prefix+'.m4a',24);
  await c.resolveSurpriseMedia(A,PAIR,ID,async()=>{throw Error('No network allowed');});assert.equal(c.copies.length,2);
 });
 test('byte-budget LRU removes whole pairs, respects recent access and pins currently playing media',async()=>{
@@ -64,6 +64,7 @@ function gateHarness(){
   'expo-router':{router:{push:href=>navigation.push(href)},useSegments:()=>home?['(main)','(tabs)']:['(main)','game-room']},'@expo/vector-icons':{Feather:'Icon'},
   '@/lib/burrow-store':{useBurrowSnapshot:()=>({data,busy:false})},'@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},
   '@/lib/surprise-inbox':{useSurpriseInbox:()=>[item],refreshSurpriseInbox:async()=>{},subscribeSurpriseRefresh:()=>()=>{}},
+  '@/lib/surprise-history-cache':{configureSurpriseHistory(){}},
   '@/lib/surprise-preparation':{SURPRISE_STARTUP_WINDOW_MS:5000,useSurprisePreparation:()=>ready?1:0,setSurprisePreparationScope:s=>{scope=s;},
    preparedSurprise:(s,id)=>ready&&s===scope&&id===ID?{item,media}:undefined,prepareSurprise:()=>{warmups++;return pending.promise.then(()=>{ready=true;});}},
   '@/lib/surprise-send-queue':{setSurpriseDeliveryContext:c=>contexts.push(c),resumeSurpriseOutbox:async()=>{}},
@@ -95,18 +96,19 @@ test('ready arrival can only be opened, not dismissed with Back or an accidental
  tree.props.onRequestClose();tree=g.render();assert.equal(tree.props.visible,true);assert.ok(g.receive(tree));g.h.unmount();
 });
 
-function preparationHarness(){
- const timer=clock(),pending=deferred(),cleared=[],invalidated=[],decoded=[];let epoch=1,identity,loads=0,released=0;
+function preparationHarness(options={}){
+ const timer=clock(),pending=deferred(),cleared=[],invalidated=[],decoded=[];let epoch=1,identity,loads=0,released=0,pins=0;
  const api=load('apps/mobile/src/lib/surprise-preparation.ts',{
-  react:{useSyncExternalStore:(_subscribe,get)=>get()},'expo-audio':{createAudioPlayer:()=>({duration:2,isLoaded:true,addListener:()=>({remove(){}}),remove(){released++;}})},
-  './surprise-api':{loadSurpriseMedia:async()=>{loads++;await pending.promise;return{photoUrl:'photo.jpg',audioUrl:'voice.m4a'};}},
+  react:{useSyncExternalStore:(_subscribe,get)=>get()},'expo-audio':{createAudioPlayer:()=>({duration:options.slow?0:2,isLoaded:!options.slow,addListener:()=>({remove(){}}),remove(){released++;}})},
+  './surprise-history-cache':{canReadCachedSurprise:()=>true},
+  './surprise-api':{loadSurpriseMedia:async()=>{loads++;await pending.promise;return{photoUrl:'photo.webp',audioUrl:'voice.m4a'};}},
   './session-lifecycle':{sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>{identity=fn;}},
   './prepared-burrow-images':{prepareBurrowImages:async sources=>decoded.push(sources)},'./surprise-frame-assets':{SURPRISE_FRAME_OPTIONS:[{id:'santa',source:1}]},
-  './surprise-media-cache':{clearSurpriseMediaScope:async(...args)=>cleared.push(args),invalidateSurpriseMedia:async(...args)=>invalidated.push(args),pinSurpriseMedia:()=>()=>{},rememberSurprisePortrait:async()=>{}},
+  './surprise-media-cache':{clearSurpriseMediaScope:async(...args)=>cleared.push(args),invalidateSurpriseMedia:async(...args)=>invalidated.push(args),pinSurpriseMedia:()=>{pins++;return()=>{pins--;};},rememberSurprisePortrait:async()=>{}},
   './surprise-portrait-renderer':{renderSurprisePortrait:async()=> 'portrait.png'},
  },timer.globals);
  api.setSurprisePreparationScope(SCOPE);
- return{...api,pending,timer,cleared,invalidated,decoded,loads:()=>loads,released:()=>released,signOut(){epoch++;identity();}};
+ return{...api,pending,timer,cleared,invalidated,decoded,loads:()=>loads,released:()=>released,pins:()=>pins,signOut(){epoch++;identity();}};
 }
 test('actual readiness deduplicates work and waits for decoded audio/composite, then serves repeated opens without I/O',async()=>{
  const p=preparationHarness(),item={id:ID,frame:'santa'},first=p.prepareSurprise(SCOPE,item),second=p.prepareSurprise(SCOPE,item);
@@ -120,9 +122,31 @@ test('warm Receive audio is leased without recreation and retired only after its
  p.signOut();assert.equal(p.released(),0,'never invalidate an active view shared object');assert.equal(p.acquirePreparedSurpriseAudio(SCOPE,ID),undefined);
  first.release();assert.equal(p.released(),0);second.release();second.release();assert.equal(p.released(),1,'remove once after every view unsubscribes');
 });
+test('Android EOF keeps its seekable warm player even when the standalone isLoaded getter is false',async()=>{
+ const p=preparationHarness();p.pending.resolve();const item={id:ID,frame:'santa'};await p.prepareSurprise(SCOPE,item);
+ const player=p.preparedSurprise(SCOPE,ID).audio.player;player.isLoaded=false;player.currentStatus={isLoaded:true,didJustFinish:true,playbackState:'ended'};
+ const {audioLease}=await p.prepareSurprisePlayback(SCOPE,item);assert.equal(audioLease.player,player);assert.equal(p.released(),0);assert.equal(p.loads(),1);audioLease.release();
+});
+test('history rehydrates evicted audio from cached files and reserves the selected read clip against three unopened warmups',async()=>{
+ const p=preparationHarness();p.pending.resolve();
+ const read={id:ID,frame:'santa',recipient_id:A,opened_at:'2026-11-04'};
+ await p.prepareSurprise(SCOPE,read);
+ for(let i=0;i<3;i++)await p.prepareSurprise(SCOPE,{id:'unread-'+i,frame:'santa',recipient_id:A,opened_at:null});
+ assert.equal(p.preparedSurprise(SCOPE,ID).audio,undefined,'metadata remains while idle player is legitimately evicted');
+ const loads=p.loads();const {prepared,audioLease}=await p.prepareSurprisePlayback(SCOPE,read);
+ assert.equal(prepared.item.id,ID);assert.ok(audioLease.player);assert.equal(p.pins(),1,'keep the selected local files pinned for the whole playback lease');assert.equal(p.loads(),loads,'reuse local media, never download it again');
+ for(let i=0;i<6;i++)await p.prepareSurprise(SCOPE,{id:'later-'+i,frame:'santa',recipient_id:A,opened_at:null});
+ assert.equal(p.preparedSurprise(SCOPE,ID).audio.player,audioLease.player,'an active playback lease survives trim');
+ audioLease.release();audioLease.release();assert.equal(p.pins(),0,'release the file pin exactly once');
+});
 for(const cause of ['pair','account'])test('late preparation never publishes an old gift after '+cause+' changes',async()=>{
  const p=preparationHarness(),work=p.prepareSurprise(SCOPE,{id:ID,frame:'santa'});
  if(cause==='pair')p.setSurprisePreparationScope(`${A}:${B}:${'b'.repeat(32)}`);else p.signOut();p.pending.resolve();
  await assert.rejects(work,/pair_changed/);assert.equal(p.preparedSurprise(SCOPE,ID),undefined);
  if(cause==='pair')assert.deepEqual(p.cleared[0],[A,PAIR]);
+});
+
+test('a native audio readiness timeout never deletes a valid durable photo/voice pair',async()=>{
+ const p=preparationHarness({slow:true});p.pending.resolve();const work=p.prepareSurprise(SCOPE,{id:ID,frame:'santa'});
+ const result=assert.rejects(work,/audio_not_ready/);await flush();p.timer.advance(4001);await result;assert.equal(p.invalidated.length,0);assert.equal(p.released(),1);assert.equal(p.pins(),0);
 });

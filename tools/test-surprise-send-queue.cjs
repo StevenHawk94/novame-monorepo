@@ -12,7 +12,7 @@ function harness(options={}){
   './storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v)}},'@/shared/storage/keys':{kSurpriseOutbox:{name:'outbox'}},
   './session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>user,subscribeSessionIdentity:fn=>{identity=fn;}},
   './api':{apiClient:{get:async path=>{lookups.push(path);return options.status?options.status():{committed:false};},post:async(_path,body)=>{cancellations.push(body);return options.cancel?options.cancel():{cancelled:true,refunded:false};}}},
-  './surprise-api':{sendSurprise:async(d,t,paid)=>{assert.equal(t,transport);sends.push(d);if(options.paid)paid(options.paid);return options.send?options.send(d):{id:ID};},saveSurpriseDraft:d=>writes.push(d),readSurpriseDraft:()=>options.latestDraft??draft,releaseSurpriseFile:async path=>released.push(path)},
+  './surprise-api':{normalizeSurpriseDraftFiles:d=>d,sendSurprise:async(d,t,paid)=>{assert.equal(t,transport);sends.push(d);if(options.paid)paid(options.paid);return options.send?options.send(d):{id:ID};},saveSurpriseDraft:d=>writes.push(d),readSurpriseDraft:()=>options.latestDraft??draft,releaseSurpriseFile:async path=>released.push(path)},
   './surprise-send-transport':{uploadSurpriseInBackground:transport,clearConfirmedSurpriseUploads:async()=>{}},
   './surprise-history-cache':{rememberSurprises:(_s,rows)=>remembered.push(...rows)},
   './surprise-media-cache':{keepSentSurpriseMedia:async()=>{if(options.archive)await options.archive();}},
@@ -97,4 +97,13 @@ test('uncertain cancellation retains immutable intent and retries instead of unl
 test('a cancellation racing with a delivered receipt marks sent without looping or refunding the committed gift',async()=>{
  const q=harness({send:async()=>{throw{status:409,body:{error:'pair_changed'}};},cancel:()=>({committed:true,id:ID,sentAt:'2026-10-22T00:00:00Z',wallet:{balance:700,version:2}})});
  q.enqueueSurprise({...draft,deliveryVersion:1});q.timer.advance(250);await flush();assert.equal(q.read()[0].state,'sent');assert.equal(q.sends.length,1);assert.equal(q.cancellations.length,1);assert.equal(q.rejections.length,0);
+});
+
+test('animation outbox waits on an old API without submitting a payment; a capable API preserves its ID',async()=>{
+ const d={...draft,animationId:7,deliveryVersion:1};
+ const old=harness();old.enqueueSurprise(d);old.timer.advance(250);await flush();assert.equal(old.sends.length,0);assert.equal(old.read()[0].state,'queued');assert.equal(old.cancellations.length,0);
+ const current=harness({status:()=>({committed:false,animationVersion:1})});current.enqueueSurprise(d);current.timer.advance(250);await flush();assert.equal(current.sends[0].animationId,7);assert.equal(current.remembered[0].animation_id,7);
+});
+test('same outbox key cannot replace its animation after confirmation',()=>{
+ const q=harness();q.enqueueSurprise({...draft,animationId:1});assert.throws(()=>q.enqueueSurprise({...draft,animationId:2}),/idempotency_conflict/);assert.equal(q.read()[0].draft.animationId,1);
 });

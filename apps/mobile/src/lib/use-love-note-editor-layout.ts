@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {Keyboard,type KeyboardEvent,type View} from 'react-native';
+import {Keyboard,Platform,type KeyboardEvent,type View} from 'react-native';
 import {useAppWindowGeometry} from './app-viewport';
 import {sessionEpoch} from './session-lifecycle';
 import {loveNoteKeyboardBudget,loveNoteKeyboardInset,type EditorKeyboard} from './love-note-editor-layout';
@@ -14,7 +14,7 @@ export function useLoveNoteEditorLayout(enabled:boolean,focused:boolean,scope:st
   // surface until a true width/orientation/scope change or a new visit.
   if(!previous||previous.scope!==scope||previous.width!==geometry.width){
     const key=`${geometry.nativeWidth}:${geometry.nativeHeight}:${geometry.width}`;
-    const reserve=previousInsets.get(key)??loveNoteKeyboardBudget(geometry.height,geometry.nativeWidth>=600);
+    const reserve=previousInsets.get(key)??loveNoteKeyboardBudget(geometry.height,geometry.nativeWidth>=600,Platform.OS==='android');
     envelope.current={scope,width:geometry.width,height:geometry.height,key,editorHeight:Math.max(1,geometry.height-reserve)};
   }
   const frozen=envelope.current!;

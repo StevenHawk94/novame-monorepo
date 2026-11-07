@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, Image as NativeImage, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { FlatList, Image as NativeImage, Platform, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { Image } from './burrow-image';
@@ -26,7 +26,8 @@ import { HomeArtPreview } from './home-art-preview';
 import { ShopCategoryIcon } from './shop-category-icon';
 import { shopPageIndex } from '@/lib/burrow-shop-paging';
 import { LEFT_EDGE_BACK_WIDTH } from '@/lib/page-edge-gesture';
-import { createShopThumbnailWarmer } from '@/lib/burrow-shop-thumbnails';
+import { createShopThumbnailWarmer,shopThumbnailSize } from '@/lib/burrow-shop-thumbnails';
+import { afterUiSettles } from '@/lib/ui-idle';
 import { ShopItemPrice } from './shop-item-price';
 import { SeasonalWindowArtwork } from './window-artwork';
 import { ShopGiftInbox } from './shop-gift-inbox';
@@ -47,7 +48,8 @@ const categorySlot: Record<string, string> = {
 const name = burrowShopCategoryName;
 const isDefaultOutfit = (item: MajorUpdateCatalogItem) => item.category === 'outfits' && !!item.metadata.starter;
 
-const Artwork = memo(function Artwork({ item, size }: { item: MajorUpdateCatalogItem; size: number }) {
+const Artwork = memo(function Artwork({ item, size,thumbnail=false }: { item: MajorUpdateCatalogItem; size: number;thumbnail?:boolean }) {
+  const thumbnailSize=Platform.OS==='android'&&thumbnail?shopThumbnailSize(item,size):undefined;
   if (isDefaultOutfit(item)) {
     const diameter = size * .72, stroke = diameter * .12;
     return <View testID="default-outfit-icon" pointerEvents="none" style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
@@ -61,10 +63,10 @@ const Artwork = memo(function Artwork({ item, size }: { item: MajorUpdateCatalog
     <NativeImage source={BURROW_SHOP_ICONS[item.category as keyof typeof BURROW_SHOP_ICONS] ?? BURROW_SHOP_ICONS.outfits}
       resizeMode="contain" style={{ width: size * .55, height: size * .55 }} />
   </View>;
-  if (item.category === 'wallpapers') return <Image source={asset.thumbnail ?? asset.source} contentFit="cover"
+  if (item.category === 'wallpapers') return <Image thumbnailSize={thumbnailSize} source={asset.thumbnail ?? asset.source} contentFit="cover"
     contentPosition="center" style={{ width: size, height: size, borderRadius: 10 }} />;
   // Preserve the original canvas and relative artwork sizes across variants.
-  if (item.category === 'dresser_plants' || item.category === 'couple_dolls' || item.tags.includes('adventure_v2_gift')) return <Image source={asset.source} contentFit="contain"
+  if (item.category === 'dresser_plants' || item.category === 'couple_dolls' || item.tags.includes('adventure_v2_gift')) return <Image thumbnailSize={thumbnailSize} source={asset.source} contentFit="contain"
     style={{ width: size, height: size }} />;
   const [left, top, right, bottom] = item.category === 'frames' ? FRAME_ART_REFERENCE_BOUNDS : asset.bounds;
   const ratio = Math.min(size / (right - left), size / (bottom - top));
@@ -74,7 +76,7 @@ const Artwork = memo(function Artwork({ item, size }: { item: MajorUpdateCatalog
     width: asset.width * ratio, height: asset.height * ratio };
   return <View style={{ width: size, height: size, overflow: 'hidden' }}>
     {item.category === 'windows' ? <SeasonalWindowArtwork asset={asset} style={imageStyle}/>
-      : <Image source={asset.source} contentFit="fill" style={imageStyle}/>}
+      : <Image thumbnailSize={thumbnailSize} source={asset.source} contentFit="fill" style={imageStyle}/>}
   </View>;
 });
 
@@ -125,16 +127,24 @@ export const CategoryRail = memo(function CategoryRail({ selected, onChange }: {
 });
 
 type ProductPageProps = {
-  category: Category; items: MajorUpdateCatalogItem[]; width: number;
+  category: Category; items: MajorUpdateCatalogItem[]; width: number;active?:boolean;
   owned: ReadonlySet<string>; mine: ReadonlySet<string>; partnerOwned: ReadonlySet<string>;
   giftMode: boolean; hasPlus: boolean; partnerName: string; onOpen: (next: Detail) => void;
 };
-const ShopProductPage = memo(function ShopProductPage({ category, items, width, owned, mine, partnerOwned, giftMode, hasPlus, partnerName, onOpen }: ProductPageProps) {
+const ShopProductPage = memo(function ShopProductPage({ category, items, width, owned, mine, partnerOwned, giftMode, hasPlus, partnerName, onOpen,active=true }: ProductPageProps) {
   const column = (width - 40 - 16) / 3;
+  const [prepared,setPrepared]=useState(Platform.OS!=='android');
+  const warmer=useMemo(()=>createShopThumbnailWarmer(),[]);
+  useEffect(()=>{
+    if(Platform.OS!=='android'||!active)return;
+    const cancel=afterUiSettles(()=>{setPrepared(true);warmer.warm(items.slice(0,9),column-12);});
+    return()=>{cancel();warmer.cancel();};
+  },[active,items,column,warmer]);
+  if(Platform.OS==='android'&&!active&&!prepared)return <View style={{width,height:'100%'}}/>;
   return <View style={{width,height:'100%'}}>
     <FlatList style={styles.list} data={items} numColumns={3} nestedScrollEnabled directionalLockEnabled
       bounces={false} overScrollMode="never" removeClippedSubviews={false}
-      keyExtractor={item=>item.stable_id} initialNumToRender={12} maxToRenderPerBatch={9} windowSize={5}
+      keyExtractor={item=>item.stable_id} initialNumToRender={Platform.OS==='android'?6:12} maxToRenderPerBatch={Platform.OS==='android'?3:9} windowSize={Platform.OS==='android'?3:5}
       columnWrapperStyle={{gap:8}} contentContainerStyle={{padding:18,paddingBottom:30}}
       ListHeaderComponent={<>
         <Text style={[styles.sectionTitle,!giftMode&&styles.sectionTitleAlone]}>{name(category)}</Text>
@@ -142,7 +152,7 @@ const ShopProductPage = memo(function ShopProductPage({ category, items, width, 
       </>}
       renderItem={({item})=><Pressable accessibilityRole="button" accessibilityLabel={`Preview ${item.title}`}
         onPress={()=>onOpen({kind:'item',item})} style={[styles.product,{width:column,marginBottom:12}]}>
-        <Artwork item={item} size={column-12}/><Text numberOfLines={2} style={styles.productTitle}>{item.title}</Text>
+        <Artwork item={item} size={column-12} thumbnail/><Text numberOfLines={2} style={styles.productTitle}>{item.title}</Text>
         <View style={styles.productOffer}><ShopItemPrice item={item} hasPlus={hasPlus} owned={(giftMode?partnerOwned:(item.category==='outfits'?mine:owned)).has(item.stable_id)}
           fontSize={Math.min(16,Math.max(13,column/7.4))}/></View>
       </Pressable>}
@@ -206,7 +216,7 @@ export function ShopCategoryPager({ selected, selectionRevision = 0, onChange, p
     contentContainerStyle={{height:'100%'}}
     keyExtractor={category=>category} initialScrollIndex={initialIndex}
     getItemLayout={(_data,index)=>({length:width,offset:index*width,index})}
-    initialNumToRender={3} maxToRenderPerBatch={1} windowSize={3} removeClippedSubviews={false}
+    initialNumToRender={Platform.OS==='android'?1:3} maxToRenderPerBatch={1} windowSize={3} removeClippedSubviews={false}
     bounces={false} overScrollMode="never" directionalLockEnabled nestedScrollEnabled
     showsHorizontalScrollIndicator={false} decelerationRate="fast"
     scrollEventThrottle={16}
@@ -236,7 +246,7 @@ export function ShopCategoryPager({ selected, selectionRevision = 0, onChange, p
       // (including interrupted, older tab taps) never feed back into selection.
       if(motion.current==='settling'&&Math.abs(x-offset.current)<1)commit(x);
     }}
-    renderItem={({item:category})=><ShopProductPage {...pageProps} width={width} category={category} items={pages[category]}/>}/>
+    renderItem={({item:category})=><ShopProductPage {...pageProps} active={category===selected} width={width} category={category} items={pages[category]}/>}/>
 }
 
 const OPTION_WIDTH = 105, OPTION_GAP = 9, OPTION_INSET = 12;
@@ -254,7 +264,7 @@ const DecorationOption = memo(function DecorationOption({ item, selected, owned,
   return <Pressable accessibilityRole="button" accessibilityLabel={`Preview ${item.title}`}
     accessibilityState={{ selected }} onPress={() => onSelect(item)}
     style={[styles.optionCard, selected && styles.optionSelected]}>
-    <Artwork item={item} size={74} /><Text numberOfLines={1} style={styles.optionName}>{item.title.replace(/^.* · /, '')}</Text>
+    <Artwork item={item} size={74} thumbnail/><Text numberOfLines={1} style={styles.optionName}>{item.title.replace(/^.* · /, '')}</Text>
     <ShopItemPrice item={item} hasPlus={hasPlus} owned={owned} fontSize={12}/>
   </Pressable>;
 });
@@ -558,7 +568,7 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
       <Image source={BURROW_BACKGROUNDS.common} contentFit="cover" contentPosition="top" style={StyleSheet.absoluteFillObject} />
       <View style={styles.headerWash} />
       <View style={styles.shopHeaderRow}>
-        <BurrowBackButton onPress={() => router.back()} />
+        <BurrowBackButton retainedTab={retainedTab} onPress={() => router.back()} />
         <View pointerEvents="none" style={styles.shopTitleLayer}>
           <Text style={styles.shopTitle} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.5}>{giftMode?'Gift Shop':'Shop'}</Text>
         </View>

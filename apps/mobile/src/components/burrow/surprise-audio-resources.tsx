@@ -1,10 +1,11 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { RecordingPresets, useAudioPlayer, useAudioPlayerStatus, useAudioRecorder, useAudioRecorderState,
+import { useCallback, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type SetStateAction } from 'react';
+import { RecordingPresets, useAudioPlayer, useAudioRecorder, useAudioRecorderState,
   type AudioPlayer, type AudioRecorder, type AudioStatus, type RecorderState } from 'expo-audio';
 
 const idleAudio = { isLoaded:false, playing:false, currentTime:0, duration:0, didJustFinish:false, playbackState:'idle' } as AudioStatus;
 const idleRecording = { isRecording:false, durationMillis:0 } as RecorderState;
 type PlayerSnapshot = { player:AudioPlayer; audio:AudioStatus; token:string };
+type PublishPlayer=Dispatch<SetStateAction<PlayerSnapshot|null>>;
 
 /** Resource hosts are separate React lifetimes, not conditional hooks. Merely
  * choosing a frame never creates an AVAudioRecorder/player or starts polling. */
@@ -55,13 +56,21 @@ function RecordingResource({attach,publish,finish}:{attach:(recorder:AudioRecord
   useLayoutEffect(()=>publish(state),[state,publish]);
   return null;
 }
-function OwnedPlayerResource({source,publish}:{source:string;publish:(snapshot:PlayerSnapshot|null)=>void}){
+function OwnedPlayerResource({source,publish}:{source:string;publish:PublishPlayer}){
   const player=useAudioPlayer(source,{updateInterval:100,keepAudioSessionActive:false});
   return <PlayerStatusResource token={source} player={player} publish={publish}/>;
 }
-function PlayerStatusResource({player,publish,token}:{player:AudioPlayer;token:string;publish:(snapshot:PlayerSnapshot|null)=>void}){
-  const audio=useAudioPlayerStatus(player);
-  useLayoutEffect(()=>{publish({player,audio,token});},[player,audio,publish,token]);
-  useLayoutEffect(()=>()=>{try{player.pause();}catch{/* Parent may already have released a prepared lease. */}publish(null);},[player,publish]);
+function PlayerStatusResource({player,publish,token}:{player:AudioPlayer;token:string;publish:PublishPlayer}){
+  useLayoutEffect(()=>{
+    let live=true;
+    const update=(audio:AudioStatus)=>{if(live)publish({player,audio,token});};
+    // Subscribe before reading the live native snapshot. Fast local-file loads
+    // cannot fall between a render-time initial value and a passive subscription.
+    const listener=player.addListener('playbackStatusUpdate',update);
+    try{update(player.currentStatus);}catch{update({...idleAudio,playbackState:'error'});}
+    return()=>{live=false;listener.remove();try{player.pause();}catch{/* Lease may already be retired. */}
+      publish(current=>current?.player===player&&current.token===token?null:current);
+    };
+  },[player,publish,token]);
   return null;
 }

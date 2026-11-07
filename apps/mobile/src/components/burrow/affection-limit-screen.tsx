@@ -4,7 +4,7 @@ import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { BURROW_BACKGROUNDS } from '@/lib/burrow-art-assets';
+import {AffectionBackground} from './affection-background';
 import { BURROW_DAILY_ENTRY_ART } from '@/lib/burrow-ui-assets';
 import { Image } from './burrow-image';
 import { BurrowBackButton } from './burrow-back-button';
@@ -19,7 +19,7 @@ export function AffectionLimitScreen({ unreadCount = 0, onInbox,hasPlus=false }:
   function close(){if(closing.current)return;closing.current=true;dismissToRetainedTab('/(main)/(tabs)');}
   const cardWidth=Math.min(width-40,560);
   return <View style={s.root}>
-    <Image source={BURROW_BACKGROUNDS.affectionSend} contentFit="cover" contentPosition="top" style={StyleSheet.absoluteFillObject}/>
+    <AffectionBackground/>
     <View style={[s.header,{paddingTop:insets.top+12}]}>
       <BurrowBackButton onPress={()=>router.back()}/>
       {unreadCount > 0 && onInbox && <Pressable accessibilityRole="button" accessibilityLabel={`${unreadCount} unread affection`}

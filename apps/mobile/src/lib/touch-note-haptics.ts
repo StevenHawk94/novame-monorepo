@@ -7,7 +7,7 @@ export function touchHapticEvent(s:TouchHaptics,kind:number,pointer:number,at:nu
  'worklet';let effect:TouchImpact|null=null;
  if(kind===0){if(!s.pointers.length)s.next=at+200;if(!s.pointers.includes(pointer)&&s.pointers.length<2)s.pointers.push(pointer);effect='medium';}
  else if(kind===2||kind===3){s.pointers=s.pointers.filter(p=>p!==pointer);if(!s.pointers.length)s.next=-1;}
- else if(kind>=4)effect='soft';
+ else if(kind===4||kind===5)effect='soft';
  // Never replay a backlog after a stall. Discrete events remain bounded by
  // the existing 140ms dense-input safety gap, not a growing request queue.
  if(effect&&now-at<=180&&now-s.last>=140){s.last=now;return effect;}return null;

@@ -85,7 +85,7 @@ test('wallets, shop prices and animated reward particles use the shared coin sou
   for (const name of ['home-art-scene', 'burrow-shop', 'game-room-screen',
     'toy-collection-screen', 'burrow-screen', 'surprise-frame-picker', 'surprise-room-screen', 'coin-reward-banner']) {
     const source = fs.readFileSync(`apps/mobile/src/components/burrow/${name}.tsx`, 'utf8');
-    assert.match(source, /from '\.\/coin-(ui|wallet)'/, name);
+    if(name==='surprise-frame-picker'){assert.match(source,/from '\.\/shop-item-price'/);assert.match(fs.readFileSync('apps/mobile/src/components/burrow/shop-item-price.tsx','utf8'),/from '\.\/coin-ui'/);}else assert.match(source, /from '\.\/coin-(ui|wallet)'/, name);
     // The food meter is not a wallet: its carrot remains a food illustration.
     assert.doesNotMatch(source.replace(/`🥕 Food[^`]*`/, ''), /🥕|🍀|🪙|💰|function CarrotCoin/, name);
   }

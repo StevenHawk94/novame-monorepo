@@ -1,4 +1,12 @@
 {
+  "touchV4Followup": {
+    "date": "2026-11-06",
+    "approval": "User approved the four new Touch Note interactions, with Tap replacing Pull as a counted action. Only the action list in the prior introduction changes.",
+    "overrides": {
+      "TXT-0886": "Tap, rub, squeeze, and bonk your plushie. Every move is saved as a Touch Note and sent to your partner, so they can see and feel it through vibration in your room, just the way you played.",
+      "TXT-0915": "Tap, rub, squeeze, and bonk your plushie. Every move is saved as a Touch Note and sent to your partner, so they can see and feel it through vibration in your room, just the way you played."
+    }
+  },
   "touchV3Followup": {
     "date": "2026-10-29",
     "approval": "User explicitly retained the exact new intro, changed new recordings to 30 seconds and Plus history to ten received per person, then confirmed implementation. Original workbook decisions below remain historical, not rewritten.",

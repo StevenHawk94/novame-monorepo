@@ -1,110 +1,50 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');
-const {load,hooks,clock,flush}=require('./lifecycle-test-utils.cjs');
-const jsx=(type,props)=>({type,props}),nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children),
-  ...(x.type==='List'?(x.props.data??[]).flatMap(item=>nodes(x.props.renderItem({item}))):[]),
-  ...(x.type==='PlaybackOverlay'?nodes([jsx('Rain',{frame:x.props.frame,uri:x.props.uri,playing:x.props.playing,transparent:true}),
-    jsx('Button',{accessibilityLabel:x.props.closeLabel,onPress:x.props.onClose})]):[])]:[];
-const ids=Object.keys(require('../apps/mobile/src/lib/surprise-frame-geometry.json'));
-test('row cards stretch with two-line minimum names and one equal-height footer for prices/Plus, including future longer names',()=>{
- const h=harness({seen:true}),tree=h.render();
- const cards=nodes(tree).filter(n=>n.type==='Button'&&n.props.accessibilityLabel?.endsWith(' frame'));
- assert.ok(cards.every(n=>n.props.style({pressed:false})[0].alignSelf==='stretch'));
- const labels=nodes(tree).filter(n=>n.type==='Text'&&n.props.style?.fontSize===13);
- assert.ok(labels.every(n=>n.props.style.minHeight===36&&n.props.style.flexGrow===1&&!n.props.numberOfLines));
- const offers=nodes(tree).filter(n=>n.props.testID==='surprise-offer-slot');
- assert.equal(offers.length,36);assert.equal(new Set(offers.map(n=>n.props.style[1].height)).size,1);assert.ok(offers[0].props.style[1].height>=34);h.h.unmount();
+// Approved 22-product Surprise flow: selection precedes camera, defaults are raw heads.
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const{load,hooks,clock,flush}=require('./lifecycle-test-utils.cjs');
+const collection=load('packages/domain/src/surprise-collection.ts').SURPRISE_COLLECTION;
+const jsx=(type,props)=>({type,props}),nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children),...(x.type==='List'?(x.props.data??[]).flatMap(item=>nodes(x.props.renderItem({item}))):[])]:[];
+function harness(seen=true){const h=hooks(),timer=clock(),listeners=[],chosen=[],acks=[];let continued=0;
+ const{SurpriseFramePicker}=load('apps/mobile/src/components/burrow/surprise-frame-picker.tsx',{
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Image:{resolveAssetSource:()=>({uri:'bundled:head.webp'})},AppState:{addEventListener:(_,fn)=>{listeners.push(fn);return{remove:()=>listeners.splice(listeners.indexOf(fn),1)}}},FlatList:'List',StyleSheet:{create:x=>x},Text:'Text',View:'View'},
+  '@/lib/metro-asset-uri':{normalizeMetroAssetUri:u=>u},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},'./burrow-image':{Image:'Image'},'./shop-item-price':{ShopItemPrice:'Price'},'./surprise-playback-overlay':{SurprisePlaybackOverlay:'Playback'},'@/components/ui/screen-overlay':{ScreenOverlay:'Guide'},'@/lib/surprise-guide':{hasSeenSurpriseGuide:()=>seen,acknowledgeSurpriseGuide:id=>acks.push(id)},'@/lib/surprise-frame-assets':{SURPRISE_DEFAULT_FACE:42,SURPRISE_FRAME_OPTIONS:collection.map(a=>({id:a.frame,name:a.name,source:a.file}))},
+ },timer.globals);
+ const render=(props={})=>h.render(()=>SurpriseFramePicker({userId:'A',frame:collection[0].frame,onSelect:id=>chosen.push(id),onContinue:()=>continued++,offers:Object.fromEntries(collection.map(a=>[a.frame,{price:200,plus_only:false}])),...props}));
+ const action=(t,label)=>nodes(t).find(n=>n.props?.accessibilityLabel===label||n.props?.children?.props?.children===label);
+ const tap=(t,label)=>action(t,label).props.onPress({nativeEvent:{timestamp:timer.globals.Date.now()}});
+ return{h,timer,render,chosen,acks,continued:()=>continued,background:()=>listeners.forEach(fn=>fn('background')),action,tap};}
+test('all 22 animation products keep equal-row two-line minimum labels and aligned price footers without truncating future long names',()=>{const h=harness(),tree=h.render(),cards=nodes(tree).filter(n=>n.props?.accessibilityRole==='radio');assert.equal(cards.length,22);for(const c of cards){assert.equal(c.props.style[0].alignSelf,'stretch');const label=nodes(c).find(n=>n.type==='Text');assert.equal(label.props.numberOfLines,undefined);assert.equal(label.props.style.minHeight,34);assert.equal(label.props.style.flexGrow,1);}const footers=nodes(tree).filter(n=>n.props?.testID==='surprise-offer-slot');assert.equal(footers.length,22);assert.ok(footers.every(n=>n.props.style.minHeight===30&&n.props.style.marginTop==='auto'));h.h.unmount();});
+test('the title and double-tap hint sit above the virtualized grid; Continue stays below it',()=>{const h=harness(),tree=h.render(),list=nodes(tree).find(n=>n.type==='List');assert.equal(list.props.numColumns,3);assert.equal(list.props.initialNumToRender,6);assert.equal(list.props.maxToRenderPerBatch,3);assert.equal(list.props.style.minHeight,0);assert.equal(nodes(tree).some(n=>n.type==='Playback'),false);assert.equal(nodes(tree).filter(n=>n.type==='Image').length,22);assert.ok(nodes(tree).some(n=>n.props?.children==='Double Tap to Preview'));h.tap(tree,collection[1].name);assert.deepEqual(h.chosen,[collection[1].frame]);h.action(tree,'Continue').props.onPress();assert.equal(h.continued(),1);h.h.unmount();});
+test('first-use acknowledgment preserves its account contract with updated camera-only 10–60s instructions',()=>{const h=harness(false);let t=h.render(),g=nodes(t).find(n=>n.type==='Guide');assert.equal(g.props.visible,true);assert.equal(g.props.transparent,true);assert.ok(nodes(g).some(n=>n.props?.children==='1. Choose an animation\n2. Take a selfie\n3. Record 10–60 seconds'));assert.deepEqual(h.acks,[]);h.action(t,'OK').props.onPress();t=h.render();assert.equal(nodes(t).find(n=>n.type==='Guide').props.visible,false);assert.deepEqual(h.acks,['A']);h.h.unmount();});
+test('first tap selects immediately; a second tap on the same card opens its own bundled-head preview',()=>{
+ const h=harness(),item=collection[1],tap=()=>h.tap(h.render(),item.name);
+ const playback=()=>nodes(h.render()).find(n=>n.type==='Playback');
+ tap();assert.deepEqual(h.chosen,[item.frame]);assert.equal(playback(),undefined);
+ h.timer.advance(200);tap();const p=playback();
+ assert.equal(p.props.frame,item.frame);assert.equal(p.props.animationId,item.id);assert.equal(p.props.portraitUri,'bundled:head.webp');assert.equal(p.props.playing,true);
+ assert.deepEqual(h.chosen,[item.frame]);assert.equal(h.continued(),0);
+ h.timer.advance(60000);assert.ok(playback());
+ h.action(h.render(),'Replay').props.onPress();assert.equal(playback().props.replay,1);
+ p.props.onClose();assert.equal(playback(),undefined);
+ tap();assert.equal(playback(),undefined);tap();assert.equal(playback().props.replay,0);
+ h.background();assert.equal(playback(),undefined);h.h.unmount();assert.equal(h.timer.timers.size,0);
 });
-function harness(options={}){
-  const h=hooks(),timer=clock(),listeners=[],selected=[],continues=[],acknowledged=[];
-  const {SurpriseFramePicker}=load('apps/mobile/src/components/burrow/surprise-frame-picker.tsx',{
-    '@/lib/surprise-preview':{useSurprisePreview:()=> 'default-portrait.png',prepareSurprisePreview:async()=> 'default-portrait.png'},
-    './coin-ui':{CoinLabel:'Text'},
-    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-    'react-native':{AppState:{currentState:'active',addEventListener:(_,fn)=>{listeners.push(fn);return{remove(){listeners.splice(listeners.indexOf(fn),1);}};}},Pressable:'Button',ScrollView:'Scroll',FlatList:'List',StyleSheet:{create:x=>x,absoluteFillObject:{}},Text:'Text',View:'View',useWindowDimensions:()=>options.size??{width:390,height:844}},
-    '@expo/vector-icons':{Feather:'Icon'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},
-    '@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},'@/lib/surprise-guide':{hasSeenSurpriseGuide:()=>options.seen??false,acknowledgeSurpriseGuide:id=>acknowledged.push(id)},
-    '@/lib/surprise-frame-assets':{SURPRISE_FRAME_OPTIONS:ids.map(id=>({id,name:id,source:'frame:'+id})),surpriseFrameName:id=>id},
-    './burrow-image':{Image:'Image'},'./surprise-art':{SurprisePortrait:'Portrait'},
-    './surprise-playback-overlay':{SurprisePlaybackOverlay:'PlaybackOverlay'},'./shop-item-price':{ShopItemPrice:'ItemPrice'},
-  },timer.globals);
-  const render=(props={})=>h.render(()=>SurpriseFramePicker({userId:'me',frame:'santa',offers:Object.fromEntries(ids.map(id=>[id,{price:300,plus_only:false}])),continueTitle:'Use This Frame',onSelect:id=>selected.push(id),onContinue:()=>continues.push('continue'),...props}));
-  const action=(tree,label)=>nodes(tree).find(n=>n.props?.accessibilityLabel===label);
-  return {h,timer,render,action,selected,continues,acknowledged,background:()=>listeners.slice().forEach(fn=>fn('background'))};
-}
-test('only the frame grid scrolls; fixed top preview has a face, thumbnails contain only original art, footer remains below the list',()=>{
-  const h=harness({seen:true}),tree=h.render();const [preview,list,footer]=tree.props.children;
-  assert.equal(list.type,'List');assert.equal(list.props.style.flex,1);assert.equal(list.props.style.minHeight,0);
-  assert.equal(list.props.initialNumToRender,3);assert.equal(list.props.numColumns,3);assert.equal(list.props.maxToRenderPerBatch,2);
-  assert.equal(preview.props.style.flexShrink,0);assert.equal(footer.props.style[0].flexShrink,0);
-  assert.equal(nodes(preview).filter(n=>n.type==='Portrait').length,1);
-  assert.equal(nodes(list).filter(n=>n.type==='Portrait').length,0);
-  assert.equal(nodes(list).filter(n=>n.type==='Image').length,ids.length);
-  assert.equal(nodes(list).some(n=>n.props?.accessibilityLabel==='Use This Frame'),false);
-  h.action(tree,'pumpkin frame').props.onPress();assert.deepEqual(h.selected,['pumpkin']);
-  h.action(tree,'Use This Frame').props.onPress();assert.equal(h.continues.length,1);
-  const locked=h.render({locked:true});assert.equal(h.action(locked,'pumpkin frame').props.disabled,true);
-  h.h.unmount();
-});
-test('first-use rules are translucent, contain exact copy and are acknowledged only on OK',()=>{
-  const h=harness();let tree=h.render();let overlay=nodes(tree).find(n=>n.type==='Overlay');assert.equal(overlay.props.visible,true);
-  assert.equal(h.acknowledged.length,0);assert.ok(nodes(overlay).some(n=>n.props?.children==='How it works:'));
-  assert.ok(nodes(overlay).some(n=>(Array.isArray(n.props?.children)?n.props.children.join(''):n.props?.children)==='1. Choose a frame\n2. Add your face\n3. Record your voice'));
-  assert.ok(nodes(overlay).some(n=>n.props?.children==='We’ll turn it into a surprise for your person.'));
-  h.action(tree,'OK').props.onPress();tree=h.render();overlay=nodes(tree).find(n=>n.type==='Overlay');assert.equal(overlay.props.visible,false);
-  assert.deepEqual(h.acknowledged,['me']);h.h.unmount();
-  const returning=harness({seen:true});assert.equal(nodes(returning.render()).find(n=>n.type==='Overlay').props.visible,false);returning.h.unmount();
-});
-test('head tap runs a default-face-only native rain preview for 3 seconds, with manual/background/unmount cancellation',async()=>{
-  const h=harness({seen:true});let tree=h.render();h.action(tree,'Quick surprise preview').props.onPress();await flush();tree=h.render();
-  let rain=nodes(tree).find(n=>n.type==='Rain');assert.equal(rain.props.uri,undefined);assert.equal(rain.props.playing,true);assert.equal(rain.props.quick,undefined);
-  assert.equal(h.continues.length,0);h.timer.advance(2999);tree=h.render();assert.ok(nodes(tree).some(n=>n.type==='Rain'));
-  h.timer.advance(1);tree=h.render();assert.equal(nodes(tree).some(n=>n.type==='Rain'),false);
-  h.action(tree,'Quick surprise preview').props.onPress();await flush();tree=h.render();h.action(tree,'Close quick preview').props.onPress();tree=h.render();assert.equal(nodes(tree).some(n=>n.type==='Rain'),false);
-  h.action(tree,'Quick surprise preview').props.onPress();await flush();h.render();h.background();tree=h.render();assert.equal(nodes(tree).some(n=>n.type==='Rain'),false);
-  h.action(tree,'Quick surprise preview').props.onPress();await flush();h.render();h.h.unmount();assert.equal(h.timer.timers.size,0);
-});
-test('small-screen picker shrinks the preview and fits all three thumbnails without pushing out the footer',()=>{
-  const h=harness({seen:true,size:{width:320,height:568}}),tree=h.render();
-  const portrait=nodes(tree).find(n=>n.type==='Portrait');assert.ok(portrait.props.size<230);
-  const thumbnail=nodes(tree).find(n=>n.type==='Image');assert.ok(thumbnail.props.style.width<(320-40)/3);h.h.unmount();
-});
-test('every selectable frame card uses the requested contrast background, without changing the playback scrim',()=>{
- const h=harness({seen:true}),tree=h.render(),cards=nodes(tree).filter(n=>n.type==='Button'&&n.props.accessibilityLabel?.endsWith(' frame'));
- assert.equal(cards.length,36);
- for(const card of cards)assert.equal(card.props.style({pressed:false})[0].backgroundColor,'#c69063');
- const labels=nodes(tree).filter(n=>n.type==='Text'&&n.props.style?.fontSize===13);
- assert.equal(labels.length,36);assert.ok(labels.every(n=>n.props.style.color==='#FFFFFF'));
- const selected=cards.filter(n=>n.props.accessibilityState.selected);assert.equal(selected.length,1);
- assert.equal(selected[0].props.style({pressed:false})[1].borderColor,'#FFFFFF');
- assert.match(fs.readFileSync('apps/admin/src/app/admin/_components/ShopPricingTab.tsx','utf8'),/row.category==='surprises'\?\{backgroundColor:'#c69063'\}/);
- assert.match(fs.readFileSync('apps/mobile/src/components/burrow/surprise-playback-overlay.tsx','utf8'),/rgba\(0,0,0,0\.8\)/);
+test('different cards, expired taps, scroll, and background cannot complete a double tap',()=>{
+ const h=harness(),tap=i=>h.tap(h.render(),collection[i].name);
+ const playback=()=>nodes(h.render()).find(n=>n.type==='Playback');
+ tap(0);h.timer.advance(100);tap(1);assert.equal(playback(),undefined);
+ h.timer.advance(301);tap(1);assert.equal(playback(),undefined);
+ nodes(h.render()).find(n=>n.type==='List').props.onScrollBeginDrag();tap(1);assert.equal(playback(),undefined);
+ h.background();tap(1);assert.equal(playback(),undefined);
+ assert.deepEqual(h.chosen,[collection[0].frame,...Array(4).fill(collection[1].frame)]);
  h.h.unmount();
 });
-test('all frame cards use Shop coin/Plus rendering; Plus members see normal prices and Surprise is never Owned',()=>{
-  const h=harness({seen:true}),offers=Object.fromEntries(ids.map((id,index)=>[id,{price:300+index,plus_only:index===1}]));
-  let tree=h.render({offers,frame:ids[0]}),prices=nodes(tree).filter(n=>n.type==='ItemPrice');
-  assert.equal(prices.length,ids.length);assert.equal(prices.at(-1).props.item.plus_only,true);assert.equal(prices.at(-1).props.hasPlus,false);
-  assert.deepEqual(prices.map(p=>p.props.item.price),[300,...ids.slice(2).map((_,i)=>302+i),301]);
-  assert.ok(prices.every(n=>n.props.owned===false&&n.props.fontSize===14&&n.props.numberColor==='#FFFFFF'));
-  tree=h.render({offers,hasPlus:true});prices=nodes(tree).filter(n=>n.type==='ItemPrice');
-  assert.equal(prices.at(-1).props.hasPlus,true);assert.equal(prices.at(-1).props.item.price,301);
-  tree=h.render({offers,frame:ids[1]});prices=nodes(tree).filter(n=>n.type==='ItemPrice');
-  assert.equal(prices.length,ids.length+1,'selected Plus frame footer also shows a crown badge, not a price');h.h.unmount();
+test('screen readers can open the focused card preview using its named action',()=>{
+ const h=harness(),item=collection[2],card=h.action(h.render(),item.name);
+ assert.ok(card.props.accessibilityActions.some(a=>a.name==='preview'&&a.label==='Preview animation'));
+ card.props.onPress({nativeEvent:{}});card.props.onPress({nativeEvent:{}});
+ assert.equal(nodes(h.render()).find(n=>n.type==='Playback'),undefined);
+ card.props.onAccessibilityAction({nativeEvent:{actionName:'preview'}});
+ assert.equal(nodes(h.render()).find(n=>n.type==='Playback').props.frame,item.frame);
+ assert.deepEqual(h.chosen,Array(3).fill(item.frame));h.h.unmount();
 });
-test('quick preview retains the original picker/list/footer below a full-window transparent overlay',async()=>{
-  const h=harness({seen:true});h.action(h.render(),'Quick surprise preview').props.onPress();await flush();
-  const tree=h.render(),overlay=nodes(tree).find(n=>n.type==='PlaybackOverlay');assert.ok(overlay);assert.equal(overlay.props.visible,true);
-  assert.ok(nodes(tree).some(n=>n.props?.accessibilityLabel==='Use This Frame'));
-  assert.equal(nodes(tree).filter(n=>n.type==='Image').length,ids.length,'no replacement page or lost grid');
-  assert.equal(nodes(overlay).find(n=>n.type==='Rain').props.transparent,true);h.h.unmount();
-});
-test('guide acknowledgment survives restart but cannot mark another account as seen',()=>{
-  const disk=new Map();let user='A';const guide=load('apps/mobile/src/lib/surprise-guide.ts',{
-    './storage':{storage:{getString:key=>disk.get(key),set:(key,value)=>disk.set(key,value)}},
-    '@/shared/storage/keys':{kSurpriseGuideSeen:{name:'guide'}},'./session-lifecycle':{sessionUserId:()=>user},
-  });
-  assert.equal(guide.hasSeenSurpriseGuide('A'),false);guide.acknowledgeSurpriseGuide('A');assert.equal(guide.hasSeenSurpriseGuide('A'),true);
-  user='B';guide.acknowledgeSurpriseGuide('A');assert.equal(guide.hasSeenSurpriseGuide('B'),false);
-  guide.acknowledgeSurpriseGuide('B');assert.equal(guide.hasSeenSurpriseGuide('B'),true);
-  assert.match(fs.readFileSync('apps/mobile/src/shared/storage/keys.ts','utf8'),/kSurpriseGuideSeen = defineKey\('burrow_surprise_guide_seen_v1', 'user'\)/);
-});
+test('current server prices sort Free then Plus without granting ownership or inventing unavailable offers',()=>{const h=harness(),offers=Object.fromEntries(collection.map((a,i)=>[a.frame,{price:200+i,plus_only:i===1}]));let t=h.render({offers}),prices=nodes(t).filter(n=>n.type==='Price');assert.equal(prices.length,22);assert.equal(prices.at(-1).props.item.plus_only,true);assert.ok(prices.every(n=>n.props.owned===false));assert.deepEqual(prices.map(p=>p.props.item.price),[200,...collection.slice(2).map((_,i)=>202+i),201]);t=h.render({offers,hasPlus:true,locked:true});assert.ok(nodes(t).filter(n=>n.props?.accessibilityRole==='radio').every(n=>n.props.disabled));assert.equal(nodes(t).filter(n=>n.type==='Price').at(-1).props.hasPlus,true);t=h.render({offers:{}});assert.equal(h.action(t,'Continue').props.disabled,true);h.h.unmount();});

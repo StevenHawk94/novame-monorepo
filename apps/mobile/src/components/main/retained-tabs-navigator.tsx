@@ -1,5 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Animated, Easing, PanResponder, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Animated, BackHandler, Easing, PanResponder, Platform, StyleSheet, View } from 'react-native';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import {
   createNavigatorFactory, TabRouter, useIsFocused, useNavigationBuilder,
@@ -18,6 +18,7 @@ import { uiWorkPriority } from '@/lib/ui-work-priority';
 import { markInteractionTiming } from '@/lib/interaction-timing';
 import { AnimatedTabScene } from './retained-tab-scene';
 import { getHomeEntryState, markHomeEntryAsset, revokeHomeEntryInput, subscribeHomeEntry } from '@/lib/home-entry-readiness';
+import { registerRetainedTabBack } from '@/lib/retained-tab-back';
 
 type Transition = {
   from: string; to: string; direction: 'open' | 'close'; offset: Animated.Value; width: number;
@@ -114,6 +115,7 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
   const footerHeight = homeTabBarHeight(width, insets.bottom);
 
   useLayoutEffect(()=>{
+    if(retiredGestureAnimation.current&&Platform.OS==='android')uiWorkPriority.transition('retained-exit',false);
     retiredGestureAnimation.current?.stop();retiredGestureAnimation.current=null;
     if(gestureExitFrom.current&&gestureExitFrom.current!==selected){gestureExitFrom.current=null;setSettling(false);}
   },[selected]);
@@ -150,6 +152,33 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
   }, []);
   useLayoutEffect(() => { if (!focused) touchStartX.current = null; }, [focused]);
 
+  const exitCard=useCallback((translation=0,velocity=0)=>{
+    if(!focused||!canExit)return false;
+    if(transition||settling)return true;
+    gestureExitFrom.current=selected;setSettling(true);
+    const generation=++gestureGeneration.current;
+    const remaining=width-Math.max(0,Math.min(width,translation));
+    const duration=Math.max(80,Math.min(220,remaining/Math.max(.8,velocity)));
+    const animation=Animated.timing(selectedOffset,{toValue:width,duration,easing:Easing.out(Easing.cubic),useNativeDriver:true});
+    gestureAnimation.current=animation;
+    if(Platform.OS==='android')uiWorkPriority.transition('retained-exit',true);
+    animation.start(({finished})=>{
+      if(generation!==gestureGeneration.current)return;
+      gestureAnimation.current=null;gestureExitFrom.current=null;setSettling(false);
+      if(Platform.OS==='android')uiWorkPriority.transition('retained-exit',false);
+      if(!finished||selectedRef.current!==selected)return;
+      completedGestureExit.current=selected;
+      if(hasTabBack)navigationRef.current.goBack();else navigationRef.current.navigate('index');
+    });
+    return true;
+  },[focused,canExit,transition,settling,selected,width,selectedOffset,hasTabBack]);
+  useEffect(()=>{
+    if(Platform.OS!=='android'||!focused||!canExit)return;
+    const unregister=registerRetainedTabBack(()=>exitCard());
+    const back=BackHandler.addEventListener('hardwareBackPress',()=>exitCard());
+    return()=>{unregister();back.remove();};
+  },[focused,canExit,exitCard]);
+  useEffect(()=>()=>uiWorkPriority.transition('retained-exit',false),[]);
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponderCapture: event => {
       touchStartX.current = pageTouchStartX(event);
@@ -173,25 +202,7 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
         // Finish on the native driver BEFORE changing focus. Otherwise Home's
         // focus effects/Skia idle animation restart in the middle of the exit,
         // and removing the responder can also trigger a competing snap-back.
-        gestureExitFrom.current=selected;setSettling(true);
-        const generation = ++gestureGeneration.current;
-        const remaining = width - Math.max(0, Math.min(width, g.dx));
-        const duration = Math.max(80, Math.min(220, remaining / Math.max(.8, g.vx)));
-        const animation = Animated.timing(selectedOffset, {
-          toValue: width, duration, easing: Easing.out(Easing.cubic), useNativeDriver: true,
-        });
-        gestureAnimation.current = animation;
-        animation.start(({ finished }) => {
-          if (generation !== gestureGeneration.current) return;
-          gestureAnimation.current = null;
-          gestureExitFrom.current=null;
-          setSettling(false);
-          if (!finished || selectedRef.current !== selected) return;
-          completedGestureExit.current = selected;
-          // Tab history only: deep links must not pop the authenticated stack.
-          if (hasTabBack) navigationRef.current.goBack();
-          else navigationRef.current.navigate('index');
-        });
+        exitCard(g.dx,g.vx);
       } else {
         gestureExitFrom.current=null;
         setSettling(true);
@@ -208,7 +219,7 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
       Animated.timing(selectedOffset, { toValue: 0, duration: 180, useNativeDriver: true })
         .start(() => setSettling(false));
     },
-  }), [focused, canExit, hasTabBack, transition, settling, selected, selectedOffset, width]);
+  }), [focused, canExit, hasTabBack, transition, settling, selected, selectedOffset, width,exitCard]);
 
   // Hit testing follows the native moving cover, not the JS completion
   // callback. During a close the outgoing host consumes covered taps without
@@ -247,6 +258,7 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
       const offset = offsets.current.get(route.key)!;
       const withFooter = route.name === 'index' || route.name === 'quests';
       return <AnimatedTabScene key={route.key} collapsable={false}
+        {...(Platform.OS==='android'?{androidSceneVisible:visible}:{})}
         onLayout={() => { painted.current.add(route.key); }}
         {...(top && canExit ? pan.panHandlers : {})}
         pointerEvents={outgoing && focused ? 'box-only' : route.key === destination && inputReady ? 'auto' : 'none'}

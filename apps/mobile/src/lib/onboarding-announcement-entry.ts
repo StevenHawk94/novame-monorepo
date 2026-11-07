@@ -3,6 +3,7 @@ import {storage} from './storage';
 import {kOnboardingAnnouncementPending} from '../shared/storage/keys';
 import {type Announcement} from './announcements-api';
 import {prepareLaunchNotices} from './launch-notices';
+import {clearOnboardingAnnouncementPending} from './onboarding';
 import {type ForceUpdateResult} from './force-update';
 import {sessionUserId,subscribeSessionIdentity} from './session-lifecycle';
 import {registerOverlay} from './overlay-presence';
@@ -13,7 +14,6 @@ const idle:Entry={phase:'idle',userId:null,announcement:null};
 let state=idle,generation=0,release:(()=>void)|undefined;
 const listeners=new Set<()=>void>();
 function publish(next:Entry){state=next;listeners.forEach(fn=>fn());}
-export function clearOnboardingAnnouncementPending(){storage.remove(kOnboardingAnnouncementPending.name);}
 export function closeOnboardingAnnouncement(){
  generation++;const old=release;release=undefined;publish(idle);
  // Cover disappears before another automatic popup can acquire presentation.

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AccessibilityInfo, AppState, View } from 'react-native';
+import { AccessibilityInfo, AppState, Platform, View } from 'react-native';
 import { useIsFocused } from '@react-navigation/native';
 import { Canvas, Group, ImageShader, Vertices, useCanvasRef, type SkImage } from '@shopify/react-native-skia';
 import { useDerivedValue, useFrameCallback, useSharedValue, type FrameInfo } from 'react-native-reanimated';
@@ -19,6 +19,7 @@ const mesh = bunnyRenderMesh();
 const meshWeights = bunnyMeshWeights(mesh.textures);
 const quad = [{ x: 0, y: 0 }, { x: 1189, y: 0 }, { x: 0, y: 1323 }, { x: 1189, y: 1323 }];
 const quadIndices = [0, 2, 1, 1, 2, 3];
+const sourceCanvas={x:0,y:0,width:1189,height:1323};
 async function decodeSuite(key: string): Promise<Suite> {
   const [outfit,variant]=key.split(':') as [OutfitKey,BunnyVariant];
   return prepareBunny(outfit,variant);
@@ -135,7 +136,7 @@ export function NativeOutfitBunny({ outfit, width, height, style, animated = tru
           const vertices = main ? mainVertices : layer === 'tail' ? tailVertices : layer === 'earLeft' ? leftVertices : rightVertices;
           return <Vertices key={layer} mode="triangles" vertices={vertices} textures={main ? mesh.textures : quad}
             indices={main ? mesh.indices : quadIndices}>
-            <ImageShader image={suite.images[layer]} fit="none" tx="decal" ty="decal" />
+            <ImageShader image={suite.images[layer]} fit={Platform?.OS==='android'?'fill':'none'} rect={Platform?.OS==='android'?sourceCanvas:undefined} tx="decal" ty="decal" />
           </Vertices>;
         })}
       </Group>

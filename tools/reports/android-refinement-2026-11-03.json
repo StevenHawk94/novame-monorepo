@@ -1,0 +1,214 @@
+{
+  "date": "2026-11-03",
+  "scope": "用户批准的五项本地修复、隔离原生模拟器验收；保留既有未提交修改。未迁移、部署、提交代码或发布 App。",
+  "outcome": {
+    "functional": "本轮专项功能和生命周期回归通过",
+    "performance": "Android 转场和后台读调度已优化；模拟器仍有慢帧，不能宣称全设备或真实生产完整页面稳定60fps。",
+    "release": "Android 需重新构建原生包安装，Metro/Vercel 不能更新原生动画资源；iOS 共享 JS 随后续正常客户端发布。"
+  },
+  "environment": {
+    "android": "Pixel_7 AVD / Android15 API35 google_apis arm64 / 1080x2400 density420 / 2CPU 2048MB；独立 com.burrow.app.followupqa R8 Release 包",
+    "ios": "iOS26.2 模拟器 / 独立 com.novame.followupqa；未修改 iOS native 源码，使用已有 QA native 容器替换 Release JS",
+    "host": "8GB macOS；正式性能复测时关闭另一平台模拟器，不并行构建",
+    "businessSeams": "真实页面组件、原生导航、OS权限、相机、编码、裁剪、动画和时钟；存储/账号/服务端采用本地固定测试事实，fetch 默认拒绝。没有操作真实账号上传、配对、金币、订阅或支付。"
+  },
+  "checks": {
+    "domainIsolation": {
+      "command": "pnpm test:domain-isolation",
+      "tests": 1914,
+      "passed": 1914,
+      "failed": 0,
+      "log": "/private/tmp/burrow-android-refinement-2026-11-03/domain-delivery.log"
+    },
+    "mobileTypes": {
+      "command": "pnpm --filter @novame/mobile type-check",
+      "exitCode": 0,
+      "log": "/private/tmp/burrow-android-refinement-2026-11-03/typecheck-delivery.log"
+    },
+    "catalog": {
+      "command": "node tools/sync-shop-catalog.cjs --check",
+      "exitCode": 0,
+      "release": "c5688d79be994fb85a5e288d0e9ea503c69a74b9a94c9a6e49aa4ad992792838",
+      "products": 630,
+      "active": 542
+    },
+    "diffCheck": "passed",
+    "androidReleaseBuild": {
+      "result": "assembleRelease/R8 passed",
+      "log": "/private/tmp/burrow-android-refinement-2026-11-03/gradle-final.log",
+      "nativeResource": "aapt2 最终 APK 检查四个横向 rns slide 动画资源均220ms；模拟器原 config_mediumAnimTime=400ms；最终 JS 重新 bundle 后放入同一已编译 QA native 包签名安装。"
+    },
+    "iosBundle": "Release/minify 与1018个既有素材打包、已有QA native app重新签名、安装启动通过"
+  },
+  "issues": [
+    {
+      "id": 1,
+      "problem": "Android 被配对后的通知邀请/头像",
+      "cause": "原 Promise.all 将本地 OS 检查与偏好同步绑在一起；慢同步超时后把 skip 留在 probe，可能吞掉唯一一次邀请。本人 Onboarding 上传草稿在共用头像选择器中缺少绑定账号的本地来源及完成后缓存交接。",
+      "fix": "偏好静默同步，OS单独2500ms有界检查；晚到的 promptSeen 优先，回前台清除过期许可探针；保留已授权跳过和原OS故障有界放行。自己的有效 Menu/本账号 Onboarding 文件优先并在上传确认后移入既有私有缓存；伙伴沿用图片缓存和稳定字母背景。",
+      "verification": [
+        "Pixel7 原慢偏好5秒问题复现；修复后同条件出现邀请",
+        "真实被动配对展示 -> Continue -> 邀请 -> Android系统Allow -> 九类偏好 -> Save -> 原Affection页面，没有Paywall",
+        "撤销授权的Settings引导和NotNow返回原页",
+        "iOS 本人待上传文件/伙伴测试图片同时显示；Continue -> 邀请 -> 系统Allow -> 偏好 -> Save返回；已授权再Continue直接返回",
+        "生命周期测试覆盖 Onboarding/被动/Main来源、关系撤销、切号、晚回调、超时、不重复开启"
+      ],
+      "osBoundary": "Android11无 Android13+运行时通知弹窗；已授权时不强制重问。这是OS差异，不把它误判为漏提示。"
+    },
+    {
+      "id": 2,
+      "problem": "Android 七个核心页面开关慢",
+      "cause": "普通 native-stack Android 横向card沿用OS400ms，与已有 retained tab220ms不同；整页退出叠加内部 Reanimated旧绘制保留；Memories/Release非必要入场读与转场并发。",
+      "fix": "仅Android CNG四个横向card资源220ms；beforeRemove处理整页绘制交接，被业务guard拒绝则同微任务恢复，不依赖删除路由后的transitionEnd；缓存首屏不等待，非必要刷新排入场空闲。内部300/180ms、iOS、retained tab、录制/领取/返回门禁不变。",
+      "verification": [
+        "七页各21次（每页首轮+20暖轮），共147次开启/返回，全部完成，未出现返回失效或卡死",
+        "旧同步音效审查探针会写盘，已从QA包移除；最终性能仅用清理探针后的第二轮",
+        "回归覆盖内部阶段正常转场、返回被阻止、原生删除、退出回调丢失"
+      ],
+      "performance": {
+        "completion": {
+          "startedAt": 1793720245258,
+          "completed": 147,
+          "pages": [
+            "Affection",
+            "Adventure",
+            "Surprise",
+            "Game",
+            "Release",
+            "Friends",
+            "Memories"
+          ],
+          "error": null,
+          "finishedAt": 1793720419044
+        },
+        "stats": {
+          "Affection": {
+            "warmEntrySamples": 20,
+            "medianMs": 299.0,
+            "p95Ms": 374.2,
+            "sampledFrames": 363,
+            "over20ms": 139,
+            "maxFrameMs": 100.0
+          },
+          "Adventure": {
+            "warmEntrySamples": 20,
+            "medianMs": 259.4,
+            "p95Ms": 384.5,
+            "sampledFrames": 311,
+            "over20ms": 241,
+            "maxFrameMs": 200.0
+          },
+          "Surprise": {
+            "warmEntrySamples": 20,
+            "medianMs": 143.4,
+            "p95Ms": 316.1,
+            "sampledFrames": 226,
+            "over20ms": 119,
+            "maxFrameMs": 533.3
+          },
+          "Game": {
+            "warmEntrySamples": 20,
+            "medianMs": 231.9,
+            "p95Ms": 490.2,
+            "sampledFrames": 335,
+            "over20ms": 154,
+            "maxFrameMs": 383.3
+          },
+          "Release": {
+            "warmEntrySamples": 20,
+            "medianMs": 265.7,
+            "p95Ms": 346.0,
+            "sampledFrames": 325,
+            "over20ms": 163,
+            "maxFrameMs": 150.0
+          },
+          "Friends": {
+            "warmEntrySamples": 20,
+            "medianMs": 230.2,
+            "p95Ms": 386.4,
+            "sampledFrames": 248,
+            "over20ms": 190,
+            "maxFrameMs": 150.0
+          },
+          "Memories": {
+            "warmEntrySamples": 20,
+            "medianMs": 290.9,
+            "p95Ms": 399.4,
+            "sampledFrames": 329,
+            "over20ms": 167,
+            "maxFrameMs": 116.7
+          }
+        },
+        "limitation": "Native real-page isolation on Android 15 emulator, 2 cores/2GB, host8GB. UI-thread callback values include emulator scheduling; not a physical-device 60fps certification. Old synchronous audio-audit observer removed for this run.",
+        "measurementBoundary": "Entry measures native transitionStart/End JS event receipt intervals, not tap-to-visible latency. Frame samples are UI-thread callbacks affected by emulator scheduling."
+      }
+    },
+    {
+      "id": 3,
+      "problem": "Android 三处相机前后切换失败",
+      "cause": "facing改变时同时销毁/重建CameraView；旧镜头回调和新镜头准备状态竞争。相框Camera入口原为外部系统相机，与另两处控制器不同。",
+      "fix": "Android保持CameraView实例，仅更新facing；镜头准备前阻止并发flip/快门，旧代际回调无效；重开/后台/Retry仍重建。Android相框进入同一原生CameraView，后续使用原201:290裁剪、既定JPEG尺寸画质及持久队列。iOS相机来源不变。",
+      "verification": [
+        "Surprise连续5次前后切换，每次快门恢复，拍摄确认返回成功",
+        "Plushie连续4次前后切换，拍摄编码及本地假持久受理返回成功",
+        "PhotoFrame连续4次前后切换，拍摄->原裁剪器->UseThisCrop->Save返回成功",
+        "单测iOS/Android原生回调代际、同帧快门/flip竞争、重新开启及失败重试"
+      ],
+      "limitations": "模拟器摄像头为仿真镜头；未据此证明所有OEM真实传感器，也未向生产服务端上传。"
+    },
+    {
+      "id": 4,
+      "problem": "Android Plus Daily Bonus卡片停留过久",
+      "fix": "本地可靠受理后700ms开始原300ms淡出，约1秒只撤卡片；全局金币钱包/七粒飞行/音效/触觉继续，不等待服务端。iOS旧时长不改。",
+      "verification": [
+        "Pixel7原生视频显示Claimed后卡片淡出，金币/余额继续，未重启动画",
+        "定时器/生命周期验证Android1000ms目标、iOS旧时长、磁盘拒绝重试、未知网络不反转成功、Portal交接"
+      ],
+      "timingBoundary": "1000ms是调度/动画目标；模拟器录屏和主线程调度会有额外帧延迟，不承诺所有设备精确至单毫秒。"
+    },
+    {
+      "id": 5,
+      "problem": "Adventure Starting等待/确认回跳及结尾",
+      "fix": "原持久Start任务内保存localStartedAt，立即6h/3h；独立单调显示锚点，不被普通回执加时；真实Plus/组队较短段即时一次缩短。全局Gate在启动/恢复使用既有刷新校准，最后五分钟先采用已有可信截止锚点，再single-flight轻量display校准，最多追加2/4/8秒三次重试。可信零点投影已冻结宝箱，不等待settle；服务端资格/发奖仍不变。",
+      "verification": [
+        "Pixel7和iOS均实际显示6h立即递减，3秒Start回执不重置；5秒组队按剩余÷1.5缩短且双头像保留",
+        "Pixel7和iOS实际最后8秒逐秒递减，在可信截止进入真实Treasure组件；settle保持未返回用于证明没有零点等待",
+        "单测App恢复尚未打开Adventure时校准、前台跨入最后5分钟、慢网先对齐可信锚点、有限重试/后台取消、切号/换关系丢弃旧响应、未确认Start不能伪造到达、持久锚点重启恢复",
+        "保留>10分钟加入、两条Solo不合并、个人奖励/红点/领取和经济域规则"
+      ],
+      "limitations": "真实双账号服务器整场6小时/3小时行程、云端奖励结算未操作；native模拟采用相同真实组件与本地固定事实。"
+    }
+  ],
+  "evidenceDirectory": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-refinement-2026-11-03",
+  "rawQA": "/private/tmp/burrow-android-refinement-2026-11-03",
+  "sourceSha256": {
+    "apps/mobile/plugins/with-android-card-motion.js": "ef604eded1b5a1afdee77a4b7668f92fc1a9dbe369c61f0566e31caac6826f67",
+    "apps/mobile/src/components/burrow/adventure-stage-transition.tsx": "d4e48e7be2789bc253b12e13b328f6473f8f044c0949079d7b85ca5942817be6",
+    "apps/mobile/src/components/burrow/adventure-arrival-gate.tsx": "c37e1ee9df8ff3054c07f95a6759d785579872d8c6a92375e1a31fa76319e57a",
+    "apps/mobile/src/components/burrow/adventure-progress-screen.tsx": "1f68ecd01e03df19bf660782d2ce47f43c7c066be141183d03441163359d09fc",
+    "apps/mobile/src/components/burrow/couple-journal-screen.tsx": "fc277799c759a4c3cf9efdb83f415d9f1891b3e90653dffe835667a99ffdcce9",
+    "apps/mobile/src/components/burrow/release-room-screen.tsx": "990b2486e7c02328c61b06988d04e385e37edd368d4c11e963c1a435bdc57a0f",
+    "apps/mobile/src/components/burrow/surprise-camera.tsx": "d27a234c93134cd115d0b42b1ba310c85393c712df3532d224d839cff67f8ba8",
+    "apps/mobile/src/components/burrow/room-photo.tsx": "d8d1cdb8bdd320d2083508ed9c3dc5f181bdd85d00ff56d9c1a18a72e5783d28",
+    "apps/mobile/src/components/burrow/daily-plus-bonus.tsx": "68573ac04c656f3b137287a36a26d0eeb923ae581df64f1cc040792ac5fc004e",
+    "apps/mobile/src/components/notifications/use-pairing-notification-completion.tsx": "93183d2d3106a8ef634d8ad3f72392ef46af2f3ba0c6d2855a5e702a510f5932",
+    "apps/mobile/src/lib/adventure-journal-jobs.ts": "b914b8fa15bf9fb33cb2488505d517fcd6153b1e9df6468a824f7e03f3d3b177",
+    "apps/mobile/src/lib/adventure-clock-calibration.ts": "a2c45c46a237702da42c5843c2595a8e52a124e1cc0c93de37db05dd83d0cd39",
+    "apps/mobile/src/lib/adventure-presentation-clock.ts": "d4e0cdf5c2518a3541d73161a17c0e4b540914c42ae2d640bc61ae4912e8a170",
+    "apps/mobile/src/lib/avatar-upload-queue.ts": "9e4a67ca58ab131c8e1cfba6457664c4099de78a52317e1cb23c6547917d18a6",
+    "apps/mobile/src/lib/profile-avatar-local.ts": "630bc3032787fd155f360671b3b2e67544e8f34a0580623ae190f9696944996a"
+  },
+  "limitations": [
+    "性能样本仍出现慢帧；本轮功能通过不等于所有主流实机流畅度全面验收。未连接S10或iPhone13ProMax重新测试。",
+    "QA仅独立身份/包，未重跑用户历史上所有功能或所有设备/历史版本；有限专项不称全App无Bug。",
+    "没有生产迁移、API/Admin部署、EAS构建/提交、OTA或商店发布；商店版本1.0.29未因此改变。"
+  ],
+  "cleanup": {
+    "androidStayOn": "已恢复0",
+    "androidProxy": "本轮未修改",
+    "androidEmulator": "完成后已关闭",
+    "iosNativeSource": "未修改",
+    "realAccounts": "未操作",
+    "iosQA": "测试包已终止；模拟器保持原先开机状态"
+  }
+}

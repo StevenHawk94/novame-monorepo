@@ -30,7 +30,7 @@ export async function POST(request) {
       ...(notificationVersion===2?{notification_version:2,adventure_reminder_enabled:dailyReminderEnabled===true}:{}),
       ...(notificationVersion===3?{notification_version:3,adventure_reminder_enabled:dailyReminderEnabled===true}:{}),
       adventure_version:adventureVersion===5?5:4,
-      plushie_touch_version:[1,2,3].includes(plushieTouchVersion)?plushieTouchVersion:0,
+      plushie_touch_version:[1,2,3,4].includes(plushieTouchVersion)?plushieTouchVersion:0,
     }, { onConflict: 'expo_push_token' })
     if (error) throw error
     return NextResponse.json({ success: true,notificationVersion:notificationVersion===3?3:notificationVersion===2?2:1 })

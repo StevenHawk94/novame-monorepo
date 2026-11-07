@@ -68,6 +68,8 @@ function visibleFoodPath(action:'carrot'|'leaf',step:number){
  return d+`L${point(cut,4000)}L${point(side*4000,4000)}L${point(side*4000,-2000)}Z`;
 }
 const FOOD_CLIPS={carrot:Array.from({length:19},(_,i)=>visibleFoodPath('carrot',i)),leaf:Array.from({length:19},(_,i)=>visibleFoodPath('leaf',i))};
+/** Immutable definitions for Android's clip consumer; no live state is shared. */
+export const gardenFoodClips=(action:'carrot'|'leaf'):readonly string[]=>FOOD_CLIPS[action];
 export function gardenClipPath(action:'carrot'|'leaf',ms:number){
  'worklet';return FOOD_CLIPS[action][Math.floor(Math.min(5000,Math.max(0,ms))/5000*18)];
 }

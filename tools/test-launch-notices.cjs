@@ -7,8 +7,8 @@ function launch({required=false,notice={id:'news',image_url:'https://img.invalid
  const api=load(lib+'launch-notices.ts',{
   './launch-signal-client':{fetchLaunchSignal:async options=>{calls.push('signal');const update=await(versionWait?.promise??Promise.resolve({required,message:null}));return {update,announcement:!update.required&&options.announcements?notice:null};}},
   './announcements-api':{prepareAnnouncementImage:()=>{calls.push('announcement');return noticeWait?.promise??Promise.resolve(notice);},flushAnnouncementReads:async()=>{}},
-  './auth':{getCurrentSession:async()=>{calls.push('session');return session;}},'./onboarding':{hasSeenIntro:()=>seen},
-  './onboarding-announcement-entry':{clearOnboardingAnnouncementPending:()=>calls.push('clear-first-home')},
+  './auth':{getCurrentSession:async()=>{calls.push('session');return session;}},
+  './onboarding':{hasSeenIntro:()=>seen,clearOnboardingAnnouncementPending:()=>calls.push('clear-first-home')},
   './home-entry-readiness':budget,'./session-lifecycle':{sessionUserId:()=>session?.user?.id??null,sessionEpoch:()=>1},
  },time.globals);return {api,time,calls,budget};
 }

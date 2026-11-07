@@ -5,14 +5,14 @@ const motion=load('apps/mobile/src/lib/squishy-toy-motion.ts',{'./burrow-toy-war
 const playback=load('apps/mobile/src/lib/plushie-touch-motion.ts',{'@novame/domain':domain,'./squishy-toy-motion':motion});
 const jsx=(type,props)=>({type,props});
 function find(n,type){if(!n)return;if(Array.isArray(n))return n.map(v=>find(v,type)).find(Boolean);if(n.type===type)return n;return find(n.props?.children,type);}
-function harness(){
+function harness(clipOverride){
  const h=hooks(),time=clock(),listeners={},finished=[],pauses=[];let paused=false,focused=true,tree,pulses=0,caps={availableBytes:200*1024*1024,lowMemory:false};
- const clip={version:2,durationMs:60000,touches:120,events:[[0,0,0,500,500],[60000,3,0,500,500]]};
+ const clip=clipOverride??{version:2,durationMs:60000,touches:120,events:[[0,0,0,500,500],[60000,3,0,500,500]]};
  const m=motion.createToyMotion({baseX:256,baseY:512,headWidth:200,scale:1,bounds:[0,0,512,512]});
  const {PlushieTouchPlayback}=load('apps/mobile/src/components/burrow/plushie-touch-playback.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',AppState:{addEventListener:(key,fn)=>{listeners[key]=fn;return{remove(){}};}}},
   '@react-navigation/native':{useIsFocused:()=>focused},'react-native-reanimated':{runOnUI:f=>f,runOnJS:f=>f,useReducedMotion:()=>false,useSharedValue:initial=>{const r=h.react.useRef(null);return r.current??={value:initial,modify(fn){this.value=fn(this.value);}};}},
-  '@/lib/plushie-touch-motion':playback,'@/lib/squishy-toy-motion':motion,'@/lib/burrow-art-assets':{burrowArtForItem:()=>({})},
+  '@/lib/plushie-touch-motion':playback,'@/lib/squishy-toy-motion':motion,'@/lib/burrow-art-assets':{burrowArtForItem:()=>({width:512,height:512,bounds:[0,0,512,512]})},
   '@/lib/haptics':{haptics:{touchPulse:async()=>{pulses++;}}},'@/lib/touch-note-runtime':{touchCapabilities:async()=>caps},
   '@/lib/touch-heart-motion':load('apps/mobile/src/lib/touch-heart-motion.ts'),
   './plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Meter',TouchFlyingHearts:'Flying'},
@@ -35,4 +35,14 @@ test('native memory warning/Android-capability polling only degrades Detailed to
 });
 test('system interruption pauses instead of completing or discarding the active note',()=>{
  const q=harness();q.frame(1000);q.frame(2000);q.event('change','inactive');q.render();assert.equal(q.pauses.length,1);assert.equal(q.finished.length,0);assert.equal(q.frame(90000),false);q.h.unmount();
+});
+
+test('v4 playback freezes the idle heart layer while the countdown continues, then reactivates it at the next recorded action',()=>{
+ const q=harness({version:4,durationMs:30000,touches:2,events:[[0,4,0,0,0],[10000,5,0,0,0]]});
+ const heartClock=find(q.tree,'PlushieHeartEffects').props.clock,progress=find(q.tree,'Meter').props.clock;
+ q.frame(1000);q.frame(2500);assert.equal(heartClock.value,1500);
+ q.frame(6000);assert.equal(progress.value,5000);assert.equal(heartClock.value,1500);
+ q.frame(11000);assert.equal(heartClock.value,10000);assert.equal(progress.value,10000);
+ q.pause(true);q.frame(15000);assert.equal(heartClock.value,10000);assert.equal(progress.value,10000);
+ q.h.unmount();
 });

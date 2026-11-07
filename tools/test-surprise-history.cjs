@@ -4,7 +4,7 @@ const jsx=(type,props)=>({type,props});
 const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children),...nodes(x.props?.ListFooterComponent)]:[];
 function cacheHarness(disk=new Map()){
  let user='A',identity;
- const imports={
+ const imports={react:{useSyncExternalStore:(_s,get)=>get()},'./surprise-media-cache':{pruneSurpriseMedia:async()=>{}},
   './storage':{storage:{getString:key=>disk.get(key),set:(key,value)=>disk.set(key,value)}},
   '../shared/storage/keys':{kSurpriseHistory:{keyFor:scope=>'history:'+scope}},
   './session-lifecycle':{sessionUserId:()=>user,subscribeSessionIdentity:fn=>{identity=fn;}},
@@ -22,7 +22,7 @@ function historyHarness(fetch,initial=[],cache=cacheHarness()){
   '@/lib/surprise-send-queue':{useSurpriseOutbox:()=>[],retrySurpriseSend(){},surpriseSendFailure:()=>'',canEditRejectedSurprise:()=>false},
   '@/lib/surprise-media-cache':{cachedSurpriseMedia:()=>null},
  });
- const render=()=>h.render(()=>module.SurpriseHistory({scope:'A:B:pair1',userId:'A',name:'Alex',initial,onSelect:item=>selected.push(item)}));
+ const render=()=>h.render(()=>module.SurpriseHistory({scope:'A:B:pair1',userId:'A',name:'Alex',initial,hasPlus:true,onSelect:item=>selected.push(item)}));
  const action=(tree,text)=>nodes(tree).find(node=>node.type==='Pressable'&&nodes(node.props.children).some(child=>child.type==='Text'&&child.props.children===text));
  const list=tree=>nodes(tree).find(node=>node.type==='List');
  return {h,render,action,list,calls,selected,cache,setInitial:rows=>{initial=rows;},switchAccount:()=>{epoch++;cache.changeUser('C');}};
@@ -55,7 +55,7 @@ test('history seeds cached metadata, paginates by tab and downloads no media unt
  const h=historyHarness(async(direction,before)=>({items:direction==='sent'?[item('sent','A')]:[item(before?'second':'first')],nextCursor:direction==='received'&&!before?cursor:null}),[item('cached')]);
  let tree=h.render();assert.equal(h.list(tree).props.data[0].id,'cached');await flush();tree=h.render();assert.equal(h.list(tree).props.data[0].id,'first');assert.equal(h.selected.length,0);
  const more=h.action(tree,'Load more');more.props.onPress();more.props.onPress();await flush();tree=h.render();assert.equal(h.calls.length,2);assert.deepEqual(h.calls[1],['received',cursor]);assert.equal(h.list(tree).props.data.length,2);
- const row=h.list(tree).props.renderItem({item:h.list(tree).props.data[0]});row.props.onPress();assert.equal(h.selected[0].id,h.list(tree).props.data[0].id);
+ const row=h.list(tree).props.renderItem({item:h.list(tree).props.data[0]});assert.equal(nodes(row).find(n=>n.type==='Portrait').props.transparentCenter,true,'uncached private history must show its empty frame, never a sample face');row.props.onPress();assert.equal(h.selected[0].id,h.list(tree).props.data[0].id);
  h.action(tree,'Sent').props.onPress();tree=h.render();await flush();tree=h.render();assert.equal(h.list(tree).props.data[0].id,'sent');
  h.action(tree,'Received').props.onPress();tree=h.render();assert.equal(h.list(tree).props.data.length,2);assert.equal(h.calls.length,3);h.h.unmount();
 });
@@ -133,24 +133,31 @@ test('background send returns its receipt without publishing before the outbox r
   assert.equal(body.key,'key');return{id:'receipt',wallet:{balance:700,version:2}};
  });assert.equal(result.id,'receipt');assert.equal(mutations,0);
 });
-test('rain uses a fixed particle pool with rasterized native transforms and reduced-motion fallback',async()=>{
- const parent=hooks();let active=parent,reduceCallback,memoCalls=0;const timings=[];
- class Value{constructor(value){this.value=value;}setValue(value){this.value=value;}interpolate(options){return options;}stopAnimation(fn){fn(this.value);}}
- const animation=()=>({start(){},stop(){}});
- const module=load('apps/mobile/src/components/burrow/surprise-rain.tsx',{
-  '@/lib/surprise-preview':{useSurprisePreview:()=> 'shared-composite.png'},
-  react:{memo:fn=>{memoCalls++;return fn;},useRef:(...args)=>active.react.useRef(...args),useState:(...args)=>active.react.useState(...args),useEffect:(...args)=>active.react.useEffect(...args)},
-  'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Animated:{Value,View:'AnimatedView',timing:(_value,options)=>{timings.push(options);return{kind:'nativeTiming',stop(){},start(callback){callback?.({finished:true});}};},loop:child=>{assert.equal(child.kind,'nativeTiming');return animation();}},Easing:{linear:'linear'},StyleSheet:{create:x=>x,absoluteFillObject:{}},View:'View',AccessibilityInfo:{isReduceMotionEnabled:async()=>false,addEventListener:(_event,fn)=>{reduceCallback=fn;return{remove(){}};}}},
-  './surprise-art':{SurprisePortrait:'Portrait'},
- });
- const render=props=>{active=parent;return parent.render(()=>module.SurpriseRain({frame:'santa',uri:'one-cached-face.jpg',playing:true,...props}));};
- let tree=render();tree.props.onLayout({nativeEvent:{layout:{width:390,height:844}}});tree=render();
- assert.equal(tree.props.style.backgroundColor,'transparent','the rain never replaces the real page with a brown backdrop');
- const particles=nodes(tree).filter(node=>typeof node.type==='function');assert.equal(particles.length,18);assert.equal(memoCalls,1);
- for(const face of particles){const child=hooks();active=child;const drawn=child.render(()=>face.type(face.props));assert.equal(drawn.props.renderToHardwareTextureAndroid,true);assert.equal(drawn.props.shouldRasterizeIOS,true);child.unmount();}
- assert.ok(timings.length>18);assert.ok(timings.every(options=>options.useNativeDriver===true&&options.isInteraction===false));
- for(let index=0;index<18;index++)assert.equal(timings[index*2+1].duration,(1400+(index*47%400))/.8/.7,'all modes are another 30% slower than the previous shared speed');
- tree=render({uri:undefined});assert.equal(nodes(tree).filter(node=>typeof node.type==='function').length,18);
- tree=render({playing:false});assert.equal(nodes(tree).filter(node=>typeof node.type==='function').length,18);
- await flush();active=parent;reduceCallback(true);tree=render();assert.equal(nodes(tree).filter(node=>typeof node.type==='function').length,0);assert.equal(nodes(tree).filter(node=>node.type==='Portrait').length,1);parent.unmount();
+test('rain uses one UI clock and 20 shared portraits; pause/background/focus and Reduce Motion stop it',async()=>{
+ const h=hooks();let currentHooks=h;let reduced,appChange,focus=true,callback;const active=[];
+ const motion=load('apps/mobile/src/lib/surprise-rain-motion.ts'),driver={setActive:v=>active.push(v)};
+ const {SurpriseRain}=load('apps/mobile/src/components/burrow/surprise-rain.tsx',{
+ react:{...Object.fromEntries(Object.keys(h.react).map(k=>[k,(...args)=>currentHooks.react[k](...args)])),memo:f=>f},'react/jsx-runtime':{jsx,jsxs:jsx},'@react-navigation/native':{useIsFocused:()=>focus},
+ 'react-native':{View:'View',StyleSheet:{create:x=>x,absoluteFillObject:{}},AppState:{currentState:'active',addEventListener:(_,fn)=>{appChange=fn;return{remove(){}};}},AccessibilityInfo:{isReduceMotionEnabled:async()=>false,addEventListener:(_,fn)=>{reduced=fn;return{remove(){}};}}},
+ '@shopify/react-native-skia':{Canvas:'Canvas',Group:'Group',Image:'SkImage',useImage:()=> 'shared-native-bitmap'},
+ 'react-native-reanimated':{useDerivedValue:f=>({value:f()}),__esModule:true,default:{View:'Animated'},useAnimatedStyle:f=>f(),useFrameCallback:fn=>{callback=fn;return driver;},useSharedValue:v=>{const r=currentHooks.react.useRef();return r.current??(r.current={value:v});}},
+ './surprise-art':{SurprisePortrait:'Portrait'},'@/lib/surprise-preview':{useSurprisePreview:()=> 'shared.png'},'@/lib/surprise-rain-motion':motion});
+ const render=p=>h.render(()=>SurpriseRain({frame:'santa',playing:true,animationId:0,...p}));let tree=render();tree.props.onLayout({nativeEvent:{layout:{width:390,height:844}}});tree=render();
+ let canvas=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='FallingCanvas');const child=hooks();
+ const draw=()=>{currentHooks=child;const t=child.render(()=>canvas.type(canvas.props));currentHooks=h;return t;};let layer=draw();assert.equal(nodes(layer).filter(n=>typeof n.type==='function').length,20);assert.equal(active.at(-1),true);
+ callback({timestamp:100});callback({timestamp:116});tree=render({playing:false});canvas=nodes(tree).find(n=>n.type?.name==='FallingCanvas');draw();assert.equal(active.at(-1),false);
+ appChange('background');tree=render();canvas=nodes(tree).find(n=>n.type?.name==='FallingCanvas');draw();assert.equal(active.at(-1),false);appChange('active');tree=render();canvas=nodes(tree).find(n=>n.type?.name==='FallingCanvas');draw();assert.equal(active.at(-1),true);
+ focus=false;tree=render();canvas=nodes(tree).find(n=>n.type?.name==='FallingCanvas');draw();assert.equal(active.at(-1),false);focus=true;render();await flush();reduced(true);tree=render();child.unmount();assert.equal(active.at(-1),false);assert.equal(nodes(tree).filter(n=>n.type==='Portrait').length,1);h.unmount();assert.equal(active.at(-1),false);
+});
+test('rain phases remain uniformly distributed for a full minute with bounded varying speed, never synchronized waves',()=>{
+ const {SURPRISE_RAIN_COUNT,SURPRISE_RAIN_PERIOD,surpriseRainProgress}=load('apps/mobile/src/lib/surprise-rain-motion.ts');assert.equal(SURPRISE_RAIN_COUNT,20);
+ for(let time=0;time<=60000;time+=31){const values=Array.from({length:20},(_,i)=>surpriseRainProgress(time,i).travel).sort((a,b)=>a-b);
+ const gaps=values.map((v,i)=>(i===19?values[0]+1:values[i+1])-v);assert.ok(Math.max(...gaps)<.09);assert.ok(Math.min(...gaps)>.01);}
+});
+
+test('serialized rain worklet has no uncaptured default-parameter constant on the native UI runtime',()=>{
+ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),{createRequire}=require('node:module');const local={paths:[path.resolve('apps/mobile')]},r=createRequire(require.resolve('babel-preset-expo',local)),file=path.resolve('apps/mobile/src/lib/surprise-rain-motion.ts');
+ const {code}=r('@babel/core').transformSync(fs.readFileSync(file,'utf8'),{filename:file,configFile:false,babelrc:false,plugins:[require.resolve('react-native-worklets/plugin',local),r.resolve('@babel/plugin-transform-typescript'),r.resolve('@babel/plugin-transform-modules-commonjs')]});
+ const mod={exports:{}};vm.runInNewContext(code,{module:mod,exports:mod.exports,global:{Error}});const fn=mod.exports.surpriseRainProgress,native=vm.runInNewContext('('+fn.__initData.code+')');
+ for(const t of [0,17,30000])for(let i=0;i<20;i++)assert.equal(native.call({__closure:fn.__closure},t,i).travel,fn(t,i).travel);
 });

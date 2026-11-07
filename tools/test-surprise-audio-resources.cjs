@@ -2,14 +2,15 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,hooks,deferred,flush}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props,key)=>({type,props,key});
 function harness(options={}){
- const owner=hooks(),slots=new Map(),calls={players:[],recorders:0,polls:0,releases:0},status={isLoaded:true,playing:false,currentTime:0,duration:12};
+ const owner=hooks(),slots=new Map(),calls={players:[],recorders:0,polls:0,releases:0,order:[]},status={isLoaded:true,playing:false,currentTime:0,duration:12},listeners=new Set();
+ const nativePlayer=id=>({id,pause(){},get currentStatus(){calls.order.push('snapshot');return status;},addListener(_name,fn){calls.order.push('listen');listeners.add(fn);return{remove(){listeners.delete(fn);}};}});
  let active,finished=0;const recorder={prepareToRecordAsync:async()=>{},record(){},stop:()=>options.stop?.()??Promise.resolve(),getStatus:()=>({isRecording:false,durationMillis:0}),uri:'record.m4a'};
  const api=load('apps/mobile/src/components/burrow/surprise-audio-resources.tsx',{
   react:owner.react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'Fragment'},
   'expo-audio':{RecordingPresets:{HIGH_QUALITY:{}},
    useAudioRecorder:(_options,listener)=>{active.react.useMemo(()=>{calls.recorders++;return null;},[]);active.react.useEffect(()=>()=>calls.releases++,[]);recorder.finish=()=>listener({isFinished:true});return recorder;},
    useAudioRecorderState:()=>{calls.polls++;return{isRecording:false,durationMillis:0};},
-   useAudioPlayer:source=>active.react.useMemo(()=>{calls.players.push(source);return{id:source,pause(){}};},[]),
+   useAudioPlayer:source=>active.react.useMemo(()=>{calls.players.push(source);return nativePlayer(source);},[]),
    useAudioPlayerStatus:()=>status,
   },
  });
@@ -30,7 +31,7 @@ function harness(options={}){
   const value=owner.render(()=>api.useSurpriseAudioResources(recording,source,lease,()=>finished++));
   const [record,player]=value.resources.props.children;host(record,'record');host(player,'player');return value;
  };
- return{render,calls,status,recorder,finished:()=>finished,unmount(){owner.unmount();remove('record');remove('player');}};
+ return{render,calls,status,recorder,nativePlayer,emit:audio=>listeners.forEach(fn=>fn(audio)),finished:()=>finished,unmount(){owner.unmount();remove('record');remove('player');}};
 }
 test('frame selection/history create zero native audio objects and zero recorder polls',()=>{
  const h=harness();for(let i=0;i<8;i++){const value=h.render();assert.equal(value.player,null);assert.equal(value.recording.isRecording,false);}
@@ -43,8 +44,14 @@ test('recorder has a stage-local lifetime and keeps the native finish callback; 
  h.render(true);assert.equal(h.calls.recorders,2);h.unmount();
 });
 test('prepared receive reuses its existing player, never creates a null-source fallback or recorder',()=>{
- const h=harness(),lease={id:'warm',pause(){}};h.render(false,'warm.m4a',lease);const value=h.render(false,'warm.m4a',lease);
+ const h=harness(),lease=h.nativePlayer('warm');h.render(false,'warm.m4a',lease);const value=h.render(false,'warm.m4a',lease);
  assert.equal(value.player,lease);assert.equal(value.audio,h.status);assert.equal(h.calls.players.length,0);assert.equal(h.calls.recorders,0);h.unmount();
+});
+test('native status attaches before its initial read; late events from an old source cannot overwrite current playback',()=>{
+ const h=harness();h.render(false,'first');assert.deepEqual(h.calls.order.slice(0,2),['listen','snapshot']);
+ const ready={...h.status,playing:true,currentTime:2};h.emit(ready);assert.equal(h.render(false,'first').audio,ready);
+ h.render(false,'second');assert.equal(h.render(false,'second').player.id,'second');
+ h.unmount();assert.doesNotThrow(()=>h.emit({...ready,currentTime:3}));
 });
 test('source changes cannot expose the previous player or EOF status for even one render',()=>{
  const h=harness();h.render(false,'first');let value=h.render(false,'first');assert.equal(value.player.id,'first');
