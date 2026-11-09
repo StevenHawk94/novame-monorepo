@@ -1,0 +1,243 @@
+{
+  "date": "2026-11-08",
+  "version": "1.0.32",
+  "status": "complete",
+  "authority": "User requested Vercel, iOS EAS Build/Submit and Android AAB; separately authorized limited migration320 via call_ee909cec6f684996895edcbb4fcdfb1b. No App Review/public release/Google Play upload.",
+  "sourceTraceability": "Reviewed uncommitted source snapshot, EAS_NO_VCS explicit repository root. Original Metro workspace kept at registered1.0.31. No Git commit requested/performed.",
+  "validation": {
+    "domainPassed": 2230,
+    "domainFailed": 0,
+    "mobileTypecheck": "passed; original and isolated release source",
+    "catalogCheck": "passed; release580 supported,675 catalogrecords,540active core",
+    "isolated320Passed": 5,
+    "archive": {
+      "ios": {
+        "files": 2792,
+        "resolvedAssetReferences": 2395,
+        "bytes": 73042794,
+        "version": "1.0.32",
+        "rootIgnoreApplied": true,
+        "secretsAndLocalOutputsExcluded": true,
+        "customNativeModulesIncluded": true,
+        "sourceManifest": "a1e25c1fdbdcc46f4387a0bc2428e9f92f6f1886f09886a5604e33da5f41c936"
+      },
+      "android": {
+        "files": 2792,
+        "resolvedAssetReferences": 2395,
+        "bytes": 73042792,
+        "version": "1.0.32",
+        "rootIgnoreApplied": true,
+        "secretsAndLocalOutputsExcluded": true,
+        "customNativeModulesIncluded": true,
+        "sourceManifest": "3c084c922aa93f1084a48f175e6cde696cf93448c3342aa12366045c8eccb32e"
+      }
+    },
+    "limits": "Cloud builds verify native compilation, not a new full simulator/real-device or real-payment audit. Historical snapshot-only tests requiring Git/dependency fixtures are not represented as a clean full aggregate; actual implementation aggregate ran in original repository.",
+    "androidRetry": {
+      "failedBuild": "39d7ac39-26cc-4472-b6ed-0b2e429d8c4f",
+      "versionCode": 20,
+      "cause": "Linux could not resolve NFD Brown Cafe reference to NFC archive filename; fixed require-path normalization only, product metadata/fingerprint unchanged. Archive verifier now compares exact directory strings, catching Unicode/case mismatches on macOS too.",
+      "iosSourceNote": "iOS62 originalNFD references resolve on macOS; Android retry adds only canonical equivalent paths for same asset bytes."
+    },
+    "actual-ipa-verification": {
+      "version": "1.0.32",
+      "build": "62",
+      "bundleIdentifier": "com.novame.app",
+      "platforms": [
+        "iPhoneOS"
+      ],
+      "nativeAppExtensions": 0,
+      "widgetExtensionAbsent": true,
+      "nativeClassesPresent": {
+        "CoinHapticsModule": true,
+        "MonsterAudioModule": true,
+        "WidgetSyncModule": true,
+        "SurpriseHeadModule": true
+      },
+      "primaryIcon": {
+        "CFBundleIconFiles": [
+          "AppIcon60x60"
+        ],
+        "CFBundleIconName": "AppIcon"
+      },
+      "iconPath": "Payload/Burrow.app/AppIcon60x60@2x.png",
+      "ipaBytes": 98963642,
+      "ipaSha256": "a4f46287f754748bfa83a9bb40f555a306bff0a4daa3a3f3f573fecfcecaba06",
+      "bundledModels": [
+        {
+          "file": "face_landmarker.task",
+          "bytes": 3758596
+        },
+        {
+          "file": "selfie_multiclass.tflite",
+          "bytes": 16371837
+        }
+      ]
+    },
+    "actual-aab-verification": {
+      "version": "1.0.32",
+      "versionCode": 21,
+      "package": "com.burrow.app",
+      "artifactType": "signed AAB",
+      "bytes": 212269901,
+      "sha256": "1f58eeef8fb40d654bbacb429c1c585ba38af24d94c92f59cb7caff5cd9fb070",
+      "widgetProviderAbsent": true,
+      "predictiveBackDisabled": true,
+      "nativeClassesPresent": {
+        "AndroidActivityModule": true,
+        "AndroidSceneModule": true,
+        "CoinHapticsModule": true,
+        "MonsterAudioModule": true,
+        "SurpriseHeadModule": true
+      },
+      "r8ClassNamesResolvedThroughMapping": true,
+      "nativeExportNamesPresent": {
+        "BurrowAndroidActivity": true,
+        "BurrowAndroidScene": true,
+        "CoinHaptics": true,
+        "MonsterAudio": true
+      },
+      "actualNativeSlideDurationsMs": {
+        "rns_slide_in_from_left": 220,
+        "rns_slide_in_from_right": 220,
+        "rns_slide_out_to_left": 220,
+        "rns_slide_out_to_right": 220
+      }
+    }
+  },
+  "migration": {
+    "number": 320,
+    "registeredProducts": 580,
+    "protectedSets": 187,
+    "protectedDataUnchanged": true,
+    "functionsUnchanged": true,
+    "permissionsUnchanged": true,
+    "sqlSha256": "9d2968f0b589dd1d704164e4a63695f7a8af75015ca99733583ff368cf92a479",
+    "release": "ea30da0c0da350d88288130359e1a152bfe2d1ddab91666abe9ca5beb0c22ece"
+  },
+  "vercel": {
+    "api": {
+      "id": "dpl_6EwGy7yCXykybA91HW2y9Q9Ckwa8",
+      "url": "novame-monorepo-c1fw6xvbc-soulsayit.vercel.app",
+      "verifiedFiles": 302,
+      "changed": [
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://api.soulsayit.com",
+      "checks": [
+        {
+          "endpoint": "/api/vnext/bootstrap",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/vnext/command",
+          "status": 401
+        },
+        {
+          "endpoint": "/api/update-profile",
+          "status": 401
+        }
+      ],
+      "unchangedCronCount": 10,
+      "verifiedAt": "2026-11-08T14:11:31.767Z"
+    },
+    "admin": {
+      "id": "dpl_B65iYqx68L3WpUQnaSzhZwjjYknf",
+      "url": "novame-monorepo-admin-6gbsg890a-soulsayit.vercel.app",
+      "verifiedFiles": 1041,
+      "changed": [
+        "apps/admin/public/shop-art/020bb4c6fbd6e160fbc257b8.webp",
+        "apps/admin/public/shop-art/069f52ab342109da2b6a7474.webp",
+        "apps/admin/public/shop-art/08c4f5cecebbe967f09f8e2d.webp",
+        "apps/admin/public/shop-art/1366e1093e7819a795e39ebb.webp",
+        "apps/admin/public/shop-art/163c4550591fdb23b2c67504.webp",
+        "apps/admin/public/shop-art/1d36dae35b62670913ec8042.webp",
+        "apps/admin/public/shop-art/24daca42bfcbe08bbfb562da.webp",
+        "apps/admin/public/shop-art/259e1bffc2cf9e7fbee0436f.webp",
+        "apps/admin/public/shop-art/298d9707d3d8fedd355034a0.webp",
+        "apps/admin/public/shop-art/2bcb2f7ae46356627ba3b7fd.webp",
+        "apps/admin/public/shop-art/31314c47c426016cf658f5ed.webp",
+        "apps/admin/public/shop-art/3d0838ccebcc1a261dafe29e.webp",
+        "apps/admin/public/shop-art/40939a2e183ecfdb46d04bec.webp",
+        "apps/admin/public/shop-art/4312048c7270024bbd8fd1e6.webp",
+        "apps/admin/public/shop-art/504d7372a53882d3ee16a89c.webp",
+        "apps/admin/public/shop-art/5b31e48e7801f1d9e850cf78.webp",
+        "apps/admin/public/shop-art/5e399ff90cf91edb122f2bd6.webp",
+        "apps/admin/public/shop-art/61034dda704577c96cab2443.webp",
+        "apps/admin/public/shop-art/6b89cbae52fa8a2c7695efc2.webp",
+        "apps/admin/public/shop-art/809ba5e453a7aec88d421981.webp",
+        "apps/admin/public/shop-art/845d204a9ed4cc68e8aaa46d.webp",
+        "apps/admin/public/shop-art/84d972c924e5e1f435efcb07.webp",
+        "apps/admin/public/shop-art/86f40f2108f0cb27064e6388.webp",
+        "apps/admin/public/shop-art/91cd0bbf47f15f386321ca9f.webp",
+        "apps/admin/public/shop-art/982d18d0d196b32268df2bd2.webp",
+        "apps/admin/public/shop-art/9b94433eccda6a73d01af552.webp",
+        "apps/admin/public/shop-art/9f1292b0244f1518f6ab8973.webp",
+        "apps/admin/public/shop-art/a25f5308f101f17013956e90.webp",
+        "apps/admin/public/shop-art/a940175c228fa3e0098471a1.webp",
+        "apps/admin/public/shop-art/ada425a96c41c34c27118cfd.webp",
+        "apps/admin/public/shop-art/ba19c456966f636bf66b2957.webp",
+        "apps/admin/public/shop-art/ba3d9a3533f8f7bb1cd3f8e0.webp",
+        "apps/admin/public/shop-art/bb43fa6a0d3827e815158ec1.webp",
+        "apps/admin/public/shop-art/bc342be086a9dc4c53b0453b.webp",
+        "apps/admin/public/shop-art/c1c7b994b10661a45dcd4943.webp",
+        "apps/admin/public/shop-art/c7de3eaeda3dd6fcf00e3754.webp",
+        "apps/admin/public/shop-art/c8f849b64358b6dcc9f4e29b.webp",
+        "apps/admin/public/shop-art/ce03368db8fe375b19c29643.webp",
+        "apps/admin/public/shop-art/ddce5d1cc060c57d6f2c1d68.webp",
+        "apps/admin/public/shop-art/de5fd6a4b3532998a015f8ab.webp",
+        "apps/admin/public/shop-art/e7892dc5415e6da9524c74b0.webp",
+        "apps/admin/public/shop-art/ed09b040a0794d745573d520.webp",
+        "apps/admin/public/shop-art/f660ff8badb141fee4873793.webp",
+        "apps/admin/public/shop-art/f6e55b07663bb73c34d36eb2.webp",
+        "apps/admin/public/shop-art/fd768125ed02f1386bb954e4.webp",
+        "apps/admin/src/generated/shop-art.json",
+        "packages/domain/src/generated/shop-catalog-release.json"
+      ],
+      "domain": "https://novame-monorepo-admin.vercel.app",
+      "checks": [
+        {
+          "endpoint": "/admin/login",
+          "status": 200
+        }
+      ],
+      "verifiedAt": "2026-11-08T14:11:32.844Z"
+    }
+  },
+  "release": {
+    "ios": {
+      "id": "ddc97c55-3558-4f41-8bfb-111e66f56851",
+      "version": "1.0.32",
+      "build": "62",
+      "status": "FINISHED",
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/ddc97c55-3558-4f41-8bfb-111e66f56851",
+      "artifactUrl": "https://expo.dev/artifacts/eas/maySmwy0Gi3CM0UNBBwcc3eE89cMuBg6uV3nfUxs7B8.ipa",
+      "error": null
+    },
+    "appleSubmission": [
+      {
+        "id": "c6860cb2-b1c7-445b-9d66-a3f1dddf07b4",
+        "status": "FINISHED",
+        "boundBuild": "ddc97c55-3558-4f41-8bfb-111e66f56851",
+        "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/submissions/c6860cb2-b1c7-445b-9d66-a3f1dddf07b4",
+        "error": null
+      }
+    ],
+    "android": {
+      "id": "2724b107-d6d2-4f32-a271-1bc1fa0c5329",
+      "version": "1.0.32",
+      "build": "21",
+      "status": "FINISHED",
+      "url": "https://expo.dev/accounts/stevenhawk2333/projects/novame-mobile/builds/2724b107-d6d2-4f32-a271-1bc1fa0c5329",
+      "artifactUrl": "https://expo.dev/artifacts/eas/Of9kgiAtTMrKdNlHpG-KgyIze96mivHA106-eAMTc8Q.aab",
+      "error": null
+    },
+    "appleAppReview": false,
+    "publicRelease": false,
+    "googlePlaySubmission": false
+  },
+  "evidenceRoot": "/private/tmp/burrow-release132.20261108",
+  "document": "docs/burrow-development-standards.md v1.156",
+  "observedAt": "2026-11-08T14:44:04.395147+00:00",
+  "completedAt": "2026-11-08T14:44:04.395147+00:00"
+}

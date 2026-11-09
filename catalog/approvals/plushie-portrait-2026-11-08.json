@@ -1,0 +1,2364 @@
+{
+  "date": "2026-11-08",
+  "confirmation": "User approved 2:3 canvas, unchanged cabinet centre-seat placement, top headroom and 5–10% enlargement of the five explicitly named styles. No price, Plus, product identity or business changes.",
+  "canvas": [
+    512,
+    768
+  ],
+  "surfaceAnchor": [
+    256,
+    672
+  ],
+  "enlarged": [
+    "Bunny Babe",
+    "Chaos Chef",
+    "Snow Day",
+    "Royal Prince",
+    "Purple Witch"
+  ],
+  "rows": [
+    {
+      "id": "burrow_art_couple_dolls_03",
+      "title": "Ballerina",
+      "file": "burrow-webp/room decoration/plushie/Ballerina.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Ballerina.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          115,
+          15,
+          398,
+          436
+        ],
+        "photoBounds": [
+          181,
+          102,
+          331,
+          246
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Ballerina.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          115,
+          271,
+          398,
+          692
+        ],
+        "photoBounds": [
+          181,
+          358,
+          331,
+          502
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "e7f7de5ca6d0ba542e389be089ea3b453436857aad001fc73d79ad5d54f7688a",
+      "sha256": "ed09b040a0794d745573d5204a1f894fef1ccc71c6f78d9e433c8df5cb310b0f",
+      "beforeAlphaSha256": "f242a87812b2374fe310a509b112e6894976f6fe8ef38549368a160e82584e4a",
+      "beforeOpaqueSha256": "d90b95aa815ba90362413e95204a22acefaba4120f38f2f2affbd3c5bc7908ab"
+    },
+    {
+      "id": "burrow_art_couple_dolls_05",
+      "title": "Bunny Babe",
+      "file": "burrow-webp/room decoration/plushie/Bunny Babe.webp",
+      "scale": 1.075,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Bunny Babe.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          113,
+          15,
+          400,
+          462
+        ],
+        "photoBounds": [
+          179,
+          123,
+          333,
+          270
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Bunny Babe.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          102,
+          241,
+          411,
+          722
+        ],
+        "photoBounds": [
+          174,
+          358,
+          340,
+          515
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "73ce273159da78e8285ffbce71d67be7074da16e5c013d276b0cf8febdb63fef",
+      "sha256": "9f1292b0244f1518f6ab8973e366a235e3d2e64acf9241c1406fb7fc1e39826a",
+      "beforeAlphaSha256": "cd3c8ed06180209ba15d9e3a532aabfcf1dbb8db471466af2a8c016aa803f337",
+      "beforeOpaqueSha256": "3800c3d8c4b88efaab0fd700270846892e978bea916e5826bc9ae519b37ed70b"
+    },
+    {
+      "id": "burrow_art_couple_dolls_06",
+      "title": "Cheerleader",
+      "file": "burrow-webp/room decoration/plushie/Cheerleader.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Cheerleader.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          73,
+          15,
+          439,
+          458
+        ],
+        "photoBounds": [
+          164,
+          68,
+          348,
+          241
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Cheerleader.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          73,
+          271,
+          439,
+          714
+        ],
+        "photoBounds": [
+          164,
+          324,
+          348,
+          497
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "9d8a2882fef454f9f0073bb4f17cc165986d4792102ad896649d2807ee37d1ab",
+      "sha256": "c7de3eaeda3dd6fcf00e3754aa367e0a6bc46fe718f1f505d97ee5001df3ca6f",
+      "beforeAlphaSha256": "536b24f009504db2eeb330482ef9e528d540193f2e6b7d7d14e30a70c188e96d",
+      "beforeOpaqueSha256": "ddccaa56937d7bec86c55f0d4d9b7bf175e679fd6cf2b3c9cfd07dea35dfe6cd"
+    },
+    {
+      "id": "burrow_art_couple_dolls_07",
+      "title": "Cowboy",
+      "file": "burrow-webp/room decoration/plushie/Cowboy.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Cowboy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          101,
+          16,
+          412,
+          474
+        ],
+        "photoBounds": [
+          167,
+          116,
+          347,
+          259
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Cowboy.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          101,
+          272,
+          412,
+          730
+        ],
+        "photoBounds": [
+          167,
+          372,
+          347,
+          515
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "eda31450adae340efcf8bf7dc8773780c700e0ac6008dcf1a7290fcbeb3f1da6",
+      "sha256": "08c4f5cecebbe967f09f8e2de00653e97c749ddab1f3c0620f8faa57deeb120e",
+      "beforeAlphaSha256": "353949da60bccbb1b580da8ea0f167cf8ad4a00d21ddd8acddc7aff42019c67a",
+      "beforeOpaqueSha256": "4043ff63ef1310d4e4e83f5ba656a3cf8aa88c2a706ae019656d006df8dfbc22"
+    },
+    {
+      "id": "burrow_art_couple_dolls_08",
+      "title": "Cowgirl",
+      "file": "burrow-webp/room decoration/plushie/Cowgirl.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Cowgirl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          101,
+          16,
+          411,
+          457
+        ],
+        "photoBounds": [
+          150,
+          104,
+          339,
+          304
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Cowgirl.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          101,
+          272,
+          411,
+          713
+        ],
+        "photoBounds": [
+          150,
+          360,
+          339,
+          560
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "8096b308c2673f0b1830d3f98d573f674ffaf625ab787592e4b7b6741ee11b3e",
+      "sha256": "86f40f2108f0cb27064e63882957950ad771820d84c001bcaff37b14dd3a3b45",
+      "beforeAlphaSha256": "c5fb5d58891d96e6168ad6d23459e0d54c03d8d5a04c47e5dffd91e817ed9ca7",
+      "beforeOpaqueSha256": "c34945d1f08a30c7ecaa2d901a966f261f83542caf1eae95ce480b2094472ba4"
+    },
+    {
+      "id": "burrow_art_couple_dolls_09",
+      "title": "Disco Queen",
+      "file": "burrow-webp/room decoration/plushie/Disco Queen.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Disco Queen.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          86,
+          15,
+          427,
+          466
+        ],
+        "photoBounds": [
+          167,
+          90,
+          346,
+          254
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Disco Queen.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          86,
+          271,
+          427,
+          722
+        ],
+        "photoBounds": [
+          167,
+          346,
+          346,
+          510
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "3ed8d276f3c4117379d00122c925ee3be55092ee945223ee649db94cdf4e7f88",
+      "sha256": "40939a2e183ecfdb46d04bec832c2c3e43f5861efd2b3996654a80436350135d",
+      "beforeAlphaSha256": "111815a62370829fc8df3b63e385ba628404738aebb461355f90accb7337c401",
+      "beforeOpaqueSha256": "79ed9dbbeab40b9a1fdf1863f5763f599871d594928cc674512aa2335bc91024"
+    },
+    {
+      "id": "burrow_art_couple_dolls_10",
+      "title": "Farm Girl",
+      "file": "burrow-webp/room decoration/plushie/Farm Girl.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Farm Girl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          94,
+          15,
+          419,
+          442
+        ],
+        "photoBounds": [
+          178,
+          87,
+          335,
+          239
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Farm Girl.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          94,
+          271,
+          419,
+          698
+        ],
+        "photoBounds": [
+          178,
+          343,
+          335,
+          495
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "0eb99c383f1f74aafd2ce739e45fd9697410bf2a62daca43640b698762e0a6d6",
+      "sha256": "9b94433eccda6a73d01af552925dda59401861ce7d1b2dc6e220b43ac36431a0",
+      "beforeAlphaSha256": "19375357aaf95d1c0f384125d931e366b184c2dab2ce44df3a942c6e620e8510",
+      "beforeOpaqueSha256": "9b4c54d5bee7c4169204b38332ac7112cbee6ee5d8db2409bdaf998640dc9e47"
+    },
+    {
+      "id": "burrow_art_couple_dolls_11",
+      "title": "Festival Girl",
+      "file": "burrow-webp/room decoration/plushie/Festival Girl.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Festival Girl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          75,
+          16,
+          437,
+          484
+        ],
+        "photoBounds": [
+          168,
+          70,
+          343,
+          238
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Festival Girl.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          75,
+          272,
+          437,
+          740
+        ],
+        "photoBounds": [
+          168,
+          326,
+          343,
+          494
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "232306f7fc342ed02e996dc4a462f3c743056aae5ea5d166174ee2aea3801d0c",
+      "sha256": "f660ff8badb141fee4873793274fdf90f96f437ea2eef664a06b1c05ed2eb0c9",
+      "beforeAlphaSha256": "e589772e58ca4e6c1d2785094bc0afe4a7ccfacdf6b3b662307d041f14d3063c",
+      "beforeOpaqueSha256": "7ac3e76f222160eaeaed09662dc5269b7706ea6c155422d01e45d60f54967829"
+    },
+    {
+      "id": "burrow_art_couple_dolls_12",
+      "title": "Fitness Coach",
+      "file": "burrow-webp/room decoration/plushie/Fitness Coach.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Fitness Coach.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          129,
+          15,
+          382,
+          458
+        ],
+        "photoBounds": [
+          165,
+          99,
+          347,
+          255
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Fitness Coach.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          129,
+          271,
+          382,
+          714
+        ],
+        "photoBounds": [
+          165,
+          355,
+          347,
+          511
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "0919ec1e638868668447bd39ee09e4b15371fc347a7132314db495c76d384e65",
+      "sha256": "6b89cbae52fa8a2c7695efc243344432354d42356ee5a3e1745d541af35fcc74",
+      "beforeAlphaSha256": "41aa8b17a1fbc245f9a3c6419c0bbcd531599dfc30d65ab2f6b325f7c80e53bc",
+      "beforeOpaqueSha256": "c6993e6cfff74ef466409729044a53b842f1e8a64418ffe803b76a5e0f6d8e05"
+    },
+    {
+      "id": "burrow_art_couple_dolls_14",
+      "title": "Gym Bro",
+      "file": "burrow-webp/room decoration/plushie/26_Gym_Bro.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/26_Gym_Bro.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          128,
+          15,
+          379,
+          454
+        ],
+        "photoBounds": [
+          167,
+          83,
+          344,
+          244
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/26_Gym_Bro.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          128,
+          271,
+          379,
+          710
+        ],
+        "photoBounds": [
+          167,
+          339,
+          344,
+          500
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "ab7473f597db669b2a53ea02e1728cdde31384ce374206957ed32e15d3225ed6",
+      "sha256": "845d204a9ed4cc68e8aaa46dd6201bfce858a63567e9344facba37efbfea7b33",
+      "beforeAlphaSha256": "6b984eb5b430d9102315b4881446a84ade1e86add9cc9157637f6158a0fbd6d0",
+      "beforeOpaqueSha256": "b26835ccaf76bf7dc8fb5975ec0618bf950b0cb9a100bd1d6ec97793c5a6cc8b"
+    },
+    {
+      "id": "burrow_art_couple_dolls_15",
+      "title": "Heart Boxers",
+      "file": "burrow-webp/room decoration/plushie/Heart Boxers.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Heart Boxers.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          113,
+          16,
+          400,
+          481
+        ],
+        "photoBounds": [
+          154,
+          104,
+          352,
+          267
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Heart Boxers.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          113,
+          272,
+          400,
+          737
+        ],
+        "photoBounds": [
+          154,
+          360,
+          352,
+          523
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "af9c056658e38f137712872168885f872374e625766e0db7910f8e96b8a695ae",
+      "sha256": "259e1bffc2cf9e7fbee0436fba3d5662793a7d93dec131befd7238d69d47993a",
+      "beforeAlphaSha256": "86af23415df36a419f137d1f77e96349bf859ea1f7c9dd3151ac14c7efe742a7",
+      "beforeOpaqueSha256": "377d4f964ffac40fe31f0608b2d1f63cf9a8e69bfc9c0fb45df8ef790abe15c3"
+    },
+    {
+      "id": "burrow_art_couple_dolls_16",
+      "title": "Lingerie Babe",
+      "file": "burrow-webp/room decoration/plushie/Lingerie Babe.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Lingerie Babe.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          104,
+          15,
+          409,
+          459
+        ],
+        "photoBounds": [
+          175,
+          92,
+          338,
+          253
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Lingerie Babe.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          104,
+          271,
+          409,
+          715
+        ],
+        "photoBounds": [
+          175,
+          348,
+          338,
+          509
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "3871fdddf1c131b74950a816b7d1b332bc02048ceb4ba95ab918f8e40c7088db",
+      "sha256": "1d36dae35b62670913ec80422452aebc3f21ad6de88ac51178f9f37eb2151b60",
+      "beforeAlphaSha256": "9c2e37ea71261e9fbacf8600286cc3a5502a012aab8a8ac3aa36933950ee4ebd",
+      "beforeOpaqueSha256": "321eb23082bd381d25da9c4f05b31aa490f4fa5cc0e357498015cedbc50ce30c"
+    },
+    {
+      "id": "burrow_art_couple_dolls_17",
+      "title": "Lumberjack",
+      "file": "burrow-webp/room decoration/plushie/Lumberjack.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Lumberjack.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          121,
+          15,
+          390,
+          454
+        ],
+        "photoBounds": [
+          168,
+          84,
+          343,
+          245
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Lumberjack.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          121,
+          271,
+          390,
+          710
+        ],
+        "photoBounds": [
+          168,
+          340,
+          343,
+          501
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "2d520d5b9b6e76648e2e075982a30692b43fbbca5147e8f6e4dca5d7a4ab8e22",
+      "sha256": "ba3d9a3533f8f7bb1cd3f8e098a91aec61b6bf620a282f420dad353d562aaa3c",
+      "beforeAlphaSha256": "d2e0a4205a69fa27d4dd14541fb76f28cf1927d9ef6970de379d20db0d839b51",
+      "beforeOpaqueSha256": "be2dd6cb82ee1275693c820732768f84a7ed4a0df37920df4cf6890e08690fc0"
+    },
+    {
+      "id": "burrow_art_couple_dolls_18",
+      "title": "Mermaid",
+      "file": "burrow-webp/room decoration/plushie/Mermaid.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Mermaid.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          106,
+          15,
+          407,
+          442
+        ],
+        "photoBounds": [
+          171,
+          77,
+          344,
+          232
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Mermaid.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          106,
+          271,
+          407,
+          698
+        ],
+        "photoBounds": [
+          171,
+          333,
+          344,
+          488
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "4025dfa36cde65ecd6862109382494e11d841003f79e542c419081fe3fa3b518",
+      "sha256": "2bcb2f7ae46356627ba3b7fda825c67d4119fe4b4dfc7243529b87cd650e7201",
+      "beforeAlphaSha256": "dab58940544ad81359a3b95c75547815ccfc3cbfcf8ef997a959ca41ab2efa00",
+      "beforeOpaqueSha256": "41f0c5133a4d0de4ca58cb4f4b78f1b7efc5178e684153de15303aeec678e68c"
+    },
+    {
+      "id": "burrow_art_couple_dolls_19",
+      "title": "Prom Queen",
+      "file": "burrow-webp/room decoration/plushie/43_Prom_Queen.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/43_Prom_Queen.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          114,
+          16,
+          398,
+          456
+        ],
+        "photoBounds": [
+          176,
+          90,
+          335,
+          248
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/43_Prom_Queen.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          114,
+          272,
+          398,
+          712
+        ],
+        "photoBounds": [
+          176,
+          346,
+          335,
+          504
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "1c9c27e4a3b30c1fa16368479683366f25636561ceda69f4042506b46260a5b8",
+      "sha256": "a940175c228fa3e0098471a14e3884d50366806ac7597783ddb07e988dd18f7f",
+      "beforeAlphaSha256": "191a563b370f877d2585e9601aed937f5c3d0f0d64dbe8e7e2e89de837d09446",
+      "beforeOpaqueSha256": "7493576ac9179829bbe6bbdf45cde2f027d56fb7afcabccdb03402650abd8769"
+    },
+    {
+      "id": "burrow_art_couple_dolls_22",
+      "title": "Rugby Guy",
+      "file": "burrow-webp/room decoration/plushie/Rugby Guy.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Rugby Guy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          112,
+          15,
+          401,
+          468
+        ],
+        "photoBounds": [
+          164,
+          90,
+          349,
+          246
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Rugby Guy.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          112,
+          271,
+          401,
+          724
+        ],
+        "photoBounds": [
+          164,
+          346,
+          349,
+          502
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "728ea3ab0361af603b1b98b8f418ec0a54cf7634d788cd6965d7a9c5a80b36f2",
+      "sha256": "982d18d0d196b32268df2bd2ed31a7a46beff922e9218a5254239dee45ae1e3a",
+      "beforeAlphaSha256": "ab316a3406c6508480dd8436f59774cc7b04273c68d2ba17f13302f9146b7474",
+      "beforeOpaqueSha256": "f859e516054e3372a9480606c61e409568a933f3e22d10b96a57ff800fb39b0b"
+    },
+    {
+      "id": "burrow_art_couple_dolls_24",
+      "title": "Sailor Man",
+      "file": "burrow-webp/room decoration/plushie/Sailor Man.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Sailor Man.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          120,
+          16,
+          393,
+          457
+        ],
+        "photoBounds": [
+          170,
+          112,
+          343,
+          248
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Sailor Man.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          120,
+          272,
+          393,
+          713
+        ],
+        "photoBounds": [
+          170,
+          368,
+          343,
+          504
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "a18af6acd48c62d29d6b05417ceedc56575574ace1bb889cc58330f39d9eb035",
+      "sha256": "3d0838ccebcc1a261dafe29e424acffa4dc3bc5bf28b6395c04472c4860ec9f8",
+      "beforeAlphaSha256": "09b2449027e38f5efc07192327f57c891909e7ed01d6b4d6168ca32e34038aca",
+      "beforeOpaqueSha256": "2636b3c48d837f94576bc8cca49d77419354e4b7c42b671902bddb710e2c1c31"
+    },
+    {
+      "id": "burrow_art_couple_dolls_26",
+      "title": "Spa Girl",
+      "file": "burrow-webp/room decoration/plushie/Spa Girl.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Spa Girl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          130,
+          16,
+          383,
+          448
+        ],
+        "photoBounds": [
+          184,
+          97,
+          329,
+          251
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Spa Girl.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          130,
+          272,
+          383,
+          704
+        ],
+        "photoBounds": [
+          184,
+          353,
+          329,
+          507
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "df17a8dbb48888bca4794676b099c13c9ffad9cefc14ee59b12b49f314f23303",
+      "sha256": "a25f5308f101f17013956e90db96a43670b940da078cae6c0a468289e03589b7",
+      "beforeAlphaSha256": "dd761cfeb257eb7adc39ee09566754c6c3a59dd6f6019aca452fda9638d469e6",
+      "beforeOpaqueSha256": "2b508ae5ef6b6f1801a8fa71e1587b5f54b46259b91734b345abe2e28af7b4e7"
+    },
+    {
+      "id": "burrow_art_couple_dolls_27",
+      "title": "Super Hero",
+      "file": "burrow-webp/room decoration/plushie/Super Hero.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Super Hero.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          71,
+          15,
+          441,
+          456
+        ],
+        "photoBounds": [
+          167,
+          86,
+          345,
+          241
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Super Hero.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          71,
+          271,
+          441,
+          712
+        ],
+        "photoBounds": [
+          167,
+          342,
+          345,
+          497
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "44bafd42aa26022362bbaecc8a9a0411fddf8d1842e6735ffd7c9de6b80d2175",
+      "sha256": "1366e1093e7819a795e39ebb990c179ee03ef55cc1b7c9be9e3d8255591af85c",
+      "beforeAlphaSha256": "3abeed182820f7aa6061b92d003e481cad516072b9782f0bfb5164ad60fd74b2",
+      "beforeOpaqueSha256": "98a512c155918fcb49db6101b335b5b30531e1751a9c5e3ddba253fccc413dbb"
+    },
+    {
+      "id": "burrow_art_couple_dolls_28",
+      "title": "Surfer Boy",
+      "file": "burrow-webp/room decoration/plushie/Surfer Boy.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Surfer Boy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          115,
+          15,
+          398,
+          463
+        ],
+        "photoBounds": [
+          162,
+          89,
+          354,
+          257
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Surfer Boy.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          115,
+          271,
+          398,
+          719
+        ],
+        "photoBounds": [
+          162,
+          345,
+          354,
+          513
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "4598005411437c9de185fb34bbd3c7c6aeb1ef999b322ee6888a8e42eb46f974",
+      "sha256": "c8f849b64358b6dcc9f4e29bdf3dd9b0db00687d0a4ee6fa9fed0c8a0ce5371a",
+      "beforeAlphaSha256": "7b6a5874c66678b1c59cae4f2481990f60de84ab34d689c60019d379a97f4adc",
+      "beforeOpaqueSha256": "6e1a65aa01da9e23c38e11e12688171439707758c4b176f7fe74eec8b6646632"
+    },
+    {
+      "id": "burrow_art_couple_dolls_31",
+      "title": "Rock Star",
+      "file": "burrow-webp/room decoration/plushie/09_Rock_Star.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/09_Rock_Star.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          133,
+          16,
+          378,
+          452
+        ],
+        "photoBounds": [
+          172,
+          93,
+          341,
+          249
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/09_Rock_Star.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          133,
+          272,
+          378,
+          708
+        ],
+        "photoBounds": [
+          172,
+          349,
+          341,
+          505
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "fb7a072a1cb0cb58fa00c47b81da55ae8ad6a57f0e77d99102de3b46e8fb7c0c",
+      "sha256": "bb43fa6a0d3827e815158ec1d283ce67d4c81b843939af21fcc60d5c8fe859af",
+      "beforeAlphaSha256": "6b7abea109c72f32c9bd0aaf1371a1cf956189d8e3ccdd443ddebbbc09bfd6b1",
+      "beforeOpaqueSha256": "1458c8f534bdc39306979b9af367784fdbaa48f48bf521390170e6f29b7300bf"
+    },
+    {
+      "id": "placeholder_couple_dolls_01",
+      "title": "Pink Bunny",
+      "file": "burrow-webp/room decoration/plushie/Default-pink-bunny.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Default-pink-bunny.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          92,
+          14,
+          415,
+          449
+        ],
+        "photoBounds": [
+          162,
+          74,
+          337,
+          240
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Default-pink-bunny.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          92,
+          270,
+          415,
+          705
+        ],
+        "photoBounds": [
+          162,
+          330,
+          337,
+          496
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "bb1fe8f1b352d062cabcead34f32a4958de15e358ce6a8151e04792c6e673e9c",
+      "sha256": "84d972c924e5e1f435efcb078829f574b426e8a08f67959190eef30a56466a1e",
+      "beforeAlphaSha256": "c351686bd53bfb84a24cf42a50076443578356bf70a5a0028c63681638f2396d",
+      "beforeOpaqueSha256": "cab50a16b2813ad4b8affb8a07dc5aa822a503bbff6fe62bc8be6e610f1cfa1c"
+    },
+    {
+      "id": "shop:couple_dolls:fa421886-55e6-498d-89ba-c0be7245dc31",
+      "title": "Space Explorer",
+      "file": "burrow-webp/room decoration/plushie/01_Space_Explorer.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/01_Space_Explorer.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          115,
+          15,
+          394,
+          459
+        ],
+        "photoBounds": [
+          176,
+          91,
+          333,
+          234
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/01_Space_Explorer.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          115,
+          271,
+          394,
+          715
+        ],
+        "photoBounds": [
+          176,
+          347,
+          333,
+          490
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "a8a86b0b9a62ced1e178cdee2804cbbfa53769dbe42b4cc4e112fa7be689b042",
+      "sha256": "ada425a96c41c34c27118cfdafaffc22e9d004a281ec4073d606dcae54e70613",
+      "beforeAlphaSha256": "0805b7bed52c2ade396f3933e9dfe1125c9ffbe19e6db2abf2768d85b2cafb72",
+      "beforeOpaqueSha256": "1541e0b69c742de4ab2413cd83d88243d462d43fc7ebfac21ef3d545ba8a9ed2"
+    },
+    {
+      "id": "shop:couple_dolls:dc5b54b4-53dd-4132-b6eb-0310b4fea795",
+      "title": "Retro Racer",
+      "file": "burrow-webp/room decoration/plushie/03_Retro_Racer.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/03_Retro_Racer.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          124,
+          15,
+          388,
+          457
+        ],
+        "photoBounds": [
+          165,
+          88,
+          346,
+          222
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/03_Retro_Racer.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          124,
+          271,
+          388,
+          713
+        ],
+        "photoBounds": [
+          165,
+          344,
+          346,
+          478
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "e68cbc077fa4734fe7bdc4044664e30b8207202be57093be9efb4e8b425e1387",
+      "sha256": "61034dda704577c96cab2443438050db81480a4e55a6ca8dc0b517f7a7904248",
+      "beforeAlphaSha256": "1612b7cd1ff37bab6e7db9a7ad3a280fbe2c815fed238d880e4a3723655e4a15",
+      "beforeOpaqueSha256": "1ad658da7b32dcc11a05c35249e70061f1c95be6e8f238cf7aa05320c7e40ac8"
+    },
+    {
+      "id": "shop:couple_dolls:ba61b492-795a-4880-8c8c-7574e9b6c0e7",
+      "title": "Ocean Sailor",
+      "file": "burrow-webp/room decoration/plushie/04_Ocean_Sailor.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/04_Ocean_Sailor.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          132,
+          15,
+          381,
+          454
+        ],
+        "photoBounds": [
+          167,
+          86,
+          347,
+          246
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/04_Ocean_Sailor.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          132,
+          271,
+          381,
+          710
+        ],
+        "photoBounds": [
+          167,
+          342,
+          347,
+          502
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "f4b9d7a99d4b094caa534d7626630f3f50b33015e43ca3dd85e365bf01aa23e9",
+      "sha256": "4312048c7270024bbd8fd1e67a6c863d7cdf042858d51a2c6e0163ae0986ba7e",
+      "beforeAlphaSha256": "194dc4e96021f30e9f1297d8090b8e4709ce1d4213e0806361e02bf044e03d8b",
+      "beforeOpaqueSha256": "26c1565222578b64634ce11a220fed89ab80a87ff81c04991155974bc18a7fca"
+    },
+    {
+      "id": "shop:couple_dolls:36dfe4c5-6b06-40cb-b6c1-46a58b9db249",
+      "title": "Forest Wizard",
+      "file": "burrow-webp/room decoration/plushie/06_Forest_Wizard.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/06_Forest_Wizard.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          128,
+          16,
+          384,
+          443
+        ],
+        "photoBounds": [
+          177,
+          121,
+          335,
+          261
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/06_Forest_Wizard.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          128,
+          272,
+          384,
+          699
+        ],
+        "photoBounds": [
+          177,
+          377,
+          335,
+          517
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "861d313ad9f586c2dd6a0e64e0130c7913662c84fe0df1b5da578732df8f636d",
+      "sha256": "31314c47c426016cf658f5ed777d13598dce02771f5ba7beb919b24beada6edd",
+      "beforeAlphaSha256": "30dd62ab08a69f60099b7c89be6aaad6528cb83a9e952e9068cc44080344eeb7",
+      "beforeOpaqueSha256": "b4ba7c2b43594cd623b4355f961ce51eb21f899c7cc9b0b6982d2c74386b9eea"
+    },
+    {
+      "id": "shop:couple_dolls:8723bb85-5d75-4ec1-aaeb-4b4cc7a73207",
+      "title": "Royal Prince",
+      "file": "burrow-webp/room decoration/plushie/07_Royal_Prince.webp",
+      "scale": 1.075,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/07_Royal_Prince.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          142,
+          10,
+          370,
+          453
+        ],
+        "photoBounds": [
+          176,
+          120,
+          336,
+          261
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/07_Royal_Prince.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          134,
+          236,
+          378,
+          713
+        ],
+        "photoBounds": [
+          171,
+          354,
+          343,
+          506
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "e529a38a8c4a3ae15b19445ba09c47d499810d256e94fac1cf9d07505767cf64",
+      "sha256": "c1c7b994b10661a45dcd4943cf01b3026d9be345f9f2b942ff0e32bbbd265b80",
+      "beforeAlphaSha256": "0db8d9fd740c9322c6e2e929590fcabbc524536e1de58e89034d91c3349da261",
+      "beforeOpaqueSha256": "0783473494e6eae4e4e5bb07195d03d153f75a5932ec8913476c441a3d926829"
+    },
+    {
+      "id": "shop:couple_dolls:bef1b9d3-9d3e-438f-84c6-15114065adc6",
+      "title": "Snow Day",
+      "file": "burrow-webp/room decoration/plushie/08_Snow_Day.webp",
+      "scale": 1.075,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/08_Snow_Day.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          144,
+          14,
+          368,
+          447
+        ],
+        "photoBounds": [
+          174,
+          115,
+          337,
+          259
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/08_Snow_Day.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          136,
+          241,
+          376,
+          706
+        ],
+        "photoBounds": [
+          169,
+          350,
+          343,
+          503
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "468788ee95324950a0463dcc5e47ef3b94c06ab9b14fcbb3526bd47b2c1bac2a",
+      "sha256": "020bb4c6fbd6e160fbc257b8eee307c0a5838c8bf1a1ebc541798db312fba41f",
+      "beforeAlphaSha256": "c4b86ef1e117569f010171052e9453064c1f8a4d8a9ef51311968b3c14bc49dc",
+      "beforeOpaqueSha256": "262a5187a5e8afe15db7a0d16d0ab7b5a8b817ed8fc8b693fa8c08be55ecd1af"
+    },
+    {
+      "id": "shop:couple_dolls:c79e8aa0-b210-4e91-b2fb-fb2e1dbda4aa",
+      "title": "Strawberry Sweet",
+      "file": "burrow-webp/room decoration/plushie/10_Strawberry_Sweet.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/10_Strawberry_Sweet.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          119,
+          14,
+          394,
+          462
+        ],
+        "photoBounds": [
+          178,
+          106,
+          330,
+          259
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/10_Strawberry_Sweet.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          119,
+          270,
+          394,
+          718
+        ],
+        "photoBounds": [
+          178,
+          362,
+          330,
+          515
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "2ea42e22f517d1966d28d2ea7ff6b565562b771b741b5c5cd9e3dd1f017df3de",
+      "sha256": "069f52ab342109da2b6a74747ac97a85421ce932a7fdd952bd6573fba3daa16c",
+      "beforeAlphaSha256": "93ed333cb3d434537a6cc45a9395ceab01bb113b170c2f1c368ed07b8584f0d1",
+      "beforeOpaqueSha256": "aa3859cf44deea5346973303a503ce5c5ff9c484e716b655b0cecf2329044135"
+    },
+    {
+      "id": "shop:couple_dolls:95fb906d-41ca-416d-9134-96317ca4b2f9",
+      "title": "Garden Fairy",
+      "file": "burrow-webp/room decoration/plushie/11_Garden_Fairy.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/11_Garden_Fairy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          113,
+          15,
+          398,
+          458
+        ],
+        "photoBounds": [
+          178,
+          93,
+          333,
+          254
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/11_Garden_Fairy.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          113,
+          271,
+          398,
+          714
+        ],
+        "photoBounds": [
+          178,
+          349,
+          333,
+          510
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "67fb04479896340a86c08a902e6405bff1cef90ec9040aa81b696efe42950728",
+      "sha256": "f6e55b07663bb73c34d36eb28dd2515fbfc2aaab3ef548f63ba30ce84eb675f3",
+      "beforeAlphaSha256": "7f49e6a96485bf2317a6dd749a08111b240687dd15ecf87355903a9221a02a7f",
+      "beforeOpaqueSha256": "8fde3fd4e33fbd583aa52ed3b4c6b9a5ed4a974c52dfbe869a26e1dc77999400"
+    },
+    {
+      "id": "shop:couple_dolls:2d00938a-cca9-4a0f-bb77-d4b5dea64f48",
+      "title": "Moon Witch",
+      "file": "burrow-webp/room decoration/plushie/12_Moon_Witch.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/12_Moon_Witch.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          107,
+          16,
+          404,
+          449
+        ],
+        "photoBounds": [
+          186,
+          125,
+          323,
+          256
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/12_Moon_Witch.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          107,
+          272,
+          404,
+          705
+        ],
+        "photoBounds": [
+          186,
+          381,
+          323,
+          512
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "590875808010233a02c1594f709491915cf6c28fa4caf43728f06e1341f717bb",
+      "sha256": "bc342be086a9dc4c53b0453b39ca377741106dfe649a8ec3fff5742fa2c60a7f",
+      "beforeAlphaSha256": "82dc6b3c2e2b77fa07abb3fbdbcafa29a7add3b7fe9243b060118dafd85fa20c",
+      "beforeOpaqueSha256": "558bd7efb06317891f04add3aa34ad729a3525cd16087edb71180a9fc8fe3559"
+    },
+    {
+      "id": "shop:couple_dolls:993f5c53-154d-4d08-9a2b-213007eeb101",
+      "title": "Dino Buddy",
+      "file": "burrow-webp/room decoration/plushie/15_Dino_Buddy.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/15_Dino_Buddy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          137,
+          16,
+          376,
+          451
+        ],
+        "photoBounds": [
+          177,
+          116,
+          335,
+          265
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/15_Dino_Buddy.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          137,
+          272,
+          376,
+          707
+        ],
+        "photoBounds": [
+          177,
+          372,
+          335,
+          521
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "61d5dbf838c380d23b88dfac9ccb9a6523ed04dae8e7acfde11344a10974b1e0",
+      "sha256": "5b31e48e7801f1d9e850cf782148246786db6b994e1fb7c6285be02402d45b86",
+      "beforeAlphaSha256": "9728c5bb3454c138724400dbe708c844eef4b5879a166c8f7a2cdce3b9802bcd",
+      "beforeOpaqueSha256": "055bd3e724591523c89ae1b06a1b401a98062b9a0ad9d1229a89ebcd21bc7b24"
+    },
+    {
+      "id": "shop:couple_dolls:f611d410-7502-4c8f-99b1-ddd2c49e7b2c",
+      "title": "Royal Princess",
+      "file": "burrow-webp/room decoration/plushie/17_Royal_Princess.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/17_Royal_Princess.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          101,
+          15,
+          412,
+          431
+        ],
+        "photoBounds": [
+          181,
+          90,
+          329,
+          237
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/17_Royal_Princess.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          101,
+          271,
+          412,
+          687
+        ],
+        "photoBounds": [
+          181,
+          346,
+          329,
+          493
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "8f88ba3dd8f64e909c3bd3b83010a038b772981f32e049ddd99c13f3439b549a",
+      "sha256": "298d9707d3d8fedd355034a0c3a89a3ed138f88905e7bab2d9d740c3538c5975",
+      "beforeAlphaSha256": "d8cda1d3e33329dea8c973e53f58ed1774b18209c0c1cc381c3ab2fef332ac23",
+      "beforeOpaqueSha256": "491a16f8d777d22d3c7cc048945a6b9c9efab8ed9bfbacfff5f1dc3713cf08bd"
+    },
+    {
+      "id": "shop:couple_dolls:695e456d-7e9e-4368-b5f3-349a4ee356bf",
+      "title": "Cozy Academia",
+      "file": "burrow-webp/room decoration/plushie/18_Cozy_Academia.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/18_Cozy_Academia.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          115,
+          15,
+          395,
+          471
+        ],
+        "photoBounds": [
+          176,
+          108,
+          333,
+          266
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/18_Cozy_Academia.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          115,
+          271,
+          395,
+          727
+        ],
+        "photoBounds": [
+          176,
+          364,
+          333,
+          522
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "d14585e74f039c4bb990f308c44f85e672fa14bea905467a929ecef7e05b3cec",
+      "sha256": "ddce5d1cc060c57d6f2c1d68204eb8c6d37c85bd6416bfb9f3a2025d39e2b816",
+      "beforeAlphaSha256": "10a00c0d382aa138fcffd9b233153e825ff282c0bf4c1cbf1f50815214a211c5",
+      "beforeOpaqueSha256": "92b4d4e28af4fff167b222579a401c4446ff5e3be9d5393657f68e189951c072"
+    },
+    {
+      "id": "shop:couple_dolls:285fb8e3-b74e-42e0-97b9-400c822d0093",
+      "title": "Goth Girl",
+      "file": "burrow-webp/room decoration/plushie/21_Goth_Girl.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/21_Goth_Girl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          93,
+          15,
+          419,
+          479
+        ],
+        "photoBounds": [
+          174,
+          97,
+          338,
+          266
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/21_Goth_Girl.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          93,
+          271,
+          419,
+          735
+        ],
+        "photoBounds": [
+          174,
+          353,
+          338,
+          522
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "2e95317e1c121c85e019a8918f57319870e3db642bc2596404c36112ec632a21",
+      "sha256": "5e399ff90cf91edb122f2bd67975c73d52f097286f8e7513c445df066da5ec4b",
+      "beforeAlphaSha256": "bd9f2c0574bc635612cd2310346da3e789c2fb0b1ba73dfaf6c0b68965e2c275",
+      "beforeOpaqueSha256": "38e3f36afeb182b3a4f4714d738a07699b0e3bc1c2518dca253809c6081f3d47"
+    },
+    {
+      "id": "shop:couple_dolls:681d7b3a-ec5d-496c-a5cd-6302a02ac92e",
+      "title": "Gamer Boy",
+      "file": "burrow-webp/room decoration/plushie/25_Gamer_Boy.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/25_Gamer_Boy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          123,
+          16,
+          389,
+          462
+        ],
+        "photoBounds": [
+          175,
+          108,
+          337,
+          250
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/25_Gamer_Boy.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          123,
+          272,
+          389,
+          718
+        ],
+        "photoBounds": [
+          175,
+          364,
+          337,
+          506
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "61834c89cee3bcfa2eeabb53da86689e6d69852c9e6f4b6f166a73ea7fdb4f13",
+      "sha256": "e7892dc5415e6da9524c74b0d19945dfad8d99ead725e2fe48d5583a5a876ca7",
+      "beforeAlphaSha256": "2b864bbf777012ebcdb74215f3cb5bab12381a21d18201efd4fcb6328211f1a5",
+      "beforeOpaqueSha256": "6cefc79983ef901c5bc950e729601e8de11e9d68a6522af25452031ae0dfd5d5"
+    },
+    {
+      "id": "shop:couple_dolls:b364f8f9-96cb-4581-bf9c-2e3e0438cf7c",
+      "title": "Chaos Chef",
+      "file": "burrow-webp/room decoration/plushie/28_Chaos_Chef.webp",
+      "scale": 1.075,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/28_Chaos_Chef.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          143,
+          16,
+          369,
+          443
+        ],
+        "photoBounds": [
+          177,
+          119,
+          334,
+          269
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/28_Chaos_Chef.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          135,
+          242,
+          378,
+          701
+        ],
+        "photoBounds": [
+          172,
+          353,
+          340,
+          514
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "7e778900e58df279ff849f15f1896832afdd89db880d32ca2a5f72d0f898b84c",
+      "sha256": "de5fd6a4b3532998a015f8abdfd51ebaab6fd7d005ff0ff217c860517afdb95b",
+      "beforeAlphaSha256": "d3018d82c4fa0286718371ae16d509e5ad55050819f4e9e4c976c2f08c109e9f",
+      "beforeOpaqueSha256": "f32ffb58cf431e832c92039e75de675b7b629ce865a9b7e2b9cee99921a88b8e"
+    },
+    {
+      "id": "shop:couple_dolls:29a6c437-1593-4acc-b5f3-c2b1f3d75aee",
+      "title": "Festival DJ",
+      "file": "burrow-webp/room decoration/plushie/31_Festival_DJ.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/31_Festival_DJ.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          129,
+          15,
+          380,
+          454
+        ],
+        "photoBounds": [
+          177,
+          100,
+          331,
+          239
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/31_Festival_DJ.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          129,
+          271,
+          380,
+          710
+        ],
+        "photoBounds": [
+          177,
+          356,
+          331,
+          495
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "348adeccb495d06b7b9dd3f5146aa553d29d15c9cf753a77c3a1b04e28de1cd6",
+      "sha256": "fd768125ed02f1386bb954e4387bbe72f9495e9847da35462b7113645a38dbbc",
+      "beforeAlphaSha256": "587db9bd872f994bec43dca75580c3942be8564353ce43b201814cd14d9139f6",
+      "beforeOpaqueSha256": "98602a7e7c727cc3dc797ecc4e70761400968236c5dd6b8025ea4e18f05f137a"
+    },
+    {
+      "id": "shop:couple_dolls:c3d4d037-bd91-4a74-8864-aa7666974fcf",
+      "title": "Space Cowgirl",
+      "file": "burrow-webp/room decoration/plushie/32_Space_Cowgirl.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/32_Space_Cowgirl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          107,
+          16,
+          402,
+          468
+        ],
+        "photoBounds": [
+          177,
+          100,
+          333,
+          260
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/32_Space_Cowgirl.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          107,
+          272,
+          402,
+          724
+        ],
+        "photoBounds": [
+          177,
+          356,
+          333,
+          516
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "e65d673052689cb83ee8c422cd3c13eda0f3cdeea7fbb159a6e0618fad27bf18",
+      "sha256": "163c4550591fdb23b2c67504e30617c7d7486fd93a27bc7b1dcca2eddfa48fbe",
+      "beforeAlphaSha256": "16ebccf78a81cd60c43399dc6cf82abb549e7249f28b319818cd058892e69603",
+      "beforeOpaqueSha256": "a0f18cceff5832792539034b0b0dbc132e50aa4ffaecc5139a8fd4678b082968"
+    },
+    {
+      "id": "shop:couple_dolls:b8eceb62-f36f-4f46-938a-097ac13eb2bb",
+      "title": "Boxer",
+      "file": "burrow-webp/room decoration/plushie/37_Boxer.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/37_Boxer.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          128,
+          15,
+          384,
+          462
+        ],
+        "photoBounds": [
+          171,
+          92,
+          341,
+          240
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/37_Boxer.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          128,
+          271,
+          384,
+          718
+        ],
+        "photoBounds": [
+          171,
+          348,
+          341,
+          496
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "ed7441c117dc5ddb26082078a255767400640c6f9d857d31ac31c7417f843a49",
+      "sha256": "ce03368db8fe375b19c296430a562f92ebb1113f20ccc17c1d1da75fac4e601c",
+      "beforeAlphaSha256": "1f8c03934e802098753c3b36216067b3a7882f209e64f5acb42d177c4ca84ada",
+      "beforeOpaqueSha256": "15226003d92706973e97f02a6c0ae03169ef60b913d5295f8320424a0360e6b8"
+    },
+    {
+      "id": "shop:couple_dolls:5454355d-aaa0-421c-80f8-cd62eed2d28d",
+      "title": "Roller Girl",
+      "file": "burrow-webp/room decoration/plushie/39_Roller_Girl.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/39_Roller_Girl.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          101,
+          15,
+          407,
+          492
+        ],
+        "photoBounds": [
+          170,
+          97,
+          335,
+          256
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/39_Roller_Girl.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          101,
+          271,
+          407,
+          748
+        ],
+        "photoBounds": [
+          170,
+          353,
+          335,
+          512
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "e4742015328f60cfd19b5d0b25e9ceeb21414c1e3e05ccaa9365888affc989ca",
+      "sha256": "809ba5e453a7aec88d42198152f3b6dac665b6b4ec16bff672b6ff3c5f29cc0c",
+      "beforeAlphaSha256": "ab7976a24c6be2ce48e74c41b061dbff408caaf5fab389c58b03ff6bdd6345f4",
+      "beforeOpaqueSha256": "991393d81d58cdd4f19ae8a66f88195770e1c2be99c751408a88525a43c8083b"
+    },
+    {
+      "id": "shop:couple_dolls:e6be4725-34a7-49be-ab5d-ac37a80cbe07",
+      "title": "Baseball Boy",
+      "file": "burrow-webp/room decoration/plushie/40_Baseball_Boy.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/40_Baseball_Boy.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          132,
+          16,
+          379,
+          453
+        ],
+        "photoBounds": [
+          169,
+          92,
+          344,
+          248
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/40_Baseball_Boy.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          132,
+          272,
+          379,
+          709
+        ],
+        "photoBounds": [
+          169,
+          348,
+          344,
+          504
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "ae40c2e7d8031355ee17ee837b28efb7684ba5d022a83dfe8e96275b25c04448",
+      "sha256": "24daca42bfcbe08bbfb562da3a247b57e8043d59c283f07e96e3c90375f46286",
+      "beforeAlphaSha256": "82d3f32d9fbe27559f7069c090589f6f4d15411ffa62cd600ec563e4a7b3fd7f",
+      "beforeOpaqueSha256": "1f992018057a910a333a01f6846fa8256c59ab2fc0f68d1ca0fb7b757a750e93"
+    },
+    {
+      "id": "shop:couple_dolls:9d49853b-8475-4eb3-9d11-8a2ce2e5f1e1",
+      "title": "Firefighter",
+      "file": "burrow-webp/room decoration/plushie/41_Firefighter.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/41_Firefighter.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          129,
+          15,
+          383,
+          453
+        ],
+        "photoBounds": [
+          168,
+          92,
+          345,
+          249
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/41_Firefighter.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          129,
+          271,
+          383,
+          709
+        ],
+        "photoBounds": [
+          168,
+          348,
+          345,
+          505
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "d891822b51c248dc0c342113950b83bd961ceab770bf01303f1555673a3022f8",
+      "sha256": "504d7372a53882d3ee16a89cc4cc3c80beb45d53632df555dc1a5a0dbead2270",
+      "beforeAlphaSha256": "dc7c19b31dae7597887f25a69e8df667d2bc7aa3b10b86625600cd09636c315f",
+      "beforeOpaqueSha256": "9d5a09e8b5004f95dfb96f4ef2d4f20962f0db4a46bc40c38fe4b64cc05dac63"
+    },
+    {
+      "id": "shop:couple_dolls:53f38242-7fb0-497d-bfbe-bbc1042e8e97",
+      "title": "Dark Witch",
+      "file": "burrow-webp/room decoration/plushie/Dark Witch.webp",
+      "scale": 1,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Dark Witch.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          116,
+          14,
+          395,
+          458
+        ],
+        "photoBounds": [
+          178,
+          107,
+          332,
+          258
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Dark Witch.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          116,
+          270,
+          395,
+          714
+        ],
+        "photoBounds": [
+          178,
+          363,
+          332,
+          514
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "6e2a73bf88b9fa8b326a7de8d8a0b2e45bdb6cb09e0602ea0e378be76829cb12",
+      "sha256": "91cd0bbf47f15f386321ca9f19a6d778b11d891ae01d989711469bda57cefa51",
+      "beforeAlphaSha256": "49fcc36abd584a40c6ebc3c3bda01bf913182f773e75d6b0272c14c160304b04",
+      "beforeOpaqueSha256": "d471191100477c9a5de77c8c0d27e2e11db2d2dd54f70b9e02d44c5da4f12065"
+    },
+    {
+      "id": "shop:couple_dolls:b18cc10d-17fc-4e4a-ba9d-17baa31721c8",
+      "title": "Purple Witch",
+      "file": "burrow-webp/room decoration/plushie/Purple Witch.webp",
+      "scale": 1.075,
+      "beforeArt": {
+        "file": "burrow-webp/room decoration/plushie/Purple Witch.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          105,
+          16,
+          408,
+          455
+        ],
+        "photoBounds": [
+          184,
+          129,
+          333,
+          264
+        ],
+        "surfaceAnchor": [
+          256,
+          416
+        ]
+      },
+      "afterArt": {
+        "file": "burrow-webp/room decoration/plushie/Purple Witch.webp",
+        "width": 512,
+        "height": 768,
+        "bounds": [
+          94,
+          242,
+          420,
+          715
+        ],
+        "photoBounds": [
+          179,
+          363,
+          340,
+          509
+        ],
+        "surfaceAnchor": [
+          256,
+          672
+        ]
+      },
+      "beforeSha256": "56be9242d8fd424316bdcd3f36b9bf742e8fc968eea83461774b1ef37f54cff8",
+      "sha256": "ba19c456966f636bf66b295742a6aa539fabdf91e1cbfa8daae734f478c0e640",
+      "beforeAlphaSha256": "1b7402a6fb8bcfa2b007b2e81877770eac58f3c9179440f4a17bf9aa39be0adc",
+      "beforeOpaqueSha256": "be100381ce1186379b8cddd632257df4f7555c56300af713f005c9522f00899b"
+    }
+  ],
+  "manifestSha256": "85638b1700503c947d71e1448791c25bac82b99e0862e5db8ea1fc62fb86c044",
+  "productIndexSha256": "60c12ae5d5e278b57ce7429abc599f3d73c95fb7143b7523a6187b5d0c9c38ea",
+  "release": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137"
+}

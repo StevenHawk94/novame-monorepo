@@ -1,3 +1,4 @@
+import {plushieDisplayBounds} from '@/lib/plushie-room-layout';
 import {useRef} from 'react';
 import type {BurrowArtAsset} from '@/lib/burrow-art-assets';
 import {dollFaceBounds} from '@/lib/burrow-doll-face';
@@ -9,6 +10,6 @@ export function PlushiePhotoCropper({asset,toy,onCancel,onConfirm}:{asset:{uri:s
  const busy=useRef(false),cancel=()=>{if(!busy.current)onCancel();};
  const mask=plushieFaceMask(toy);
  return <AppModal visible animationType="none" onRequestClose={cancel}><PhotoAdjuster asset={asset} aspect={1}
-  decoration={{source:toy.source as number,canvasWidth:toy.width,canvasHeight:toy.height,bounds:dollFaceBounds(toy),path:mask?.path,edgePath:mask?.edgePath}}
+  decoration={{source:toy.source as number,canvasWidth:toy.width,canvasHeight:toy.height,displayBounds:plushieDisplayBounds(toy),bounds:dollFaceBounds(toy),path:mask?.path,edgePath:mask?.edgePath}}
   onCancel={cancel} onConfirm={onConfirm} onBusyChange={value=>{busy.current=value;}}/></AppModal>;
 }

@@ -14,15 +14,17 @@ assets. `ios/Models` is inside the pod root deliberately: CocoaPods does not
 reliably collect a `../models` glob. New development/production native builds
 are required on both platforms; Metro reload cannot install this module.
 
-MediaPipe Tasks Vision is pinned to 0.10.21 on both platforms. The Android
+MediaPipe Tasks Vision is pinned to 0.10.29 on Android for 16 KB page
+compatibility and 0.10.21 on iOS. The Android
 transitive `auto-value` annotation processor is excluded from runtime; generated
 value classes and annotations remain. This fixes the published POM's R8
 `javax.lang.model` dependency without disabling R8 or changing other modules.
 See https://github.com/google-ai-edge/mediapipe/issues/5919.
 
-The module also exports a narrow R8 consumer rule for MediaPipe's generated
+The module exports narrow R8 consumer rules for MediaPipe's generated
 protobuf-lite fields and the protobuf `Any` fields used to pack task options.
-The schemas look up those names at runtime. Verify a
+It also preserves the packet bridge and exception symbols looked up by
+the Tasks Vision JNI library. Verify a
 successful cutout in a minified Release build, since a Debug build cannot catch
 renamed fields. See https://github.com/google-ai-edge/mediapipe/issues/5514.
 

@@ -1,13 +1,14 @@
 import {requireOptionalNativeModule} from 'expo';
 import * as FS from 'expo-file-system/legacy';
-import {manipulateAsync,SaveFormat} from 'expo-image-manipulator';
 import {randomUUID} from 'expo-crypto';
 import {sessionEpoch,subscribeSessionIdentity} from './session-lifecycle';
 import {SURPRISE_DRAFT_DIRECTORY,waitForSurpriseCleanup} from '@/shared/storage/artifacts';
 import {withDeadline} from './async-lifecycle';
-type HeadModule={cutout:(uri:string,destination:string,token:string)=>Promise<{uri:string;width:number;height:number}>;cancel:()=>void};
+type HeadModule={cutout:(uri:string,destination:string,token:string)=>Promise<{uri:string;width:number;height:number}>;cancel:()=>void;prepare?:()=>Promise<boolean>;release?:()=>void};
 let native:HeadModule|null|undefined;
 const module=()=>native??(native=requireOptionalNativeModule<HeadModule>('SurpriseHead'));
+export async function prepareSurpriseHead(){await module()?.prepare?.();}
+export function releaseSurpriseHead(){module()?.cancel();module()?.release?.();}
 export function cancelSurpriseHead(){module()?.cancel();}
 export async function cutoutSurpriseHead(uri:string,current:()=>boolean=()=>true){
  const service=module();if(!service)throw Error('head_native_rebuild_required');
@@ -15,16 +16,12 @@ export async function cutoutSurpriseHead(uri:string,current:()=>boolean=()=>true
  const epoch=sessionEpoch(),token=randomUUID();await waitForSurpriseCleanup();
  await FS.makeDirectoryAsync(SURPRISE_DRAFT_DIRECTORY,{intermediates:true});
  const path=`${SURPRISE_DRAFT_DIRECTORY}${token}.head.png`;
- let encoded:string|undefined;
  const valid=()=>epoch===sessionEpoch()&&current();
  try{
   const head=await withDeadline(service.cutout(uri,path,token),20000);
   if(!valid())throw Error('cancelled');
-  const photo=await manipulateAsync(head.uri,[{resize:head.width>=head.height?{width:512}:{height:512}}],{format:SaveFormat.WEBP,compress:.9});encoded=photo.uri;
-  if(!valid())throw Error('cancelled');
-  return {uri:photo.uri,width:photo.width,height:photo.height};
- }catch(error){service.cancel();if(encoded)void FS.deleteAsync(encoded,{idempotent:true}).catch(()=>{});throw error;}
- finally{void FS.deleteAsync(path,{idempotent:true}).catch(()=>{});}
+  return head; // Camera owns the PNG until it has copied it into the durable draft.
+ }catch(error){service.cancel();void FS.deleteAsync(path,{idempotent:true}).catch(()=>{});throw error;}
 }
 export function surpriseHeadError(error:unknown){
  const text=String((error as {message?:string})?.message??error);
@@ -34,4 +31,4 @@ export function surpriseHeadError(error:unknown){
  if(text.includes('move_closer_or_center'))return 'Move a little closer and keep your whole head in the outline.';
  return 'We couldn’t make a clear cutout. Try again with good light and a simple background.';
 }
-subscribeSessionIdentity(cancelSurpriseHead);
+subscribeSessionIdentity(releaseSurpriseHead);

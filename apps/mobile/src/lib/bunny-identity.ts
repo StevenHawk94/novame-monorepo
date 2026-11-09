@@ -40,7 +40,8 @@ export function adventureBunnyVariant(owner=sessionUserId()??'',identity?:BunnyI
 }
 export function useAdventureBunnyVariant(owner?:string,identity?:BunnyIdentity){return useSyncExternalStore(fn=>{listeners.add(fn);return()=>{listeners.delete(fn);};},()=>adventureBunnyVariant(owner,identity),()=>adventureBunnyVariant(owner,identity));}
 export function knownBunnyIdentity(){return read()?.confirmed;}
-export function useBunnyIdentity(){return useSyncExternalStore(fn=>{listeners.add(fn);return()=>{listeners.delete(fn);};},knownBunnyIdentity,knownBunnyIdentity);}
+export function subscribeBunnyIdentity(fn:()=>void){listeners.add(fn);return()=>{listeners.delete(fn);};}
+export function useBunnyIdentity(){return useSyncExternalStore(subscribeBunnyIdentity,knownBunnyIdentity,knownBunnyIdentity);}
 export function queueBunnySelection(variant:BunnyVariant){
  const owner=sessionUserId();if(!owner)throw Error('session_changed');
  const value=read();if(value?.confirmed?.finalized)return;
@@ -88,6 +89,21 @@ export function syncBunnyIdentity(finalize=false):Promise<void>{
 /** Only an outstanding local selection needs I/O; confirmed accounts do not
  * add an identity request to every journey. Runs inside the durable worker. */
 export function syncPendingBunnySelection():Promise<void>{return read()?.intent?syncBunnyIdentity():Promise.resolve();}
+/** Connected owns this explicit safe visual handoff. Preparation starts before
+ * dismissal; commit is synchronous when warm and remains session/revision scoped. */
+export function prepareBunnyHandoff(prepare:(variant:BunnyVariant)=>Promise<unknown>,current:()=>boolean){
+ const owner=sessionUserId(),epoch=sessionEpoch(),identity=read()?.confirmed;
+ let ready=false,requested=false;
+ const commit=()=>{
+  if(!requested||!ready||!current()||owner!==sessionUserId()||epoch!==sessionEpoch()
+    ||read()?.confirmed?.revision!==identity?.revision)return;
+  const value=read();if(value&&identity?.variant){write({...value,applied:identity.variant});notify();}
+ };
+ if(owner&&identity?.variant&&bunnyVariant()!==identity.variant){
+  void prepare(identity.variant).then(()=>{ready=true;commit();}).catch(()=>{});
+ }
+ return ()=>{requested=true;commit();};
+}
 /** Called only on a NEW Home entry. No incoming message swaps a visible bunny. */
 export async function adoptBunnyOnHome(prepare:(variant:BunnyVariant)=>Promise<unknown>,current:()=>boolean){
  const owner=sessionUserId(),epoch=sessionEpoch();

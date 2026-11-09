@@ -75,7 +75,7 @@ test('bundled questions match all fifty server seeds, including cycle wrap and n
 function journalHarness() {
   const disk = new Map(), calls = [], read = deferred();
   let identity = 'me', epoch = 0, identityListener;
-  const storage = { getString: key => disk.get(key), set: (key, value) => disk.set(key, value) };
+  const storage = { getString: key => disk.get(key), set: (key, value) => disk.set(key, value), remove: key => disk.delete(key) };
   const session = { sessionUserId: () => identity, sessionEpoch: () => epoch,
     subscribeSessionIdentity: fn => { identityListener = fn; return () => {}; } };
   const date = questions.coupleJournalDate('UTC');
@@ -91,6 +91,10 @@ function journalHarness() {
   const imports = { './storage': { storage }, './api': { apiClient }, './session-lifecycle': session,
     './couple-journal-questions': questions, './async-lifecycle': { withDeadline: value => Promise.resolve(value) },
     '../shared/storage/keys': { kBurrowJournal: { keyFor: scope => `journal:${scope}` } } };
+  imports['./notification-content-cache'] = load('apps/mobile/src/lib/notification-content-cache.ts', {
+    './storage': { storage }, './session-lifecycle': session,
+    '../shared/storage/keys': { kNotificationContent: { keyFor: kind => `notice:${kind}` } },
+  });
   const journal = load('apps/mobile/src/lib/couple-journal.ts', imports);
   return { journal, disk, storage, session, calls, read, snapshot, apiClient, imports,
     switchUser(user) { identity = user; epoch++; identityListener(); } };
@@ -119,6 +123,31 @@ test('cold entry and rollover use local questions; only own answers survive rest
   assert.equal(restarted.localCoupleJournal('me:new-pair'), null, 'unknown shared topic is not guessed or borrowed from an old pairing');
   assert.equal(restarted.localCoupleJournal('other:solo'), null);
   assert.equal(j.calls.length, 0, 'local rendering never requests the API');
+});
+
+test('authorized shared words survive a restart independently of unread state and are revoked with the relationship', async () => {
+  const h = journalHarness(), scope = 'me:pair';
+  const data = { profile: { id: 'me' }, partner: { id: 'partner' }, pairVersion: 'pair', pairAccessVerified: true };
+  const answer = { id: 'answer', authorId: 'partner', body: 'Full partner words', updatedAt: '2026-10-24T12:00:00Z' };
+  const saved = { ...h.snapshot, protocol: 2, pairVersion: 'pair', today: { ...h.snapshot.today, private: false, answers: [answer] } };
+  h.journal.configureJournal(data);
+  h.journal.cacheCoupleJournal(scope, saved);
+  assert.ok(!h.disk.get('journal:me:pair').includes(answer.body), 'the own-answer cache does not grant partner access');
+  assert.ok(h.disk.get('notice:journal-display').includes(answer.body));
+  assert.equal(h.disk.has('notice:journal'), false, 'a display snapshot is not notification readiness');
+  const restarted = load('apps/mobile/src/lib/couple-journal.ts', h.imports);
+  restarted.configureJournal({ ...data, pairAccessVerified: false });
+  assert.equal(restarted.localCoupleJournal(scope).today.answers.length, 0);
+  restarted.configureJournal(data);
+  assert.equal(restarted.localCoupleJournal(scope).today.answers[0].body, answer.body);
+  assert.equal(h.calls.length, 0);
+  const pending = restarted.fetchCoupleJournal(undefined, scope);
+  h.imports['./notification-content-cache'].clearNotificationContent();
+  restarted.invalidateCoupleJournalDisplay();
+  h.read.resolve(saved);
+  await assert.rejects(pending, /session_changed/);
+  restarted.configureJournal(data);
+  assert.equal(restarted.localCoupleJournal(scope).today.answers.length, 0);
 });
 
 test('concurrent reads coalesce and old-user requests cannot cross a session change', async () => {

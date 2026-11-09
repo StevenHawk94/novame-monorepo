@@ -25,7 +25,7 @@ test('a journal read started before a local save cannot overwrite the saved snap
   './session-lifecycle':{sessionEpoch:()=>1,sessionUserId:()=> 'me',subscribeSessionIdentity(){}},
   './storage':{storage:{getString(){},set(){}}},'../shared/storage/keys':{kBurrowJournal:{keyFor:x=>x}},'./couple-journal-questions':questions,
  });
- const scope='me:one',base={today:{id:'today',date:today,answers:[]},history:[],timezone:'UTC',todayDate:today};
+ const scope='me:one',base={today:{id:'today',date:today,answers:[]},history:[],timezone:'UTC',todayDate:today,pairVersion:'one'};
  api.cacheCoupleJournal(scope,base,false);
  const prepare=api.prepareCoupleJournal({profile:{id:'me',timezone_name:'UTC'},pairVersion:'one',localDate:today,moments:[]},()=>true);
  const saved={...base,today:{...base.today,answers:[{id:'answer',authorId:'me',body:'Saved now',updatedAt:'now'}]}};

@@ -12,7 +12,7 @@ export const ONBOARDING_FEATURES = [
   { id: 'decorate', image: require('../../assets/burrow-webp/onboarding-pages/ob2.webp'), title: 'Decorate Your Room', description: 'Make a cozy burrow for each of you, your way.' },
   { id: 'toy', image: require('../../assets/burrow-webp/onboarding-pages/ob3.webp'), title: 'Keep Them Close', description: 'A plush of your partner to squeeze and play with in your room.' },
   { id: 'surprise', image: require('../../assets/burrow-webp/onboarding-pages/ob4.webp'), title: 'Drop in on their screen', description: 'Send a silly face and a sweet voice message, and make them smile.' },
-  { id: 'affection', image: require('../../assets/burrow-webp/onboarding-pages/ob5.webp'), title: 'Send love', description: 'Send hugs, kisses & more your partner can see.' },
+  { id: 'affection', image: require('../../assets/burrow-webp/onboarding-pages/ob5.webp'), title: 'Show Your Love', description: 'Send hugs, kisses & more your partner can see.' },
   { id: 'games', image: require('../../assets/burrow-webp/onboarding-pages/ob6.webp'), title: 'Play and Feel Closer', description: 'Fun couple games to get to know each other better.' },
   { id: 'explore', image: require('../../assets/burrow-webp/onboarding-pages/ob7.webp'), title: 'Explore The Burrow', description: 'Let your bunny explore the burrow, find gifts and meet new friends!' },
 ] as const;

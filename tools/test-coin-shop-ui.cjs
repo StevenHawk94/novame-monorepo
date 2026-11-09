@@ -11,6 +11,8 @@ function nodes(tree) {
 }
 function harness(options = {}) {
   let h = hooks(); const time = clock(), products = deferred(), checkout = deferred(), calls = [];
+  const appState = { currentState: 'active' };
+  let refreshReadiness;
   let purchase = { busy: false, message: null }, subscriptionBusy = false;
   let cache = options.cachedPrices ?? {};
   let quote={pricing:Object.keys(cache).length?cache:null,status:Object.keys(cache).length?'ready':'idle'};
@@ -30,7 +32,7 @@ function harness(options = {}) {
   const react = {...Object.fromEntries(['useState', 'useRef', 'useEffect'].map(k => [k, (...args) => h.react[k](...args)])),useSyncExternalStore:(_sub,read)=>read()};
   const api = load('apps/mobile/src/components/burrow/carrot-shop.tsx', {
     react, 'react/jsx-runtime': { jsx, jsxs: jsx },
-    'react-native': { ActivityIndicator: 'ActivityIndicator', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View',
+    'react-native': { AppState: appState, ActivityIndicator: 'ActivityIndicator', Pressable: 'Pressable', ScrollView: 'ScrollView', Text: 'Text', View: 'View',
       StyleSheet: { create: x => x }, useWindowDimensions: () => ({ width: options.width ?? 390, height: options.height ?? 844 }) },
     '@expo/vector-icons': { Feather: 'Feather', MaterialCommunityIcons: 'Crown' },
     'expo-linear-gradient': { LinearGradient: 'Gradient' }, './coin-pack-art': { CoinPackArt: 'CoinPackArt' },
@@ -41,7 +43,10 @@ function harness(options = {}) {
       purchaseCarrots: async id => { calls.push(['buy', id]); return checkout.promise; }, useCarrotPurchase: () => purchase },
     '@/lib/iap': { initIAP: async () => calls.push('init'), reconcileAvailablePurchases: async options => {assert.equal(options.coinsOnly,true);calls.push('reconcile');},
       isSubscriptionPurchaseBusy: () => subscriptionBusy },
-  }, { ...time.globals, Error });
+  }, { ...time.globals, Error,
+    setInterval: callback => { refreshReadiness = callback; return 1; },
+    clearInterval: () => { refreshReadiness = undefined; },
+  });
   const render = () => h.render(() => api.CarrotShop({ balance: options.balance ?? 0,
     onClose: () => calls.push('close'), onTryPlus: () => calls.push('plus') }));
   const all = () => nodes(render());
@@ -52,7 +57,8 @@ function harness(options = {}) {
     assert.ok(n, text); n.props.onPress();
   };
   render();
-  return { render, all, labelled, packs, pressText, calls, products, checkout, time,
+  return { render, all, labelled, packs, pressText, calls, products, checkout, time, appState,
+    tickReadiness: () => refreshReadiness?.(),
     setQuote:next=>{quote=next;cache=next.pricing??{};},
     setPurchase: state => { purchase = state; }, setSubscriptionBusy: value => { subscriptionBusy = value; },
     async ready(rows = PRODUCTS.map((id, i) => ({ id, displayPrice: ['€2,99', '€4,99', '€9,99'][i] }))) {
@@ -114,6 +120,16 @@ test('rapid taps cannot open another purchase or Plus while first checkout start
   assert.ok(h.packs().every(n => n.props.disabled));
   h.checkout.resolve(); await flush(); h.setPurchase({ busy: true, message: 'Waiting for the store…' });
   assert.equal(h.labelled('Try Plus').props.disabled, true); h.unmount();
+});
+test('only an open foreground shop schedules checkout readiness refreshes', async () => {
+  const h = harness(); await h.ready();
+  const checks = () => h.calls.filter(call => call[0] === 'prewarm').length;
+  const initial = checks();
+  h.tickReadiness(); assert.equal(checks(), initial + 1);
+  h.appState.currentState = 'background';
+  h.tickReadiness(); assert.equal(checks(), initial + 1);
+  h.unmount(); h.appState.currentState = 'active';
+  h.tickReadiness(); assert.equal(checks(), initial + 1);
 });
 test('checkout shows a centered spinner immediately, hides connection/status copy and retains terminal recovery',async()=>{
   const h=harness();await h.ready();

@@ -1,3 +1,4 @@
+import {plushieArtStyle} from '@/lib/plushie-room-layout';
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, Image as NativeImage, Platform, ScrollView, StyleSheet, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
@@ -24,7 +25,7 @@ import { BURROW_SHOP_ICONS } from '@/lib/burrow-shop-icons';
 import { BackIcon, BurrowBackButton } from './burrow-back-button';
 import { HomeArtPreview } from './home-art-preview';
 import { ShopCategoryIcon } from './shop-category-icon';
-import { shopPageIndex } from '@/lib/burrow-shop-paging';
+import { shopPageIndex, shopInitialRows, shopRetainedCategories } from '@/lib/burrow-shop-paging';
 import { LEFT_EDGE_BACK_WIDTH } from '@/lib/page-edge-gesture';
 import { createShopThumbnailWarmer,shopThumbnailSize } from '@/lib/burrow-shop-thumbnails';
 import { afterUiSettles } from '@/lib/ui-idle';
@@ -53,7 +54,7 @@ const name = burrowShopCategoryName;
 const isDefaultOutfit = (item: MajorUpdateCatalogItem) => item.category === 'outfits' && !!item.metadata.starter;
 
 const Artwork = memo(function Artwork({ item, size,thumbnail=false }: { item: MajorUpdateCatalogItem; size: number;thumbnail?:boolean }) {
-  const thumbnailSize=Platform.OS==='android'&&thumbnail?shopThumbnailSize(item,size):undefined;
+  const thumbnailSize=thumbnail?shopThumbnailSize(item,size):undefined;
   if (isDefaultOutfit(item)) {
     const diameter = size * .72, stroke = diameter * .12;
     return <View testID="default-outfit-icon" pointerEvents="none" style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
@@ -70,7 +71,9 @@ const Artwork = memo(function Artwork({ item, size,thumbnail=false }: { item: Ma
   if (item.category === 'wallpapers') return <Image thumbnailSize={thumbnailSize} source={asset.thumbnail ?? asset.source} contentFit="cover"
     contentPosition="center" style={{ width: size, height: size, borderRadius: 10 }} />;
   // Preserve the original canvas and relative artwork sizes across variants.
-  if (item.category === 'dresser_plants' || item.category === 'couple_dolls' || item.tags.includes('adventure_v2_gift')) return <Image thumbnailSize={thumbnailSize} source={asset.source} contentFit="contain"
+  if(item.category==='couple_dolls')return <View style={{width:size,height:size,overflow:'hidden'}}>
+    <Image thumbnailSize={thumbnailSize} source={asset.source} contentFit="fill" style={plushieArtStyle(asset,size)}/></View>;
+  if (item.category === 'dresser_plants' || item.tags.includes('adventure_v2_gift')) return <Image thumbnailSize={thumbnailSize} source={asset.source} contentFit="contain"
     style={{ width: size, height: size }} />;
   const [left, top, right, bottom] = item.category === 'frames' ? FRAME_ART_REFERENCE_BOUNDS : asset.bounds;
   const ratio = Math.min(size / (right - left), size / (bottom - top));
@@ -135,31 +138,41 @@ type ProductPageProps = {
   owned: ReadonlySet<string>; mine: ReadonlySet<string>; partnerOwned: ReadonlySet<string>;
   giftMode: boolean; hasPlus: boolean; partnerName: string; onOpen: (next: Detail) => void;
 };
+const ShopProductCard=memo(function ShopProductCard({item,column,owned,hasPlus,onOpen}:{
+  item:MajorUpdateCatalogItem;column:number;owned:boolean;hasPlus:boolean;onOpen:(next:Detail)=>void;
+}) {
+  return <Pressable accessibilityRole="button" accessibilityLabel={`Preview ${item.title}`}
+    onPress={()=>onOpen({kind:'item',item})} style={[styles.product,{width:column,marginBottom:12}]}>
+    <Artwork item={item} size={column-12} thumbnail/><Text numberOfLines={2} style={styles.productTitle}>{item.title}</Text>
+    <View style={styles.productOffer}><ShopItemPrice item={item} hasPlus={hasPlus} owned={owned}
+      fontSize={Math.min(16,Math.max(13,column/7.4))}/></View>
+  </Pressable>;
+});
 const ShopProductPage = memo(function ShopProductPage({ category, items, width, owned, mine, partnerOwned, giftMode, hasPlus, partnerName, onOpen,active=true }: ProductPageProps) {
-  const column = (width - 40 - 16) / 3;
-  const [prepared,setPrepared]=useState(Platform.OS!=='android');
-  const warmer=useMemo(()=>createShopThumbnailWarmer(),[]);
+  const column=(width-56)/3,viewport=useWindowDimensions();
+  const [height,setHeight]=useState(Math.max(160,viewport.height-260));
+  const rows=shopInitialRows(width,height,giftMode);
+  const warmer=useMemo(()=>createShopThumbnailWarmer(true),[]);
   useEffect(()=>{
-    if(Platform.OS!=='android'||!active)return;
-    const cancel=afterUiSettles(()=>{setPrepared(true);warmer.warm(items.slice(0,9),column-12);});
+    const cancel=afterUiSettles(()=>warmer.warm(items.slice(0,rows*3),column-12));
     return()=>{cancel();warmer.cancel();};
-  },[active,items,column,warmer]);
-  if(Platform.OS==='android'&&!active&&!prepared)return <View style={{width,height:'100%'}}/>;
-  return <View style={{width,height:'100%'}}>
+  },[active,items,column,rows,warmer]);
+  const renderItem=useCallback(({item}:{item:MajorUpdateCatalogItem})=><ShopProductCard item={item} column={column}
+    owned={(giftMode?partnerOwned:(item.category==='outfits'?mine:owned)).has(item.stable_id)}
+    hasPlus={hasPlus} onOpen={onOpen}/>,[column,giftMode,partnerOwned,mine,owned,hasPlus,onOpen]);
+  return <View style={{width,height:'100%'}} onLayout={event=>{
+    const next=Math.round(event.nativeEvent.layout.height);if(next>0)setHeight(old=>old===next?old:next);
+  }}>
     <FlatList style={styles.list} data={items} numColumns={3} nestedScrollEnabled directionalLockEnabled
       bounces={false} overScrollMode="never" removeClippedSubviews={false}
-      keyExtractor={item=>item.stable_id} initialNumToRender={Platform.OS==='android'?6:12} maxToRenderPerBatch={Platform.OS==='android'?3:9} windowSize={Platform.OS==='android'?3:5}
+      keyExtractor={item=>item.stable_id} initialNumToRender={rows} maxToRenderPerBatch={1}
+      updateCellsBatchingPeriod={32} windowSize={active?3:1}
       columnWrapperStyle={{gap:8}} contentContainerStyle={{padding:18,paddingBottom:30}}
       ListHeaderComponent={<>
         <Text style={[styles.sectionTitle,!giftMode&&styles.sectionTitleAlone]}>{name(category)}</Text>
         {giftMode&&<Text style={styles.subtitle}>{`Choosing a gift for ${partnerName}.`}</Text>}
       </>}
-      renderItem={({item})=><Pressable accessibilityRole="button" accessibilityLabel={`Preview ${item.title}`}
-        onPress={()=>onOpen({kind:'item',item})} style={[styles.product,{width:column,marginBottom:12}]}>
-        <Artwork item={item} size={column-12} thumbnail/><Text numberOfLines={2} style={styles.productTitle}>{item.title}</Text>
-        <View style={styles.productOffer}><ShopItemPrice item={item} hasPlus={hasPlus} owned={(giftMode?partnerOwned:(item.category==='outfits'?mine:owned)).has(item.stable_id)}
-          fontSize={Math.min(16,Math.max(13,column/7.4))}/></View>
-      </Pressable>}
+      renderItem={renderItem}
       ListEmptyComponent={<Text style={styles.empty}>More designs are coming soon.</Text>}/>
   </View>;
 });
@@ -177,12 +190,26 @@ export function ShopCategoryBrowser({children}:{children:import('react').ReactNo
   </View>;
 }
 
-/** Native horizontal paging keeps both lists moving with the finger. Only the
- * current + adjacent pages render; all products are from the same cached data. */
+/** Keep lightweight native page shells so a tab jump never lands in a virtual
+ * spacer. Recent grids stay mounted (six max); neighbours prepare at idle.
+ * Catalogue data stays in the shared
+ * catalogue and artwork in the shared native cache, not a second Shop cache. */
 export function ShopCategoryPager({ selected, selectionRevision = 0, onChange, pages, width, ...pageProps }: Omit<ProductPageProps,'category'|'items'> & {
   selected: Category; selectionRevision?: number; onChange: (category: Category) => void; pages: Record<string, MajorUpdateCatalogItem[]>;
 }) {
-  const ref = useRef<FlatList<Category>>(null);
+  const [retained,setRetained]=useState<Category[]>([selected]);
+  const mounted=shopRetainedCategories(retained,selected);
+  useEffect(()=>{
+    let cancel:(()=>void)|undefined,stopped=false;
+    const neighbours=[categories[categories.indexOf(selected)-1],categories[categories.indexOf(selected)+1]].filter(Boolean);
+    const next=(index:number)=>{cancel=afterUiSettles(()=>{
+      if(stopped)return;
+      setRetained(previous=>shopRetainedCategories(previous,selected,neighbours[index]));
+      if(index+1<neighbours.length)next(index+1);
+    });};
+    next(0);return()=>{stopped=true;cancel?.();};
+  },[selected]);
+  const ref = useRef<ScrollView>(null);
   const initialIndex = useRef(Math.max(0,categories.indexOf(selected))).current;
   const offset = useRef(initialIndex*width);
   const pageWidth = useRef(width);
@@ -212,15 +239,13 @@ export function ShopCategoryPager({ selected, selectionRevision = 0, onChange, p
       // Adjacent taps retain the short slide; long jumps and resize are direct.
       const animated=!resized&&Math.abs(previousIndex-nextIndex)===1;
       instantJump.current=!animated;
-      ref.current?.scrollToOffset({offset:next,animated});
+      ref.current?.scrollTo({x:next,animated});
       if(!animated)offset.current=next;
     }
   },[selected,width,selectionRevision]);
-  return <FlatList ref={ref} style={styles.list} horizontal pagingEnabled data={categories} extraData={width}
-    contentContainerStyle={{height:'100%'}}
-    keyExtractor={category=>category} initialScrollIndex={initialIndex}
-    getItemLayout={(_data,index)=>({length:width,offset:index*width,index})}
-    initialNumToRender={Platform.OS==='android'?1:3} maxToRenderPerBatch={1} windowSize={3} removeClippedSubviews={false}
+  return <ScrollView ref={ref} style={styles.list} horizontal pagingEnabled
+    contentContainerStyle={{height:'100%'}} contentOffset={{x:initialIndex*width,y:0}}
+    removeClippedSubviews={false}
     bounces={false} overScrollMode="never" directionalLockEnabled nestedScrollEnabled
     showsHorizontalScrollIndicator={false} decelerationRate="fast"
     scrollEventThrottle={16}
@@ -250,7 +275,10 @@ export function ShopCategoryPager({ selected, selectionRevision = 0, onChange, p
       // (including interrupted, older tab taps) never feed back into selection.
       if(motion.current==='settling'&&Math.abs(x-offset.current)<1)commit(x);
     }}
-    renderItem={({item:category})=><ShopProductPage {...pageProps} active={category===selected} width={width} category={category} items={pages[category]}/>}/>
+    >{categories.map(category=><View key={category} style={{width,height:'100%'}}>
+      {mounted.includes(category)&&<ShopProductPage {...pageProps}
+        active={category===selected} width={width} category={category} items={pages[category]}/>}
+    </View>)}</ScrollView>
 }
 
 const OPTION_WIDTH = 105, OPTION_GAP = 9, OPTION_INSET = 12;
@@ -275,9 +303,9 @@ const DecorationOption = memo(function DecorationOption({ item, selected, owned,
 
 /** A category owns its native offset. Changing category remounts only this small
  * rail, not the room. Fixed metrics avoid async gap/extent estimates on flings. */
-export const DecorationOptions = memo(function DecorationOptions({ items, selectedId, owned, hasPlus, onSelect }: {
+export const DecorationOptions = memo(function DecorationOptions({ items, selectedId, owned, hasPlus, onSelect, compact=false }: {
   items: MajorUpdateCatalogItem[]; selectedId?: string; owned: ReadonlySet<string>; hasPlus: boolean;
-  onSelect: (item: MajorUpdateCatalogItem) => void;
+  onSelect: (item: MajorUpdateCatalogItem) => void; compact?: boolean;
 }) {
   const warmer = useMemo(() => createShopThumbnailWarmer(), []);
   const live = useRef(false);
@@ -295,7 +323,7 @@ export const DecorationOptions = memo(function DecorationOptions({ items, select
     selected={selectedId === item.stable_id} owned={owned.has(item.stable_id)} hasPlus={hasPlus} onSelect={onSelect}/>,
   [selectedId, owned, hasPlus, onSelect]);
   return <FlatList horizontal data={items} keyExtractor={optionKey} extraData={selectedId}
-    style={Platform.OS==='android'?styles.androidOptions:undefined}
+    style={Platform.OS==='android'||compact?styles.androidOptions:undefined}
     getItemLayout={optionLayout} ItemSeparatorComponent={OptionSeparator}
     initialNumToRender={10} maxToRenderPerBatch={6} windowSize={5} updateCellsBatchingPeriod={16}
     removeClippedSubviews={false} bounces={false} overScrollMode="never" directionalLockEnabled
@@ -303,10 +331,10 @@ export const DecorationOptions = memo(function DecorationOptions({ items, select
     showsHorizontalScrollIndicator={false} contentContainerStyle={styles.optionRow} renderItem={renderItem}/>;
 });
 
-/** Android sheets take only their content height. Scroll only on short windows
+/** Android sheets and iOS Decorate take only their content height. Scroll on short windows
  * or large text, instead of reserving empty vertical space beside a small rail. */
-function ShopSheetBody({children,maxHeight,gap=0}:{children:React.ReactNode;maxHeight:number;gap?:number}) {
-  return Platform.OS==='android'
+function ShopSheetBody({children,maxHeight,gap=0,compact=false}:{children:React.ReactNode;maxHeight:number;gap?:number;compact?:boolean}) {
+  return Platform.OS==='android'||compact
     ? <ScrollView style={{flexGrow:0,flexShrink:1,maxHeight}} contentContainerStyle={{gap}}
         bounces={false} showsVerticalScrollIndicator={false}>{children}</ScrollView>
     : <>{children}</>;
@@ -517,8 +545,11 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
     <BurrowBackButton onPress={()=>router.back()}/><Text style={styles.empty}>Your connection changed. Reopen your partner’s room to choose a gift.</Text>
   </View>;
   if (section === 'decorate') {
-    const panelHeight = Math.min(355, Math.max(260, height * .41));
-    const previewHeight = Math.max(210, height - insets.top - insets.bottom - 72 - panelHeight);
+    // Content-sized controls leave all remaining height to the room. The
+    // estimate is used only until native layout reports the actual viewport.
+    const previewHeight = android
+      ? Math.max(210,height-insets.top-insets.bottom-72-Math.min(355,Math.max(260,height*.41)))
+      : Math.max(190,height-insets.top-insets.bottom-72-260);
     return <View style={styles.root}>
       <View style={[styles.decorateHeader, { height: 72 + insets.top, paddingTop: insets.top + 6 }]}>
         <Pressable accessibilityRole="button" accessibilityLabel="Cancel decorating" onPress={() => router.back()} style={[styles.cancel,{flexDirection:'row',alignItems:'center'}]}><BackIcon/><Text style={styles.cancelText}>Cancel</Text></Pressable>
@@ -527,24 +558,24 @@ export function BurrowShop({ data, section, initialCategory, away, initialDetail
           onPress={() => {if(canReplace)void applyRoom(selectedSlots);}} disabled={!canReplace}
           style={[styles.doneButton, !canReplace && { opacity: .45 }]}><Text style={styles.doneText}>{inUse?'In use':'Replace'}</Text></Pressable>
       </View>
-      <View style={[styles.decoratePreview, android?styles.androidRoom:{ height: previewHeight }]}
-        onLayout={android?measureRoom:undefined}>
+      <View style={[styles.decoratePreview, styles.androidRoom]}
+        onLayout={measureRoom}>
           <HomeArtPreview timeZone={data.profile.timezone_name} slots={selectedSlots} photos={data.roomPhotos} ownerId={viewOwnerId} away={away}
-          availableHeight={android?(measuredRoomHeight??previewHeight):previewHeight} onSlot={chooseSlot} />
+          availableHeight={measuredRoomHeight??previewHeight} onSlot={chooseSlot} />
         <Pressable accessibilityRole="button" onPress={() => { setDraft(null); setMessage(null); }} style={styles.reset}>
           <Text style={styles.resetText}>↶  Reset</Text>
         </Pressable>
       </View>
-      <View style={[styles.decoratePanel, {height:android?undefined:panelHeight+insets.bottom,paddingBottom:insets.bottom+8}]}>
-        <ShopSheetBody maxHeight={Math.max(160,height-insets.top-insets.bottom-72-190)}>
-        {nonPlaceable ? <View style={[styles.collectiblePreview,android&&{flex:0,minHeight:190}]}>
+      <View style={[styles.decoratePanel, {paddingBottom:insets.bottom+8}]}>
+        <ShopSheetBody compact maxHeight={Math.max(160,height-insets.top-insets.bottom-72-190)}>
+        {nonPlaceable ? <View style={[styles.collectiblePreview,{flex:0,minHeight:190}]}>
           <Artwork item={nonPlaceable} size={94} />
           <Text style={styles.optionName}>{nonPlaceable.title}</Text>
           <Text style={styles.optionPrice}>Owned</Text>
           <Text style={styles.optionPrice}>This collectible has no Home placement slot</Text>
         </View> : <>
           <CategoryRail selected={category} onChange={changeCategory} />
-          <DecorationOptions key={category} items={selectedItems}
+          <DecorationOptions compact key={category} items={selectedItems}
             selectedId={selectedSlots[categorySlot[category]]?.stable_id} owned={category==='outfits'?mine:inventory}
             hasPlus={data.hasPlus} onSelect={selectDecoration}/>
         </>}

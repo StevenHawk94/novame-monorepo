@@ -11,14 +11,17 @@ import {adjustedPhotoGeometry,PHOTO_LETTERBOX,type PhotoAdjustment} from '@/lib/
 import {BurrowBackButton} from './burrow-back-button';
 import {Image} from './burrow-image';
 const MovingG=Animated.createAnimatedComponent(G<{matrix?:number[]}>),Label=Animated.createAnimatedComponent(TextInput);
-export type PhotoDecoration={source:number;canvasWidth:number;canvasHeight:number;bounds:readonly number[];path?:string;edgePath?:string;pathSpace?:'canvas'};
+export type PhotoDecoration={source:number;canvasWidth:number;canvasHeight:number;displayBounds?:readonly [number,number,number,number];bounds:readonly number[];path?:string;edgePath?:string;pathSpace?:'canvas'};
 export function PhotoAdjuster({asset,aspect,decoration,onCancel,onConfirm,onBusyChange}:{asset:{uri:string;width:number;height:number};aspect:number;decoration?:PhotoDecoration;onCancel:()=>void;onConfirm:(crop:PhotoAdjustment)=>Promise<void>;onBusyChange?:(busy:boolean)=>void}){
  const window=useAppViewport(),insets=useSafeAreaInsets(),id=useId().replace(/:/g,'');
  const [busy,setBusy]=useState(false),[error,setError]=useState(false),[rotation,setRotation]=useState(0);
  const lock=useRef(false),alive=useRef(true);useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  const stageWidth=Math.min(480,window.width-32),budget=Math.max(100,window.height-insets.top-insets.bottom-365);
- const stageHeight=Math.min(stageWidth*1.1,budget),artScale=decoration?Math.min(stageWidth/decoration.canvasWidth,stageHeight/decoration.canvasHeight):1;
- const art=decoration?{left:(stageWidth-decoration.canvasWidth*artScale)/2,top:(stageHeight-decoration.canvasHeight*artScale)/2,width:decoration.canvasWidth*artScale,height:decoration.canvasHeight*artScale}:undefined;
+ const stageHeight=Math.min(stageWidth*1.1,budget);
+ const display=decoration?.displayBounds??[0,0,decoration?.canvasWidth??1,decoration?.canvasHeight??1];
+ const displayWidth=display[2]-display[0],displayHeight=display[3]-display[1];
+ const artScale=decoration?Math.min(stageWidth/displayWidth,stageHeight/displayHeight):1;
+ const art=decoration?{left:(stageWidth-displayWidth*artScale)/2-display[0]*artScale,top:(stageHeight-displayHeight*artScale)/2-display[1]*artScale,width:decoration.canvasWidth*artScale,height:decoration.canvasHeight*artScale}:undefined;
  const hole=decoration&&art?{left:art.left+decoration.bounds[0]*artScale,top:art.top+decoration.bounds[1]*artScale,width:(decoration.bounds[2]-decoration.bounds[0])*artScale,height:(decoration.bounds[3]-decoration.bounds[1])*artScale}:
   {width:Math.min(stageWidth-20,stageHeight*aspect),height:Math.min(stageWidth-20,stageHeight*aspect)/aspect,left:0,top:0};
  if(!decoration){hole.left=(stageWidth-hole.width)/2;hole.top=(stageHeight-hole.height)/2;}

@@ -13,10 +13,11 @@ function load(file, imports = {}, globals = {}) {
   } }).outputText;
   vm.runInNewContext(code, { module, exports: module.exports, console, AbortController, setTimeout, clearTimeout, setInterval, clearInterval,
     require(name) {
+      if(['./plushie-room-layout','@/lib/plushie-room-layout'].includes(name))return {...load('apps/mobile/src/lib/plushie-room-layout.ts'),...(imports[name]??{})};
       if(['./room-photo-presentation','@/lib/room-photo-presentation'].includes(name)&&!Object.hasOwn(imports,name))return load('apps/mobile/src/lib/room-photo-presentation.ts',{
         './session-lifecycle':imports['./session-lifecycle']??imports['@/lib/session-lifecycle']??{sessionUserId:()=>null},
       });
-      if(['./couple-journal','@/lib/couple-journal'].includes(name)&&Object.hasOwn(imports,name))return{localCoupleJournal:()=>null,...imports[name]};
+      if(['./couple-journal','@/lib/couple-journal'].includes(name)&&Object.hasOwn(imports,name))return{localCoupleJournal:()=>null,coupleJournalDisplayVersion:()=>undefined,rememberCoupleJournalRead(){},invalidateCoupleJournalDisplay(){},...imports[name]};
       if(['./notification-preferences','@/lib/notification-preferences'].includes(name)&&Object.hasOwn(imports,name))return{ensureNotificationDefaults:()=>true,...imports[name]};
       if(name==='next/server'&&Object.hasOwn(imports,name))return{after(){},...imports[name]};
       if(name==='../shared/storage/keys'&&Object.hasOwn(imports,name))return {kPersonalRoomEdits:{keyFor:owner=>'personal-room-edits:'+owner},kShopPurchases:{name:'burrow.shop-purchases.v1'},kLoveNoteOutbox:{keyFor:owner=>'love-note-outbox:'+owner},kFramePhotoOutbox:{keyFor:owner=>'frame-outbox:'+owner},kPlushiePhotoOutbox:{keyFor:owner=>'plushie-outbox:'+owner},...imports[name]};
@@ -37,6 +38,7 @@ function load(file, imports = {}, globals = {}) {
       if(['@/lib/adventure-journal-jobs','./adventure-journal-jobs'].includes(name)&&Object.hasOwn(imports,name))return {readAdventureJournalJob:()=>undefined,...imports[name]};
       if(['@/lib/burrow-store','./burrow-store'].includes(name)&&Object.hasOwn(imports,name)&&!imports[name].getBurrowSnapshot&&imports[name].useBurrowSnapshot)return {...imports[name],getBurrowSnapshot:imports[name].useBurrowSnapshot};
       if(['./avatar-upload-queue','@/lib/avatar-upload-queue'].includes(name)&&Object.hasOwn(imports,name))return {pendingOnboardingAvatarUri:()=>null,retainOnboardingAvatar:()=>()=>{},subscribeOnboardingAvatar:()=>()=>{},...imports[name]};
+      if(['@/lib/burrow-shop-thumbnails','./burrow-shop-thumbnails'].includes(name)&&Object.hasOwn(imports,name))return {shopThumbnailSize:()=>256,...imports[name]};
       if(name==='react-native'&&Object.hasOwn(imports,name))return {Platform:{OS:'ios'},...imports[name]};
       if(name==='./surprise-media-cache'&&Object.hasOwn(imports,name))return{removeLegacySurpriseMedia:async()=>{},...imports[name]};
       if(Object.hasOwn(imports,name))return imports[name];
@@ -115,7 +117,7 @@ function load(file, imports = {}, globals = {}) {
       }
       // Older UI fixtures have no authenticated transport. Dedicated entry
       // tests inject the real narrow prefetch controller and lifecycle hook.
-      if(['./adventure-team-prefetch','@/lib/adventure-team-prefetch'].includes(name))return{prefetchAdventureTeam:async()=>{},preparedAdventureTeam:()=>undefined};
+      if(['./adventure-team-prefetch','@/lib/adventure-team-prefetch'].includes(name))return{prefetchAdventureTeam:async()=>{},preparedAdventureTeam:()=>undefined,readActiveAdventureCoordination:async()=>{throw Error('unavailable');}};
       if(name==='@/lib/use-adventure-team-prefetch')return{useAdventureTeamPrefetch(){}};
       if(name==='@/lib/plushie-touch-signals')return load('apps/mobile/src/lib/plushie-touch-signals.ts');
       if(name==='@/lib/bunny-adventure-contract.mjs')return load('apps/api/src/lib/bunny-adventure-contract.mjs');
@@ -222,7 +224,7 @@ function load(file, imports = {}, globals = {}) {
       if(name==='./love-note-outbox')return load('apps/mobile/src/lib/love-note-outbox.ts',{},globals);
       if(name==='./journal-outbox')return load('apps/mobile/src/lib/journal-outbox.ts',{},globals);
       // Other store tests isolate this independently persisted text domain.
-      if(name==='./couple-journal'&&file.endsWith('burrow-store.ts'))return{configureJournal(){},observeJournalAppState(){}};
+      if(name==='./couple-journal'&&file.endsWith('burrow-store.ts'))return{configureJournal(){},observeJournalAppState(){},invalidateCoupleJournalDisplay(){}};
       if(name==='./burrow-text-drafts'&&file.endsWith('couple-journal.ts'))return{removeBurrowTextDraft(){}};
       if(name==='./love-note-model')return load('apps/mobile/src/lib/love-note-model.ts',{},globals);
       if(name==='@/lib/affection-inbox')return load('apps/mobile/src/lib/affection-inbox.ts',{},globals);

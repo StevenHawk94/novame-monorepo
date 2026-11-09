@@ -397,7 +397,7 @@ export function completeAffection(
 }
 
 export function startAdventure(recordId: string | null, idempotencyKey = randomUUID(),plan?:{version?:number;catalogRelease?:string;partnerId?:string|null;pairVersion?:string|null}) {
-  return command<CommandResponse & { adventureDisplay?: AdventureDisplay;team?:AdventureTeam }>('start_adventure', { recordId, idempotencyKey,
+  return command<CommandResponse & { adventureDisplay?: AdventureDisplay;team?:AdventureTeam;adventureCoordination?:AdventureTeamState }>('start_adventure', { recordId, idempotencyKey,
     encounterVersion:plan?.version??4,catalogRelease:plan?.catalogRelease??BUNDLED_SHOP_RELEASE,
     ...(plan?.version===5?{partnerId:plan.partnerId??null,pairVersion:plan.pairVersion??null}:{}) });
 }

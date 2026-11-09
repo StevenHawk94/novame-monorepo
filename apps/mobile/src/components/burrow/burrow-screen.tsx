@@ -1,3 +1,4 @@
+import {plushieArtStyle} from '@/lib/plushie-room-layout';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { homeDesignKey, markHomeDesignCommitted, retainHomeDesignHost } from '@/lib/home-design-handoff';
 import { roomDesignIds } from '@/lib/room-edit-design';
@@ -127,7 +128,9 @@ function CatalogArtwork({item,large=false,compact=false,sizePx}:{item:MajorUpdat
   if(item.category==='outfits')return <OutfitThumbnail outfit={item} size={sizePx??(large?160:compact?74:110)}/>;
   if(!asset)return asset===null||item.status==='retired'?null:<Text style={s.itemIcon}>{iconFor(item)}</Text>;
   const size=sizePx??(large?160:compact?74:110);
-  if(item.category==='dresser_plants'||item.category==='couple_dolls'||item.tags.includes('adventure_v2_gift'))return <Image source={asset.source} contentFit="contain" style={{width:size,height:size}} accessibilityLabel={item.title}/>;
+  if(item.category==='couple_dolls')return <View style={{width:size,height:size,overflow:'hidden'}} accessibilityLabel={item.title}>
+    <Image source={asset.source} contentFit="fill" style={plushieArtStyle(asset,size)}/></View>;
+  if(item.category==='dresser_plants'||item.tags.includes('adventure_v2_gift'))return <Image source={asset.source} contentFit="contain" style={{width:size,height:size}} accessibilityLabel={item.title}/>;
   const [left,top,right,bottom]=item.category==='frames'?FRAME_ART_REFERENCE_BOUNDS:asset.bounds;
   const ratio=Math.min(size/(right-left),size/(bottom-top));
   const imageStyle={position:'absolute' as const,left:(size-(right-left)*ratio)/2-left*ratio,top:(size-(bottom-top)*ratio)/2-top*ratio,width:asset.width*ratio,height:asset.height*ratio};
@@ -530,11 +533,11 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
         <Text accessibilityRole="header" style={s.cardTitle}>A little love for your plushie</Text>
         <Text style={s.body}>Tap, press or gently drag the plushie. It bounces back and sends up little hearts.</Text>
         {(()=>{const asset=burrowArtForItem(sceneSlots.couple_doll,'couple_dolls');if(!asset)return <Text style={s.itemIcon}>🧸</Text>;
-          const ratio=Math.min(214/asset.width,238/asset.height);
+          const portraitStyle=plushieArtStyle(asset,214,238);
           return <InteractiveDoll asset={asset} photo={data?toyPhotoFor(data.roomPhotos,data.profile.id,sceneSlots.couple_doll?.stable_id):undefined}
             disabled={busy} onInteract={recordToyInteraction} interactionScope={data?`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}:${sceneSlots.couple_doll?.stable_id}:${toyPhotoFor(data.roomPhotos,data.profile.id,sceneSlots.couple_doll?.stable_id)?.id??'empty'}`:undefined}
             onEditPhoto={openToyPhoto} style={s.toyStage}
-            artStyle={{position:'absolute',left:(240-asset.width*ratio)/2,top:(250-asset.height*ratio)/2,width:asset.width*ratio,height:asset.height*ratio}}/>;})()}
+            artStyle={{...portraitStyle,left:portraitStyle.left+13,top:portraitStyle.top+6}}/>;})()}
         <Action label="Add or change face photo" onPress={openToyPhoto}/>
         <Action secondary label="Done" onPress={()=>setToyOpen(false)}/>
       </View></View>

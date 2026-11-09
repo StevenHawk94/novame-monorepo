@@ -1,0 +1,54 @@
+{
+  "date": "2026-11-08",
+  "scope": "45 active Plushies portrait art only",
+  "canvas": [
+    512,
+    768
+  ],
+  "sourceSeat": [
+    256,
+    672
+  ],
+  "roomSeat": [
+    385,
+    1039
+  ],
+  "enlargement": 1.075,
+  "enlarged": [
+    "Bunny Babe",
+    "Chaos Chef",
+    "Snow Day",
+    "Royal Prince",
+    "Purple Witch"
+  ],
+  "checks": {
+    "domainPassed": 2209,
+    "mobileTypes": "passed",
+    "catalogGenerated": "passed",
+    "all45FaceMasks": "passed",
+    "cropAndFrameRegression": 13,
+    "portraitFocused": 28,
+    "opaquePixelsAndAlphaPreservedForUnscaled": 40
+  },
+  "visualReview": {
+    "method": "offline actual artwork + alpha-derived photo masks + cabinet world anchor",
+    "stylesReviewed": 45,
+    "simulatorUI": false,
+    "artifact": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/plushie-portrait-2026-11-08/index.html"
+  },
+  "contractsPreserved": [
+    "stable IDs",
+    "names",
+    "prices",
+    "Plus",
+    "inventory",
+    "room ownership",
+    "retired originals",
+    "photo upload rules"
+  ],
+  "publication": {
+    "deployed": false,
+    "release": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137",
+    "note": "Generated local client/Admin/capability artifacts only. Register the unchanged support set and deploy reviewed API/Admin before distributing the new client. Do not execute broad catalog publication to overwrite live prices."
+  }
+}

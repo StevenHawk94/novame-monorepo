@@ -1,3 +1,4 @@
+import {plushieArtStyle} from '@/lib/plushie-room-layout';
 import {useMemo} from 'react';
 import {Platform,TurboModuleRegistry,View,type StyleProp,type ViewStyle} from 'react-native';
 import {GestureDetector} from 'react-native-gesture-handler';
@@ -23,8 +24,7 @@ export type TouchToyProps={asset:BurrowArtAsset;photo?:MajorUpdateBootstrap['roo
  actionsStyle?:StyleProp<ViewStyle>;containerStyle?:StyleProp<ViewStyle>;onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;frameEnabled?:SharedValue<boolean>;heartMode?:'touch';heartViewport?:{width:number;height:number;toyTop:number};heartResume?:SharedValue<(HeartSequence&{revision:number})|null>};
 const noop=()=>{};
 export function PlushieTouchToy(p:TouchToyProps){
- const scale=Math.min(p.size/p.asset.width,p.size/p.asset.height),artStyle={position:'absolute' as const,
-  left:(p.size-p.asset.width*scale)/2,top:(p.size-p.asset.height*scale)/2,width:p.asset.width*scale,height:p.asset.height*scale};
+ const artStyle=plushieArtStyle(p.asset,p.size);
  if(p.quality==='light'&&!p.recording&&!p.onFrame)return <DollPhotoPreview asset={p.asset} photo={p.photo} artStyle={artStyle} style={{width:p.size,height:p.size}}/>;
  if(p.quality==='full'&&Full)return <Full asset={p.asset} photo={p.photo} size={p.size} artStyle={artStyle} onInteract={noop}
   quality="full" readOnly={!p.recording} showActions={p.recording} onInput={p.onInput} inputStart={p.inputStart} inputOffset={p.inputOffset} inputDuration={p.inputDuration} inputVersion={p.inputVersion} onFrame={p.onFrame} frameEnabled={p.frameEnabled} actionsStyle={p.actionsStyle} containerStyle={p.containerStyle}

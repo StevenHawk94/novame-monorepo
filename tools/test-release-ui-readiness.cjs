@@ -20,6 +20,7 @@ function pairing(options={}){
  const registry=load('apps/mobile/src/lib/pairing-notification-return.ts',{'./session-lifecycle':life});
  const jsx=(type,props)=>({type,props});
  const {usePairingNotificationCompletion}=load('apps/mobile/src/components/notifications/use-pairing-notification-completion.tsx',{
+  '@/lib/bunny-identity':{useBunnyIdentity:()=>null},'@/lib/pairing-bunny-handoff':{preparePairingBunnyHandoff:()=>({commit(){},cancel(){}})},
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'expo-router':{router:{push:p=>routes.push(p)}},
   'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},BackHandler:{addEventListener:(_,f)=>{back.add(f);return{remove:()=>back.delete(f)};}}},
   '@react-navigation/native':{useIsFocused:()=>focused},'@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},

@@ -34,11 +34,8 @@ function timeLabel(value: string, timezone: string) {
 }
 
 function CoupleMark() {
-  return <View pointerEvents="none" style={styles.coupleMark}>
-    <View style={[styles.personHead, { left: 8 }]} /><View style={[styles.personHead, { right: 8 }]} />
-    <View style={[styles.personBody, { left: 2 }]} /><View style={[styles.personBody, { right: 2 }]} />
-    <Text style={styles.markHeart}>♥</Text>
-  </View>;
+  return <Image source={require('../../../assets/burrow-webp/home tab icons/moments-selected.webp')}
+    contentFit="contain" style={styles.coupleMark} pointerEvents="none" accessible={false} />;
 }
 
 function MomentAvatar({ person,otherUserId }: { person: MajorUpdateBootstrap['profile'] | MajorUpdateBootstrap['partner'];otherUserId?:string }) {
@@ -173,9 +170,7 @@ const styles = StyleSheet.create({
   header: { paddingHorizontal: 20, paddingBottom: 32, gap: 22 },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   title: { color: '#FFFBF4', fontSize: 32, fontWeight: '800' }, subtitle: { color: '#FFF6EA', fontSize: 17, marginTop: 5 },
-  coupleMark: { width: 57, height: 56 }, personHead: { position: 'absolute', top: 17, width: 17, height: 17, borderRadius: 9, backgroundColor: '#FFF0D9' },
-  personBody: { position: 'absolute', bottom: 3, width: 26, height: 24, borderTopLeftRadius: 17, borderTopRightRadius: 17, backgroundColor: '#FFF0D9' },
-  markHeart: { position: 'absolute', top: 0, left: 19, color: '#F18B79', fontSize: 22 },
+  coupleMark: { width: 57, height: 56 },
   panel: { flexGrow: 1, minHeight: 570, marginHorizontal: 5, borderTopLeftRadius: 23, borderTopRightRadius: 23, borderBottomLeftRadius: 23, borderBottomRightRadius: 23,
     backgroundColor: '#FFF8ED', paddingHorizontal: 17, paddingTop: 16, paddingBottom: 24, gap: 16 },
   filters: { flexDirection: 'row', borderWidth: 1, borderColor: '#E4D3C3', borderRadius: 28, backgroundColor: '#F7EFE6', padding: 2, minHeight: 48 },

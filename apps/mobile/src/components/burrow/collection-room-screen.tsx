@@ -1,3 +1,4 @@
+import {plushieArtStyle} from '@/lib/plushie-room-layout';
 import { memo, useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -69,7 +70,9 @@ function CollectionArt({ entry, size, tab }: { entry: CollectionEntry; size: num
       : localArt ? (() => {
         // Toy/kettle/outfit canvases keep their supplied proportions. Other local
         // decorations are fitted by visible bounds, just like Shop cards.
-        if (item?.category === 'couple_dolls' || item?.category === 'dresser_plants' || item?.category === 'outfits' || tab === 'gifts') return <Image source={localArt.source} contentFit="contain" allowDownscaling enforceEarlyResizing
+        if(item?.category==='couple_dolls')return <View style={{width:size,height:size,overflow:'hidden'}}>
+          <Image source={localArt.source} contentFit="fill" allowDownscaling enforceEarlyResizing tintColor={entry.found?undefined:silhouette} style={plushieArtStyle(localArt,size)}/></View>;
+        if (item?.category === 'dresser_plants' || item?.category === 'outfits' || tab === 'gifts') return <Image source={localArt.source} contentFit="contain" allowDownscaling enforceEarlyResizing
           tintColor={entry.found ? undefined : silhouette} style={{ width: size, height: size }}/>;
         if (item?.category === 'wallpapers') return <Image source={localArt.thumbnail ?? localArt.source} contentFit="cover" allowDownscaling enforceEarlyResizing style={{ width: size, height: size, borderRadius: 8 }}/>;
         const [left, top, right, bottom] = item?.category === 'frames' ? FRAME_ART_REFERENCE_BOUNDS : localArt.bounds;

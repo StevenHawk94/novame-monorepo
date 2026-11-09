@@ -88,5 +88,5 @@ test('updated feature assets all retain their 800×800 canvas and reference copy
   assert.match(design.ONBOARDING_FEATURES.find(f=>f.id==='surprise').image,/ob4.webp$/);
   assert.match(design.ONBOARDING_FEATURES.find(f=>f.id==='affection').image,/ob5.webp$/);
   assert.equal(design.ONBOARDING_FEATURES.find(f=>f.id==='surprise').title,'Drop in on their screen');
-  assert.equal(design.ONBOARDING_FEATURES.find(f=>f.id==='affection').title,'Send love');
+  assert.equal(design.ONBOARDING_FEATURES.find(f=>f.id==='affection').title,'Show Your Love');
 });

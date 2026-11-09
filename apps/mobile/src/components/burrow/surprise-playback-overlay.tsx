@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
-import { StyleSheet, View,Text } from 'react-native';
-import {headSurpriseAnimation} from '@novame/domain';
+import { StyleSheet, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -18,7 +17,6 @@ export function SurprisePlaybackSurface({frame,uri,playing,onClose,closeLabel='C
   return <View style={[s.scrim,{backgroundColor:colors[animationId-10]??'#342044'}]} accessibilityViewIsModal>
     <Pressable accessibilityRole="button" accessibilityLabel="Close animation" onPress={onClose} style={StyleSheet.absoluteFill}/>
     {showRain&&<SurpriseRain frame={frame} uri={uri} portraitUri={portraitUri} animationId={animationId} replay={replay??session} playing={playing} onReady={onReady} transparent/>}
-    <Text pointerEvents="none" style={{position:'absolute',bottom:insets.bottom+100,left:20,right:20,color:'#FFF8EC',fontSize:20,fontWeight:'800',textAlign:'center'}}>{headSurpriseAnimation(frame)?.name}</Text>
     {children}
     {!hideClose&&<Pressable accessibilityRole="button" accessibilityLabel={closeLabel} hitSlop={8}
       onPress={onClose} style={[s.close,{top:insets.top+12}]}><Feather name="x" size={28} color="#FFF8EC"/></Pressable>}

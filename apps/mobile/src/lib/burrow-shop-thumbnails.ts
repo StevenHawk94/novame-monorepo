@@ -49,14 +49,14 @@ export function shopThumbnailSize(item:MajorUpdateCatalogItem,displaySize:number
  const span=whole?Math.max(art.width,art.height):Math.min(displaySize/(bounds[2]-bounds[0]),displaySize/(bounds[3]-bounds[1]))*Math.max(art.width,art.height);
  return Math.max(128,Math.min(Math.max(art.width,art.height),Math.ceil((whole?displaySize:span)*PixelRatio.get())));
 }
-export function createShopThumbnailWarmer() {
+export function createShopThumbnailWarmer(thumbnail=Platform.OS==='android') {
   const worker=createShopArtWarmer();
   return {
     warm(items:readonly MajorUpdateCatalogItem[],displaySize=74) {
       worker.warm(items.flatMap(item => {
         const art = burrowArtForItem(item);
         return art ? [{ source: item.category === 'wallpapers' ? art.thumbnail ?? art.source : art.source,
-          size: Platform.OS==='android'?shopThumbnailSize(item,displaySize):Math.max(art.width, art.height),thumbnail:Platform.OS==='android' }] : [];
+          size: thumbnail?shopThumbnailSize(item,displaySize):Math.max(art.width,art.height),thumbnail }] : [];
       }));
     },
     cancel:worker.cancel,

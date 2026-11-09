@@ -80,6 +80,20 @@ test('Metro explicitly recognizes supplied uppercase MP3 filenames',()=>{
   const config=require('../apps/mobile/metro.config.js');
   assert.ok(config.resolver.assetExts.includes('MP3'));
 });
+test('Metro resolves Brown Café using the exact on-disk Unicode spelling from both art registries',()=>{
+  const {resolver}=require('../apps/mobile/metro.config.js');
+  const directory='assets/burrow-webp/room decoration/cusion';
+  const filename='Brown Caf\u00e9.webp';
+  const entries=fs.readdirSync(path.join(root,directory));
+  const diskName=entries.includes(filename)?filename:entries.find(name=>name.normalize('NFC')===filename);
+  assert.ok(diskName,'Brown Café artwork must be bundled');
+  const context={resolveRequest:(_,request)=>request};
+  const resolve=resolver.resolveRequest??context.resolveRequest;
+  for(const prefix of ['../../','../../../']){
+    assert.equal(resolve(context,`${prefix}${directory}/${filename}`,'android'),`${prefix}${directory}/${diskName}`);
+  }
+  assert.equal(resolve(context,'./Brown Caf\u00e9.webp','android'),'./Brown Caf\u00e9.webp');
+});
 test('SVG fractional string attributes include a leading zero (react-native-svg gradient parser)',()=>{
   const malformed=[];
   for(const file of files(path.join(root,'src'))){

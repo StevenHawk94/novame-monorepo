@@ -8,8 +8,10 @@ import {Pressable} from '@/components/ui/feedback-pressable';
 import {BurrowBackButton} from './burrow-back-button';
 import {Image} from './burrow-image';
 import {sessionEpoch} from '@/lib/session-lifecycle';
-import {cutoutSurpriseHead,cancelSurpriseHead,surpriseHeadError} from '@/lib/surprise-head-cutout';
+import {cutoutSurpriseHead,cancelSurpriseHead,prepareSurpriseHead,releaseSurpriseHead,surpriseHeadError} from '@/lib/surprise-head-cutout';
 import {withDeadline} from '@/lib/async-lifecycle';
+import {stageSpeculativeJobs} from '@/lib/speculative-preload';
+import {surpriseCaptureSize} from '@/lib/surprise-capture-size';
 import {haptics} from '@/lib/haptics';
 import type {SurpriseFrame} from '@/lib/surprise-api';
 
@@ -19,34 +21,47 @@ export function SurpriseCamera({onDone,onBack}:{frame:SurpriseFrame;onDone:(uri:
  const insets=useSafeAreaInsets(),camera=useRef<CameraView>(null),alive=useRef(true),focused=useRef(true),epoch=useRef(sessionEpoch()),operation=useRef(0),lock=useRef(false),switching=useRef(false);
  const [permission,ask,get]=useCameraPermissions(),asked=useRef(false),asking=useRef(false);
  const [active,setActive]=useState(AppState.currentState==='active'),[front,setFront]=useState(true),[ready,setReady]=useState(false),[failed,setFailed]=useState(false),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[frozen,setFrozen]=useState<string>(),[error,setError]=useState('');
+ const [pictureSize,setPictureSize]=useState<string>();
  const captured=useRef<string|undefined>(undefined);
  const removeCapture=(uri=captured.current)=>{if(uri&&FS.cacheDirectory&&uri.startsWith(FS.cacheDirectory))void FS.deleteAsync(uri,{idempotent:true}).catch(()=>{});if(uri===captured.current)captured.current=undefined;};
  const current=(request:number)=>alive.current&&focused.current&&epoch.current===sessionEpoch()&&operation.current===request&&AppState.currentState==='active';
  const cancel=()=>{operation.current++;cancelSurpriseHead();};
  const retry=()=>{cancel();removeCapture();setFrozen(undefined);setBusy(false);lock.current=false;switching.current=false;setReady(false);setFailed(false);setError('');setRevision(n=>n+1);};
- useFocusEffect(useCallback(()=>{focused.current=true;setActive(AppState.currentState==='active');void get().catch(()=>{});return()=>{focused.current=false;cancel();setReady(false);};},[get]));
- useEffect(()=>{alive.current=true;const sub=AppState.addEventListener('change',state=>{setActive(state==='active');if(state!=='active'){cancel();setReady(false);setRevision(n=>n+1);}else{void get().catch(()=>{});}});return()=>{alive.current=false;cancel();removeCapture();sub.remove();};},[get]);
+ useFocusEffect(useCallback(()=>{focused.current=true;setActive(AppState.currentState==='active');void get().catch(()=>{});return()=>{focused.current=false;cancel();releaseSurpriseHead();setReady(false);};},[get]));
+ useEffect(()=>{alive.current=true;const sub=AppState.addEventListener('change',state=>{setActive(state==='active');if(state!=='active'){cancel();releaseSurpriseHead();setReady(false);setRevision(n=>n+1);}else{void get().catch(()=>{});}});return()=>{alive.current=false;cancel();releaseSurpriseHead();removeCapture();sub.remove();};},[get]);
  async function permissionRequest(){if(asking.current)return;asking.current=true;try{await ask();}catch{setError('Camera permission could not be requested. Please try again.');}finally{asking.current=false;}}
  useEffect(()=>{if(permission&&!permission.granted&&permission.canAskAgain&&!asked.current&&active){asked.current=true;void permissionRequest();}},[permission,active]);
+ useFocusEffect(useCallback(()=>{if(!active||!permission?.granted)return;return stageSpeculativeJobs([{delayMs:32,run:prepareSurpriseHead}]);},[active,permission?.granted]));
  const running=active&&focused.current&&!!permission?.granted&&!frozen&&!failed;
  const lens=`${revision}:${front}`;const live=useRef({lens,running});live.current={lens,running};
  useEffect(()=>{if(!running||ready)return;const timeout=setTimeout(()=>{setFailed(true);setError('Camera did not start. Please retry.');},8000);return()=>clearTimeout(timeout);},[running,ready,lens]);
  async function capture(){
   if(lock.current||switching.current||!ready||!running||!camera.current)return;
   lock.current=true;setBusy(true);setError('');const request=++operation.current;void haptics.medium();
+  const started=performance.now();let capturedAt=started,cutAt=started;
   try{
    const pending=camera.current.takePictureAsync({quality:.9,exif:false}).then(photo=>{if(photo&&!current(request))removeCapture(photo.uri);return photo;});
    const photo=await withDeadline(pending,10000);if(!photo||!current(request))return;
-   captured.current=photo.uri;
+   capturedAt=performance.now();captured.current=photo.uri;
    setFrozen(photo.uri);
-   const head=await cutoutSurpriseHead(photo.uri,()=>current(request));if(!current(request))return;
-   await onDone(head.uri);removeCapture(photo.uri);
+   const head=await cutoutSurpriseHead(photo.uri,()=>current(request));cutAt=performance.now();
+   try{if(!current(request))return;await onDone(head.uri);removeCapture(photo.uri);
+    if(__DEV__)console.info('[Surprise capture timing]',{captureMs:Math.round(capturedAt-started),cutoutMs:Math.round(cutAt-capturedAt),saveMs:Math.round(performance.now()-cutAt),totalMs:Math.round(performance.now()-started)});}
+   finally{void FS.deleteAsync(head.uri,{idempotent:true}).catch(()=>{});}
   }catch(error){if(current(request)){setError(surpriseHeadError(error));operation.current++;}}
   finally{lock.current=false;if(alive.current&&epoch.current===sessionEpoch())setBusy(false);}
  }
- function flip(){if(lock.current||switching.current||!ready)return;switching.current=true;setReady(false);setFront(n=>!n);}
+ async function cameraReady(lensKey:string){
+  const view=camera.current;if(!view)return;
+  if(!view.getAvailablePictureSizesAsync){if(live.current.lens===lensKey&&live.current.running){switching.current=false;setReady(true);}return;}
+  try{const sizes=await withDeadline(view.getAvailablePictureSizesAsync(),1500);
+    if(live.current.lens===lensKey&&live.current.running)setPictureSize(surpriseCaptureSize(sizes));
+  }catch{/* Unsupported preset query keeps the device default. */}
+  if(live.current.lens===lensKey&&live.current.running){switching.current=false;setReady(true);}
+ }
+ function flip(){if(lock.current||switching.current||!ready)return;switching.current=true;setReady(false);setPictureSize(undefined);setFront(n=>!n);}
  return <View style={s.root}>
-  {frozen?<Image source={{uri:frozen}} style={StyleSheet.absoluteFill} contentFit="cover"/>:running?<CameraView key={Platform.OS==='android'?String(revision):lens} ref={camera} style={StyleSheet.absoluteFill} facing={front?'front':'back'} mirror={front} active mode="picture" onCameraReady={()=>{if(live.current.lens===lens&&live.current.running){switching.current=false;setReady(true);}}} onMountError={()=>{if(live.current.lens===lens)setFailed(true);}}/>:null}
+  {frozen?<Image source={{uri:frozen}} style={StyleSheet.absoluteFill} contentFit="cover"/>:running?<CameraView key={Platform.OS==='android'?String(revision):lens} ref={camera} style={StyleSheet.absoluteFill} facing={front?'front':'back'} mirror={front} active mode="picture" pictureSize={pictureSize} onCameraReady={()=>{void cameraReady(lens);}} onMountError={()=>{if(live.current.lens===lens)setFailed(true);}}/>:null}
   <View pointerEvents="none" style={s.guideArea}><View style={s.outline}/></View>
   <View style={[s.header,{top:insets.top+12}]}><BurrowBackButton light onPress={()=>{cancel();onBack?.();}}/><Text style={s.title}>{frozen&&busy?'Making your cutout…':'Take a selfie'}</Text><View style={{width:44}}/></View>
   {busy&&frozen&&<View style={s.processing}><ActivityIndicator color="#FFF0DA"/><Text style={s.copy}>Keeping just your head</Text></View>}

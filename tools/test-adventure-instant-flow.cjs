@@ -47,9 +47,15 @@ test('prefetched partner trip paints Couple before prepare/finalize/Start replie
  assert.equal(h.requests.start.length,0);assert.deepEqual(saved.previewTeam,JSON.parse(JSON.stringify(projected.team)));
  hint.now+=10000;h.api.requestAdventureJournalStart(id);assert.deepEqual(JSON.parse(h.stored.get('jobs'))[0].previewTeam,saved.previewTeam);
  h.requests.prepare[0].resolve({ok:true,draft});await flush();h.requests.finish[0].resolve({ok:true,snapshot:{reflectId:'record'}});await flush();
- h.requests.start[0].resolve({adventureId:'mine',endsAt:iso(now+6*3600000),team:{...candidate,id:'own-solo',leaderId:'me',partnerId:'partner',followerId:null}});await flush();
+ const ownTeam={...candidate,id:'own-solo',leaderId:'me',partnerId:'partner',followerId:null};
+ const coordination={userId:'me',partnerId:'partner',pairVersion:'p1',adventureId:'mine',team:ownTeam,nudgeAvailable:false,nudgeStatus:{reason:'partner_adventuring'}};
+ assert.equal(h.projections.at(-1).coordination,undefined);
+ h.requests.start[0].resolve({adventureId:'mine',endsAt:iso(now+6*3600000),team:ownTeam,adventureCoordination:coordination});await flush();
  assert.equal(h.projections.at(-1).team.followerId,null,'authoritative solo overrides an expired/raced optimistic join');
- assert.equal(h.projections.at(-1).adventureId,'mine');h.background();
+ assert.equal(h.projections.at(-1).adventureId,'mine');
+ assert.equal(h.projections.at(-1).coordination,coordination);
+ assert.equal(h.api.readAdventureJournalJob(id).receipt.adventureCoordination,undefined,'live eligibility is not persisted as part of the Start intent');
+ h.background();
 });
 test('Save acknowledges durable local input instantly; early Start is ordered prepare→finalize→start, not a UI wait',async()=>{
   const h=jobsHarness(),id=h.queue();assert.equal(id,'save-key');

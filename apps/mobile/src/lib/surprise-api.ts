@@ -22,7 +22,7 @@ export const surpriseTime = (ms:number) => `${String(Math.floor(ms/60000)).padSt
  * domain's generated UUID filenames can be rebased, never arbitrary paths. */
 export function normalizeSurpriseDraftFiles(draft:SurpriseDraft):SurpriseDraft {
   const restore=(uri:string|undefined)=>{
-    const name=uri?.match(/^file:\/\/\/[^?#]*\/burrow-surprise-drafts\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(?:jpg|webp|m4a))$/)?.[1];
+    const name=uri?.match(/^file:\/\/\/[^?#]*\/burrow-surprise-drafts\/([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}\.(?:jpg|png|webp|m4a))$/)?.[1];
     return name&&SURPRISE_DRAFT_DIRECTORY?SURPRISE_DRAFT_DIRECTORY+name:uri;
   };
   const photoUri=restore(draft.photoUri),audioUri=restore(draft.audioUri);
@@ -42,7 +42,7 @@ export async function keepSurpriseFile(uri:string,kind:'photo'|'audio') {
   if (!SURPRISE_DRAFT_DIRECTORY) throw Error('Native photo and recording required');
   const epoch=sessionEpoch(); await waitForSurpriseCleanup();
   await FileSystem.makeDirectoryAsync(SURPRISE_DRAFT_DIRECTORY,{intermediates:true});
-  const path=`${SURPRISE_DRAFT_DIRECTORY}${randomUUID()}.${kind==='photo'&&uri.toLowerCase().endsWith('.webp')?'webp':kind==='photo'?'jpg':'m4a'}`;
+  const path=`${SURPRISE_DRAFT_DIRECTORY}${randomUUID()}.${kind==='photo'&&uri.toLowerCase().endsWith('.webp')?'webp':kind==='photo'&&uri.toLowerCase().endsWith('.png')?'png':kind==='photo'?'jpg':'m4a'}`;
   await FileSystem.copyAsync({from:uri,to:path});
   if(epoch!==sessionEpoch()){await FileSystem.deleteAsync(path,{idempotent:true});throw Error('session_changed');}
   return path;

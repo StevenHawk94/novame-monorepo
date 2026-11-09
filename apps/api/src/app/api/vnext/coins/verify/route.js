@@ -16,14 +16,16 @@ export async function GET(request) {
     await securityRateLimit(db,request,user,'coins-verify-read',120,60)
     const enabled = process.env.BURROW_COIN_PURCHASES_ENABLED === 'true'
       && (process.env.BURROW_COIN_PURCHASE_PLATFORMS || 'ios,android').split(',').map(p=>p.trim()).includes(platform)
-      && await majorUpdateEnabled(db)
       && ((platform === 'ios' && !!process.env.APPLE_APP_ID && !!process.env.APPLE_IAP_PRIVATE_KEY && !!process.env.APPLE_IAP_KEY_ID && !!process.env.APPLE_IAP_ISSUER_ID) || (platform === 'android' && process.env.GOOGLE_PUBSUB_REQUIRE_AUTH === 'true'
         && !!process.env.GOOGLE_PUBSUB_PUSH_AUDIENCE && !!process.env.GOOGLE_PUBSUB_PUSH_SERVICE_ACCOUNT_EMAIL
         && !!(process.env.GOOGLE_PLAY_SERVICE_ACCOUNT_KEY || process.env.GOOGLE_PLAY_SERVICE_ACCOUNT || (process.env.GOOGLE_PLAY_SA_EMAIL && process.env.GOOGLE_PLAY_SA_PRIVATE_KEY))))
     if (!enabled) return NextResponse.json({available:false},{headers})
-    const schema = await db.from('burrow_coin_transactions').select('product_id').limit(1)
-    const domain = await db.rpc('economic_domain_v1',{p_user:user})
-    if(domain.error||!['production','sandbox'].includes(domain.data))return NextResponse.json({available:false},{headers})
+    const [majorEnabled, schema, domain] = await Promise.all([
+      majorUpdateEnabled(db),
+      db.from('burrow_coin_transactions').select('product_id').limit(1),
+      db.rpc('economic_domain_v1', {p_user:user}),
+    ])
+    if(!majorEnabled||domain.error||!['production','sandbox'].includes(domain.data))return NextResponse.json({available:false},{headers})
     // Both store environments are verified, then admitted independently in
     // PostgreSQL. A global Sandbox switch cannot disable legitimate live IAP.
     return NextResponse.json({available:!schema.error,environment:domain.data,wallet:'room'},{headers})

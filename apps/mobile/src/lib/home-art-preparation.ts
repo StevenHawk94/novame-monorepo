@@ -82,8 +82,8 @@ export function prepareHomeArt(data?: MajorUpdateBootstrap | null) {
   retainHomeImages([...sources,...bunny]);
   return entry.promise;
 }
-export async function prepareHomeBunnyVariant(data:MajorUpdateBootstrap,variant:BunnyVariant){
- const key=outfitKey(roomSlots(data,data.profile.id).outfit);
+export async function prepareHomeBunnyVariant(data:MajorUpdateBootstrap|null,variant:BunnyVariant){
+ const key=outfitKey(data?roomSlots(data,data.profile.id).outfit:undefined);
  const sources=Object.values(bunnyLayers(key,variant)).filter((value):value is number=>typeof value==='number');
  await prepareBurrowImages(sources,512);
  if(Platform.OS!=='web'&&(globalThis.SkiaApi||TurboModuleRegistry.get('RNSkiaModule')))await require('./prepared-bunny').prepareBunny(key,variant);

@@ -57,8 +57,8 @@ export const HOME_ART_PLACEMENTS: HomeArtPlacement[] = [
   // the Default-Calendula reference size and keep the canvas centered here.
   { key: 'flowers', category: 'vases', slot: 'vase', x: 610, anchorY: TABLE_SURFACE, visibleWidth: 140, canvasWidth: 500 * 140 / 353, anchor: 'bottom' },
 ];
-// All refreshed Plushies share a 512px canvas and an offline mid-leg seat anchor.
-// One room scale preserves the normalized top line; feet hang in front of the cabinet.
+// Portrait Plushies share a 512px width and offline mid-leg seat anchor.
+// Extra transparent headroom does not change world scale or cabinet seating.
 export const HOME_DOLL_PLACEMENT: HomeArtPlacement = { key: 'doll', category: 'couple_dolls', slot: 'couple_doll', x: 335, anchorY: DRESSER_TOP, visibleWidth: 100, canvasWidth: 512 * 100 / 300, anchor: 'bottom' };
 // Preserve Classic's reference size, not each frame's outer silhouette width.
 export const HOME_FRAME_PLACEMENT: HomeArtPlacement = { key: 'frame', category: 'frames', slot: 'frame', x: 631, anchorY: 763, visibleWidth: 116, canvasWidth: 500 * 116 / 304, anchor: 'top' };

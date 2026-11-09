@@ -9,7 +9,7 @@ import type { MajorUpdateBootstrap } from './app-major-update-api';
 import { notificationContentVersion } from './notification-content-version';
 import { removeBurrowTextDraft } from './burrow-text-drafts';
 import { yieldToUi } from './ui-idle';
-import {readNotificationContent,saveNotificationContent} from './notification-content-cache';
+import {readHistoryDisplayContent,readNotificationContent,saveNotificationContent} from './notification-content-cache';
 import {notificationScope} from './notification-content-version';
 
 export type CoupleJournalAnswer = {
@@ -48,6 +48,9 @@ const listeners=new Set<()=>void>(),versions=new Map<string,string>();
 let mutation=0;
 let active=true;
 let context:JournalScope|null=null;
+let displayScope: string | null = null;
+let displayVersion: { scope: string; pageId: string; version: string } | null = null;
+let journalGeneration = 0;
 const notify=()=>listeners.forEach(fn=>{try{fn();}catch{}});
 const code=(error:unknown)=>String((error as {body?:{error?:unknown};message?:unknown})?.body?.error??(error as Error)?.message??'');
 const scopeKey=(scope:JournalScope)=>`${scope.owner}:${scope.pairVersion}`;
@@ -76,6 +79,23 @@ export function configureJournal(data:MajorUpdateBootstrap){
   // The queue remains unavailable (Save fails safely) until storage recovers.
   try{outbox.receive(next);}catch{notify();}
   const page=data.attention?.journalPage,scope=scopeKey(next);
+  const authorizedScope = data.partner && data.pairVersion && data.pairAccessVerified === true
+    && data.profile.id === sessionUserId() ? notificationScope(data) : null;
+  if (authorizedScope !== displayScope) {
+    displayVersion = null;
+    displayScope = authorizedScope;
+    if (authorizedScope && data.partner) {
+      const saved = readHistoryDisplayContent<CoupleJournalSnapshot>(authorizedScope, 'journal-display', true);
+      if (saved && saved.pairVersion === data.pairVersion && saved.today && Array.isArray(saved.history)
+        && saved.history.length <= 10 && [saved.today, ...saved.history].every(row =>
+          row && typeof row.id === 'string' && typeof row.question === 'string' && Array.isArray(row.answers)
+          && row.answers.every(answer => [data.profile.id, data.partner?.id].includes(answer.authorId)
+            && typeof answer.body === 'string' && typeof answer.updatedAt === 'string'))) {
+        const previous = readCachedJournal(scope);
+        if (!previous || saved.today.pageNumber >= previous.today.pageNumber) cacheCoupleJournal(scope, saved, false);
+      }
+    }
+  }
   if(data.pairAccessVerified===true&&data.attention?.scope===notificationScope(data)&&page?.protocol===2&&typeof page.id==='string'
     &&typeof page.questionId==='string'&&typeof page.question==='string'&&Array.isArray(page.answers)&&page.answers.length===0){
     const previous=readCachedJournal(scope);
@@ -117,7 +137,22 @@ export function replaceJournalPage(snapshot:CoupleJournalSnapshot,page:CoupleJou
 }
 export const subscribeCoupleJournalCache=(fn:()=>void)=>{listeners.add(fn);return()=>{listeners.delete(fn);};};
 export const preparedCoupleJournalVersion=(scope:string)=>versions.get(scope);
-subscribeSessionIdentity(() => { context=null;outbox.reset();cached = null;authoritative=null; reads.clear();versions.clear();notify(); });
+export const coupleJournalDisplayVersion = (scope: string, pageId: string) =>
+  displayVersion?.scope === scope && displayVersion.pageId === pageId ? displayVersion.version : undefined;
+export function rememberCoupleJournalRead(scope: string, pageId: string, version: string) {
+  if (scope.split(':')[0] === sessionUserId()) displayVersion = { scope, pageId, version };
+}
+export function invalidateCoupleJournalDisplay() {
+  journalGeneration++;
+  displayScope = null;
+  displayVersion = null;
+  cached = null;
+  authoritative = null;
+  reads.clear();
+  versions.clear();
+  notify();
+}
+subscribeSessionIdentity(() => { context=null;outbox.reset();invalidateCoupleJournalDisplay(); });
 function readCachedJournal(scope: string) {
   if (scope.split(':')[0] !== sessionUserId()) return null;
   if (cached?.scope !== scope) {
@@ -180,6 +215,12 @@ export function cacheCoupleJournal(scope: string, data: CoupleJournalSnapshot, d
       ...data, today: ownPage(data.today), history: data.history.map(ownPage),
     } }));
   } catch {}
+  if (durable && displayScope && context && scopeKey(context) === scope && data.pairVersion === context.pairVersion
+    && !isLocalJournalPage(data.today.id)) {
+    saveNotificationContent(displayScope, 'journal-display', '', { ...data, history: data.history.slice(0, 10),
+      hasMore: data.hasMore || data.history.length > 10,
+      nextBefore: data.history.length > 10 ? data.history[9].id : data.nextBefore });
+  }
 }
 
 /** Hydrate partner answers before publishing a notification, never on a tap. */
@@ -200,7 +241,7 @@ export async function prepareCoupleJournal(data:MajorUpdateBootstrap,current:()=
       &&page.answers.every(a=>typeof a.id==='string'&&typeof a.body==='string'&&typeof a.updatedAt==='string'&&[data.profile.id,data.partner?.id].includes(a.authorId)))
     &&(data.attention?.journal??[]).every(item=>item.kind==='page'?[saved.today,...saved.history].some(page=>page.id===item.pageId)
       :[saved.today,...saved.history].some(page=>page.answers.some(a=>item.answerId?a.id===item.answerId&&a.updatedAt===item.revision:`${a.id}:${a.updatedAt}`===item.id)))){
-    versions.set(scope,version);cacheCoupleJournal(scope,saved);return;
+    versions.set(scope,version);rememberCoupleJournalRead(scope,saved.today.id,version);cacheCoupleJournal(scope,saved);return;
   }
   const before=mutation;
   const fresh=await fetchCoupleJournal(undefined,scope);
@@ -227,12 +268,13 @@ export async function prepareCoupleJournal(data:MajorUpdateBootstrap,current:()=
     item.answerId?![fresh.today,...fresh.history].some(p=>p.answers.some(a=>a.id===item.answerId&&a.updatedAt===item.revision)):!available.has(item.id)))throw Error('journal_revision_not_ready');
   const history=[...fresh.history,...(previous?.history??[]).filter(page=>page.id!==fresh.today.id&&!fresh.history.some(row=>row.id===page.id))]
     .sort((a,b)=>b.date.localeCompare(a.date));
-  const next={...fresh,history};versions.set(scope,version);cacheCoupleJournal(scope,next);
+  const next={...fresh,history};versions.set(scope,version);rememberCoupleJournalRead(scope,next.today.id,version);cacheCoupleJournal(scope,next);
   if(current()&&required.length&&history.length<=12)saveNotificationContent(notificationScope(data),'journal',version,next);
 }
 
 export function fetchCoupleJournal(before?: string, scope = sessionUserId() ?? '') {
   const epoch = sessionEpoch();
+  const generation = journalGeneration;
   const key = `${epoch}:${scope}:${before ?? 'today'}`;
   const existing = reads.get(key);
   if (existing) return existing;
@@ -240,8 +282,10 @@ export function fetchCoupleJournal(before?: string, scope = sessionUserId() ?? '
   const task = withDeadline(
     apiClient.get<CoupleJournalSnapshot & { success: boolean }>(path), 20_000,
   ).then(result => {
-    if (epoch !== sessionEpoch()) throw new Error('session_changed');
+    if (epoch !== sessionEpoch() || generation !== journalGeneration) throw new Error('session_changed');
     if (!result.success||!result.today||!Array.isArray(result.today.answers)||!Array.isArray(result.history)) throw new Error('journal_unavailable');
+    const pair = scope.split(':')[1];
+    if (pair && result.pairVersion !== pair) throw new Error('pair_changed');
     return result;
   });
   reads.set(key, task);
@@ -251,8 +295,9 @@ export function fetchCoupleJournal(before?: string, scope = sessionUserId() ?? '
 }
 export async function fetchCoupleJournalPage(pageId: string) {
   const epoch = sessionEpoch();
+  const generation = journalGeneration;
   const result = await withDeadline(apiClient.get<{ success: boolean; page: CoupleJournalPage }>(`/api/vnext/couple-journal?page=${encodeURIComponent(pageId)}`), 20_000);
-  if (epoch !== sessionEpoch()) throw Error('session_changed');
+  if (epoch !== sessionEpoch() || generation !== journalGeneration) throw Error('session_changed');
   if (!result.success||!result.page||!Array.isArray(result.page.answers)) throw Error('journal_unavailable');
   return result.page;
 }

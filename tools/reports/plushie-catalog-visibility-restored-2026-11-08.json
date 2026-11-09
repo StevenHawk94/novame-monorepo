@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-08",
+  "scope": "Restore catalog visibility for the art-only Plushie portrait capability fingerprint",
+  "rootCause": "Unregistered artwork-derived client fingerprint fell back to the legacy support set in the production API and purchase support registry.",
+  "visibility": {
+    "release": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137",
+    "before": {
+      "outfits": 19,
+      "wallpapers": 9,
+      "couple_dolls": 22,
+      "cushions": 36,
+      "tables": 24,
+      "rugs": 41,
+      "vases": 16,
+      "lamps": 25,
+      "windows": 39,
+      "cabinets": 5,
+      "music_players": 8,
+      "frames": 10,
+      "dresser_plants": 43,
+      "light_strings": 4,
+      "ladders": 8,
+      "shelves": 8,
+      "games": 70,
+      "surprises": 0
+    },
+    "after": {
+      "outfits": 19,
+      "wallpapers": 42,
+      "couple_dolls": 45,
+      "cushions": 36,
+      "tables": 24,
+      "rugs": 41,
+      "vases": 16,
+      "lamps": 25,
+      "windows": 39,
+      "cabinets": 59,
+      "music_players": 8,
+      "frames": 10,
+      "dresser_plants": 43,
+      "light_strings": 25,
+      "ladders": 8,
+      "shelves": 8,
+      "games": 70,
+      "surprises": 22
+    },
+    "restored": 153,
+    "allActiveProductsVisible": true,
+    "previousClientsUnchanged": true,
+    "unknownClientSafetyUnchanged": true,
+    "productMetadataUnchanged": true,
+    "activeCoreProducts": 540,
+    "verificationMethod": "Production active catalog rows passed through old and candidate API filtering code; deployed candidate source verified byte-for-byte."
+  },
+  "migration": {
+    "functionsUnchanged": true,
+    "migration": 319,
+    "permissionsUnchanged": true,
+    "protectedDataUnchanged": true,
+    "protectedSets": 187,
+    "registeredProducts": 580,
+    "release": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137",
+    "sha256": "0bf55ce57ed0d8423424d1c4727655256af4f859bc306fd7bd2fa427abc9c96a"
+  },
+  "migrationVerification": {
+    "migration": 319,
+    "registered": 580,
+    "previousVersionsUnchanged": true,
+    "activeReleaseUnchanged": true,
+    "sha256": "0bf55ce57ed0d8423424d1c4727655256af4f859bc306fd7bd2fa427abc9c96a"
+  },
+  "deployment": {
+    "id": "dpl_9AhtxzmexaXX5mG6eK4V46vALKK4",
+    "url": "novame-monorepo-iygwi9wba-soulsayit.vercel.app",
+    "domain": "api.soulsayit.com",
+    "sourceVerified": true,
+    "files": 302,
+    "cronUnchanged": true
+  },
+  "productionSupport": {
+    "versions": 18,
+    "currentRelease": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137",
+    "currentProducts": 580,
+    "readOnly": true
+  },
+  "tests": {
+    "domainIsolation": {
+      "passed": 2209,
+      "failed": 0
+    },
+    "mobileTypecheck": "passed",
+    "shopCatalog": {
+      "passed": 13,
+      "failed": 0
+    },
+    "isolatedMigration": {
+      "passed": 5,
+      "failed": 0
+    }
+  },
+  "unchanged": [
+    "Prices",
+    "Plus requirements",
+    "Inventory",
+    "Wallets",
+    "Rewards",
+    "Existing client support sets",
+    "Catalog active release",
+    "Permissions",
+    "Database functions",
+    "API cron",
+    "App binary"
+  ],
+  "deploymentDiff": [
+    "packages/domain/src/generated/shop-catalog-release.json"
+  ],
+  "limitations": [
+    "No new simulator run or real purchase was performed for this metadata-only restoration."
+  ],
+  "evidenceDirectory": "/private/tmp/burrow-catalog319.92i4km"
+}

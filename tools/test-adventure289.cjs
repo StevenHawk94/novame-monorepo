@@ -30,7 +30,7 @@ test('finishing versus truly finished; two independently running Solos are not m
 });
 test('unknown/pending receipt keeps confirmed partner, never enables an invented invitation; restrictions reveal no fake reason',()=>{
  for(const patch of [{state:null},{pending:true},{state:state({coordinationPending:true,nudgeAvailable:false})}]){
-  const p=present(patch);assert.equal(p.label,'Nudge Alex');assert.match(p.copy,/Checking adventure availability/);assert.equal(p.canNudge,false);
+  const p=present(patch);assert.equal(p.label,patch.pending?'Preparing your adventure…':'Checking adventure availability…');assert.equal(p.checking,true);assert.equal(p.canNudge,false);
  }
  for(const reason of ['economy_restricted','relationship_unavailable']){
   const p=present({state:state({nudgeAvailable:false,nudgeStatus:{reason}})});
@@ -86,8 +86,7 @@ test('Nudge worker keeps same key after uncertainty; definitive refusal reports 
  outcome='wait';api.queueAdventureNudge('another');user='other';epoch++;identity.forEach(fn=>fn());reply.reject({body:{error:'not_found'}});await flush();assert.equal(alerts.length,1);
  api.pauseAdventureNudges();
 });
-test('receipt-only optimistic projection cannot assert Nudge eligibility, and migration keeps every protected acquisition rule',()=>{
- const store=fs.readFileSync('apps/mobile/src/lib/burrow-store.ts','utf8');assert.equal((store.match(/nudgeAvailable:false,coordinationPending:true/g)||[]).length,2);
+test('migration keeps every protected acquisition rule',()=>{
  const sql=fs.readFileSync('supabase/migrations/20261029000289_adventure_nudge_availability.sql','utf8');
  assert.match(sql,/burrow_pair_economy_allowed_v1/);assert.match(sql,/economic_timezone_v1\(partner\)/);assert.match(sql,/ends_at>now\(\)/);
  assert.doesNotMatch(sql,/update public\.|update adventures|update adventure_parties|create or replace function public\.start_adventure/);

@@ -1,0 +1,421 @@
+{
+  "date": "2026-11-07",
+  "scope": [
+    "first-pair bunny resolution and Connected handoff",
+    "approved test pair and gift verification",
+    "Surprise compact head silhouette"
+  ],
+  "status": "implemented; scoped checks passed; visual reference differences disclosed",
+  "production": {
+    "migrations": [
+      316,
+      317
+    ],
+    "testPair": [
+      "DN7442",
+      "UPXAM3"
+    ],
+    "expiryUTC": "2026-11-12T15:01:59.318797Z",
+    "gift": {
+      "claim": {
+        "applied": true,
+        "error": null,
+        "giftId": "fd9fdbbb-332d-486b-b8a1-ec721536206d",
+        "itemId": "burrow_art_cushions_32",
+        "ownerId": "93740b0b-e736-4276-8302-904f662379ac",
+        "replaced": false
+      },
+      "claimRetry": {
+        "applied": false,
+        "error": null,
+        "giftId": "fd9fdbbb-332d-486b-b8a1-ec721536206d",
+        "itemId": "burrow_art_cushions_32"
+      },
+      "purchase": {
+        "applied": true,
+        "balance": 855,
+        "checkoutId": "qa317-gift-rose-dot-20261107",
+        "error": null,
+        "giftId": "fd9fdbbb-332d-486b-b8a1-ec721536206d",
+        "itemId": "burrow_art_cushions_32",
+        "purchaseId": "79f3dd43-1d6c-47ac-95d5-362b28637d2e"
+      },
+      "purchaseRetry": {
+        "applied": false,
+        "balance": 855,
+        "checkoutId": "qa317-gift-rose-dot-20261107",
+        "error": null,
+        "giftId": "fd9fdbbb-332d-486b-b8a1-ec721536206d",
+        "itemId": "burrow_art_cushions_32",
+        "purchaseId": "79f3dd43-1d6c-47ac-95d5-362b28637d2e"
+      },
+      "verification": {
+        "after": 855,
+        "before": 905,
+        "claimReplayNoMutation": true,
+        "debit": 50,
+        "purchaseReplayNoDebit": true,
+        "recipientOwned": true,
+        "replace": false
+      }
+    },
+    "reverseLiveGift": "not performed: recipient account UPXAM3 has zero coins; no balance grant",
+    "apiChanged": false,
+    "appPublished": false
+  },
+  "verification": {
+    "domain": {
+      "pass": 2198,
+      "fail": 0
+    },
+    "mobileTypecheck": "pass",
+    "firstPairSqlAssertions": 21,
+    "bidirectionalGiftSqlAssertions": 16,
+    "nativePairing": {
+      "ios": {
+        "hermes": true,
+        "results": [
+          {
+            "label": "passive-biscuit",
+            "before": "biscuit",
+            "immediate": "pinky",
+            "after": "pinky",
+            "pass": true
+          },
+          {
+            "label": "passive-pinky",
+            "before": "pinky",
+            "immediate": "biscuit",
+            "after": "biscuit",
+            "pass": true
+          },
+          {
+            "label": "actor-preserved",
+            "before": "biscuit",
+            "immediate": "biscuit",
+            "after": "biscuit",
+            "pass": true
+          }
+        ],
+        "fixture": "real identity/controller/preparation/widgets; simulated server responses"
+      },
+      "android": {
+        "hermes": true,
+        "results": [
+          {
+            "label": "passive-biscuit",
+            "before": "biscuit",
+            "immediate": "pinky",
+            "after": "pinky",
+            "pass": true
+          },
+          {
+            "label": "passive-pinky",
+            "before": "pinky",
+            "immediate": "biscuit",
+            "after": "biscuit",
+            "pass": true
+          },
+          {
+            "label": "actor-preserved",
+            "before": "biscuit",
+            "immediate": "biscuit",
+            "after": "biscuit",
+            "pass": true
+          }
+        ],
+        "fixture": "real identity/controller/preparation/widgets; simulated server responses"
+      }
+    },
+    "headCutout": {
+      "ios": [
+        {
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample1.png",
+          "width": 178,
+          "name": "sample1",
+          "height": 203,
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample1.png",
+          "ms": 656
+        },
+        {
+          "name": "sample2",
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample2.png",
+          "height": 223,
+          "width": 195,
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample2.png",
+          "ms": 396
+        },
+        {
+          "width": 427,
+          "height": 438,
+          "name": "sample3",
+          "ms": 408,
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample3.png",
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample3.png"
+        },
+        {
+          "name": "sample4",
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample4.png",
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample4.png",
+          "width": 244,
+          "height": 266,
+          "ms": 358
+        },
+        {
+          "name": "sample5",
+          "ms": 197,
+          "height": 287,
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample5.png",
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample5.png",
+          "width": 187
+        },
+        {
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample6.png",
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample6.png",
+          "width": 280,
+          "height": 358,
+          "ms": 233,
+          "name": "sample6"
+        },
+        {
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample7.png",
+          "ms": 324,
+          "width": 282,
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/sample7.png",
+          "height": 399,
+          "name": "sample7"
+        },
+        {
+          "ms": 395,
+          "name": "mirror1",
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/mirror1.png",
+          "width": 179,
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/mirror1.png",
+          "height": 205
+        },
+        {
+          "width": 195,
+          "ms": 384,
+          "height": 223,
+          "name": "mirror2",
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/mirror2.png",
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/mirror2.png"
+        },
+        {
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/mirror3.png",
+          "ms": 554,
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/mirror3.png",
+          "height": 437,
+          "width": 429,
+          "name": "mirror3"
+        },
+        {
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/mirror4.png",
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/mirror4.png",
+          "height": 266,
+          "width": 240,
+          "ms": 448,
+          "name": "mirror4"
+        },
+        {
+          "width": 329,
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/woman.png",
+          "ms": 712,
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/woman.png",
+          "height": 402,
+          "name": "woman"
+        },
+        {
+          "path": "/Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/man.png",
+          "name": "man",
+          "width": 310,
+          "height": 476,
+          "uri": "file:///Users/nihao/Library/Developer/CoreSimulator/Devices/4034B87C-A6E5-4A0D-B6B3-499670FFB386/data/Containers/Data/Application/5855B770-72C9-45F9-B831-83600727E9A3/Documents/burrow-surprise-drafts/man.png",
+          "ms": 362
+        },
+        {
+          "error": "no_face",
+          "name": "blank"
+        }
+      ],
+      "android": [
+        {
+          "name": "sample1",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/sample1.png",
+          "width": 178,
+          "height": 203,
+          "ms": 2993
+        },
+        {
+          "name": "sample2",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/sample2.png",
+          "width": 196,
+          "height": 223,
+          "ms": 733
+        },
+        {
+          "name": "sample3",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/sample3.png",
+          "width": 427,
+          "height": 438,
+          "ms": 965
+        },
+        {
+          "name": "sample4",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/sample4.png",
+          "width": 244,
+          "height": 266,
+          "ms": 638
+        },
+        {
+          "name": "sample5",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/sample5.png",
+          "width": 187,
+          "height": 288,
+          "ms": 509
+        },
+        {
+          "name": "sample6",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/sample6.png",
+          "width": 280,
+          "height": 358,
+          "ms": 652
+        },
+        {
+          "name": "sample7",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/sample7.png",
+          "width": 283,
+          "height": 400,
+          "ms": 714
+        },
+        {
+          "name": "mirror1",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/mirror1.png",
+          "width": 179,
+          "height": 205,
+          "ms": 875
+        },
+        {
+          "name": "mirror2",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/mirror2.png",
+          "width": 195,
+          "height": 223,
+          "ms": 944
+        },
+        {
+          "name": "mirror3",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/mirror3.png",
+          "width": 429,
+          "height": 437,
+          "ms": 930
+        },
+        {
+          "name": "mirror4",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/mirror4.png",
+          "width": 240,
+          "height": 266,
+          "ms": 634
+        },
+        {
+          "name": "woman",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/woman.png",
+          "width": 329,
+          "height": 402,
+          "ms": 1286
+        },
+        {
+          "name": "man",
+          "uri": "file:///data/user/0/com.burrow.sideheadquality/files/burrow-surprise-drafts/man.png",
+          "width": 311,
+          "height": 476,
+          "ms": 855
+        },
+        {
+          "name": "blank",
+          "error": "no_face",
+          "ms": 80
+        }
+      ]
+    }
+  },
+  "samples": [
+    {
+      "sample": 1,
+      "sha256": {
+        "original": "54c78e827cc739d7a61b5498601addc112641952ffc083b2ae89cffefc77589a",
+        "reference": "014abbbb84e10584e6f2690abc44c8aace28cf531569e6e58bca90ebc7b42ddf",
+        "ios": "1d4ddf4bdd16768ed4eb451ef25a1bf6bd50fc87150c23299f6f19c059d2298c",
+        "android": "6e446421571f7a563e8b43e6d10364d7a37954b6ee3be29c9b659456c64e4633"
+      },
+      "assessment": "脸内完整；下方收拢，侧边发尾仍有裁切感。"
+    },
+    {
+      "sample": 2,
+      "sha256": {
+        "original": "b5d402969a35ca9c271ca9c29de7bafbd700b337deee62cd4c81a56b90bfe182",
+        "reference": "ac590dead1a012148854dbe00049b825a50faaa0ea35edbaec18f93b276930ea",
+        "ios": "7548a1317b5a7a2a413e316fc7b16f0587c90b87c54ad46b1a51de8e091fec7f",
+        "android": "b00a876acf913ae4e47f64679bc9cbe1c1ed7af6d2ed5459b9c44f9e3380cd5c"
+      },
+      "assessment": "脸内及嘴部完整；长发收至下颌附近。"
+    },
+    {
+      "sample": 3,
+      "sha256": {
+        "original": "3f21c066c7307776bda0daa8c5b39159a07d9fca95d46219aafa2c85ff1c23ec",
+        "reference": "757ff03db808fb0adc3d3f9ada960add9330a1cafd542b3938f43b4a6516c5bc",
+        "ios": "0fdf387d28fb59a49e58629712de7b62e02019e373f4f553934f28e4d304ab30",
+        "android": "2eca6c09474a98b6b9b40435a22078efc604979c5f77d674c29f0927739ccf20"
+      },
+      "assessment": "卷发主体保留；下巴两侧仍有较深的轮廓凹口。"
+    },
+    {
+      "sample": 4,
+      "sha256": {
+        "original": "842fe381b7e7d88b7f53a7c9847b03bfc4240249c6a076751855705a45dc3312",
+        "reference": "41e858d1d290ab92657ce5ddf83de7d963f1e75b65ccfef2850c97f3d31d42c1",
+        "ios": "5a27d7ee23a5bfbd54d2de42a5aa5347e1a69363c4fc0c79ed46d59f306a1f30",
+        "android": "ae6fa0fdf9415b955f1cac5793bf8d019ae3e32628acff64376888c5cb7cf90b"
+      },
+      "assessment": "侧脸/眼镜保留；低分辨率发尾仍有斜切感。"
+    },
+    {
+      "sample": 5,
+      "sha256": {
+        "original": "25506a715c9c9123801782b83fb9984cd4b774736abaaa808b213724fb7d3c78",
+        "reference": "7f23c50de2b23bee2299c77d7085a2788f0aa8795a3fdee6cbd3ab606c6e11cf",
+        "ios": "e711a91d15b32a933a3c97f1e74dc9fc80146ac6b38c7fe79e8d4daf45353fba",
+        "android": "3e40b800690a92194efb86955af2f4478a5a006ca9f958ac4d5304ee026233c6"
+      },
+      "assessment": "胡须保留并收拢；原图蓝色背景在局部边缘仍有色边。"
+    },
+    {
+      "sample": 6,
+      "sha256": {
+        "original": "708d8ac770a890a3a6c6137c1250991666baaf9b8d278f7795cc2dfa97351c02",
+        "reference": "77daf8ac3b4229e1f63a73e85d67bc2656fac26e1bd921e2119465cd882ac448",
+        "ios": "8f27c2945485748128b940b1420c0405f97514daef70b139b665b37cb39e92f0",
+        "android": "409d0ee92b73fb8c663b592e6b615f0751bf7506c9237f6bf62a2066fdc234d8"
+      },
+      "assessment": "侧脸完整，胡须保留，颈部保留有限衔接。"
+    },
+    {
+      "sample": 7,
+      "sha256": {
+        "original": "ccaecd8d7cdbc8669670441d3f55b911b52f2d2df1011dbfba6533cc47adcca8",
+        "reference": "ec027fbb0f493680071b63d18f6387fab64394369814805291ac2047ee2ab1df",
+        "ios": "ee6a05af27f15c602bc940fdf9d2aea325b9d88dd0b220a33d5b9bf0a3c2442c",
+        "android": "43904e8c29014f82f9c34d7419a4ed94414de20347dcfe82fb37b62c5de9286a"
+      },
+      "assessment": "长胡须截短并圆滑收尾；不保留胸前长须。"
+    }
+  ],
+  "comparison": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-pairing-head-2026-11-07/index.html",
+  "limits": [
+    "Native pairing probe uses real modules/widgets and simulated server responses, not whole onboarding UI.",
+    "Live gift verified through production SQL RPC, not phone UI. Already Owned presentation is covered by domain tests.",
+    "Seven supplied outputs improve compactness but retain some cut-edge/color-fringe differences from references.",
+    "No universal image-quality or all-device performance guarantee."
+  ],
+  "release": "316/317 active. Client pairing UI needs Reload/new bundle; native cutout requires iOS/Android rebuild. No new model/dependency."
+}

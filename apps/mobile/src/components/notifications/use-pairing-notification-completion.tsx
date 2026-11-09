@@ -13,6 +13,8 @@ import {subscribePairingStatus} from '@/lib/friends-api';
 import {withDeadline} from '@/lib/async-lifecycle';
 import {registerPairingNotificationReturn,cancelPairingNotificationReturn,deferPairingReturnPromotion} from '@/lib/pairing-notification-return';
 
+import {preparePairingBunnyHandoff} from '@/lib/pairing-bunny-handoff';
+
 /** User-driven subflow owned by the still-visible success page, not a delayed
  * global guide. Only its source may continue, exactly once, after preferences. */
 export function usePairingNotificationCompletion({owner,partner,pairVersion,onComplete,onInvalidated,openPreferences,origin='main',enabled=true,confirmedPresentation}:{
@@ -99,12 +101,21 @@ export function usePairingNotificationCompletion({owner,partner,pairVersion,onCo
   }
   // Prepare while the user reads success, never wait behind Home/Paywall.
   useEffect(()=>{if(enabled&&owner&&partner)void check();},[enabled,owner,partner,pairVersion]);
+  const commitBunny=useRef<()=>void>(()=>{});
+  useEffect(()=>{
+    if(!enabled||!owner||!partner)return;
+    let current=true,requested=false;
+    const handoff=preparePairingBunnyHandoff(owner,partner,pairVersion,()=>current&&!revoked.current);
+    commitBunny.current=()=>{requested=true;handoff.commit();};
+    return()=>{if(!requested){current=false;handoff.cancel();}commitBunny.current=()=>{};};
+  },[enabled,owner,partner,pairVersion]);
   function finish(){
     if(!['ask','checking','returning'].includes(phaseRef.current))return;
     if(!alive())return;
     if(!valid()){revoke();return;}
     if(done.current)return;
     if(!view.current.focused||!view.current.active){setPhase('returning');return;}
+    commitBunny.current();
     done.current=true;locked.current=false;setPhase('idle');
     if(origin==='main')deferPairingReturnPromotion(sourceRoute.current);
     // A source navigation failure remains retryable, never a permanent lock.

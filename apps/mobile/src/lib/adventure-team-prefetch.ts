@@ -8,6 +8,8 @@ type Read={state:AdventureTeamState;serverNow:number;receivedAt:number;epoch:num
 let prepared:Read|undefined;
 let flight:{scope:string;epoch:number;promise:Promise<void>}|undefined;
 const FRESH_MS=60000;
+const readCoordination = () => withDeadline(apiClient.get<{success:boolean;serverNow:string;adventureTeam:AdventureTeamState}>(
+ '/api/vnext/adventure?coordination=1'),5000);
 function context(){
  const data=getBurrowSnapshot().data,owner=sessionUserId();
  return data&&owner===data.profile.id?{data,epoch:sessionEpoch(),scope:`${owner}:${data.partner?.id??'solo'}:${data.pairVersion??''}`}:null;
@@ -23,14 +25,25 @@ export function prefetchAdventureTeam():Promise<void>{
  if(flight?.scope===ctx.scope&&flight.epoch===ctx.epoch)return flight.promise;
  if(prepared?.scope===ctx.scope&&prepared.epoch===ctx.epoch&&burrowClock()-prepared.receivedAt<15000)return Promise.resolve();
  const request={scope:ctx.scope,epoch:ctx.epoch,promise:Promise.resolve()};
- request.promise=withDeadline(apiClient.get<{success:boolean;serverNow:string;adventureTeam:AdventureTeamState}>(
-  '/api/vnext/adventure?coordination=1'),5000).then(value=>{
+ request.promise=readCoordination().then(value=>{
    const latest=context();
    if(!latest||latest.scope!==ctx.scope||latest.epoch!==ctx.epoch||!value.success
     ||!Number.isFinite(Date.parse(value.serverNow))||!matches(value.adventureTeam,latest.data))return;
    prepared={state:value.adventureTeam,serverNow:Date.parse(value.serverNow),receivedAt:burrowClock(),epoch:ctx.epoch,scope:ctx.scope};
   }).catch(()=>{/* Optional hint: offline/old API cannot reject a local Start. */}).finally(()=>{if(flight===request)flight=undefined;});
  flight=request;return request.promise;
+}
+
+/** Recover only the active trip's invite status when the Start receipt omitted it. */
+export async function readActiveAdventureCoordination(adventureId: string) {
+ const before = context();
+ if (!before || before.data.activeAdventure?.id !== adventureId) throw Error('coordination_scope_changed');
+ const result = await readCoordination();
+ const after = context(), coordination = result.adventureTeam;
+ if (!after || after.scope !== before.scope || after.epoch !== before.epoch
+  || after.data.activeAdventure?.id !== adventureId || !result.success || coordination?.adventureId !== adventureId
+  || !matches(coordination, after.data) || typeof coordination.nudgeAvailable !== 'boolean') throw Error('coordination_unavailable');
+ return coordination;
 }
 export function preparedAdventureTeam(){
  const ctx=context(),snap=getBurrowSnapshot(),now=burrowClock();if(!ctx)return undefined;

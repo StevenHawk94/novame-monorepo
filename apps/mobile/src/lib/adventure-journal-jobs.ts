@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 import { adventureDurationMs } from './adventure-duration';
 import {BUNDLED_SHOP_RELEASE} from './generated/shop-catalog-version';
-import type {AdventureTeam} from './cooperative-adventure';
+import type {AdventureTeam,AdventureTeamState} from './cooperative-adventure';
 import {previewAdventureJoin} from './cooperative-adventure';
 import {preparedAdventureTeam} from './adventure-team-prefetch';
 import { AppState } from 'react-native';
@@ -72,12 +72,13 @@ export function useAdventureJournalJob(id?: string) {
   useSyncExternalStore(fn => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => version, () => version);
   return readAdventureJournalJob(id);
 }
-function project(job: AdventureJournalJob) {
+function project(job: AdventureJournalJob, coordination?: AdventureTeamState) {
   if(job.quest)questProgress.fact(`journal:${job.id}`,job.quest,
     job.snapshot?.adventureRecordRegistered||job.confirmedRecordId?'confirmed':job.blocked?'rejected':'pending');
   projectAdventureJournalLocally({ owner: job.owner, scope: job.scope, localDate: job.localDate,
     recordId: job.snapshot?.reflectId ?? job.confirmedRecordId ?? `pending:${job.id}`, startedAt: job.startedAt,
-    adventureId: job.receipt?.id, endsAt: job.receipt?.endsAt ?? job.previewEndsAt, error: job.error,team:job.receipt?job.receipt.team:job.previewTeam });
+    adventureId: job.receipt?.id, endsAt: job.receipt?.endsAt ?? job.previewEndsAt, error: job.error,
+    team:job.receipt?job.receipt.team:job.previewTeam, coordination });
   if (job.receipt?.display) cacheAdventureDisplay(job.receipt.display);
 }
 /** Save is a synchronous local commit. No server promise belongs to a button. */
@@ -208,7 +209,7 @@ async function drain(own: number) {
         // Persist this small frozen plan with the start receipt before painting;
         // a crash needn't wait for the large Home snapshot's idle serialization.
         update(job.id, { receipt: { id: receipt.adventureId, endsAt: receipt.endsAt, display: receipt.adventureDisplay,team:receipt.team }, error: undefined });
-        project(readAdventureJournalJob(job.id)!);
+        project(readAdventureJournalJob(job.id)!, receipt.adventureCoordination);
         void refreshBurrowAfterCurrent({ silent: true, after: burrowClock() });
       }
       retries = 0;

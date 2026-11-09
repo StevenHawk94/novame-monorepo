@@ -62,7 +62,7 @@ export function adventureOngoingPresentation({state,paired,name,hasPlus,pending,
  if(couple)return {label:mode.label,copy:speed,canNudge:false,couple,plus};
  if(!paired)return {label:'Solo Adventure',copy:`${speed}\nConnect with your partner to adventure together.`,canNudge:false,couple,plus};
  if(remaining<=600000)return {label:'Your bunny is almost back',copy:speed,canNudge:false,couple,plus};
- if(pending||!state||state.coordinationPending)return {label:`Nudge ${name}`,copy:`${speed}\nChecking adventure availability…`,canNudge:false,couple,plus};
+ if(pending||!state||state.coordinationPending)return {label:pending?'Preparing your adventure…':'Checking adventure availability…',copy:speed,canNudge:false,couple,plus,checking:true};
  let reason=state.nudgeStatus?.reason;
  if(reason==='partner_adventuring'||reason==='partner_finishing'){
   const left=Date.parse(state.nudgeStatus?.partnerEndsAt??'')-now;

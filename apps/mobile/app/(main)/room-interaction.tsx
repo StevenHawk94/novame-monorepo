@@ -29,7 +29,7 @@ import { recordToyInteraction, flushToyInteractions } from '@/lib/toy-interactio
 import { recordPhotoToyPlayForRating } from '@/lib/official-rating-milestones';
 import { showBurrowToast } from '@/lib/burrow-toast';
 import { PlushieRoomBackground } from '@/components/burrow/plushie-room-background';
-import { plushieFloorY } from '@/lib/plushie-room-layout';
+import { plushieArtStyle, plushieFloorY } from '@/lib/plushie-room-layout';
 import {TouchNoteEntry} from '@/components/burrow/touch-note-entry';
 import {afterUiSettles} from '@/lib/ui-idle';
 
@@ -101,8 +101,8 @@ export default function RoomInteractionScreen(){
   const stageHeight=Math.max(1,pageHeight-24-54-52-(ownToy&&!LocalizedToy?22:0));
   const touchBody=Math.max(300,height-insets.top-68);
   const size=toyPhoto?Math.min(width*.94,touchBody*.43,420):Math.max(1,Math.min(width-40,Math.max(270,Math.min(height*.51,500)),stageHeight-(ownToy&&toyPhoto?78:0)));
-  const scale=Math.min(size/toy.width,size/toy.height);
-  const artStyle={position:'absolute' as const,left:(size-toy.width*scale)/2,top:(size-toy.height*scale)/2,width:toy.width*scale,height:toy.height*scale};
+  const artStyle=plushieArtStyle(toy,size);
+  const scale=artStyle.width/toy.width;
   const floorY=plushieFloorY(toy,scale,artStyle.top,size,0,stageHeight);
   useEffect(()=>{setCompleted(false);setError(null);setRetry(0);setPhotoMode(null);setPhotoChoiceOpen(false);setToyMenuOpen(false);},[kind,ownerId,targetAllowed,toyId]);
   useEffect(()=>setPhotoChangeUsed(false),[data?.profile.id,data?.localDate,toyId,ownerId]);

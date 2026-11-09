@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-07",
+  "migration": 316,
+  "status": "applied-and-independently-verified",
+  "authorization": "Replace WNX5N6/T6SVJK with DN7442/UPXAM3; retain Beijing 2026-11-12 23:01:59 expiry and existing scope.",
+  "codes": [
+    "DN7442",
+    "UPXAM3"
+  ],
+  "expiresAt": "2026-11-12T15:01:59.318797Z",
+  "sourceSha256": "6e7369f420d6cefe604816917df0074da77c645f3c7c3afe21b14d0f49afb018",
+  "checks": {
+    "isolatedSql": 14,
+    "domainIsolation": 2195,
+    "mobileTypecheck": "passed",
+    "allFunctionsUnchanged": true,
+    "allPermissionsUnchanged": true,
+    "expiresAt": "2026-11-12T15:01:59.318797+00:00",
+    "migration": 316,
+    "newPairAllowedBothDirections": true,
+    "oldPairDisabled": true,
+    "protectedDataUnchanged": true,
+    "protectedSets": 185,
+    "sha256": "6e7369f420d6cefe604816917df0074da77c645f3c7c3afe21b14d0f49afb018",
+    "independentVerificationAt": "2026-11-07T17:58:31.307Z",
+    "sourceRegistrationMatches": true,
+    "configRows": 7,
+    "ownPlus": [
+      {
+        "code": "DN7442",
+        "domain": "sandbox",
+        "ownPlus": false,
+        "effectivePlus": false
+      },
+      {
+        "code": "UPXAM3",
+        "domain": "production",
+        "ownPlus": false,
+        "effectivePlus": false
+      }
+    ]
+  },
+  "release": {
+    "api": "unchanged; dynamically reads permission configuration",
+    "admin": "unchanged",
+    "app": "not released",
+    "businessRuntimeCode": "unchanged"
+  },
+  "limitations": [
+    "No real-account gift, payment, notification or quota-consuming action performed.",
+    "Database isolation tests do not constitute mobile end-to-end verification.",
+    "Bunny identity and compact hair silhouette remain audit-only proposals."
+  ],
+  "rollback": "A separately authorized controlled change may disable the new row; do not re-enable old pairs, extend expiry or undo committed transactions."
+}

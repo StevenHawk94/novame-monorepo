@@ -1,3 +1,4 @@
+import {createSurprisePhotoPreparation} from '@/lib/surprise-photo-preparation';
 import { BurrowBackButton } from './burrow-back-button';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -118,6 +119,8 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   const playLaunch=useRef(false),openingRef=useRef(''),playbackAllowed=useRef(false);
   const alive=useRef(true);const focused=useRef(true);const epoch=useRef(sessionEpoch());const operation=useRef(0);
   const [focusVersion,setFocusVersion]=useState(0);
+  const [photoPreparation]=useState(()=>createSurprisePhotoPreparation());
+  useEffect(()=>()=>photoPreparation.reset(),[photoPreparation,draft.photoUri]);
   const cancelFlowPreparation=useRef<(()=>void)|null>(null);
   const [foreground,setForeground]=useState(AppState.currentState==='active');
   const exitRef=useRef<()=>void>(()=>{}),backStep=useRef(step);backStep.current=step;
@@ -136,6 +139,9 @@ function Room({data}:{data:MajorUpdateBootstrap}){
     if(['photo-review','record','record-review','preview'].includes(step)&&draft.photoUri){
       jobs.push({delayMs:32,run:()=>prepareSurprisePreview(draft.frame,draft.photoUri)});
       jobs.push({delayMs:80,run:()=>prepareBurrowImage(require('../../../assets/burrow-webp/surprise-room/giftbox.webp'),512)});
+    }
+    if(!draft.locked&&draft.photoUri&&['record','record-review','preview'].includes(step)){
+      jobs.push({delayMs:160,run:()=>photoPreparation.prepare(draft.photoUri!).catch(()=>{})});
     }
     const cancel=stageSpeculativeJobs(jobs);cancelFlowPreparation.current=cancel;
     return()=>{cancel();if(cancelFlowPreparation.current===cancel)cancelFlowPreparation.current=null;};
@@ -397,7 +403,17 @@ function Room({data}:{data:MajorUpdateBootstrap}){
     if(!isCurrent()){sendLock.current=false;return;}
     setError('');pause();
     const next={...draft,...(!draft.locked?{animationId:selectableSurpriseAnimationId(draft.animationId)}:{}),locked:true,expectedPrice:price,deliveryVersion:1 as const};
-    try{enqueueSurprise(next);submitted.current=draft.key;try{persist(next);}catch{setDraft(next);}setStep('sent');setSentConfirmation(true);}
+    try{
+      setBusy(true);
+      if(!draft.locked&&draft.photoUri){
+        const prepared=await photoPreparation.prepare(draft.photoUri);
+        if(!isCurrent()||operation.current!==request||AppState.currentState!=='active')return;
+        next.photoUri=prepared;
+      }
+      enqueueSurprise(next);
+      if(next.photoUri)photoPreparation.adopt(next.photoUri);
+      if(draft.photoUri&&next.photoUri!==draft.photoUri)releaseSurpriseFile(draft.photoUri);
+      submitted.current=draft.key;try{persist(next);}catch{setDraft(next);}setStep('sent');setSentConfirmation(true);}
     catch(failure){if(isCurrent()){
       const code=(failure as {body?:{error?:string}}).body?.error;
       if(isInsufficientCoins(failure)){

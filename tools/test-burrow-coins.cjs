@@ -75,9 +75,9 @@ test('verify endpoint authenticates, validates product and ignores client amount
   assert.equal(args[2],a);assert.equal(args.length,4);
 });
 function mobile(platform='ios',extra={}){
-  const time=clock(),calls=[],readinessCalls=[],gate=deferred();let auth=extra.withoutSession?null:a,identity,epoch=0;
-  const m=load('apps/mobile/src/lib/carrot-iap.ts',{'react':{useSyncExternalStore:(_,get)=>get()},'react-native':{Platform:{OS:platform}},'expo-crypto':{CryptoDigestAlgorithm:{SHA256:'sha256'},digestStringAsync:async(_,v)=>crypto.createHash('sha256').update(v).digest('hex')},'expo-iap':{ErrorCode:{UserCancelled:'cancelled'},requestPurchase:async body=>{calls.push(['request',body]);if(extra.requestError)throw extra.requestError;},fetchProducts:async()=>[],finishTransaction:async()=>{calls.push(['finish']);if(extra.finishError)throw extra.finishError;}},'./supabase':{supabase:{auth:{getSession:async()=>({data:{session:auth?{user:{id:auth}}:null}})}}},'./api':{apiClient:{get:async()=>{readinessCalls.push(epoch);return extra.readiness?extra.readiness():{available:!extra.disabled,environment:extra.environment};},post:async()=>{calls.push(['verify']);return extra.pending?gate.promise:{success:!extra.fail,environment:extra.environment,balance:extra.balance};}}},'./burrow-store':{refreshBurrow:async()=>calls.push(['refresh'])},'./session-lifecycle':{sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>{identity=fn;}}},time.globals);
-  return {m,calls,readinessCalls,gate,time,switchUser:()=>{auth=b;epoch++;identity();}};
+  const time=clock(),calls=[],readinessCalls=[],signals=[],gate=deferred();let auth=extra.withoutSession?null:a,identity,epoch=0,sessionReads=0;
+  const m=load('apps/mobile/src/lib/carrot-iap.ts',{'react':{useSyncExternalStore:(_,get)=>get()},'react-native':{Platform:{OS:platform}},'expo-crypto':{CryptoDigestAlgorithm:{SHA256:'sha256'},digestStringAsync:async(_,v)=>crypto.createHash('sha256').update(v).digest('hex')},'expo-iap':{ErrorCode:{UserCancelled:'cancelled'},requestPurchase:async body=>{calls.push(['request',body]);if(extra.requestError)throw extra.requestError;},fetchProducts:async()=>[],finishTransaction:async()=>{calls.push(['finish']);if(extra.finishError)throw extra.finishError;}},'./async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},time.globals),'./supabase':{supabase:{auth:{getSession:async()=>{sessionReads++;return {data:{session:auth?{user:{id:auth}}:null}};}}}},'./api':{apiClient:{get:async(_path,{signal})=>{readinessCalls.push(epoch);signals.push(signal);return extra.readiness?extra.readiness():{available:!extra.disabled,environment:extra.environment};},post:async()=>{calls.push(['verify']);return extra.pending?gate.promise:{success:!extra.fail,environment:extra.environment,balance:extra.balance};}}},'./burrow-store':{refreshBurrow:async()=>calls.push(['refresh'])},'./session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>auth,subscribeSessionIdentity:fn=>{identity=fn;}}},time.globals);
+  return {m,calls,readinessCalls,signals,gate,time,sessionReads:()=>sessionReads,switchUser:()=>{auth=b;epoch++;identity();}};
 }
 test('mobile consumable finishes only after successful server credit',async()=>{
   const h=mobile();await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'jws',purchaseState:'purchased'});
@@ -153,6 +153,30 @@ test('readiness requires store configuration and platform, not a global live-or-
     env[key]=value;
   }
 });
+test('readiness reads run in parallel after admission and still require the database switch', async () => {
+  const limiter = deferred(), switchRead = deferred(), schemaRead = deferred(), domainRead = deferred();
+  const started = [];
+  const db = {
+    from: () => ({ select: () => ({ limit: () => { started.push('schema'); return schemaRead.promise; } }) }),
+    rpc: () => { started.push('domain'); return domainRead.promise; },
+  };
+  const route = load('apps/api/src/app/api/vnext/coins/verify/route.js', {
+    'next/server': { NextResponse: { json: body => body } },
+    '@/lib/app-major-update': {
+      authenticatedUserId: async () => a, appMajorUpdateServiceClient: () => db,
+      majorUpdateEnabled: () => { started.push('switch'); return switchRead.promise; },
+    },
+    '@/lib/security-boundary': { securityRateLimit: () => limiter.promise },
+    '@/lib/burrow-coins.mjs': {},
+  }, { process: { env: { BURROW_COIN_PURCHASES_ENABLED: 'true', APPLE_APP_ID: '1',
+    APPLE_IAP_PRIVATE_KEY: 'key', APPLE_IAP_KEY_ID: 'id', APPLE_IAP_ISSUER_ID: 'issuer' } }, URL });
+  const response = route.GET(new Request('https://test.invalid?platform=ios'));
+  await flush(); assert.deepEqual(started, []);
+  limiter.resolve(); await flush();
+  assert.deepEqual(started, ['switch', 'schema', 'domain']);
+  domainRead.resolve({ data: 'production' }); schemaRead.resolve({ error: null }); switchRead.resolve(false);
+  assert.equal((await response).available, false);
+});
 test('mobile pending transactions never grant or finish, Google does not double consume',async()=>{
   const h=mobile('android');await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'t',purchaseState:'pending'});assert.equal(h.calls.length,0);
   assert.equal(h.m.useCarrotPurchase().message,'Payment is pending approval. Coins will arrive after the store confirms it.');
@@ -166,7 +190,11 @@ test('duplicate listeners share one verification and one finish operation',async
 });
 test('request binds both stores to signed-in identity and cancellation clears busy state',async()=>{
   const h=mobile();await h.m.purchaseCarrots('burrow.coin.200');const request=h.calls[0][1];
-  assert.equal(request.type,'in-app');assert.equal(request.request.apple.appAccountToken,a);assert.equal(request.request.google.obfuscatedProfileId,a);
+  assert.equal(request.type,'in-app');assert.equal(request.request.apple.appAccountToken,a);
+  const android=mobile('android');await android.m.purchaseCarrots('burrow.coin.200');
+  const google=android.calls[0][1].request.google;
+  assert.equal(google.obfuscatedProfileId,a);
+  assert.equal(google.obfuscatedAccountId,crypto.createHash('sha256').update('novame:'+a).digest('hex'));
   assert.equal(h.m.coinPurchaseBusy(),true);h.m.handleCarrotError({code:'cancelled',productId:'burrow.coin.200'});assert.equal(h.m.coinPurchaseBusy(),false);
   assert.equal(h.m.useCarrotPurchase().message,null);assert.equal(h.m.useCarrotPurchase().status,'idle');
 });
@@ -221,8 +249,53 @@ test('shop prewarm removes the authenticated round trip from a recent checkout a
   ready.resolve({available:true,environment:'production',wallet:'room'});await purchase;
   assert.equal(h.calls.filter(x=>x[0]==='request').length,1);
   h.m.handleCarrotError({code:'cancelled',productId:'burrow.coin.200'});
-  h.m.prewarmCarrotPurchase();await flush();assert.equal(h.readinessCalls.length,2,'terminal outcome invalidates wallet readiness');
-  await h.m.purchaseCarrots('burrow.coin.400');assert.equal(h.readinessCalls.length,2,'recent authenticated success reused');
+  h.m.prewarmCarrotPurchase();await flush();assert.equal(h.readinessCalls.length,1,'cancellation preserves authenticated readiness');
+  await h.m.purchaseCarrots('burrow.coin.400');assert.equal(h.readinessCalls.length,1,'recent authenticated success reused across packs');
+  assert.equal(h.sessionReads(),1,'the second checkout also reuses the observed account');
+});
+test('visible shop refresh allows immediate handoff on the still-valid result, then honors a denial', async () => {
+  const refreshing=deferred();
+  let calls=0;
+  const h=mobile('ios',{readiness:()=>++calls===1?{available:true}:refreshing.promise});
+  h.m.prewarmCarrotPurchase();await flush();
+  h.time.advance(20_000);
+  h.m.prewarmCarrotPurchase();
+  assert.equal(h.readinessCalls.length,2);
+  await h.m.purchaseCarrots('burrow.coin.1000');
+  assert.equal(h.calls.length,1,'StoreKit can open while refresh is still pending');
+  assert.equal(h.sessionReads(),0);
+  h.m.handleCarrotError({code:'cancelled',productId:'burrow.coin.1000'});
+  refreshing.resolve({available:false});await flush();
+  await assert.rejects(h.m.purchaseCarrots('burrow.coin.200'),/temporarily unavailable/);
+  assert.equal(h.calls.length,1);
+});
+test('a timed-out preflight can be retried and its late response cannot authorize a purchase', async () => {
+  const slow=deferred();
+  let calls=0;
+  const h=mobile('ios',{readiness:()=>++calls===1?slow.promise:{available:true}});
+  const checkout=h.m.purchaseCarrots('burrow.coin.200');
+  const rejected=assert.rejects(checkout,/temporarily unavailable/);
+  h.time.advance(2500);await rejected;
+  assert.equal(h.signals[0].aborted,true);
+  assert.equal(h.m.coinPurchaseBusy(),false);
+  assert.equal(h.calls.length,0);
+  slow.resolve({available:true});await flush();
+  await h.m.purchaseCarrots('burrow.coin.200');
+  assert.equal(h.readinessCalls.length,2);
+  assert.equal(h.calls.length,1);
+});
+test('closing during preparation does not open a late native payment window', async () => {
+  const ready=deferred(),h=mobile('ios',{readiness:()=>ready.promise});
+  let open=true;
+  const checkout=h.m.purchaseCarrots('burrow.coin.400',()=>open);
+  open=false;
+  ready.resolve({available:true});
+  await checkout;
+  assert.equal(h.calls.length,0);
+  assert.equal(h.m.coinPurchaseBusy(),false);
+  await h.m.purchaseCarrots('burrow.coin.400');
+  assert.equal(h.readinessCalls.length,1);
+  assert.equal(h.calls.length,1);
 });
 test('readiness is memory-only, expires after 30 seconds, fails closed and discards old-account responses',async()=>{
   const h=mobile();h.m.prewarmCarrotPurchase();await flush();h.time.advance(30000);

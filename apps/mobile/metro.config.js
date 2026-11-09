@@ -8,6 +8,7 @@
  *   - unstable_enablePackageExports: packages/core uses subpath exports
  */
 const { getDefaultConfig } = require('expo/metro-config');
+const fs = require('node:fs');
 const path = require('path');
 
 const projectRoot = __dirname;
@@ -28,6 +29,25 @@ if (!config.resolver.assetExts.includes('lottie')) {
 // Supplied music uses .MP3; Metro's extension matching is case-sensitive.
 if (!config.resolver.assetExts.includes('MP3')) {
   config.resolver.assetExts.push('MP3');
+}
+
+// The catalog emits NFC paths, but macOS can index this asset under its NFD name.
+const cushionDirectory = 'assets/burrow-webp/room decoration/cusion';
+const brownCafeName = 'Brown Caf\u00e9.webp';
+const cushionFiles = fs.readdirSync(path.join(projectRoot, cushionDirectory));
+const brownCafeOnDisk = cushionFiles.includes(brownCafeName)
+  ? brownCafeName
+  : cushionFiles.find(name => name.normalize('NFC') === brownCafeName);
+
+if (brownCafeOnDisk && brownCafeOnDisk !== brownCafeName) {
+  const suffix = `/${cushionDirectory}/${brownCafeName}`;
+  const resolveRequest = config.resolver.resolveRequest;
+  config.resolver.resolveRequest = (context, moduleName, platform) => {
+    const request = moduleName.startsWith('.') && moduleName.endsWith(suffix)
+      ? moduleName.slice(0, -brownCafeName.length) + brownCafeOnDisk
+      : moduleName;
+    return (resolveRequest ?? context.resolveRequest)(context, request, platform);
+  };
 }
 
 module.exports = config;

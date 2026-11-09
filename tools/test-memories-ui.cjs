@@ -1,14 +1,16 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,hooks,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
 const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
-function harness({history=false,canBack=true,width=393,height=852,fontScale=1}={}){
+function harness({history=false,canBack=true,width=393,height=852,fontScale=1,synced=false}={}){
  const time=clock(),h=hooks(),reads=[],routes=[],saved=[],drafts=new Map(),toasts=[],gestures=[],request=deferred();let pageRead=[],identity='me';
  const answer=(id,authorId,body)=>({id,authorId,body,createdAt:'2026-10-24T12:00:00Z',updatedAt:'2026-10-24T12:00:00Z'});
  const today={id:'today',date:'2026-10-24',pageNumber:2,question:'Current question',questionId:'cj_02',answers:[answer('b','you','Their '.repeat(100))]};
  let snapshot={protocol:2,today,history:Array.from({length:8},(_,i)=>({id:'p'+i,pageNumber:i+1,date:'2026-10-23',question:'Past question '+i,answers:[answer('a'+i,'you','Past words')]})),hasMore:false};
  const data={profile:{id:'me',display_name:'Me'},partner:{id:'you',display_name:'You'},pairVersion:'one',pairAccessVerified:true};
- const jsx=(type,props)=>({type,props});const journal={subscribeCoupleJournalCache:()=>()=>{},preparedCoupleJournalVersion:()=>undefined,cachedCoupleJournal:()=>snapshot,localCoupleJournal:()=>snapshot,
-  cacheCoupleJournal:(_s,next)=>snapshot=next,configureJournal(){},fetchCoupleJournal:()=>request.promise,fetchCoupleJournalPage:async id=>snapshot.history.find(p=>p.id===id),
+ let displayVersion=synced?'one':undefined, version='one', fetches=0;
+ const jsx=(type,props)=>({type,props});const journal={subscribeCoupleJournalCache:()=>()=>{},coupleJournalDisplayVersion:()=>displayVersion,
+  rememberCoupleJournalRead:(_scope,_pageId,next)=>{displayVersion=next;},cachedCoupleJournal:()=>snapshot,localCoupleJournal:()=>snapshot,
+  cacheCoupleJournal:(_s,next)=>snapshot=next,configureJournal(){},fetchCoupleJournal:()=>{fetches++;return request.promise;},fetchCoupleJournalPage:async id=>snapshot.history.find(p=>p.id===id),
   acknowledgeJournal:(_s,p)=>pageRead.push(p.id),journalJobs:()=>[],enqueueJournal:(_s,p,body,expected,key)=>{saved.push({p,body,expected,key});snapshot={...snapshot,today:{...p,answers:[...p.answers,answer('new','me',body)]}};},discardRejectedJournal(){}};
  const {CoupleJournalScreen}=load('apps/mobile/src/components/burrow/couple-journal-screen.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},BackHandler:{addEventListener:()=>({remove(){}})},Keyboard:{dismiss(){}},Platform:{OS:'ios',select:x=>x.ios},Pressable:'Pressable',ScrollView:'ScrollView',StatusBar:'StatusBar',StyleSheet:{create:x=>x,absoluteFillObject:{}},Text:'Text',TextInput:'TextInput',View:'View'},
@@ -19,13 +21,24 @@ function harness({history=false,canBack=true,width=393,height=852,fontScale=1}={
   '@/lib/burrow-text-drafts':{readBurrowTextDraft:(_s,p)=>drafts.get(p),keepBurrowTextDraft:(_s,p,body,expected)=>{const d={body,expectedUpdatedAt:expected,key:'k'};drafts.set(p,d);return d;},rebaseBurrowTextDraft(){}},
   '@/lib/couple-journal':journal,'@/lib/couple-journal-questions':{localJournalPageId:d=>'local:'+d},
   '@/lib/burrow-attention':{subscribeAttention:()=>()=>{},attentionRevision:()=>0,unreadBurrowUpdateIds:()=>['p0'],hasJournalHistoryReminder:()=>true,journalRenderedAttentionIds:(_d,p)=>[p.id],markBurrowUpdatesSeen:(_d,_c,ids)=>reads.push(...ids),dismissJournalHistoryReminder(){}},
-  '@/lib/notification-content-version':{notificationContentVersion:()=> 'one'},'@/lib/session-lifecycle':{sessionEpoch:()=>1,sessionUserId:()=>identity},'@/lib/burrow-toast':{showBurrowToast:x=>toasts.push(x)},
+  '@/lib/notification-content-version':{notificationContentVersion:()=> version},'@/lib/session-lifecycle':{sessionEpoch:()=>1,sessionUserId:()=>identity},'@/lib/burrow-toast':{showBurrowToast:x=>toasts.push(x)},
   '@/lib/room-header-typography':{ROOM_TITLE_STYLE:{}},'@/components/layout/app-modal':{AppModal:'Modal'},'@/components/ui/user-avatar':{UserAvatar:'Avatar'},'./burrow-back-button':{BurrowBackButton:'Back'},'./burrow-image':{Image:'Image'},'../../../assets/burrow-webp/memories-room.webp':'background',
  },time.globals);
  const render=()=>h.render(()=>CoupleJournalScreen({historyPage:history}));
  const find=(t,label)=>nodes(t).find(n=>n.props?.accessibilityLabel===label);
- return{render,find,h,time,reads,pageRead,routes,saved,drafts,toasts,gestures,request,setVerified:value=>{data.pairAccessVerified=value;},setIdentity:value=>identity=value,get snapshot(){return snapshot;}};
+ return{render,find,h,time,reads,pageRead,routes,saved,drafts,toasts,gestures,request,setVerified:value=>{data.pairAccessVerified=value;},setIdentity:value=>identity=value,
+   setVersion:value=>{version=value;},get snapshot(){return snapshot;},get fetches(){return fetches;}};
 }
+test('an already-synced room renders cached words without a new GET; a newer revision replaces them after it arrives', async () => {
+ const s=harness({synced:true});
+ const shows=(tree,body)=>nodes(tree).some(n=>n.props?.children===body);
+ const original=s.snapshot.today.answers[0];
+ assert.ok(shows(s.render(),original.body));assert.equal(s.fetches,0);
+ s.setVersion('two');assert.ok(shows(s.render(),original.body));assert.equal(s.fetches,1);
+ s.request.resolve({...s.snapshot,today:{...s.snapshot.today,answers:[{...original,body:'New words'}]}});
+ await flush();assert.ok(shows(s.render(),'New words'));assert.equal(s.fetches,1);
+ s.h.unmount();
+});
 test('saved previews truncate without changing original; both answers open full text',()=>{
  const s=harness();let tree=s.render();const text=nodes(tree).find(n=>n.props?.ellipsizeMode==='tail'&&String(n.props.children).startsWith('Their'));
  assert.equal(text.props.numberOfLines,4);s.find(tree,'Read full answer').props.onPress();tree=s.render();

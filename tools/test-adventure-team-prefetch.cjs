@@ -39,6 +39,15 @@ test('network failure and malformed hints are optional, do not block Start or po
  const h=harness(),p=h.api.prefetchAdventureTeam();h.requests[0].reject(Error('offline'));await p;assert.equal(h.api.preparedAdventureTeam(),undefined);
  const next=h.api.prefetchAdventureTeam();h.reply(1,{...state(),userId:'other'});await next;assert.equal(h.api.preparedAdventureTeam(),undefined);
 });
+test('active-trip fallback recovers a definitive denial and rejects a replaced relationship', async () => {
+ const h=harness();h.data({activeAdventure:{id:'mine'}});
+ const denied={...state(),adventureId:'mine',nudgeAvailable:false,nudgeStatus:{reason:'partner_finished'}};
+ const first=h.api.readActiveAdventureCoordination('mine');h.reply(0,denied);
+ assert.equal(await first,denied);
+ const stale=h.api.readActiveAdventureCoordination('mine');
+ h.data({pairVersion:'replacement'});h.reply(1,{...denied,nudgeAvailable:true});
+ await assert.rejects(stale,/coordination_unavailable/);
+});
 test('join preview inherits only remaining time/progress, checks exact identity and inclusive ten-minute cutoff',()=>{
  const scope={userId:'a',partnerId:'b',pairVersion:'pair'},s=state(),p=model.previewAdventureJoin(s,scope,base);
  assert.equal(p.followerId,'a');assert.equal(p.progressFraction,1/3);assert.equal(Date.parse(p.endsAt)-base,14400000/1.5);

@@ -33,9 +33,10 @@ test('first tap selects immediately; a second tap on the same card opens its own
  assert.equal(p.props.frame,item.frame);assert.equal(p.props.animationId,item.id);assert.equal(p.props.portraitUri,'bundled:head.webp');assert.equal(p.props.playing,true);
  assert.deepEqual(h.chosen,[item.frame]);assert.equal(h.continued(),0);
  h.timer.advance(60000);assert.ok(playback());
- h.action(h.render(),'Replay').props.onPress();assert.equal(playback().props.replay,1);
+ assert.equal(h.action(h.render(),'Replay'),undefined,'selection previews expose no Replay button');
+ assert.equal(p.props.children,undefined);
  p.props.onClose();assert.equal(playback(),undefined);
- tap();assert.equal(playback(),undefined);tap();assert.equal(playback().props.replay,0);
+ tap();assert.equal(playback(),undefined);tap();assert.equal(playback().props.playing,true);
  h.background();assert.equal(playback(),undefined);h.h.unmount();assert.equal(h.timer.timers.size,0);
 });
 test('different cards, expired taps, scroll, and background cannot complete a double tap',()=>{

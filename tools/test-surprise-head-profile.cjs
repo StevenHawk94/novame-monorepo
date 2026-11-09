@@ -37,6 +37,15 @@ private func check(_ p:[HeadPoint],_ mode:Int)->([UInt8],SurpriseHeadShape) {
  if mode == -1 {precondition(m.alpha[index(52,110)]==255);precondition(m.alpha[index(32,82)]==0)}
  return (m.alpha,s)
 }
+// Full-size photo cleanup runs on a bounded grid, then restores opaque face pixels.
+private let largePoints=points().map{HeadPoint(x:$0.x*4,y:$0.y*4)}
+private let large=SurpriseHeadShape(points:largePoints,width:880,height:880,allHair:true)!
+private let zero=[Float](repeating:0,count:256*256)
+private let largeMask=large.matte(maskWidth:256,maskHeight:256,hair:zero,body:zero,skin:zero,accessories:zero)
+precondition(largeMask.bounds != nil && largeMask.alpha.count==880*880)
+for y in 300..<480 {for x in 340..<460 {precondition(largeMask.alpha[y*880+x]==255)}}
+precondition(largeMask.alpha[800*880+400]==0)
+try! Data(largeMask.alpha).write(to:URL(fileURLWithPath:CommandLine.arguments[1]+".large"))
 private let front=check(points(),0),right=check(points(150),1),left=check(points(50),-1)
 precondition(right.1.left < front.1.left && left.1.width > front.1.width,"rear hair needs crop space")
 private let tilt=SurpriseHeadShape(points:points(100,0.55),width:220,height:220)!
@@ -48,10 +57,20 @@ private let unsupported=check(points(150),0)
 precondition(unsupported.0[(110-unsupported.1.top)*unsupported.1.width+148-unsupported.1.left]==0)
 private let full = SurpriseHeadShape(points:points(),width:220,height:220,allHair:true)!
 private var hair = [Float](repeating:0,count:220*220), empty=hair
-for y in 135..<210 {for x in 61..<78 {hair[y*220+x]=1}}
+for y in 80..<210 {for x in 61..<78 {hair[y*220+x]=1}}
 private let longHair=full.matte(maskWidth:220,maskHeight:220,hair:hair,body:empty,skin:empty,accessories:empty)
-precondition(longHair.alpha[200*220+68]==255,"hair below jaw must survive")
+precondition(longHair.alpha[200*220+68]==0,"approved compact policy trims long tails below jaw")
+precondition(longHair.alpha[125*220+68]>200,"substantial hair beside jaw survives")
 precondition(longHair.alpha[200*220+100]==0,"nearby neck/background is not restored")
+// Preserve opaque face and normal beard; cut only excess beyond the 30% cap.
+private var beard=empty
+for y in 130..<210 {for x in 78..<123 {beard[y*220+x]=1}}
+private let bearded=full.matte(maskWidth:220,maskHeight:220,hair:empty,body:empty,skin:beard,accessories:empty)
+precondition(bearded.alpha[160*220+100]==255,"normal beard remains intact")
+precondition(bearded.alpha[182*220+100]==0,"long beard cannot extend beyond 30% of face height")
+for y in 80..<125 {for x in 85..<115 {precondition(bearded.alpha[y*220+x]==255,"face cannot be erased by edge cleanup")}}
+try! Data(bearded.alpha).write(to:URL(fileURLWithPath:CommandLine.arguments[1]+".beard"))
+try! Data(right.0).write(to:URL(fileURLWithPath:CommandLine.arguments[1]+".profile"))
 private var edge=[Float](repeating:0,count:100)
 edge[40]=1;edge[50]=1;edge[60]=1
 precondition(front.1.clipsHair(maskWidth:10,maskHeight:10,hair:edge,imageWidth:220,imageHeight:220))
@@ -82,6 +101,13 @@ fun checkMask(p:List<HeadPoint>,mode:Int):Pair<ByteArray,SurpriseHeadShape> {
  return Pair(m.alpha,s)
 }
 fun main(args:Array<String>){
+ val large=SurpriseHeadShape.create(points().map{HeadPoint(it.x*4,it.y*4)},880,880,true)!!
+ val zero=FloatArray(256*256)
+ val largeMask=large.matte(256,256,FloatBuffer.wrap(zero),FloatBuffer.wrap(zero),FloatBuffer.wrap(zero),FloatBuffer.wrap(zero))
+ check(largeMask.bounds!=null&&largeMask.alpha.size==880*880)
+ for(y in 300 until 480)for(x in 340 until 460)check((largeMask.alpha[y*880+x].toInt()and 255)==255)
+ check(largeMask.alpha[800*880+400]==0.toByte())
+ File(args[0]+".large").writeBytes(largeMask.alpha)
  val front=checkMask(points(),0);val right=checkMask(points(150f),1);val left=checkMask(points(50f),-1)
  check(right.second.left<front.second.left && left.second.width>front.second.width)
  val pp=points(100f,.55f);val indices=intArrayOf(${oval});val xs=indices.map{pp[it].x};val fw=xs.max()-xs.min()
@@ -90,9 +116,17 @@ fun main(args:Array<String>){
  check(unsupported.first[(110-unsupported.second.top)*unsupported.second.width+148-unsupported.second.left]==0.toByte())
  val full=SurpriseHeadShape.create(points(),220,220,true)!!
  val hair=FloatArray(220*220);val empty=FloatArray(220*220)
- for(y in 135 until 210)for(x in 61 until 78)hair[y*220+x]=1f
+ for(y in 80 until 210)for(x in 61 until 78)hair[y*220+x]=1f
  val longHair=full.matte(220,220,FloatBuffer.wrap(hair),FloatBuffer.wrap(empty),FloatBuffer.wrap(empty),FloatBuffer.wrap(empty))
- check((longHair.alpha[200*220+68].toInt() and 255)==255);check(longHair.alpha[200*220+100]==0.toByte())
+ check(longHair.alpha[200*220+68]==0.toByte());check((longHair.alpha[125*220+68].toInt() and 255)>200);check(longHair.alpha[200*220+100]==0.toByte())
+ val beard=empty.copyOf()
+ for(y in 130 until 210)for(x in 78 until 123)beard[y*220+x]=1f
+ val bearded=full.matte(220,220,FloatBuffer.wrap(empty),FloatBuffer.wrap(empty),FloatBuffer.wrap(beard),FloatBuffer.wrap(empty))
+ check((bearded.alpha[160*220+100].toInt() and 255)==255){"normal beard must survive"}
+ check(bearded.alpha[182*220+100]==0.toByte()){"excess beard exceeds 30% cap"}
+ for(y in 80 until 125)for(x in 85 until 115)check((bearded.alpha[y*220+x].toInt() and 255)==255){"face must stay opaque"}
+ File(args[0]+".beard").writeBytes(bearded.alpha)
+ File(args[0]+".profile").writeBytes(right.first)
  val edge=FloatArray(100);edge[40]=1f;edge[50]=1f;edge[60]=1f
  check(front.second.clipsHair(10,10,FloatBuffer.wrap(edge),220,220))
  check(!full.clipsHair(10,10,FloatBuffer.wrap(edge),220,220))
@@ -100,12 +134,14 @@ fun main(args:Array<String>){
  println("front opacity, both profile directions, rear crop, neck exclusion, disconnected fragment, roll and unsupported background passed")
 }
 `;
+const swiftMasks={};
 test('Swift actual native matte protects both side faces and retains frontal / neck / background policy',{skip:process.platform!=='darwin'},()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'burrow-head-profile-swift-'));
  try{
   fs.writeFileSync(path.join(dir,'main.swift'),'import Foundation\nimport CoreGraphics\n'+swift.slice(swift.indexOf('// MediaPipe Face Mesh'))+swiftTests);
   run('swiftc',['-O','-module-cache-path',path.join(dir,'cache'),path.join(dir,'main.swift'),'-o',path.join(dir,'test')]);
   assert.match(run(path.join(dir,'test'),[path.join(dir,'front.alpha')]),/passed/);
+  for(const suffix of ['', '.beard', '.profile', '.large']) swiftMasks[suffix]=fs.readFileSync(path.join(dir,'front.alpha'+suffix));
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });
 test('Kotlin actual native matte enforces the same side-face and frontal protections',{skip:!fs.existsSync(kotlinCompiler)},()=>{
@@ -116,5 +152,10 @@ test('Kotlin actual native matte enforces the same side-face and frontal protect
   fs.writeFileSync(path.join(dir,'Main.kt'),'import java.io.File\nimport java.nio.FloatBuffer\nimport kotlin.math.*\ndata class Rect(val left:Int,val top:Int,val right:Int,val bottom:Int)\n'+geometry+kotlinTests);
   run(kotlinCompiler,[path.join(dir,'Main.kt'),'-include-runtime','-d',path.join(dir,'test.jar')],env);
   assert.match(run(path.join(env.JAVA_HOME,'bin/java'),['-jar',path.join(dir,'test.jar'),path.join(dir,'front.alpha')],env),/passed/);
+  for(const suffix of ['', '.beard', '.profile', '.large']) if(swiftMasks[suffix]) {
+   const actual=fs.readFileSync(path.join(dir,'front.alpha'+suffix)),expected=swiftMasks[suffix];
+   assert.equal(actual.length,expected.length);
+   assert.ok(actual.every((v,i)=>Math.abs(v-expected[i])<=1),'Swift/Kotlin alpha parity '+suffix);
+  }
  }finally{fs.rmSync(dir,{recursive:true,force:true});}
 });

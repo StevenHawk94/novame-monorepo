@@ -152,7 +152,7 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
   const source=typeof costumeSource==='number'?costumeSource:
     costumeSource&&typeof costumeSource==='object'&&'uri' in costumeSource?costumeSource.uri:undefined;
   const faceBounds=dollFaceBounds(asset);
-  const padding=Math.max(TOY_TEXTURE_PADDING,Math.ceil(asset.height*.18+(faceBounds[2]-faceBounds[0])*.18));
+  const padding=Math.max(TOY_TEXTURE_PADDING,Math.ceil(Math.min(asset.width,asset.height)*.18+(faceBounds[2]-faceBounds[0])*.18));
   const target=`${sessionEpoch()}:${JSON.stringify(asset.source)}:${photo?.ownerId??''}:${photo?.toyId??''}:${textureScope??interactionScope??''}`;
   // A confirmed upload adopts the exact immutable private file. Its new row
   // ID must not decode that same file again or replace an already painted toy.

@@ -25,6 +25,7 @@ function flow(origin='main',options={}){
   '@/lib/app-viewport':{useAppViewport:()=>({width:390,height:844})},'@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},
  });
  const api=load('apps/mobile/src/components/notifications/use-pairing-notification-completion.tsx',{
+  '@/lib/bunny-identity':{useBunnyIdentity:()=>null},'@/lib/pairing-bunny-handoff':{preparePairingBunnyHandoff:()=>({commit(){},cancel(){}})},
   react:parent.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':native,'expo-router':{useSegments:()=>route,router:{push:p=>{if(options.throwNavigation)throw Error('navigation unavailable');routes.push(p);route=[p.pathname];}}},
   '@react-navigation/native':{useIsFocused:()=>focused},'@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},
   './notification-preferences-screen':setup,'@/lib/notification-settings':permission,'@/lib/notification-preferences':preferences,

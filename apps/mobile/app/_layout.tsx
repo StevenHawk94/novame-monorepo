@@ -30,6 +30,7 @@ import { getCurrentSession } from '@/lib/auth';
 import { observeSessionIdentity,sessionUserId } from '@/lib/session-lifecycle';
 import { hasSeenIntro, isAnonymousOnboardingAuthHandoffActive } from '@/lib/onboarding';
 import { initIAP, cleanupIAP, reconcileAvailablePurchases } from '@/lib/iap';
+import { prewarmCarrotPurchase } from '@/lib/carrot-iap';
 import {prepareStoreSubscriptionPricing,refreshStoreSubscriptionPricing} from '@/lib/store-subscription-pricing';
 import { fetchSubscriptionTier } from '@/lib/subscription';
 import {
@@ -445,6 +446,7 @@ function RootLayout() {
           } },
           // Google Play can complete a pending purchase in the background.
           { delayMs: 420, run: () => { void reconcileAvailablePurchases(); } },
+          { delayMs: 500, run: () => { if (sessionUserId()) prewarmCarrotPurchase(); } },
           { delayMs: 650, run: () => { void syncNotificationPreferences();void syncRemoteNotificationRegistration(); } },
           { delayMs: 900, run: () => { void reconcileDailyReminderSchedule(); } },
           // Cold start already launches this probe above. Only a genuine
@@ -481,6 +483,7 @@ function RootLayout() {
       if (event === 'INITIAL_SESSION') {
         observeSessionIdentity(session?.user?.id ?? null);
         if (session?.user?.id) setTimeout(() => {
+          if (sessionUserId() === session.user.id && AppState.currentState === 'active') prewarmCarrotPurchase();
           void reconcileAvailablePurchases();
           void syncRemoteNotificationRegistration();
         }, 0);
@@ -489,6 +492,7 @@ function RootLayout() {
       if (event === 'SIGNED_IN') {
         const sameIdentity = observeSessionIdentity(session?.user?.id ?? null);
         if (session?.user?.id) setTimeout(() => {
+          if (!sameIdentity && sessionUserId() === session.user.id && AppState.currentState === 'active') prewarmCarrotPurchase();
           void reconcileAvailablePurchases();
           void syncRemoteNotificationRegistration({ force: true });
         }, 0);

@@ -7,7 +7,7 @@ import {configureAvatarPair} from './avatar';
 import { useFocusEffect } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { AppState, InteractionManager } from 'react-native';
-import { mergeAdventureTeam } from './cooperative-adventure';
+import { mergeAdventureTeam, teamStateFor, type AdventureTeamState } from './cooperative-adventure';
 import { randomUUID } from 'expo-crypto';
 import { fetchMajorUpdateBootstrap, type AdventureDisplay, type MajorUpdateBootstrap } from './app-major-update-api';
 import { mergeAdventureArrival } from './adventure-arrival';
@@ -50,7 +50,7 @@ import { questScope } from './quest-progress-model';
 import type { AffectionType } from '@novame/domain';
 import { createCoinOperationQueue } from './coin-operation-queue';
 import { createLoveNoteOutbox } from './love-note-outbox';
-import { configureJournal,observeJournalAppState } from './couple-journal';
+import { configureJournal,invalidateCoupleJournalDisplay,observeJournalAppState } from './couple-journal';
 import { kLoveNoteOutbox } from '../shared/storage/keys';
 import { LOVE_NOTE_PREFIX } from './love-note-model';
 import {configureRoomPhotoDisplay} from './room-photo-display';
@@ -556,7 +556,8 @@ export function projectFriendVisitAnswerLocally(id:string,status:'pending'|'conf
     publish({data:{...data,friendVisit:{...data.friendVisit,myCompleted:true}}});
 }
 type JournalProjection = { owner: string; scope: string; localDate: string; recordId: string;
-  startedAt?: string; adventureId?: string; endsAt?: string; error?: string; after?: number;team?:import('./cooperative-adventure').AdventureTeam };
+  startedAt?: string; adventureId?: string; endsAt?: string; error?: string; after?: number;
+  team?:import('./cooperative-adventure').AdventureTeam; coordination?: AdventureTeamState };
 let journalProjection: JournalProjection | null = null;
 function mergeJournalProjection(data: MajorUpdateBootstrap, readStartedAt?: number,serverTime?:number) {
   const p = journalProjection;
@@ -570,13 +571,20 @@ function mergeJournalProjection(data: MajorUpdateBootstrap, readStartedAt?: numb
   // display/large Bootstrap may arrive later, but must not hold the clock at
   // the local preview value in the meantime (including restored old jobs).
   const accepted = !!p.adventureId && !p.adventureId.startsWith('pending:') && Number.isFinite(Date.parse(p.endsAt ?? ''));
+  const adventureId = p.adventureId ?? `pending:${p.recordId}`;
+  const confirmed = accepted && p.coordination?.team?.id === p.team?.id && teamStateFor({
+    ...data, activeAdventure: { id: adventureId }, adventureTeam: p.coordination,
+  });
+  const adventureTeam = confirmed || (p.team ? {
+    userId:p.owner, partnerId:data.partner?.id??null, pairVersion:data.pairVersion??null,
+    adventureId, team:p.team, joinable:null, nudgeAvailable:false, coordinationPending:true,
+  } : undefined);
   const completed=readAdventureDeliveryRows().some(j=>j.owner===data.profile.id&&j.scope===scope&&j.id===data.activeAdventure?.id&&j.finish&&!j.failed);
   if(completed)data={...data,activeAdventure:null,adventureResult:null};
   if (data.activeAdventure && !data.activeAdventure.id.startsWith('pending:')) {
     if (accepted && data.activeAdventure.localStartPending && data.activeAdventure.id === p.adventureId) {
       const { localStartPending: _pending, ...journey } = data.activeAdventure;
-      return { ...data, activeAdventure: { ...journey, ends_at: p.endsAt! },...(p.team?{adventureTeam:{userId:p.owner,partnerId:data.partner?.id??null,pairVersion:data.pairVersion??null,
-        adventureId:p.adventureId!,team:p.team,joinable:null,nudgeAvailable:false,coordinationPending:true}}:{}) };
+      return { ...data, activeAdventure: { ...journey, ends_at: p.endsAt! }, ...(adventureTeam ? { adventureTeam } : {}) };
     }
     if (readStartedAt !== undefined && readStartedAt >= (p.after ?? 0)
       && (!p.adventureId || data.activeAdventure.id === p.adventureId)) journalProjection = null;
@@ -584,9 +592,8 @@ function mergeJournalProjection(data: MajorUpdateBootstrap, readStartedAt?: numb
   }
   if (!p.startedAt) return { ...data, readyRecordId: p.recordId,readyRecordLocalDate:p.localDate };
   return { ...data, readyRecordId: null, dailyAdventureUsed: true,
-    ...(p.team?{adventureTeam:{userId:p.owner,partnerId:data.partner?.id??null,pairVersion:data.pairVersion??null,
-      adventureId:p.adventureId??`pending:${p.recordId}`,team:p.team,joinable:null,nudgeAvailable:false,coordinationPending:true}}:{}),
-    activeAdventure: { id: p.adventureId ?? `pending:${p.recordId}`, status: 'in_progress' as const,
+    ...(adventureTeam ? { adventureTeam } : {}),
+    activeAdventure: { id: adventureId, status: 'in_progress' as const,
       started_at: p.startedAt,local_date:p.localDate,ends_at: p.endsAt ?? new Date(Date.parse(p.startedAt) + adventureDurationMs(data.hasPlus)).toISOString(),
       ...(accepted ? {} : { localStartPending: true as const }) } };
 }
@@ -959,6 +966,7 @@ export function invalidateBurrowPair({ retainSolo = false, revalidate = false }:
   // survives until the authenticated reconciliation confirms the relationship.
   if(!revalidate&&!(retainSolo&&(!state.data||!state.data.partner&&state.data.profile.id===sessionUserId())))pairGeneration++;
   clearNotificationContent();
+  invalidateCoupleJournalDisplay();
   gameReads.invalidate();
   // A first connection cannot expose an old partner's data: there is none.
   // Keep the user's personal scene mounted while authorization is refreshed.

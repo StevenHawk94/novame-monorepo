@@ -17,12 +17,12 @@ const previewActions=[{name:'preview',label:'Preview animation'}];
 
 /** Virtualized static thumbnails. Mount a single scene after a preview action. */
 export function SurpriseFramePicker({userId,frame,locked,onSelect,onContinue,offers,hasPlus=false}: {userId:string;frame:SurpriseFrame;photoUri?:string;locked?:boolean;continueTitle:string;onSelect:(frame:SurpriseFrame)=>void;onContinue:()=>void;offers?:Record<string,{price:number;plus_only:boolean}>;hasPlus?:boolean}){
- const insets=useSafeAreaInsets(),[previewFrame,setPreviewFrame]=useState<SurpriseFrame|null>(null),[replay,setReplay]=useState(0);
+ const insets=useSafeAreaInsets(),[previewFrame,setPreviewFrame]=useState<SurpriseFrame|null>(null);
  const lastTap=useRef<{frame:SurpriseFrame;at:number}|null>(null);
  const [guide,setGuide]=useState(()=>!hasSeenSurpriseGuide(userId));
  function clearTap(){lastTap.current=null;}
  function closePreview(){clearTap();setPreviewFrame(null);}
- function openPreview(id:SurpriseFrame){clearTap();setReplay(0);setPreviewFrame(id);}
+ function openPreview(id:SurpriseFrame){clearTap();setPreviewFrame(id);}
  function selectOrPreview(id:SurpriseFrame,at:number){
   if(locked||guide||previewFrame)return;
   const previous=lastTap.current;
@@ -54,7 +54,7 @@ export function SurpriseFramePicker({userId,frame,locked,onSelect,onContinue,off
   <View style={[s.footer,{paddingBottom:insets.bottom+12}]}>
    <Pressable accessibilityRole="button" disabled={!offers?.[frame]} onPress={()=>{clearTap();onContinue();}} style={[s.button,s.continueButton,!offers?.[frame]&&{opacity:.5}]}><Text style={s.buttonText}>Continue</Text></Pressable>
   </View>
-  {previewFrame&&<SurprisePlaybackOverlay visible frame={previewFrame} uri={uri} portraitUri={uri} animationId={headSurpriseAnimation(previewFrame)?.id??10} replay={replay} playing onClose={closePreview}><View pointerEvents="box-none" style={[s.replay,{bottom:insets.bottom+24}]}><Pressable accessibilityRole="button" onPress={()=>setReplay(n=>n+1)} style={s.button}><Text style={s.buttonText}>Replay</Text></Pressable></View></SurprisePlaybackOverlay>}
+  {previewFrame&&<SurprisePlaybackOverlay visible frame={previewFrame} uri={uri} portraitUri={uri} animationId={headSurpriseAnimation(previewFrame)?.id??10} playing onClose={closePreview}/>}
   <ScreenOverlay visible={guide} transparent>
    {guide&&<ScrollView style={s.guideScrim} contentContainerStyle={[s.guideContent,{paddingTop:insets.top+24,paddingBottom:insets.bottom+24}]}>
     <View style={s.guideCard}>
@@ -88,7 +88,6 @@ const s=StyleSheet.create({
  button:{minHeight:54,borderRadius:28,backgroundColor:'#FFF0DA',justifyContent:'center',alignItems:'center',paddingHorizontal:24},
  continueButton:{minHeight:57,borderRadius:16,backgroundColor:'#FFBC3B'},
  buttonText:{fontSize:19,fontWeight:'800',color:'#4A2917'},
- replay:{position:'absolute',left:24,right:24},
  guideScrim:{flex:1,backgroundColor:'rgba(0,0,0,0.55)'},
  guideContent:{flexGrow:1,justifyContent:'center',paddingHorizontal:24},
  guideCard:{width:'100%',maxWidth:430,alignSelf:'center',backgroundColor:'#FFF8EE',borderRadius:28,padding:28,gap:24},

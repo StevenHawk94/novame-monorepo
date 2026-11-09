@@ -1,0 +1,28 @@
+{
+  "date": "2026-11-08",
+  "scope": "Shop category viewport readiness only",
+  "cause": [
+    "Outer virtual pager exposed empty spacers on distant category taps and remounted grids on return.",
+    "Android inactive neighbour grids withheld content until selected and idle."
+  ],
+  "changes": [
+    "Persistent lightweight native horizontal page shells; only current and adjacent at most three product grids mount.",
+    "First 12 cards mount synchronously on both platforms; later rows remain virtualized.",
+    "Current/adjacent first nine art images prepare during interaction idle using existing shared bounded image cache.",
+    "Native paging, edge-back guard, gesture arbitration and pricing/ownership/gift controls preserved."
+  ],
+  "verification": {
+    "categoryTests": 16,
+    "domainTests": 2225,
+    "domainFailed": 0,
+    "mobileTypecheck": "passed",
+    "catalogCheck": "passed",
+    "diffCheck": "passed",
+    "appVersion": "1.0.31",
+    "catalogFingerprint": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137"
+  },
+  "limits": "Hook/component regression tests include both platform branches, rapid navigation and real first-viewport data. No simulator/device visual or frame-time measurement in this task; cold image decoding and native memory eviction still have cost. No claim of universal instant cold rendering.",
+  "release": "Local JS only; Metro reload. No API, migration, native rebuild or deployment; prior release request remains paused.",
+  "supersededBy": "tools/reports/shop-category-response-2026-11-08.json",
+  "subsequentFinding": "User device feedback showed switching stalled before navigation. The earlier interpretation of initialNumToRender=12 as twelve cards was incorrect: three-column FlatList batches rows, up to 36 cards per page. Functional mock checks did not establish responsiveness."
+}

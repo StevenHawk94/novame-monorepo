@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { userErrorMessage } from '@/lib/user-error-message';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
@@ -44,7 +44,14 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
   useEffect(() => {
     mounted.current = true;
     void load();
-    return () => { mounted.current = false; priceRequest.current++; };
+    const refreshReadiness = setInterval(() => {
+      if (AppState.currentState === 'active') prewarmCarrotPurchase();
+    }, 5_000);
+    return () => {
+      clearInterval(refreshReadiness);
+      mounted.current = false;
+      priceRequest.current++;
+    };
   }, []);
   useEffect(()=>{if(mounted.current&&quote.status==='idle')void load();},[quote.status]);
 
@@ -58,7 +65,7 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
     setStarting(true);
     setError(null);
     void haptics.selection();
-    try { await purchaseCarrots(id); }
+    try { await purchaseCarrots(id, () => mounted.current); }
     catch (e) { if (mounted.current) setError(userErrorMessage(e,'Couldn’t start this purchase. Please try again.')); }
     finally { checkout.current = false; if (mounted.current) setStarting(false); }
   }
@@ -82,7 +89,7 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
   const storeRecovery = !!error || purchase.status === 'failed' || incompletePrices;
   return <View style={[s.card, { width: Math.min(width - 32, 520), maxHeight: '100%' }]} accessibilityViewIsModal>
     <Pressable accessibilityRole="button" accessibilityLabel="Close coin shop" hitSlop={8}
-      onPress={onClose} style={s.close}><Feather name="x" size={28} color="#432A1B" /></Pressable>
+      onPress={() => { mounted.current = false; onClose(); }} style={s.close}><Feather name="x" size={28} color="#432A1B" /></Pressable>
     <ScrollView style={s.scroll} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[s.content, compact && s.compactContent]}>
       <View style={[s.hero, compact && { width: 68, height: 68 }]}><CoinPackArt amount={1000} /></View>
       <Text style={[s.title, compact && { fontSize: 26 }]}>Burrow Coins</Text>

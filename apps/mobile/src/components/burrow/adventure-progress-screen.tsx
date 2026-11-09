@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useIsFocused } from '@react-navigation/native';
 import { useSceneSounds } from '@/lib/use-scene-sounds';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -14,7 +15,8 @@ import { adventureIntentRemaining, useAdventureClockCalibration } from '@/lib/ad
 import { burrowClock } from '@/lib/burrow-store';
 import { retryAdventureJournalJob, useAdventureJournalJob } from '@/lib/adventure-journal-jobs';
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
-import {adventureOngoingPresentation,teamStateFor} from '@/lib/cooperative-adventure';
+import {adventureOngoingPresentation,teamStateFor,type AdventureTeamState} from '@/lib/cooperative-adventure';
+import {readActiveAdventureCoordination} from '@/lib/adventure-team-prefetch';
 import {queueAdventureNudge,useAdventureNudge} from '@/lib/adventure-nudge';
 import {useAdventureBunnyVariant} from '@/lib/bunny-identity';
 import {identityIsCurrent} from '@/lib/bunny-identity-model';
@@ -25,14 +27,30 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
   const journal=useAdventureJournalJob();
   const layout=adventureProgressLayout(width,height,insets.top,insets.bottom,64+(journal?.error?30:0)),scale=layout.scale;
   const journey=data.activeAdventure!;
-  const coordination=teamStateFor(data),team=coordination?.team;
+  const pending=journey.id.startsWith('pending:')||journey.localStartPending===true;
+  const scope=`${data.profile.id}:${data.partner?.id??'solo'}:${data.pairVersion??''}`;
+  const readKey = `${scope}:${journey.id}`;
+  const focused = useIsFocused();
+  const [recovery, setRecovery] = useState<{key:string; state?:AdventureTeamState; failed?:boolean} | null>(null);
+  const [retry, setRetry] = useState(0);
+  const snapshot = teamStateFor(data);
+  const recovered = recovery?.key === readKey ? recovery.state : undefined;
+  const coordination = !snapshot || snapshot.coordinationPending ? recovered ?? snapshot : snapshot;
+  const team=coordination?.team;
+  const needsCoordination = !!data.partner && !pending && !team?.followerId && (!coordination || !!coordination.coordinationPending);
+  useEffect(() => {
+    if (!focused || !needsCoordination) return;
+    let current = true;
+    void readActiveAdventureCoordination(journey.id).then(state => {
+      if (current) setRecovery({ key: readKey, state });
+    }, () => { if (current) setRecovery({ key: readKey, failed: true }); });
+    return () => { current = false; };
+  }, [focused, needsCoordination, journey.id, readKey, retry]);
   const identity=data.bunnyIdentity&&identityIsCurrent(data.bunnyIdentity,data.profile.id,data.partner?.id??null,data.pairVersion??null)?data.bunnyIdentity:undefined;
   const leaderId=team?.leaderId??data.profile.id;
   const variant=useAdventureBunnyVariant(leaderId,identity);
   const followerVariant=useAdventureBunnyVariant(team?.followerId??'',identity);
   const nudge=useAdventureNudge(team?.id);
-  const pending=journey.id.startsWith('pending:')||journey.localStartPending===true;
-  const scope=`${data.profile.id}:${data.partner?.id??'solo'}:${data.pairVersion??''}`;
   const clock=useRef(createAdventurePresentationClock());
   const calibration=useAdventureClockCalibration(data);
   // The queue's receipt is persisted just before the Bootstrap projection.
@@ -47,6 +65,7 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
   const mode=adventureOngoingPresentation({state:coordination,paired:!!data.partner,name:data.partner?.display_name||'your partner',
     hasPlus:data.hasPlus,pending,remaining,now,nudge});
   const {couple}=mode;
+  const retryCheck = mode.checking && recovery?.key === readKey && recovery.failed;
   const completed=data.specialQuests.find(quest=>quest.questId==='adventures_completed')?.progress;
   const ordinal=adventureOrdinal(typeof completed==='number'?completed+1:null);
   return <View style={s.root}>
@@ -74,7 +93,9 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
       <Text numberOfLines={2} style={s.syncNote}>Your day is saved on this device. {journal.blocked?'Tap to retry syncing.':'We’ll sync when connected.'}</Text>
     </Pressable>}
     <View style={{position:'absolute',left:28*scale,right:28*scale,bottom:layout.footerBottom,width:undefined}}>
-      {couple?<View accessibilityRole="text" style={[s.mode,{height:layout.buttonHeight}]}><Text style={[s.homeText,{fontSize:Math.max(18,23*scale)}]}>{mode.label}</Text></View>
+      {retryCheck?<Pressable accessibilityRole="button" style={[s.mode,{height:layout.buttonHeight}]}
+        onPress={()=>{setRecovery(null);setRetry(value=>value+1);}}><Text style={[s.homeText,{fontSize:Math.max(18,23*scale)}]}>Retry availability check</Text></Pressable>
+       :couple||mode.checking?<View accessibilityRole="text" style={[s.mode,{height:layout.buttonHeight}]}><Text style={[s.homeText,{fontSize:Math.max(18,23*scale)}]}>{mode.label}</Text></View>
        :<Pressable accessibilityRole="button" disabled={!mode.canNudge}
         onPress={()=>{try{if(team){queueAdventureNudge(team.id);showBurrowToast('Reminder submitted ✓');}}catch{showBurrowToast('Could not save the invitation. Please try again.');}}}
         style={({pressed})=>[s.mode,{height:layout.buttonHeight},pressed&&s.pressed]}>

@@ -1,0 +1,199 @@
+{
+  "date": "2026-11-07",
+  "scope": "Surprise native head matte only; rounded compact hair/beard silhouette and bounded profile junction coverage",
+  "ios": [
+    {
+      "ms": 1581,
+      "name": "sample1",
+      "width": 177,
+      "height": 203
+    },
+    {
+      "width": 195,
+      "height": 222,
+      "name": "sample2",
+      "ms": 746
+    },
+    {
+      "width": 423,
+      "height": 436,
+      "ms": 797,
+      "name": "sample3"
+    },
+    {
+      "name": "sample4",
+      "width": 244,
+      "height": 267,
+      "ms": 648
+    },
+    {
+      "width": 186,
+      "height": 287,
+      "ms": 373,
+      "name": "sample5"
+    },
+    {
+      "name": "sample6",
+      "width": 279,
+      "height": 357,
+      "ms": 464
+    },
+    {
+      "name": "sample7",
+      "width": 277,
+      "height": 399,
+      "ms": 585
+    },
+    {
+      "height": 205,
+      "width": 178,
+      "ms": 612,
+      "name": "mirror1"
+    },
+    {
+      "ms": 571,
+      "width": 194,
+      "name": "mirror2",
+      "height": 223
+    },
+    {
+      "name": "mirror3",
+      "width": 426,
+      "height": 436,
+      "ms": 659
+    },
+    {
+      "height": 266,
+      "ms": 596,
+      "width": 240,
+      "name": "mirror4"
+    },
+    {
+      "width": 325,
+      "ms": 887,
+      "name": "woman",
+      "height": 398
+    },
+    {
+      "width": 310,
+      "ms": 401,
+      "name": "man",
+      "height": 475
+    },
+    {
+      "name": "blank",
+      "error": "no_face"
+    }
+  ],
+  "android": [
+    {
+      "name": "sample1",
+      "width": 177,
+      "height": 203,
+      "ms": 8015
+    },
+    {
+      "name": "sample2",
+      "width": 195,
+      "height": 222,
+      "ms": 1503
+    },
+    {
+      "name": "sample3",
+      "width": 423,
+      "height": 436,
+      "ms": 1480
+    },
+    {
+      "name": "sample4",
+      "width": 244,
+      "height": 267,
+      "ms": 1231
+    },
+    {
+      "name": "sample5",
+      "width": 186,
+      "height": 288,
+      "ms": 833
+    },
+    {
+      "name": "sample6",
+      "width": 280,
+      "height": 357,
+      "ms": 926
+    },
+    {
+      "name": "sample7",
+      "width": 280,
+      "height": 400,
+      "ms": 1863
+    },
+    {
+      "name": "mirror1",
+      "width": 178,
+      "height": 205,
+      "ms": 1787
+    },
+    {
+      "name": "mirror2",
+      "width": 194,
+      "height": 223,
+      "ms": 2095
+    },
+    {
+      "name": "mirror3",
+      "width": 426,
+      "height": 436,
+      "ms": 2380
+    },
+    {
+      "name": "mirror4",
+      "width": 240,
+      "height": 266,
+      "ms": 1477
+    },
+    {
+      "name": "woman",
+      "width": 326,
+      "height": 398,
+      "ms": 2390
+    },
+    {
+      "name": "man",
+      "width": 310,
+      "height": 475,
+      "ms": 1872
+    },
+    {
+      "name": "blank",
+      "error": "no_face",
+      "ms": 181
+    }
+  ],
+  "checks": {
+    "domain": {
+      "passed": 2198,
+      "failed": 0
+    },
+    "mobileTypecheck": "passed",
+    "actualNativeMatteTests": {
+      "passed": 2,
+      "failed": 0
+    },
+    "nativeImagesPerPlatform": 13,
+    "blankRejectedPerPlatform": true
+  },
+  "limitations": [
+    "Native UIKit/Android harness executes actual model and cutout pipeline; not a full Surprise UI/camera/send end-to-end test.",
+    "QA inputs normalized to JPEG quality 98. Transparent PNG inspected before existing final WebP encoding.",
+    "Emulator time is not real-device latency; Android cold model initialization remains noticeable.",
+    "Minor color fringe and low-resolution cut edge remain; no pixel-identical reference guarantee."
+  ],
+  "release": "Native rebuild required. No new model/dependency, API, migration or App release.",
+  "artifacts": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/burrow-head-rounded-2026-11-07/index.html",
+  "sourceHashes": {
+    "apps/mobile/modules/surprise-head/ios/SurpriseHeadModule.swift": "e5ac096f67376e50c7ef4cc465d0cd42489488d1c414be2b9da3145f4b061b3c",
+    "apps/mobile/modules/surprise-head/android/src/main/java/com/burrow/surprisehead/SurpriseHeadModule.kt": "b488b919d3f11b966f7c73f228e3a32d704e69c5844a4b6639e6b140689cc98a",
+    "tools/test-surprise-head-profile.cjs": "3d792710a77d6047f8c2e9d441381d830b6284c45e6349bcf9c2e22cf8c5e142"
+  }
+}

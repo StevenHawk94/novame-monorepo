@@ -125,7 +125,8 @@ test('collection portrait uses each costume’s actual face bounds, not the prev
     assert.deepEqual(holder.props.style[1],rect.dollFaceRect(asset));
     const stage=tree.props.children.props.style;canvas??=JSON.parse(JSON.stringify(stage));
     assert.deepEqual(JSON.parse(JSON.stringify(stage)),canvas,asset.name);
-    assert.equal(stage.width,95);assert.equal(stage.height,95);assert.equal(stage.top,65);
+    assert.equal(stage.width,95);assert.equal(stage.height,142.5);assert.equal(stage.top,17.5);
+    assert.equal(stage.top+(asset.surfaceAnchor[1]-256)*95/512+256*95/512,142.1875,'portrait seat stays in the same display position');
   }
 });
 

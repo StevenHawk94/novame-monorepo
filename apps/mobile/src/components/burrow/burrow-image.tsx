@@ -27,7 +27,7 @@ export function Image({thumbnailSize,...props}: ImageProps&{thumbnailSize?:numbe
   useR2AssetRevision(url);
   useEffect(() => { if (url) enqueueR2Image(url, -1); }, [url]);
   const cached = url ? getAndroidR2CachedUri(url) : null;
-  return <ExpoImage cachePolicy="memory-disk" transition={0} {...props} source={preparedBurrowImage(props.source,thumbnailSize) ?? (cached ? { uri: cached } : resolveBurrowImageSource(props.source))} useAppleWebpCodec={false}
+  return <ExpoImage cachePolicy="memory-disk" transition={0} enforceEarlyResizing={!!thumbnailSize} {...props} source={preparedBurrowImage(props.source,thumbnailSize) ?? (cached ? { uri: cached } : resolveBurrowImageSource(props.source))} useAppleWebpCodec={false}
     onError={event => {
       if (__DEV__ && typeof props.source === 'number') console.warn('[Burrow bundled art]', event.error);
       props.onError?.(event);

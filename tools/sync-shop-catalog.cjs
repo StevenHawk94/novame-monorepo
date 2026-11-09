@@ -106,7 +106,7 @@ function sync({check=false}={}){
  const index=Object.fromEntries(products.map(p=>[p.id,{category:p.category,type:p.type,status:p.status,artHash:fingerprints[p.id],title:p.title}]));
  emit(serverFile,json({schema:1,release,legacyRelease:baseline,categories,treasureCategories,products:index,clients}),check);
  emit('apps/mobile/src/lib/generated/shop-catalog-version.ts',`// Generated; capabilities alone must not eagerly register/decode Shop artwork.\nexport const BUNDLED_SHOP_RELEASE=${JSON.stringify(release)};\n`,check);
- const req=file=>'require('+JSON.stringify('../../../assets/'+file)+')';
+ const req=file=>'require('+JSON.stringify('../../../assets/'+file.normalize('NFC'))+')';
  // Preserve the non-Shop floor/season/fixed artwork and rendering code, while
  // regenerating every Shop category's compatibility array from the same IDs.
  const registryFile='apps/mobile/src/lib/burrow-art-assets.ts';let registry=fs.readFileSync(path.join(ROOT,registryFile),'utf8');

@@ -23,6 +23,7 @@ for(const required of ['package.json','pnpm-lock.yaml','pnpm-workspace.yaml','ap
  'apps/mobile/modules/adventure-video/ios/BurrowAdventureVideoModule.swift','apps/mobile/modules/tiktok-events/ios/TikTokEventsModule.swift',
  'apps/mobile/modules/widget-sync/ios/WidgetSyncModule.swift'])assert.ok(files.includes(required),'Required archive input missing: '+required);
 assert.equal(JSON.parse(fs.readFileSync(path.join(base,'apps/mobile/app.json'),'utf8')).expo.version,version);
+const archivedPaths=new Set(files);
 let resolved=0;
 for(const file of files.filter(f=>f.startsWith('apps/mobile/')&&/\.(tsx?|jsx?|cjs|mjs)$/.test(f))){
  const ast=ts.createSourceFile(file,fs.readFileSync(path.join(base,file),'utf8'),ts.ScriptTarget.Latest,true);
@@ -31,7 +32,7 @@ for(const file of files.filter(f=>f.startsWith('apps/mobile/')&&/\.(tsx?|jsx?|cj
   if(ts.isImportDeclaration(node)&&ts.isStringLiteralLike(node.moduleSpecifier))value=node.moduleSpecifier.text;
   if(value&&/\.(png|jpe?g|gif|webp|avif|heic|svg|wav|mp3|m4a|aac|aiff|mp4|mov|m4v|lottie|ttf|otf|json|dict)$/i.test(value)){
    const target=value.startsWith('@/')?path.join(base,'apps/mobile/src',value.slice(2)):value.startsWith('.')?path.resolve(base,path.dirname(file),value):null;
-   if(target){assert.ok(fs.existsSync(target),'Archived import missing: '+file+' -> '+value);resolved++;}
+   if(target){assert.ok(archivedPaths.has(path.relative(base,target)), 'Archive filename case/Unicode mismatch: '+file+' -> '+value);assert.ok(fs.existsSync(target),'Archived import missing: '+file+' -> '+value);resolved++;}
   }ts.forEachChild(node,visit);
  }visit(ast);
 }

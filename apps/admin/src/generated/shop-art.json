@@ -1,6 +1,6 @@
 {
   "appVersion": "1.0.31",
-  "catalogRelease": "6bbe1f559d781e574422a0d307cb16d508b2c95aef31877e6981f61f3e1e1724",
+  "catalogRelease": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137",
   "categories": {
     "outfits": [
       {
@@ -814,212 +814,212 @@
     "couple_dolls": [
       {
         "name": "Pink Bunny",
-        "url": "/shop-art/bb1fe8f1b352d062cabcead3.webp",
+        "url": "/shop-art/84d972c924e5e1f435efcb07.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           92,
-          14,
+          270,
           415,
-          449
+          705
         ],
         "squareThumbnail": false
       },
       null,
       {
         "name": "Ballerina",
-        "url": "/shop-art/e7f7de5ca6d0ba542e389be0.webp",
+        "url": "/shop-art/ed09b040a0794d745573d520.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           115,
-          15,
+          271,
           398,
-          436
+          692
         ],
         "squareThumbnail": false
       },
       null,
       {
         "name": "Bunny Babe",
-        "url": "/shop-art/73ce273159da78e8285ffbce.webp",
+        "url": "/shop-art/9f1292b0244f1518f6ab8973.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          113,
-          15,
-          400,
-          462
+          102,
+          241,
+          411,
+          722
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cheerleader",
-        "url": "/shop-art/9d8a2882fef454f9f0073bb4.webp",
+        "url": "/shop-art/c7de3eaeda3dd6fcf00e3754.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           73,
-          15,
+          271,
           439,
-          458
+          714
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cowboy",
-        "url": "/shop-art/eda31450adae340efcf8bf7d.webp",
+        "url": "/shop-art/08c4f5cecebbe967f09f8e2d.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           101,
-          16,
+          272,
           412,
-          474
+          730
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cowgirl",
-        "url": "/shop-art/8096b308c2673f0b1830d3f9.webp",
+        "url": "/shop-art/86f40f2108f0cb27064e6388.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           101,
-          16,
+          272,
           411,
-          457
+          713
         ],
         "squareThumbnail": false
       },
       {
         "name": "Disco Queen",
-        "url": "/shop-art/3ed8d276f3c4117379d00122.webp",
+        "url": "/shop-art/40939a2e183ecfdb46d04bec.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           86,
-          15,
+          271,
           427,
-          466
+          722
         ],
         "squareThumbnail": false
       },
       {
         "name": "Farm Girl",
-        "url": "/shop-art/0eb99c383f1f74aafd2ce739.webp",
+        "url": "/shop-art/9b94433eccda6a73d01af552.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           94,
-          15,
+          271,
           419,
-          442
+          698
         ],
         "squareThumbnail": false
       },
       {
         "name": "Festival Girl",
-        "url": "/shop-art/232306f7fc342ed02e996dc4.webp",
+        "url": "/shop-art/f660ff8badb141fee4873793.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           75,
-          16,
+          272,
           437,
-          484
+          740
         ],
         "squareThumbnail": false
       },
       {
         "name": "Fitness Coach",
-        "url": "/shop-art/0919ec1e638868668447bd39.webp",
+        "url": "/shop-art/6b89cbae52fa8a2c7695efc2.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           129,
-          15,
+          271,
           382,
-          458
+          714
         ],
         "squareThumbnail": false
       },
       null,
       {
         "name": "Gym Bro",
-        "url": "/shop-art/ab7473f597db669b2a53ea02.webp",
+        "url": "/shop-art/845d204a9ed4cc68e8aaa46d.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           128,
-          15,
+          271,
           379,
-          454
+          710
         ],
         "squareThumbnail": false
       },
       {
         "name": "Heart Boxers",
-        "url": "/shop-art/af9c056658e38f1377128721.webp",
+        "url": "/shop-art/259e1bffc2cf9e7fbee0436f.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           113,
-          16,
+          272,
           400,
-          481
+          737
         ],
         "squareThumbnail": false
       },
       {
         "name": "Lingerie Babe",
-        "url": "/shop-art/3871fdddf1c131b74950a816.webp",
+        "url": "/shop-art/1d36dae35b62670913ec8042.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           104,
-          15,
+          271,
           409,
-          459
+          715
         ],
         "squareThumbnail": false
       },
       {
         "name": "Lumberjack",
-        "url": "/shop-art/2d520d5b9b6e76648e2e0759.webp",
+        "url": "/shop-art/ba3d9a3533f8f7bb1cd3f8e0.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           121,
-          15,
+          271,
           390,
-          454
+          710
         ],
         "squareThumbnail": false
       },
       {
         "name": "Mermaid",
-        "url": "/shop-art/4025dfa36cde65ecd6862109.webp",
+        "url": "/shop-art/2bcb2f7ae46356627ba3b7fd.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           106,
-          15,
+          271,
           407,
-          442
+          698
         ],
         "squareThumbnail": false
       },
       {
         "name": "Prom Queen",
-        "url": "/shop-art/1c9c27e4a3b30c1fa1636847.webp",
+        "url": "/shop-art/a940175c228fa3e0098471a1.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           114,
-          16,
+          272,
           398,
-          456
+          712
         ],
         "squareThumbnail": false
       },
@@ -1027,68 +1027,68 @@
       null,
       {
         "name": "Rugby Guy",
-        "url": "/shop-art/728ea3ab0361af603b1b98b8.webp",
+        "url": "/shop-art/982d18d0d196b32268df2bd2.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           112,
-          15,
+          271,
           401,
-          468
+          724
         ],
         "squareThumbnail": false
       },
       null,
       {
         "name": "Sailor Man",
-        "url": "/shop-art/a18af6acd48c62d29d6b0541.webp",
+        "url": "/shop-art/3d0838ccebcc1a261dafe29e.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           120,
-          16,
+          272,
           393,
-          457
+          713
         ],
         "squareThumbnail": false
       },
       null,
       {
         "name": "Spa Girl",
-        "url": "/shop-art/df17a8dbb48888bca4794676.webp",
+        "url": "/shop-art/a25f5308f101f17013956e90.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           130,
-          16,
+          272,
           383,
-          448
+          704
         ],
         "squareThumbnail": false
       },
       {
         "name": "Super Hero",
-        "url": "/shop-art/44bafd42aa26022362bbaecc.webp",
+        "url": "/shop-art/1366e1093e7819a795e39ebb.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           71,
-          15,
+          271,
           441,
-          456
+          712
         ],
         "squareThumbnail": false
       },
       {
         "name": "Surfer Boy",
-        "url": "/shop-art/4598005411437c9de185fb34.webp",
+        "url": "/shop-art/c8f849b64358b6dcc9f4e29b.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           115,
-          15,
+          271,
           398,
-          463
+          719
         ],
         "squareThumbnail": false
       },
@@ -1096,14 +1096,14 @@
       null,
       {
         "name": "Rock Star",
-        "url": "/shop-art/fb7a072a1cb0cb58fa00c47b.webp",
+        "url": "/shop-art/bb43fa6a0d3827e815158ec1.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           133,
-          16,
+          272,
           378,
-          452
+          708
         ],
         "squareThumbnail": false
       },
@@ -1111,300 +1111,300 @@
       null,
       {
         "name": "Space Explorer",
-        "url": "/shop-art/a8a86b0b9a62ced1e178cdee.webp",
+        "url": "/shop-art/ada425a96c41c34c27118cfd.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           115,
-          15,
+          271,
           394,
-          459
+          715
         ],
         "squareThumbnail": false
       },
       {
         "name": "Retro Racer",
-        "url": "/shop-art/e68cbc077fa4734fe7bdc404.webp",
+        "url": "/shop-art/61034dda704577c96cab2443.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           124,
-          15,
+          271,
           388,
-          457
+          713
         ],
         "squareThumbnail": false
       },
       {
         "name": "Ocean Sailor",
-        "url": "/shop-art/f4b9d7a99d4b094caa534d76.webp",
+        "url": "/shop-art/4312048c7270024bbd8fd1e6.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           132,
-          15,
+          271,
           381,
-          454
+          710
         ],
         "squareThumbnail": false
       },
       {
         "name": "Forest Wizard",
-        "url": "/shop-art/861d313ad9f586c2dd6a0e64.webp",
+        "url": "/shop-art/31314c47c426016cf658f5ed.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           128,
-          16,
+          272,
           384,
-          443
+          699
         ],
         "squareThumbnail": false
       },
       {
         "name": "Royal Prince",
-        "url": "/shop-art/e529a38a8c4a3ae15b19445b.webp",
+        "url": "/shop-art/c1c7b994b10661a45dcd4943.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          142,
-          10,
-          370,
-          453
+          134,
+          236,
+          378,
+          713
         ],
         "squareThumbnail": false
       },
       {
         "name": "Snow Day",
-        "url": "/shop-art/468788ee95324950a0463dcc.webp",
+        "url": "/shop-art/020bb4c6fbd6e160fbc257b8.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          144,
-          14,
-          368,
-          447
+          136,
+          241,
+          376,
+          706
         ],
         "squareThumbnail": false
       },
       {
         "name": "Strawberry Sweet",
-        "url": "/shop-art/2ea42e22f517d1966d28d2ea.webp",
+        "url": "/shop-art/069f52ab342109da2b6a7474.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           119,
-          14,
+          270,
           394,
-          462
+          718
         ],
         "squareThumbnail": false
       },
       {
         "name": "Garden Fairy",
-        "url": "/shop-art/67fb04479896340a86c08a90.webp",
+        "url": "/shop-art/f6e55b07663bb73c34d36eb2.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           113,
-          15,
+          271,
           398,
-          458
+          714
         ],
         "squareThumbnail": false
       },
       {
         "name": "Moon Witch",
-        "url": "/shop-art/590875808010233a02c1594f.webp",
+        "url": "/shop-art/bc342be086a9dc4c53b0453b.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           107,
-          16,
+          272,
           404,
-          449
+          705
         ],
         "squareThumbnail": false
       },
       {
         "name": "Dino Buddy",
-        "url": "/shop-art/61d5dbf838c380d23b88dfac.webp",
+        "url": "/shop-art/5b31e48e7801f1d9e850cf78.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           137,
-          16,
+          272,
           376,
-          451
+          707
         ],
         "squareThumbnail": false
       },
       {
         "name": "Royal Princess",
-        "url": "/shop-art/8f88ba3dd8f64e909c3bd3b8.webp",
+        "url": "/shop-art/298d9707d3d8fedd355034a0.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           101,
-          15,
+          271,
           412,
-          431
+          687
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cozy Academia",
-        "url": "/shop-art/d14585e74f039c4bb990f308.webp",
+        "url": "/shop-art/ddce5d1cc060c57d6f2c1d68.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           115,
-          15,
+          271,
           395,
-          471
+          727
         ],
         "squareThumbnail": false
       },
       {
         "name": "Goth Girl",
-        "url": "/shop-art/2e95317e1c121c85e019a891.webp",
+        "url": "/shop-art/5e399ff90cf91edb122f2bd6.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           93,
-          15,
+          271,
           419,
-          479
+          735
         ],
         "squareThumbnail": false
       },
       {
         "name": "Gamer Boy",
-        "url": "/shop-art/61834c89cee3bcfa2eeabb53.webp",
+        "url": "/shop-art/e7892dc5415e6da9524c74b0.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           123,
-          16,
+          272,
           389,
-          462
+          718
         ],
         "squareThumbnail": false
       },
       {
         "name": "Chaos Chef",
-        "url": "/shop-art/7e778900e58df279ff849f15.webp",
+        "url": "/shop-art/de5fd6a4b3532998a015f8ab.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          143,
-          16,
-          369,
-          443
+          135,
+          242,
+          378,
+          701
         ],
         "squareThumbnail": false
       },
       {
         "name": "Festival DJ",
-        "url": "/shop-art/348adeccb495d06b7b9dd3f5.webp",
+        "url": "/shop-art/fd768125ed02f1386bb954e4.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           129,
-          15,
+          271,
           380,
-          454
+          710
         ],
         "squareThumbnail": false
       },
       {
         "name": "Space Cowgirl",
-        "url": "/shop-art/e65d673052689cb83ee8c422.webp",
+        "url": "/shop-art/163c4550591fdb23b2c67504.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           107,
-          16,
+          272,
           402,
-          468
+          724
         ],
         "squareThumbnail": false
       },
       {
         "name": "Boxer",
-        "url": "/shop-art/ed7441c117dc5ddb26082078.webp",
+        "url": "/shop-art/ce03368db8fe375b19c29643.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           128,
-          15,
+          271,
           384,
-          462
+          718
         ],
         "squareThumbnail": false
       },
       {
         "name": "Roller Girl",
-        "url": "/shop-art/e4742015328f60cfd19b5d0b.webp",
+        "url": "/shop-art/809ba5e453a7aec88d421981.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           101,
-          15,
+          271,
           407,
-          492
+          748
         ],
         "squareThumbnail": false
       },
       {
         "name": "Baseball Boy",
-        "url": "/shop-art/ae40c2e7d8031355ee17ee83.webp",
+        "url": "/shop-art/24daca42bfcbe08bbfb562da.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           132,
-          16,
+          272,
           379,
-          453
+          709
         ],
         "squareThumbnail": false
       },
       {
         "name": "Firefighter",
-        "url": "/shop-art/d891822b51c248dc0c342113.webp",
+        "url": "/shop-art/504d7372a53882d3ee16a89c.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           129,
-          15,
+          271,
           383,
-          453
+          709
         ],
         "squareThumbnail": false
       },
       {
         "name": "Dark Witch",
-        "url": "/shop-art/6e2a73bf88b9fa8b326a7de8.webp",
+        "url": "/shop-art/91cd0bbf47f15f386321ca9f.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           116,
-          14,
+          270,
           395,
-          458
+          714
         ],
         "squareThumbnail": false
       },
       {
         "name": "Purple Witch",
-        "url": "/shop-art/56be9242d8fd424316bdcd3f.webp",
+        "url": "/shop-art/ba19c456966f636bf66b2957.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          105,
-          16,
-          408,
-          455
+          94,
+          242,
+          420,
+          715
         ],
         "squareThumbnail": false
       }
@@ -7523,14 +7523,14 @@
       "status": "active",
       "preview": {
         "name": "Ballerina",
-        "url": "/shop-art/e7f7de5ca6d0ba542e389be0.webp",
+        "url": "/shop-art/ed09b040a0794d745573d520.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           115,
-          15,
+          271,
           398,
-          436
+          692
         ],
         "squareThumbnail": false
       }
@@ -7555,14 +7555,14 @@
       "status": "active",
       "preview": {
         "name": "Bunny Babe",
-        "url": "/shop-art/73ce273159da78e8285ffbce.webp",
+        "url": "/shop-art/9f1292b0244f1518f6ab8973.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          113,
-          15,
-          400,
-          462
+          102,
+          241,
+          411,
+          722
         ],
         "squareThumbnail": false
       }
@@ -7571,14 +7571,14 @@
       "status": "active",
       "preview": {
         "name": "Cheerleader",
-        "url": "/shop-art/9d8a2882fef454f9f0073bb4.webp",
+        "url": "/shop-art/c7de3eaeda3dd6fcf00e3754.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           73,
-          15,
+          271,
           439,
-          458
+          714
         ],
         "squareThumbnail": false
       }
@@ -7587,14 +7587,14 @@
       "status": "active",
       "preview": {
         "name": "Cowboy",
-        "url": "/shop-art/eda31450adae340efcf8bf7d.webp",
+        "url": "/shop-art/08c4f5cecebbe967f09f8e2d.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           101,
-          16,
+          272,
           412,
-          474
+          730
         ],
         "squareThumbnail": false
       }
@@ -7603,14 +7603,14 @@
       "status": "active",
       "preview": {
         "name": "Cowgirl",
-        "url": "/shop-art/8096b308c2673f0b1830d3f9.webp",
+        "url": "/shop-art/86f40f2108f0cb27064e6388.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           101,
-          16,
+          272,
           411,
-          457
+          713
         ],
         "squareThumbnail": false
       }
@@ -7619,14 +7619,14 @@
       "status": "active",
       "preview": {
         "name": "Disco Queen",
-        "url": "/shop-art/3ed8d276f3c4117379d00122.webp",
+        "url": "/shop-art/40939a2e183ecfdb46d04bec.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           86,
-          15,
+          271,
           427,
-          466
+          722
         ],
         "squareThumbnail": false
       }
@@ -7635,14 +7635,14 @@
       "status": "active",
       "preview": {
         "name": "Farm Girl",
-        "url": "/shop-art/0eb99c383f1f74aafd2ce739.webp",
+        "url": "/shop-art/9b94433eccda6a73d01af552.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           94,
-          15,
+          271,
           419,
-          442
+          698
         ],
         "squareThumbnail": false
       }
@@ -7651,14 +7651,14 @@
       "status": "active",
       "preview": {
         "name": "Festival Girl",
-        "url": "/shop-art/232306f7fc342ed02e996dc4.webp",
+        "url": "/shop-art/f660ff8badb141fee4873793.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           75,
-          16,
+          272,
           437,
-          484
+          740
         ],
         "squareThumbnail": false
       }
@@ -7667,14 +7667,14 @@
       "status": "active",
       "preview": {
         "name": "Fitness Coach",
-        "url": "/shop-art/0919ec1e638868668447bd39.webp",
+        "url": "/shop-art/6b89cbae52fa8a2c7695efc2.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           129,
-          15,
+          271,
           382,
-          458
+          714
         ],
         "squareThumbnail": false
       }
@@ -7699,14 +7699,14 @@
       "status": "active",
       "preview": {
         "name": "Gym Bro",
-        "url": "/shop-art/ab7473f597db669b2a53ea02.webp",
+        "url": "/shop-art/845d204a9ed4cc68e8aaa46d.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           128,
-          15,
+          271,
           379,
-          454
+          710
         ],
         "squareThumbnail": false
       }
@@ -7715,14 +7715,14 @@
       "status": "active",
       "preview": {
         "name": "Heart Boxers",
-        "url": "/shop-art/af9c056658e38f1377128721.webp",
+        "url": "/shop-art/259e1bffc2cf9e7fbee0436f.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           113,
-          16,
+          272,
           400,
-          481
+          737
         ],
         "squareThumbnail": false
       }
@@ -7731,14 +7731,14 @@
       "status": "active",
       "preview": {
         "name": "Lingerie Babe",
-        "url": "/shop-art/3871fdddf1c131b74950a816.webp",
+        "url": "/shop-art/1d36dae35b62670913ec8042.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           104,
-          15,
+          271,
           409,
-          459
+          715
         ],
         "squareThumbnail": false
       }
@@ -7747,14 +7747,14 @@
       "status": "active",
       "preview": {
         "name": "Lumberjack",
-        "url": "/shop-art/2d520d5b9b6e76648e2e0759.webp",
+        "url": "/shop-art/ba3d9a3533f8f7bb1cd3f8e0.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           121,
-          15,
+          271,
           390,
-          454
+          710
         ],
         "squareThumbnail": false
       }
@@ -7763,14 +7763,14 @@
       "status": "active",
       "preview": {
         "name": "Mermaid",
-        "url": "/shop-art/4025dfa36cde65ecd6862109.webp",
+        "url": "/shop-art/2bcb2f7ae46356627ba3b7fd.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           106,
-          15,
+          271,
           407,
-          442
+          698
         ],
         "squareThumbnail": false
       }
@@ -7779,14 +7779,14 @@
       "status": "active",
       "preview": {
         "name": "Prom Queen",
-        "url": "/shop-art/1c9c27e4a3b30c1fa1636847.webp",
+        "url": "/shop-art/a940175c228fa3e0098471a1.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           114,
-          16,
+          272,
           398,
-          456
+          712
         ],
         "squareThumbnail": false
       }
@@ -7827,14 +7827,14 @@
       "status": "active",
       "preview": {
         "name": "Rugby Guy",
-        "url": "/shop-art/728ea3ab0361af603b1b98b8.webp",
+        "url": "/shop-art/982d18d0d196b32268df2bd2.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           112,
-          15,
+          271,
           401,
-          468
+          724
         ],
         "squareThumbnail": false
       }
@@ -7859,14 +7859,14 @@
       "status": "active",
       "preview": {
         "name": "Sailor Man",
-        "url": "/shop-art/a18af6acd48c62d29d6b0541.webp",
+        "url": "/shop-art/3d0838ccebcc1a261dafe29e.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           120,
-          16,
+          272,
           393,
-          457
+          713
         ],
         "squareThumbnail": false
       }
@@ -7891,14 +7891,14 @@
       "status": "active",
       "preview": {
         "name": "Spa Girl",
-        "url": "/shop-art/df17a8dbb48888bca4794676.webp",
+        "url": "/shop-art/a25f5308f101f17013956e90.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           130,
-          16,
+          272,
           383,
-          448
+          704
         ],
         "squareThumbnail": false
       }
@@ -7907,14 +7907,14 @@
       "status": "active",
       "preview": {
         "name": "Super Hero",
-        "url": "/shop-art/44bafd42aa26022362bbaecc.webp",
+        "url": "/shop-art/1366e1093e7819a795e39ebb.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           71,
-          15,
+          271,
           441,
-          456
+          712
         ],
         "squareThumbnail": false
       }
@@ -7923,14 +7923,14 @@
       "status": "active",
       "preview": {
         "name": "Surfer Boy",
-        "url": "/shop-art/4598005411437c9de185fb34.webp",
+        "url": "/shop-art/c8f849b64358b6dcc9f4e29b.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           115,
-          15,
+          271,
           398,
-          463
+          719
         ],
         "squareThumbnail": false
       }
@@ -7971,14 +7971,14 @@
       "status": "active",
       "preview": {
         "name": "Rock Star",
-        "url": "/shop-art/fb7a072a1cb0cb58fa00c47b.webp",
+        "url": "/shop-art/bb43fa6a0d3827e815158ec1.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           133,
-          16,
+          272,
           378,
-          452
+          708
         ],
         "squareThumbnail": false
       }
@@ -13171,14 +13171,14 @@
       "status": "active",
       "preview": {
         "name": "Pink Bunny",
-        "url": "/shop-art/bb1fe8f1b352d062cabcead3.webp",
+        "url": "/shop-art/84d972c924e5e1f435efcb07.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           92,
-          14,
+          270,
           415,
-          449
+          705
         ],
         "squareThumbnail": false
       }
@@ -14419,14 +14419,14 @@
       "status": "active",
       "preview": {
         "name": "Goth Girl",
-        "url": "/shop-art/2e95317e1c121c85e019a891.webp",
+        "url": "/shop-art/5e399ff90cf91edb122f2bd6.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           93,
-          15,
+          271,
           419,
-          479
+          735
         ],
         "squareThumbnail": false
       }
@@ -14435,14 +14435,14 @@
       "status": "active",
       "preview": {
         "name": "Festival DJ",
-        "url": "/shop-art/348adeccb495d06b7b9dd3f5.webp",
+        "url": "/shop-art/fd768125ed02f1386bb954e4.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           129,
-          15,
+          271,
           380,
-          454
+          710
         ],
         "squareThumbnail": false
       }
@@ -14451,14 +14451,14 @@
       "status": "active",
       "preview": {
         "name": "Moon Witch",
-        "url": "/shop-art/590875808010233a02c1594f.webp",
+        "url": "/shop-art/bc342be086a9dc4c53b0453b.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           107,
-          16,
+          272,
           404,
-          449
+          705
         ],
         "squareThumbnail": false
       }
@@ -14467,14 +14467,14 @@
       "status": "active",
       "preview": {
         "name": "Forest Wizard",
-        "url": "/shop-art/861d313ad9f586c2dd6a0e64.webp",
+        "url": "/shop-art/31314c47c426016cf658f5ed.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           128,
-          16,
+          272,
           384,
-          443
+          699
         ],
         "squareThumbnail": false
       }
@@ -14483,14 +14483,14 @@
       "status": "active",
       "preview": {
         "name": "Dark Witch",
-        "url": "/shop-art/6e2a73bf88b9fa8b326a7de8.webp",
+        "url": "/shop-art/91cd0bbf47f15f386321ca9f.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           116,
-          14,
+          270,
           395,
-          458
+          714
         ],
         "squareThumbnail": false
       }
@@ -14499,14 +14499,14 @@
       "status": "active",
       "preview": {
         "name": "Roller Girl",
-        "url": "/shop-art/e4742015328f60cfd19b5d0b.webp",
+        "url": "/shop-art/809ba5e453a7aec88d421981.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           101,
-          15,
+          271,
           407,
-          492
+          748
         ],
         "squareThumbnail": false
       }
@@ -14515,14 +14515,14 @@
       "status": "active",
       "preview": {
         "name": "Gamer Boy",
-        "url": "/shop-art/61834c89cee3bcfa2eeabb53.webp",
+        "url": "/shop-art/e7892dc5415e6da9524c74b0.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           123,
-          16,
+          272,
           389,
-          462
+          718
         ],
         "squareThumbnail": false
       }
@@ -14531,14 +14531,14 @@
       "status": "active",
       "preview": {
         "name": "Cozy Academia",
-        "url": "/shop-art/d14585e74f039c4bb990f308.webp",
+        "url": "/shop-art/ddce5d1cc060c57d6f2c1d68.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           115,
-          15,
+          271,
           395,
-          471
+          727
         ],
         "squareThumbnail": false
       }
@@ -14547,14 +14547,14 @@
       "status": "active",
       "preview": {
         "name": "Royal Prince",
-        "url": "/shop-art/e529a38a8c4a3ae15b19445b.webp",
+        "url": "/shop-art/c1c7b994b10661a45dcd4943.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          142,
-          10,
-          370,
-          453
+          134,
+          236,
+          378,
+          713
         ],
         "squareThumbnail": false
       }
@@ -14563,14 +14563,14 @@
       "status": "active",
       "preview": {
         "name": "Garden Fairy",
-        "url": "/shop-art/67fb04479896340a86c08a90.webp",
+        "url": "/shop-art/f6e55b07663bb73c34d36eb2.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           113,
-          15,
+          271,
           398,
-          458
+          714
         ],
         "squareThumbnail": false
       }
@@ -14579,14 +14579,14 @@
       "status": "active",
       "preview": {
         "name": "Dino Buddy",
-        "url": "/shop-art/61d5dbf838c380d23b88dfac.webp",
+        "url": "/shop-art/5b31e48e7801f1d9e850cf78.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           137,
-          16,
+          272,
           376,
-          451
+          707
         ],
         "squareThumbnail": false
       }
@@ -14595,14 +14595,14 @@
       "status": "active",
       "preview": {
         "name": "Firefighter",
-        "url": "/shop-art/d891822b51c248dc0c342113.webp",
+        "url": "/shop-art/504d7372a53882d3ee16a89c.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           129,
-          15,
+          271,
           383,
-          453
+          709
         ],
         "squareThumbnail": false
       }
@@ -14611,14 +14611,14 @@
       "status": "active",
       "preview": {
         "name": "Purple Witch",
-        "url": "/shop-art/56be9242d8fd424316bdcd3f.webp",
+        "url": "/shop-art/ba19c456966f636bf66b2957.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          105,
-          16,
-          408,
-          455
+          94,
+          242,
+          420,
+          715
         ],
         "squareThumbnail": false
       }
@@ -14627,14 +14627,14 @@
       "status": "active",
       "preview": {
         "name": "Chaos Chef",
-        "url": "/shop-art/7e778900e58df279ff849f15.webp",
+        "url": "/shop-art/de5fd6a4b3532998a015f8ab.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          143,
-          16,
-          369,
-          443
+          135,
+          242,
+          378,
+          701
         ],
         "squareThumbnail": false
       }
@@ -14643,14 +14643,14 @@
       "status": "active",
       "preview": {
         "name": "Boxer",
-        "url": "/shop-art/ed7441c117dc5ddb26082078.webp",
+        "url": "/shop-art/ce03368db8fe375b19c29643.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           128,
-          15,
+          271,
           384,
-          462
+          718
         ],
         "squareThumbnail": false
       }
@@ -14659,14 +14659,14 @@
       "status": "active",
       "preview": {
         "name": "Ocean Sailor",
-        "url": "/shop-art/f4b9d7a99d4b094caa534d76.webp",
+        "url": "/shop-art/4312048c7270024bbd8fd1e6.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           132,
-          15,
+          271,
           381,
-          454
+          710
         ],
         "squareThumbnail": false
       }
@@ -14675,14 +14675,14 @@
       "status": "active",
       "preview": {
         "name": "Snow Day",
-        "url": "/shop-art/468788ee95324950a0463dcc.webp",
+        "url": "/shop-art/020bb4c6fbd6e160fbc257b8.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
-          144,
-          14,
-          368,
-          447
+          136,
+          241,
+          376,
+          706
         ],
         "squareThumbnail": false
       }
@@ -14691,14 +14691,14 @@
       "status": "active",
       "preview": {
         "name": "Space Cowgirl",
-        "url": "/shop-art/e65d673052689cb83ee8c422.webp",
+        "url": "/shop-art/163c4550591fdb23b2c67504.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           107,
-          16,
+          272,
           402,
-          468
+          724
         ],
         "squareThumbnail": false
       }
@@ -14707,14 +14707,14 @@
       "status": "active",
       "preview": {
         "name": "Strawberry Sweet",
-        "url": "/shop-art/2ea42e22f517d1966d28d2ea.webp",
+        "url": "/shop-art/069f52ab342109da2b6a7474.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           119,
-          14,
+          270,
           394,
-          462
+          718
         ],
         "squareThumbnail": false
       }
@@ -14723,14 +14723,14 @@
       "status": "active",
       "preview": {
         "name": "Retro Racer",
-        "url": "/shop-art/e68cbc077fa4734fe7bdc404.webp",
+        "url": "/shop-art/61034dda704577c96cab2443.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           124,
-          15,
+          271,
           388,
-          457
+          713
         ],
         "squareThumbnail": false
       }
@@ -14739,14 +14739,14 @@
       "status": "active",
       "preview": {
         "name": "Baseball Boy",
-        "url": "/shop-art/ae40c2e7d8031355ee17ee83.webp",
+        "url": "/shop-art/24daca42bfcbe08bbfb562da.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           132,
-          16,
+          272,
           379,
-          453
+          709
         ],
         "squareThumbnail": false
       }
@@ -14755,14 +14755,14 @@
       "status": "active",
       "preview": {
         "name": "Royal Princess",
-        "url": "/shop-art/8f88ba3dd8f64e909c3bd3b8.webp",
+        "url": "/shop-art/298d9707d3d8fedd355034a0.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           101,
-          15,
+          271,
           412,
-          431
+          687
         ],
         "squareThumbnail": false
       }
@@ -14771,14 +14771,14 @@
       "status": "active",
       "preview": {
         "name": "Space Explorer",
-        "url": "/shop-art/a8a86b0b9a62ced1e178cdee.webp",
+        "url": "/shop-art/ada425a96c41c34c27118cfd.webp",
         "width": 512,
-        "height": 512,
+        "height": 768,
         "bounds": [
           115,
-          15,
+          271,
           394,
-          459
+          715
         ],
         "squareThumbnail": false
       }

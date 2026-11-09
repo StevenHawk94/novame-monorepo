@@ -71,6 +71,7 @@ before(async()=>{
  await q('delete from pairings where user_id in($1,$2)',[legacyA,legacyB]);
  await q('delete from friendships where user_a in($1,$2) or user_b in($1,$2)',[legacyA,legacyB]);
  await q('delete from profiles where id in($1,$2)',[legacyA,legacyB]);await q('delete from auth.users where id in($1,$2)',[legacyA,legacyB]);
+ await db.exec(source('20261107000317_first_pair_bunny_resolution'));
 });
 after(()=>db?.close());
 beforeEach(async()=>{
@@ -260,5 +261,20 @@ test('cross-economic-domain cannot share progression, current valid relationship
   for(const table of ['bunny_identities','adventure_parties'])for(const action of ['SELECT','INSERT','UPDATE','DELETE'])assert.equal((await q('select has_table_privilege($1,$2,$3) allowed',[role,table,action]))[0].allowed,false);
   for(const sig of ['start_adventure_v5(uuid,uuid,text,text,uuid,text)','select_bunny_v1(uuid,text,uuid)','adventure_team_json_v1(uuid)',
    'adventure_team_snapshot_v1(uuid)','bind_unpaired_adventures_v1(uuid)','bind_adventure_after_pair_v1()'])assert.equal((await q("select has_function_privilege($1,$2,'EXECUTE') allowed",[role,sig]))[0].allowed,false);
+ }
+});
+
+test('first pairing of already solo-finalized same colours resolves passive account, repeated pairing is stable',async()=>{
+ for(const variant of ['biscuit','pinky']){
+  await q('delete from pairings where user_id in($1,$2)',[A,B]);
+  await q('delete from friendships where user_a in($1,$2) or user_b in($1,$2)',[A,B]);
+  await q('delete from bunny_identities where user_id in($1,$2)',[A,B]);
+  await select(A,variant);await select(B,variant);
+  await rpc('bunny_identity_v1',[A,true]);await rpc('bunny_identity_v1',[B,true]);
+  await pair(A,B);assert.equal((await identity(A)).variant,variant);
+  assert.equal((await identity(B)).variant,variant==='pinky'?'biscuit':'pinky');
+  const before=await q('select * from bunny_identities order by user_id');
+  await rpc('assign_pair_bunnies_v1',[B,A]);
+  assert.deepEqual(await q('select * from bunny_identities order by user_id'),before);
  }
 });

@@ -1,0 +1,379 @@
+{
+  "date": "2026-11-08",
+  "scope": "Shop category response; supersedes earlier functional-only readiness report",
+  "rootCause": "Three-column FlatList initialNumToRender batches rows. Previous 12 setting could synchronously mount 36 cards per category, and multiple newly selected/adjacent categories mounted together. Data/image caches did not retain native grids.",
+  "changes": [
+    "Initial row budget derived from viewport, usual phone approximately three rows/nine cards; later batches one row.",
+    "Only selected category mounts synchronously; adjacent grids mount in separate cancellable idle turns.",
+    "Up to six recent native grids retained, including vertical scroll positions; unbounded retention avoided.",
+    "Memoized product cards and stable row renderer.",
+    "Shop opts into shared physical-size thumbnail cache on iOS and Android; thumbnail views enable early resizing. Existing non-Shop full-size warmup default retained."
+  ],
+  "validation": {
+    "targetedPassed": 38,
+    "targetedFailed": 0,
+    "domainPassed": 2228,
+    "domainFailed": 0,
+    "note": "Domain run contains 19 category tests. One additional iOS thumbnail test was subsequently added and passed in the 38-test targeted run; no runtime edits after the domain run started.",
+    "mobileTypes": "passed",
+    "catalogCheck": "passed",
+    "diffCheck": "passed",
+    "version": "1.0.31",
+    "catalogFingerprint": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137",
+    "supportedItems": 580
+  },
+  "native": {
+    "ios": {
+      "environment": "iOS 26.2 simulator, existing Release-capable QA host, minified non-dev JS",
+      "selectionToNextJsFrame": {
+        "count": 15,
+        "p50": 49.01437473297119,
+        "p95": 72.24766540527344,
+        "max": 72.24766540527344
+      },
+      "jsRaf": {
+        "count": 1018,
+        "p95": 18.593416213989258,
+        "max": 72.35424995422363,
+        "over50": 8
+      },
+      "events": [
+        {
+          "kind": "select",
+          "category": "couple_dolls",
+          "at": 5008949975.021416
+        },
+        {
+          "kind": "response",
+          "category": "couple_dolls",
+          "ms": 41.6222505569458
+        },
+        {
+          "kind": "select",
+          "category": "cabinets",
+          "at": 5008950875.75325
+        },
+        {
+          "kind": "response",
+          "category": "cabinets",
+          "ms": 72.24766540527344
+        },
+        {
+          "kind": "select",
+          "category": "tables",
+          "at": 5008951775.487291
+        },
+        {
+          "kind": "response",
+          "category": "tables",
+          "ms": 55.997291564941406
+        },
+        {
+          "kind": "select",
+          "category": "light_strings",
+          "at": 5008952675.854208
+        },
+        {
+          "kind": "response",
+          "category": "light_strings",
+          "ms": 62.40508270263672
+        },
+        {
+          "kind": "select",
+          "category": "outfits",
+          "at": 5008953575.268291
+        },
+        {
+          "kind": "response",
+          "category": "outfits",
+          "ms": 43.26645851135254
+        },
+        {
+          "kind": "select",
+          "category": "couple_dolls",
+          "at": 5008954475.320041
+        },
+        {
+          "kind": "response",
+          "category": "couple_dolls",
+          "ms": 47.4508752822876
+        },
+        {
+          "kind": "select",
+          "category": "cabinets",
+          "at": 5008955375.650916
+        },
+        {
+          "kind": "response",
+          "category": "cabinets",
+          "ms": 47.38262462615967
+        },
+        {
+          "kind": "select",
+          "category": "tables",
+          "at": 5008956274.948166
+        },
+        {
+          "kind": "response",
+          "category": "tables",
+          "ms": 49.01437473297119
+        },
+        {
+          "kind": "select",
+          "category": "light_strings",
+          "at": 5008957175.720208
+        },
+        {
+          "kind": "response",
+          "category": "light_strings",
+          "ms": 66.39841651916504
+        },
+        {
+          "kind": "select",
+          "category": "outfits",
+          "at": 5008958075.417083
+        },
+        {
+          "kind": "response",
+          "category": "outfits",
+          "ms": 54.358792304992676
+        },
+        {
+          "kind": "select",
+          "category": "couple_dolls",
+          "at": 5008958975.03175
+        },
+        {
+          "kind": "response",
+          "category": "couple_dolls",
+          "ms": 48.13808345794678
+        },
+        {
+          "kind": "select",
+          "category": "cabinets",
+          "at": 5008959875.400666
+        },
+        {
+          "kind": "response",
+          "category": "cabinets",
+          "ms": 65.23266696929932
+        },
+        {
+          "kind": "select",
+          "category": "tables",
+          "at": 5008960774.6455
+        },
+        {
+          "kind": "response",
+          "category": "tables",
+          "ms": 49.95045757293701
+        },
+        {
+          "kind": "select",
+          "category": "light_strings",
+          "at": 5008961673.814333
+        },
+        {
+          "kind": "response",
+          "category": "light_strings",
+          "ms": 33.46525001525879
+        },
+        {
+          "kind": "select",
+          "category": "outfits",
+          "at": 5008962574.81275
+        },
+        {
+          "kind": "response",
+          "category": "outfits",
+          "ms": 43.325416564941406
+        }
+      ]
+    },
+    "android": {
+      "environment": "Pixel 7 emulator, API 35 Android 15, hardware graphics, 3072MiB/2 vCPU, isolated release QA APK/minified JS",
+      "selectionToNextJsFrame": {
+        "count": 15,
+        "p50": 81.74158300000272,
+        "p95": 128.38995799999975,
+        "max": 128.38995799999975
+      },
+      "jsRaf": {
+        "count": 934,
+        "p95": 31.24829199999658,
+        "max": 158.68412499999977,
+        "over50": 23
+      },
+      "events": [
+        {
+          "kind": "select",
+          "category": "couple_dolls",
+          "at": 51434.446148
+        },
+        {
+          "kind": "response",
+          "category": "couple_dolls",
+          "ms": 111.73249999999825
+        },
+        {
+          "kind": "select",
+          "category": "cabinets",
+          "at": 52351.164065
+        },
+        {
+          "kind": "response",
+          "category": "cabinets",
+          "ms": 114.72400000000198
+        },
+        {
+          "kind": "select",
+          "category": "tables",
+          "at": 53252.096399
+        },
+        {
+          "kind": "response",
+          "category": "tables",
+          "ms": 121.09191699999792
+        },
+        {
+          "kind": "select",
+          "category": "light_strings",
+          "at": 54151.042816
+        },
+        {
+          "kind": "response",
+          "category": "light_strings",
+          "ms": 69.84479199999623
+        },
+        {
+          "kind": "select",
+          "category": "outfits",
+          "at": 55052.607358
+        },
+        {
+          "kind": "response",
+          "category": "outfits",
+          "ms": 55.74579200000153
+        },
+        {
+          "kind": "select",
+          "category": "couple_dolls",
+          "at": 55952.170109
+        },
+        {
+          "kind": "response",
+          "category": "couple_dolls",
+          "ms": 81.74158300000272
+        },
+        {
+          "kind": "select",
+          "category": "cabinets",
+          "at": 56854.835359
+        },
+        {
+          "kind": "response",
+          "category": "cabinets",
+          "ms": 54.064375000001746
+        },
+        {
+          "kind": "select",
+          "category": "tables",
+          "at": 57750.559943
+        },
+        {
+          "kind": "response",
+          "category": "tables",
+          "ms": 128.38995799999975
+        },
+        {
+          "kind": "select",
+          "category": "light_strings",
+          "at": 58650.711235
+        },
+        {
+          "kind": "response",
+          "category": "light_strings",
+          "ms": 57.441500000000815
+        },
+        {
+          "kind": "select",
+          "category": "outfits",
+          "at": 59552.474527
+        },
+        {
+          "kind": "response",
+          "category": "outfits",
+          "ms": 52.63008400000399
+        },
+        {
+          "kind": "select",
+          "category": "couple_dolls",
+          "at": 60450.897944
+        },
+        {
+          "kind": "response",
+          "category": "couple_dolls",
+          "ms": 99.23279200000252
+        },
+        {
+          "kind": "select",
+          "category": "cabinets",
+          "at": 61350.903361
+        },
+        {
+          "kind": "response",
+          "category": "cabinets",
+          "ms": 36.65904200000659
+        },
+        {
+          "kind": "select",
+          "category": "tables",
+          "at": 62251.75257
+        },
+        {
+          "kind": "response",
+          "category": "tables",
+          "ms": 75.7012920000052
+        },
+        {
+          "kind": "select",
+          "category": "light_strings",
+          "at": 63157.287862
+        },
+        {
+          "kind": "response",
+          "category": "light_strings",
+          "ms": 90.44733400000405
+        },
+        {
+          "kind": "select",
+          "category": "outfits",
+          "at": 64052.097571
+        },
+        {
+          "kind": "response",
+          "category": "outfits",
+          "ms": 108.10525000000052
+        }
+      ]
+    },
+    "limits": "Actual ShopCategoryPager, product cards, local catalogue/art and native Expo Image rendered in offline QA shells. Automatic JS selections; metric is selection-event to next JS RAF, not physical touch latency, compositor/GPU presentation or image-onLoad readiness. No concurrent build during final hardware samples; apps were sampled separately. Slow frames remain. Full production app, real phones and real payments not measured. No Finch internal implementation or benchmark assumed.",
+    "androidSoftwareRendererFailure": {
+      "desktopSystemUiAnrBeforeQaApp": true,
+      "cold": {
+        "count": 15,
+        "p50": 168.4037920000119,
+        "p95": 567.5222499999945,
+        "max": 567.5222499999945
+      },
+      "repeat": {
+        "count": 15,
+        "p50": 243.0047500000219,
+        "p95": 556.5958749999991,
+        "max": 556.5958749999991
+      },
+      "note": "Software-rendered runs remained slow and are retained as evidence, not counted as successful responsiveness acceptance; clean hardware-rendered run reported separately."
+    }
+  },
+  "release": "Local JS only. Reload supported; no native build, migration, API/Admin deploy or EAS publication. Existing production purchase/catalog contracts unchanged."
+}

@@ -1,0 +1,66 @@
+{
+  "date": "2026-11-08",
+  "scope": "Surprise-only native cutout latency and supported camera capture sizes",
+  "changes": [
+    "device-supported 1024–1600 longest-edge capture preference; original .9 JPEG quality",
+    "512 longest-edge cleanup grid; bilinear restore with original-coordinate opaque face protection",
+    "linear-time sliding morphology replaces nested radius scans",
+    "128px neutral-image native inference priming during authorized camera idle lifecycle",
+    "PNG preview and deferred WebP upload preparation unchanged"
+  ],
+  "checks": {
+    "domain": {
+      "passed": 2206,
+      "failed": 0
+    },
+    "focused": {
+      "passed": 98,
+      "failed": 0
+    },
+    "mobile_types": "pass",
+    "diff_check": "pass",
+    "ios_native_debug": {
+      "portraits": 17,
+      "blank_rejected": true,
+      "first_ms": 975,
+      "min_ms": 433,
+      "max_ms": 1422
+    },
+    "android_native_debug": {
+      "portraits": 17,
+      "blank_rejected": true,
+      "first_ms": 1044,
+      "min_ms": 358,
+      "max_ms": 1044
+    },
+    "ios_same_simulator_debug_comparison": {
+      "woman": {
+        "before_ms": 16445,
+        "after_ms": 1114
+      },
+      "large1": {
+        "before_ms": 17502,
+        "after_ms": 1271
+      },
+      "large2": {
+        "before_ms": 17243,
+        "after_ms": 1270
+      },
+      "large3": {
+        "before_ms": 19066,
+        "after_ms": 1371
+      },
+      "large4": {
+        "before_ms": 20176,
+        "after_ms": 1422
+      }
+    }
+  },
+  "acceptance": {
+    "real_device_shutter_to_preview_p95_le_5s": "NOT_MEASURED",
+    "reason": "No physical camera end-to-end sample collection; simulator uses imported photos and completes model priming before native timer",
+    "quality": "Supplied portraits visually reviewed across both platforms; full faces and compact hair/beard retained. Some pre-existing color edge/flat tips remain."
+  },
+  "release": "Native rebuild required; no database migration, API/Admin deployment, or App release performed",
+  "artifacts": "/Users/nihao/.codex/visualizations/2026/09/27/01a0e1c1-11d4-7280-842d-bf870f56e1b2/surprise-cutout-speed-2026-11-08"
+}

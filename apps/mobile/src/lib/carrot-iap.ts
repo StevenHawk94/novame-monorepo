@@ -5,7 +5,8 @@ import { requestPurchase,finishTransaction,ErrorCode,type Purchase,type ExpoPurc
 import { supabase } from './supabase';
 import { apiClient } from './api';
 import { refreshBurrowAfterCurrent,burrowClock } from './burrow-store';
-import { sessionEpoch,subscribeSessionIdentity } from './session-lifecycle';
+import { sessionEpoch,sessionUserId,subscribeSessionIdentity } from './session-lifecycle';
+import { withDeadline } from './async-lifecycle';
 import { syncCoinWallet } from './coin-reward-store';
 import type { CoinWallet,CoinWalletState } from './coin-reward-ledger';
 
@@ -21,37 +22,57 @@ let operation=0;
 let subscriptionBusy=()=>false;
 type PurchaseReadiness={available:boolean;environment?:string;wallet?:string;reason?:string};
 const READINESS_FRESH_MS=30_000;
+const READINESS_REFRESH_AHEAD_MS = 10_000;
+const PURCHASE_PREPARATION_TIMEOUT_MS = 2_500;
 let readinessCache:{epoch:number;at:number;value:PurchaseReadiness}|null=null;
-let readinessFlight:{epoch:number;promise:Promise<PurchaseReadiness>}|null=null;
-function clearReadiness(){readinessCache=null;readinessFlight=null;}
-function loadPurchaseReadiness(force=false):Promise<PurchaseReadiness>{
-  const epoch=sessionEpoch();
-  if(readinessFlight?.epoch===epoch)return readinessFlight.promise;
-  if(!force&&readinessCache?.epoch===epoch&&Date.now()-readinessCache.at<READINESS_FRESH_MS)
-    return Promise.resolve(readinessCache.value);
-  readinessCache=null;
-  const flight={epoch,promise:null as unknown as Promise<PurchaseReadiness>};
-  flight.promise=apiClient.get<PurchaseReadiness>(`/api/vnext/coins/verify?platform=${Platform.OS}`).then(value=>{
-    // Only a recent, authenticated success is reusable; never persist this gate
-    // or publish a response from an old account / superseded request.
-    if(readinessFlight===flight&&sessionEpoch()===epoch&&value.available)
-      readinessCache={epoch,at:Date.now(),value};
-    return value;
-  }).finally(()=>{if(readinessFlight===flight)readinessFlight=null;});
-  readinessFlight=flight;
-  return flight.promise;
+let readinessFlight: { epoch: number; controller: AbortController; promise: Promise<PurchaseReadiness> } | null = null;
+
+function clearReadiness() {
+  readinessCache = null;
+  readinessFlight?.controller.abort();
+  readinessFlight = null;
 }
-/** Warm while the shop opens, not after the user taps a priced pack. */
+
+function currentReadiness(minimumLifetimeMs = 0): PurchaseReadiness | undefined {
+  if (readinessCache?.epoch === sessionEpoch() &&
+      Date.now() - readinessCache.at < READINESS_FRESH_MS - minimumLifetimeMs) {
+    return readinessCache.value;
+  }
+}
+
+function refreshPurchaseReadiness(): Promise<PurchaseReadiness> {
+  const epoch = sessionEpoch();
+  if (readinessFlight?.epoch === epoch) return readinessFlight.promise;
+
+  const controller = new AbortController();
+  const request = apiClient.get<PurchaseReadiness>(`/api/vnext/coins/verify?platform=${Platform.OS}`, {
+    signal: controller.signal,
+  });
+  const promise = withDeadline(request, PURCHASE_PREPARATION_TIMEOUT_MS).then(value => {
+    if (readinessFlight?.controller === controller && sessionEpoch() === epoch) {
+      readinessCache = value.available ? { epoch, at: Date.now(), value } : null;
+    }
+    return value;
+  }).finally(() => {
+    controller.abort();
+    if (readinessFlight?.controller === controller) readinessFlight = null;
+  });
+  readinessFlight = { epoch, controller, promise };
+  return promise;
+}
+
+/** Refresh early while checkout is likely. A valid result remains usable during the refresh. */
 export function prewarmCarrotPurchase(force=false):void{
   if(!['ios','android'].includes(Platform.OS))return;
-  void loadPurchaseReadiness(force).catch(()=>{/* Checkout retries and surfaces actionable failures. */});
+  if (!force && currentReadiness(READINESS_REFRESH_AHEAD_MS)) return;
+  void refreshPurchaseReadiness().catch(() => { /* Checkout can retry if preparation fails. */ });
 }
 // Inject the owner check from the existing IAP listener without a circular import.
 export function setSubscriptionPurchaseGuard(check:()=>boolean) {subscriptionBusy=check;}
 let timeout:ReturnType<typeof setTimeout>|null=null;
 const listeners=new Set<()=>void>();
 function publish(patch:Partial<State>) {state={...state,...patch};listeners.forEach(fn=>{try{fn();}catch(error){console.warn('[coins] observer failed:',error);}});}
-function finish(message:string|null,status:Status='idle') {operation++;if(timeout)clearTimeout(timeout);timeout=null;owner=null;activeProduct=null;clearReadiness();publish({busy:false,message,status});}
+function finish(message:string|null,status:Status='idle') {operation++;if(timeout)clearTimeout(timeout);timeout=null;owner=null;activeProduct=null;publish({busy:false,message,status});}
 function finishCurrent(epoch:number,attempt:number,message:string|null,status:Status='idle') {
   if(epoch===sessionEpoch()&&attempt===operation)finish(message,status);
 }
@@ -66,10 +87,13 @@ function storeFailure(error:unknown):{message:string;status:Status}{
     message:'The store could not start this purchase. Please try again.',status:'failed'};
   return{message:'Your payment is not confirmed yet. Check pending purchases to retry safely; you will not be credited twice.',status:'unconfirmed'};
 }
-subscribeSessionIdentity(()=>finish(null));
+subscribeSessionIdentity(() => {
+  clearReadiness();
+  finish(null);
+});
 export const coinPurchaseBusy=()=>state.busy;
 export const useCarrotPurchase=()=>useSyncExternalStore(fn=>{listeners.add(fn);return()=>{listeners.delete(fn);};},()=>state,()=>state);
-export async function purchaseCarrots(productId:string) {
+export async function purchaseCarrots(productId:string, canStart = () => true) {
   if(subscriptionBusy())throw new Error('Please finish your subscription purchase first.');
   if(state.busy||!isCarrotProduct(productId))throw new Error('A purchase is already in progress.');
   const epoch=sessionEpoch();
@@ -80,29 +104,45 @@ export async function purchaseCarrots(productId:string) {
   const startedAt=Date.now();
   let dispatched=false;
   try {
-    const [ready,{data}]=await Promise.all([loadPurchaseReadiness(),supabase.auth.getSession()]);
+    const cached = currentReadiness();
+    // A fresh authenticated response already belongs to this observed account.
+    // Avoid waiting on another auth read while a background refresh is running.
+    const cachedUser = cached && sessionUserId();
+    const [ready, user] = await withDeadline(Promise.all([
+      cached ?? refreshPurchaseReadiness(),
+      cachedUser || supabase.auth.getSession().then(({ data, error }) => error ? null : data.session?.user.id),
+    ]), PURCHASE_PREPARATION_TIMEOUT_MS).catch(() => {
+      throw new Error('Coin purchases are temporarily unavailable. Please try again later.');
+    });
     if(epoch!==sessionEpoch()||attempt!==operation)throw new Error('Your account changed. Please reopen the shop.');
+    if (!canStart()) { finishCurrent(epoch, attempt, null); return; }
     if(ready.reason==='sandbox_account_conflict')throw new Error('This account contains test coins. Use a separate live account for real purchases.');
     if(ready.reason==='production_account_conflict')throw new Error('This account has live purchases. Use a separate test account for sandbox testing.');
     if(!ready.available)throw new Error('Coin purchases are temporarily unavailable. Please try again later.');
     if(subscriptionBusy())throw new Error('Please finish your subscription purchase first.');
     publish({message:ready.environment==='sandbox'&&ready.wallet!=='room'
       ?'Sandbox testing: this purchase credits a separate test balance, not Home coins.':'Waiting for the store…'});
-    const user=data.session?.user.id;
-    if(epoch!==sessionEpoch()||attempt!==operation)throw new Error('Your account changed. Please reopen the shop.');
     if(!user)throw new Error('We couldn’t reconnect to your account. Please try again.');
     owner=user;
-    const account=await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256,`novame:${user}`);
+    const request = Platform.OS === 'ios'
+      ? { apple: { sku: productId, quantity: 1, appAccountToken: user, andDangerouslyFinishTransactionAutomatically: false } }
+      : { google: {
+          skus: [productId], obfuscatedProfileId: user,
+          obfuscatedAccountId: await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `novame:${user}`),
+        } };
     if(epoch!==sessionEpoch()||attempt!==operation)throw new Error('Your account changed. Please reopen the shop.');
+    if (!canStart()) { finishCurrent(epoch, attempt, null); return; }
+    if (!currentReadiness()) throw new Error('Coin purchases are temporarily unavailable. Please try again later.');
     timeout=setTimeout(()=>finishCurrent(epoch,attempt,'Still waiting for the store. Use Check pending purchases before trying again.','unconfirmed'),120000);
     if(typeof __DEV__!=='undefined'&&__DEV__)console.info('[coins] Native payment requested',{
       platform:Platform.OS,preparationMs:Date.now()-startedAt,
     });
     dispatched=true;
-    await requestPurchase({type:'in-app',request:{apple:{sku:productId,quantity:1,appAccountToken:user,andDangerouslyFinishTransactionAutomatically:false},google:{skus:[productId],obfuscatedAccountId:account,obfuscatedProfileId:user}}});
+    await requestPurchase({ type: 'in-app', request });
   } catch(error) {
     // Listener may already have completed/cancelled this exact attempt.
     if(epoch!==sessionEpoch()||attempt!==operation){if(dispatched)return;throw error;}
+    if (!dispatched && !canStart()) { finishCurrent(epoch, attempt, null); return; }
     if(cancelled(error)){finishCurrent(epoch,attempt,null);return;}
     if(dispatched){const failure=storeFailure(error);finishCurrent(epoch,attempt,failure.message,failure.status);return;}
     finishCurrent(epoch,attempt,'Couldn’t start this purchase. Please try again.','failed');throw error;
@@ -143,6 +183,8 @@ export async function handleCarrotPurchase(purchase:Purchase):Promise<boolean> {
     // Google consumption happens on the server AFTER credit. Apple must finish
     // only after that same durable credit; failures remain recoverable on launch.
     if(epoch===sessionEpoch()){
+      const ready = readinessCache?.value;
+      if (ready && result.environment && ready.environment !== result.environment) clearReadiness();
       if(result.environment==='sandbox'&&result.wallet!=='room')update(`Sandbox purchase verified. Test balance: ${Number(result.balance??0).toLocaleString()} coins. Room balance unchanged.`,'success');
       else{
         update('Coins added to your balance.','success');

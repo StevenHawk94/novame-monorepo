@@ -12,7 +12,7 @@ import {usePartnerEntryGate} from '@/lib/use-partner-entry-gate';
 import {usePageBackGesture} from '@/lib/use-page-back-gesture';
 import {keepBurrowTextDraft,readBurrowTextDraft,rebaseBurrowTextDraft} from '@/lib/burrow-text-drafts';
 import {acknowledgeJournal,cacheCoupleJournal,cachedCoupleJournal,configureJournal,discardRejectedJournal,enqueueJournal,
-  fetchCoupleJournal,fetchCoupleJournalPage,journalJobs,localCoupleJournal,preparedCoupleJournalVersion,subscribeCoupleJournalCache,
+  fetchCoupleJournal,fetchCoupleJournalPage,journalJobs,localCoupleJournal,coupleJournalDisplayVersion,rememberCoupleJournalRead,subscribeCoupleJournalCache,
   type CoupleJournalAnswer,type CoupleJournalPage} from '@/lib/couple-journal';
 import {localJournalPageId} from '@/lib/couple-journal-questions';
 import {dismissJournalHistoryReminder,hasJournalHistoryReminder,journalRenderedAttentionIds,markBurrowUpdatesSeen,subscribeAttention,
@@ -39,7 +39,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
   const {width,height}=size,layout=memoriesRoomLayout(width,height,viewport.fontScale??1);
   const scope=data?`${data.profile.id}:${data.pairVersion??'solo'}`:'',zone=data?.profile.timezone_name??'UTC';
   const currentScope=useRef(scope);currentScope.current=scope;
-  const sequence=useRef(0),alive=useRef(true),loaded=useRef(''),seen=useRef(''),leaving=useRef(false),moreRequested=useRef('');
+  const sequence=useRef(0),alive=useRef(true),seen=useRef(''),leaving=useRef(false),moreRequested=useRef('');
   const exitRecovery=useRef<ReturnType<typeof setTimeout>|null>(null);
   const prepared=useSyncExternalStore(subscribeCoupleJournalCache,()=>cachedCoupleJournal(scope),()=>null);
   const localSnapshot=prepared??localCoupleJournal(scope,zone);
@@ -62,10 +62,11 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
   const pageSize=layout.historyPageSize;
   const pageIndex=Math.min(index,Math.max(0,Math.ceil(pages.length/pageSize)-1));
   const version=data?notificationContentVersion(data,'journal'):'';
+  const canSync=!!data&&(!data.partner||data.pairAccessVerified===true);
   useEffect(()=>{alive.current=true;return()=>{alive.current=false;sequence.current++;};},[]);
-  useEffect(()=>{setView(historyPage?'history':initialPageId&&snapshot?.today.id!==initialPageId?'detail':'today');setSelected(initialPageId??null);setEditor(null);setFull(null);setError('');setIndex(0);seen.current='';loaded.current='';moreRequested.current='';},[scope,historyPage,initialPageId]);
+  useEffect(()=>{setView(historyPage?'history':initialPageId&&snapshot?.today.id!==initialPageId?'detail':'today');setSelected(initialPageId??null);setEditor(null);setFull(null);setError('');setIndex(0);seen.current='';moreRequested.current='';},[scope,historyPage,initialPageId]);
   const load=useCallback(async(more=false)=>{
-    if(!scope)return;const before=more?snapshot?.nextBefore:undefined;if(more&&!before)return;
+    if(!scope||!canSync)return;const before=more?snapshot?.nextBefore:undefined;if(more&&!before)return;
     const token=++sequence.current,epoch=sessionEpoch();if(more){moreRequested.current=before!;setLoadingMore(true);}
     try{
       const fresh=await fetchCoupleJournal(before??undefined,scope);
@@ -78,24 +79,27 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
         if(!alive.current||currentScope.current!==scope||epoch!==sessionEpoch()||token!==sequence.current)return;
         fresh.history.push(page);
       }
-      cacheCoupleJournal(scope,fresh);loaded.current=version;setError('');
+      if (!more) rememberCoupleJournalRead(scope, fresh.today.id, version);
+      cacheCoupleJournal(scope,fresh);setError('');
     }catch{if(alive.current&&currentScope.current===scope&&token===sequence.current)setError('Could not sync. Your words are safe. Tap to retry.');}
     finally{if(alive.current&&token===sequence.current)setLoadingMore(false);}
-  },[scope,zone,snapshot?.nextBefore,version,initialPageId]);
-  useEffect(()=>{if(!focused||!data)return;
+  },[scope,zone,snapshot?.nextBefore,version,initialPageId,canSync]);
+  useEffect(()=>{if(!focused||!data||(data.partner&&data.pairAccessVerified!==true))return;
     const reconcile=()=>{configureJournal(data);
-      if((loaded.current!==version&&preparedCoupleJournalVersion(scope)!==version)||!cachedCoupleJournal(scope))void load();};
+      const current = cachedCoupleJournal(scope);
+      if (!current || coupleJournalDisplayVersion(scope, current.today.id) !== version
+        || (initialPageId && ![current.today, ...current.history].some(page => page.id === initialPageId))) void load();};
     if(Platform.OS==='android')return afterUiSettles(reconcile,{delayMs:220});
     reconcile();
-  },[focused,scope,version,load]);
+  },[focused,scope,version,load,data?.pairAccessVerified,initialPageId,snapshot?.today.id]);
   useEffect(()=>{if(focused)leaving.current=false;return()=>{if(exitRecovery.current)clearTimeout(exitRecovery.current);};},[focused]);
   // Prepare the next index/body batch before making its arrow actionable.
   useEffect(()=>{if(focused&&view==='history'&&snapshot?.hasMore&&!loadingMore&&moreRequested.current!==snapshot.nextBefore&&(pageIndex+2)*pageSize>=pages.length)void load(true);
   },[focused,view,snapshot?.hasMore,snapshot?.nextBefore,loadingMore,pageIndex,pageSize,pages.length,load]);
-  useEffect(()=>{if(!focused)return;const check=()=>{if(!cachedCoupleJournal(scope))void load();};
+  useEffect(()=>{if(!focused||(data?.partner&&data.pairAccessVerified!==true))return;const check=()=>{if(!cachedCoupleJournal(scope))void load();};
     const sub=AppState.addEventListener('change',s=>{if(s==='active')check();});
     const timer=setInterval(()=>{if(AppState.currentState==='active')check();},30000);
-    return()=>{sub.remove();clearInterval(timer);};},[focused,scope,load]);
+    return()=>{sub.remove();clearInterval(timer);};},[focused,scope,load,data?.partner?.id,data?.pairAccessVerified]);
   // Only the displayed revision is read. History focus never reads Today.
   useEffect(()=>{if(!focused||!data||!chosen||view==='history'||full||editor)return;
     const ids=journalRenderedAttentionIds(data,chosen),revision=`${scope}:${chosen.id}:${chosen.answers.map(a=>`${a.id}:${a.updatedAt}`).join('|')}:${ids.join('|')}`;
@@ -139,6 +143,8 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
   const card=(page:CoupleJournalPage,mine:boolean)=>{
     const person=mine?data?.profile:data?.partner;if(!person)return null;
     const answer=page.answers.find(a=>a.authorId===person.id),editing=mine&&editor?.pageId===page.id;
+    const partnerSyncing = !mine && !answer && (data?.pairAccessVerified !== true
+      || !!data.attention?.journal?.some(item => item.pageId === page.id && item.kind === 'answer'));
     const pending=mine?journalJobs().find(j=>j.pageId===page.id):null,name=person.display_name?.trim()||(mine?'You':'Your person');
     const draft=mine?readBurrowTextDraft(scope,page.id)??readBurrowTextDraft(scope,localJournalPageId(page.date)):null;
     return <View key={person.id} style={styles.card}>
@@ -150,9 +156,9 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
         onChangeText={body=>{setEditor({...editor,body});try{keepBurrowTextDraft(scope,page.id,body,editor.expected);}catch{setError('Draft could not be kept on this device. Please keep a copy.');}}}/>
         <View style={styles.actions}><Pressable accessibilityRole="button" onPress={()=>{Keyboard.dismiss();setEditor(null);}}><Text style={styles.cancel}>Cancel</Text></Pressable>
           <Pressable accessibilityRole="button" accessibilityLabel="Save journal answer" disabled={!editor.body.trim()} onPress={save} style={[styles.save,!editor.body.trim()&&{opacity:.5}]}><Text style={styles.saveText}>Save</Text></Pressable></View></>
-        :<Pressable accessibilityRole="button" accessibilityLabel={answer?'Read full answer':mine?'Write your answer':'Waiting for their words'} disabled={!answer&&!mine}
+        :<Pressable accessibilityRole="button" accessibilityLabel={answer?'Read full answer':mine?'Write your answer':partnerSyncing?'Syncing their words':'Waiting for their words'} disabled={!answer&&!mine}
           onPress={()=>{if(answer){fullScope.current=scope;setFull(answer);}else void edit(page);}} style={styles.bodyArea}>
-          <Text numberOfLines={4} ellipsizeMode="tail" style={[styles.body,!answer&&styles.placeholder]}>{answer?.body??(mine?(draft?.body?'Continue your draft…':'Write here...'):'Waiting for their words...')}</Text></Pressable>}
+          <Text numberOfLines={4} ellipsizeMode="tail" style={[styles.body,!answer&&styles.placeholder]}>{answer?.body??(mine?(draft?.body?'Continue your draft…':'Write here...'):partnerSyncing?'Syncing their words…':'Waiting for their words...')}</Text></Pressable>}
       {!!pending&&<Text style={styles.sync}>{pending.error?'Not shared yet. Tap Edit to review your saved draft.':'Saved on this device · syncing quietly'}</Text>}
     </View>;
   };

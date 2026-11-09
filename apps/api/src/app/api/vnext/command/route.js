@@ -437,10 +437,15 @@ export async function POST(request) {
     if (action === 'start_adventure' && !data?.error && data?.adventureId && [3,4,5].includes(body.encounterVersion)) {
       // A committed start must remain a success even if this supplementary read
       // fails. Bootstrap retries it during the countdown, never rerolls it.
-      try {
-        const adventureDisplay = await readAdventureDisplay(supabase, userId, data.adventureId)
-        if (adventureDisplay && !adventureDisplay.error) data = { ...data, adventureDisplay }
-      } catch (error) { console.warn('[adventure/start] display read failed:', error?.message || error) }
+      const adventureId = data.adventureId
+      const [display, coordination] = await Promise.allSettled([
+        readAdventureDisplay(supabase, userId, adventureId),
+        body.encounterVersion === 5 && data.team && !data.team.followerId && data.team.partnerId
+          ? readStartCoordination(supabase, userId, adventureId, data.team) : null,
+      ])
+      if (display.status === 'fulfilled' && display.value && !display.value.error) data = { ...data, adventureDisplay: display.value }
+      if (display.status === 'rejected') console.warn('[vnext/command] adventure display unavailable')
+      if (coordination.status === 'fulfilled' && coordination.value) data = { ...data, adventureCoordination: coordination.value }
     }
     // Include the ledger keys already folded into this balance, including
     // simultaneous claims from another device. Supplementary reads fail open.
@@ -475,4 +480,20 @@ export async function POST(request) {
     console.error('[vnext/command] unexpected:', error?.message || error)
     return NextResponse.json({ error: 'Internal error' }, { status: 500 })
   }
+}
+
+async function readStartCoordination(db, userId, adventureId, team) {
+  // The start is already committed. An optional read must not hold its receipt.
+  let timeout
+  try {
+    const query = db.rpc('adventure_team_snapshot_v1', { p_user: userId })
+    const bounded = typeof query.abortSignal === 'function' ? query.abortSignal(AbortSignal.timeout(750)) : query
+    const { data, error } = await Promise.race([
+      bounded, new Promise(resolve => { timeout = setTimeout(() => resolve({}), 750) }),
+    ])
+    if (!error && data?.userId === userId && data.adventureId === adventureId
+      && data.partnerId === team.partnerId && data.pairVersion === team.pairVersion
+      && data.team?.id === team.id && typeof data.nudgeAvailable === 'boolean') return data
+  } finally { clearTimeout(timeout) }
+  return null
 }

@@ -1,0 +1,12 @@
+{
+  "date": "2026-11-08",
+  "confirmation": "User authorized restoring all missing products and completed Vercel login for limited compatibility repair. Register identical existing 580-item support for art-only fingerprint; deploy API metadata only. No catalog publication, prices, Plus, inventory, wallet, rewards, test permissions or App release.",
+  "productionAuthorized": true,
+  "previousRelease": "6bbe1f559d781e574422a0d307cb16d508b2c95aef31877e6981f61f3e1e1724",
+  "release": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137",
+  "supportedItems": 580,
+  "clientVersions": 18,
+  "manifestSha256": "85638b1700503c947d71e1448791c25bac82b99e0862e5db8ea1fc62fb86c044",
+  "productIndexSha256": "60c12ae5d5e278b57ce7429abc599f3d73c95fb7143b7523a6187b5d0c9c38ea",
+  "supportedSetSha256": "198771365c8562675afb1f5be3886ae0c993016c90ad39e9f39ed4cd49d0854e"
+}

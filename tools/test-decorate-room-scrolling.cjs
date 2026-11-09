@@ -52,13 +52,28 @@ test('Android content-sized sheets give unused height back to the same room; sho
   qa.h.unmount();
  }
 });
-test('iOS preview sizing and original unwrapped sheet presentation stay unchanged',()=>{
- for(const detail of [false,true]){
-  const qa=harness({detail}),tree=nodes(qa.render()),preview=tree.find(n=>n.type==='Preview');
-  assert.equal(tree.some(n=>n.props?.onLayout),false);
-  assert.equal(preview.props.availableHeight,detail?525:844-44-34-72-Math.min(355,844*.41));
-  const sheet=tree.find(n=>n.props?.maxHeight);assert.notEqual(sheet.type(sheet.props).type,'Rail');qa.h.unmount();
+test('iOS Decorate gives spare height to the room and keeps controls content-sized on short and tall screens',()=>{
+ const style=value=>Object.assign({},...([value].flat().filter(Boolean)));
+ for(const height of [568,667,844,926,1000])for(const ownedOnly of [false,true]){
+  const qa=harness({height,ownedOnly});let tree=nodes(qa.render());
+  const room=tree.find(n=>n.props?.onLayout),sheet=tree.find(n=>n.props?.maxHeight);
+  assert.equal(style(room.props.style).flex,1);assert.equal(style(room.props.style).height,undefined);
+  assert.equal(sheet.props.compact,true);assert.equal(sheet.type(sheet.props).type,'Rail');
+  const panel=tree.find(n=>n.type==='View'&&style(n.props.style).borderTopLeftRadius===22);
+  assert.equal(style(panel.props.style).height,undefined);assert.equal(style(panel.props.style).paddingBottom,42);
+  const options=tree.find(n=>n.type===qa.components.DecorationOptions);
+  assert.equal(options.props.compact,true);assert.equal(options.type(options.props).props.style.height,146);
+  const slots=tree.find(n=>n.type==='Preview').props.slots;
+  room.props.onLayout({nativeEvent:{layout:{height:height-330}}});tree=nodes(qa.render());
+  const preview=tree.find(n=>n.type==='Preview');assert.equal(preview.props.availableHeight,height-330);assert.equal(preview.props.slots,slots);
+  qa.h.unmount();
  }
+});
+test('iOS item purchase detail retains its original sizing and sheet presentation',()=>{
+ const qa=harness({detail:true}),tree=nodes(qa.render());
+ assert.equal(tree.some(n=>n.props?.onLayout),false);
+ assert.equal(tree.find(n=>n.type==='Preview').props.availableHeight,525);
+ const sheet=tree.find(n=>n.props?.maxHeight);assert.notEqual(sheet.type(sheet.props).type,'Rail');qa.h.unmount();
 });
 test('decorator keeps the exact card geometry, with explicit separator and fixed offsets at every index',()=>{
  const h=harness(),items=catalog.slice(0,32),onSelect=()=>{},props={items,owned:new Set(),hasPlus:false,onSelect};
@@ -136,4 +151,15 @@ test('speculative decoding is globally bounded, replaces stale categories, prese
  second.warm([{stable_id:'wall',category:'wallpapers'}]);pending[2].resolve({});await flush();
  assert.equal(calls.at(-1).source,'thumb-wall');second.cancel();
  pending[3].resolve({});pending[4].resolve({});await flush();assert.equal(calls.length,5,'cancelled backlog stays cancelled');
+});
+
+test('Shop opts into physical-size thumbnails on iOS without replacing the room-size cache entry',async()=>{
+ const calls=[];
+ const api=load('apps/mobile/src/lib/burrow-shop-thumbnails.ts',{
+  'react-native':{Platform:{OS:'ios'},PixelRatio:{get:()=>3}},'./room-photo-crop':{},'./ui-idle':{},
+  './burrow-art-assets':{burrowArtForItem:()=>({source:12,width:512,height:768,bounds:[0,0,512,768]})},
+  './prepared-burrow-images':{preparedBurrowImage:()=>undefined,prepareBurrowImage:async(source,size,thumbnail)=>{calls.push({source,size,thumbnail});return{};}},
+ });
+ const worker=api.createShopThumbnailWarmer(true);worker.warm([{stable_id:'plushie',category:'couple_dolls',tags:[]}],100);
+ await flush();assert.deepEqual(calls,[{source:12,size:300,thumbnail:true}]);worker.cancel();
 });

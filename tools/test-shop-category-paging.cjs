@@ -1,15 +1,15 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {load,hooks}=require('./lifecycle-test-utils.cjs');
+const {load,hooks,flush}=require('./lifecycle-test-utils.cjs');
 const model=load('apps/mobile/src/lib/burrow-shop-paging.ts');
 const edge=load('apps/mobile/src/lib/page-edge-gesture.ts');
 const categories=['wallpapers','outfits','cushions','tables','dresser_plants'];
 const jsx=(type,props,key)=>({type,props,key});
-function harness(asset) {
+function harness(asset,platform='ios') {
   const h=hooks(),nativeScrolls=[],changes=[];
   let selected='wallpapers',width=390,selectionRevision=0;
   const imports={...require('./coin-purchase-test-mock.cjs')().imports,react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-    'react-native':{FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
+    'react-native':{Platform:{OS:platform},FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
       StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width,height:844})},
     './burrow-image':{Image:'Image'},'./coin-ui':{CoinLabel:'CoinLabel'},'expo-router':{router:{}},
     '@/lib/retained-tab-navigation':{},'react-native-safe-area-context':{},
@@ -28,19 +28,19 @@ function harness(asset) {
   let node;
   const render=()=>{
     node=h.render(()=>components.ShopCategoryPager(props()));
-    node.props.ref.current={scrollToOffset:value=>nativeScrolls.push(value)};return node;
+    node.props.ref.current={scrollTo:({x,animated})=>nativeScrolls.push({offset:x,animated})};return node;
   };
   return {h,components,pages,render,nativeScrolls,changes,select:next=>{selected=next;selectionRevision++;},resize:next=>{width=next;},selected:()=>selected};
 }
-test('shop uses a native bounded pager with warm adjacent grids and no network or per-frame category state',()=>{
+test('shop uses native bounded grids in persistent page shells with warm adjacent grids and no network or per-frame category state',()=>{
   const h=harness(),pager=h.render();
-  assert.equal(pager.type,'List');assert.equal(pager.props.horizontal,true);assert.equal(pager.props.pagingEnabled,true);
-  assert.equal(pager.props.bounces,false);assert.equal(pager.props.windowSize,3);assert.equal(pager.props.initialNumToRender,3);
+  assert.equal(pager.type,'Rail');assert.equal(pager.props.horizontal,true);assert.equal(pager.props.pagingEnabled,true);
+  assert.equal(pager.props.bounces,false);assert.equal(pager.props.children.length,categories.length);
+  assert.equal(pager.props.children.filter(page=>!!page.props.children).length,1,'no synchronous neighbour mount on entry');
   assert.equal(pager.props.contentContainerStyle.height,'100%','nested vertical grids have a bounded viewport');
   assert.equal(pager.props.directionalLockEnabled,true);assert.equal(pager.props.nestedScrollEnabled,true);
   assert.equal(pager.props.scrollEventThrottle,16,'scroll positions update refs, never React state');
-  assert.deepEqual(JSON.parse(JSON.stringify(pager.props.getItemLayout(null,2))),{length:390,offset:780,index:2});
-  const page=pager.props.renderItem({item:'outfits'});
+  h.select('outfits');const page=h.render().props.children[categories.indexOf('outfits')].props.children;
   assert.equal(page.props.items,h.pages.outfits);assert.equal(page.props.category,'outfits');assert.equal(page.props.width,390);
   h.h.unmount();
 });
@@ -144,7 +144,7 @@ test('category rail uses its measured viewport, clamps both ends and does not fi
  assert.equal(scrolls.at(-1).x,0);h.h.unmount();
 });
 test('each category keeps its existing vertical three-column product list and preview tap behavior',()=>{
-  const h=harness(),pager=h.render(),page=pager.props.renderItem({item:'outfits'}),opened=[];
+  const h=harness(),pager=h.render(),page=pager.props.children[0].props.children,opened=[];
   const item={stable_id:'outfit-1',title:'Cherry Gingham',category:'outfits',price:300,metadata:{}};
   const tree=page.type({...page.props,items:[item],onOpen:next=>opened.push(next)});
   assert.equal(tree.props.style.width,390);
@@ -152,11 +152,11 @@ test('each category keeps its existing vertical three-column product list and pr
   const list=tree.props.children;
   assert.equal(list.props.numColumns,3);assert.equal(list.props.nestedScrollEnabled,true);
   assert.equal(list.props.horizontal,undefined);assert.equal(list.props.directionalLockEnabled,true);
-  const card=list.props.renderItem({item});card.props.onPress();
+  const cardNode=list.props.renderItem({item}),card=cardNode.type(cardNode.props);card.props.onPress();
   assert.equal(opened[0].kind,'item');assert.equal(opened[0].item,item);h.h.unmount();
 });
 test('Shop product headings omit the generic tagline while keeping the gift-recipient context',()=>{
- const h=harness(),page=h.render().props.renderItem({item:'outfits'});
+ const h=harness(),page=h.render().props.children[0].props.children;
  const heading=giftMode=>page.type({...page.props,giftMode}).props.children.props.ListHeaderComponent.props.children;
  assert.equal(heading(false)[1],false);assert.equal(heading(true)[1].props.children,'Choosing a gift for Alex.');h.h.unmount();
 });
@@ -166,13 +166,63 @@ test('page indices and edge ownership cannot wrap, drift on rotation, or turn ce
   assert.equal(model.shopPageIndex(NaN,390,5),0);assert.equal(model.shopPageIndex(300,0,5),0);
   assert.equal(edge.shouldStartEdgeBack(160,120,0),false);assert.equal(edge.shouldStartEdgeBack(10,120,0),true);
 });
-test('Shop Toy thumbnails contain the untouched full canvas rather than filling each silhouette',()=>{
+test('Shop Plushie thumbnails keep the common portrait viewport rather than normalizing each silhouette',()=>{
  for(const bounds of [[100,10,400,512],[40,10,470,512],[180,90,320,470]]){
   const h=harness({source:1,width:512,height:512,bounds});const pager=h.render();
-  const page=pager.props.renderItem({item:'outfits'}),item={stable_id:'toy',category:'couple_dolls',metadata:{},title:'Toy'};
+  const page=pager.props.children[0].props.children,item={stable_id:'toy',category:'couple_dolls',metadata:{},title:'Toy'};
   const list=page.type({...page.props,items:[item]}).props.children;
-  const card=list.props.renderItem({item}),artwork=card.props.children[0],image=artwork.type(artwork.props);
-  assert.equal(image.type,'Image');assert.equal(image.props.contentFit,'contain');
-  assert.equal(image.props.style.width,image.props.style.height);assert.equal(image.props.style.position,undefined);h.h.unmount();
+  const cardNode=list.props.renderItem({item}),card=cardNode.type(cardNode.props),artwork=card.props.children[0],image=artwork.type(artwork.props);
+  assert.equal(image.type,'View');assert.equal(image.props.style.overflow,'hidden');
+  const art=image.props.children;assert.equal(art.type,'Image');assert.equal(art.props.contentFit,'fill');
+  assert.equal(image.props.style.width,image.props.style.height,'shared square viewport');
+  assert.ok(art.props.style.width>0&&art.props.style.height>0);h.h.unmount();
  }
+});
+
+test('every distant category tap mounts its real first viewport in the same render, without idle or network readiness',()=>{
+ const h=harness();
+ for(const category of ['dresser_plants','wallpapers','tables','outfits','dresser_plants']){
+  h.select(category);const pager=h.render();
+  assert.equal(pager.props.children.length,categories.length);
+  assert.ok(pager.props.children.filter(p=>p.props.children).length<=3);
+  const page=pager.props.children[categories.indexOf(category)].props.children;
+  assert.equal(page.props.category,category);assert.equal(page.props.items,h.pages[category]);
+  const tree=page.type(page.props),list=tree.props.children;
+  assert.equal(list.props.data,h.pages[category]);assert.equal(list.props.initialNumToRender,model.shopInitialRows(390,584));
+  assert.ok(list.props.initialNumToRender<=4);
+ }h.h.unmount();
+});
+
+test('Android adjacent grids have real cards before idle work, and revisiting a category never waits for preparation',()=>{
+ const h=harness(undefined,'android');
+ for(const category of ['wallpapers','tables','dresser_plants','wallpapers']){
+  h.select(category);const pager=h.render();
+  for(const shell of pager.props.children){
+   const page=shell.props.children;if(!page)continue;
+   const tree=page.type(page.props);
+   assert.ok(tree.props.children,'adjacent grids must not be blank readiness gates');
+   assert.equal(tree.props.children.props.data,h.pages[page.props.category]);
+   assert.ok(tree.props.children.props.initialNumToRender<=4);
+  }
+ }h.h.unmount();
+});
+
+test('row budget covers viewport without treating 12 cards as 12 rows',()=>{
+ for(const [w,h]of [[320,400],[390,584],[430,700],[768,650]]){
+  const rows=model.shopInitialRows(w,h);assert.ok(rows<=5);
+  assert.ok(rows*((w-56)/3+81)+68>=h);
+ }
+});
+test('recent-page retention is bounded and moves the selected page to the front',()=>{
+ let retained=[];for(let i=0;i<20;i++)retained=model.shopRetainedCategories(retained,'cat'+i);
+ assert.equal(retained.length,6);assert.equal(retained[0],'cat19');
+ const revisit=model.shopRetainedCategories(retained,'cat16');assert.equal(revisit[0],'cat16');
+ assert.equal(new Set(revisit).size,6);assert.equal(model.shopRetainedCategories(revisit,'cat16','adjacent').length,6);
+});
+test('neighbour preparation occurs only at idle and recent real grids survive revisits',async()=>{
+ const h=harness();let pager=h.render();assert.equal(pager.props.children.filter(p=>p.props.children).length,1);
+ await flush();pager=h.render();assert.ok(pager.props.children[1].props.children);
+ h.select('tables');pager=h.render();assert.ok(pager.props.children[0].props.children,'recent page retained');
+ await flush();pager=h.render();assert.ok(pager.props.children[3].props.children);
+ h.select('wallpapers');pager=h.render();assert.ok(pager.props.children[3].props.children);h.h.unmount();
 });

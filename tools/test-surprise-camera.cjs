@@ -4,7 +4,7 @@ const {load,hooks,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props,key)=>({type,props,key});
 const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
 function harness(options={}){
-  const h=hooks(),timer=clock(),listeners=[],saves=[],processed=[];let epoch=1,asks=0,reads=0,vibrations=0,settings=0,focusCleanup;
+  const h=hooks(),timer=clock(),listeners=[],saves=[],processed=[];let epoch=1,asks=0,reads=0,vibrations=0,settings=0,prepares=0,releases=0;const focusCleanups=new Set();
   let permission=options.permission??{granted:true,canAskAgain:true};
   const app={currentState:'active',addEventListener:(_,fn)=>{listeners.push(fn);return{remove(){const i=listeners.indexOf(fn);if(i>=0)listeners.splice(i,1);}};}};
   const request=async()=>{asks++;permission=options.request?await options.request:{granted:true,canAskAgain:true};return permission;};
@@ -14,24 +14,26 @@ function harness(options={}){
     "./burrow-back-button":{BackIcon:'BackIcon',BurrowBackButton:'BackButton'},
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx,Fragment:'Fragment'},
     'react-native':{Platform:{OS:options.platform??'ios'},ActivityIndicator:'Spinner',AppState:app,Linking:{openSettings:async()=>{settings++;}},PanResponder:{create:()=>({panHandlers:{}})},Pressable:'Button',StyleSheet:{create:x=>x,absoluteFillObject:{}},Text:'Text',View:'View',useWindowDimensions:()=>({width:390,height:844})},
-    'expo-router':{useFocusEffect:fn=>h.react.useEffect(()=>{focusCleanup=fn();return()=>focusCleanup?.();},[fn])},
+    'expo-router':{useFocusEffect:fn=>h.react.useEffect(()=>{const cleanup=fn();if(cleanup)focusCleanups.add(cleanup);return()=>{cleanup?.();focusCleanups.delete(cleanup);};},[fn])},
     'expo-file-system/legacy':{cacheDirectory:'cache/',deleteAsync:async()=>{}},
     'expo-camera':{CameraView:'Camera',useCameraPermissions:()=>[permission,request,get]},
     'expo-image-picker':{launchImageLibraryAsync:()=>options.pick??Promise.resolve({canceled:true})},
-    '@/lib/surprise-head-cutout':{cancelSurpriseHead:()=>{},surpriseHeadError:e=>String(e),cutoutSurpriseHead:(...args)=>{processed.push(args);return options.process??Promise.resolve({uri:'head.webp'});}},
+    '@/lib/speculative-preload':{stageSpeculativeJobs:jobs=>{const ids=jobs.map(job=>timer.globals.setTimeout(()=>job.run(),job.delayMs));return()=>ids.forEach(id=>timer.globals.clearTimeout(id));}},
+    '@/lib/surprise-head-cutout':{prepareSurpriseHead:async()=>{prepares++;},releaseSurpriseHead:()=>{releases++;},cancelSurpriseHead:()=>{},surpriseHeadError:e=>String(e),cutoutSurpriseHead:(...args)=>{processed.push(args);return options.process??Promise.resolve({uri:'head.webp'});}},
     './burrow-image':{Image:'Image'},'./surprise-art':{SurpriseFrame:'Portrait'},
     '@/lib/session-lifecycle':{sessionEpoch:()=>epoch},'@/lib/surprise-photo-geometry':load('apps/mobile/src/lib/surprise-photo-geometry.ts'),
     '@/lib/surprise-frame-geometry.json':require('../apps/mobile/src/lib/surprise-frame-geometry.json'),
+    '@/lib/surprise-capture-size':load('apps/mobile/src/lib/surprise-capture-size.ts'),
     '@/lib/haptics':{haptics:{medium:async()=>vibrations++}},'@/lib/async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},timer.globals),
     '@expo/vector-icons':{Feather:'Icon'},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},
-  },timer.globals);
+  },{...timer.globals,__DEV__:false,performance});
   const render=()=>h.render(()=>SurpriseCamera({frame:'santa',onBack(){},onDone:async uri=>{saves.push(uri);if(options.save)await options.save;}}));
   const action=(tree,label)=>nodes(tree).find(n=>n.props?.accessibilityLabel===label||(label==='Back'&&n.type==='BackButton')||(label==='Allow camera access'&&n.props?.children?.props?.children===label)||(label==='Processing your photo'&&n.type==='Spinner')||(label==='Retry camera'&&n.props?.accessibilityLabel==='Retake photo'));
   const camera=tree=>nodes(tree).find(n=>n.type==='Camera');
-  const ready=tree=>{const native=camera(tree);native.props.ref.current={takePictureAsync:()=>options.picture??Promise.resolve({uri:'captured.jpg',width:1200,height:2000})};native.props.onCameraReady();};
+  const ready=tree=>{const native=camera(tree);native.props.ref.current={takePictureAsync:()=>options.picture??Promise.resolve({uri:'captured.jpg',width:1200,height:2000}),...(options.sizes?{getAvailablePictureSizesAsync:()=>options.sizes}:{})};native.props.onCameraReady();};
   const state=value=>{app.currentState=value;listeners.slice().forEach(fn=>fn(value));};
   return {h,timer,render,action,camera,ready,state,saves,processed,asks:()=>asks,reads:()=>reads,vibrations:()=>vibrations,settings:()=>settings,
-    changeAccount:()=>epoch++,blur:()=>focusCleanup?.(),grant:()=>{permission={granted:true,canAskAgain:true};}};
+    changeAccount:()=>epoch++,prepares:()=>prepares,releases:()=>releases,blur:()=>focusCleanups.forEach(fn=>fn()),grant:()=>{permission={granted:true,canAskAgain:true};}};
 }
 test('camera back button shares the circular control and balances the flip action',()=>{
  const h=harness(),tree=h.render(),back=h.action(tree,'Back'),flip=h.action(tree,'Flip camera');
@@ -116,4 +118,28 @@ test('Android same-frame shutter then flip cannot rebind a lens while native cap
  const flip=h.action(tree,'Flip camera').props.onPress;h.action(tree,'Take selfie').props.onPress();flip();tree=h.render();
  assert.equal(h.camera(tree).props.facing,'front');assert.equal(h.action(tree,'Take selfie').props.disabled,true);
  picture.resolve({uri:'same-lens.jpg',width:1200,height:2000});await flush();assert.deepEqual(h.saves,['head.webp']);h.h.unmount();
+});
+test('model preparation is camera-local, cancellable on blur and repeated after foreground return',async()=>{
+ const h=harness();h.render();assert.equal(h.prepares(),0);
+ h.timer.advance(32);await flush();assert.equal(h.prepares(),1);
+ h.state('background');h.render();assert.ok(h.releases()>0);
+ h.state('active');h.render();h.timer.advance(32);await flush();assert.equal(h.prepares(),2);h.h.unmount();
+ const blurred=harness();blurred.render();blurred.blur();blurred.timer.advance(32);await flush();assert.equal(blurred.prepares(),0);blurred.h.unmount();
+ const denied=harness({permission:{granted:false,canAskAgain:false}});denied.render();denied.timer.advance(32);await flush();assert.equal(denied.prepares(),0);denied.h.unmount();
+});
+
+test('capture preset uses a supported moderate resolution without lowering to VGA',()=>{
+ const {surpriseCaptureSize:choose}=load('apps/mobile/src/lib/surprise-capture-size.ts');
+ assert.equal(choose(['Photo','High','3840x2160','1920x1080','1280x720','640x480']),'1280x720');
+ assert.equal(choose(['4000x3000','1600x1200','1280x960','1024x768']),'1024x768');
+ assert.equal(choose(['4000x3000','1920x1080']),'1920x1080');
+ assert.equal(choose(['Medium','640x480','garbage']),undefined);
+});
+test('camera chooses a preset before shutter readiness; stale lens size cannot overwrite a flipped camera',async()=>{
+ const sizes=deferred(),h=harness({sizes:sizes.promise});let tree=h.render();h.ready(tree);tree=h.render();
+ assert.equal(h.action(tree,'Take selfie').props.disabled,true);
+ sizes.resolve(['3840x2160','1280x720']);await flush();tree=h.render();
+ assert.equal(h.camera(tree).props.pictureSize,'1280x720');assert.equal(h.action(tree,'Take selfie').props.disabled,false);
+ h.action(tree,'Flip camera').props.onPress();tree=h.render();assert.equal(h.camera(tree).props.pictureSize,undefined);
+ h.h.unmount();
 });

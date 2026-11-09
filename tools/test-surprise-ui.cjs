@@ -30,6 +30,7 @@ function harness(options={}){
  const module=load('apps/mobile/src/components/burrow/surprise-room-screen.tsx',{
     "./burrow-back-button":{BackIcon:'BackIcon',BurrowBackButton:'BackButton'},
   ...checkout.imports,
+  '@/lib/surprise-photo-preparation':load('apps/mobile/src/lib/surprise-photo-preparation.ts',{'expo-image-manipulator':{SaveFormat:{WEBP:'webp'},manipulateAsync:async()=>({uri:'encoded.webp'})},'expo-file-system/legacy':{deleteAsync:async()=>{}},'react-native':{Image:{getSize:async()=>({width:512,height:512})}},'./surprise-api':api}),
   '@/lib/surprise-history-cache':{configureSurpriseHistory(){},canReadCachedSurprise:()=>true,cachedSurpriseHistory:()=>({items:options.items??[]}),useSurpriseHistoryRevision:()=>0},
   '@/lib/async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},options.timers??{}),
   '@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},

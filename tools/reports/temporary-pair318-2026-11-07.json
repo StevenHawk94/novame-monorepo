@@ -1,0 +1,41 @@
+{
+  "date": "2026-11-07",
+  "migration": 318,
+  "status": "applied-and-independently-verified",
+  "authorization": "Replace current temporary testing pair with WQA4NV/W2UZ8F; preserve existing scope and absolute expiry.",
+  "codes": [
+    "WQA4NV",
+    "W2UZ8F"
+  ],
+  "expiresAt": "2026-11-12T15:01:59.318797Z",
+  "sourceSha256": "d1a326707fa64f0043fb23dc80d5e6aac1ce8bb35a8d0f97a5b9c254cd0c9e78",
+  "checks": {
+    "isolatedSql": 14,
+    "domainIsolation": 2198,
+    "mobileTypecheck": "passed",
+    "allFunctionsUnchanged": true,
+    "allPermissionsUnchanged": true,
+    "expiresAt": "2026-11-12T15:01:59.318797+00:00",
+    "migration": 318,
+    "newPairAllowedBothDirections": true,
+    "oldPairDisabled": true,
+    "protectedDataUnchanged": true,
+    "protectedSets": 185,
+    "sha256": "d1a326707fa64f0043fb23dc80d5e6aac1ce8bb35a8d0f97a5b9c254cd0c9e78",
+    "independentVerificationAt": "2026-11-08T05:13:02.103Z",
+    "sourceRegistrationMatches": true,
+    "configRows": 8
+  },
+  "release": {
+    "api": "unchanged; dynamically reads permission configuration",
+    "admin": "unchanged",
+    "app": "not released",
+    "cutoutImplementation": "unchanged; source hashes verified"
+  },
+  "limitations": [
+    "No real-account payment, gift, notification or quota-consuming action performed.",
+    "Database and code regression checks do not constitute mobile end-to-end verification.",
+    "Cutout latency assessment reuses prior native harness timing; does not measure final WebP conversion or real-device total latency."
+  ],
+  "rollback": "A separately authorized controlled change may disable the new row; do not re-enable old pairs, extend expiry or undo committed transactions."
+}

@@ -56,7 +56,7 @@ test('four states have truthful multipliers, status-only couple labels, Plus sol
  assert.equal(load('apps/mobile/src/lib/adventure-duration.ts').adventureDurationMs(true),3*H);
  const ui=fs.readFileSync('apps/mobile/src/components/burrow/adventure-progress-screen.tsx','utf8');
  assert.match(ui,/plus:\{position:'absolute'/,'Plus badge cannot stretch across and cover the title');
- assert.match(ui,/couple\?<View[^]*?fontSize:Math.max\(18,23\*scale\)/,'status label keeps the button typography');
+ assert.match(ui,/couple\|\|mode\.checking\?<View[^]*?fontSize:Math.max\(18,23\*scale\)/,'status label keeps the button typography');
 });
 test('remaining-only acceleration preserves progress and clock/animation lifetime, immediate truthful shorter countdown',()=>{
  const clock=load('apps/mobile/src/lib/adventure-presentation-clock.ts').createAdventurePresentationClock();
@@ -206,5 +206,41 @@ test('first ongoing render prefers current account identity over a stale team co
    assert.equal(render().leaderVariant,null,'unknown own identity never falls back to the team’s historical default');
   }
   react.unmount();
+ }
+});
+
+test('Connected prepares the confirmed suite before dismissal and commits without waiting for a new Home entry',async()=>{
+ const h=identityHarness(),ready=deferred();h.queueBunnySelection('biscuit');
+ h.observeBunnyIdentity({userId:'a',variant:'pinky',revision:2,finalized:true,partnerId:'b',partnerVariant:'biscuit',pairVersion:'pair'});
+ const commit=h.prepareBunnyHandoff(()=>ready.promise,()=>true);
+ ready.resolve();await flush();assert.equal(h.bunnyVariant(),'biscuit');
+ commit();assert.equal(h.bunnyVariant(),'pinky');
+});
+test('Connected late preparation rejects account, revision and relationship invalidation',async()=>{
+ for(const invalidation of ['account','revision','relation']){
+  const h=identityHarness(),ready=deferred();let valid=true;h.queueBunnySelection('biscuit');
+  const identity={userId:'a',variant:'pinky',revision:2,finalized:true,partnerId:'b',partnerVariant:'biscuit',pairVersion:'pair'};
+  h.observeBunnyIdentity(identity);const commit=h.prepareBunnyHandoff(()=>ready.promise,()=>valid);commit();
+  if(invalidation==='account')h.change('c');
+  if(invalidation==='revision')h.observeBunnyIdentity({...identity,revision:3,variant:'biscuit'});
+  if(invalidation==='relation')valid=false;
+  ready.resolve();await flush();assert.equal(h.bunnyVariant(),'biscuit',invalidation);
+ }
+});
+test('Connected handoff handles absent Home DTO, stale in-flight Solo reply, late bootstrap and cleanup',async()=>{
+ for(const late of [false,true]){
+  const h=identityHarness();h.queueBunnySelection('biscuit');
+  let generation=1,calls=0;const prep=deferred();
+  const paired={userId:'a',variant:'pinky',revision:3,finalized:true,partnerId:'b',partnerVariant:'biscuit',pairVersion:'pair'};
+  const mod=load('apps/mobile/src/lib/pairing-bunny-handoff.ts',{
+   './burrow-store':{burrowPairGeneration:()=>generation,getBurrowSnapshot:()=>({data:null})},
+   './bunny-identity':{...h,syncBunnyIdentity:async()=>{calls++;if(!late&&calls===2)h.observeBunnyIdentity(paired);}},
+   './session-lifecycle':{sessionUserId:()=> 'a',sessionEpoch:()=>1},
+   './home-art-preparation':{prepareHomeBunnyVariant:(data,variant)=>{assert.equal(data,null);assert.equal(variant,'pinky');return prep.promise;}},
+  });
+  const flow=mod.preparePairingBunnyHandoff('a','b','pair',()=>true);flow.commit();await flush();
+  assert.equal(calls,2);assert.equal(h.bunnyVariant(),'biscuit');
+  if(late)h.observeBunnyIdentity(paired);
+  prep.resolve();await flush();assert.equal(h.bunnyVariant(),'pinky');flow.cancel();
  }
 });
