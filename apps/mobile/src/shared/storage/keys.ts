@@ -161,6 +161,7 @@ export const kAccountProfileEdits = defineKey('account_profile_edits:v1','user')
 export const kBurrowSnapshot = defineKey('burrow_snapshot:v1', 'user');
 export const kBurrowWallet = defineKey('burrow_wallet:v1', 'user');
 /** Read identifiers only, never partner messages or voice content. */
+export const kSharedPlusWelcome = definePrefixKey('burrow_shared_plus_welcome:v1:', 'user');
 export const kBurrowAttention = definePrefixKey('burrow_attention:v1:', 'user');
 export const kBurrowJournal = definePrefixKey('burrow_journal:v1:', 'user');
 export const kJournalOutbox = definePrefixKey('burrow_journal_outbox:v2:', 'user');

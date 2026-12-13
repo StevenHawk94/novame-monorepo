@@ -211,6 +211,7 @@ test('real compressed images, interrupted upload, idempotent retry, two account 
   assert.equal(client.readArchive(a).items[job.id].local,true);
   assert.equal(uploads,1);
   const receiver=B.open();await receiver.syncGallery(B.scope());
+  assert.deepEqual(structuredClone(receiver.readArchive(b).dates['ab']),structuredClone(serverDates),'the second member inherits the saved dates');
   const item=receiver.readArchive(b).items[job.id];
   assert.equal(item.local,true);assert.notEqual(receiver.localPhoto(b,item),client.localPhoto(a,item));
   await fs.unlink(receiver.localPhoto(b,item));await B.open().syncGallery(B.scope());

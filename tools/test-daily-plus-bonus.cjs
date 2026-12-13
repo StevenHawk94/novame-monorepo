@@ -136,3 +136,46 @@ test('welcome dismissal waits for an eligible daily read, never overlaps the car
   assert.equal(skip.render(),null);assert.equal(skip.completed(),1);skip.unmount();
  }
 });
+
+test('shared Plus waits for Home, a verified seat and tier, then yields to the regular bonus exactly once per pair',async()=>{
+ const data={profile:{id:'a'},partner:{id:'b',display_name:'Sam'},pairVersion:'v1',pairAccessVerified:true,hasPlus:true};
+ const disk=new Map(),requests=[],h=hooks();
+ let epoch=1,slot,buyer=null,seat={asMember:{ownerName:'Sam'}};
+ const {SharedPlusGate}=load('apps/mobile/src/components/paywall/shared-plus-gate.tsx',{
+  react:new Proxy({},{get:(_,key)=>activeHooks.react[key]}),'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},
+  '@/lib/session-lifecycle':{sessionUserId:()=>data.profile.id,sessionEpoch:()=>epoch},
+  '@/lib/burrow-store':{getBurrowSnapshot:()=>({data})},
+  '@/lib/duo-api':{fetchDuoStatus:async options=>{assert.equal(options.strict,true);requests.push('seat');if(!seat)throw Error('offline');return seat;}},
+  '@/lib/subscription':{fetchSubscriptionTier:async()=>{requests.push('tier');return{tier:'plus'};}},
+  '@/lib/storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v)}},
+  '@/shared/storage/keys':{kSharedPlusWelcome:{keyFor:k=>k}},
+  '@/lib/plus-welcome-flow':{subscribePlusHandoff(){},plusHandoff:()=>buyer},
+  '@/lib/modal-coordinator':{requestModalSlot:(_,s)=>slot=s,releaseModalSlot:()=>slot=null,ownsModalSlot:s=>s===slot,useActiveModalSlot(){}},
+  '@/lib/overlay-presence':{registerOverlay:()=>()=>{}},'../layout/app-modal':{AppModal:'Modal'},'./plus-welcome':{PlusWelcome:'Welcome'},
+  '@/lib/touch-notes':{syncNotes:async()=>requests.push('touch')},'@/lib/press-pass':{notifyPressChanged:()=>requests.push('press')},
+ });
+ let activeHooks=h;
+ const parent=enabled=>h.render(()=>SharedPlusGate({data,enabled,children:'bonus'}));
+ // Mount each keyed check as an independent Home lifecycle.
+ function mount(){
+   const c=hooks();
+   const render=enabled=>{activeHooks=h;const view=parent(enabled);activeHooks=c;return c.render(()=>view.type(view.props));};
+   return {render,unmount:c.unmount};
+ }
+ const first=mount();
+ assert.equal(first.render(false),null);assert.deepEqual(requests,[]);
+ assert.equal(first.render(true),null);await flush();first.render(true);
+ const tree=first.render(true);
+ assert.equal(tree.type,'Modal');assert.equal(tree.props.children.props.sharedBy,'Sam');
+ assert.deepEqual(requests.sort(),['press','seat','tier','touch']);
+ tree.props.children.props.onDone();assert.equal(first.render(true),'bonus');first.unmount();
+ const again=mount();assert.equal(again.render(true),'bonus');again.unmount();
+ data.pairVersion='v2';const stale=mount();stale.render(true);epoch++;await flush();
+ assert.equal(stale.render(true),null);stale.unmount();
+ seat={asOwner:{claimed:true}};const owner=mount();owner.render(true);await flush();
+ assert.equal(owner.render(true),'bonus');owner.unmount();
+ seat=null;const retry=mount();retry.render(true);await flush();assert.equal(retry.render(true),'bonus');
+ retry.render(false);seat={asMember:{ownerName:'Sam'}};retry.render(true);await flush();retry.render(true);
+ assert.equal(retry.render(true).type,'Modal');retry.unmount();
+ activeHooks=h;buyer={};assert.equal(parent(true).props.children,'bonus');h.unmount();
+});

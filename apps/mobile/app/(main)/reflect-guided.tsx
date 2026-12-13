@@ -213,7 +213,7 @@ export default function ReflectGuidedScreen() {
           ) : phase === 'note' ? (
             <View pointerEvents="box-none" style={{flex:1,paddingBottom:insets.bottom+12}}><ScrollView ref={scrollRef} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false}
               contentContainerStyle={styles.noteContent}>
-              <AdventureReveal enabled><Text style={styles.noteTitle}>Anything worth remembering? (Optional)</Text></AdventureReveal>
+              <AdventureReveal enabled><Text style={styles.noteTitle}>Anything worth remembering?</Text></AdventureReveal>
               <AdventureReveal enabled delay={180}>
               <TextInput
                 style={[styles.input, { height: Math.max(180, Math.min(340, height * 0.38)) }]}

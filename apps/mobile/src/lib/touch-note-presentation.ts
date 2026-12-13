@@ -7,10 +7,10 @@ export function touchNoteEntryCopy(quota:boolean,plus:boolean,live=false){
   :{body:TOUCH_NOTE_INTRO,button:'Start',footer:plus?'1 Touch Note left today.':'1 Touch Note left this month.'};
 }
 
-export function touchNoteEntryCopyV7(quota:boolean,sendPlus:boolean,guide:boolean,reset:string){
+export function touchNoteEntryCopyV7(quota:boolean,sendPlus:boolean,_guide:boolean,reset:string){
  return quota?{
   body:sendPlus?`You’ve used all 1,000 seconds this month. Your Touch Note time resets on ${reset}.`:'You’ve used all 60 seconds this month. Get Plus for 1,000 seconds of Touch Notes every month.',
   button:sendPlus?'OK':'Get Plus',footer:''}:{
-  body:'Choose a heart, then tap, rub, squeeze, or bonk your plushie. Pause and tap the heart to send. Your partner can feel your touches through vibrations when they play your note.',
-  button:'Start',footer:guide?`${sendPlus?'1,000':'60'} seconds each month.`:''};
+  body:'Choose a heart, then tap, rub, squeeze or bonk your plushie. Your partner can feel your touches through rhythmic vibration when they receive your note.',
+  button:'Start',footer:''};
 }

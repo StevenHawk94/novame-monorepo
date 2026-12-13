@@ -143,18 +143,18 @@ function Stage({scope,mood}:{scope:string;mood:number}){
  const size=Math.min(w*.94,h*.385,430),heart=Math.min(w*.26,h*.142,152),top=Math.max(h*.04,safe.top),bottom=Math.max(h*.065,safe.bottom+8);
  const total=n.meta?.plus?1000:60,left=Math.ceil(Math.max(0,budget-elapsed)/1000);
  const pending=n.queue.some(x=>x.id===job),failed=n.failed.some(x=>x.id===job);
- const title=paused&&beats.current.length?'Tap heart to send':running?'Recording touches':'Tap to start';
+ const title=paused&&beats.current.length?'Tap heart to send':running?'Recording touches':'Tap your plushie to start';
  return <View style={{flex:1,backgroundColor:moods[mood].colors[2]}}>
   <MoodSky mood={mood}/>
   <View style={StyleSheet.absoluteFill} pointerEvents={job?'none':'auto'}>
-   <Pressable style={StyleSheet.absoluteFill} onPress={()=>{if(panel)setPanel(false);else if(!complete){begin();if(clock.running())input([[0,0,0,0,0]]);}}}/>
+
    <View style={{position:'absolute',top:h*.4,width:w,height:h*.6,alignItems:'center'}} pointerEvents={complete?'none':'box-none'}>
     {toy&&<PlushieTouchToy asset={toy} photo={photo} scope={scope} size={size} recording={canRecord} heartMode="touch" suppressTouchParticles quality={quality}
      inputStart={start} inputOffset={offset} inputDuration={budget} onInput={input} customTouchHaptics={tactile.custom}
      containerStyle={{width:w,height:h*.6,alignItems:'center'}} actionsStyle={{position:'absolute',top:h*.6-bottom-78,width:w*.88}}/>}
    </View>
-   <Pressable accessibilityRole="button" accessibilityLabel={paused?'Send Touch Note':'Send a touch'}
-    onPress={()=>{if(paused&&beats.current.length)send();else{begin();input([[0,0,0,0,0]]);}}}
+   <Pressable accessibilityRole="button" accessibilityLabel="Send Touch Note" disabled={!paused||!beats.current.length}
+    onPress={send}
     style={{position:'absolute',top:h*.19,left:(w-heart)/2}}>
     <MainHeart mood={mood} size={heart} label={String(count)} pulse={pulse} fly={fly}/>
    </Pressable>
@@ -170,7 +170,10 @@ function Stage({scope,mood}:{scope:string;mood:number}){
    </View>
    {panel&&<Pressable accessibilityLabel="Close sending time" style={[StyleSheet.absoluteFill,{top:top+48}]} onPress={()=>setPanel(false)}/>}
    {panel&&<View style={[s.panel,{top:top+54,right:w*.05}]}>
-    <Text style={[s.white,{textAlign:'left',fontSize:14}]}>Sending time</Text><Text style={{color:'#ffe2ec',marginVertical:7,fontWeight:'800',fontSize:21}}>{left}s<Text style={{fontWeight:'500',fontSize:12,color:'#e1c8de'}}> of {total}s left</Text></Text>
+    <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
+     <Text style={[s.white,{textAlign:'left',fontSize:14,flexShrink:1}]}>Sending time</Text>
+     <Text style={{fontSize:11,fontWeight:'900',color:'#3e2244',backgroundColor:n.meta?.plus?'#ffdc82':'#ffe2ec',paddingHorizontal:7,paddingVertical:2,borderRadius:7,overflow:'hidden'}}>{n.meta?.plus?'PLUS':'FREE'}</Text>
+    </View><Text style={{color:'#ffe2ec',marginVertical:7,fontWeight:'800',fontSize:21}}>{left}s<Text style={{fontWeight:'500',fontSize:12,color:'#e1c8de'}}> of {total}s left</Text></Text>
     <View style={{height:7,overflow:'hidden',borderRadius:6,backgroundColor:'#725472'}}><View style={{height:7,backgroundColor:'#ff9ac3',width:`${left/total*100}%`}}/></View>
    </View>}
   </View>

@@ -9,7 +9,7 @@ export const SURPRISE_CREAM='#FAF3E5',SURPRISE_INK='#4A2917';
 // Same vector animation as recording.lottie, embedded JSON avoids a separate
 // Metro/archive fetch and native ZIP unpack on the record-page transition.
 const recordingSource=require('../../../assets/animations/recording.json');
-export function SurpriseAction({title,onPress,dark=false,disabled=false,...hold}:{title:string;onPress?:()=>void;onPressIn?:()=>void;onPressOut?:()=>void;onLongPress?:()=>void;delayLongPress?:number;accessibilityHint?:string;onAccessibilityTap?:()=>void;dark?:boolean;disabled?:boolean}){
+export function SurpriseAction({title,onPress,dark=false,disabled=false,...hold}:{title:string;onPress?:()=>void;onPressIn?:()=>void;onTouchEnd?:()=>void;onTouchCancel?:()=>void;onPressOut?:()=>void;onLongPress?:()=>void;delayLongPress?:number;accessibilityHint?:string;onAccessibilityTap?:()=>void;dark?:boolean;disabled?:boolean}){
  return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} {...hold}
   style={({pressed})=>[s.button,dark&&s.dark,{opacity:disabled?.45:1,transform:[{translateY:pressed?3:0}]}]}>
   <Text style={[s.buttonText,dark&&{color:'#FFF9F0'}]}>{title}</Text>

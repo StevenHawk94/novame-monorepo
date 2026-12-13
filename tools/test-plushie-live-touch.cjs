@@ -421,9 +421,11 @@ test('the receiving heart labels each active action in white and renders waves o
    const vector=fixed.props.children.props.children[1];
    assert.equal(vector.type,'VectorHeart');assert.equal(vector.props.mood,mood);
    assert.equal(vector.props.size,width*.48);
-   assert.equal(text.props.children.props.style[1].fontSize,vector.props.size*(action===2?.127:.16)-3);
+   assert.equal(text.props.children.props.style[1].fontSize,vector.props.size*.127-3);
    assert.equal(text.props.children.props.children,name);
-   assert.equal(text.props.style[2].transform.length,2,'label only translates, never scales');
+   const [dx,dy,angle,scaleX,scaleY]=motion.heartPose(action,time.value,motion.REST_HEART,false);
+   assert.deepEqual(tuple(text.props.style[2].transform),[{translateX:dx*vector.props.size},
+     {translateY:dy*(vector.props.size/1.1)},{scaleX},{scaleY},{rotate:angle+'deg'}]);
    for(const ms of [0,54,85,144,225,410,800]){
     time.value=ms;
     const [x,y,degrees,sx,sy]=motion.heartPose(action,ms,motion.REST_HEART,false);

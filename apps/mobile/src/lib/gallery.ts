@@ -279,6 +279,15 @@ export async function syncGallery(s:Scope,changed:()=>void=()=>{}) {
     const needsFiles=saved.filter(p=>p.generation===s.generation&&!p.hidden&&!refreshed.edits?.[photoKey(p)]?.hidden&&(!p.local||!since)
       && (retryAfter.get(token+p.id)??0)<=Date.now());
     if(retryAfter.size>2000)retryAfter.clear();
+    // Keep download concurrency bounded, but publish small bursts as one wall revision.
+    const staged:{id:string;local:boolean;width?:number;height?:number}[]=[];
+    const flush=()=>{
+      if(!staged.length)return;
+      update(s,a=>{for(const entry of staged)if(a.items[entry.id])Object.assign(a.items[entry.id],entry);});
+      staged.length=0;
+      changed();
+    };
+    let lastPublish=Date.now();
     for(let i=0;i<needsFiles.length;i+=2){
       const changes=await Promise.all(needsFiles.slice(i,i+2).map(async item=>{
         const retryKey=token+item.id;
@@ -297,11 +306,10 @@ export async function syncGallery(s:Scope,changed:()=>void=()=>{}) {
         }
         return item.local?{id:item.id,local:false}:undefined;
       }));
-      if(changes.some(Boolean)){
-        update(s,a=>{for(const entry of changes)if(entry&&a.items[entry.id])Object.assign(a.items[entry.id],entry);});
-        changed();
-      }
+      for(const entry of changes)if(entry)staged.push(entry);
+      if(Date.now()-lastPublish>=600||staged.length>=12){flush();lastPublish=Date.now();}
     }
+    flush();
     if(firstPair)await handoffSoloPhotos(s);
   };
   const task=run().finally(()=>{

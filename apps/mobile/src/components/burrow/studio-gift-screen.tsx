@@ -551,7 +551,7 @@ const s=StyleSheet.create({
   swatchLabel:{flexShrink:1,color:'#492817',fontSize:13,textAlign:'center'},captionStack:{gap:7},writeLabel:{color:'#492817',fontSize:16,fontWeight:'600'},
   editorField:{borderWidth:1,borderColor:'#FFFFFF',borderRadius:10,backgroundColor:'#FFFFFF'},editorInput:{color:'#000000',height:82},editorCounter:{color:'#000000',fontSize:12},
   divider:{flexDirection:'row',alignItems:'center',gap:12,marginVertical:6},rule:{flex:1,height:StyleSheet.hairlineWidth,backgroundColor:'#9D8C80'},dividerLabel:{color:'#492817',fontSize:13},
-  introSection:{color:'#492817',fontSize:16,fontWeight:'600',marginVertical:10},introTile:{backgroundColor:'#392E29'},introFrameLabel:{color:'#FBF2E7'},editorFooter:{paddingHorizontal:14,paddingTop:8},editorSend:{minHeight:44,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:'#F6CA69'},sendLabel:{fontSize:18,fontWeight:'700',color:'#34241B'},
+  introSection:{color:'#492817',fontSize:16,fontWeight:'600',marginVertical:10},introTile:{backgroundColor:'#FFFFFF'},introFrameLabel:{color:'#000000'},editorFooter:{paddingHorizontal:14,paddingTop:8},editorSend:{minHeight:44,borderRadius:12,alignItems:'center',justifyContent:'center',backgroundColor:'#F6CA69'},sendLabel:{fontSize:18,fontWeight:'700',color:'#34241B'},
   reviewContent:{...StyleSheet.absoluteFillObject,justifyContent:'center'},
   reviewFrame:{alignItems:'center'},reviewTitle:{position:'absolute',bottom:'100%',marginBottom:32,color:'#492817'},header:{paddingHorizontal:16,flexDirection:'row',alignItems:'center',justifyContent:'space-between',minHeight:54},
   heading:{fontWeight:'800',color:'#FFF6E8',fontSize:19,textAlign:'center'},label:{color:'#FFF6E8',textAlign:'center',fontSize:15,padding:6},

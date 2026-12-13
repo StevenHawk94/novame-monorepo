@@ -15,7 +15,7 @@ import { questStageTarget, type DailyQuestId as DailyId } from '@novame/domain';
 const dailyCopy: Record<DailyId, string> = {
   write_adventure_record: 'Finish today’s recap',
   send_affection: 'Send your person affection',
-  send_meme: 'Send your person a meme',
+  send_meme: 'Send your person a gift',
   send_doodle: 'Send your person a doodle',
   play_game: 'Play a game with your person',
   water_partner_flower: "Water your flower.",

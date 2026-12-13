@@ -51,6 +51,7 @@ import { HomeArtScene } from './home-art-scene';
 import { verifiedSurpriseScope } from '@/lib/surprise-inbox';
 import { HomeSyncFeedback } from './home-sync-feedback';
 import {useHomeRoomGuide,dismissHomeRoomGuide} from '@/lib/home-room-guide';
+import { SharedPlusGate } from '../paywall/shared-plus-gate';
 import { DailyPlusBonus } from './daily-plus-bonus';
 import { AdventureNappingDialog } from './adventure-napping-dialog';
 import type { HomeWalletAnchor } from '@/lib/daily-plus-bonus';
@@ -95,7 +96,7 @@ import {readAdventureDeliveryRows,useAdventureDeliveryRevision} from '@/lib/adve
 import {canPresentCachedPartnerRoom} from '@/lib/room-photo-presentation';
 
 export type BurrowSection = 'home'|'burrow'|'quests'|'shop'|'moments'|'collection'|'adventure'|'affection'|'decorate'|'partner_room'|'our_room'|'friends_room'|'game_room'|'memories_room'|'carrot_shop';
-const titles: Record<BurrowSection,string> = {home:'Our Room',burrow:'Our Burrows',quests:'Quests',shop:'Shop',moments:'Our Moments',collection:'Collection',adventure:'Adventure',affection:'Affection',decorate:'Decorate',partner_room:'Partner’s Room',our_room:'Our Room',friends_room:'Guest Room',game_room:'Game Room',memories_room:'Memories Room',carrot_shop:'Burrow Coins'};
+const titles: Record<BurrowSection,string> = {home:'Our Room',burrow:'Our Burrows',quests:'Quests',shop:'Shop',moments:'Our Moments',collection:'Collection',adventure:'Adventure',affection:'Affection',decorate:'Decorate',partner_room:'Partner’s Room',our_room:'Our Room',friends_room:'Guest Room',game_room:'Game Room',memories_room:'Our Memories',carrot_shop:'Burrow Coins'};
 const questNames:Record<string,string>={write_adventure_record:'Finish today’s recap',send_affection:'Send an Affection',water_partner_flower:'Water a flower',feed_partner_bunny:'Feed your bunny',interact_with_toy:'Play with your plushie',visit_partner_room:'Visit your partner’s room',finish_adventure:'Finish an adventure',play_game:'Play a game with your partner'};
 const decorCategories=BURROW_DECOR_SHOP_CATEGORIES.filter(category=>category!=='shelf_decor');
 const categoryName=(value:string)=>value.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
@@ -538,9 +539,12 @@ export function BurrowScreen({section,roomType='home',initialCategory,asTab=fals
       {busy&&<View style={s.busy} pointerEvents="none"><ActivityIndicator color="#FFF"/><Text style={s.creamCopy}>Saving your little moment…</Text></View>}
       {section==='burrow'&&<BurrowBackButton retainedTab={asTab} onPress={()=>router.canGoBack()?router.back():openBurrow('home')} style={{position:'absolute',top:insets.top+12,left:18,zIndex:10}}/>}
     </View>
-    {section==='home'&&data&&<DailyPlusBonus key={`${data.profile.id}:${data.localDate}`} userId={data.profile.id}
+    {section==='home'&&data&&<SharedPlusGate data={data}
+      enabled={focused&&!homeEntering&&!busy&&!toyOpen&&!inboxOpen&&!letterOpen&&!careKind&&!selected&&!frameSheetOpen&&!nappingOpen}>
+      <DailyPlusBonus key={`${data.profile.id}:${data.localDate}`} userId={data.profile.id}
       bonus={data.dailyPlusBonus} localDate={data.localDate} balance={data.wallet.balance} anchor={walletAnchor}
-      enabled={focused&&bonusDayCurrent&&!homeEntering&&!busy&&!toyOpen&&!inboxOpen&&!letterOpen&&!careKind&&!selected&&!frameSheetOpen&&!nappingOpen}/>}
+      enabled={focused&&bonusDayCurrent&&!homeEntering&&!busy&&!toyOpen&&!inboxOpen&&!letterOpen&&!careKind&&!selected&&!frameSheetOpen&&!nappingOpen}/>
+    </SharedPlusGate>}
     {section==='home'&&focused&&nappingOpen&&<AdventureNappingDialog onClose={()=>setNappingOpen(false)}/>}
     <ScreenOverlay visible={toyOpen&&!!data} transparent onRequestClose={()=>setToyOpen(false)}>
       <View style={[s.scrim,{justifyContent:'center',paddingHorizontal:20}]}><View style={[s.sheet,s.toySheet]} accessibilityViewIsModal>

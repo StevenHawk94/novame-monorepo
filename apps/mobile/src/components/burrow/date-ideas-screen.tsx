@@ -138,7 +138,7 @@ function Stage({ front, preview, direction, finish, swipe }: {
     transform: [{ translateX: (direction ?? 1) * width * 1.16 * progress.value },
       { translateY: progress.value * 16 }, { rotateZ: `${(direction ?? 1) * progress.value * 14}deg` }],
   }));
-  const rear = useAnimatedStyle(() => ({
+  const rear = useAnimatedStyle(() => swipe ? {} : ({
     opacity: interpolate(progress.value, [0, .3, 1], [.65, 1, 1]),
     transform: [{ translateY: (1 - progress.value) * 9 }, { scale: .955 + progress.value * .045 }],
   }));
@@ -200,7 +200,7 @@ function Gallery({ cards, heart = true }: { cards: DateCard[]; heart?: boolean }
   if (active < 0) return null;
   const next = transition && cards[transition.next] ? { ...pickLabel(cards[transition.next], transition.next, cards.length), heart } : undefined;
   return <>
-    <Stage front={{ ...pickLabel(cards[active], active, cards.length), heart }} preview={next}
+    <Stage key={cards[active].id} front={{ ...pickLabel(cards[active], active, cards.length), heart }} preview={next}
       direction={transition?.direction} finish={finish} swipe={cards.length > 1 ? browse : undefined}/>
     {cards.length > 1 ? <View style={styles.listPager}><BrowseControls label="idea" previous={active > 0} next={active + 1 < cards.length}
       onPrevious={() => browse(1)} onNext={() => browse(-1)}/></View> : null}
@@ -539,7 +539,7 @@ export function DateListScreen() {
       </Text>
     </Pressable>)}
   </View>}>
-    {item ? <Stage front={{ ...pickLabel(item, active, Math.max(items.length, count)), heart: true }}
+    {item ? <Stage key={item.id} front={{ ...pickLabel(item, active, Math.max(items.length, count)), heart: true }}
         preview={next ? { ...pickLabel(next, transition.next, Math.max(items.length, count)), heart: true } : undefined}
         direction={transition?.direction} finish={finish} swipe={browse}/> :
       <Stage front={{ text: !pair ? 'Connect with your partner to start a date list.' : !cached ?

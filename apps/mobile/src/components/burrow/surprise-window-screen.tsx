@@ -73,8 +73,10 @@ export function SurpriseWindowScreen() {
   const [holding,setHolding]=useState(false);
   const [haptics]=useState(createLiveTouchHaptics);
   const pulse=useRef<ReturnType<typeof setInterval>|null>(null);
+  const deadline=useRef<ReturnType<typeof setTimeout>|null>(null);
   const scrollOffset=useRef(0);
   const cancelHold=useCallback(()=>{
+    if(deadline.current!==null){clearTimeout(deadline.current);deadline.current=null;}
     if(pulse.current!==null){clearInterval(pulse.current);pulse.current=null;haptics.stop();}
     setHolding(false);
   },[haptics]);
@@ -100,6 +102,15 @@ export function SurpriseWindowScreen() {
       giftCenter:String(Math.max(0,Math.min(1,center/viewport.height))),giftSize:String(giftSize)
     }),...(message===studio&&{studio:'1'}),receive:'1',windowPair:scope.split(':')[2]}});
   };
+  // Pressability drops onLongPress for small drifts even inside the retained
+  // press region. Keep the same deadline for the box and the bottom button.
+  const finishHold=()=>{
+    if(pulse.current===null)return;
+    clearInterval(pulse.current);pulse.current=null;haptics.stop();
+    if(deadline.current!==null){clearTimeout(deadline.current);deadline.current=null;}
+    play();
+    if(!navigationLocked.current)cancelHold();
+  };
   const firstPress=unread?{
     accessibilityHint:'Hold for three seconds to open your gift.',
     delayLongPress:GIFT_HOLD_MS,
@@ -107,14 +118,13 @@ export function SurpriseWindowScreen() {
       if(!focused||!active||navigationLocked.current||pulse.current!==null)return;
       if(studio&&message===studio)void warmStudioReceipt(scope,studio.id,viewport.width,viewport.height,reduceMotion).catch(()=>{});
       setHolding(true);haptics.prepare();haptics.playAction(2);
+      deadline.current=setTimeout(finishHold,GIFT_HOLD_MS);
       pulse.current=setInterval(()=>haptics.playAction(2),200);
     },
+    onTouchEnd:()=>{if(!navigationLocked.current)cancelHold();},
+    onTouchCancel:cancelHold,
     onPressOut:()=>{if(!navigationLocked.current)cancelHold();},
-    onLongPress:()=>{
-      if(pulse.current===null)return;
-      play();
-      if(!navigationLocked.current)cancelHold();
-    },
+    onLongPress:finishHold,
     onAccessibilityTap:play,
   }:{onPress:play};
   const send=()=>{

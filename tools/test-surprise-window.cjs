@@ -85,7 +85,7 @@ function harness({height=844,width=390,id,messages=[],cachedPage={items:[],loade
   '@/lib/touch-note-runtime':{createLiveTouchHaptics:()=>({prepare(){},playAction(){},stop(){}})},
   './sweet-spot-unboxing':{ChargingGift:'Gift',GIFT_HOLD_MS:3000},
   './surprise-composer-ui':{SurpriseAction:'Action',SurpriseGiftbox:'Gift'},
- });
+ },timer.globals);
  const draw=()=>nodes(h.render(()=>SurpriseWindowScreen()));
  return {draw,pushes,backs,timer,foreground,data,h,applyMessages:rows=>{inbox=rows;},setVerified:value=>{verified=value;},setFocus:value=>{focused=value;},setStatus:value=>{showStatus=value;},equip:source=>{wallpaper={source,width:500,height:600};}};
 }
@@ -189,4 +189,15 @@ test('window expires at the server timestamp plus 24 hours for cached, opened an
  assert.equal(g.timer.timers.size,0);g.timer.advance(1001);g.foreground('active');assert.ok(!g.draw().some(n=>n.type==='Gift'));
  g.applyMessages([{...latest,id:'replacement',sent_at:new Date(cutoff).toISOString()},latest]);assert.ok(g.draw().some(n=>n.props.title==='Press to open'));
  g.h.unmount();
+});
+
+test('retained gift hold opens once without native longPress, and background cancels it',()=>{
+ const g=harness({messages:[latest]});
+ const box=()=>g.draw().find(n=>n.props.testID==='surprise-window-gift').props;
+ box().onPressIn();g.timer.advance(2900);g.foreground('background');g.timer.advance(200);
+ assert.equal(g.pushes.length,0);
+ g.foreground('active');const press=box();press.onPressIn();g.timer.advance(2999);
+ assert.equal(g.pushes.length,0);
+ g.timer.advance(1);press.onLongPress();press.onPressOut();
+ assert.equal(g.pushes.length,1);assert.equal(g.pushes[0].params.id,'latest');g.h.unmount();
 });

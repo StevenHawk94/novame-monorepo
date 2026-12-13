@@ -60,8 +60,11 @@ export const LiveTouchHeart=memo(function LiveTouchHeart({width,action,count,tim
   const [x,y,rotation,scaleX,scaleY]=pose.value;
   return [{translateX:width/2+x*size},{translateY:effectHeight/2+y*h},{scaleX},{scaleY},{rotate:rotation*Math.PI/180}];
  });
- // Follow the same center without distorting or enlarging the glyphs.
- const caption=useAnimatedStyle(()=>({transform:[{translateX:pose.value[0]*size},{translateY:pose.value[1]*h}]}));
+ // Squeeze has no translation. Mirror the complete heart pose on the native label.
+ const caption=useAnimatedStyle(()=>{
+  const [x,y,rotation,scaleX,scaleY]=pose.value;
+  return {transform:[{translateX:x*size},{translateY:y*h},{scaleX},{scaleY},{rotate:rotation+'deg'}]};
+ });
  const label=action===null?count:LIVE_TOUCH_ACTIONS[action];
  return <View pointerEvents="none" onLayout={onLayout} style={[styles.center,{height:effectHeight,marginTop:-effectHeight/2},mood!==undefined&&{top:'50%'}]}>
   <Canvas colorSpace="srgb" style={{width,height:effectHeight}}>
@@ -77,7 +80,7 @@ export const LiveTouchHeart=memo(function LiveTouchHeart({width,action,count,tim
   </Canvas>
   {label!==undefined&&<Animated.View style={[styles.heart,{width:size*.62,height:h},caption]}>
    <Text testID="touch-note-action" allowFontScaling={false} numberOfLines={1} adjustsFontSizeToFit
-    style={[styles.label,{fontSize:mood===undefined?width*.0445:size*(action===2 ? .127 : .16)-3},
+    style={[styles.label,{fontSize:mood===undefined?width*.0445:size*.127-3},
      mood===2&&{color:'#853450',textShadowColor:'#ffffff88'}]}>{label}</Text>
   </Animated.View>}
   <Canvas style={[styles.effects,{width,height:effectHeight}]}>{effectSlots.map(slot=>

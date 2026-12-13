@@ -30,6 +30,10 @@ try{
  await q("update couple_journal_pages set local_date=local_date-3 where id=$1",[legacyId]);
  check((await snapshot()).today.id===legacyId,'unfinished page remains current across days');
  const save=(user,page,body,expected,k=uuid())=>rpc('save_couple_journal_answer_v2',[user,page,body,expected,k,'pair-one']);
+ await db.exec(`create schema realtime;
+ create table signals(payload jsonb, event text, topic text, private boolean);
+ create function realtime.send(jsonb,text,text,boolean) returns void language sql as $$insert into signals values($1,$2,$3,$4)$$;`);
+ await db.exec(migration('20261213000388_journal_revision_signal'));
  const k=uuid(),complete=await save(B,legacyId,'Partner words',null,k);
  check(complete.page.completedAt&&complete.page.nextAvailableAt,'second saved answer completes and schedules once');
  check((await snapshot()).history.some(p=>p.id===legacyId),'complete page immediately in history');
@@ -37,6 +41,7 @@ try{
  const oldTime=complete.page.nextAvailableAt,version=complete.page.answers.find(a=>a.authorId===B).updatedAt;
  await save(B,legacyId,'Updated partner words',version);
  check((await save(B,legacyId,'Partner words',null,k)).page.answers.find(a=>a.authorId===B).body==='Updated partner words','old receipt replay never overwrites newer edit');
+ assert.deepEqual(await q('select * from signals'),[{payload:{},event:'burrow_changed',topic:'burrow:'+A,private:true}]);
  check((await snapshot()).today.nextAvailableAt===oldTime,'edit never delays rollover');
  check((await save(A,legacyId,'conflict',null)).error==='journal_conflict','multi-device version conflict protected');
  const attention=await rpc('couple_journal_attention_v2',[A]);check(attention.some(i=>i.kind==='answer')&&attention.some(i=>i.kind==='page'),'answer and new-page alerts separate');

@@ -16,16 +16,20 @@ async function uid(): Promise<string | null> {
   return sess.session?.user?.id ?? null;
 }
 
-export async function fetchDuoStatus(): Promise<DuoStatus> {
+export async function fetchDuoStatus(options?: { strict?: boolean }): Promise<DuoStatus> {
   const userId = await uid();
-  if (!userId) return { asOwner: null, asMember: null };
+  if (!userId) {
+    if (options?.strict) throw new Error('no_session');
+    return { asOwner: null, asMember: null };
+  }
   try {
     const data = await apiClient.get<{ success?: boolean; asOwner?: DuoStatus['asOwner']; asMember?: DuoStatus['asMember'] }>(
       `/api/duo/status?userId=${encodeURIComponent(userId)}`,
     );
-    if (!data.success) return { asOwner: null, asMember: null };
+    if (!data.success) throw new Error('duo_status_unavailable');
     return { asOwner: data.asOwner ?? null, asMember: data.asMember ?? null };
-  } catch {
+  } catch (error) {
+    if (options?.strict) throw error;
     return { asOwner: null, asMember: null };
   }
 }

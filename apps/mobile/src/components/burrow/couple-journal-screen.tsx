@@ -39,6 +39,13 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
   const paper=useRef<ScrollView>(null);
   const [keyboardVisible,setKeyboardVisible]=useState(false);
   const [paperHeight,setPaperHeight]=useState(0);
+  const [foreground,setForeground]=useState(AppState.currentState==='active');
+  const [partnerCard,setPartnerCard]=useState<{id:string;y:number;height:number}|null>(null);
+  const [paperOffset,setPaperOffset]=useState(0);
+  useEffect(()=>{
+    const listener=AppState.addEventListener('change',state=>setForeground(state==='active'));
+    return ()=>listener.remove();
+  },[]);
   const [cardY,setCardY]=useState(0);
   const [input,setInput]=useState({y:0,height:0});
   useEffect(()=>{
@@ -128,11 +135,15 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
     const timer=setInterval(()=>{if(AppState.currentState==='active')check();},30000);
     return()=>{sub.remove();clearInterval(timer);};},[focused,scope,load,data?.partner?.id,data?.pairAccessVerified]);
   // Only the displayed revision is read. History focus never reads Today.
-  useEffect(()=>{if(!focused||!data||!chosen||view==='history'||full||editor)return;
+  const partnerVisible=!!partnerCard&&partnerCard.id===chosen?.id&&partnerCard.y+72<paperOffset+paperHeight
+    &&partnerCard.y+partnerCard.height>paperOffset;
+  useEffect(()=>{if(!foreground||!focused||!data||!chosen||view==='history'||full||editor||leaving.current||
+      data.profile.id!==sessionUserId()||data.partner&&data.pairAccessVerified!==true)return;
+    if(view==='today'&&chosen.answers.some(a=>a.authorId===data.partner?.id)&&!partnerVisible)return;
     const ids=journalRenderedAttentionIds(data,chosen),revision=`${scope}:${chosen.id}:${chosen.answers.map(a=>`${a.id}:${a.updatedAt}`).join('|')}:${ids.join('|')}`;
     if(seen.current===revision)return;
     try{acknowledgeJournal(scope,chosen);markBurrowUpdatesSeen(data,'journal',ids);seen.current=revision;}catch{/* Keep unread if receipt persistence failed. */}
-  },[focused,data,chosen,view,scope,full,editor]);
+  },[foreground,partnerVisible,focused,data,chosen,view,scope,full,editor]);
   // Drafting and background saving never lock the page's native exit.
   usePageBackGesture(view!=='detail'&&!full);
   const back=useCallback(()=>{Keyboard.dismiss();if(full){setFull(null);return;}
@@ -164,7 +175,9 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
       Keyboard.dismiss();setEditor(null);setError('');showBurrowToast('Saved');
     }catch{setError('Could not keep this save. Your draft is still available; please try again.');}};
   const unread=new Set(data?unreadBurrowUpdateIds(data,'journal'):[]);
-  const unreadPage=(page:CoupleJournalPage)=>!!data&&journalRenderedAttentionIds(data,page).some(id=>unread.has(id));
+  const unreadPage=(page:CoupleJournalPage)=>!!data&&data.pairAccessVerified===true&&(
+    journalRenderedAttentionIds(data,page).some(id=>unread.has(id))||
+    (page.unread===true&&page.answers.some(a=>a.authorId===data.partner?.id)));
   const historyDot=!!data&&hasJournalHistoryReminder(data,pages.map(p=>p.id));
   const openHistory=()=>{listOffset.current=0;Keyboard.dismiss();setEditor(null);setView('history');if(data)dismissJournalHistoryReminder(data,pages.map(p=>p.id));};
   const card=(page:CoupleJournalPage,mine:boolean)=>{
@@ -174,7 +187,10 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
       || !!data.attention?.journal?.some(item => item.pageId === page.id && item.kind === 'answer'));
     const pending=mine?journalJobs().find(j=>j.pageId===page.id):null,name=person.display_name?.trim()||(mine?'You':'Your person');
     const draft=mine?readBurrowTextDraft(scope,page.id)??readBurrowTextDraft(scope,localJournalPageId(page.date)):null;
-    return <View key={person.id} style={styles.card} onLayout={mine?e=>setCardY(e.nativeEvent.layout.y):undefined}>
+    return <View key={page.id+':'+person.id} style={styles.card} onLayout={mine?e=>setCardY(e.nativeEvent.layout.y):e=>{
+      const {y,height}=e.nativeEvent.layout;
+      setPartnerCard({id:page.id,y,height});
+    }}>
       <View style={styles.cardHeading}><UserAvatar userId={person.id} name={name} avatarUrl={person.avatar_url} size={32}/><Text numberOfLines={1} style={styles.name}>{name}</Text>
         {view!=='detail'&&mine&&!!answer&&!editing&&<Pressable accessibilityRole="button" accessibilityLabel="Edit your answer" onPress={()=>void edit(page)} hitSlop={12}><Feather name="edit-2" size={19} color="#8B735B"/></Pressable>}</View>
       <View style={styles.rule}/>
@@ -200,7 +216,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
       pointerEvents="box-none" style={[styles.pageAndActions,layout.page]}>
     <ScrollView ref={paper} onLayout={e=>setPaperHeight(e.nativeEvent.layout.height)} testID="memories-paper-content" style={styles.paper}
       onScroll={({nativeEvent:e})=>{
-        if(view!=='history')return;
+        if(view!=='history'){setPaperOffset(e.contentOffset.y);return;}
         listOffset.current=e.contentOffset.y;
         if(e.contentOffset.y+e.layoutMeasurement.height+200>=e.contentSize.height&&snapshot?.hasMore&&!loadingMore&&moreRequested.current!==snapshot.nextBefore)void load(true);
       }} scrollEventThrottle={100}
@@ -214,6 +230,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
           <Text numberOfLines={2} style={styles.historyQuestion}>{page.question}</Text></Pressable>)}
         {!pages.length&&<Text testID="journal-history-empty" style={styles.empty}>No history yet</Text>}</>:chosen?<>
         <Text style={styles.marker}>PAGE {chosen.pageNumber} {view==='today'?' · TODAY':''}</Text>
+        {view==='today'&&unreadPage(chosen)&&!partnerVisible&&<View style={[styles.dot,{alignSelf:'center'}]} testID="journal-answer-unread"/>}
         <Text style={styles.heart}>♥</Text>
         <Text style={styles.question}>{chosen.question}</Text>{card(chosen,true)}{!chosen.private&&card(chosen,false)}
       </>:<Text style={styles.empty}>Your journal is preparing. You can go back at any time.</Text>}
@@ -232,7 +249,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
         </Pressable>
         {!chosen.private&&!keyboardVisible&&<Text pointerEvents="none" style={styles.footer}>After you both save your answers, a new page will be ready the next day.</Text>}</View>}
     </KeyboardAvoidingView>
-    <View pointerEvents="box-none" style={[styles.topBar,{top:insets.top+4}]}><BurrowBackButton accessibilityLabel="Back" onPress={back} style={[styles.backButton,Platform.OS==='android'&&styles.androidBack]}/><Text pointerEvents="none" style={styles.topTitle}>{view==='history'?'History':view==='detail'?chosen?.date:'Memories Room'}</Text>
+    <View pointerEvents="box-none" style={[styles.topBar,{top:insets.top+4}]}><BurrowBackButton accessibilityLabel="Back" onPress={back} style={[styles.backButton,Platform.OS==='android'&&styles.androidBack]}/><Text pointerEvents="none" style={styles.topTitle}>{view==='history'?'History':view==='detail'?chosen?.date:'Our Memories'}</Text>
       {view==='today'?<Pressable accessibilityRole="button" accessibilityLabel="Open journal history" style={styles.historyButton} onPress={openHistory}><Feather name="clock" size={26} color="#56303A"/>{historyDot&&<View style={[styles.dot,styles.historyDot]}/>}</Pressable>:<View/>}</View>
     {!!full&&<AppModal visible transparent animationType="fade" onRequestClose={()=>setFull(null)}>
       <View style={styles.modalBackdrop}><Pressable accessibilityRole="button" accessibilityLabel="Close full answer" onPress={()=>setFull(null)} style={StyleSheet.absoluteFillObject}/>

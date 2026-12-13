@@ -266,3 +266,13 @@ test('six playback colors include a light blue Dreamy halo',()=>{
  assert.equal(new Set(moods.map(m=>m.edge)).size,6);
  assert.equal(moods.find(m=>m.name==='Dreamy').edge,'#9bdcff');
 });
+
+test('both plans show the same first-use guide without an allowance footer',()=>{
+ const {touchNoteEntryCopyV7:copy}=load('apps/mobile/src/lib/touch-note-presentation.ts');
+ for(const plus of [true,false]){
+  const guide=copy(false,plus,true,'Jan 1');
+  assert.equal(guide.footer,'');
+  assert.equal(guide.body,'Choose a heart, then tap, rub, squeeze or bonk your plushie. Your partner can feel your touches through rhythmic vibration when they receive your note.');
+  assert.match(copy(true,plus,false,'Jan 1').body,plus?/Jan 1/:/60 seconds/);
+ }
+});

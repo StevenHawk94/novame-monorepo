@@ -176,10 +176,18 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
   try{await task();}catch(e){if(mounted.current)setError(messages[e instanceof Error?e.message:'']??'Couldn’t prepare these photos. Please try again.');}
   finally{busy.current=false;if(mounted.current){changed();work(false);}}
  },[changed]);
+ // No local dates means unknown until this relationship's list has arrived.
+ const [checkedDates,setCheckedDates]=useState(false);
  const sync=useCallback(async()=>{
   try{
    await syncGallery(s);
-   if(s.generation&&readArchive(s.owner).jobs.some(j=>j.generation===s.generation)){
+   const latest=readArchive(s.owner);
+   if(mounted.current){
+     // MMKV notifications may arrive after the list promise resolves.
+     setArchive(latest);
+     setCheckedDates(!latest.dates[s.generation]);
+   }
+   if(s.generation&&latest.jobs.some(j=>j.generation===s.generation)){
     await deliverBatch(s);await syncGallery(s);
    }
   }catch{/* Keep the local wall interactive; foreground and periodic refresh retry. */}
@@ -192,7 +200,7 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
   const listener=AppState.addEventListener('change',state=>{if(active&&state==='active')void sync();});
   return()=>{active=false;clearInterval(timer);listener.remove();};
  },[sync,offlineArchive,changed]));
- const setup=!!s.generation&&!archive.dates[s.generation];
+ const setup=!!s.generation&&!archive.dates[s.generation]&&(!peer||checkedDates)&&!offlineArchive&&!panel;
  const shown=setup?'setup':panel;
  const sources=useGallerySourcePhotos(s,peer,archive.openedAt?.[s.generation]);
  const wall:Piece[]=[...Object.values(archive.items),...Object.values(archive.personalRecaps??{}).map(p=>({...p,uri:localPhoto(s.owner,p)}))];
@@ -205,7 +213,7 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
      width:item.width||source.width,height:item.height||source.height,hidden:item.hidden||hidden};
  }
  const pieces=wall.map(p=>galleryPresentation(archive,p)).filter(p=>p.local&&!p.hidden&&!archive.hiddenSources?.[p.generation+':'+p.id]&&
-   !(p.source==='frame'&&archive.hiddenSources?.[p.generation+':frame-time:'+Date.parse(p.published)])&&(!setup||p.generation!==s.generation)).sort((a,b)=>a.taken===b.taken?
+   !(p.source==='frame'&&archive.hiddenSources?.[p.generation+':frame-time:'+Date.parse(p.published)])).sort((a,b)=>a.taken===b.taken?
    Number(!!occasion(b.taken,archive.dates[b.generation]))-Number(!!occasion(a.taken,archive.dates[a.generation]))||compareExhibits(a,b):compareExhibits(a,b));
  function savePhoto(patch:GalleryStyle & {day?:string}){
   if(!selected)return false;

@@ -133,10 +133,29 @@ test('keyboard reduces the fixed footer to Save and centers the actual input in 
 });
 test('narrow room scales question, answer, title and Save together',()=>{
  const small=harness({width:375}),large=harness({width:428});
- const sizes=h=>{const tree=h.render();return ['Current question','Save Answer','Memories Room','Write here...'].map(t=>{
+ const sizes=h=>{const tree=h.render();return ['Current question','Save Answer','Our Memories','Write here...'].map(t=>{
   const node=nodes(tree).find(n=>n.props.children===t);
   return Object.assign({},...[node.props.style].flat()).fontSize;
  });};
  const a=sizes(small),b=sizes(large);for(let i=0;i<a.length;i++)assert.ok(a[i]<b[i]);
  small.h.unmount();large.h.unmount();
+});
+
+test('an offscreen partner answer keeps its dot until the answer scrolls into view',()=>{
+ const s=harness({synced:true});
+ try {
+  s.snapshot.today.unread=true;
+  let tree=s.render();
+  const paper=nodes(tree).find(n=>n.props.testID==='memories-paper-content');
+  paper.props.onLayout({nativeEvent:{layout:{height:300}}});
+  const card=nodes(paper).find(n=>n.type==='View'&&n.props.onLayout&&nodes(n).includes(s.find(tree,'Read full answer')));
+  card.props.onLayout({nativeEvent:{layout:{y:420,height:180}}});
+  tree=s.render();
+  assert.ok(nodes(tree).some(n=>n.props.testID==='journal-answer-unread'));
+  assert.deepEqual(s.pageRead,[]);
+  paper.props.onScroll({nativeEvent:{contentOffset:{y:300}}});
+  tree=s.render();
+  assert.deepEqual(s.pageRead,['today']);
+  assert.ok(!nodes(tree).some(n=>n.props.testID==='journal-answer-unread'));
+ }finally{s.h.unmount();}
 });

@@ -96,7 +96,7 @@ function useRise(time:SharedValue<number>,delay:number,reduced:boolean){
     return {opacity,transform:[{translateY:(1-opacity)*(delay===.6?8:11)}]};
   });
 }
-export function PlusWelcome({onDone}:{onDone:()=>void}){
+export function PlusWelcome({onDone,sharedBy}:{onDone:()=>void;sharedBy?:string}){
   const {width,height}=useAppViewport(),insets=useSafeAreaInsets();
   const unit=Math.min(width/360,height/640);
   const size=216*unit;
@@ -144,6 +144,10 @@ export function PlusWelcome({onDone}:{onDone:()=>void}){
         backgroundColor:'#ffc43d',justifyContent:'center',transform:[{scale:pressed?.975:1}]})}>
         <Text maxFontSizeMultiplier={1.2} style={[styles.copy,{fontSize:19*unit,fontFamily:bold}]}>Done</Text>
       </Pressable>
+      {sharedBy&&<Text numberOfLines={2} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}
+        style={[styles.copy,{marginTop:10,fontSize:14*unit,fontFamily:loaded?'WelcomeRegular':'Inter_400Regular'}]}>
+        You get PLUS access from {sharedBy}.
+      </Text>}
     </Animated.View>
     {!reduced&&<WelcomePaper width={width} height={height} time={time}/>}
   </View>;
