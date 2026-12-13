@@ -1,0 +1,752 @@
+[
+  {
+    "id": "LAUGH-01",
+    "category": "Make Them Laugh",
+    "text": "Unfortunately for you, I'm obsessed with you."
+  },
+  {
+    "id": "LAUGH-02",
+    "category": "Make Them Laugh",
+    "text": "My last brain cell is thinking about you."
+  },
+  {
+    "id": "LAUGH-03",
+    "category": "Make Them Laugh",
+    "text": "You're my favorite notification. Don't get cocky."
+  },
+  {
+    "id": "LAUGH-04",
+    "category": "Make Them Laugh",
+    "text": "I like you more than canceling plans."
+  },
+  {
+    "id": "LAUGH-05",
+    "category": "Make Them Laugh",
+    "text": "No thoughts. Just you. And maybe snacks."
+  },
+  {
+    "id": "LAUGH-06",
+    "category": "Make Them Laugh",
+    "text": "You stole my heart. The hoodie was extra."
+  },
+  {
+    "id": "LAUGH-07",
+    "category": "Make Them Laugh",
+    "text": "My screen time is up. You're the reason."
+  },
+  {
+    "id": "LAUGH-08",
+    "category": "Make Them Laugh",
+    "text": "I came. I saw. I got attached."
+  },
+  {
+    "id": "LAUGH-09",
+    "category": "Make Them Laugh",
+    "text": "I'd share my fries. That's legally love."
+  },
+  {
+    "id": "LAUGH-10",
+    "category": "Make Them Laugh",
+    "text": "You're the plot twist I keep yapping about."
+  },
+  {
+    "id": "LAUGH-11",
+    "category": "Make Them Laugh",
+    "text": "I'm being so normal about you. Allegedly."
+  },
+  {
+    "id": "LAUGH-12",
+    "category": "Make Them Laugh",
+    "text": "One kiss and suddenly I'm writing lore."
+  },
+  {
+    "id": "LAUGH-13",
+    "category": "Make Them Laugh",
+    "text": "Your daily delivery of unnecessary affection."
+  },
+  {
+    "id": "LAUGH-14",
+    "category": "Make Them Laugh",
+    "text": "I love you. Even in your buffering era."
+  },
+  {
+    "id": "LAUGH-15",
+    "category": "Make Them Laugh",
+    "text": "This is your reminder that I'm cute and yours."
+  },
+  {
+    "id": "LAUGH-16",
+    "category": "Make Them Laugh",
+    "text": "You + me + zero useful decisions."
+  },
+  {
+    "id": "LAUGH-17",
+    "category": "Make Them Laugh",
+    "text": "Relationship status: sending you this nonsense."
+  },
+  {
+    "id": "LAUGH-18",
+    "category": "Make Them Laugh",
+    "text": "I made you a meme. Basically a love letter."
+  },
+  {
+    "id": "LAUGH-19",
+    "category": "Make Them Laugh",
+    "text": "If loving you is cringe, I'm staying cringe."
+  },
+  {
+    "id": "LAUGH-20",
+    "category": "Make Them Laugh",
+    "text": "My type? Whatever you have going on."
+  },
+  {
+    "id": "LAUGH-21",
+    "category": "Make Them Laugh",
+    "text": "I was productive. I thought about you 47 times."
+  },
+  {
+    "id": "LAUGH-22",
+    "category": "Make Them Laugh",
+    "text": "Sorry for the spam. It's affection with Wi-Fi."
+  },
+  {
+    "id": "LAUGH-23",
+    "category": "Make Them Laugh",
+    "text": "Our shared brain cell says I love you."
+  },
+  {
+    "id": "LAUGH-24",
+    "category": "Make Them Laugh",
+    "text": "Me acting mysterious with your name in my bio."
+  },
+  {
+    "id": "LAUGH-25",
+    "category": "Make Them Laugh",
+    "text": "You make my heart do unscheduled activities."
+  },
+  {
+    "id": "LAUGH-26",
+    "category": "Make Them Laugh",
+    "text": "You're cute. I've reported this to the group chat."
+  },
+  {
+    "id": "LAUGH-27",
+    "category": "Make Them Laugh",
+    "text": "My love language is mildly inconveniencing you."
+  },
+  {
+    "id": "LAUGH-28",
+    "category": "Make Them Laugh",
+    "text": "This relationship is powered by snacks and bits."
+  },
+  {
+    "id": "LAUGH-29",
+    "category": "Make Them Laugh",
+    "text": "I'd pause my game for you. Once. Okay, twice."
+  },
+  {
+    "id": "LAUGH-30",
+    "category": "Make Them Laugh",
+    "text": "Another day of being your unpaid hype person."
+  },
+  {
+    "id": "MISS-01",
+    "category": "Miss You",
+    "text": "Missing you is my least favorite hobby."
+  },
+  {
+    "id": "MISS-02",
+    "category": "Miss You",
+    "text": "My bed has a you-shaped problem."
+  },
+  {
+    "id": "MISS-03",
+    "category": "Miss You",
+    "text": "Wish you were here doing absolutely nothing."
+  },
+  {
+    "id": "MISS-04",
+    "category": "Miss You",
+    "text": "The hug is loading. Please arrive."
+  },
+  {
+    "id": "MISS-05",
+    "category": "Miss You",
+    "text": "I miss your face. The rest of you too."
+  },
+  {
+    "id": "MISS-06",
+    "category": "Miss You",
+    "text": "Long distance. Extremely short patience."
+  },
+  {
+    "id": "MISS-07",
+    "category": "Miss You",
+    "text": "This would be better with your hand in mine."
+  },
+  {
+    "id": "MISS-08",
+    "category": "Miss You",
+    "text": "Current mood: teleport me to you."
+  },
+  {
+    "id": "MISS-09",
+    "category": "Miss You",
+    "text": "I saw something funny. Needed you immediately."
+  },
+  {
+    "id": "MISS-10",
+    "category": "Miss You",
+    "text": "My favorite place is wherever you are."
+  },
+  {
+    "id": "MISS-11",
+    "category": "Miss You",
+    "text": "I miss our boring little errands."
+  },
+  {
+    "id": "MISS-12",
+    "category": "Miss You",
+    "text": "Saving all my best hugs for you."
+  },
+  {
+    "id": "MISS-13",
+    "category": "Miss You",
+    "text": "You're not here and honestly? Bad design."
+  },
+  {
+    "id": "MISS-14",
+    "category": "Miss You",
+    "text": "I miss you in the tiny in-between moments."
+  },
+  {
+    "id": "MISS-15",
+    "category": "Miss You",
+    "text": "One more sleep closer to you."
+  },
+  {
+    "id": "MISS-16",
+    "category": "Miss You",
+    "text": "Sending a hug until I can deliver it myself."
+  },
+  {
+    "id": "MISS-17",
+    "category": "Miss You",
+    "text": "I want the real-life version of this chat."
+  },
+  {
+    "id": "MISS-18",
+    "category": "Miss You",
+    "text": "My camera roll is doing emotional support duty."
+  },
+  {
+    "id": "MISS-19",
+    "category": "Miss You",
+    "text": "I miss being in your personal space."
+  },
+  {
+    "id": "MISS-20",
+    "category": "Miss You",
+    "text": "Come back. My jokes need their target audience."
+  },
+  {
+    "id": "MISS-21",
+    "category": "Miss You",
+    "text": "You're far away. Still my favorite person."
+  },
+  {
+    "id": "MISS-22",
+    "category": "Miss You",
+    "text": "I have so much nothing to tell you in person."
+  },
+  {
+    "id": "MISS-23",
+    "category": "Miss You",
+    "text": "My day could use a side of you."
+  },
+  {
+    "id": "MISS-24",
+    "category": "Miss You",
+    "text": "Thinking of you. Again. Very original of me."
+  },
+  {
+    "id": "MISS-25",
+    "category": "Miss You",
+    "text": "I'd like to unsubscribe from missing you."
+  },
+  {
+    "id": "MISS-26",
+    "category": "Miss You",
+    "text": "The couch feels unnecessarily large without you."
+  },
+  {
+    "id": "MISS-27",
+    "category": "Miss You",
+    "text": "Missing you with my entire Wi-Fi connection."
+  },
+  {
+    "id": "MISS-28",
+    "category": "Miss You",
+    "text": "See you soon isn't soon enough."
+  },
+  {
+    "id": "MISS-29",
+    "category": "Miss You",
+    "text": "Same moon. Different pillows. Still us."
+  },
+  {
+    "id": "MISS-30",
+    "category": "Miss You",
+    "text": "Until the next hug, here's a little love."
+  },
+  {
+    "id": "FLIRT-01",
+    "category": "Flirt",
+    "text": "Still crushing on you. Kinda embarrassing."
+  },
+  {
+    "id": "FLIRT-02",
+    "category": "Flirt",
+    "text": "Come here. I have a very important kiss."
+  },
+  {
+    "id": "FLIRT-03",
+    "category": "Flirt",
+    "text": "You're dangerously good at being my type."
+  },
+  {
+    "id": "FLIRT-04",
+    "category": "Flirt",
+    "text": "I had plans. Then you looked like that."
+  },
+  {
+    "id": "FLIRT-05",
+    "category": "Flirt",
+    "text": "Respectfully, you look like my next distraction."
+  },
+  {
+    "id": "FLIRT-06",
+    "category": "Flirt",
+    "text": "You're my favorite reason to lose focus."
+  },
+  {
+    "id": "FLIRT-07",
+    "category": "Flirt",
+    "text": "Can I interest you in some us time?"
+  },
+  {
+    "id": "FLIRT-08",
+    "category": "Flirt",
+    "text": "I'd flirt, but you're already dating me. Anyway, hi."
+  },
+  {
+    "id": "FLIRT-09",
+    "category": "Flirt",
+    "text": "Your face. Big fan. Huge."
+  },
+  {
+    "id": "FLIRT-10",
+    "category": "Flirt",
+    "text": "The butterflies have renewed their lease."
+  },
+  {
+    "id": "FLIRT-11",
+    "category": "Flirt",
+    "text": "You. Me. One very unproductive evening."
+  },
+  {
+    "id": "FLIRT-12",
+    "category": "Flirt",
+    "text": "Consider this a formal request for a kiss."
+  },
+  {
+    "id": "FLIRT-13",
+    "category": "Flirt",
+    "text": "Is being this cute your full-time job?"
+  },
+  {
+    "id": "FLIRT-14",
+    "category": "Flirt",
+    "text": "My schedule just opened up for staring at you."
+  },
+  {
+    "id": "FLIRT-15",
+    "category": "Flirt",
+    "text": "You make eye contact feel like a plot point."
+  },
+  {
+    "id": "FLIRT-16",
+    "category": "Flirt",
+    "text": "Just checking: still ridiculously into you."
+  },
+  {
+    "id": "FLIRT-17",
+    "category": "Flirt",
+    "text": "Your daily reminder that I want you closer."
+  },
+  {
+    "id": "FLIRT-18",
+    "category": "Flirt",
+    "text": "I'd pick you in every room. Especially this one."
+  },
+  {
+    "id": "FLIRT-19",
+    "category": "Flirt",
+    "text": "Meet me where the kisses are."
+  },
+  {
+    "id": "FLIRT-20",
+    "category": "Flirt",
+    "text": "You look like trouble. My favorite kind."
+  },
+  {
+    "id": "FLIRT-21",
+    "category": "Flirt",
+    "text": "I have a crush on my own partner. Send help."
+  },
+  {
+    "id": "FLIRT-22",
+    "category": "Flirt",
+    "text": "I'd like to skip to the cuddling part."
+  },
+  {
+    "id": "FLIRT-23",
+    "category": "Flirt",
+    "text": "A kiss from you would fix my current situation."
+  },
+  {
+    "id": "FLIRT-24",
+    "category": "Flirt",
+    "text": "You make me forget the point of this sentence."
+  },
+  {
+    "id": "FLIRT-25",
+    "category": "Flirt",
+    "text": "Not to be dramatic, but come sit next to me."
+  },
+  {
+    "id": "FLIRT-26",
+    "category": "Flirt",
+    "text": "This is me shooting my shot. Again."
+  },
+  {
+    "id": "FLIRT-27",
+    "category": "Flirt",
+    "text": "All dressed up with you on my mind."
+  },
+  {
+    "id": "FLIRT-28",
+    "category": "Flirt",
+    "text": "You're the reason my flirting never retires."
+  },
+  {
+    "id": "FLIRT-29",
+    "category": "Flirt",
+    "text": "I volunteer as your next goodnight kiss."
+  },
+  {
+    "id": "FLIRT-30",
+    "category": "Flirt",
+    "text": "The chemistry is being a little loud today."
+  },
+  {
+    "id": "SWEET-01",
+    "category": "Sweet",
+    "text": "You're my favorite part of an ordinary day."
+  },
+  {
+    "id": "SWEET-02",
+    "category": "Sweet",
+    "text": "Life feels softer with you in it."
+  },
+  {
+    "id": "SWEET-03",
+    "category": "Sweet",
+    "text": "Still you. Still my favorite choice."
+  },
+  {
+    "id": "SWEET-04",
+    "category": "Sweet",
+    "text": "I like who I am when I'm with you."
+  },
+  {
+    "id": "SWEET-05",
+    "category": "Sweet",
+    "text": "Tiny reminder. Very big love."
+  },
+  {
+    "id": "SWEET-06",
+    "category": "Sweet",
+    "text": "You don't have to earn my affection today."
+  },
+  {
+    "id": "SWEET-07",
+    "category": "Sweet",
+    "text": "Even your low-battery days are welcome here."
+  },
+  {
+    "id": "SWEET-08",
+    "category": "Sweet",
+    "text": "Thank you for making the little things feel big."
+  },
+  {
+    "id": "SWEET-09",
+    "category": "Sweet",
+    "text": "I'm on your team. Even on the weird days."
+  },
+  {
+    "id": "SWEET-10",
+    "category": "Sweet",
+    "text": "I love our tiny, very specific little world."
+  },
+  {
+    "id": "SWEET-11",
+    "category": "Sweet",
+    "text": "You're my favorite person to be quiet with."
+  },
+  {
+    "id": "SWEET-12",
+    "category": "Sweet",
+    "text": "No big speech. Just really glad you're mine."
+  },
+  {
+    "id": "SWEET-13",
+    "category": "Sweet",
+    "text": "You make home feel like a person."
+  },
+  {
+    "id": "SWEET-14",
+    "category": "Sweet",
+    "text": "I notice the little things you do. I love them."
+  },
+  {
+    "id": "SWEET-15",
+    "category": "Sweet",
+    "text": "Same team. Soft landing. Always room for you."
+  },
+  {
+    "id": "SWEET-16",
+    "category": "Sweet",
+    "text": "I hope you feel as loved as you are."
+  },
+  {
+    "id": "SWEET-17",
+    "category": "Sweet",
+    "text": "You deserve a gentle day and a very long hug."
+  },
+  {
+    "id": "SWEET-18",
+    "category": "Sweet",
+    "text": "Thank you for being you around me."
+  },
+  {
+    "id": "SWEET-19",
+    "category": "Sweet",
+    "text": "The small moments with you are the whole point."
+  },
+  {
+    "id": "SWEET-20",
+    "category": "Sweet",
+    "text": "Whatever today was, you can exhale here."
+  },
+  {
+    "id": "SWEET-21",
+    "category": "Sweet",
+    "text": "You're not too much. You're my person."
+  },
+  {
+    "id": "SWEET-22",
+    "category": "Sweet",
+    "text": "I'm really happy we found each other."
+  },
+  {
+    "id": "SWEET-23",
+    "category": "Sweet",
+    "text": "You make regular Tuesday feel like something."
+  },
+  {
+    "id": "SWEET-24",
+    "category": "Sweet",
+    "text": "You + me + a life full of little things."
+  },
+  {
+    "id": "SWEET-25",
+    "category": "Sweet",
+    "text": "I love you in the middle of the mundane."
+  },
+  {
+    "id": "SWEET-26",
+    "category": "Sweet",
+    "text": "Here's a little love for your pocket."
+  },
+  {
+    "id": "SWEET-27",
+    "category": "Sweet",
+    "text": "I choose you, even before the coffee."
+  },
+  {
+    "id": "SWEET-28",
+    "category": "Sweet",
+    "text": "Thank you for making room for my weird."
+  },
+  {
+    "id": "SWEET-29",
+    "category": "Sweet",
+    "text": "You're loved. On purpose. A whole lot."
+  },
+  {
+    "id": "SWEET-30",
+    "category": "Sweet",
+    "text": "Nothing to celebrate. Just you. That's enough."
+  },
+  {
+    "id": "CHEER-01",
+    "category": "Celebrate",
+    "text": "You did the thing. I'm doing the happy dance."
+  },
+  {
+    "id": "CHEER-02",
+    "category": "Celebrate",
+    "text": "Your win. My entire personality today."
+  },
+  {
+    "id": "CHEER-03",
+    "category": "Celebrate",
+    "text": "Proud of you is an understatement."
+  },
+  {
+    "id": "CHEER-04",
+    "category": "Celebrate",
+    "text": "Main character moment. Fully deserved."
+  },
+  {
+    "id": "CHEER-05",
+    "category": "Celebrate",
+    "text": "That's my person. Yes, I'm bragging."
+  },
+  {
+    "id": "CHEER-06",
+    "category": "Celebrate",
+    "text": "Look at you making it happen."
+  },
+  {
+    "id": "CHEER-07",
+    "category": "Celebrate",
+    "text": "Small win? We're throwing a tiny parade."
+  },
+  {
+    "id": "CHEER-08",
+    "category": "Celebrate",
+    "text": "You showed up. That counts. I'm proud."
+  },
+  {
+    "id": "CHEER-09",
+    "category": "Celebrate",
+    "text": "New chapter. Same wildly supportive partner."
+  },
+  {
+    "id": "CHEER-10",
+    "category": "Celebrate",
+    "text": "Good luck today. Your fan club is seated."
+  },
+  {
+    "id": "CHEER-11",
+    "category": "Celebrate",
+    "text": "May your nerves be quiet and your luck be loud."
+  },
+  {
+    "id": "CHEER-12",
+    "category": "Celebrate",
+    "text": "Go do your thing. I'll be cheering obnoxiously."
+  },
+  {
+    "id": "CHEER-13",
+    "category": "Celebrate",
+    "text": "Sending good vibes and imaginary confetti."
+  },
+  {
+    "id": "CHEER-14",
+    "category": "Celebrate",
+    "text": "Manifesting a very you-shaped win."
+  },
+  {
+    "id": "CHEER-15",
+    "category": "Celebrate",
+    "text": "You got through it. Snacks are in order."
+  },
+  {
+    "id": "CHEER-16",
+    "category": "Celebrate",
+    "text": "Big day. Bigger faith in you."
+  },
+  {
+    "id": "CHEER-17",
+    "category": "Celebrate",
+    "text": "You worked for this. Please enjoy your moment."
+  },
+  {
+    "id": "CHEER-18",
+    "category": "Celebrate",
+    "text": "Achievement unlocked: making me proud again."
+  },
+  {
+    "id": "CHEER-19",
+    "category": "Celebrate",
+    "text": "Birthday behavior: let me spoil you."
+  },
+  {
+    "id": "CHEER-20",
+    "category": "Celebrate",
+    "text": "Happy birthday to my favorite human."
+  },
+  {
+    "id": "CHEER-21",
+    "category": "Celebrate",
+    "text": "Another year of you? Excellent news."
+  },
+  {
+    "id": "CHEER-22",
+    "category": "Celebrate",
+    "text": "Happy anniversary to my favorite plotline."
+  },
+  {
+    "id": "CHEER-23",
+    "category": "Celebrate",
+    "text": "Another lap around the sun. Still choosing you."
+  },
+  {
+    "id": "CHEER-24",
+    "category": "Celebrate",
+    "text": "Cheers to us and our beautifully weird little life."
+  },
+  {
+    "id": "CHEER-25",
+    "category": "Celebrate",
+    "text": "We made it another month. More kisses, please."
+  },
+  {
+    "id": "CHEER-26",
+    "category": "Celebrate",
+    "text": "New year. Same crush on you."
+  },
+  {
+    "id": "CHEER-27",
+    "category": "Celebrate",
+    "text": "Here's to more firsts and fewer long goodbyes."
+  },
+  {
+    "id": "CHEER-28",
+    "category": "Celebrate",
+    "text": "May your day be kind and your coffee behave."
+  },
+  {
+    "id": "CHEER-29",
+    "category": "Celebrate",
+    "text": "Wishing you a soft landing and a lucky little break."
+  },
+  {
+    "id": "CHEER-30",
+    "category": "Celebrate",
+    "text": "Whatever comes next, I'm cheering for you."
+  }
+]

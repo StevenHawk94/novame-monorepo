@@ -49,7 +49,7 @@ test('Quest banner is bundled, uncropped at 9:6, and joins a full-bleed solid #6
   const metadata=await sharp('apps/mobile/assets/burrow-webp/Quest-Page-Banner.webp').metadata();
   assert.equal(metadata.width/metadata.height,banner.props.style.aspectRatio,'layout matches the updated bundled artwork');
   const screen=fs.readFileSync('apps/mobile/src/components/burrow/burrow-screen.tsx','utf8');
-  assert.match(screen,/burrowFlatSurface\(section,adventureEntry\|\|adventureLogged\)/);
+  assert.match(screen,/burrowFlatSurface\(section,adventureLogged\)/);
   assert.equal(load('apps/mobile/src/lib/burrow-surface.ts').burrowFlatSurface('quests',false),'#6a321c');
   assert.match(screen,/section!=='quests'&&.*?<Image source=\{background\}/);
   assert.match(screen,/section==='quests'\?s\.mapContent:s\.content/);
@@ -252,7 +252,7 @@ test('card confetti uses one native clock, no blocking layer, cancels on unmount
     if(reduced) {assert.equal(tree,null);assert.equal(completed,1);assert.equal(motion.timings.length,0);}
     else {
       assert.equal(tree.props.pointerEvents,'none');assert.equal(tree.props.children.length,12);
-      assert.equal(tree.props.style.position,'absolute');assert.equal(motion.timings.length,1);
+      assert.equal(Object.assign({}, ...[tree.props.style].flat()).position,'absolute');assert.equal(motion.timings.length,1);
       motion.time.advance(849);assert.equal(completed,0);motion.time.advance(1);assert.equal(completed,1);
       h.unmount();motion.timings[0].complete(true);assert.equal(completed,1,'late native callbacks after detach are ignored');
     }

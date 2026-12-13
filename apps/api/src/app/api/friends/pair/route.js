@@ -58,6 +58,17 @@ export async function GET(request) {
     if (verified.id !== userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
     const supabase = serviceClient()
+    if (searchParams.get('view') === 'receipt') {
+      const expected = request.headers.get('x-burrow-pair-code')
+      if (expected !== null && !/^[A-Z0-9]{6}$/.test(expected))
+        return NextResponse.json({ error: 'invalid_request' }, { status: 400 })
+      const { data, error } = await supabase.rpc('read_pairing_receipt_v1', {
+        p_user_id: userId, p_expected_code: expected,
+      })
+      if (error?.code === 'PGRST202') return NextResponse.json({ error: 'unsupported' }, { status: 404 })
+      if (error) throw error
+      return NextResponse.json({ success: true, receipt: data }, { headers: { 'Cache-Control': 'private, no-store' } })
+    }
     const [{ data: row, error: pairError }, { data: viewer, error: viewerError }] = await Promise.all([
       supabase.from('pairings')
         .select('partner_user_id, relationship, relationship_since, created_at')

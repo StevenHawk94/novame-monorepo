@@ -1,7 +1,7 @@
 // Match the customer-facing Shop vocabulary, not internal storage names.
 export const SALES_CATEGORIES = {
   outfits: 'Outfits', wallpapers: 'Wallpapers', couple_dolls: 'Plushies',
-  cushions: 'Cushions', tables: 'Tables', rugs: 'Rugs', vases: 'Flowers',
+  cushions: 'Cushions', tables: 'Tables', rugs: 'Rugs', vases: 'Flowers', flower_vases: 'Vases',
   lamps: 'Floor Lamps', windows: 'Windows', cabinets: 'Cabinets',
   music_players: 'Music Players', frames: 'Photo Frames', dresser_plants: 'Kettles',
   light_strings: 'String Lights', ladders: 'Ladders', shelves: 'Floating Shelves',

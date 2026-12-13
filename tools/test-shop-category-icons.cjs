@@ -43,11 +43,11 @@ test('every WebP silhouette is centered by its own alpha bounds without stretchi
   }
 });
 
-test('all sixteen new WebPs are used, including wallpaper/shirt/kettle instead of generated or Home art', () => {
+test('all seventeen Shop WebPs are used, including the independent Vase icon', () => {
   const folder='apps/mobile/assets/burrow-webp/burrow-shop-icons';
   const expected=fs.readdirSync(folder).filter(file=>file.endsWith('.webp')).sort();
   const used=Object.values(icons.BURROW_SHOP_ICONS);
-  assert.equal(used.length,16);assert.deepEqual(used.map(file=>path.basename(file)).sort(),expected);
+  assert.equal(used.length,17);assert.deepEqual(used.map(file=>path.basename(file)).sort(),expected);
   const categories=load('apps/mobile/src/lib/burrow-shop-categories.ts',{'@novame/domain':{
     BURROW_DECOR_SHOP_CATEGORIES:['cushions','tables','rugs','vases','lamps','windows','cabinets','shelves','shelf_decor','music_players','frames','posters','couple_dolls','light_strings','ladders','dresser_plants']}});
   assert.deepEqual(Object.keys(icons.BURROW_SHOP_ICONS).sort(),[...categories.BURROW_SHOP_CATEGORIES].sort());
@@ -60,10 +60,10 @@ test('all sixteen new WebPs are used, including wallpaper/shirt/kettle instead o
   assert.ok(!shop.includes('home-selected.webp'));
   for (const asset of Object.values(icons.BURROW_SHOP_ICONS)) assert.ok(fs.existsSync(asset), asset);
 });
-test('Shop uses the exact requested sixteen category labels and order without changing catalog IDs',()=>{
+test('Shop keeps the original category order and adds Vases immediately after Flowers',()=>{
   const model=load('apps/mobile/src/lib/burrow-shop-categories.ts');
-  assert.deepEqual(Array.from(model.BURROW_SHOP_CATEGORIES),['outfits','wallpapers','couple_dolls','cushions','tables','rugs','vases','lamps','windows','cabinets','music_players','frames','dresser_plants','light_strings','ladders','shelves']);
-  assert.deepEqual(Array.from(model.BURROW_SHOP_CATEGORIES,model.burrowShopCategoryName),['Outfits','Wallpapers','Plushies','Cushions','Tables','Rugs','Flowers','Floor Lamps','Windows','Cabinets','Music Players','Photo Frames','Kettles','String Lights','Ladders','Floating Shelves']);
+  assert.deepEqual(Array.from(model.BURROW_SHOP_CATEGORIES),['outfits','wallpapers','couple_dolls','cushions','tables','rugs','vases','flower_vases','lamps','windows','cabinets','music_players','frames','light_strings','ladders','shelves']);
+  assert.deepEqual(Array.from(model.BURROW_SHOP_CATEGORIES,model.burrowShopCategoryName),['Outfits','Wallpapers','Plushies','Cushions','Tables','Rugs','Flowers','Vases','Floor Lamps','Windows','Cabinets','Music Players','Photo Frames','String Lights','Ladders','Floating Shelves']);
 });
 
 test('source dimensions and measured alpha bounds match the actual new assets',async()=>{

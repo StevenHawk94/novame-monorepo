@@ -1,16 +1,7 @@
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto');
-const current=require('../catalog/approvals/app130-version-capability-2026-11-03.json'),prior=require('../catalog/approvals/app129-version-capability-2026-11-02.json');
-const release=require('./surprise-head-catalog-test-utils.cjs')().release,sha=x=>crypto.createHash('sha256').update(x).digest('hex');
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const {assertHistoricalShopCapability}=require('./historical-shop-capability-test-utils.cjs');
 test('App 1.0.30 appends only the identical approved support set; product data, prior versions and native modules remain intact',()=>{
- const latest=require('../catalog/approvals/app131-version-capability-2026-11-04.json');assert.equal(latest.previousRelease,current.release);
- assert.equal(require('../apps/mobile/app.json').expo.version,latest.version);assert.equal(release.release,latest.release);assert.equal(current.previousRelease,prior.release);
- assert.equal(sha(require('./surprise-head-catalog-test-utils.cjs')().manifestBytes),current.manifestSha256);assert.equal(current.manifestSha256,prior.manifestSha256);
- assert.equal(sha(JSON.stringify(release.products)),current.productIndexSha256);assert.equal(current.productIndexSha256,prior.productIndexSha256);
- assert.equal(Object.keys(release.clients).length,current.clientVersions+1);assert.equal(release.clients[current.release].length,current.supportedItems);
- assert.deepEqual(release.clients[current.release],release.clients[current.previousRelease]);assert.equal(sha(JSON.stringify([...release.clients[current.release]].sort())),current.supportedSetSha256);
- const sql=fs.readFileSync('supabase/migrations/20261103000305_app130_shop_capability.sql','utf8');
- assert.doesNotMatch(sql,/publish_burrow_shop_catalog_v1|update\s+|delete\s+from|insert\s+into\s+(?!public\.burrow_shop_release_support)/i);
- assert.match(sql,/db51870b8dc3abdad5f51f41b9f368a4/);assert.match(sql,/pg_advisory_xact_lock/);
+ assertHistoricalShopCapability('1.0.30','20261103000305_app130_shop_capability.sql');
  for(const module of ['coin-haptics','monster-audio']){
   const config=require('../apps/mobile/modules/'+module+'/expo-module.config.json');assert.ok(config.apple.modules.length);assert.ok(config.android.modules.length);
  }

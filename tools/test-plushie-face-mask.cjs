@@ -3,7 +3,12 @@ const {load}=require('./lifecycle-test-utils.cjs'),{faceMask,generate}=require('
 const masks=require('../apps/mobile/src/lib/generated/plushie-face-masks.json');
 const lib=load('apps/mobile/src/lib/plushie-face-mask.ts',{'./generated/plushie-face-masks.json':masks});
 const file='apps/mobile/src/lib/burrow-art-assets.ts',imports=Object.fromEntries([...fs.readFileSync(file,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)].map(m=>[m[2],path.resolve(path.dirname(file),m[2])]));
-const toys=load(file,imports).BURROW_ART.couple_dolls;
+const art=load(file,imports);
+const toys=art.BURROW_ART.couple_dolls;
+test('an empty plushie slot stays empty while legacy portraits retain their first art ordinal',()=>{
+ assert.equal(art.burrowArtForItem(undefined,'couple_dolls'),null);
+ assert.equal(art.burrowArtFor('couple_dolls',1).name,'Pink Bunny');
+});
 const {plushieFacePaintBounds}=load('apps/mobile/src/lib/plushie-face-paint-bounds.ts',{'./generated/plushie-face-masks.json':require('../apps/mobile/src/lib/generated/plushie-face-masks.json')});
 const sharp=createRequire(createRequire(path.resolve('apps/api/package.json')).resolve('next/package.json'))('sharp');
 test('all 45 alpha-derived masks cover every existing face pixel and zero exterior transparent pixels',async()=>{
@@ -90,19 +95,34 @@ test('native mask clips only SVG primitives, keeps shared photo resolver and fin
  const crop=PlushieFaceMask({asset,sourceUri:'draft',imageRect:{x:-5,y:2,width:120,height:140}}).props.children[1].props.children.find(x=>x?.type==='SvgImage');
  assert.equal(crop.props.x,-5);assert.equal(crop.props.height,140);assert.equal(crop.props.href.uri,'draft');
  assert.notEqual(id,b.props.children[0].props.children.props.id);
+ assert.equal(lib.plushieFaceMask(asset).edgePath,'','the HD opening does not need a white seam overlay');
+ const styled=PlushieFaceMask({asset:{...asset,softFaceEdge:true},sourceUri:'draft',edgeOnly:true});
+ const feather=styled.props.children[3].props.children;
+ const contour=lib.plushieFaceMask(asset).featherPath;
+ assert.match(contour,/^M[^M]+z$/,'one exterior contour, not the rows used to fill the portrait');
+ assert.ok(feather.every(item=>item.props.d===contour&&item.props.fill==='none'));
 });
-test('Skia restores the original face clip before costume, then covers only the separately clipped white seam',()=>{
+test('Skia restores the original face clip before costume, then covers a white seam when present',async()=>{
  const ts=require('typescript'),vm=require('node:vm'),source=fs.readFileSync('apps/mobile/src/components/burrow/localized-toy.tsx','utf8');
  const ast=ts.createSourceFile('toy.tsx',source,ts.ScriptTarget.Latest,true,ts.ScriptKind.TSX);
  const fn=ast.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text==='composeTexture').getText(ast),calls=[];
  const canvas={clear(){},scale(){},save:()=>calls.push('save'),restore:()=>calls.push('restore'),clipPath:(_p,op)=>calls.push(['clip',op]),drawImageRect:()=>calls.push('face'),drawImage:()=>calls.push('costume')};
- const image={makeNonTextureImage(){return this;}},context={exports:{},plushieFaceMask:lib.plushieFaceMask,dollFaceBounds:a=>a.photoBounds,ClipOp:{Intersect:1},
+ const previous=require('../catalog/approvals/plushie-portrait-2026-11-08.json').rows.find(row=>row.title==='Super Hero');
+ const {data,info}=await sharp(`apps/admin/public/shop-art/${previous.sha256.slice(0,24)}.webp`).ensureAlpha().raw().toBuffer({resolveWithObject:true});
+ const legacyMask=faceMask(data,info.width,info.height,previous.afterArt.photoBounds);
+ assert.ok(legacyMask.edgePath,'exercise the original nonempty white seam');
+ const image={makeNonTextureImage(){return this;}},context={exports:{},plushieFaceMask:asset=>asset.legacy?legacyMask:lib.plushieFaceMask(asset),dollFaceBounds:a=>a.photoBounds,ClipOp:{Intersect:1},
   Skia:{Color:x=>x,Paint:()=>({}),Path:{MakeFromSVGString:d=>({offset:(x,y)=>calls.push(['offset',x,y])})},Surface:{Make:()=>({getCanvas:()=>canvas,flush(){},makeImageSnapshot:()=>image})}}};
  vm.runInNewContext(ts.transpileModule(fn+';exports.compose=composeTexture;',{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,context);
  const asset=toys.find(t=>t.name==='Super Hero');assert.equal(context.exports.compose({}, {width:()=>512,height:()=>512},asset,100),image);
  const offset=['offset',asset.photoBounds[0]+100,asset.photoBounds[1]+100];
- assert.deepEqual(calls,['save',offset,['clip',1],'face','restore','costume',
-  'save',offset,['clip',1],'face','restore']);
+ assert.deepEqual(calls,['save',offset,['clip',1],'face','restore','costume']);
+ calls.length=0;
+ const old={...previous.afterArt,legacy:true};
+ assert.equal(context.exports.compose({}, {width:()=>512,height:()=>512},old,100),image);
+ const legacyOffset=['offset',old.photoBounds[0]+100,old.photoBounds[1]+100];
+ assert.deepEqual(calls,['save',legacyOffset,['clip',1],'face','restore','costume',
+  'save',legacyOffset,['clip',1],'face','restore']);
 });
 
 test('synthetic white fringe remains covered without touching an exterior white accent',()=>{

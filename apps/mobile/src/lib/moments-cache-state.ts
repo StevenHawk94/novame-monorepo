@@ -14,6 +14,8 @@ export function createMomentsCache(deps: {
   defer(): Promise<void>;
   now?(): number;
   restore?(data:MajorUpdateBootstrap,version:string):HistoryPage|null;
+  archived?(data:MajorUpdateBootstrap,cursor:HistoryCursor):HistoryPage|null;
+  archive?(data:MajorUpdateBootstrap,rows:HistoryPage['rows']):void;
   restoreDisplay?(data:MajorUpdateBootstrap):HistoryPage|null;
   save?(data:MajorUpdateBootstrap,version:string,page:HistoryPage):void;
 }) {
@@ -40,10 +42,18 @@ export function createMomentsCache(deps: {
     const version=notificationContentVersion(data,'moments');
     if(!snapshot.page&&!more&&!manual&&!force){
       const restored=deps.restore?.(data,version);
+      const archive=deps.archived?.(data,null);
+      if(restored)deps.archive?.(data,restored.rows);
+      if(restored&&archive){
+        restored.rows=mergeHistory(archive.rows,restored.rows);
+        if(!restored.hasMore&&archive.hasMore){restored.hasMore=true;restored.next=archive.next;}
+      }
       if(restored){preparedRows=data.moments;preparedTimezone=data.profile.timezone_name;preparedVersion=version;
         publish({page:restored,loading:false,refreshing:false,error:false});return Promise.resolve();}
       const display=deps.restoreDisplay?.(data);
-      if(display)publish({page:display,loading:false,refreshing:false,error:false});
+      if(display)deps.archive?.(data,display.rows);
+      const local=archive&&display?{...display,rows:mergeHistory(archive.rows,display.rows)}:archive??display;
+      if(local)publish({page:local,loading:false,refreshing:false,error:false});
     }
     if (flight) {
       if (!more && (manual || readingRows !== data.moments || readingTimezone !== data.profile.timezone_name || readingVersion!==version)) followup = true;
@@ -55,6 +65,10 @@ export function createMomentsCache(deps: {
         && (deps.now?.()??Date.now())<retryAt))) return Promise.resolve();
     if (more && (!snapshot.page?.hasMore || !snapshot.page.next)) return Promise.resolve();
     const token = ++generation, cursor = more ? snapshot.page!.next : null, source = data.moments;
+    const local=deps.archived?.(data,cursor);
+    if(more&&local){
+      publish({...snapshot,page:{...local,rows:mergeHistory(snapshot.page?.rows??[],local.rows)}});
+    }
     attemptedRows = source;
     attemptedVersion=readingVersion=version;
     readingRows = source; readingTimezone = data.profile.timezone_name;
@@ -67,7 +81,11 @@ export function createMomentsCache(deps: {
         // A newer activity/version arrived while this read was running. Do
         // not commit an older head over it; the coalesced follow-up wins.
         if (desired?.moments !== source || desired.profile.timezone_name !== data.profile.timezone_name||notificationContentVersion(desired,'moments')!==version) { followup = true; return; }
-        const rows = more ? mergeHistory(snapshot.page?.rows??[], result.rows) : result.rows;
+        deps.archive?.(data,result.rows);
+        const retained=deps.archived?.(data,cursor);
+        const incoming=retained?mergeHistory(retained.rows,result.rows):result.rows;
+        if(!result.hasMore&&retained?.hasMore){result.hasMore=true;result.next=retained.next;}
+        const rows = more ? mergeHistory(snapshot.page?.rows??[], incoming) : incoming;
         // Preserve identities of unchanged cards, including their decoded art.
         const old = new Map(snapshot.page?.rows.map(row => [row.id, row])??[]);
         const shared = rows.map(row => { const before = old.get(row.id); return before && JSON.stringify(before)===JSON.stringify(row) ? before : row; });

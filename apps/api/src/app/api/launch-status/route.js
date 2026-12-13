@@ -27,7 +27,9 @@ export async function POST(request) {
     const user = token ? await verifyToken(token) : null
     if (!user) return reply({ success: true, forceUpdate, announcementStatus: 'unknown', announcement: null })
     const closed = Array.isArray(input.closedIds) ? input.closedIds.filter(id => typeof id === 'string' && id.length <= 100).slice(-500) : []
-    const announcement = await readUnreadAnnouncement(supabase, user.id, effectiveHasPlus, closed)
+    const announcement = await readUnreadAnnouncement(supabase, user.id, effectiveHasPlus, {
+      closedIds: closed, platform: input.platform, version: input.version,
+    })
     // Return only fields the launch card needs, not an admin row or media bytes.
     const fields = ['id', 'title', 'content', 'button_text', 'action_url', 'image_url', 'type', 'target_users', 'priority', 'start_at', 'end_at', 'created_at']
     return reply({ success: true, forceUpdate, userId: user.id, announcementStatus: 'checked',

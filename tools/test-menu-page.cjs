@@ -4,12 +4,12 @@ const jsx=(type,props)=>type==='Overlay'&&!props.visible?null:typeof type==='fun
 const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
 const text=tree=>nodes(tree).filter(node=>node.type==='Text').flatMap(node=>node.props.children).filter(value=>typeof value==='string');
 const partner={userId:'alex',displayName:'Alex',avatarUrl:'https://example.test/alex.webp',isDefaultAvatar:false};
-function harness({paired=false,cachedPaired=paired,initiatorId=null}={}){
+function harness({paired=false,cachedPaired=paired,restoringPair=false,initiatorId=null}={}){
   const h=hooks(),paths=[],calls=[],pairingReads=[],unpairs=[],pairingListeners=[],alerts=[];
   const saved=new Map();let failPreferenceWrite=false;
   const preferenceImports={'./storage':{storage:{getString:key=>saved.get(key),set:(key,value)=>{if(failPreferenceWrite)throw Error('full');saved.set(key,value);}}},'../shared/storage/keys':{kInteractionPreferences:{name:'prefs'}}};
   const preferences=load('apps/mobile/src/lib/interaction-preferences.ts',preferenceImports);
-  let pairInvalidated=false;
+  let pairInvalidated=restoringPair;
   let owner='me',epoch=1,data={profile:{id:'me'},partner:paired?{id:'alex',display_name:'Alex',avatar_url:partner.avatarUrl}:null};
   let cached={paired:cachedPaired,partner:cachedPaired?partner:null,pairedAt:'2026-10-13T20:00:00Z',initiatorId};
   const screen=load('apps/mobile/app/(main)/(modals)/me.tsx',{
@@ -33,6 +33,11 @@ function harness({paired=false,cachedPaired=paired,initiatorId=null}={}){
     '@/lib/me-stats':{getCachedMeStats:()=>({displayName:'Sam',avatarUrl:'default-1'}),fetchMeStats:async()=>{}},'@/lib/onboarding':{getBunnyName:()=>''},'@/lib/avatar':{resolveAvatarSource:url=>url},
     '@/lib/supabase':{supabase:{auth:{getSession:async()=>({data:{session:{user:{id:owner}}}})}}},
     '@/components/privacy/meta-privacy-provider':{useMetaPrivacy:()=>({applies:false})},
+    '@/components/ui/user-avatar':{UserAvatar:'UserAvatar'},
+    '@/components/notifications/notification-preferences-screen':{NotificationSetup:'NotificationSetup'},
+    '@/components/ui/feedback-pressable':{Pressable:'Button',Switch:'Switch'},
+    '@/lib/redeem-offer':{openOfficialRedeemCode:async()=>{}},
+    '@/components/me/profile-avatar-editor':{ProfileAvatarEditor:'ProfileAvatarEditor'},
     '@/lib/partner-pairing':{showPartnerPairing:()=>paths.push('/(main)/pair-partner')},
     '@/lib/burrow-store':{useBurrowSnapshot:()=>({data,pairInvalidated}),invalidateBurrowPair:()=>{calls.push('invalidate');data=null;pairInvalidated=true;},refreshBurrowAfterCurrent:async()=>calls.push('refresh')},
     '@/lib/session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>owner},
@@ -51,7 +56,7 @@ test('warm-paper Menu has editable self avatar, white rows and Redeem Code direc
   const h=harness();h.render();await flush();const tree=h.render(),all=nodes(tree);
   assert.ok(text(tree).includes('Sam'));assert.ok(text(tree).join('').includes('Version 1.0.24'));
   const rows=all.filter(node=>node.type==='Button'&&node.props.accessibilityLabel).map(node=>node.props.accessibilityLabel);
-  assert.deepEqual(rows.slice(rows.indexOf('Account Management')),['Account Management','Pair with My Partner','Get More Coins','Redeem Code','Connect Account','Rate Us on App Store','Report Bugs','Help Center']);
+  assert.deepEqual(rows.slice(rows.indexOf('Account Management')),['Account Management','Pair with My Partner','Get More Coins','Redeem Code','Connect Account','Love Burrow? Rate us','Help Center']);
   assert.equal(h.button('Close menu').props.style.backgroundColor,'#FFFFFF');
   assert.equal(all.find(node=>node.type==='Scroll').props.bounces,false);
   assert.equal(h.button('Edit profile'),undefined);
@@ -77,13 +82,15 @@ test('sound and haptics are peer rows directly below Help Center, with matching 
  }
  h.h.unmount();
 });
-test('self stays left, avatars delegate to the shared initiator palette, and Plus View opens paywall directly',()=>{
+test('self stays left, avatar colours stay stable as the pair role loads, and Plus View opens paywall directly',()=>{
  for(const initiatorId of ['me','alex']){
   const h=harness({paired:true,initiatorId}),avatars=nodes(h.render()).filter(n=>n.type==='UserAvatar');
   assert.equal(avatars[0].props.userId,'me');assert.equal(avatars[1].props.userId,'alex');
-  const avatar=load('apps/mobile/src/lib/avatar.ts');avatar.configureAvatarPair({id:'me'},{id:'alex'});avatar.configureAvatarPairRole('me','alex',initiatorId);
-  for(const node of avatars){assert.equal(node.props.fallbackBackgroundColor,undefined);assert.equal(node.props.fallbackTextColor,undefined);
-    assert.equal(avatar.initialAvatar(node.props.userId,node.props.name,node.props.otherUserId).backgroundColor,node.props.userId===initiatorId?'#FFC547':'#83513E');}
+  const avatar=load('apps/mobile/src/lib/avatar.ts');avatar.configureAvatarPair({id:'me'},{id:'alex'});
+  const colors=()=>avatars.map(({props})=>avatar.initialAvatar(props.userId,props.name,props.otherUserId).backgroundColor);
+  const before=colors();avatar.configureAvatarPairRole('me','alex',initiatorId);
+  assert.deepEqual(colors(),before);
+  for(const node of avatars){assert.equal(node.props.fallbackBackgroundColor,undefined);assert.equal(node.props.fallbackTextColor,undefined);}
   h.byText('View').props.onPress();assert.deepEqual(h.paths,['/(main)/(modals)/subscription-paywall']);h.h.unmount();
  }
 });
@@ -102,23 +109,39 @@ test('every unpaired row tap opens the existing shared invitation, never a frien
   assert.deepEqual(h.paths,['/(main)/pair-partner','/(main)/pair-partner']);assert.equal(h.unpairs.length,0);h.h.unmount();
 });
 test('confirmed bootstrap immediately shows My Paired despite stale unpaired cache; fresh detail supplies the actual pairing date',async()=>{
-  const h=harness({paired:true,cachedPaired:false});h.button('My Paired').props.onPress();
+  const h=harness({paired:true,cachedPaired:false});h.button('My Paired Partner').props.onPress();
   assert.ok(text(h.render()).includes('Status: Paired'));assert.ok(text(h.render()).includes('Alex'));assert.equal(h.paths.length,0);
   assert.equal(h.pairingReads[0].options.force,true);
   h.pairingReads[0].request.resolve({paired:true,partner,pairedAt:'2026-10-13T20:00:00Z'});await flush();
   assert.ok(text(h.render()).includes('October 13, 2026'));assert.ok(h.byText('Unpair'));h.h.unmount();
 });
-test('unpaired bootstrap overrides an obsolete paired cache and reopens the invitation',()=>{
-  const h=harness({paired:false,cachedPaired:true});assert.equal(h.button('My Paired'),undefined);h.button('Pair with My Partner').props.onPress();assert.equal(h.paths.at(-1),'/(main)/pair-partner');h.h.unmount();
+test('the first Menu render restores both identities without checking pairing on focus',async()=>{
+  const h=harness({paired:true,cachedPaired:false,restoringPair:true});
+  const avatars=()=>nodes(h.render()).filter(node=>node.type==='UserAvatar').map(node=>node.props);
+  assert.deepEqual(avatars().map(avatar=>avatar.userId),['me','alex']);
+  assert.equal(avatars()[1].avatarUrl,partner.avatarUrl);
+  assert.ok(h.button('My Paired Partner'));
+  await flush();
+  assert.equal(h.pairingReads.length,0);
+  assert.ok(!h.calls.includes('refresh'));
+  h.snapshot({profile:{id:'me'},partner:{id:'alex',display_name:'Alexandra',avatar_url:'new-photo'}});
+  assert.equal(avatars()[1].name,'Alexandra');
+  assert.equal(avatars()[1].avatarUrl,'new-photo');
+  h.remoteUnpair();
+  assert.deepEqual(avatars().map(avatar=>avatar.userId),['me']);
+  h.h.unmount();
 });
-function confirm(h){h.button('My Paired').props.onPress();h.byText('Unpair').props.onPress();const input=nodes(h.render()).find(node=>node.type==='Input');input.props.onChangeText('Confirm');return h.byText('Unpair').props.onPress;}
+test('unpaired bootstrap overrides an obsolete paired cache and reopens the invitation',()=>{
+  const h=harness({paired:false,cachedPaired:true});assert.equal(h.button('My Paired Partner'),undefined);h.button('Pair with My Partner').props.onPress();assert.equal(h.paths.at(-1),'/(main)/pair-partner');h.h.unmount();
+});
+function confirm(h){h.button('My Paired Partner').props.onPress();h.byText('Unpair').props.onPress();const input=nodes(h.render()).find(node=>node.type==='Input');input.props.onChangeText('Confirm');return h.byText('Unpair').props.onPress;}
 test('Unpair requires explicit typed confirmation; Cancel and a disabled submission never send DELETE',()=>{
-  const h=harness({paired:true});h.button('My Paired').props.onPress();h.byText('Unpair').props.onPress();const submit=h.byText('Unpair');assert.equal(submit.props.disabled,true);submit.props.onPress();assert.equal(h.unpairs.length,0);
+  const h=harness({paired:true});h.button('My Paired Partner').props.onPress();h.byText('Unpair').props.onPress();const submit=h.byText('Unpair');assert.equal(submit.props.disabled,true);submit.props.onPress();assert.equal(h.unpairs.length,0);
   h.byText('Cancel').props.onPress();assert.ok(text(h.render()).includes('Status: Paired'));h.h.unmount();
 });
 test('confirmed Unpair submits once, invalidates all shared snapshots, refreshes tier and immediately returns to unpaired row',async()=>{
   const h=harness({paired:true});const submit=confirm(h);submit();submit();assert.equal(h.unpairs.length,1);
-  h.unpairs[0].resolve(true);await flush();assert.ok(h.calls.includes('invalidate'));assert.ok(h.button('Pair with My Partner'));assert.equal(h.button('My Paired'),undefined);assert.equal(h.paths.length,0);
+  h.unpairs[0].resolve(true);await flush();assert.ok(h.calls.includes('invalidate'));assert.ok(h.button('Pair with My Partner'));assert.equal(h.button('My Paired Partner'),undefined);assert.equal(h.paths.length,0);
   assert.ok(h.calls.some(value=>Array.isArray(value)&&value[0]==='tier'&&value[1]==='me'&&value[2]?.force));h.h.unmount();
 });
 test('failed Unpair preserves partner details and permits retry without any snapshot invalidation',async()=>{
@@ -137,15 +160,15 @@ test('a remotely ended or changed pairing dismisses the old partner confirmation
   }
 });
 test('remote Unpair changes an already-open Menu immediately, even if bootstrap refresh is offline',()=>{
-  const h=harness({paired:true});h.button('My Paired').props.onPress();h.remoteUnpair();h.render();
-  assert.ok(h.button('Pair with My Partner'));assert.equal(h.button('My Paired'),undefined);
+  const h=harness({paired:true});h.button('My Paired Partner').props.onPress();h.remoteUnpair();h.render();
+  assert.ok(h.button('Pair with My Partner'));assert.equal(h.button('My Paired Partner'),undefined);
   assert.equal(nodes(h.render()).filter(node=>node.type==='Overlay'&&node.props.visible).length,0);
   h.button('Pair with My Partner').props.onPress();assert.equal(h.paths.at(-1),'/(main)/pair-partner');h.h.unmount();
 });
 test('both open Menus restore My Paired and the new date after pairing again, without old modal state',()=>{
   for(const person of [partner,{...partner,userId:'bob',displayName:'Bob'}])for(const device of ['initiator','recipient']){
-    const h=harness({paired:true});h.button('My Paired').props.onPress();h.remoteUnpair();h.render();h.rePair(person);
-    assert.equal(h.button('Pair with My Partner'),undefined,device);h.button('My Paired').props.onPress();
+    const h=harness({paired:true});h.button('My Paired Partner').props.onPress();h.remoteUnpair();h.render();h.rePair(person);
+    assert.equal(h.button('Pair with My Partner'),undefined,device);h.button('My Paired Partner').props.onPress();
     const copy=text(h.render());assert.ok(copy.includes(person.displayName));assert.ok(copy.includes('October 14, 2026'));
     assert.ok(!copy.includes('October 13, 2026'));assert.ok(copy.includes('Status: Paired'));h.h.unmount();
   }

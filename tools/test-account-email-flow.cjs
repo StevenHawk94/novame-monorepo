@@ -20,7 +20,7 @@ test('email binding verifies an email-change OTP and existing email restores its
   assert.match(source, /type: 'email_change'/);
   assert.match(source, /isAlreadyBoundError\(error\.message, error\.code\)/);
   assert.match(source, /options: \{ shouldCreateUser: false \}/);
-  assert.match(source, /verifyOtp\(\{ email, token, type: 'email' \}\)/);
+  assert.match(source, /type: mode === 'change' \? 'email_change' : 'email'/);
 });
 
 test('support email placeholder is explicitly left aligned', () => {

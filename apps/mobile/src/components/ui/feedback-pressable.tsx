@@ -1,6 +1,8 @@
-import { forwardRef, type ElementRef } from 'react';
+import { forwardRef, useContext, type ElementRef } from 'react';
 import { Alert as NativeAlert, Pressable as NativePressable, TouchableOpacity as NativeTouchableOpacity, Switch as NativeSwitch,
   type AlertButton, type PressableProps, type TouchableOpacityProps, type SwitchProps, type View } from 'react-native';
+import { NavigationContext } from '@react-navigation/native';
+import { canStartScreenPress } from '@/lib/screen-press';
 import { withSoftPress } from '@/lib/haptics';
 
 /** Same native host, ref, press state, hitSlop and layout. No extra View/recognizer.
@@ -8,20 +10,22 @@ import { withSoftPress } from '@/lib/haptics';
  * a cancelled scroll and a disabled control do not produce button feedback. */
 export const Pressable = forwardRef<View, PressableProps>(function FeedbackPressable(props, ref) {
   const {onPress,onPressIn,onLongPress,onAccessibilityTap,onAccessibilityAction,disabled,accessibilityState} = props;
-  const blocked = disabled === true || accessibilityState?.disabled === true;
+  const navigation = useContext(NavigationContext);
+  const allowed = () => !disabled && !accessibilityState?.disabled && canStartScreenPress(navigation);
   return <NativePressable {...props} ref={ref}
-    onPress={onPress ? event => { if (!blocked) return withSoftPress(() => onPress(event), event); } : undefined}
-    onPressIn={onPressIn ? event => { if (!blocked) return onPress ? onPressIn(event) : withSoftPress(() => onPressIn(event), event); } : undefined}
-    onLongPress={onLongPress ? event => { if (!blocked) return withSoftPress(() => onLongPress(event), event); } : undefined}
-    onAccessibilityTap={onAccessibilityTap ? () => { if (!blocked) return withSoftPress(onAccessibilityTap); } : undefined}
-    onAccessibilityAction={onAccessibilityAction ? event => { if (!blocked) return event.nativeEvent.actionName === 'activate'
+    onPress={onPress ? event => { if (allowed()) return withSoftPress(() => onPress(event), event); } : undefined}
+    onPressIn={onPressIn ? event => { if (allowed()) return onPress ? onPressIn(event) : withSoftPress(() => onPressIn(event), event); } : undefined}
+    onLongPress={onLongPress ? event => { if (allowed()) return withSoftPress(() => onLongPress(event), event); } : undefined}
+    onAccessibilityTap={onAccessibilityTap ? () => { if (allowed()) return withSoftPress(onAccessibilityTap); } : undefined}
+    onAccessibilityAction={onAccessibilityAction ? event => { if (allowed()) return event.nativeEvent.actionName === 'activate'
       ? withSoftPress(() => onAccessibilityAction(event), event) : onAccessibilityAction(event); } : undefined}/>;
 });
 
 export const TouchableOpacity = forwardRef<ElementRef<typeof NativeTouchableOpacity>, TouchableOpacityProps>(function FeedbackOpacity(props, ref) {
   const {onPress,disabled,accessibilityState} = props;
+  const navigation = useContext(NavigationContext);
   return <NativeTouchableOpacity {...props} ref={ref} onPress={onPress ? event => {
-    if (!disabled && !accessibilityState?.disabled) return withSoftPress(() => onPress(event), event);
+    if (!disabled && !accessibilityState?.disabled && canStartScreenPress(navigation)) return withSoftPress(() => onPress(event), event);
   } : undefined}/>;
 });
 

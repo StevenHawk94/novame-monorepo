@@ -1,5 +1,6 @@
 import { apiClient } from './api';
 import { Image as ExpoImage } from 'expo-image';
+import * as Application from 'expo-application';
 import { Platform } from 'react-native';
 import { enqueueR2Image, ensurePriorityR2Image } from './download-queue';
 import {storage} from './storage';
@@ -50,7 +51,7 @@ type GetResponse = {
 /**
  * Fetch the single highest-priority unread, in-window, tier-targeted
  * announcement for this user. The backend (/api/announcements GET) does ALL
- * filtering (is_active / start_at / end_at / target_users / already-read) and
+ * filtering (date window, tier, platform, version and already-read) and
  * returns at most one row, or null.
  *
  * Fail-silent: any network / auth / parse error returns null so a flaky
@@ -62,7 +63,8 @@ export async function fetchUnreadAnnouncement(
 ): Promise<Announcement | null> {
   try {
     await flushReads(userId);
-    const qs = new URLSearchParams({ userId });
+    const qs = new URLSearchParams({ userId, platform: Platform.OS });
+    if (Application.nativeApplicationVersion) qs.set('version', Application.nativeApplicationVersion);
     const data = await apiClient.get<GetResponse>(
       `/api/announcements?${qs.toString()}`,
     );

@@ -52,11 +52,11 @@ export function shopThumbnailSize(item:MajorUpdateCatalogItem,displaySize:number
 export function createShopThumbnailWarmer(thumbnail=Platform.OS==='android') {
   const worker=createShopArtWarmer();
   return {
-    warm(items:readonly MajorUpdateCatalogItem[],displaySize=74) {
+    warm(items:readonly MajorUpdateCatalogItem[],displaySize:number | ((item:MajorUpdateCatalogItem)=>number)=74) {
       worker.warm(items.flatMap(item => {
         const art = burrowArtForItem(item);
         return art ? [{ source: item.category === 'wallpapers' ? art.thumbnail ?? art.source : art.source,
-          size: thumbnail?shopThumbnailSize(item,displaySize):Math.max(art.width,art.height),thumbnail }] : [];
+          size: thumbnail?shopThumbnailSize(item,typeof displaySize==='function'?displaySize(item):displaySize):Math.max(art.width,art.height),thumbnail }] : [];
       }));
     },
     cancel:worker.cancel,

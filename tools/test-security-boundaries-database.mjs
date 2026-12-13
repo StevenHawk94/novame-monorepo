@@ -35,6 +35,21 @@ test('future active and verified grace grant, revocation removes both borrowed t
  await sub(A,{state:'grace_period'});assert.equal(await plus(B),true);
  await sub(A,{state:'revoked'});assert.equal(await plus(A),false);assert.equal(await plus(B),false);
 });
+test('same-owner Apple renewal, cancellation, lapse and resubscription reconcile without duplicate state',async()=>{
+ const end=milliseconds=>new Date(Date.now()+milliseconds).toISOString();
+ const first=end(60000),renewed=end(120000);
+ assert.equal((await sub(A,{periodEnd:first})).tier,'plus');
+ assert.equal((await sub(A,{transactionId:'23456790',periodEnd:renewed})).tier,'plus');
+ assert.equal((await sub(A,{state:'cancelled',transactionId:'23456790',periodEnd:renewed})).tier,'plus');
+ assert.equal((await q('select status from subscriptions where user_id=$1',[A]))[0].status,'cancelled');
+ const lapse=snapshot({state:'expired',transactionId:'23456790',periodEnd:end(-1000)});
+ assert.equal((await rpc('reconcile_store_subscription_v3',[A,lapse])).tier,'free');
+ assert.equal(await plus(),false);
+ assert.equal((await sub(A,{transactionId:'23456791',periodEnd:end(180000)})).tier,'plus');
+ assert.equal((await rpc('reconcile_store_subscription_v3',[A,lapse])).stale,true);
+ assert.equal(await plus(),true);
+ assert.equal((await q('select count(*)::int n from store_subscription_states where user_id=$1',[A]))[0].n,1);
+});
 test('receipt ownership and stale responses cannot overwrite latest authority',async()=>{
  const time=new Date();await sub(A,{observedAt:time.toISOString(),eventAt:time.toISOString()});
  assert.equal((await sub(B)).error,'purchase_account_conflict');

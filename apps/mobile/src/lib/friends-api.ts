@@ -232,6 +232,31 @@ export function fetchFriends(options?: { force?: boolean }): Promise<FriendsStat
   return request;
 }
 
+type ConfirmedPairReceipt = { partner: NonNullable<PairingStatus['partner']>; pairVersion: string };
+
+/** Authenticated relationship only, never prepares rooms or shared benefits. */
+export async function readConfirmedPair(owner: string, code?: string): Promise<ConfirmedPairReceipt | null | undefined> {
+  const epoch = sessionEpoch();
+  if (owner !== sessionUserId()) return null;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 2_500);
+  try {
+    const result = await apiClient.get<{success?: boolean; receipt?: ConfirmedPairReceipt | null}>(
+      `/api/friends/pair?userId=${encodeURIComponent(owner)}&view=receipt`,
+      { signal: controller.signal, ...(code ? { headers: {'X-Burrow-Pair-Code': code} } : {}) },
+    );
+    if (controller.signal.aborted || epoch !== sessionEpoch() || owner !== sessionUserId()) return null;
+    if (result.success && !('receipt' in result)) return undefined; // Legacy endpoint ignored the view.
+    const receipt = result.receipt;
+    return !controller.signal.aborted && epoch === sessionEpoch() && owner === sessionUserId() && result.success
+      && receipt?.partner?.userId && /^[a-f0-9]{32}$/.test(receipt.pairVersion) ? receipt : null;
+  } catch (error) {
+    return !controller.signal.aborted && epoch === sessionEpoch() && owner === sessionUserId()
+      && (error as {status?:number}).status === 404 ? undefined : null;
+  }
+  finally { clearTimeout(timeout); }
+}
+
 export async function addFriend(
   code: string,
   opts?: { relationship?: string; relationshipSince?: string; deferRefresh?: boolean },
@@ -241,6 +266,15 @@ export async function addFriend(
   if (epoch !== sessionEpoch()) return { ok: false, error: 'no_session' };
   const userId = sess.session?.user?.id;
   if (!userId) return { ok: false, error: 'no_session' };
+  const store = import('./burrow-store').catch(() => null);
+  const scope = store.then(m => m?.burrowPairGeneration());
+  function adopt(partner: NonNullable<PairingStatus['partner']>, pairVersion: string,
+    adventureTeam?: import('./cooperative-adventure').AdventureTeamState) {
+    void Promise.all([store, scope]).then(([module, generation]) => {
+      if (module && generation === module.burrowPairGeneration() && epoch === sessionEpoch() && userId === sessionUserId())
+        module.confirmBurrowPair(userId!, partner, pairVersion, adventureTeam);
+    }).catch(() => {});
+  }
   try {
     const data = await apiClient.post<{
       success?: boolean;
@@ -251,18 +285,14 @@ export async function addFriend(
       adventureTeam?: import('./cooperative-adventure').AdventureTeamState;
     }>(
       '/api/friends/add',
-      { userId, code, relationship: opts?.relationship, relationshipSince: opts?.relationshipSince },
+      { userId, code, relationship: opts?.relationship, relationshipSince: opts?.relationshipSince, receiptVersion: 1 },
     );
     if (epoch !== sessionEpoch() || userId !== sessionUserId()) return { ok: false, error: 'no_session' };
     if (data.error) return { ok: false, error: data.error };
     if (!data.success) return { ok: false, error: 'network' };
     // Adopt only server-confirmed identity/version, never preview/code lookup
     // results or inferred Plus. Other room content still prepares normally.
-    if(data.partner&&data.pairVersion){
-      try{const {confirmBurrowPair}=await import('./burrow-store');
-        if(epoch===sessionEpoch()&&userId===sessionUserId())confirmBurrowPair(userId,data.partner,data.pairVersion,data.adventureTeam);
-      }catch{/* A confirmed pair remains successful even if local reconciliation fails. */}
-    }
+    if (data.partner && data.pairVersion) adopt(data.partner, data.pairVersion, data.adventureTeam);
     const refresh = Promise.all([
       fetchFriends({ force: true }).catch(() => null),
       fetchPairing({ force: true }).catch(() => null),
@@ -275,7 +305,16 @@ export async function addFriend(
     return { ok: true, pairedName: data.pairedName, partner: data.partner ?? null,...(data.pairVersion?{pairVersion:data.pairVersion}:{}) };
   } catch (err) {
     const e = (err as { body?: { error?: string } })?.body?.error;
-    return { ok: false, error: e || 'network' };
+    const status = (err as {status?: number})?.status;
+    if ((!status || status >= 500 || e === 'already_paired' || e === 'target_already_paired')
+        && epoch === sessionEpoch() && userId === sessionUserId()) {
+      const receipt = await readConfirmedPair(userId, code.trim().toUpperCase());
+      if (receipt && epoch === sessionEpoch() && userId === sessionUserId()) {
+        adopt(receipt.partner, receipt.pairVersion);
+        return { ok: true, ...receipt, pairedName: receipt.partner.displayName };
+      }
+    }
+    return { ok: false, error: status && status < 500 ? e || 'network' : 'unconfirmed' };
   }
 }
 

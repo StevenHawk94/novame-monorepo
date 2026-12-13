@@ -5,15 +5,17 @@ function apple(patch={}){
  const tx={bundleId:'com.novame.app',environment:'Production',productId:'novame.plus.monthly',type:'Auto-Renewable Subscription',
   originalTransactionId:'123',transactionId:'456',appAccountToken:a,expiresDate:Date.now()+86400000,signedDate:Date.now(),...patch};
  let status=1,expiry=Date.now()+172800000;
+ const renewal={originalTransactionId:'123',autoRenewStatus:1,signedDate:tx.signedDate};
  const sdk={Environment:{PRODUCTION:'Production',SANDBOX:'Sandbox'},Status:{ACTIVE:1,EXPIRED:2,BILLING_RETRY:3,BILLING_GRACE_PERIOD:4,REVOKED:5},
+  AutoRenewStatus:{OFF:0,ON:1},
   AppStoreServerAPIClient:class{},SignedDataVerifier:class{
    async verifyAndDecodeTransaction(){return tx}
-   async verifyAndDecodeRenewalInfo(){return {originalTransactionId:'123',gracePeriodExpiresDate:expiry}}
+   async verifyAndDecodeRenewalInfo(){return {...renewal,gracePeriodExpiresDate:expiry}}
   }};
  const m=load('apps/api/src/lib/apple-store-state.mjs',{'@apple/app-store-server-library':sdk},{Buffer,process:{env:{APPLE_APP_ID:'1'}},AbortSignal});
  const client={getAllSubscriptionStatuses:async()=>({bundleId:'com.novame.app',environment:'Production',appAppleId:1,data:[{lastTransactions:[
   {originalTransactionId:'123',status,signedTransactionInfo:'verified',signedRenewalInfo:'renewal'}]}]})};
- return {m,tx,client,status:v=>status=v,grace:v=>expiry=v,read:()=>m.currentAppleSubscription({...tx,expiresDate:Date.now()+86400000},a,client)};
+ return {m,tx,renewal,client,status:v=>status=v,grace:v=>expiry=v,read:()=>m.currentAppleSubscription({...tx},a,client)};
 }
 test('current Apple API state, not a historic signed expiration, decides Plus',async()=>{
  const h=apple();assert.equal((await h.read()).state,'active');h.status(2);assert.equal((await h.read()).state,'expired');
@@ -25,6 +27,51 @@ test('Apple snapshots fail closed on wrong account, incomplete expiry, unknown s
  await assert.rejects(apple({expiresDate:undefined}).read(),/incomplete_store_response/);
  const h=apple();h.status(999);await assert.rejects(h.read(),/incomplete_store_response/);
  h.client.getAllSubscriptionStatuses=async()=>({bundleId:'wrong'});await assert.rejects(h.read(),/store_app_mismatch/);
+});
+test('Apple reports first purchase, cancellation through the paid date, renewal, expiry and resubscription',async()=>{
+ const h=apple(),initial=await h.read();
+ assert.equal(initial.state,'active');
+ h.renewal.autoRenewStatus=0;
+ h.renewal.signedDate+=1000;
+ const cancelled=await h.read();
+ assert.equal(cancelled.state,'cancelled');
+ assert.equal(cancelled.periodEnd,initial.periodEnd);
+ assert.ok(cancelled.eventAt>initial.eventAt,'signed renewal changes order even when transaction is unchanged');
+ h.status(2);
+ h.tx.expiresDate=Date.now()-100;
+ assert.equal((await h.read()).state,'expired');
+ h.status(1);
+ h.renewal.autoRenewStatus=1;
+ h.tx.transactionId='789';
+ h.tx.expiresDate=Date.now()+120000;
+ assert.equal((await h.read()).state,'active');
+ h.tx.transactionId='987';
+ h.tx.expiresDate+=120000;
+ const renewed=await h.read();
+ assert.equal(renewed.credential,initial.credential);
+ assert.equal(renewed.transactionId,'987');
+ assert.equal(renewed.periodEnd,new Date(h.tx.expiresDate).toISOString());
+});
+test('Apple repeats an empty or missing-original lookup once using the verified current ID, without changing ownership',async()=>{
+ for(const missing of ['empty','4040010']){
+  const h=apple(),read=h.client.getAllSubscriptionStatuses,calls=[];
+  h.client.getAllSubscriptionStatuses=async id=>{
+   calls.push(id);
+   if(id==='456')return read();
+   if(missing==='4040010')throw Object.assign(Error('missing'),{apiError:4040010});
+   return {...await read(),data:[]};
+  };
+  assert.equal((await h.read()).credential,'123');
+  assert.deepEqual(calls,['123','456']);
+ }
+ const h=apple(),read=h.client.getAllSubscriptionStatuses,calls=[];
+ h.client.getAllSubscriptionStatuses=async id=>{
+  calls.push(id);
+  const snapshot=await read();
+  return {...snapshot,data:[...snapshot.data,...snapshot.data]};
+ };
+ await assert.rejects(h.read(),/subscription_state_unavailable/);
+ assert.deepEqual(calls,['123'],'ambiguous status must not fall through to any other subscription');
 });
 test('unbound Apple legacy receipts without account token cannot be claimed by first caller',async()=>{
  const h=apple();let bound=null;const db={from:()=>({select(){return this},eq(){return this},maybeSingle:async()=>({data:bound})})};
@@ -39,6 +86,23 @@ test('official Apple SignedDataVerifier rejects a fabricated JWS (no mock crypto
   const forged=Buffer.from(JSON.stringify({alg:'ES256',x5c:[]})).toString('base64url')+'.'+Buffer.from(JSON.stringify({environment:'Production',bundleId:'com.novame.app',productId:'novame.plus.monthly'})).toString('base64url')+'.forged';
   await assert.rejects(m.verifyAppleTransaction(forged),/invalid_store_signature/);
  }finally{if(prior==null)delete process.env.APPLE_APP_ID;else process.env.APPLE_APP_ID=prior;}
+});
+test('sandbox-only QA never uses the production Apple endpoint or commits a production subscription',async()=>{
+ const globals={process:{env:{BURROW_STORE_SANDBOX_ONLY:'true'}},Buffer,AbortSignal};
+ const apple=load('apps/api/src/lib/apple-store-state.mjs',{'@apple/app-store-server-library':{
+  Environment:{PRODUCTION:'Production',SANDBOX:'Sandbox'},AppStoreServerAPIClient:class{},
+ }},globals);
+ assert.throws(()=>apple.appleClient('Production'),/store_environment_mismatch/);
+ const snapshot=Buffer.from(JSON.stringify({environment:'Production'})).toString('base64url');
+ await assert.rejects(apple.verifyAppleTransaction('header.'+snapshot+'.signature'),/store_environment_mismatch/);
+ const {applyStoreSnapshot}=load('apps/api/src/lib/store-subscription-state.mjs',{'./apple-store-state.mjs':apple});
+ let writes=0;
+ const db={rpc:async()=>{writes++;return {data:{success:true}};}};
+ const paid={productId:'novame.plus.monthly',environment:'production'};
+ await assert.rejects(applyStoreSnapshot(db,a,paid),/store_environment_mismatch/);
+ assert.equal(writes,0);
+ assert.equal((await applyStoreSnapshot(db,a,{...paid,environment:'sandbox'})).success,true);
+ assert.equal(writes,1);
 });
 test('Google pending, unknown, on-hold and expired cannot be interpreted as purchased Plus',()=>{
  const {googleSubscriptionSnapshot:read}=load('apps/api/src/lib/store-subscription-state.mjs',{

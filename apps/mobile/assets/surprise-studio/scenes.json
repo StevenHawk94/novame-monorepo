@@ -1,0 +1,574 @@
+{
+  "backgrounds": [
+    {
+      "id": "BG-002",
+      "name": "Heart Wall",
+      "colors": [
+        "#8d2655",
+        "#d24b7b",
+        "#ffa4bb",
+        "#f57799"
+      ]
+    },
+    {
+      "id": "BG-003",
+      "name": "Question Cloud",
+      "colors": [
+        "#463574",
+        "#715ab2",
+        "#e4c1ff",
+        "#a494ff"
+      ]
+    },
+    {
+      "id": "BG-004",
+      "name": "Disco Check",
+      "colors": [
+        "#e76d5d",
+        "#f6cae5",
+        "#682d66",
+        "#f79d76"
+      ]
+    },
+    {
+      "id": "BG-006",
+      "name": "Confetti Pop",
+      "colors": [
+        "#4547a0",
+        "#faca4e",
+        "#ee7dbb",
+        "#a0e6c2"
+      ]
+    },
+    {
+      "id": "BG-008",
+      "name": "Sticker Rain",
+      "colors": [
+        "#683d87",
+        "#ed8abc",
+        "#ffc75b",
+        "#8cdfc4"
+      ]
+    },
+    {
+      "id": "BG-009",
+      "name": "Rainbow Hearts",
+      "colors": [
+        "#e43279",
+        "#f56f74",
+        "#fac45f",
+        "#38a96d",
+        "#4b87bb",
+        "#903d9b"
+      ]
+    },
+    {
+      "id": "BG-012",
+      "name": "Pixel Crush",
+      "colors": [
+        "#191326",
+        "#f859b0",
+        "#ac94ff",
+        "#fff1b7"
+      ]
+    },
+    {
+      "id": "BG-013",
+      "name": "Warp Check",
+      "colors": [
+        "#22202c",
+        "#d9f976",
+        "#a58cf7",
+        "#ff85bf"
+      ]
+    },
+    {
+      "id": "BG-014",
+      "name": "Y2K Sparkle",
+      "colors": [
+        "#34318a",
+        "#fb93d0",
+        "#d8ff98",
+        "#fff1d4"
+      ]
+    },
+    {
+      "id": "BG-017",
+      "name": "Delulu Daisies",
+      "colors": [
+        "#ff9dce",
+        "#fff4c2",
+        "#da4a99",
+        "#8b57ca"
+      ]
+    },
+    {
+      "id": "BG-018",
+      "name": "Side Eye",
+      "colors": [
+        "#b9e767",
+        "#f3ffc4",
+        "#29293c",
+        "#f18bba"
+      ]
+    },
+    {
+      "id": "BG-019",
+      "name": "LOL Stream",
+      "colors": [
+        "#24213e",
+        "#c4adff",
+        "#ff9ac7",
+        "#dcff91"
+      ]
+    },
+    {
+      "id": "BG-020",
+      "name": "Comic Burst",
+      "colors": [
+        "#ffcc47",
+        "#ff7759",
+        "#7a3ba7",
+        "#fff2c6"
+      ]
+    },
+    {
+      "id": "BG-021",
+      "name": "Silly Poop",
+      "colors": [
+        "#fff0b9",
+        "#81513d",
+        "#eaa191",
+        "#fff8dd"
+      ]
+    },
+    {
+      "id": "BG-022",
+      "name": "Kiss Print",
+      "colors": [
+        "#fce2df",
+        "#d63965",
+        "#f37d92",
+        "#9f1f55"
+      ]
+    },
+    {
+      "id": "BG-023",
+      "name": "Jelly Hearts",
+      "colors": [
+        "#ed779c",
+        "#ffd7ce",
+        "#ffedb2",
+        "#bc426f"
+      ]
+    },
+    {
+      "id": "BG-024",
+      "name": "Cosmic Crush",
+      "colors": [
+        "#21153e",
+        "#6c4c97",
+        "#d4b7ff",
+        "#ffe4a5"
+      ]
+    },
+    {
+      "id": "BG-025",
+      "name": "Cloud Nine",
+      "colors": [
+        "#87bbdf",
+        "#b8b9e7",
+        "#ffdacb",
+        "#fff3da"
+      ]
+    },
+    {
+      "id": "BG-026",
+      "name": "Groovy Bloom",
+      "colors": [
+        "#f6b846",
+        "#ed765e",
+        "#a7548c",
+        "#fff0ba"
+      ]
+    },
+    {
+      "id": "BG-027",
+      "name": "Gummy Check",
+      "colors": [
+        "#bbde75",
+        "#aa87c6",
+        "#f8ebc4",
+        "#ee92ad"
+      ]
+    },
+    {
+      "id": "BG-028",
+      "name": "Bubble Trouble",
+      "colors": [
+        "#70c9b1",
+        "#c3ead3",
+        "#f6bad0",
+        "#d5dcff"
+      ]
+    },
+    {
+      "id": "BG-031",
+      "name": "Dreamy Doodles",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-032",
+      "name": "Glitter Crush",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-033",
+      "name": "Rainbow Stardust",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-034",
+      "name": "Electric Bloom",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-035",
+      "name": "Pastel Daydream",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-036",
+      "name": "Pink Petal Party",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-037",
+      "name": "Strawberry Haze",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-038",
+      "name": "Soft Star Confetti",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-039",
+      "name": "Rainbow Star Tunnel",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-040",
+      "name": "Matcha Heart Glow",
+      "colors": [
+        "#e8dce9",
+        "#f8a3cb",
+        "#c6e7d3",
+        "#fff1b5"
+      ]
+    },
+    {
+      "id": "BG-041",
+      "name": "Ray Rush",
+      "colors": [
+        "#21244d",
+        "#b5a5ff",
+        "#e5ff99",
+        "#fff5d6"
+      ]
+    },
+    {
+      "id": "BG-042",
+      "name": "Heart Burst",
+      "colors": [
+        "#65284c",
+        "#ff73a5",
+        "#ffd2dd",
+        "#ffbc86"
+      ]
+    },
+    {
+      "id": "BG-043",
+      "name": "Star Burst",
+      "colors": [
+        "#294a93",
+        "#ffe780",
+        "#a4eddc",
+        "#ffacd4"
+      ]
+    },
+    {
+      "id": "BG-044",
+      "name": "Money Burst",
+      "colors": [
+        "#165c53",
+        "#9adc9f",
+        "#ffe28b",
+        "#d3f3ba"
+      ]
+    },
+    {
+      "id": "BG-046",
+      "name": "Pink Heart Haze",
+      "colors": [
+        "#dd2094",
+        "#ffd1eb",
+        "#ff83c9",
+        "#ff20b3"
+      ]
+    },
+    {
+      "id": "BG-047",
+      "name": "Pink Heart Bloom",
+      "colors": [
+        "#ff0050",
+        "#fc3d7c",
+        "#fc83a0",
+        "#f7dee1"
+      ]
+    },
+    {
+      "id": "BG-048",
+      "name": "Pink Check Slide",
+      "colors": [
+        "#fcd1e4",
+        "#fdfdfd",
+        "#fcd1e4",
+        "#fdfdfd"
+      ]
+    },
+    {
+      "id": "BG-049",
+      "name": "Lavender Fairy Dust",
+      "colors": [
+        "#815de1",
+        "#c7dfff",
+        "#ffb8e8",
+        "#fff0d7"
+      ]
+    },
+    {
+      "id": "BG-050",
+      "name": "Neon Star Drift",
+      "colors": [
+        "#0c0218",
+        "#72e8f0",
+        "#f178de",
+        "#bfa0ef"
+      ]
+    },
+    {
+      "id": "BG-051",
+      "name": "Violet Twinkle",
+      "colors": [
+        "#781985",
+        "#ffffff",
+        "#dba3dd",
+        "#aa68b7"
+      ]
+    },
+    {
+      "id": "BG-052",
+      "name": "Orange Arc Flow",
+      "colors": [
+        "#fe8300",
+        "#db0000",
+        "#fe8300",
+        "#db0000"
+      ]
+    },
+    {
+      "id": "BG-054",
+      "name": "Glossy Heart Parade",
+      "colors": [
+        "#fd81b4",
+        "#f433a0",
+        "#fdbad2",
+        "#fb90b7"
+      ]
+    },
+    {
+      "id": "BG-055",
+      "name": "Pink Petal Spin",
+      "colors": [
+        "#ffffff",
+        "#fed2f6",
+        "#ffffff",
+        "#fed2f6"
+      ]
+    },
+    {
+      "id": "BG-056",
+      "name": "Pink Light Rush",
+      "colors": [
+        "#ff1d78",
+        "#ffe894",
+        "#ffffff",
+        "#bc63ff"
+      ]
+    },
+    {
+      "id": "BG-062",
+      "name": "Neon Pink Flow",
+      "colors": [
+        "#f974bc",
+        "#f12a99",
+        "#fbd3e4",
+        "#ed41ae"
+      ]
+    },
+    {
+      "id": "BG-63",
+      "name": "Red Grid Glide",
+      "colors": [
+        "#e93636",
+        "#ffbd99",
+        "#e93636",
+        "#ffbd99"
+      ]
+    },
+    {
+      "id": "BG-64",
+      "name": "Orchid Stardust",
+      "colors": [
+        "#b752a5",
+        "#fff3ff",
+        "#eab1e6",
+        "#cf76bf"
+      ]
+    },
+    {
+      "id": "BG-65",
+      "name": "Rainbow Stripe Shine",
+      "colors": [
+        "#f000ac",
+        "#00e5bf",
+        "#f3ed00",
+        "#6b30e9"
+      ]
+    },
+    {
+      "id": "BG-66",
+      "name": "Pink Ripple Tunnel",
+      "colors": [
+        "#fd7ac8",
+        "#fc3490",
+        "#fd7ac8",
+        "#fc3490"
+      ]
+    },
+    {
+      "id": "BG-67",
+      "name": "Pastel Cloud Twinkle",
+      "colors": [
+        "#b8b2d9",
+        "#bcf2dd",
+        "#ffdbdb",
+        "#fff5ce"
+      ]
+    },
+    {
+      "id": "BG-68",
+      "name": "Coral Sparkle Bubbles",
+      "colors": [
+        "#f7416b",
+        "#ffffff",
+        "#ffcbd8",
+        "#f7416b"
+      ]
+    },
+    {
+      "id": "BG-069",
+      "name": "Disco Door Party",
+      "colors": [
+        "#dd83ed",
+        "#ff9c00",
+        "#0875ee",
+        "#ff372d"
+      ]
+    },
+    {
+      "id": "BG-070",
+      "name": "Pastel Heart Disco",
+      "colors": [
+        "#fddef6",
+        "#d2fcf0",
+        "#fdef91",
+        "#dafdc5"
+      ]
+    }
+  ],
+  "motions": [
+    "default",
+    "Corner Cuts",
+    "Three-Step Rise",
+    "Slow-Mo Dash",
+    "Forward Hops",
+    "Jump & Twist",
+    "Vertical Swap",
+    "Layer Exchange",
+    "Fan Out",
+    "V Formation",
+    "Grid Expand",
+    "Triangle Turn",
+    "Line to Column",
+    "Corner Chase",
+    "Four-Loop Trail",
+    "Radial Flip",
+    "Alternating Drift",
+    "Two-Step Trio",
+    "Double Nod",
+    "Shuffle Steps",
+    "Round Dance",
+    "Formation Dance",
+    "Dance Canon",
+    "Group Side-Eye",
+    "Avatar Drizzle",
+    "Avatar Cloudburst"
+  ]
+}

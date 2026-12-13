@@ -3,7 +3,7 @@ import { withDeadline } from './async-lifecycle';
 import { sessionEpoch } from './session-lifecycle';
 import type { MajorUpdateBootstrap } from './app-major-update-api';
 export type HistoryKind = 'moments' | 'memories';
-export type HistoryRow = (MajorUpdateBootstrap['moments'][number] | MajorUpdateBootstrap['memoryEntries'][number]) & { localDate: string; reference_id?: string; reference_type?: string; record?: {id:string;body:string;shared:boolean;version:number;items:{itemId:string;label:string;memory:string|null}[]}|null };
+export type HistoryRow = (MajorUpdateBootstrap['moments'][number] | MajorUpdateBootstrap['memoryEntries'][number]) & { localDate: string; reference_id?: string; reference_type?: string; record?: {mood?:string;photoId?:string;id:string;body:string;shared:boolean;version:number;items:{itemId:string;label:string;memory:string|null}[]}|null };
 export type HistoryCursor = { at: string; id: string } | null;
 export interface HistoryPage { rows: HistoryRow[]; next: HistoryCursor; hasMore: boolean; timezone: string }
 export async function fetchBurrowHistory(kind: HistoryKind, partner: string | undefined, next: HistoryCursor, date: string) {
@@ -20,6 +20,13 @@ export async function fetchBurrowHistory(kind: HistoryKind, partner: string | un
 export function mergeHistory(previous: HistoryRow[], next: HistoryRow[]) {
   const rows = new Map(previous.map(row => [row.id, row]));
   next.forEach(row => rows.set(row.id, row));
+  // Locally committed recaps use the record UUID until the server supplies the event UUID.
+  for(const row of rows.values()){
+    if('event_type' in row&&row.event_type==='adventure_record_saved'&&row.reference_id&&row.reference_id!==row.id){
+      const provisional=rows.get(row.reference_id);
+      if(provisional?.reference_id===row.reference_id)rows.delete(provisional.id);
+    }
+  }
   return [...rows.values()].sort((a,b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
 }
 export function historyDayLabel(date: string, today: string) {

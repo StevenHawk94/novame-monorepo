@@ -32,14 +32,14 @@ test('all 45 Shop/Decorate preview toys use the same clipped photo/placeholder a
  }
  h.unmount();
 });
-test('the screenshot BBQ Dad gaps are genuine transparent background; clipped geometry cannot paint them',async()=>{
+test('the Cowboy face gaps are genuine transparent background; clipped geometry cannot paint them',async()=>{
  const {faceMask}=require('./generate-plushie-face-masks.cjs'),{createRequire}=require('node:module');
  const sharp=createRequire(createRequire(path.resolve('apps/api/package.json')).resolve('next/package.json'))('sharp');
- const item=require('../catalog/burrow-shop-products.json').products.find(p=>p.id==='placeholder_couple_dolls_02');
+ const item=require('../catalog/burrow-shop-products.json').products.find(p=>p.id==='burrow_art_couple_dolls_07');
  const toy={...item.art,source:path.resolve('apps/mobile/assets',item.art.file)},{data,info}=await sharp(toy.source).ensureAlpha().raw().toBuffer({resolveWithObject:true});
  const shape=faceMask(data,info.width,info.height,toy.photoBounds);let oldLeak=0;
  const [l,t,r,b]=toy.photoBounds;for(let y=t;y<b;y++)for(let x=l;x<r;x++){
   const p=y*info.width+x;if(data[p*4+3]<16&&!shape.face[p]){oldLeak++;assert.equal(shape.mask[p],0);}
  }
- assert.equal(oldLeak,545,'the old rectangular camera fill covered these background pixels');
+ assert.equal(oldLeak,24,'the old rectangular camera fill covered these background pixels');
 });

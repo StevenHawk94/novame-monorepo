@@ -45,11 +45,14 @@ test('ScreenOverlay has no hidden native exit fade and unregisters on hide/unmou
       react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Modal:'Modal',Platform:{OS:platform},StyleSheet:{absoluteFill:{}},View:'View'},
       'react-native-screens':{FullWindowOverlay:'WindowOverlay'},'@/lib/overlay-presence':overlays,
     });
-    const render=visible=>h.render(()=>ScreenOverlay({visible,children:'dialog',onShow:()=>shown++}));
+    const render=(visible,backdropColor)=>h.render(()=>ScreenOverlay({visible,children:'dialog',onShow:()=>shown++,backdropColor}));
     assert.equal(render(false),null);assert.equal(overlays.isOverlayPresent(),false);
     let tree=render(true);assert.equal(overlays.isOverlayPresent(),true);
     assert.equal(tree.type,platform==='ios'?'WindowOverlay':'Modal');
     if(platform==='android') assert.equal(tree.props.animationType,'none');
+    assert.deepEqual(tree.props.children.props.children.props.style,{});
+    tree=render(true,'#7176bb');
+    assert.equal(tree.props.children.props.children.props.style[1].backgroundColor,'#7176bb');
     const show=platform==='ios'?tree.props.children.props.children.props.onLayout:tree.props.onShow;
     show();show();assert.equal(shown,1);
     const releaseNested=overlays.registerOverlay({});render(false);assert.equal(overlays.isOverlayPresent(),true);

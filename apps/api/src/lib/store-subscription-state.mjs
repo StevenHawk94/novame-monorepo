@@ -1,7 +1,8 @@
-import {STORE_PRODUCTS,storeFailure} from './apple-store-state.mjs'
+import {STORE_PRODUCTS,requireSandboxStoreEnvironment,storeFailure} from './apple-store-state.mjs'
 
 /** All subscription entry points commit a verified current snapshot here. */
 export async function applyStoreSnapshot(db,user,snapshot){
+ requireSandboxStoreEnvironment(snapshot.environment)
  if(!STORE_PRODUCTS[snapshot.productId])storeFailure('unsupported_product',400)
  const result=await db.rpc('reconcile_store_subscription_v3',{p_user:user,p_snapshot:snapshot})
  if(result.error)storeFailure('subscription_commit_pending')

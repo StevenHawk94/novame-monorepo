@@ -1,0 +1,60 @@
+# Touch Note 双机 QA
+
+使用一套独立的 Burrow QA API 和 Supabase。QA Supabase 需要已初始化的 Burrow schema（至少包含 Touch Note 331、333）、公开产品种子数据、可用的 Auth、私有 Realtime 和照片存储。QA 使用独立账号与数据，API 的 Supabase URL、Anon Key、Service Role Key 均指向 QA。先确认两套后端可以分别登录；新建的空 Supabase 项目还不能直接运行此流程。不要用根目录已链接的生产数据库执行本目录 SQL。
+
+## QA 管理员启用一次
+
+在确认项目为 QA 的 Supabase SQL Editor 执行：
+
+```sql
+alter database postgres set burrow.environment = 'qa';
+```
+
+再运行同目录的 [touch-note-unlimited.sql](touch-note-unlimited.sql)。脚本核对数据库级标记和各额度表达式，原子地启用 QA 开关。普通生产迁移流程不会读取这个目录。确认 QA 中的开关值：
+
+```sql
+select value from public.app_config where key = 'qa_touch_note_unlimited';
+```
+
+## 在已有手机开发版里测试
+
+在 `apps/mobile/scripts/.env.qa.local` 写入以下四项。旧工作区可将原有指向 QA 的 `apps/mobile/.env.development.local` 移到这里。该文件由 Git 忽略，仅在显式启动 QA 时加载。QA 公开密钥使用同一 Supabase 项目的 Publishable key，Service Role Key 只留在 QA API 服务端。
+
+```dotenv
+EXPO_PUBLIC_API_URL=https://burrow-api-qa.vercel.app
+EXPO_PUBLIC_SUPABASE_URL=https://gutuvsmuyxspgeaqgajh.supabase.co
+EXPO_PUBLIC_SUPABASE_ANON_KEY=填入QA项目的PublishableKey
+EXPO_PUBLIC_BURROW_SHOP_USE_CANDIDATE=1
+```
+
+停止当前 Metro（Ctrl+C），再启动：
+
+```zsh
+cd /Users/nihao/Desktop/Github/novame
+pnpm metro:qa
+```
+
+1. 两台已装开发版的手机重新连到这个 Metro，Reload。在 QA 环境创建两个新账号并配对。验收时用两个匹配码在 QA 的 `public.profiles` 查到账号，单凭新匹配码无法区分 QA 和正式环境。
+2. 两边各给自己的 Plushie 加一张测试照片，并打开 Touch Note 以登记实时能力。
+3. A 发完一条后，等上一条实时会话的 8 秒结算宽限结束，再发第二条。B 可测试实时接收、结束后回放及反向发送。所有 QA 配对自动适用。Free 每人仍只保留最新一条收到的记录，Plus 每人仍保留最新十条。
+4. 需要同时验收系统推送时，确认 QA API 的 Expo 推送权限可向两台测试开发包使用的项目投递，并且两台设备已在 QA 注册推送及开启 Touch Note 通知。本地数据库测试不验证系统投递。
+
+验证完后停止 QA Metro，运行 `pnpm metro:prod` 并在手机 Reload 连接正式环境。这个额度改动本身无需重建 App。
+
+## iOS 沙盒支付
+
+在独立的 Vercel 项目 `burrow-api-qa` 的 Production 环境配置 `BURROW_STORE_SANDBOX_ONLY=true`、`BURROW_COIN_PURCHASES_ENABLED=true` 和 `BURROW_COIN_PURCHASE_PLATFORMS=ios`。Apple 验单凭据 `APPLE_APP_ID`、`APPLE_IAP_KEY_ID`、`APPLE_IAP_ISSUER_ID` 和 `APPLE_IAP_PRIVATE_KEY` 通过 Vercel 服务端变量管理。部署候选应先验证 Apple Sandbox 鉴权、iOS 金币入口和正式环境凭据拒绝，再切换 QA 域名。
+
+如果 QA 通过只恢复 schema 初始化，在启用金币入口前执行 [coin-wallet-policy.sql](coin-wallet-policy.sql) 补齐入账策略。该脚本只在标记为 QA 的数据库运行，不会重置已有生效时间。其后新验证的沙盒金币会进入可消费的 QA 房间钱包；旧隔离交易仍不自动补发。
+
+手机继续使用连接 QA Metro 的开发包，用 Apple Sandbox 测试账号打开 StoreKit。验收金币时对照购买前后的 QA 钱包。验收 Monthly 和 Yearly 时分别使用允许购买该计划的 Sandbox 状态，以免把同一个订阅组的换档当成新激活。确认金币及订阅分别有服务端回执，再检查已到账金额及 Plus 权益。
+
+首次完成沙盒交易可能将该 QA 账号归入 Sandbox 经济域。若要在购买后继续互测 Surprise、Adventure 组队和共享 Plus，确保两个 QA 账号都通过沙盒交易进入同一经济域。QA 支付配置不会自动更改已有账号的经济域。
+
+## 在 QA 中恢复额度测试
+
+```sql
+update public.app_config set value = 'false' where key = 'qa_touch_note_unlimited';
+```
+
+下次刷新 Touch Note 时按原额度计算。QA 中已经发送的记录仍然计入原额度。将值改回 `true` 可再次启用不限次。

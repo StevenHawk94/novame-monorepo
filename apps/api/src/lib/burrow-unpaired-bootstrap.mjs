@@ -108,7 +108,7 @@ export async function unpairedBurrowBootstrap(db, userId) {
   let momentItems = []
   if (momentRecordIds.length) {
     const [records, items] = await Promise.all([
-      db.from('reflects').select('id,body').eq('user_id', userId).in('id', momentRecordIds),
+      db.from('reflects').select('id,body,adventure_journal_details(mood,photo_id)').eq('user_id', userId).in('id', momentRecordIds),
       db.from('reflect_items').select('reflect_id,item_id,match_label').eq('user_id', userId).in('reflect_id', momentRecordIds),
     ])
     momentRecords = requireRow(records) || []
@@ -157,7 +157,7 @@ export async function unpairedBurrowBootstrap(db, userId) {
     friends: requireRow(friends) || [], discoveries: requireRow(discoveries) || [], friendContent: [],
     moments: personalMoments.map(row => {
       const record = row.reference_type === 'reflect' ? momentRecords.find(item => item.id === row.reference_id) : null
-      return { ...row, record: record ? { id: record.id, body: record.body || '', shared: false, version: 0,
+      return { ...row, record: record ? { id: record.id, body: record.body || '', mood: record.adventure_journal_details?.mood, photoId: record.adventure_journal_details?.photo_id, shared: false, version: 0,
         items: momentItems.filter(item => item.reflect_id === record.id).map(item => ({
           itemId: item.item_id, label: item.match_label || item.item_id, memory: null,
         })) } : null }

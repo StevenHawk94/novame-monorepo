@@ -8,8 +8,10 @@
     "ios": "expo run:ios",
     "web": "expo start --web",
     "type-check": "tsc --noEmit",
-    "eas:build:ios": "node ../../tools/sync-shop-catalog.cjs --check && EAS_NO_VCS=1 eas build --platform ios --profile production",
-    "eas:build:android": "node ../../tools/sync-shop-catalog.cjs --check && EAS_NO_VCS=1 eas build --platform android --profile production"
+    "eas-build-pre-install": "node scripts/verify-shop-capability.cjs --eas-hook",
+    "eas-build-post-install": "node scripts/prune-limited-shop.cjs",
+    "eas:build:ios": "node ../../tools/sync-shop-catalog.cjs --check && node scripts/verify-shop-capability.cjs && EAS_PROJECT_ROOT=\"$(cd ../.. && pwd)\" EAS_NO_VCS=1 eas build --platform ios --profile production",
+    "eas:build:android": "node ../../tools/sync-shop-catalog.cjs --check && node scripts/verify-shop-capability.cjs && EAS_PROJECT_ROOT=\"$(cd ../.. && pwd)\" EAS_NO_VCS=1 eas build --platform android --profile production"
   },
   "dependencies": {
     "@bacons/apple-targets": "^5.0.0",
@@ -56,7 +58,6 @@
     "expo-status-bar": "~3.0.9",
     "expo-store-review": "~9.0.9",
     "expo-task-manager": "~14.0.9",
-    "expo-video": "~3.0.16",
     "expo-web-browser": "~15.0.11",
     "lottie-react-native": "~7.3.1",
     "react": "19.1.0",
@@ -71,6 +72,7 @@
     "react-native-screens": "~4.16.0",
     "react-native-svg": "15.12.1",
     "react-native-url-polyfill": "^3.0.0",
+    "react-native-webview": "13.15.0",
     "react-native-worklets": "0.5.1"
   },
   "devDependencies": {

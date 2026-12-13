@@ -25,6 +25,13 @@ const pages={
  'burrow-store':['apps/mobile/src/lib/burrow-store.ts'],
  '房间公共控制页':[base+'burrow/burrow-screen.tsx'],
 };
+// Development standards 1.159 supersedes these two sentences from the historical workbook.
+const updatedCopy = {
+ 'TXT-3099': { file: base+'burrow/quest-board.tsx', text: 'Recap Completed' },
+ 'TXT-1645': { file: base+'burrow/adventure-entry.tsx', text: 'Get Free Furniture Every Day' },
+ 'TXT-0351': { file: base+'auth/connect-account-view.tsx', text: 'To keep your data safe.' },
+ 'TXT-3902': { file: base+'auth/account-connection-dialogs.ts', text: 'We recommend you to connect an account to help your data safe and recoverable.' },
+};
 const originals=require('node:child_process').execFileSync('rg',['--files','apps/mobile/src','apps/mobile/app'],{encoding:'utf8'}).trim().split('\n').filter(p=>/tsx?$/.test(p));
 const strings=new Map(originals.map(file=>{const root=ts.createSourceFile(file,source(file),99,true),out=[];
  function visit(n){if(ts.isStringLiteral(n)||ts.isNoSubstitutionTemplateLiteral(n)||ts.isJsxText(n))out.push(norm(n.text));ts.forEachChild(n,visit);}visit(root);return[file,out];}));
@@ -34,7 +41,8 @@ test('all 101 annotated workbook rows are accounted for; blank/unreviewed sugges
  assert.equal(audit.sourceWorkbook.modified,false);assert.match(audit.sourceWorkbook.sha256,/^[a-f0-9]{64}$/);
 });
 for(const entry of audit.entries.filter(e=>e.status==='applied'&&!/[\u3400-\u9fff{}]/.test(e.decision)&&!['TXT-0705','TXT-3724','TXT-4352'].includes(e.id))){
- test(`${entry.sheet}!I${entry.row} (${entry.id}) uses the approved final sentence`,()=>{
+ const removedFooter=audit.touchV7Followup.removedFooters[entry.id];
+ test(`${entry.sheet}!I${entry.row} (${entry.id}) ${removedFooter?'keeps the retired history footer hidden':'uses the approved final sentence'}`,()=>{
   const originalRowPage={
    'TXT-0208':'设置菜单','TXT-0213':'设置菜单','TXT-0351':'绑定账号','TXT-0719':'照片查看与编辑','TXT-0721':'照片查看与编辑',
    'TXT-0816':'Plushie 收藏与购买','TXT-0842':'Touch Note 录制 / 播放 / 历史','TXT-0843':'Touch Note 录制 / 播放 / 历史',
@@ -44,8 +52,18 @@ for(const entry of audit.entries.filter(e=>e.status==='applied'&&!/[\u3400-\u9ff
    'TXT-3096':'Quests 任务与奖励','TXT-3099':'Quests 任务与奖励','TXT-3902':'Plus 支付与恢复','TXT-3938':'金币商店',
    'TXT-3968':'Plus 权益与方案','TXT-3991':'Plus 权益与方案','TXT-4056':'订阅支付回执','TXT-4094':'Moments 时间线','TXT-4399':'burrow-store','TXT-0632':'房间公共控制页',
   }[entry.id];
-  const candidates=originalRowPage==='Memories Room 问答与历史'?[base+'burrow/couple-journal-screen.tsx']:pages[originalRowPage]??originals;
-  const expected=audit.touchV4Followup?.overrides[entry.id]??audit.touchV3Followup?.overrides[entry.id]??(entry.id==='TXT-0719'?'Fit the face inside your plushie’s face opening.':entry.decision);
+  if(removedFooter){
+   for(const path of [...pages[originalRowPage],base+'burrow/touch-note-inbox.tsx']){
+    const copy=strings.get(path).join(' ');
+    for(const text of [removedFooter,entry.original,entry.decision,audit.touchV3Followup.overrides[entry.id]]){
+     assert.ok(!copy.includes(norm(text)),entry.id+' restored in '+path);
+    }
+   }
+   return;
+  }
+  const override=updatedCopy[entry.id];
+  const candidates=override?[override.file]:originalRowPage==='Memories Room 问答与历史'?[base+'burrow/couple-journal-screen.tsx']:pages[originalRowPage]??originals;
+  const expected=override?.text??audit.touchV4Followup?.overrides[entry.id]??audit.touchV3Followup?.overrides[entry.id]??(entry.id==='TXT-0719'?'Fit the face inside your plushie’s face opening.':entry.decision);
   assert.ok(candidates.some(p=>strings.get(p)?.includes(norm(expected))),entry.id+': '+expected);
  });
 }

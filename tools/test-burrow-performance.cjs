@@ -75,12 +75,12 @@ test('background cache serialization waits for idle, uses latest receipt and is 
 });
 
 test('locally acknowledged Save/Start survive silent stale reads until the real journey arrives',async()=>{
-  const h=harness();const initial=base();initial.localDate='2026-10-12';initial.readyRecordId=null;initial.activeAdventure=null;
+  const h=harness();const initial=base();initial.localDate=initial.serverNow.slice(0,10);initial.readyRecordId=null;initial.activeAdventure=null;
   h.setValue(initial);await h.api.refreshBurrow();
-  h.api.projectAdventureJournalLocally({owner:'me',scope:'me:partner:v1',localDate:'2026-10-12',recordId:'pending:job'});
+  h.api.projectAdventureJournalLocally({owner:'me',scope:'me:partner:v1',localDate:initial.localDate,recordId:'pending:job'});
   assert.equal(h.api.getBurrowSnapshot().data.readyRecordId,'pending:job');
   await h.api.refreshBurrow({silent:true});assert.equal(h.api.getBurrowSnapshot().data.readyRecordId,'pending:job');
-  h.api.projectAdventureJournalLocally({owner:'me',scope:'me:partner:v1',localDate:'2026-10-12',recordId:'pending:job',startedAt:initial.serverNow});
+  h.api.projectAdventureJournalLocally({owner:'me',scope:'me:partner:v1',localDate:initial.localDate,recordId:'pending:job',startedAt:initial.serverNow});
   await h.api.refreshBurrow({silent:true});assert.equal(h.api.getBurrowSnapshot().data.activeAdventure.status,'in_progress');
   const next={...initial,activeAdventure:{id:'real',status:'in_progress',started_at:initial.serverNow,ends_at:'2026-10-11T10:01:00Z'}};
   h.setValue(next);await h.api.refreshBurrow({silent:true});assert.equal(h.api.getBurrowSnapshot().data.activeAdventure.id,'real');
@@ -125,7 +125,7 @@ test('the start display receipt is scope-checked and immediately cached without 
 for(const hasPlus of [false,true])test(`a minimal ${hasPlus?'Plus':'Free'} start receipt unlocks the production countdown without waiting for display/bootstrap or reentry`,async()=>{
  const duration=load('apps/mobile/src/lib/adventure-duration.ts').adventureDurationMs(hasPlus);
  const display=ms=>new Date(ms).toISOString().slice(11,19);
- const h=harness(),initial=base();initial.hasPlus=hasPlus;initial.localDate='2026-10-12';initial.activeAdventure=null;initial.specialQuests=[];
+ const h=harness(),initial=base();initial.hasPlus=hasPlus;initial.localDate=initial.serverNow.slice(0,10);initial.activeAdventure=null;initial.specialQuests=[];
  const view=hooks(),jsx=(type,props,key)=>({type,props,key}),nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
  const screen=load('apps/mobile/src/components/burrow/adventure-progress-screen.tsx',{
   react:view.react,'react/jsx-runtime':{jsx,jsxs:jsx},
@@ -151,9 +151,13 @@ for(const hasPlus of [false,true])test(`a minimal ${hasPlus?'Plus':'Free'} start
  let painted=render(),route=painted.find(n=>n.type==='Route');assert.equal(route.key,firstRoute.key);assert.equal(route.props.pending,false);
  assert.equal(route.props.remaining,optimistic.props.remaining,'confirmation must not add seconds back to the visible counter');
  const remaining=()=>Date.parse(h.api.getBurrowSnapshot().data.activeAdventure.ends_at)-(Date.parse(first.data.serverNow)+h.api.burrowClock()-first.receivedAt);
- assert.equal(remaining(),duration);h.time.advance(1000);assert.equal(remaining(),duration-1000);
- painted=render();assert.ok(painted.some(n=>n.type==='Text'&&n.props.children===display(duration-2000)),'same mounted page ticks during silent half-speed correction');
- h.time.advance(1000);painted=render();assert.ok(painted.some(n=>n.type==='Text'&&n.props.children===display(duration-3000)));
+ // §10.2: the accepted deadline and the continuously ticking numeric display
+ // have independent anchors. Only path progress is smoothed between calibrations.
+ assert.equal(remaining(),duration);
+ painted=render();assert.ok(painted.some(n=>n.type==='Text'&&n.props.children===display(duration-2000)),'the receipt must not add time to the displayed digits');
+ h.time.advance(1000);assert.equal(remaining(),duration-1000);
+ painted=render();assert.ok(painted.some(n=>n.type==='Text'&&n.props.children===display(duration-3000)));
+ h.time.advance(1000);painted=render();assert.ok(painted.some(n=>n.type==='Text'&&n.props.children===display(duration-4000)));
  h.api.projectAdventureJournalLocally({...projection,adventureId:'real',endsAt});
  assert.equal(h.api.getBurrowSnapshot().data.activeAdventure.localStartPending,undefined);
  assert.equal(remaining(),duration-2000,'queue restoration must not restart the accepted deadline');
@@ -161,7 +165,7 @@ for(const hasPlus of [false,true])test(`a minimal ${hasPlus?'Plus':'Free'} start
  assert.equal(h.api.getBurrowSnapshot().data.activeAdventure.localStartPending,undefined,'an eventually consistent empty read cannot re-freeze a confirmed start');view.unmount();h.unmount();
 });
 test('restoring an older persisted real-id pending projection clears it when its accepted deadline is known',async()=>{
- const h=harness(),initial=base();initial.localDate='2026-10-12';
+ const h=harness(),initial=base();initial.localDate=initial.serverNow.slice(0,10);
  initial.activeAdventure={id:'real',status:'in_progress',started_at:initial.serverNow,ends_at:'2026-10-11T10:01:00Z',localStartPending:true};
  h.setValue(initial);await h.api.refreshBurrow();
  h.api.projectAdventureJournalLocally({owner:'me',scope:'me:partner:v1',localDate:initial.localDate,recordId:'record',startedAt:initial.serverNow,adventureId:'real',endsAt:initial.activeAdventure.ends_at});

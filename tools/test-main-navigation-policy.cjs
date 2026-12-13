@@ -21,12 +21,13 @@ function layout(platform='ios') {
     '@/lib/auth':{},'@/lib/onboarding':{},'@/lib/avatar-upload-queue':{},
   };
   imports['@/components/burrow/plushie-touch-sync-gate']={PlushieTouchSyncGate:'PlushieTouchSyncGate'};
+  imports['@/components/burrow/doodle-invitation-banner']={DoodleInvitationBanner:'DoodleInvitationBanner'};
   imports['@/components/burrow/burrow-toast-host']={BurrowToastHost:'BurrowToastHost'};
   // Components remain JSX nodes: this test inspects the real layout's options,
   // including per-route functions, without mounting cameras/session gates.
-  for(const [path,name] of [['rating/official-rating-gate','OfficialRatingGate'],['main/home-entry-gate','HomeEntryGate'],['burrow/burrow-environment-gate','BurrowEnvironmentGate'],
+  for(const [path,name] of [['paywall/plus-bonus-handoff','PlusBonusHandoff'],['rating/official-rating-gate','OfficialRatingGate'],['main/home-entry-gate','HomeEntryGate'],['burrow/burrow-environment-gate','BurrowEnvironmentGate'],
     ['ui/android-compact-typography','AndroidCompactTypographyProvider'],['main/android-page-back-boundary','AndroidPageBackBoundary'],['burrow/burrow-music','BurrowMusicGate'],
-    ['burrow/adventure-arrival-gate','AdventureArrivalGate'],['burrow/burrow-sync-gate','BurrowSyncGate'],['burrow/game-sync-gate','GameSyncGate'],['burrow/surprise-arrival-gate','SurpriseArrivalGate'],['burrow/burrow-page-entry-overlay','BurrowPageEntryOverlay']])
+    ['burrow/press-pass-gate','PressPassGate'],['burrow/gallery-receive-gate','GalleryReceiveGate'],['burrow/adventure-arrival-gate','AdventureArrivalGate'],['burrow/burrow-sync-gate','BurrowSyncGate'],['burrow/game-sync-gate','GameSyncGate'],['burrow/surprise-arrival-gate','SurpriseArrivalGate'],['burrow/burrow-page-entry-overlay','BurrowPageEntryOverlay']])
     imports[`@/components/${path}`]={[name]:name};
   const tree=load('apps/mobile/app/(main)/_layout.tsx',imports).default();
   const all=nodes(tree),stack=all.find(node=>node.type===imports['expo-router'].Stack);
@@ -42,7 +43,7 @@ test('all Android horizontal native hosts stay transparent, including every stat
   const value=options(name,{section,adventureFade});if(value.animation==='slide_from_right')assert.equal(value.contentStyle?.backgroundColor,'transparent',name+':'+section);
  }
  assert.equal(layout()('burrow-detail',{section:'affection'}).contentStyle.backgroundColor,'#EF8392');
- assert.equal(layout()('burrow-detail',{section:'adventure'}).contentStyle.backgroundColor,'#5c2c19');
+ assert.equal(layout()('burrow-detail',{section:'adventure'}).contentStyle.backgroundColor,'#5e2c1c');
  assert.equal(options('partner-connected').contentStyle.backgroundColor,'#572B1A','full-screen protected presentation is unchanged');
 });
 
@@ -182,4 +183,35 @@ test('native tab handoffs carry unique one-shot motion intent, not a second push
   api.dismissToRetainedTab('/(main)/(tabs)/collection');api.dismissToRetainedTab('/(main)/(tabs)/collection');
   assert.equal(calls[0].pathname,'/(main)/(tabs)/collection');
   assert.notEqual(calls[0].params.__tabHandoff,calls[1].params.__tabHandoff);
+});
+
+test('ordinary horizontal stacks use the installed stationary-underlay implementation on both platforms',()=>{
+  const root='apps/mobile/node_modules/react-native-screens/';
+  const read=file=>fs.readFileSync(root+file,'utf8');
+  const version=JSON.parse(read('package.json')).version;
+  const patch=require('../package.json').pnpm.patchedDependencies['react-native-screens@'+version];
+  assert.ok(patch&&fs.existsSync(patch),'update the native patch when upgrading screens');
+  assert.ok(fs.readFileSync('tools/verify-eas-release-archive.cjs','utf8').includes(patch));
+  for(const platform of ['ios','android']){
+    const options=layout(platform),defaults=options('future-unregistered-horizontal-page');
+    assert.equal(defaults.animation,'slide_from_right');
+    assert.equal(defaults.animationMatchesGesture,true);
+    assert.equal(defaults.fullScreenGestureEnabled,false);
+    for(const name of options.names){
+      const o=options(name);
+      assert.ok(['slide_from_right','none','fade','slide_from_bottom'].includes(o.animation),name+' must use the common horizontal policy or an explicit special presentation');
+      if(o.animation==='slide_from_right')assert.equal(o.animationMatchesGesture,true,name);
+    }
+  }
+  assert.match(read('ios/RNSConvert.mm'),/case Slide_from_right:\s*return RNSScreenStackAnimationStationaryUnderlay;/);
+  assert.match(read('ios/RNSScreen.mm'),/@"slide_from_right"\s*:\s*@\(RNSScreenStackAnimationStationaryUnderlay\)/);
+  const animator=read('ios/RNSScreenStackAnimator.mm');
+  assert.match(animator,/case RNSScreenStackAnimationStationaryUnderlay:\s*case RNSScreenStackAnimationSimplePush:/);
+  assert.match(animator,/belowViewWidth = stationary \? 0 :/);
+  const fragment=read('android/src/main/java/com/swmansion/rnscreens/utils/FragmentTransactionKt.kt');
+  assert.match(fragment,/SLIDE_FROM_RIGHT ->\s*this.setCustomAnimations\(\s*R.anim.rns_slide_in_from_right,\s*R.anim.rns_stationary_underlay,/);
+  assert.match(fragment,/SLIDE_FROM_RIGHT ->\s*this.setCustomAnimations\(\s*R.anim.rns_stationary_underlay,\s*R.anim.rns_slide_out_to_right,/);
+  const hold=read('android/src/main/res/base/anim/rns_stationary_underlay.xml');
+  assert.match(hold,/fromAlpha="1.0" android:toAlpha="1.0" android:duration="220"/);
+  assert.doesNotMatch(hold,/<translate|<scale/);
 });

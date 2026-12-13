@@ -1,0 +1,210 @@
+[
+  {
+    "id": "limited:holiday26:cushion",
+    "title": "Holly Cushion",
+    "category": "cushions",
+    "slot": "cushion",
+    "file": "05_12_cushion.webp",
+    "sha256": "946106432382aa383613c440be00c563560acd769c95e5e3dd389139ab95c701",
+    "width": 800,
+    "height": 400,
+    "bounds": [
+      50,
+      12,
+      750,
+      400
+    ]
+  },
+  {
+    "id": "limited:holiday26:light_string",
+    "title": "Lantern Garland",
+    "category": "light_strings",
+    "slot": "light_string",
+    "file": "05_11_light-string.webp",
+    "sha256": "9c9411af27ffaea19525c698cb7b40239b97b5274d6ed31003dd81dc641560f9",
+    "width": 625,
+    "height": 187,
+    "bounds": [
+      0,
+      24,
+      625,
+      153
+    ]
+  },
+  {
+    "id": "limited:holiday26:ladder",
+    "title": "Berry Ladder",
+    "category": "ladders",
+    "slot": "ladder",
+    "file": "05_07_ladder.webp",
+    "sha256": "35f32e8ec07ffa4046ed0133df41982f9962ebac1ddc440fa16370ec62e08757",
+    "width": 600,
+    "height": 600,
+    "bounds": [
+      120,
+      12,
+      500,
+      600
+    ]
+  },
+  {
+    "id": "limited:holiday26:shelf",
+    "title": "Cranberry Shelf",
+    "category": "shelves",
+    "slot": "shelf",
+    "file": "05_05_shelf.webp",
+    "sha256": "b99c9011777c396f517b6e52c34ffb1c385dfa01af63d26d9579651d911450cd",
+    "width": 625,
+    "height": 187,
+    "bounds": [
+      38,
+      41,
+      584,
+      166
+    ]
+  },
+  {
+    "id": "limited:holiday26:cabinet",
+    "title": "Evergreen Cabinet",
+    "category": "cabinets",
+    "slot": "cabinet",
+    "file": "05_03_cabinet.webp",
+    "sha256": "8c8d6eb37b7d8917d2f1e1c34a4cdf55313990833b59dedcb71d1fae5fd74676",
+    "width": 500,
+    "height": 330,
+    "bounds": [
+      6,
+      0,
+      492,
+      327
+    ]
+  },
+  {
+    "id": "limited:holiday26:rug",
+    "title": "Holiday Tartan",
+    "category": "rugs",
+    "slot": "rug",
+    "file": "05_01_rug.webp",
+    "sha256": "cd9e67bf388b198ae9f7d9086724a4f81326d80a8118540eb4ffdaf94e75fd56",
+    "width": 800,
+    "height": 150,
+    "bounds": [
+      41,
+      12,
+      765,
+      141
+    ]
+  },
+  {
+    "id": "limited:holiday26:table",
+    "title": "Starlight Table",
+    "category": "tables",
+    "slot": "table",
+    "file": "05_13_table.webp",
+    "sha256": "d15178e668d14ff86be19d4c841a11b27c5a753b4a55858d0c80efc9262d55ad",
+    "width": 500,
+    "height": 300,
+    "bounds": [
+      20,
+      0,
+      461,
+      286
+    ]
+  },
+  {
+    "id": "limited:holiday26:window",
+    "title": "Yuletide Window",
+    "category": "windows",
+    "slot": "window",
+    "file": "05_06_window.webp",
+    "sha256": "a7614f58ffa55844a11f3640e0e4f07d6881e032b142a4799d5580b1a84c88d6",
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      28,
+      61,
+      484,
+      512
+    ]
+  },
+  {
+    "id": "limited:holiday26:lamp",
+    "title": "Holly Floor Lamp",
+    "category": "lamps",
+    "slot": "lamp",
+    "file": "05_08_floor-lamp.webp",
+    "sha256": "19afac0104f20819840a4275d7582c1cc88e162e72d2b62ea75703ff0d62a053",
+    "width": 300,
+    "height": 600,
+    "bounds": [
+      30,
+      66,
+      274,
+      600
+    ]
+  },
+  {
+    "id": "limited:holiday26:frame",
+    "title": "Holiday Frame",
+    "category": "frames",
+    "slot": "frame",
+    "file": "05_09_photo-frame.webp",
+    "sha256": "136590102673a93be8e2dd2afb4a50df20b56fd785dcb268ef3bae211221d44d",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      91,
+      0,
+      413,
+      476
+    ]
+  },
+  {
+    "id": "limited:holiday26:music_player",
+    "title": "Fireside Radio",
+    "category": "music_players",
+    "slot": "music_player",
+    "file": "05_10_music-player.webp",
+    "sha256": "916c9099981bfb2ac3803456d75366c92b1c10bf0a76d3e899fd087613d306d2",
+    "width": 600,
+    "height": 600,
+    "bounds": [
+      25,
+      112,
+      577,
+      600
+    ]
+  },
+  {
+    "id": "limited:holiday26:vase",
+    "title": "Poinsettia Bouquet",
+    "category": "vases",
+    "slot": "vase",
+    "file": "Christmas_Flower.webp",
+    "sha256": "d8bf582c48bcbda7248d5cc07e57c4bb9e92702f2f192fe676adde895ce74175",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      71,
+      33,
+      461,
+      485
+    ]
+  },
+  {
+    "id": "limited:holiday26:flower_vase",
+    "title": "Holly Vase",
+    "category": "flower_vases",
+    "slot": "flower_vase",
+    "file": "Christmas_Vase.webp",
+    "sha256": "c35f5df3353f80abce6fbcafef49a13e5ff759bb72ead1bdeced48007c115bcb",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      42,
+      280,
+      345,
+      500
+    ]
+  }
+]

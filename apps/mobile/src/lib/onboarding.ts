@@ -10,6 +10,7 @@
  * the companion, later calls no-op. We clear the local choice after a
  * successful sync so a returning user doesn't re-send it.
  */
+import type { BunnyVariant } from './bunny-identity-model';
 import { apiClient } from './api';
 import { kOnboardingIntroSeen, kOnboardingState,kOnboardingAnnouncementPending } from '../shared/storage/keys';
 import { storage } from './storage';
@@ -33,6 +34,8 @@ export interface PendingOnboardingProfile {
 }
 
 interface OnboardingState {
+  bunnyChoice?: {variant:BunnyVariant;owner?:string};
+  starterChoice?: {toyId:string;tone:number|null;owner?:string};
   companionId?: CompanionId;
   /** Identity owning the durable onboarding-completion task. */
   companionSyncUserId?: string;
@@ -73,6 +76,55 @@ export function clearOnboardingAnnouncementPending(): void {
 /** Whether this phone has seen the onboarding intro. */
 export function hasSeenIntro(): boolean {
   return storage.getString(kOnboardingIntroSeen.name) === 'true';
+}
+
+/** A preauth draft from this guest must not be adopted by the account being restored. */
+export function retainPendingOnboardingOwner(userId: string): void {
+  const state = readState();
+  let changed = false;
+  if(state.bunnyChoice && !state.bunnyChoice.owner){
+    state.bunnyChoice.owner=userId;
+    changed=true;
+  }
+  if(state.starterChoice && !state.starterChoice.owner){
+    state.starterChoice.owner=userId;
+    changed=true;
+  }
+  if (state.companionId && !state.companionSyncUserId) {
+    state.companionSyncUserId = userId;
+    changed = true;
+  }
+  if (state.pendingProfile && !state.profileSyncUserId) {
+    state.profileSyncUserId = userId;
+    changed = true;
+  }
+  if (changed) writeState(state);
+}
+
+export function queueGuestStarter(toyId:string,tone:number|null) {
+  writeState({...readState(),starterChoice:{toyId,tone}});
+}
+export function queueGuestBunny(variant:BunnyVariant) {
+  writeState({...readState(),bunnyChoice:{variant}});
+}
+export function bindGuestSelections(user:string,anonymous:boolean) {
+  const state=readState(),choice=state.starterChoice;
+  const bunny=state.bunnyChoice;
+  if(bunny && (bunny.owner ? bunny.owner===user : anonymous)){
+    const {queueBunnySelection}=require('./bunny-identity') as typeof import('./bunny-identity');
+    queueBunnySelection(bunny.variant);
+    delete state.bunnyChoice;
+    writeState(state);
+  }
+  if(!choice || (choice.owner ? choice.owner!==user : !anonymous))return;
+  const {readStarter,writeStarter}=require('./onboarding-gifts') as typeof import('./onboarding-gifts');
+  if(!readStarter(user))writeStarter(user,{toyId:choice.toyId});
+  if(choice.tone!==null){
+    const {setPlushieSkinTone}=require('./plushie-appearance') as typeof import('./plushie-appearance');
+    setPlushieSkinTone(user,choice.tone);
+  }
+  delete state.starterChoice;
+  writeState(state);
 }
 
 /** Persist the current onboarding's default pet before we have a user_id. */

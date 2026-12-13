@@ -6,6 +6,7 @@ import RealUsersTab from './_components/RealUsersTab';
 import MarketingTab from './_components/MarketingTab';
 import BurrowContentTab from './_components/BurrowContentTab';
 import ShopPricingTab from './_components/ShopPricingTab';
+import ShopEventsTab from './_components/ShopEventsTab';
 import ShopSalesTab from './_components/ShopSalesTab';
 
 type TabId =
@@ -14,6 +15,7 @@ type TabId =
   | 'marketing'
   | 'burrow-content'
   | 'shop-pricing'
+  | 'shop-events'
   | 'shop-sales';
 
 const TABS: { id: TabId; icon: string; label: string }[] = [
@@ -21,7 +23,8 @@ const TABS: { id: TabId; icon: string; label: string }[] = [
   { id: 'real-users', icon: '👥', label: 'Real Users' },
   { id: 'marketing', icon: '📣', label: 'Marketing' },
   { id: 'burrow-content', icon: '🐰', label: 'Burrow Content' },
-  { id: 'shop-pricing', icon: '🥕', label: 'Shop, Games & Surprise' },
+  { id: 'shop-pricing', icon: '🥕', label: 'Shop, Games & Gifts' },
+  { id: 'shop-events', icon: '⭐', label: 'Limited Shop Events' },
   { id: 'shop-sales', icon: '🛍️', label: 'Shop Sales' },
 ];
 
@@ -62,6 +65,7 @@ export default function AdminDashboard() {
       {tab === 'marketing' && <MarketingTab />}
       {tab === 'burrow-content' && <BurrowContentTab />}
       {tab === 'shop-pricing' && <ShopPricingTab />}
+      {tab === 'shop-events' && <ShopEventsTab />}
       {tab === 'shop-sales' && <ShopSalesTab />}
     </>
   );

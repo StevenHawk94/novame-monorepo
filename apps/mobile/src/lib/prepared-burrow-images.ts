@@ -68,7 +68,16 @@ export async function prepareBurrowImage(source: Source, size = 1600,thumbnail=f
   if (cached && cached.size >= size) return cached.image;
   const active = pending.get(key);
   if (active) { await active; return prepareBurrowImage(source, size,thumbnail); }
-  const task = decodeNativeImage({ uri: base }, { maxWidth: size, maxHeight: size }).then(image => {
+  const decode=async()=>{
+    let uri=base;
+    if(base.startsWith('https://media.novameapp.com/burrow/limited-shop/')){
+      const {ensurePriorityR2Image}=require('./download-queue') as typeof import('./download-queue');
+      const cached=await ensurePriorityR2Image(base);
+      if(cached)uri=cached.startsWith('/')?'file://'+cached:cached;
+    }
+    return decodeNativeImage({uri},{maxWidth:size,maxHeight:size});
+  };
+  const task = decode().then(image => {
     ready.set(key, { image, size, pixels: image.width * image.height * image.scale ** 2 });
     trim(); return image;
   }).finally(() => { if (pending.get(key) === task) pending.delete(key); });

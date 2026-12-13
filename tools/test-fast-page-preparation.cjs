@@ -110,7 +110,7 @@ test('prepared Home handoff resolves on the actual commit, without waiting for f
 test('no synchronous shared-value reads remain in Home tap guard, and Moments focus does not fetch history',()=>{
  const source=fs.readFileSync(base+'use-home-pull-preview.ts','utf8'),guard=source.slice(source.indexOf('const guard='));assert.doesNotMatch(guard,/\.value/);
  const timeline=fs.readFileSync('apps/mobile/src/components/burrow/moments-timeline.tsx','utf8');assert.doesNotMatch(timeline,/fetchBurrowHistory|focused &&.*load\(/);
- assert.match(timeline,/if\(focused&&page\)markBurrowUpdatesSeen/);
+ assert.match(timeline,/if\(focused&&networkPage\)markBurrowUpdatesSeen/,'offline history alone cannot acknowledge newly received records');
  // The legacy app switch was removed previously. Current tab speculation is
  // idle-only and yields at real user intent, not a legacy feature flag.
  const tabs=fs.readFileSync('apps/mobile/src/components/main/bottom-tab-bar.tsx','utf8');

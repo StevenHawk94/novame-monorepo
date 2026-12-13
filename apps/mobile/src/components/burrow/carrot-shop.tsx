@@ -5,41 +5,41 @@ import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { Feather, MaterialCommunityIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { CARROT_PRODUCTS, prewarmCarrotPurchase, purchaseCarrots, useCarrotPurchase } from '@/lib/carrot-iap';
+import { CARROT_PRODUCTS, dismissPresentedCoinSuccess, clearMissingCoinPurchase, prewarmCarrotPurchase, purchaseCarrots, useCarrotPurchase, useCoinSalesStatus } from '@/lib/carrot-iap';
 import { coinStorePrices, loadCoinPrices } from '@/lib/coin-store-prices';
-import { initIAP, reconcileAvailablePurchases, isSubscriptionPurchaseBusy } from '@/lib/iap';
+import { checkPendingCoinPurchases, initIAP, isSubscriptionPurchaseBusy } from '@/lib/iap';
+import { withDeadline } from '@/lib/async-lifecycle';
+import { sessionEpoch } from '@/lib/session-lifecycle';
+import { storeFront } from '@/lib/storefront-state';
 import { haptics } from '@/lib/haptics';
 import { CoinPackArt } from './coin-pack-art';
 
-export function CarrotShop({ balance, onClose, onTryPlus }: {
-  balance: number; onClose: () => void; onTryPlus: () => void;
+export function CarrotShop({ balance, hasPlus, onClose, onTryPlus, canStartPurchase }: {
+  balance: number; hasPlus: boolean; onClose: () => void; onTryPlus: () => void; canStartPurchase: () => boolean;
 }) {
   const { width, height } = useWindowDimensions();
   const compact = height < 700;
   const purchase = useCarrotPurchase();
+  const sales = useCoinSalesStatus();
   const mounted = useRef(false);
   const checkout = useRef(false);
-  const priceRequest = useRef(0);
   const quote=useSyncExternalStore(coinStorePrices.subscribe,coinStorePrices.read,coinStorePrices.read);
   const prices=quote.pricing??{};
-  const loading=!quote.pricing&&(quote.status==='idle'||quote.status==='loading');
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [checkFeedback, setCheckFeedback] = useState<{ purchase: typeof purchase; message: string } | null>(null);
 
   async function load(force = false) {
-    const request = ++priceRequest.current;
-    const current = () => mounted.current && request === priceRequest.current;
-    setError(null);
+    if (force) {
+      setError(null);
+      setCheckFeedback(null);
+    }
     prewarmCarrotPurchase(force);
     try {
       await initIAP();
-      if (!current()) return;
       await loadCoinPrices(force);
-    } catch (e) {
-      if (current()) {
-        setError(userErrorMessage(e,'The store is unavailable. Please try again.'));
-      }
-    }
+    } catch { /* Shared quote state exposes a settled failure; opening never waits. */ }
   }
   useEffect(() => {
     mounted.current = true;
@@ -50,43 +50,81 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
     return () => {
       clearInterval(refreshReadiness);
       mounted.current = false;
-      priceRequest.current++;
     };
   }, []);
   useEffect(()=>{if(mounted.current&&quote.status==='idle')void load();},[quote.status]);
 
   const paymentBusy = starting || purchase.busy;
-  const busy = loading || paymentBusy;
+  const isPackUnavailable = (id: string) => quote.status === 'ready' && !prices[id];
   async function buy(id: typeof CARROT_PRODUCTS[number]) {
-    if (checkout.current || busy || !prices[id]) return;
-    if (coinStorePrices.read().pricing?.[id]!==prices[id]) { void load(); return; }
+    if (checkout.current || paymentBusy || sales === 'unavailable' || isPackUnavailable(id)) return;
+    const displayedPrice = prices[id];
+    const latestPrice = coinStorePrices.read().pricing?.[id];
+    if (displayedPrice && latestPrice && displayedPrice !== latestPrice) return;
     if (isSubscriptionPurchaseBusy()) { setError('Please finish your subscription purchase first.'); return; }
     checkout.current = true;
+    const epoch = sessionEpoch();
     setStarting(true);
     setError(null);
+    setCheckFeedback(null);
     void haptics.selection();
-    try { await purchaseCarrots(id, () => mounted.current); }
-    catch (e) { if (mounted.current) setError(userErrorMessage(e,'Couldn’t start this purchase. Please try again.')); }
+    try {
+      await purchaseCarrots(id, () => mounted.current && canStartPurchase() && AppState.currentState === 'active', async () => {
+        if (!coinStorePrices.read().pricing?.[id]) {
+          await initIAP();
+          await loadCoinPrices();
+        }
+        const price = coinStorePrices.read().pricing?.[id];
+        const storefront = storeFront.read();
+        if (!price || !storefront) throw new Error('The store could not load this coin pack. Please try again.');
+        if (displayedPrice && displayedPrice !== price) throw new Error('The store price changed. Check the updated price and try again.');
+        return { storefront, isCurrent: () => coinStorePrices.read().pricing?.[id] === price };
+      });
+    }
+    catch (e) { if (mounted.current && epoch === sessionEpoch()) setError(userErrorMessage(e,'Couldn’t start this purchase. Please try again.')); }
     finally { checkout.current = false; if (mounted.current) setStarting(false); }
   }
   async function checkPending() {
-    if (busy || checkout.current) return;
+    if (paymentBusy || checkout.current) return;
     checkout.current = true;
+    const epoch = sessionEpoch();
     setStarting(true);
+    setChecking(true);
     setError(null);
+    setCheckFeedback(null);
     try {
-      await initIAP();
-      await reconcileAvailablePurchases({ coinsOnly: true });
-    } catch (e) { if (mounted.current) setError(userErrorMessage(e,'Couldn’t check purchases. Please try again.')); }
-    finally { checkout.current = false; if (mounted.current) setStarting(false); }
+      const result = await withDeadline(checkPendingCoinPurchases(), 10_000).catch(() => 'unavailable' as const);
+      if (!mounted.current || epoch !== sessionEpoch()) return;
+      if (result === 'empty') {
+        clearMissingCoinPurchase(purchase);
+      } else if (result === 'unavailable') {
+        setCheckFeedback({ purchase, message: 'Couldn’t check purchases right now. Please try again.' });
+      }
+    } finally {
+      checkout.current = false;
+      if (mounted.current) {
+        setStarting(false);
+        setChecking(false);
+      }
+    }
   }
 
   // Store connection / handoff is a spinner-only transition. Terminal errors,
   // pending payments and verified outcomes remain visible and recoverable.
-  const incompletePrices=!!quote.pricing&&CARROT_PRODUCTS.some(id=>!prices[id]);
-  const message = error || (!paymentBusy ? purchase.message || (incompletePrices?'Some coin packs are unavailable in this store.':null) : null);
+  const incompletePrices = CARROT_PRODUCTS.some(isPackUnavailable);
+  const checkMessage = checkFeedback?.purchase === purchase ? checkFeedback.message : null;
+  const saleMessage = sales === 'unavailable' ? 'Coin purchases are temporarily unavailable. Please try again later.' : null;
+  const priceMessage = quote.status === 'error' ? 'The store is unavailable. Please try again.'
+    : incompletePrices ? 'Some coin packs are unavailable in this store.' : null;
+  const message = error || (purchase.waitingForStore && !checking ? purchase.message
+    : !paymentBusy ? checkMessage || purchase.message || saleMessage || priceMessage : null);
+  useEffect(()=>{
+    if(purchase.status==='success' && purchase.message && message===purchase.message){
+      return ()=>dismissPresentedCoinSuccess(purchase);
+    }
+  },[purchase,message]);
   const pendingRecovery = purchase.status === 'pending' || purchase.status === 'unconfirmed';
-  const storeRecovery = !!error || purchase.status === 'failed' || incompletePrices;
+  const storeRecovery = !!error || purchase.status === 'failed' || !!priceMessage || !!saleMessage;
   return <View style={[s.card, { width: Math.min(width - 32, 520), maxHeight: '100%' }]} accessibilityViewIsModal>
     <Pressable accessibilityRole="button" accessibilityLabel="Close coin shop" hitSlop={8}
       onPress={() => { mounted.current = false; onClose(); }} style={s.close}><Feather name="x" size={28} color="#432A1B" /></Pressable>
@@ -97,36 +135,39 @@ export function CarrotShop({ balance, onClose, onTryPlus }: {
       <View style={s.packs}>
         {CARROT_PRODUCTS.map(id => {
           const amount = Number(id.split('.').pop()) as 200 | 400 | 1000;
-          const disabled = busy || !prices[id];
-          return <Pressable key={id} accessibilityRole="button" accessibilityLabel={`Buy ${amount.toLocaleString()} coins${prices[id] ? ` for ${prices[id]}` : '. Store price unavailable'}`}
+          const unavailable = isPackUnavailable(id);
+          const disabled = paymentBusy || sales === 'unavailable' || unavailable;
+          return <Pressable key={id} accessibilityRole="button" accessibilityLabel={`Buy ${amount.toLocaleString()} coins${prices[id] ? ` for ${prices[id]}` : unavailable ? '. Store price unavailable' : ''}`}
             accessibilityState={{ disabled, busy: starting || purchase.busy }} disabled={disabled}
             onPress={() => void buy(id)} style={({ pressed }) => [s.pack, pressed && s.pressed, disabled && s.disabled]}>
             <View style={[s.packArt, compact && { width: 44, height: 44 }]}><CoinPackArt amount={amount} /></View>
             <Text style={s.amount} adjustsFontSizeToFit numberOfLines={1}>{amount.toLocaleString()}</Text>
-            <Text style={s.price} adjustsFontSizeToFit numberOfLines={1}>{prices[id] || (loading ? 'Loading…' : 'Unavailable')}</Text>
+            <Text style={s.price} adjustsFontSizeToFit numberOfLines={1}>{prices[id] || (unavailable ? 'Unavailable' : '—')}</Text>
           </Pressable>;
         })}
       </View>
       {balance < 0 && <Text style={s.notice}>New coins first cover the remaining refunded balance of {Math.abs(balance).toLocaleString()}.</Text>}
       {message && <View style={s.feedback}>
         <Text accessibilityLiveRegion="polite" style={s.notice}>{message}</Text>
-        {!busy && (storeRecovery || pendingRecovery) && <View style={s.recovery}>
+        {!paymentBusy && (storeRecovery || pendingRecovery) && <View style={s.recovery}>
           {storeRecovery && <Pressable accessibilityRole="button" onPress={() => void load(true)} hitSlop={8}><Text style={s.link}>Retry store</Text></Pressable>}
           {pendingRecovery && <Pressable accessibilityRole="button" onPress={() => void checkPending()} hitSlop={8}><Text style={s.link}>Check pending purchases</Text></Pressable>}
         </View>}
       </View>}
-      <Text style={s.plusCopy}>Get daily bonus coins with Plus.</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Try Plus" disabled={paymentBusy} onPress={() => {
-        if (checkout.current || paymentBusy) return;
-        if (isSubscriptionPurchaseBusy()) { setError('Please finish your subscription purchase first.'); return; }
-        void haptics.light(); onTryPlus();
-      }} style={({ pressed }) => [s.plus, pressed && s.pressed, paymentBusy && s.disabled]}>
-        <LinearGradient colors={['#64341D', '#3D2619']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.plusInner}>
-          <MaterialCommunityIcons name="crown" size={26} color="#FFF8ED" /><Text style={s.plusText}>Try Plus</Text>
-        </LinearGradient>
-      </Pressable>
+      {!hasPlus && <>
+        <Text style={s.plusCopy}>Get daily bonus coins with Plus.</Text>
+        <Pressable accessibilityRole="button" accessibilityLabel="Try Plus" disabled={paymentBusy} onPress={() => {
+          if (checkout.current || paymentBusy) return;
+          if (isSubscriptionPurchaseBusy()) { setError('Please finish your subscription purchase first.'); return; }
+          void haptics.light(); onTryPlus();
+        }} style={({ pressed }) => [s.plus, pressed && s.pressed, paymentBusy && s.disabled]}>
+          <LinearGradient colors={['#64341D', '#3D2619']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={s.plusInner}>
+            <MaterialCommunityIcons name="crown" size={26} color="#FFF8ED" /><Text style={s.plusText}>Try Plus</Text>
+          </LinearGradient>
+        </Pressable>
+      </>}
     </ScrollView>
-    {paymentBusy&&<View pointerEvents="none" style={s.paymentLoading} accessibilityRole="progressbar" accessibilityLabel="Processing purchase">
+    {paymentBusy&&(!purchase.waitingForStore||checking)&&<View pointerEvents="none" style={s.paymentLoading} accessibilityRole="progressbar" accessibilityLabel={checking ? 'Checking purchases' : 'Processing purchase'}>
       <View style={s.spinner}><ActivityIndicator color="#70452C" size="large"/></View>
     </View>}
   </View>;

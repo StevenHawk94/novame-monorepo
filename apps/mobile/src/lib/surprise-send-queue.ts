@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { storage } from './storage';
 import { kSurpriseOutbox } from '@/shared/storage/keys';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
+import { confirmSentRoomQuest } from './quest-progress-store';
 import { apiClient } from './api';
 import { sendSurprise, saveSurpriseDraft, readSurpriseDraft, releaseSurpriseFile, normalizeSurpriseDraftFiles, type SurpriseDraft } from './surprise-api';
 import { uploadSurpriseInBackground, clearConfirmedSurpriseUploads } from './surprise-send-transport';
@@ -122,6 +123,7 @@ export function resumeSurpriseOutbox():Promise<void>{
         rememberSurprises(scope(job.draft),[message]);
         void prepareSurprise(scope(job.draft),message).catch(()=>{});
         change(job.draft.key,{state:'sent',sentId:receipt.id,sentAt,error:undefined});
+        confirmSentRoomQuest('send_meme', job.draft.userId, job.draft.pairVersion, receipt.id, receipt.sentAt);
         notifySurpriseChanged();
         const latest=readSurpriseDraft(job.draft.userId,job.draft.partnerId,job.draft.pairVersion);
         if(latest?.key===job.draft.key)saveSurpriseDraft({...latest,sentId:receipt.id});
@@ -140,6 +142,7 @@ export function resumeSurpriseOutbox():Promise<void>{
             if(!current())return;
             if(cancelled.committed){
               settleCoinSpend(spendKey(job.draft),cancelled.wallet,cancelled.coinState);
+              if (cancelled.id) confirmSentRoomQuest('send_meme', job.draft.userId, job.draft.pairVersion, cancelled.id, cancelled.sentAt);
               change(job.draft.key,{state:'sent',sentId:cancelled.id,sentAt:cancelled.sentAt,error:undefined});continue;
             }
             if(cancelled.wallet)syncCoinWallet(cancelled.wallet,cancelled.coinState);

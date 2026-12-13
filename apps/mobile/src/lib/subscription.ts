@@ -112,10 +112,16 @@ export function getCachedSubscriptionTierState(): PricingTierKey | null {
  */
 export function setCachedSubscription(state: CachedSubscription, userId = sessionUserId()): void {
   if (!userId || (sessionUserId() !== undefined && userId !== sessionUserId())) return;
+  // A user-sync read started before store verification may still return Free.
+  // Detach it even for a same-tier reconfirmation, without clearing paid UI.
+  cacheRevision++;
+  fetchesInFlight.delete(userId);
   const previousTierState = getCachedSubscriptionTierState();
   storage.set(STORAGE_KEY, JSON.stringify({ ...state, userId }));
   if (previousTierState !== getCachedSubscriptionTierState()) {
-    for (const listener of tierListeners) listener();
+    for (const listener of tierListeners) {
+      try { listener(); } catch { console.warn('[subscription] tier observer failed'); }
+    }
   }
 }
 

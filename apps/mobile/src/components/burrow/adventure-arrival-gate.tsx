@@ -53,6 +53,12 @@ export function AdventureArrivalGate() {
       restoreAdventureJournalProjection(); void resumeAdventureJournalJobs(); }
   }, [enabled, foreground, data?.profile.id, data?.partner?.id, data?.pairVersion, data?.localDate, data?.activeAdventure?.id, data?.adventureResult?.id,
     data?.adventureResult?.metadata?.encounterV2, data?.adventureResult?.metadata?.treasureSnapshot?.stable_id, data?.adventureResult?.metadata?.treasureCoins, data?.adventurePlan?.version]);
+  useEffect(()=>{
+    if(!enabled||!foreground||!data?.profile.id)return;
+    // Run after Home is shown. A private invalidation or foreground refresh also retries pending work.
+    const timer=setTimeout(()=>{void import('@/lib/journal-photos').then(m=>m.syncJournalPhotos()).catch(()=>{});},800);
+    return ()=>clearTimeout(timer);
+  },[enabled,foreground,data?.profile.id,data?.pairVersion,data?.hasPlus,receivedAt]);
   useEffect(() => {
     const a = data?.activeAdventure;
     if (!enabled || !foreground || a?.status !== 'in_progress' || a.id.startsWith('pending:')

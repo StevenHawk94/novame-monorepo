@@ -21,8 +21,8 @@ test('face cleanup removes internal white specks/connected white fringe while pr
  const white=(x,y)=>{const p=(y*w+x)*4;b[p]=b[p+1]=b[p+2]=b[p+3]=255;};white(30,30);white(52,20);white(4,20);white(32,55);
  const out=cleanFace(b,w,h);assert.equal(out.data[(30*w+30)*4+3],0);assert.equal(out.data[(20*w+52)*4+3],0);for(const [x,y]of [[4,20],[32,55]])assert.deepEqual(out.data.subarray((y*w+x)*4,(y*w+x)*4+4),b.subarray((y*w+x)*4,(y*w+x)*4+4));assert.equal(out.data[(20*w+55)*4+3],255);
 });
-test('missing originals retain exact verified bytes in the archive and keep Admin history previews',()=>{
- const prior=require('./fixtures/plushie-refresh-before-index.json');for(const id of a.retiredIds){const p=m.products.find(p=>p.id===id);assert.equal(p.status,'retired');assert.equal(sha(fs.readFileSync('apps/mobile/assets/'+p.art.file)),prior.products[id].artHash);assert.equal(admin.products[id].status,'retired');assert.ok(admin.products[id].preview.url);}
+test('retired plushies have approved original fingerprints and no remaining preview',()=>{
+ const prior=require('./fixtures/plushie-refresh-before-index.json');for(const id of a.retiredIds){const p=m.products.find(p=>p.id===id);assert.equal(p.status,'retired');assert.equal(require('../catalog/approvals/retired-art-2026-12-02.json')[id],prior.products[id].artHash);assert.equal(p.art,null);assert.equal(admin.products[id].status,'retired');assert.equal(admin.products[id].preview,null);}
 });
 
 test('portrait headroom does not shrink normal costumes; enlarged headwear and all faces fit shared interaction and thumbnail frames',()=>{
@@ -40,7 +40,7 @@ test('portrait headroom does not shrink normal costumes; enlarged headwear and a
 test('unscaled costumes retain every opaque pixel and the exact alpha plane',async()=>{
  const rows=require('../catalog/approvals/plushie-portrait-2026-11-08.json').rows.filter(r=>r.scale===1);assert.equal(rows.length,40);
  for(const row of rows){
-  const current=await sharp('apps/mobile/assets/'+row.file).extract({left:0,top:256,width:512,height:512}).ensureAlpha().raw().toBuffer();
+  const current=await sharp(`apps/admin/public/shop-art/${row.sha256.slice(0,24)}.webp`).extract({left:0,top:256,width:512,height:512}).ensureAlpha().raw().toBuffer();
   const alpha=Buffer.alloc(512*512),opaque=[];for(let i=0;i<current.length;i+=4){alpha[i/4]=current[i+3];if(current[i+3]===255)opaque.push(current[i],current[i+1],current[i+2]);}
   assert.equal(sha(alpha),row.beforeAlphaSha256,row.title+' original alpha');assert.equal(sha(Buffer.from(opaque)),row.beforeOpaqueSha256,row.title+' original opaque paint');
  }

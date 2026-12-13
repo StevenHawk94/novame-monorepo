@@ -7,7 +7,7 @@ function harness(){
  const h=hooks(),picker=deferred(),save=deferred(),calls=[],alerts=[],identities=new Set();let epoch=1,closed=0,history=0;
  const props={visible:true,active:true,data:{profile:{id:'A'},partner:{id:'B'},pairVersion:'v1',roomPhotos:[],photoUsage:{frame:{remaining:1,limit:1}}},onClose:()=>closed++,onHistory:()=>history++};
  const Component=load('apps/mobile/src/components/burrow/frame-photo-flow.tsx',{
-  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/session-lifecycle':{sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>(identities.add(fn),()=>identities.delete(fn))},
+  '@/lib/room-photo-crop':{FRAME_PHOTO_OUTPUT_SIZE:{width:603,height:870}},react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/session-lifecycle':{sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>(identities.add(fn),()=>identities.delete(fn))},
   '@/lib/frame-photo-history':{readFrameHistory:async()=>({items:[]})},
   '@/components/ui/feedback-pressable':{Alert:{alert:(...args)=>alerts.push(args)}},
   './photo-frame-sheet':{PhotoFrameSheet:'Sheet'},'./frame-photo-cropper':{FramePhotoCropper:'Crop'},
@@ -22,6 +22,15 @@ test('frame stays visible while the system picker is open; same-frame Upload tap
  let tree=x.render();assert.equal(tree.type,'Sheet');assert.equal(tree.props.visible,true);assert.equal(tree.props.busy,true);assert.equal(x.calls.length,1);assert.equal(x.closed,0);
  tree.props.onClose();tree.props.onHistory();assert.equal(x.closed,0);assert.equal(x.history,0);
  x.picker.resolve(picked);await flush();tree=x.render();assert.equal(tree.props.visible,true);assert.equal(tree.props.editor.type,'Crop');assert.equal(tree.props.editor.props.embedded,true);assert.equal(tree.props.busy,false);assert.equal(x.closed,0);x.h.unmount();
+});
+test('Gallery hands off once, suppresses the dismissal slide, and resets on the next opening',()=>{
+ const x=harness(),sheet=x.render();sheet.props.onHistory();sheet.props.onHistory();
+ assert.equal(x.history,1);
+ const home=fs.readFileSync('apps/mobile/src/components/burrow/burrow-screen.tsx','utf8');
+ assert.match(home,/onHistory=\{.*setFrameSheetOpen\(false\).*router.push\('\/\(main\)\/gallery'/);
+ x.props.visible=false;assert.equal(x.render().props.skipDismissAnimation,true);
+ x.props.visible=true;x.render();assert.equal(x.render().props.skipDismissAnimation,false);
+ x.h.unmount();
 });
 test('picker cancellation and native failure stay in the original frame, without save/navigation or re-opening',async()=>{
  for(const result of ['cancel','error','invalid']){
@@ -67,10 +76,70 @@ test('History retains only the actual seven-day visibility explanation, with no 
 });
 test('frame crop is embedded into the original native modal and hides underlying preview from touch/readers',()=>{
  const sheet=load('apps/mobile/src/components/burrow/photo-frame-sheet.tsx',{'react/jsx-runtime':{jsx,jsxs:jsx},
-  'react-native':{View:'View',Text:'Text',StyleSheet:{create:x=>x}},'@/components/ui/feedback-pressable':{Pressable:'Button'},
+  'react-native':{View:'View',Text:'Text',ScrollView:'ScrollView',StyleSheet:{create:x=>x}},'@/components/ui/feedback-pressable':{Pressable:'Button'},
+  'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
   '@/lib/app-viewport':{useAppViewport:()=>({height:844})},'@/components/layout/app-modal':{AppModal:'Modal'},
   '@expo/vector-icons':{Feather:'Icon'},'./room-photo':{RoomPhoto:'Photo'},'@/lib/room-photo-crop':{FRAME_PHOTO_ASPECT:201/290}}).PhotoFrameSheet;
  const editor={type:'Crop'},tree=sheet({editor,visible:true,onClose(){},onChoose(){},onHistory(){}}),all=nodes(tree);
  assert.equal(all.filter(v=>v.type==='Modal').length,1);assert.ok(all.includes(editor));
  assert.equal(all.find(v=>v.props?.pointerEvents==='none').props.accessibilityElementsHidden,true);
+});
+
+test('My Photos add opens the same frame editor and dismisses back to the gallery',()=>{
+ const h=hooks();
+ const data={profile:{id:'A'},roomPhotos:[],photoUsage:{frame:{remaining:0,limit:1}}};
+ const page={items:[],hasPlus:false,nextCursor:null};
+ let scope='A::';
+ const {default:Album}=load('apps/mobile/app/(main)/frame-photo-history.tsx',{
+  react:{...h.react,memo:component=>component},'react/jsx-runtime':{jsx,jsxs:jsx},
+  'react-native':{View:'View',Text:'Text',FlatList:'Grid',StyleSheet:{create:x=>x}},
+  'expo-router':{router:{back(){},push(){}},useFocusEffect(){}},
+  'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},'@expo/vector-icons':{Feather:'Icon'},
+  '@/lib/app-viewport':{useAppViewport:()=>({width:390})},'@/lib/burrow-store':{useBurrowSelector:select=>select({data})},
+  '@/components/ui/feedback-pressable':{Pressable:'Button'},'@/components/burrow/burrow-image':{Image:'Image'},
+  '@/components/burrow/burrow-back-button':{BurrowBackButton:'Back'},'@/components/burrow/frame-photo-flow':{FramePhotoFlow:'Editor'},
+  '@/lib/session-lifecycle':{},'@/lib/ui-idle':{},'@/lib/use-room-photo-uri':{},'@/lib/room-photo-crop':{FRAME_PHOTO_ASPECT:201/290},
+  '@/lib/frame-photo-history':{frameHistoryScope:()=>scope,cachedFrameHistory:()=>page,frameHistoryCacheCurrent:()=>true,visibleFrameHistory:items=>items},
+ });
+ const render=()=>nodes(h.render(()=>Album()));
+ const add=()=>render().find(node=>node.props?.accessibilityLabel==='Open photo editor');
+ assert.ok(render().some(node=>node.props?.children==='My Photos'));
+ add().props.onPress();
+ const editor=render().find(node=>node.type==='Editor');
+ assert.equal(editor.props.data,data);assert.equal(editor.props.data.photoUsage.frame.remaining,0);
+ assert.equal(editor.props.onHistory,undefined);
+ editor.props.onClose();assert.equal(render().some(node=>node.type==='Editor'),false);
+ add().props.onPress();scope='';
+ assert.equal(add().props.disabled,true);assert.equal(render().some(node=>node.type==='Editor'),false);
+ h.unmount();
+});
+
+test('empty Gallery starts one native selection directly, then crops without the frame preview',async()=>{
+ const x=harness();
+ x.props.renderLibraryButton=(choose,busy)=>jsx('Upload',{choose,busy});
+ const button=()=>nodes(x.render()).find(n=>n.type==='Upload');
+ button().props.choose();button().props.choose();
+ assert.deepEqual(x.calls,[['pick','library','frame']]);
+ assert.equal(button().props.busy,true);
+ assert.equal(nodes(x.render()).some(n=>n.type==='Sheet'||n.type==='Crop'),false);
+ x.picker.resolve(picked);await flush();
+ x.props.renderLibraryButton=()=>null; // another photo arrived while selecting
+ const editor=nodes(x.render()).find(n=>n.type==='Crop');
+ assert.equal(editor.props.asset,picked);assert.ok(!editor.props.embedded);
+ const pending=editor.props.onConfirm(crop);x.save.resolve();await pending;
+ assert.equal(x.calls[1][3],'frame');assert.equal(x.calls[1][5],crop);
+ assert.ok(!nodes(x.render()).some(n=>n.type==='Crop'));x.h.unmount();
+});
+test('Gallery cancellation, exhausted quota and late selection after blur never save',async()=>{
+ for(const mode of ['cancel','limit','blur']){
+  const x=harness();
+  x.props.renderLibraryButton=choose=>jsx('Upload',{choose});
+  if(mode==='limit')x.props.data.photoUsage.frame.remaining=0;
+  nodes(x.render()).find(n=>n.type==='Upload').props.choose();
+  if(mode==='blur'){x.props.active=false;x.render();}
+  x.picker.resolve(mode==='cancel'?null:picked);await flush();
+  assert.equal(x.calls.length,mode==='limit'?0:1);
+  assert.ok(!nodes(x.render()).some(n=>n.type==='Crop'||n.type==='Sheet'));
+  x.h.unmount();
+ }
 });

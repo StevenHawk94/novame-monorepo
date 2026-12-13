@@ -17,7 +17,7 @@ const Pages=createNativeStackNavigator<PairingPages>();
 const SourceFocused=createContext(true);
 function Preferences({navigation,route}:NativeStackScreenProps<PairingPages,'preferences'>){
   useEffect(()=>()=>completePairingNotificationReturn(route.params.returnId),[route.params.returnId]);
-  return <NotificationPreferencesScreen onClose={()=>navigation.goBack()}/>;
+  return <NotificationPreferencesScreen onClose={()=>{if(navigation.isFocused())navigation.goBack();}}/>;
 }
 
 /** Also rendered inside the invitation route, so success never exposes Home. */
@@ -58,6 +58,6 @@ export function PartnerConnectedContent(){
   }
   if(!receipt||cancelled===receipt)return <View style={{flex:1,backgroundColor:'#572B1A',alignItems:'center',justifyContent:'center',gap:20}}><Text style={{color:'#FFF9EF'}}>Return to your burrow to view your current connection.</Text><Pressable onPress={close}><Text style={{color:'#FFF9EF'}}>Back to Home</Text></Pressable></View>;
   return <PairingCompletionPage enabled={sourceFocused} origin="main" confirmedPresentation={receipt.presentation} partner={receipt.partner} self={receipt.self} pairVersion={receipt.pairVersion}
-    openPreferences={returnId=>navigation.push('preferences',{returnId})}
+    openPreferences={returnId=>{if(navigation.isFocused())navigation.push('preferences',{returnId});}}
     onInvalidated={()=>{if(mounted.current)setCancelled(receipt);}} onContinue={continueToRoom}/>;
 }

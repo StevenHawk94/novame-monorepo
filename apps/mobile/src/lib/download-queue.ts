@@ -72,6 +72,14 @@ let androidIdlePermit = false;
 let androidIdleHandle: ReturnType<typeof InteractionManager.runAfterInteractions> | null = null;
 let uiYieldGeneration = 0;
 
+function isLimitedShopFile(url: string): boolean {
+  return Platform.OS === 'ios' && url.startsWith('https://media.novameapp.com/burrow/limited-shop/');
+}
+
+function limitedShopFiles(): typeof import('./limited-shop-file-cache') {
+  return require('./limited-shop-file-cache');
+}
+
 function isBaseIconTask(task: QueueTask): boolean {
   return task.key.startsWith('image:')
     && isBaseItemIconUrl(task.key.slice('image:'.length));
@@ -208,7 +216,7 @@ function scheduleAndroidIdlePump(): void {
 async function runTask(task: QueueTask): Promise<boolean> {
   try {
     if (task.isReady && await task.isReady()) {
-      if (IS_ANDROID || isBaseIconTask(task)) tasks.delete(task.key);
+      if (IS_ANDROID || isBaseIconTask(task) || isLimitedShopFile(task.key.slice('image:'.length))) tasks.delete(task.key);
       else task.status = 'done';
       settleTask(task.key, true);
       return true;
@@ -218,7 +226,7 @@ async function runTask(task: QueueTask): Promise<boolean> {
       ? await work
       : await withTimeout(work, task.timeoutMs ?? ATTEMPT_TIMEOUT_MS);
     if (!ok) throw new Error('R2 asset was not cached');
-    if (IS_ANDROID || isBaseIconTask(task)) tasks.delete(task.key);
+    if (IS_ANDROID || isBaseIconTask(task) || isLimitedShopFile(task.key.slice('image:'.length))) tasks.delete(task.key);
     else {
       task.status = 'done';
       task.attempts = 0;
@@ -311,6 +319,7 @@ export function enqueueR2Image(
     priority,
     isReady: async () => {
       try {
+        if (isLimitedShopFile(url)) return Boolean(limitedShopFiles().cachedLimitedShopFile(url));
         if (IS_ANDROID) return isAndroidR2FileCached(url);
         const cachePath = await ExpoImage.getCachePathAsync(url);
         return Boolean(cachePath);
@@ -320,6 +329,7 @@ export function enqueueR2Image(
     },
     run: async () => {
       try {
+        if (isLimitedShopFile(url)) return Boolean(await limitedShopFiles().ensureLimitedShopFile(url));
         if (IS_ANDROID) return Boolean(await ensureAndroidR2FileCached(url));
         return Boolean(await ExpoImage.prefetch(url, { cachePolicy: 'memory-disk' }));
       } catch {
@@ -342,12 +352,13 @@ export function ensurePriorityR2Image(
   if (!IS_ANDROID) {
     return (async () => {
       if (!url.startsWith('https://media.novameapp.com/')) return null;
-      const cached = await ExpoImage.getCachePathAsync(url).catch(() => null);
+      const readCache = () => isLimitedShopFile(url) ? Promise.resolve(limitedShopFiles().cachedLimitedShopFile(url)) : ExpoImage.getCachePathAsync(url).catch(() => null);
+      const cached = await readCache();
       if (cached) return cached;
       enqueueR2Image(url, priority, options);
       const ok = await waitForTask(`image:${url}`);
       if (!ok) return null;
-      return await ExpoImage.getCachePathAsync(url).catch(() => null);
+      return readCache();
     })();
   }
   return (async () => {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {seedLegacyRoomPhotos} from './test-burrow-room-photo-cleanup-database.mjs';
+import {shopCatalogBeforeVases} from './shop-catalog-before-vases.mjs';
 if(!process.env.BURROW_PGLITE_PATH)throw Error('Set BURROW_PGLITE_PATH to an isolated PGlite runtime');
 const {PGlite}=await import(pathToFileURL(process.env.BURROW_PGLITE_PATH).href),db=new PGlite();
 const query=async(sql,args=[])=> (await db.query(sql,args)).rows;
@@ -29,7 +30,7 @@ try{
  assert.deepEqual(await query("select proname,pg_get_functiondef(oid) body from pg_proc where proname in('purchase_catalog_item_v1','change_carrot_balance_v1','adventure_command_v2','prepare_adventure_friend_gifts_v2') order by proname"),untouched);
  check(true,'financial, claim and friend writers unchanged');
  check(await rpc('burrow_shop_item_supported_v1',['anything',null]),'migration alone changes no eligibility');
- const release=JSON.parse(fs.readFileSync('catalog/generated/shop-catalog-release.json'));
+ const release=shopCatalogBeforeVases();
  const id=release.products.find(p=>p.category==='lamps'&&p.status==='active'&&p.seed.price>0).id;
  await query('update catalog_items set price=777,plus_only=true where stable_id=$1',[id]);
  await query('insert into profiles(id) values($1),($2)',[A,B]);

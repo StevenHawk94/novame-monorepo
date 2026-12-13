@@ -16,6 +16,7 @@ function routeHarness({ authError = null, result = { error: null, updated: [] },
   const calls = [];
   const db = { rpc: async (name, args) => { calls.push({ name, args }); return { data: result }; }, from(table) {
     const chain = { select() { return chain; }, eq(...args) { calls.push({ table, eq: args }); return chain; },
+      not(field,operator,value) { assert.deepEqual([field,operator,value],['stable_id','like','limited:%']); return chain; },
       in() { return chain; }, order() { return chain; }, single: async () => ({ data: { value: 'live' } }),
       limit: async () => ({ data: table === 'catalog_items' ? rows : [] }) }; return chain;
   } };
@@ -50,8 +51,9 @@ test('Admin previews are byte-identical local copies of every bundled Shop art e
   assert.equal(pricing.shopPreview({category:'outfits',metadata:{artOrdinal:1}}).name,'Cherry Gingham');
   assert.equal(pricing.shopPreview({category:'outfits',metadata:{starter:true,artOrdinal:0}}),null);
 });
-test('Admin service catalogue contains 70 game previews, 420 questions and 36 Surprise previews',()=>{
- assert.equal(registry.categories.games.length,70);assert.equal(registry.categories.surprises.length,36);
+test('Admin retains game artwork, 420 questions and historical Surprise artwork by stable ID',()=>{
+ assert.equal(registry.categories.games.length,70);const historic=require('../catalog/burrow-shop-products.json').products.filter(p=>p.category==='surprises'&&p.status==='active');
+ assert.deepEqual(registry.categories.surprises.map(p=>p.frameId).sort(),historic.map(p=>p.metadata.frameId).sort());
  const details=require('../apps/admin/src/generated/game-details.json');assert.equal(Object.keys(details).length,70);
  for(const questions of Object.values(details)){assert.equal(questions.length,6);for(const q of questions)assert.equal(q.options.length,4);}
  for(const entry of [...registry.categories.games,...registry.categories.surprises]){
@@ -160,6 +162,9 @@ test('mobile API includes displayed-price quotes, but never attaches them to car
   const calls=[];
   const api=load('apps/mobile/src/lib/app-major-update-api.ts',{
     ...require('./rating-test-mocks.cjs'),
+    './quest-progress-store':{currentQuestData:()=>({profile:{id:A},localDate:'2026-12-01',
+      roomCare:{version:2,actorId:A,partnerId:null,pairVersion:null}})},
+    './coin-command-outbox':{submitCoinCommand:async(action,payload)=>{calls.push({action,...payload});return {};}},
     'expo-crypto':{randomUUID:()=> 'key'},'./api':{apiClient:{post:async(_url,body)=>{calls.push(body);return {};}}},
     './async-lifecycle':{withDeadline:value=>value}, './session-lifecycle':{sessionEpoch:()=>1,subscribeSessionIdentity(){}},
     './coin-reward-store':{commandCoinReward(){},settleCoinReward(){},failCoinReward(){}},
@@ -276,4 +281,28 @@ test('changing a purchased outfit to Plus-only does not block its owner from equ
   const shop=fs.readFileSync('apps/mobile/src/components/burrow/burrow-shop.tsx','utf8');
   assert.match(shop,/async function buyOutfit[\s\S]*?await applyRoom\(\{\.\.\.saved,outfit:item\}\)/);
   assert.match(shop,/outfit && !mine\.has\(outfit\.stable_id\) \? \[outfit\] : \[\]/,'Plus gate only inspects unowned items');
+});
+
+test('Studio pricing lists the current frame and background artwork and saves background switches without a price',async()=>{
+  const frames=load('apps/mobile/src/lib/surprise-studio-catalog.ts').giftFrames;
+  const source='apps/mobile/assets/surprise-studio/';
+  const backgrounds=[...require('../apps/mobile/assets/surprise-studio/scenes.json').backgrounds,...require('../packages/domain/src/studio-templates.json')];
+  assert.ok(!pricing.SHOP_CATEGORIES.includes('surprises'));
+  for(const [items,category] of [[frames,'gift_frames'],[backgrounds,'gift_backgrounds']]){
+    assert.ok(pricing.SHOP_CATEGORIES.includes(category));
+    for(const {id,name} of items){
+      const preview=pricing.shopPreview({stable_id:'studio:'+id,title:name,category});
+      const original=category==='gift_frames'?'frames/'+fs.readdirSync(source+'frames').find(f=>f.startsWith(id+'-')):'thumbnails/'+id.toLowerCase()+'.webp';
+      assert.deepEqual(fs.readFileSync('apps/admin/public'+preview.url),fs.readFileSync(source+original));
+    }
+  }
+  const bg={stable_id:'studio:TPL-28',title:'Rainbow Spin',category:'gift_backgrounds',price:null,plus_only:false,shop_price_version:0,editable:false,metadata:{},asset:{}};
+  assert.equal(pricing.validateShopPriceBatch({updates:[{id:bg.stable_id,version:0,price:100}]}),false);
+  const h=uiHarness({rows:[bg]});h.render();await flush();
+  const find=predicate=>nodes(h.render()).find(predicate);
+  assert.equal(find(n=>n.props?.['aria-label']==='Carrot price for Rainbow Spin'),undefined);
+  find(n=>n.props?.role==='switch').props.onClick();
+  find(n=>n.type==='button'&&n.props.children?.[0]==='Save ').props.onClick();await flush();
+  assert.deepEqual(JSON.parse(h.requests[1].init.body).updates,[{id:bg.stable_id,version:0,plus_only:true}]);
+  h.save.resolve(h.response({updated:[{id:bg.stable_id,price:null,plus_only:true,version:1}]}));await flush();
 });

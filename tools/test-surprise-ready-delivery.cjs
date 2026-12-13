@@ -53,56 +53,76 @@ for(const cause of ['account','unpair'])test('late downloads cannot publish or r
  pending.resolve();await assert.rejects(work);await flush();assert.equal(c.cachedSurpriseMedia(A,PAIR,ID),null);assert.ok(![...c.files.keys()].some(uri=>uri.startsWith('doc/')));
 });
 
-function gateHarness(){
- const h=hooks(),timer=clock(),pending=deferred();let ready=false,entryPending=true,home=true,overlay=false,scope='',warmups=0;const appListeners=[];
- const item={id:ID,sender_id:B,recipient_id:A,frame:'santa',duration_ms:2000,sent_at:'2026-10-16T00:00:00Z',opened_at:null};
- const data={profile:{id:A},partner:{id:B,display_name:'Sam'},pairVersion:PAIR,pairAccessVerified:true,catalogComplete:true};
- const media={photoUrl:'doc/face',audioUrl:'doc/audio'},navigation=[],contexts=[];
+function gateHarness(now=Date.parse('2026-10-16T00:00:01Z')){
+ const h=hooks(),heartHooks=hooks(),targetHooks=hooks(),timer=clock(now),pending=deferred();let ready=false,verified=true,scope='',warmups=[],refreshes=0,resumes=0;const appListeners=[];
+ const app={currentState:'active',addEventListener:(_,fn)=>{appListeners.push(fn);return{remove:()=>appListeners.splice(appListeners.indexOf(fn),1)};}};
+ const latest={id:ID,sender_id:B,recipient_id:A,frame:'santa',duration_ms:2000,sent_at:'2026-10-16T00:00:00Z',opened_at:null};
+ const older={...latest,id:'older',sent_at:'2026-10-15T00:00:00Z'};
+ const items=[older,latest],contexts=[],presses=[];
  const jsx=(type,props)=>({type,props});
+ const inbox={useSurpriseInbox:()=>items,refreshSurpriseInbox:async()=>{refreshes++;},subscribeSurpriseRefresh:()=>()=>{},
+  latestReceivedSurprise:(expected,rows)=>expected===scope&&rows.filter(row=>row.recipient_id===A).sort((a,b)=>b.sent_at.localeCompare(a.sent_at))[0]};
+ const prepare=(_s,item)=>{warmups.push(item.id);return pending.promise.then(()=>{ready=true;});};
+ const preparation={SURPRISE_STARTUP_WINDOW_MS:5000,useSurprisePreparation:()=>ready?1:0,setSurprisePreparationScope:s=>{scope=s;},
+  isSurpriseWindowReady:(s,id)=>ready&&s===scope&&id===ID,prepareSurprise:prepare,prepareSurpriseWindowOpening:prepare};
  const module=load('apps/mobile/src/components/burrow/surprise-arrival-gate.tsx',{
-  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:(_,fn)=>{appListeners.push(fn);return{remove:()=>appListeners.splice(appListeners.indexOf(fn),1)};}},Pressable:'Button',StyleSheet:{create:x=>x},Text:'Text',View:'View'},
-  'expo-router':{router:{push:href=>navigation.push(href)},useSegments:()=>home?['(main)','(tabs)']:['(main)','game-room']},'@expo/vector-icons':{Feather:'Icon'},
-  '@/lib/burrow-store':{useBurrowSnapshot:()=>({data,busy:false})},'@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},
-  '@/lib/surprise-inbox':{useSurpriseInbox:()=>[item],refreshSurpriseInbox:async()=>{},subscribeSurpriseRefresh:()=>()=>{}},
-  '@/lib/surprise-history-cache':{configureSurpriseHistory(){}},
-  '@/lib/surprise-preparation':{SURPRISE_STARTUP_WINDOW_MS:5000,useSurprisePreparation:()=>ready?1:0,setSurprisePreparationScope:s=>{scope=s;},
-   preparedSurprise:(s,id)=>ready&&s===scope&&id===ID?{item,media}:undefined,prepareSurprise:()=>{warmups++;return pending.promise.then(()=>{ready=true;});}},
-  '@/lib/surprise-send-queue':{setSurpriseDeliveryContext:c=>contexts.push(c),resumeSurpriseOutbox:async()=>{}},
-  '@/lib/use-home-entry':{useHomeEntry:()=>({pending:entryPending})},
-  '@/lib/overlay-presence':{useOverlayPresent:()=>overlay,registerOverlay:()=>()=>{}},
+  react:h.react,'react-native':{AppState:app},
+  '@/lib/burrow-store':{useBurrowSelector:select=>select({data:{profile:{id:A},partner:{id:B},pairVersion:PAIR,pairAccessVerified:verified}})},
+  '@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},'@/lib/surprise-inbox':inbox,'@/lib/surprise-history-cache':{configureSurpriseHistory(){}},
+  '@/lib/surprise-preparation':preparation,'@/lib/surprise-send-queue':{setSurpriseDeliveryContext:c=>contexts.push(c),resumeSurpriseOutbox:async()=>{resumes++;}},
   '@/lib/async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},timer.globals),
-  '@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},'./surprise-art':{SurpriseGift:'Gift',SurprisePortrait:'Portrait'},
-  './surprise-composer-ui':{SurpriseAction:'Action',SurpriseCard:'Card',SurpriseGiftbox:'Gift'},
  },{...timer.globals,setInterval:timer.globals.setTimeout,clearInterval:timer.globals.clearTimeout});
- const render=()=>h.render(()=>module.SurpriseArrivalGate());
- const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
- return {h,timer,render,ready:async()=>{pending.resolve();await flush();},warmups:()=>warmups,navigation,contexts,
-  enterHome:()=>{entryPending=false;home=true;},away:()=>{entryPending=false;home=false;},otherOverlay:v=>{overlay=v;},
-  nodes,background:()=>appListeners.forEach(fn=>fn('background')),foreground:()=>appListeners.forEach(fn=>fn('active')),receive:tree=>nodes(tree).find(n=>n.type==='Action'&&n.props.title==='Open')};
+ let focused=true,reduceMotion=false,started=0,stopped=0;
+ const {SurpriseWindowHitTarget}=load('apps/mobile/src/components/burrow/surprise-window-hit-target.tsx',{
+  '@/lib/studio-gifts':{useStudioRevision(){},latestStudioReceived(){return undefined;}},
+  react:heartHooks.react,'@/lib/use-surprise-window-age':load('apps/mobile/src/lib/use-surprise-window-age.ts',{react:targetHooks.react,'react-native':{AppState:app},'@react-navigation/native':{useIsFocused:()=>focused}},timer.globals),'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/surprise-inbox':inbox,'@/lib/surprise-preparation':preparation,
+  '@/components/ui/feedback-pressable':{Pressable:'Pressable'},'react-native':{AppState:app},'react-native-svg':{default:'Svg',Path:'Path'},
+  '@react-navigation/native':{useIsFocused:()=>focused},
+  'react-native-reanimated':{__esModule:true,default:{View:'Motion'},useReducedMotion:()=>reduceMotion,
+   Easing:{inOut:fn=>fn,sin:()=>{}},useSharedValue:value=>heartHooks.react.useRef({value}).current,
+   useAnimatedStyle:style=>style(),withTiming:value=>value,withRepeat:value=>{started++;return value;},cancelAnimation:()=>{stopped++;}},
+ });
+ return {h,timer,render:()=>h.render(()=>module.SurpriseArrivalGate()),ready:async()=>{pending.resolve();await flush();},warmups,presses,contexts,
+  refreshes:()=>refreshes,resumes:()=>resumes,setVerified:value=>{verified=value;},markViewed:()=>{latest.opened_at='2026-10-17T00:00:00Z';},
+  enter:expected=>targetHooks.render(()=>SurpriseWindowHitTarget({scope:expected??scope,style:{},center:{x:36,y:54},onPress:()=>presses.push('window')})),
+  heartHooks,drawHeart:node=>heartHooks.render(()=>node.type(node.props)),motion:()=>[started,stopped],
+  setFocused:value=>{focused=value;},setReduceMotion:value=>{reduceMotion=value;},
+  appState:state=>{app.currentState=state;appListeners.forEach(fn=>fn(state));}};
 }
-test('startup preloads under the cover; five-second soft timeout neither cancels download nor blocks Home',async()=>{
- const g=gateHarness();assert.equal(g.render().props.visible,false);assert.ok(g.warmups()>0);
- g.timer.advance(5001);await flush();g.enterHome();assert.equal(g.render().props.visible,false);
- await g.ready();g.render();let tree=g.render();assert.equal(tree.props.visible,true);
- const tap=g.receive(tree).props.onPress;tap();tap();assert.equal(g.navigation.length,1);g.h.unmount();
+test('startup preserves background refresh and outbox recovery with newest first and never presents a modal',async()=>{
+ const g=gateHarness();assert.equal(g.render(),null);assert.deepEqual(g.warmups,[ID,'older']);
+ assert.equal(g.refreshes(),1);assert.equal(g.resumes(),1);
+ g.timer.advance(5001);await flush();assert.equal(g.render(),null);
+ await g.ready();assert.equal(g.render(),null);assert.equal(g.presses.length,0);
+ g.appState('background');g.render();g.appState('active');g.render();assert.equal(g.refreshes(),2);assert.equal(g.resumes(),2);g.h.unmount();
 });
-test('completed startup preload waits for returning Home and for other overlays to close',async()=>{
- const g=gateHarness();g.render();g.away();await g.ready();assert.equal(g.render().props.visible,false);
- g.enterHome();g.otherOverlay(true);g.render();assert.equal(g.render().props.visible,false);
- g.otherOverlay(false);g.render();assert.equal(g.render().props.visible,true);g.h.unmount();
+test('the window heart follows the ready newest message, clears on read and ignores a stale pair',async()=>{
+ const g=gateHarness();g.render();assert.equal(g.enter().props.children,false);
+ await g.ready();assert.equal(g.enter().props.children.type.name,'WindowHeart');assert.equal(g.enter('old-pair').props.children,false);
+ g.enter().props.onPress();assert.equal(g.enter().props.children.type.name,'WindowHeart','entering does not mark read');
+ g.markViewed();assert.equal(g.enter().props.children,false,'an older unread never promotes past the latest');assert.deepEqual(g.presses,['window']);g.h.unmount();
 });
-test('ready arrival can only be opened, not dismissed with Back or an accidental background tap',async()=>{
- const g=gateHarness();g.render();await g.ready();g.enterHome();g.render();let tree=g.render();assert.equal(tree.props.visible,true);
- tree.props.onRequestClose();tree=g.render();assert.equal(tree.props.visible,true);assert.ok(g.receive(tree));g.h.unmount();
+test('a ready but unopened heart disappears at 24 hours and the Home window stays tappable',async()=>{
+ const g=gateHarness(Date.parse('2026-10-17T00:00:00Z')-1);
+ g.render();await g.ready();assert.equal(g.enter().props.children.type.name,'WindowHeart');
+ g.timer.advance(1);const entry=g.enter();
+ assert.equal(entry.props.children,false);assert.equal(entry.props.accessibilityHint,undefined);
+ entry.props.onPress();assert.deepEqual(g.presses,['window']);g.h.unmount();
 });
-
-test('incoming copy names the sender and the existing gift wobbles only while the ready popup is visible',async()=>{
- const g=gateHarness();g.render();await g.ready();g.enterHome();g.render();let tree=g.render();
- const card=g.nodes(tree).find(n=>n.type==='Card');assert.equal(card.props.title,'A Surprise for You!');assert.equal(card.props.copy,'Sam sent you something special.');
- const gift=t=>g.nodes(t).find(n=>n.type==='Gift');assert.equal(gift(tree).props.wobble,true);assert.equal(gift(tree).props.size,140);
- g.background();tree=g.render();assert.equal(tree.props.visible,false);assert.equal(gift(tree).props.wobble,false);
- g.foreground();tree=g.render();assert.equal(tree.props.visible,true);assert.equal(gift(tree).props.wobble,true);
- g.receive(tree).props.onPress();tree=g.render();assert.equal(tree.props.visible,false);assert.equal(gift(tree).props.wobble,false);assert.equal(g.navigation.length,1);g.h.unmount();
+test('the heart scales about the supplied intersection only while Home is active and motion is allowed',async()=>{
+ const g=gateHarness();g.render();await g.ready();const node=g.enter().props.children;
+ const heart=g.drawHeart(node);
+ assert.equal(heart.props.testID,'surprise-window-heart');assert.equal(heart.props.pointerEvents,'none');
+ const box=heart.props.style[0];assert.equal(box.left+box.width/2,36);assert.equal(box.top+box.height/2,54);
+ assert.deepEqual(g.motion(),[1,0]);
+ g.appState('background');g.drawHeart(node);assert.deepEqual(g.motion(),[1,1]);
+ g.setReduceMotion(true);g.appState('active');g.drawHeart(node);assert.deepEqual(g.motion(),[1,1]);
+ g.setReduceMotion(false);g.drawHeart(node);assert.deepEqual(g.motion(),[2,1]);
+ g.setFocused(false);g.drawHeart(node);assert.deepEqual(g.motion(),[2,2]);
+ g.heartHooks.unmount();g.h.unmount();
+});
+test('unverified pairing keeps delivery context but suppresses all refreshes and preparation',()=>{
+ const g=gateHarness();g.setVerified(false);g.render();assert.equal(g.contexts.at(-1).verified,false);assert.deepEqual(g.warmups,[]);assert.equal(g.refreshes(),0);g.h.unmount();
 });
 
 function preparationHarness(options={}){
@@ -113,6 +133,8 @@ function preparationHarness(options={}){
   './surprise-api':{loadSurpriseMedia:async()=>{loads++;await pending.promise;return{photoUrl:'photo.webp',audioUrl:'voice.m4a'};}},
   './session-lifecycle':{sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>{identity=fn;}},
   './prepared-burrow-images':{prepareBurrowImages:async sources=>decoded.push(sources)},'./surprise-frame-assets':{SURPRISE_FRAME_OPTIONS:[{id:'santa',source:1}]},
+  './prepared-surprise-bitmap':{prepareSurpriseBitmap:async()=>options.bitmap?.()},
+  './surprise-seasonal-assets':{prepareSurpriseSeasonalArt:async()=>options.art?.()},
   './surprise-media-cache':{clearSurpriseMediaScope:async(...args)=>cleared.push(args),invalidateSurpriseMedia:async(...args)=>invalidated.push(args),pinSurpriseMedia:()=>{pins++;return()=>{pins--;};},rememberSurprisePortrait:async()=>{}},
   './surprise-portrait-renderer':{renderSurprisePortrait:async()=> 'portrait.png'},
  },timer.globals);
@@ -124,6 +146,16 @@ test('actual readiness deduplicates work and waits for decoded audio/composite, 
  assert.equal(first,second);p.timer.advance(5001);assert.equal(p.preparedSurprise(SCOPE,ID),undefined);p.pending.resolve();await first;
  assert.equal(p.loads(),1);assert.equal(p.released(),0,'validation player stays warm for Receive');assert.equal(p.decoded[0][0].uri,'portrait.png');assert.equal(p.preparedSurprise(SCOPE,ID).media.portraitUri,'portrait.png');
  await p.prepareSurprise(SCOPE,item);assert.equal(p.loads(),1);
+});
+test('the Window indicator also waits for Skia portrait and seasonal art for the current received version',async()=>{
+ const bitmap=deferred(),art=deferred(),p=preparationHarness({bitmap:()=>bitmap.promise,art:()=>art.promise});
+ const item={id:ID,frame:'head_under_the_tree',animation_id:55};
+ const opening=p.prepareSurpriseWindowOpening(SCOPE,item);p.pending.resolve();await flush();
+ assert.ok(p.preparedSurprise(SCOPE,ID));assert.equal(p.isSurpriseWindowReady(SCOPE,ID),false);
+ bitmap.resolve();await flush();assert.equal(p.isSurpriseWindowReady(SCOPE,ID),false);
+ art.resolve();await opening;assert.equal(p.isSurpriseWindowReady(SCOPE,ID),true);
+ assert.equal(p.isSurpriseWindowReady('old-pair',ID),false);
+ await p.prepareSurprise(SCOPE,{...item,animation_id:10});assert.equal(p.isSurpriseWindowReady(SCOPE,ID),false);
 });
 test('warm Receive audio is leased without recreation and retired only after its last native view releases',async()=>{
  const p=preparationHarness();p.pending.resolve();await p.prepareSurprise(SCOPE,{id:ID,frame:'santa'});

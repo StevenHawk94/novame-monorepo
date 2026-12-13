@@ -36,7 +36,8 @@ import { Platform } from 'react-native';
 import { androidTrialDuration, iosTrialDuration, formatSubscriptionCurrency } from './paywall-presentation';
 import { isCarrotProduct,handleCarrotPurchase,handleCarrotError,coinPurchaseBusy,setSubscriptionPurchaseGuard } from './carrot-iap';
 import { prewarmCoinPrices } from './coin-store-prices';
-import { sessionEpoch } from './session-lifecycle';
+import { sessionEpoch, sessionUserId } from './session-lifecycle';
+import { withDeadline } from './async-lifecycle';
 import * as Crypto from 'expo-crypto';
 import {
   initConnection,
@@ -46,6 +47,7 @@ import {
   finishTransaction,
   restorePurchases,
   getAvailablePurchases,
+  getPendingTransactionsIOS,
   presentCodeRedemptionSheetIOS,
   isEligibleForIntroOfferIOS,
   purchaseUpdatedListener,
@@ -166,7 +168,8 @@ let initIAPInFlight: Promise<void> | null = null;
 let purchaseUpdateSub: { remove: () => void } | null = null;
 let purchaseErrorSub: { remove: () => void } | null = null;
 let reconciliationInFlight: Promise<boolean> | null = null;
-let coinReconciliationInFlight: Promise<boolean> | null = null;
+type CoinRecoveryResult = 'recovered' | 'unresolved' | 'empty' | 'unavailable' | 'stale';
+let coinReconciliationInFlight: { epoch: number; task: Promise<CoinRecoveryResult> } | null = null;
 let alreadyOwnedRecoveryInFlight: Promise<boolean> | null = null;
 let recentAlreadyOwnedRecovery: { at: number; recovered: boolean } | null = null;
 
@@ -195,6 +198,22 @@ let userInitiatedTimer: ReturnType<typeof setTimeout> | null = null;
 // StoreKit / Play Billing is still open.
 let purchaseAccountIdInFlight: string | null = null;
 let purchaseIncludesFreeTrialInFlight = false;
+type IOSSubscriptionAttempt = {
+  epoch: number;
+  productId: IOSSubscriptionProductId;
+  userId: string;
+  updates: Map<string, Purchase>;
+};
+let iosSubscriptionAttempt: IOSSubscriptionAttempt | null = null;
+
+function clearSubscriptionAttempt() {
+  iosSubscriptionAttempt = null;
+  userInitiatedInFlight = false;
+  purchaseIncludesFreeTrialInFlight = false;
+  purchaseAccountIdInFlight = null;
+  if (userInitiatedTimer) clearTimeout(userInitiatedTimer);
+  userInitiatedTimer = null;
+}
 
 // Event emitter for UI to subscribe to purchase outcomes.
 type PurchaseCompleteCallback = (info: {
@@ -229,9 +248,23 @@ function isAndroidPurchasePending(purchase: Purchase): boolean {
   return Platform.OS === 'android' && purchase.purchaseState === 'pending';
 }
 
+function isPurchaseVerificationPending(error: unknown): boolean {
+  if (error instanceof PurchasePendingError) return true;
+  if (Platform.OS !== 'ios') return false;
+  if (error instanceof ApiError) return error.kind === 'network' || error.status === 429 || (error.status ?? 0) >= 500;
+  return error instanceof Error && (error.name === 'AbortError' || error.name === 'TimeoutError' ||
+    ['Operation timed out', 'Network request failed', 'Failed to fetch', 'auth_refresh_failed'].includes(error.message));
+}
+
 function purchaseFailureMessage(error: unknown): string {
   if (error instanceof PurchasePendingError) return error.message;
+  if (isPurchaseVerificationPending(error)) {
+    return 'Burrow is still confirming your Apple purchase. Use Restore Purchases to check the same purchase.';
+  }
   const body = apiErrorBody(error);
+  if (Platform.OS === 'ios' && body?.error === 'SUBSCRIPTION_NOT_ENTITLED') {
+    return 'Apple does not currently show this subscription as active.';
+  }
   const code = typeof body?.code === 'string' ? body.code : null;
   switch (code) {
     case 'GOOGLE_PLAY_CONFIGURATION_ERROR':
@@ -426,11 +459,19 @@ async function initializeIAP(): Promise<void> {
   // Install listeners before querying purchases so a state transition that
   // happens during cold-start recovery cannot be missed.
   purchaseUpdateSub = purchaseUpdatedListener((purchase) => {
+    const attempt = iosSubscriptionAttempt;
+    if (attempt?.productId === purchase.productId && attempt.epoch === sessionEpoch()) {
+      // OpenIAP emits an update before resolving requestPurchase. Only the
+      // result returned to that request can claim its checkout.
+      attempt.updates.set(purchase.id, purchase);
+      return;
+    }
     void handlePurchaseUpdate(purchase);
   });
 
   purchaseErrorSub = purchaseErrorListener((error) => {
     if (handleCarrotError(error)) return;
+    if (Platform.OS === 'ios' && (iosSubscriptionAttempt || !userInitiatedInFlight)) return;
     if (Platform.OS === 'android' && error.code === ErrorCode.AlreadyOwned) {
       void recoverAlreadyOwnedPurchase(error.productId);
       return;
@@ -490,26 +531,47 @@ async function reconcileAvailablePurchasesInternal(): Promise<boolean> {
 }
 
 /** Reconcile purchases after auth restore and whenever the app returns active. */
-export async function reconcileAvailablePurchases(options?: { coinsOnly?: boolean }): Promise<boolean> {
+export async function reconcileAvailablePurchases(): Promise<boolean> {
   if (!initialized) await initIAP();
   if (!initialized) return false;
-  if (options?.coinsOnly) {
-    if (coinReconciliationInFlight) return coinReconciliationInFlight;
-    const epoch = sessionEpoch();
-    const task = (async () => {
-      let recovered = false;
-      const purchases = await getAvailablePurchases();
-      for (const purchase of purchases ?? []) {
-        if (epoch !== sessionEpoch()) break;
-        if (isCarrotProduct(purchase.productId)) recovered = await handleCarrotPurchase(purchase) || recovered;
-      }
-      return recovered;
-    })().catch(error => { console.warn('[iap] coin reconciliation pending:', error); return false; })
-      .finally(() => { if (coinReconciliationInFlight === task) coinReconciliationInFlight = null; });
-    coinReconciliationInFlight = task;
-    return task;
-  }
   return reconcileAvailablePurchasesInternal();
+}
+
+/** User-requested recovery of coin receipts, independent of subscriptions. */
+export function checkPendingCoinPurchases(): Promise<CoinRecoveryResult> {
+  const epoch = sessionEpoch();
+  if (coinReconciliationInFlight?.epoch === epoch) return coinReconciliationInFlight.task;
+
+  const task = (async (): Promise<CoinRecoveryResult> => {
+    if (!initialized) await initIAP();
+    if (epoch !== sessionEpoch()) return 'stale';
+    if (!initialized) return 'unavailable';
+    const { data, error } = await supabase.auth.getSession();
+    if (epoch !== sessionEpoch()) return 'stale';
+    if (error || !data.session?.user.id) return 'unavailable';
+
+    // The iOS default queries current entitlements, which omit consumables.
+    // Query the StoreKit ledger for signed receipts, then keep only coin packs.
+    const purchases = Platform.OS === 'ios'
+      ? await getAvailablePurchases({ onlyIncludeActiveItemsIOS: false })
+      : await getAvailablePurchases();
+    let recovered = false;
+    let unresolved = false;
+    for (const purchase of purchases ?? []) {
+      if (epoch !== sessionEpoch()) return 'stale';
+      if (!isCarrotProduct(purchase.productId)) continue;
+      if (Platform.OS === 'ios' && 'appAccountToken' in purchase && purchase.appAccountToken &&
+          purchase.appAccountToken.toLowerCase() !== data.session.user.id.toLowerCase()) continue;
+      if (await handleCarrotPurchase(purchase)) recovered = true;
+      else unresolved = true;
+    }
+    if (epoch !== sessionEpoch()) return 'stale';
+    if (unresolved) return 'unresolved';
+    return recovered ? 'recovered' : 'empty';
+  })().catch((): CoinRecoveryResult => epoch === sessionEpoch() ? 'unavailable' : 'stale')
+    .finally(() => { if (coinReconciliationInFlight?.task === task) coinReconciliationInFlight = null; });
+  coinReconciliationInFlight = { epoch, task };
+  return task;
 }
 
 /**
@@ -739,8 +801,11 @@ export async function fetchStoreSubscriptionPricing(): Promise<StoreSubscription
 export async function purchaseSubscription(
   productId: IOSSubscriptionProductId,
 ): Promise<PurchaseOutcome> {
+  const startedAt = Date.now();
+  const requestedAccount = sessionUserId();
   if (coinPurchaseBusy()) throw new Error('Please finish your coin purchase first.');
   if (userInitiatedInFlight) throw new Error('A subscription purchase is already in progress.');
+  const requestedEpoch = sessionEpoch();
   if (!initialized) {
     await initIAP();
   }
@@ -751,33 +816,40 @@ export async function purchaseSubscription(
   // Purchases are allowed for guest users, but the receipt must still be
   // attached to a durable Supabase UUID. Create/restore that anonymous
   // session silently before opening StoreKit or Play Billing.
-  const sessionReady = await ensureSession();
-  if (!sessionReady) {
-    throw new Error(
-      'We couldn’t prepare your account for purchase. Check your connection and try again.',
-    );
+  let purchaseUserId = sessionUserId();
+  if (!purchaseUserId && await ensureSession()) {
+    const { data } = await supabase.auth.getSession();
+    purchaseUserId = data.session?.user.id;
   }
-  const { data: sessionData } = await supabase.auth.getSession();
-  const purchaseUserId = sessionData.session?.user?.id;
   if (!purchaseUserId) {
     throw new Error(
       'We couldn’t prepare your account for purchase. Check your connection and try again.',
     );
+  }
+  const purchaseEpoch = sessionEpoch();
+  if (requestedAccount && (requestedAccount !== purchaseUserId || requestedEpoch !== purchaseEpoch)) {
+    throw new Error('Your account changed. Reopen the purchase page and try again.');
   }
 
   // Recheck after asynchronous setup; another checkout may have started while
   // authentication or the native connection was being prepared.
   if (coinPurchaseBusy()) throw new Error('Please finish your coin purchase first.');
   if (userInitiatedInFlight) throw new Error('A subscription purchase is already in progress.');
-  // Mark that the next listener fire originated from a user tap. The
-  // listener uses this to decide whether to fire onPurchaseComplete
-  // (which closes the paywall + shows success). Replays / renewals
-  // run silently. Auto-clear after 60s in case the dialog is dismissed.
+  // Android still receives its active result via the listener. iOS uses
+  // the direct native result to distinguish the checkout from replays.
   userInitiatedInFlight = true;
   purchaseIncludesFreeTrialInFlight = false;
   purchaseAccountIdInFlight = purchaseUserId;
+  const iosAttempt = Platform.OS === 'ios'
+    ? { epoch: purchaseEpoch, productId, userId: purchaseUserId, updates: new Map<string, Purchase>() }
+    : null;
+  iosSubscriptionAttempt = iosAttempt;
   if (userInitiatedTimer) clearTimeout(userInitiatedTimer);
   userInitiatedTimer = setTimeout(() => {
+    if (iosAttempt && (iosSubscriptionAttempt !== iosAttempt || iosAttempt.epoch !== sessionEpoch())) {
+      if (iosSubscriptionAttempt === iosAttempt) clearSubscriptionAttempt();
+      return;
+    }
     const timedOutProductId = productId;
     userInitiatedInFlight = false;
     purchaseIncludesFreeTrialInFlight = false;
@@ -815,25 +887,29 @@ export async function purchaseSubscription(
       const selectedOffer = selectAndroidOffer(offers, cycle);
       androidOffer = selectedOffer?.offerTokenAndroid ?? undefined;
       purchaseIncludesFreeTrialInFlight = Boolean(selectedOffer && hasFreePhase(selectedOffer));
-    } else {
-      purchaseIncludesFreeTrialInFlight = await isIOSIntroTrialEligible(productId);
     }
     if (Platform.OS === 'android' && !androidOffer) {
       throw new Error(
         `Google Play could not load the ${cycle} plan. Use a Play license tester or install the opted-in Play test-track build, then try again.`,
       );
     }
-    const googleAccountId = await Crypto.digestStringAsync(
+    const googleAccountId = Platform.OS === 'android' ? await Crypto.digestStringAsync(
       Crypto.CryptoDigestAlgorithm.SHA256,
       `novame:${purchaseUserId}`,
       { encoding: Crypto.CryptoEncoding.HEX },
-    );
+    ) : undefined;
+    if (purchaseEpoch !== sessionEpoch()) {
+      throw new Error('Your account changed. Reopen the purchase page and try again.');
+    }
+    if (iosAttempt && typeof __DEV__ !== 'undefined' && __DEV__) {
+      console.info('[iap] Native subscription payment requested', { productId, preparationMs: Date.now() - startedAt });
+    }
     const result = await requestPurchase({
       request: {
         apple: { sku: productId, appAccountToken: purchaseUserId },
         google: {
           skus: [androidProductId],
-          obfuscatedAccountId: googleAccountId,
+          ...(googleAccountId ? { obfuscatedAccountId: googleAccountId } : {}),
           obfuscatedProfileId: purchaseUserId,
           ...(androidOffer
             ? { subscriptionOffers: [{ sku: androidProductId, offerToken: androidOffer }] }
@@ -842,6 +918,35 @@ export async function purchaseSubscription(
       },
       type: 'subs',
     });
+
+    if (iosAttempt) {
+      if (iosSubscriptionAttempt !== iosAttempt || iosAttempt.epoch !== sessionEpoch()) {
+        if (iosSubscriptionAttempt === iosAttempt) clearSubscriptionAttempt();
+        return { kind: 'cancelled' };
+      }
+      const returned = Array.isArray(result) ? result : result ? [result] : [];
+      const purchase = returned.find(item => item.productId === productId);
+      if (purchase) {
+        const token = 'appAccountToken' in purchase ? purchase.appAccountToken : null;
+        if (token?.toLowerCase() !== iosAttempt.userId.toLowerCase()) {
+          clearSubscriptionAttempt();
+          throw new Error('This purchase could not be matched to this Burrow account. Check Restore Purchases before trying again.');
+        }
+        // Dispatch before draining listener updates so deduplication favors
+        // the transaction returned by this particular native request.
+        void handlePurchaseUpdate(purchase, iosAttempt);
+        return { kind: 'completed', productId };
+      }
+      if (returned.length) {
+        const scheduled = returned.some(item => 'renewalInfoIOS' in item &&
+          item.renewalInfoIOS?.autoRenewPreference === productId &&
+          'appAccountToken' in item && item.appAccountToken?.toLowerCase() === iosAttempt.userId.toLowerCase());
+        if (!scheduled) throw new Error('Apple returned a different subscription plan. Check Restore Purchases before trying again.');
+      }
+      clearSubscriptionAttempt();
+      void refreshSubscriptionCache();
+      return { kind: 'scheduled', productId };
+    }
 
     if (result === null || result === undefined) {
       // Scheduled change -- clear the in-flight flag because the
@@ -865,13 +970,9 @@ export async function purchaseSubscription(
     // before closing, so it sees the server-confirmed tier.
     return { kind: 'completed', productId };
   } catch (e) {
-    userInitiatedInFlight = false;
-    purchaseIncludesFreeTrialInFlight = false;
-    purchaseAccountIdInFlight = null;
-    if (userInitiatedTimer) {
-      clearTimeout(userInitiatedTimer);
-      userInitiatedTimer = null;
-    }
+    if (iosAttempt && iosSubscriptionAttempt !== iosAttempt) {
+      if (iosAttempt.epoch !== sessionEpoch()) return { kind: 'cancelled' };
+    } else clearSubscriptionAttempt();
     // Detect user cancellation -- expo-iap throws an error with
     // code='user-cancelled'. We don't want to surface this as a
     // failure to the UI.
@@ -881,6 +982,18 @@ export async function purchaseSubscription(
         : undefined;
     if (errCode === ErrorCode.UserCancelled) {
       return { kind: 'cancelled' };
+    }
+    if (iosAttempt && errCode === ErrorCode.AlreadyOwned) {
+      throw new Error('Apple already shows this plan as active. Use Restore Purchases to sync it with your Burrow account.');
+    }
+    if (iosAttempt && errCode && (errCode === ErrorCode.Pending || errCode === ErrorCode.DeferredPayment)) {
+      handlePurchaseError(createPurchaseError({
+        code: ErrorCode.Pending,
+        message: 'Your payment is pending approval. Plus will activate after Apple confirms it.',
+        productId,
+        platform: 'ios',
+      }));
+      return { kind: 'completed', productId };
     }
     if (Platform.OS === 'android' && errCode === ErrorCode.AlreadyOwned) {
       // Play already owns the SKU when a previous verification/acknowledgement
@@ -892,6 +1005,10 @@ export async function purchaseSubscription(
         : { kind: 'cancelled' };
     }
     throw e;
+  } finally {
+    if (iosAttempt?.epoch === sessionEpoch()) {
+      for (const purchase of iosAttempt.updates.values()) void handlePurchaseUpdate(purchase);
+    }
   }
 }
 
@@ -916,6 +1033,8 @@ export async function restoreSubscriptions(): Promise<{
   pending?: boolean;
   error?: string;
 }> {
+  const epoch = sessionEpoch();
+  const expectedUserId = sessionUserId();
   if (!initialized) {
     try {
       await initIAP();
@@ -930,17 +1049,29 @@ export async function restoreSubscriptions(): Promise<{
 
   try {
     await restorePurchases(); // sync, no return value
-    const purchases = await getAvailablePurchases();
-    if (!purchases || purchases.length === 0) {
-      return { restored: false };
+    if (epoch !== sessionEpoch()) return { restored: false };
+    const activePurchases = getAvailablePurchases();
+    // A signed transaction awaiting verification can still be unfinished even
+    // when StoreKit's current entitlements query does not return it.
+    const unfinishedPurchases = Platform.OS === 'ios' ? getPendingTransactionsIOS() : Promise.resolve([]);
+    const [active, unfinished] = await Promise.allSettled([activePurchases, unfinishedPurchases]);
+    if (epoch !== sessionEpoch()) return { restored: false };
+    const purchases = new Map<string, Purchase>();
+    for (const result of [active, unfinished]) {
+      if (result.status === 'fulfilled') {
+        for (const purchase of result.value ?? []) purchases.set(purchase.id, purchase);
+      }
     }
 
     let highestTier: PricingTierKey | undefined;
     let restoredCycle: SubscriptionCycle | undefined;
     let ownershipConflict: PurchaseOwnershipConflict | undefined;
     let sawPending = false;
-    let firstError: string | undefined;
-    for (const purchase of purchases) {
+    let firstError = [active, unfinished].some(result => result.status === 'rejected')
+      ? 'The app store is temporarily unavailable. Please try again.'
+      : undefined;
+    for (const purchase of purchases.values()) {
+      if (epoch !== sessionEpoch()) return { restored: false };
       const productId = purchase.productId;
       const entitlement = getPurchaseEntitlement(purchase);
       if (!entitlement) continue;
@@ -948,9 +1079,11 @@ export async function restoreSubscriptions(): Promise<{
         sawPending = true;
         continue;
       }
+      let verified: AppleIapResponse;
       try {
-        await uploadPurchaseToServer(purchase);
+        verified = await uploadPurchaseToServer(purchase, expectedUserId);
       } catch (e) {
+        if (epoch !== sessionEpoch()) return { restored: false };
         const conflict = purchaseOwnershipConflict(e);
         if (conflict) {
           ownershipConflict ??= conflict;
@@ -958,21 +1091,29 @@ export async function restoreSubscriptions(): Promise<{
           continue;
         }
         console.warn('[iap] restore upload failed for', productId, e);
-        if (e instanceof PurchasePendingError) sawPending = true;
+        if (isPurchaseVerificationPending(e)) {
+          sawPending = true;
+          if (Platform.OS === 'ios') firstError = purchaseFailureMessage(e);
+        }
         firstError ??= purchaseFailureMessage(e);
         continue;
       }
+      if (epoch !== sessionEpoch()) return { restored: false };
       try {
         await finishTransaction({ purchase, isConsumable: false });
       } catch {
         /* non-fatal */
       }
-      highestTier = pickHigherTier(highestTier, entitlement.tier);
+      if (epoch !== sessionEpoch()) return { restored: false };
+      const confirmedTier = verified.tier ?? entitlement.tier;
+      if (confirmedTier === 'free') continue;
+      highestTier = pickHigherTier(highestTier, confirmedTier);
       restoredCycle = entitlement.cycle;
     }
 
     if (highestTier) {
       await refreshSubscriptionCache();
+      if (epoch !== sessionEpoch()) return { restored: false };
       return { restored: true, tier: highestTier, cycle: restoredCycle };
     }
     return {
@@ -989,7 +1130,7 @@ export async function restoreSubscriptions(): Promise<{
 
 // ---- Internal: purchase event handling ----
 
-async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
+async function handlePurchaseUpdate(purchase: Purchase, directAttempt?: IOSSubscriptionAttempt): Promise<void> {
   if (isCarrotProduct(purchase.productId)) { await handleCarrotPurchase(purchase); return; }
   const epoch = sessionEpoch();
   const productId = purchase.productId;
@@ -1028,6 +1169,14 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
   // would re-upload + re-fire UI callbacks on every replay.
   const txnId = `${epoch}:${purchase.id}`;
   if (processedTransactionIds.has(txnId)) {
+    if (directAttempt && iosSubscriptionAttempt === directAttempt && epoch === sessionEpoch()) {
+      handlePurchaseError(createPurchaseError({
+        code: ErrorCode.PurchaseVerificationFailed,
+        message: 'Apple returned a subscription already being processed. Check Restore Purchases before trying again.',
+        productId,
+        platform: 'ios',
+      }));
+    }
     console.log('[iap] skipping already-processed transaction', txnId);
     return;
   }
@@ -1036,10 +1185,14 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
   // Stage 5.IAP fix: capture the user-initiated flag at the start of
   // handling. Even if userInitiatedInFlight clears mid-flight (60s
   // timeout) we want to honor the original intent.
-  const wasUserInitiated = userInitiatedInFlight;
-  const startedFreeTrial = wasUserInitiated && purchaseIncludesFreeTrialInFlight;
-  const expectedUserId = wasUserInitiated ? purchaseAccountIdInFlight : null;
-  if (wasUserInitiated) {
+  const isCurrentDirect = () => !!directAttempt && iosSubscriptionAttempt === directAttempt && epoch === sessionEpoch();
+  const wasUserInitiated = isCurrentDirect() || (userInitiatedInFlight && !iosSubscriptionAttempt &&
+    (Platform.OS !== 'ios' || purchaseAccountIdInFlight === null));
+  const startedFreeTrial = directAttempt
+    ? ('offerIOS' in purchase && purchase.offerIOS?.paymentMode === 'free-trial')
+    : wasUserInitiated && purchaseIncludesFreeTrialInFlight;
+  const expectedUserId = directAttempt?.userId ?? (wasUserInitiated ? purchaseAccountIdInFlight : null);
+  if (wasUserInitiated && !directAttempt) {
     userInitiatedInFlight = false;
     purchaseIncludesFreeTrialInFlight = false;
     purchaseAccountIdInFlight = null;
@@ -1051,15 +1204,23 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
 
   let verified: AppleIapResponse;
   try {
-    verified = await uploadPurchaseToServer(purchase, expectedUserId);
+    const verification = uploadPurchaseToServer(purchase, expectedUserId);
+    verified = await (directAttempt ? withDeadline(verification, 20_000) : verification);
   } catch (e) {
-    if (epoch !== sessionEpoch()) { processedTransactionIds.delete(txnId); return; }
+    if (epoch !== sessionEpoch()) {
+      if (directAttempt && iosSubscriptionAttempt === directAttempt) clearSubscriptionAttempt();
+      processedTransactionIds.delete(txnId);
+      return;
+    }
+    const report = directAttempt ? isCurrentDirect() : wasUserInitiated;
     const conflict = purchaseOwnershipConflict(e);
     if (conflict) {
       console.warn('[iap] purchase account conflict:', conflict.storeEnvironment);
+      if (report) {
+        if (directAttempt) clearSubscriptionAttempt();
+        notifyOwnershipConflict(conflict, productId);
+      }
       if (!await finishOwnershipConflict(purchase, conflict)) processedTransactionIds.delete(txnId);
-      // Queue recovery is not a new user purchase and must not interrupt any UI.
-      if (wasUserInitiated && epoch === sessionEpoch()) notifyOwnershipConflict(conflict, productId);
       return;
     }
     console.warn('[iap] server upload pending:', e);
@@ -1067,10 +1228,10 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
     // launch and we can retry the upload then. Also remove from the
     // dedup set so a future retry can attempt again.
     processedTransactionIds.delete(txnId);
-    if (wasUserInitiated) {
+    if (report) {
       const message = purchaseFailureMessage(e);
       handlePurchaseError(createPurchaseError({
-        code: ErrorCode.PurchaseVerificationFailed,
+        code: isPurchaseVerificationPending(e) ? ErrorCode.Pending : ErrorCode.PurchaseVerificationFailed,
         message,
         productId,
         platform: Platform.OS === 'ios' ? 'ios' : 'android',
@@ -1079,15 +1240,16 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
     return;
   }
 
-  if (epoch !== sessionEpoch()) { processedTransactionIds.delete(txnId); return; }
+  if (epoch !== sessionEpoch()) {
+    if (directAttempt && iosSubscriptionAttempt === directAttempt) clearSubscriptionAttempt();
+    processedTransactionIds.delete(txnId);
+    return;
+  }
   verifiedTransactionIds.add(txnId);
   // Server accepted -- finish the transaction so StoreKit drops it.
-  try {
-    await finishTransaction({ purchase, isConsumable: false });
-  } catch (e) {
+  void finishTransaction({ purchase, isConsumable: false }).catch(e => {
     console.warn('[iap] finishTransaction failed (non-fatal):', e);
-  }
-  if (epoch !== sessionEpoch()) return;
+  });
 
   // The verification endpoint is authoritative and already returns the
   // granted tier. Persist it immediately so closing the paywall cannot flash
@@ -1104,7 +1266,7 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
   // Subscribe. Replays and silent auto-renewals must NOT close the
   // paywall or show "Subscription Active" because the user did not
   // just initiate anything.
-  if (!wasUserInitiated) {
+  if (!(directAttempt ? isCurrentDirect() : wasUserInitiated)) {
     console.log(
       '[iap] silent processed (queue replay / auto-renewal):',
       txnId,
@@ -1113,42 +1275,8 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
     return;
   }
 
+  if (directAttempt) clearSubscriptionAttempt();
   const { cycle } = entitlement;
-  if (startedFreeTrial) logStartTrial({ productId, cycle });
-  else logSubscribe({ productId, cycle });
-
-  // Stage 6 follow-up (Me-page subscription regression): proactively
-  // refresh me-stats cache rather than just invalidating it.
-  //
-  // The old `invalidateMeStats()` only removed the MMKV entry and
-  // relied on the UI to re-fetch. This worked when Me modal was
-  // already mounted (its onPurchaseComplete listener ran fetchMeStats
-  // itself). But in the "publish-wisdom -> paywall" path the Me modal
-  // is NOT mounted at purchase time -- record.tsx pushed the paywall
-  // directly. So:
-  //   1) invalidateMeStats cleared the MMKV cache.
-  //   2) Me listener was unsubscribed (Me unmounted before paywall).
-  //   3) Paywall close -> user taps Me -> Me mounts ->
-  //      getCachedMeStats() returns null -> UI shows "--" placeholders
-  //      and "Wisdom Seeker" / "Free Plan" defaults for ~10s until
-  //      some other path (home-tab focus, etc.) reseeds the cache.
-  //
-  // Fix: this lib-level path always re-fetches the cache regardless
-  // of which UI surface is currently mounted. Fire-and-forget so it
-  // doesn't delay paywall close (consistent with record.tsx
-  // publish-side Promise.allSettled refresh batch behaviour).
-  try {
-    const { data: sess } = await supabase.auth.getSession();
-    const userId = sess.session?.user?.id;
-    if (userId) {
-      void refreshMeStats(userId);
-    }
-  } catch (e) {
-    // best-effort -- console.warn rather than swallow silently so a
-    // sustained outage shows up in Metro logs.
-    console.warn('[iap] me-stats refresh failed:', e);
-  }
-
   for (const cb of completeCallbacks) {
     try {
       cb({ tier: verifiedTier, cycle });
@@ -1157,6 +1285,15 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
     }
   }
 
+  try {
+    if (startedFreeTrial) logStartTrial({ productId, cycle });
+    else logSubscribe({ productId, cycle });
+  } catch (error) {
+    console.warn('[iap] subscription measurement failed:', error);
+  }
+  const userId = sessionUserId();
+  if (userId) void refreshMeStats(userId).catch(error => console.warn('[iap] me-stats refresh failed:', error));
+
   // Reconcile verbose subscription/profile caches after the UI has already
   // closed. This is intentionally not awaited: server verification above is
   // the durable success boundary, while this GET is redundant bookkeeping.
@@ -1164,13 +1301,7 @@ async function handlePurchaseUpdate(purchase: Purchase): Promise<void> {
 }
 
 function handlePurchaseError(error: PurchaseError): void {
-  userInitiatedInFlight = false;
-  purchaseIncludesFreeTrialInFlight = false;
-  purchaseAccountIdInFlight = null;
-  if (userInitiatedTimer) {
-    clearTimeout(userInitiatedTimer);
-    userInitiatedTimer = null;
-  }
+  clearSubscriptionAttempt();
   // user-cancelled is silent (per expo-iap official guidance:
   // "Don't show error message, just continue").
   if (error.code === ErrorCode.UserCancelled) return;

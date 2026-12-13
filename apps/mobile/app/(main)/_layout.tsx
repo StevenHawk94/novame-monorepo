@@ -1,3 +1,8 @@
+import {PlusBonusHandoff} from '@/components/paywall/plus-bonus-handoff';
+import {PressPassGate} from '@/components/burrow/press-pass-gate';
+import {DoodleInvitationBanner} from '@/components/burrow/doodle-invitation-banner';
+import {GIFT_ROOM_BACKGROUND} from '@/lib/burrow-map-model';
+import {startStarterDelivery} from '@/lib/onboarding-gift-delivery';
 import { useEffect } from 'react';
 import { AppState } from 'react-native';
 import { Stack } from 'expo-router';
@@ -22,6 +27,7 @@ import {scheduleBurrowRefresh,getBurrowSnapshot} from '@/lib/burrow-store';
 import {unreadBurrowUpdateIds} from '@/lib/burrow-attention';
 import { BurrowMusicGate } from '@/components/burrow/burrow-music';
 import { useSceneSoundPreparation } from '@/lib/use-scene-sounds';
+import { GalleryReceiveGate } from '@/components/burrow/gallery-receive-gate';
 import { AdventureArrivalGate } from '@/components/burrow/adventure-arrival-gate';
 import { BurrowSyncGate } from '@/components/burrow/burrow-sync-gate';
 import {BurrowNotificationLaunchGate} from '@/components/burrow/burrow-notification-launch-gate';
@@ -45,6 +51,7 @@ import {burrowDestinationId} from '@/lib/burrow-destination-model';
 export default function MainLayout() {
   const majorUpdate = useMajorUpdateEnabled();
   useSceneSoundPreparation(majorUpdate);
+  useEffect(()=>majorUpdate?startStarterDelivery():undefined,[majorUpdate]);
   useReflectSettlementRecovery();
   useEffect(() => {
     let active = true;
@@ -105,12 +112,20 @@ export default function MainLayout() {
           <Stack.Screen name="pair-partner" options={{ presentation: 'transparentModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: 'transparent' } }} />
           <Stack.Screen name="partner-connected" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: { backgroundColor: '#572B1A' } }} />
           <Stack.Screen name="pairing-notification-settings" options={MAIN_CARD_OPTIONS} />
-          <Stack.Screen name="burrow-detail" getId={burrowDestinationId} options={({ route }) => burrowDetailOptions(route.params as Record<string, unknown>)} />
+          <Stack.Screen name="burrow-detail" dangerouslySingular={burrowDestinationId} options={({ route }) => burrowDetailOptions(route.params as Record<string, unknown>)} />
           <Stack.Screen name="affection-detail" options={{ contentStyle: mainCardContentStyle('#ED8390') }} />
           <Stack.Screen name="game-room" />
+          <Stack.Screen name="press-pass" options={{ contentStyle:mainCardContentStyle('#fffaf1') }} />
+          <Stack.Screen name="date-ideas" options={{ contentStyle:mainCardContentStyle('#482715') }} />
+          <Stack.Screen name="date-list" options={{ contentStyle:mainCardContentStyle('#482715') }} />
+          <Stack.Screen name="doodle-room" options={{ contentStyle:mainCardContentStyle('transparent') }} />
+          <Stack.Screen name="doodle-history" options={{ contentStyle:mainCardContentStyle('#502B1E') }} />
+          <Stack.Screen name="jar-shop" options={{ contentStyle:mainCardContentStyle('#503c61') }} />
+          <Stack.Screen name="moods" options={{ contentStyle:mainCardContentStyle('#e6cfb9') }} />
+          <Stack.Screen name="surprise-window" options={{ contentStyle:mainCardContentStyle('#4A291E') }} />
           <Stack.Screen name="surprise-room" options={({route})=>(route.params as {receive?:string}|undefined)?.receive==='1'
-            ? {presentation:'transparentModal',animation:'fade',gestureEnabled:false,contentStyle:{backgroundColor:'transparent'}}
-            : {contentStyle:mainCardContentStyle('#492817')}}/>
+            ? {presentation:'transparentModal',animation:(route.params as {giftCenter?:string})?.giftCenter||(route.params as {studio?:string})?.studio==='1'?'none':'fade',gestureEnabled:false,contentStyle:{backgroundColor:'transparent'}}
+            : {contentStyle:mainCardContentStyle(GIFT_ROOM_BACKGROUND)}}/>
           <Stack.Screen name="moment-detail" />
           <Stack.Screen name="shop-detail" />
           {/* This group contains settings/detail pages, not a sheet. Actual
@@ -157,11 +172,14 @@ export default function MainLayout() {
             }}
           />
         </Stack>
+        <PlusBonusHandoff />
         <OfficialRatingGate />
         <BurrowMusicGate />
         <AdventureArrivalGate />
+        {majorUpdate&&<><PressPassGate/><GalleryReceiveGate /></>}
         <SurpriseArrivalGate />
         <BurrowSyncGate />
+        {majorUpdate&&<DoodleInvitationBanner/>}
         {majorUpdate&&<BurrowNotificationLaunchGate/>}
         <GameSyncGate />
         {majorUpdate&&<PlushieTouchSyncGate/>}

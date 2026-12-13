@@ -54,7 +54,7 @@ function cleanupHarness(options={}){
  const calls=[],removed=[],photo='11111111-1111-4111-8111-111111111111/33333333-3333-4333-8333-333333333333/face.jpg';
  const api=load('apps/api/src/app/api/cron/surprise-cleanup/route.js',{
   'next/server':{NextResponse:{json:(data,meta={})=>({data,...meta})}},'@/lib/app-major-update':{appMajorUpdateServiceClient:()=>({rpc:async name=>{calls.push(name);return{name,data:name==='collect_surprise_garbage_v1'?[photo]:{expired:1},error:options.failRpc===name?Error('retry'):undefined};},storage:{from:()=>({remove:async paths=>{removed.push(paths);return{error:options.failRemove?Error('retry'):undefined};}})}})},
-  '@/lib/burrow-photo.mjs':{photoUUID:value=>/^[a-f0-9-]{36}$/.test(value)},'@/lib/burrow-surprise.mjs':{SURPRISE_BUCKET:'burrow-surprises'},
+  '@/lib/surprise-studio.mjs':{studioCleanup:async()=>{}},'@/lib/burrow-photo.mjs':{photoUUID:value=>/^[a-f0-9-]{36}$/.test(value)},'@/lib/burrow-surprise.mjs':{SURPRISE_BUCKET:'burrow-surprises'},
  },{process:{env:{CRON_SECRET:'isolated-secret'}}});return{...api,calls,removed,request:{headers:{get:()=> 'Bearer isolated-secret'}}};
 }
 test('cleanup preserves paid recovery before retention and removes only validated expired media',async()=>{

@@ -1,7 +1,7 @@
 import {useEffect,useId,useRef,useState} from 'react';
 import {Text,TextInput,View,StyleSheet,Platform} from 'react-native';
 import {Gesture,GestureDetector,GestureHandlerRootView} from 'react-native-gesture-handler';
-import Animated,{useAnimatedProps,useAnimatedStyle,useSharedValue} from 'react-native-reanimated';
+import Animated,{runOnJS,useAnimatedProps,useAnimatedStyle,useSharedValue} from 'react-native-reanimated';
 import Svg,{Defs,ClipPath,G,Image as SvgImage,Path,Rect} from 'react-native-svg';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {Feather} from '@expo/vector-icons';
@@ -12,7 +12,7 @@ import {BurrowBackButton} from './burrow-back-button';
 import {Image} from './burrow-image';
 const MovingG=Animated.createAnimatedComponent(G<{matrix?:number[]}>),Label=Animated.createAnimatedComponent(TextInput);
 export type PhotoDecoration={source:number;canvasWidth:number;canvasHeight:number;displayBounds?:readonly [number,number,number,number];bounds:readonly number[];path?:string;edgePath?:string;pathSpace?:'canvas'};
-export function PhotoAdjuster({asset,aspect,decoration,onCancel,onConfirm,onBusyChange}:{asset:{uri:string;width:number;height:number};aspect:number;decoration?:PhotoDecoration;onCancel:()=>void;onConfirm:(crop:PhotoAdjustment)=>Promise<void>;onBusyChange?:(busy:boolean)=>void}){
+export function PhotoAdjuster({asset,aspect,decoration,onCancel,onConfirm,onPrepare,onBusyChange}:{asset:{uri:string;width:number;height:number};aspect:number;decoration?:PhotoDecoration;onCancel:()=>void;onConfirm:(crop:PhotoAdjustment)=>Promise<void>;onPrepare?:(crop:PhotoAdjustment)=>void;onBusyChange?:(busy:boolean)=>void}){
  const window=useAppViewport(),insets=useSafeAreaInsets(),id=useId().replace(/:/g,'');
  const [busy,setBusy]=useState(false),[error,setError]=useState(false),[rotation,setRotation]=useState(0);
  const lock=useRef(false),alive=useRef(true);useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
@@ -31,14 +31,27 @@ export function PhotoAdjuster({asset,aspect,decoration,onCancel,onConfirm,onBusy
  const zoom=useSharedValue(1),x=useSharedValue(0),y=useSharedValue(0),start=useSharedValue({z:1,x:0,y:0}),enabled=useSharedValue(true),panStart=useSharedValue({x:0,y:0,tx:0,ty:0,valid:false});
  useEffect(()=>{enabled.value=!busy;},[busy,enabled]);
  const geometry=()=>{'worklet';return adjustedPhotoGeometry(asset.width,asset.height,vw,vh,zoom.value,x.value,y.value,rotation);};
+ useEffect(()=>{
+   if(!onPrepare)return;
+   const frame=requestAnimationFrame(()=>onPrepare(adjustedPhotoGeometry(asset.width,asset.height,vw,vh,zoom.value,x.value,y.value,rotation).crop));
+   return ()=>cancelAnimationFrame(frame);
+ },[asset.width,asset.height,vw,vh,zoom,x,y,rotation,onPrepare]);
+ const settleTimer=useRef<ReturnType<typeof setTimeout>|undefined>(undefined);
+ useEffect(()=>()=>clearTimeout(settleTimer.current),[asset.uri,rotation,onPrepare]);
+ function prepareSettled(){
+   if(!onPrepare||lock.current||!alive.current)return;
+   clearTimeout(settleTimer.current);
+   settleTimer.current=setTimeout(()=>{if(alive.current&&!lock.current)onPrepare(geometry().crop);},180);
+ }
+ const gestureSettled=()=>{'worklet';if(onPrepare)runOnJS(prepareSettled)();};
  const change=(z:number,dx:number,dy:number)=>{'worklet';const g=adjustedPhotoGeometry(asset.width,asset.height,vw,vh,z,dx,dy,rotation);zoom.value=g.zoom;x.value=g.offsetX;y.value=g.offsetY;};
  const pan=Gesture.Pan().maxPointers(1).enabled(!busy).onStart(e=>{'worklet';panStart.value={x:x.value,y:y.value,tx:e.translationX,ty:e.translationY,valid:true};}).onUpdate(e=>{'worklet';
   if(!enabled.value)return;
   if(e.numberOfPointers!==1){panStart.value={...panStart.value,valid:false};return;}
   if(!panStart.value.valid){panStart.value={x:x.value,y:y.value,tx:e.translationX,ty:e.translationY,valid:true};return;}
   change(zoom.value,panStart.value.x+e.translationX-panStart.value.tx,panStart.value.y+e.translationY-panStart.value.ty);
- });
- const pinch=Gesture.Pinch().enabled(!busy).onStart(()=>{'worklet';start.value={z:zoom.value,x:x.value,y:y.value};}).onUpdate(e=>{'worklet';if(!enabled.value)return;const z=start.value.z*e.scale;const factor=z/start.value.z;change(z,e.focalX-cx-(e.focalX-cx-start.value.x)*factor,e.focalY-cy-(e.focalY-cy-start.value.y)*factor);});
+ }).onFinalize(gestureSettled);
+ const pinch=Gesture.Pinch().enabled(!busy).onStart(()=>{'worklet';start.value={z:zoom.value,x:x.value,y:y.value};}).onUpdate(e=>{'worklet';if(!enabled.value)return;const z=start.value.z*e.scale;const factor=z/start.value.z;change(z,e.focalX-cx-(e.focalX-cx-start.value.x)*factor,e.focalY-cy-(e.focalY-cy-start.value.y)*factor);}).onFinalize(gestureSettled);
  const props=useAnimatedProps(()=>{
   // Read shared values here so Reanimated subscribes this mapper directly.
   const g=adjustedPhotoGeometry(asset.width,asset.height,vw,vh,zoom.value,x.value,y.value,rotation),a=g.scale,turn=rotation===90?[0,a,-a,0,asset.height*a,0]:rotation===180?[-a,0,0,-a,asset.width*a,asset.height*a]:rotation===270?[0,-a,a,0,0,asset.width*a]:[a,0,0,a,0,0];
@@ -47,11 +60,11 @@ export function PhotoAdjuster({asset,aspect,decoration,onCancel,onConfirm,onBusy
  });
  const label=useAnimatedProps(()=>({text:`${zoom.value.toFixed(1)}×`,defaultValue:`${zoom.value.toFixed(1)}×`}));
  const railWidth=Math.max(100,stageWidth-130),rail=useAnimatedStyle(()=>{const g=geometry();return{transform:[{translateX:(zoom.value-g.minimum)/(4-g.minimum)*railWidth}]};});
- const slider=Gesture.Pan().enabled(!busy).onBegin(e=>{'worklet';const g=geometry();change(g.minimum+Math.max(0,Math.min(1,e.x/railWidth))*(4-g.minimum),x.value,y.value);}).onUpdate(e=>{'worklet';const g=geometry();change(g.minimum+Math.max(0,Math.min(1,e.x/railWidth))*(4-g.minimum),x.value,y.value);});
+ const slider=Gesture.Pan().enabled(!busy).onBegin(e=>{'worklet';const g=geometry();change(g.minimum+Math.max(0,Math.min(1,e.x/railWidth))*(4-g.minimum),x.value,y.value);}).onUpdate(e=>{'worklet';const g=geometry();change(g.minimum+Math.max(0,Math.min(1,e.x/railWidth))*(4-g.minimum),x.value,y.value);}).onFinalize(gestureSettled);
  const clipTransform=decoration?.pathSpace==='canvas'&&art?`translate(${art.left} ${art.top}) scale(${artScale})`:`translate(${hole.left} ${hole.top}) scale(${artScale})`;
  const clip=decoration?.path?<Path d={decoration.path} transform={clipTransform}/>:<Rect x={hole.left} y={hole.top} width={hole.width} height={hole.height}/>;
  const photo=<MovingG animatedProps={props}><SvgImage href={{uri:asset.uri}} width={asset.width} height={asset.height} preserveAspectRatio="none"/></MovingG>;
- function reset(){zoom.value=1;x.value=0;y.value=0;setRotation(0);}
+ function reset(){zoom.value=1;x.value=0;y.value=0;setRotation(0);prepareSettled();}
  async function save(){if(lock.current)return;lock.current=true;onBusyChange?.(true);enabled.value=false;setBusy(true);setError(false);try{await onConfirm(geometry().crop);}catch{if(alive.current)setError(true);}finally{if(alive.current){lock.current=false;onBusyChange?.(false);enabled.value=true;setBusy(false);}}}
  // Android Modal creates a separate native root; the app's outer gesture root
  // cannot receive these touches. Keep the fix local to all three photo editors.
@@ -65,9 +78,9 @@ export function PhotoAdjuster({asset,aspect,decoration,onCancel,onConfirm,onBusy
    {decoration?.edgePath&&<Svg pointerEvents="none" width={stageWidth} height={stageHeight} style={StyleSheet.absoluteFill}><Defs><ClipPath id={`${id}edge`}><Path d={decoration.edgePath} transform={`translate(${hole.left} ${hole.top}) scale(${artScale})`}/></ClipPath></Defs><G clipPath={`url(#${id}edge)`}>{photo}</G></Svg>}
   </View></GestureDetector>
   <Text style={s.caption}>Make it feel just right.</Text>
-  <View style={s.zoomRow}><Pressable accessibilityRole="button" accessibilityLabel="Zoom out" disabled={busy} onPress={()=>change(zoom.value-.2,x.value,y.value)} style={s.zoomButton}><Feather name="zoom-out" size={25} color="#4C2B22"/></Pressable>
+  <View style={s.zoomRow}><Pressable accessibilityRole="button" accessibilityLabel="Zoom out" disabled={busy} onPress={()=>{change(zoom.value-.2,x.value,y.value);prepareSettled();}} style={s.zoomButton}><Feather name="zoom-out" size={25} color="#4C2B22"/></Pressable>
    <GestureDetector gesture={slider}><View accessibilityRole="adjustable" accessibilityLabel="Photo zoom" style={{width:railWidth,height:44,justifyContent:'center'}}><View style={s.rail}/><Animated.View style={[s.thumb,rail]}/></View></GestureDetector>
-   <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" disabled={busy} onPress={()=>change(zoom.value+.2,x.value,y.value)} style={s.zoomButton}><Feather name="zoom-in" size={25} color="#4C2B22"/></Pressable></View>
+   <Pressable accessibilityRole="button" accessibilityLabel="Zoom in" disabled={busy} onPress={()=>{change(zoom.value+.2,x.value,y.value);prepareSettled();}} style={s.zoomButton}><Feather name="zoom-in" size={25} color="#4C2B22"/></Pressable></View>
   <Label editable={false} focusable={false} pointerEvents="none" defaultValue="1.0×" animatedProps={label} style={s.label}/>
   <View style={s.actions}><Pressable disabled={busy} onPress={()=>{setRotation(v=>(v+90)%360);x.value=0;y.value=0;}} style={s.secondary}><Feather name="rotate-ccw" size={24} color="#4C2B22"/><Text style={s.actionText}>Rotate</Text></Pressable><Pressable disabled={busy} onPress={reset} style={s.secondary}><Feather name="rotate-cw" size={24} color="#4C2B22"/><Text style={s.actionText}>Reset</Text></Pressable></View>
   {error&&<Text accessibilityRole="alert" style={s.error}>Photo could not be saved. Please try again.</Text>}

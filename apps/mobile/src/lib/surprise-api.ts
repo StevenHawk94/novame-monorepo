@@ -12,7 +12,7 @@ import type { CoinWalletState } from './coin-reward-ledger';
 import { cachedSurpriseHistory, rememberSurprises } from './surprise-history-cache';
 import { resolveSurpriseMedia, keepSentSurpriseMedia } from './surprise-media-cache';
 const LEGACY_SURPRISE_FRAMES:readonly string[] = ["pumpkin", "santa", "birthday", "ghost", "good_night", "witch_cauldron", "bat", "spicy_mood", "christmas_ornament", "snow_globe", "christmas_elf", "christmas_stocking", "christmas_wreath", "snowman", "gingerbread_man", "champagne", "nightcap", "alarm_clock", "four_leaf_clover", "heart", "ice_cream", "coffee_mug", "gold_trophy", "easter", "popcorn", "pizza", "game_controller", "lollipop", "love_polaroid", "fried_egg", "wrapped_gift", "party_hat", "birthday_balloons", "olive_branch", "white_flag", "rainbow"];
-export const SURPRISE_FRAMES = ["head_bedazzled","head_holo_crush","head_disco_bae","head_charm_drop","head_starfall","head_gem_reveal","head_gloss_pass","head_pov_you_miss_me","head_reaction_stack","head_cuteness_overload","head_side_quest","head_photo_booth_fail","head_heart_catch","head_pillow_peek","head_peace_offering","head_good_morning","head_santa_side_quest","head_tree_topper","head_sleigh_mode","head_roll_model","head_gratitude_receipt","head_cake_jump_scare"] as const;
+export const SURPRISE_FRAMES = ["head_bedazzled","head_holo_crush","head_disco_bae","head_charm_drop","head_starfall","head_gem_reveal","head_gloss_pass","head_pov_you_miss_me","head_reaction_stack","head_cuteness_overload","head_side_quest","head_photo_booth_fail","head_heart_catch","head_pillow_peek","head_peace_offering","head_good_morning","head_santa_side_quest","head_tree_topper","head_sleigh_mode","head_roll_model","head_gratitude_receipt","head_cake_jump_scare","head_brain_full_of_you","head_win_a_clingy_me","head_you_on_every_channel","head_default_setting_is_you","head_nyan_rainbow_ride","head_rainbow_spin","head_this_is_fine","head_i_love_you_all_day","head_love_is_chasing_you","head_stealing_my_heart","head_i_heart_you","head_looking_for_love","head_missing_you_forecast","head_you_recharge_me","head_love_receipt","head_i_like_you_this_much","head_deeply_in_love_with_you","head_open_for_a_kiss","head_little_love_delivery","head_goodnight_kiss","head_all_my_love_for_you","head_falling_for_you","head_merry_christmas","head_under_the_tree","head_all_i_want_for_christmas","head_most_thankful_for_you","head_all_the_thanks","head_find_my_love","head_inside_and_out","head_you_are_my_universe","head_sorry"] as const;
 export type SurpriseFrame = typeof SURPRISE_FRAMES[number];
 // Stored history may contain retired IDs; they are never valid for a new draft.
 export type Surprise = { id:string; sender_id:string; recipient_id:string; frame:string; duration_ms:number; sent_at:string; opened_at:string|null; animation_id?:number };
@@ -48,7 +48,7 @@ export async function keepSurpriseFile(uri:string,kind:'photo'|'audio') {
   return path;
 }
 export type SurpriseReceipt={id:string;sentAt?:string;wallet?:{balance:number;version:number};coinState?:CoinWalletState};
-export async function sendSurprise(draft:SurpriseDraft, transport?: (body:unknown,key:string)=>Promise<SurpriseReceipt>, onPaid?:(receipt:SurpriseReceipt)=>void, alreadyPaid=false) {
+export async function sendSurprise(draft:SurpriseDraft, transport?: (body:unknown,key:string)=>Promise<SurpriseReceipt>, onPaid?:(receipt:SurpriseReceipt)=>void, alreadyPaid=false, onboardingGift=false) {
   draft=normalizeSurpriseDraftFiles(draft);
   if(draft.animationId!==undefined&&!isSurpriseAnimationId(draft.animationId))throw Object.assign(Error('invalid_request'),{status:400,body:{error:'invalid_request'}});
   if(!SURPRISE_FRAMES.includes(draft.frame)&&!((draft.locked||draft.deliveryVersion!==1)&&LEGACY_SURPRISE_FRAMES.includes(draft.frame)))throw Error('This frame is no longer available. Choose another frame.');
@@ -63,8 +63,8 @@ export async function sendSurprise(draft:SurpriseDraft, transport?: (body:unknow
   const head=(draft.animationId??0)>=10;
   if(head&&draft.durationMs<10000)throw Error('audio_too_short');
   const animation=draft.animationId===undefined?{}:{animationId:draft.animationId};
-  const body={action:draft.deliveryVersion===1?(head?'deliver_paid_head':draft.animationId===undefined?'deliver_paid':'deliver_paid_animation'):'send',key:draft.key,partnerId:draft.partnerId,pairVersion:draft.pairVersion,frame:draft.frame,durationMs:draft.durationMs,photo,audio,expectedPrice:draft.expectedPrice,...animation};
-  if(draft.deliveryVersion===1&&!alreadyPaid){
+  const body={action:onboardingGift?'send_onboarding_head':draft.deliveryVersion===1?(head?'deliver_paid_head':draft.animationId===undefined?'deliver_paid':'deliver_paid_animation'):'send',key:draft.key,partnerId:draft.partnerId,pairVersion:draft.pairVersion,frame:draft.frame,durationMs:draft.durationMs,photo,audio,expectedPrice:draft.expectedPrice,...animation};
+  if(draft.deliveryVersion===1&&!alreadyPaid&&!onboardingGift){
     const digest=await digestStringAsync(CryptoDigestAlgorithm.SHA256,surpriseDigestInput(draft.frame,draft.durationMs,photo,audio,draft.animationId));
     if(epoch!==sessionEpoch())throw Error('session_changed');
     const paid=await withDeadline(apiClient.post<SurpriseReceipt>('/api/vnext/surprise',{action:head?'pay_head':draft.animationId===undefined?'pay':'pay_animation',key:draft.key,partnerId:draft.partnerId,

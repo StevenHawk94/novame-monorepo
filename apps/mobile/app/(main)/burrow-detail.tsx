@@ -43,7 +43,7 @@ export default function BurrowDetail(){
   if(section==='affection')return <AffectionDestination key={scope} initialInbox={params.inbox==='1'}/>;
   if(section==='memories_room')return <CoupleJournalScreen key={scope} initialPageId={params.journalPage}/>;
   return <BurrowScreen key={scope} section={section} roomType={params.roomType==='our'?'our':'home'}
-    initialCategory={SHOP_CATEGORIES.find(category=>category===params.category)??'cushions'} initialInbox={params.inbox==='1'}
+    initialCategory={SHOP_CATEGORIES.find(category=>category===params.category)} initialInbox={params.inbox==='1'}
     ownedOnly={params.ownedOnly==='1'} initialItemId={params.itemId} collectionOwnerId={params.ownerId}
     giftRecipientId={params.giftTo} giftActorId={params.giftFrom}/>;
 }

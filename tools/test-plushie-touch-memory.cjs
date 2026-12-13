@@ -12,6 +12,7 @@ for(const hz of [60,120])for(const rub of [false,true])test(`real ${hz}Hz contro
  const rn={AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',Text:'Text'};
  const bridge={runOnJS:fn=>(...args)=>js.push(()=>fn(...args)),runOnUI:fn=>fn,useReducedMotion:()=>false};
  const {PlushieTouchRecording}=load('apps/mobile/src/components/burrow/plushie-touch-recording.tsx',{
+  '@/lib/touch-note-runtime':{createLiveTouchHaptics:()=>({custom:false})},
   react:parent.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':rn,'@react-navigation/native':{useIsFocused:()=>true},'@novame/domain':domain,
   'react-native-reanimated':{...bridge,useSharedValue:shared(parent)},'@/lib/plushie-touch-recorder':model,
   './plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Heart',TouchFlyingHearts:'Flying'},

@@ -8,7 +8,7 @@ const initial=()=>({profile:{id:'A'},partner:{id:'B'},pairVersion:'pair',catalog
 function harness({disk=new Map(),files=new Set(),server=initial()}={}){
   const time=clock(),calls=[],commands=[],notices=[],identity=[],apps=[];let owner='A',epoch=1,active='active',failDisk=false;
   const storage={getString:key=>disk.get(key),set:(key,value)=>disk.set(key,value)};
-  const keys={kBurrowRoomEdits:{keyFor:id=>'room:'+id},kShopGiftClaims:{keyFor:id=>'gift:'+id},kPlushiePhotoOutbox:{keyFor:id=>'photo-outbox:'+id},
+  const keys={kOnboardingGifts:{keyFor:id=>'starter:'+id},kBurrowRoomEdits:{keyFor:id=>'room:'+id},kShopGiftClaims:{keyFor:id=>'gift:'+id},kPlushiePhotoOutbox:{keyFor:id=>'photo-outbox:'+id},
     kBurrowSnapshot:{name:'snapshot'},kBurrowWallet:{name:'wallet'},kBurrowActionKeys:{name:'keys'},kBurrowRoomPhotoCache:{name:'photo-cache'},kBurrowRoomPhotoDisplay:{name:'photo-display'}};
   const session={sessionUserId:()=>owner,sessionEpoch:()=>epoch,subscribeSessionIdentity:f=>{identity.push(f);return()=>{};}};
   const photoCache=load(lib+'burrow-room-photo-cache.ts',{
@@ -22,7 +22,9 @@ function harness({disk=new Map(),files=new Set(),server=initial()}={}){
   },time.globals);
   const display=load(lib+'room-photo-display.ts',{'./session-lifecycle':session,'./storage':{storage},'../shared/storage/keys':keys,
     './burrow-room-photo-cache':photoCache,'./current-room-photo':load(lib+'current-room-photo.ts')},time.globals);
+  const gifts=load(lib+'onboarding-gifts.ts',{'./session-lifecycle':session,'./storage':{storage},'../shared/storage/keys':keys});
   const api=load(lib+'burrow-store.ts',{
+    './onboarding-gifts':gifts,
     react:{useCallback:f=>f,useRef:x=>({current:x}),useSyncExternalStore:(_s,get)=>get()},'expo-router':{useFocusEffect(){}},'@react-navigation/native':{useIsFocused:()=>true},
     'react-native':{AppState:{get currentState(){return active;},addEventListener:(_event,f)=>{apps.push(f);return{remove(){}};}}},
     'expo-crypto':{randomUUID:()=> 'random'},'./session-lifecycle':session,'./storage':{storage},'../shared/storage/keys':keys,
@@ -33,9 +35,31 @@ function harness({disk=new Map(),files=new Set(),server=initial()}={}){
     './app-major-update-api':{fetchMajorUpdateBootstrap:async()=>plain(server),saveRoomPhoto:async(...args)=>{const d=deferred();calls.push({args,...d});return d.promise;}},
     './coin-reward-store':{syncCoinWallet(){},useCoinBalance:()=>null,setCoinRewardReconciler(){},subscribeCoinWallet(){},getConfirmedCoinWallet:()=>null},
   },{...time.globals,performance:{now:()=>time.globals.Date.now()}});
-  return {api,photoCache,display,disk,files,time,calls,commands,notices,get data(){return api.getBurrowSnapshot().data;},server:v=>{server=v;},
+  return {api,gifts,photoCache,display,disk,files,time,calls,commands,notices,get data(){return api.getBurrowSnapshot().data;},server:v=>{server=v;},
     failDisk:v=>{failDisk=v;},app:v=>{active=v;apps.forEach(f=>f(v));},identity:v=>{owner=v;epoch++;identity.forEach(f=>f());}};
 }
+test('an unpaired starter face reaches Home at creation, on refresh and after offline relaunch',async()=>{
+  const solo={...initial(),roomPhotos:[],partner:null,pairVersion:null};
+  const a=harness({server:solo});await a.api.refreshBurrow();
+  const face={...old,id:'local-plushie-starter-original'};
+  const uri=await a.photoCache.keepRoomPhotoPreview(face,'data:image/jpeg;base64,anBlZw==');
+  a.gifts.writeStarter('A',{toyId:face.toyId,photo:face,photoKey:'original'});
+  const {toyPhotoFor,toyPhotoChangedToday}=load(lib+'burrow-toy-photos.ts');
+  function check(h){
+    const toy=h.data.loadouts.find(row=>row.slot==='couple_doll').item_id;
+    const photo=toyPhotoFor(h.data.roomPhotos,'A',toy);
+    assert.equal(photo?.id,face.id);
+    assert.ok(h.files.has(uri));assert.equal(h.photoCache.cachedRoomPhotoUri(photo),uri);
+    assert.ok(h.display.roomPhotoDisplayKey(photo));
+    assert.equal(toyPhotoChangedToday(h.data,toy),false);
+    assert.equal(h.calls.length,0);
+  }
+  check(a);await a.api.refreshBurrow();check(a);
+  const b=harness({server:solo,disk:a.disk,files:a.files});check(b);
+  b.server({...solo,roomPhotos:[old]});await b.api.refreshBurrow();
+  assert.equal(toyPhotoFor(b.data.roomPhotos,'A',face.toyId).id,old.id);
+  b.identity('C');assert.equal(b.gifts.readStarter('C'),null);assert.equal(b.display.roomPhotoDisplayKey(face),'');
+});
 test('real store publishes authorized peer photo changes without clearing the last native-displayed picture',async()=>{
  const previous={...old,id:'peer-frame',kind:'frame',ownerId:'B',toyId:undefined};
  const server={...initial(),pairAccessVerified:true,roomPhotos:[previous]};const h=harness({server});await h.api.refreshBurrow();

@@ -17,25 +17,20 @@ import { AdventureReveal } from './adventure-reveal';
 
 export function AdventureJournalScreen() {
   const router = useRouter(), insets = useSafeAreaInsets(), { data } = useBurrowSnapshot();
-  useAdventureTeamPrefetch();
   useEffect(() => { prefetchAdventureRewards(data?.adventureCollection?.enabled); }, [data?.adventureCollection?.enabled]);
   const params = useLocalSearchParams<{ presetPrompt?: string; sourceKit?: string }>();
   const owner = useRef(sessionUserId()), epoch = useRef(sessionEpoch());
   const scope = `${owner.current}:adventure-journal`;
   const target = useRef(`${new Date().toDateString()}:${params.sourceKit || 'write'}:${params.presetPrompt || ''}`).current;
   const [initial] = useState(() => {
-    try { return JSON.parse(readBurrowTextDraft(scope, target)?.body || '{}') as { body?: string; shared?: boolean }; }
+    try { return JSON.parse(readBurrowTextDraft(scope, target)?.body || '{}') as { shared?: boolean }; }
     catch { return {}; }
   });
-  const [body, setBody] = useState(typeof initial.body === 'string' ? initial.body.slice(0, 5000) : '');
+  const [body, setBody] = useState('');
   const shared = initial.shared !== false;
   const [error, setError] = useState<string | null>(null), [jobId, setJobId] = useState<string | null>(null);
+  useAdventureTeamPrefetch(!jobId);
   const lock = useRef(false);
-  function persist(text: string, sharing: boolean) {
-    if (epoch.current !== sessionEpoch()) return null;
-    try { return keepBurrowTextDraft(scope, target, JSON.stringify({ body: text, shared: sharing })).key; }
-    catch { return null; }
-  }
   function save() {
     if (lock.current || !body.trim() || epoch.current !== sessionEpoch()) return;
     try {
@@ -55,7 +50,7 @@ export function AdventureJournalScreen() {
         <AdventureReveal delay={180} style={{ flex: 1 }}>
         <TextInput accessibilityLabel="Write about your day" style={s.input} autoFocus multiline textAlignVertical="top" maxLength={5000}
           placeholder="Start here…" placeholderTextColor="#77716A" value={body}
-          onChangeText={text => { const next = text.slice(0, 5000); setBody(next); persist(next, shared); }} />
+          onChangeText={text => setBody(text.slice(0, 5000))} />
         </AdventureReveal>
         <AdventureReveal delay={240}><Text style={s.count}>{body.length} / 5000</Text></AdventureReveal>
         {!!error && <Text accessibilityRole="alert" style={s.error}>{error}</Text>}

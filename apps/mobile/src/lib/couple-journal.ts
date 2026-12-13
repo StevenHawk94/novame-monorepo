@@ -1,3 +1,4 @@
+import { refreshRoomQuests } from './quest-progress-store';
 import { apiClient } from './api';
 import { withDeadline } from './async-lifecycle';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
@@ -313,5 +314,6 @@ export async function saveCoupleJournalAnswer(
   );
   if (epoch !== sessionEpoch()) throw new Error('session_changed');
   if (!result.success) throw new Error('journal_unavailable');
+  if (!expectedUpdatedAt) refreshRoomQuests();
   return result.page;
 }

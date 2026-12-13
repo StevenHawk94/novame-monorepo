@@ -79,7 +79,7 @@ test('opened toy/editor never show room decoration; rooms opt in without changin
   assert.ok(!fs.readFileSync('apps/mobile/src/components/burrow/photo-frame-sheet.tsx', 'utf8').includes('RoomPhotoPlaceholder'));
   const interaction = fs.readFileSync('apps/mobile/app/(main)/room-interaction.tsx', 'utf8');
   assert.ok(interaction.includes('Add your babe’s face and give them a squeeze.'));
-  assert.match(interaction,/!ownToy\|\|!toyPhoto\?<View[^>]*><DollPhotoPreview/,'empty faces use the existing camera placeholder, not a transparent live toy');
+  assert.match(interaction,/!ownToy\|\|!toyPhoto\?<DollPhotoPreview/,'empty faces use the existing camera placeholder, not a transparent live toy');
 });
 
 test('Rage Room pushes from right; only active battle owns the full swipe arena instead of edge-back', () => {

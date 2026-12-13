@@ -1,3 +1,4 @@
+import {AnniversarySetting} from '@/components/me/anniversary-setting';
 import { BackIcon } from '@/components/burrow/burrow-back-button';
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { ActivityIndicator, Keyboard, KeyboardAvoidingView, Linking, Platform, ScrollView, StatusBar, StyleSheet, Text, TextInput, View } from 'react-native';
@@ -48,7 +49,9 @@ const TERMS_URL = 'https://www.burrow-app.com/terms';
 export default function MeScreen() {
   const interaction = useSyncExternalStore(subscribeInteractionPreferences, getInteractionPreferences, getInteractionPreferences);
   const insets = useSafeAreaInsets();
-  const { data: burrowData, pairInvalidated } = useBurrowSnapshot();
+  const { data: snapshot, pairInvalidated } = useBurrowSnapshot();
+  const owner = sessionUserId();
+  const burrowData = snapshot?.profile.id === owner ? snapshot : null;
   const [avatarEditor,setAvatarEditor]=useState(false);
   const tier = useSubscriptionTier();
   const [userId, setUserId] = useState<string | null>(()=>sessionUserId()??null);
@@ -64,11 +67,11 @@ export default function MeScreen() {
   const [unpairError, setUnpairError] = useState('');
   const unpairLock = useRef(false);
   const mounted = useRef(true);
-  const menuScope = `${burrowData?.profile.id??sessionUserId()??''}:${burrowData?.partner?.id??''}:${burrowData?.pairVersion??''}`;
+  const menuScope = `${owner??''}:${burrowData?.partner?.id??''}:${burrowData?.pairVersion??''}`;
   const menuScopeRef = useRef(menuScope);menuScopeRef.current=menuScope;
-  // Bootstrap is updated before the connection-success screen appears. Do not
-  // briefly show the old unpaired label while the detailed date fetch completes.
-  const menuPairing: PairingStatus | null = pairInvalidated ? { paired: false, partner: null } : burrowData ? {
+  // The owner-scoped snapshot can paint cached identities before private
+  // pair access is verified. Revocation removes the partner from the snapshot.
+  const menuPairing: PairingStatus | null = burrowData ? {
     ...(pairing?.partner?.userId === burrowData.partner?.id ? pairing : {}),
     paired: !!burrowData.partner,
     partner: burrowData.partner ? {
@@ -77,7 +80,7 @@ export default function MeScreen() {
       avatarUrl: burrowData.partner.avatar_url || '',
       isDefaultAvatar: burrowData.partner.is_default_avatar ?? undefined,
     } : null,
-  } : pairing;
+  } : !owner || snapshot || pairInvalidated ? null : pairing;
   const [notificationPickerOpen, setNotificationPickerOpen] = useState(false);
   useFocusEffect(useCallback(() => () => setNotificationPickerOpen(false), []));
   const metaPrivacy = useMetaPrivacy();
@@ -146,15 +149,12 @@ export default function MeScreen() {
       void supabase.auth.getSession().then(({ data }) => {
         if (!current()) return;
         const uid = data.session?.user?.id;
-        if (uid) void fetchSubscriptionTier(uid, { force: true }).catch(() => {});
+        if (uid) void fetchSubscriptionTier(uid).catch(() => {});
       });
       void fetchDuoStatus().then(value => { if (current()) setDuo(value); }).catch(() => {});
-      void fetchPairing({ force: true }).then(value => { if (current()) setPairing(value); }).catch(() => {});
-      void refreshBurrowAfterCurrent({ silent: true }).catch(() => {});
-      // Prepare the real invitation code silently for the shared pairing prompt.
-      void fetchFriends().catch(() => {});
+      if (!menuPairing?.paired) void fetchFriends().catch(() => {});
       return () => { active = false; };
-    }, [refreshProfile, menuScope]),
+    }, [refreshProfile, menuScope, menuPairing?.paired]),
   );
 
 
@@ -186,6 +186,14 @@ export default function MeScreen() {
     setUnpairError('');
     setPairedModalPartnerId(menuPairing.partner.userId);
     setPairedModalStep('profile');
+    if (!menuPairing.pairedAt) {
+      const epoch = sessionEpoch();
+      const scope = menuScopeRef.current;
+      void fetchPairing({ force: true }).then(value => {
+        if (mounted.current && epoch === sessionEpoch() && scope === menuScopeRef.current
+          && value.partner?.userId === menuPairing.partner?.userId) setPairing(value);
+      }).catch(() => {});
+    }
   };
 
   const closePairedModal = () => {
@@ -205,7 +213,7 @@ export default function MeScreen() {
   };
 
   const confirmUnpair = async () => {
-    if (confirmText.trim() !== 'Confirm' || unpairLock.current
+    if (confirmText.trim() !== 'Confirm' || unpairLock.current || pairInvalidated
       || !pairedModalPartnerId || menuPairing?.partner?.userId !== pairedModalPartnerId) return;
     unpairLock.current = true;
     const epoch = sessionEpoch();
@@ -268,6 +276,7 @@ export default function MeScreen() {
   const safeTier = PRICING_TIERS[tier] ? tier : tier === 'free' ? 'free' : 'plus';
   const isPlus = burrowData ? burrowData.hasPlus : safeTier !== 'free';
   const appVersion = Constants.expoConfig?.version ?? '';
+  const canConfirmUnpair = confirmText.trim() === 'Confirm' && !unpairing && !pairInvalidated;
 
   return (
     <BottomSheetModalProvider>
@@ -314,13 +323,13 @@ export default function MeScreen() {
             <View style={{ flex: 1 }}>
               <View style={styles.plusTitleRow}>
                 <Text style={styles.plusTitle}>Burrow</Text>
-                <View style={styles.plusChip}><Text style={styles.plusChipText}>Plus</Text></View>
+                <View style={styles.plusChip}><Text style={styles.plusChipText}>{isPlus?'PLUS':'Plus'}</Text></View>
               </View>
               <Text style={styles.plusSub}>
                 {isPlus
                   ? duo.asMember ? `Plus shared by ${duo.asMember.ownerName}.`
                     : duo.asOwner?.claimed ? `Plus for you and ${duo.asOwner.memberName}.`
-                    : "You're on Plus. Both of you are covered."
+                    : "You're on Plus."
                   : 'Unlock premium for both of you.'}
               </Text>
             </View>
@@ -345,7 +354,6 @@ export default function MeScreen() {
             <MenuRow icon="ticket-percent-outline" label="Redeem Code" onPress={()=>{void haptics.light();void openOfficialRedeemCode();}} divider />
             <MenuRow icon="link-variant" label="Connect Account" onPress={() => goTo('/(main)/(modals)/connect-account')} divider />
             <MenuRow icon="star" label="Love Burrow? Rate us" onPress={() => void onRateUs()} divider />
-            <MenuRow icon="bug" label="Report Bugs" onPress={() => goTo('/(main)/(modals)/support')} divider />
             <MenuRow icon="heart" label="Help Center" onPress={() => goTo('/(main)/(modals)/support')} divider />
             {(['sound','haptics'] as const).map(key => <MenuPreferenceRow key={key}
               icon={key==='sound'?'volume-high':'vibrate'} label={key==='sound'?'Music & Sound Effects':'Haptic Feedback'}
@@ -417,6 +425,7 @@ export default function MeScreen() {
                         <Text style={styles.pairedDateValue}>{formatPairedDate(menuPairing.pairedAt)}</Text>
                       </View>
                     </View>
+                    {owner&&burrowData?.pairAccessVerified&&burrowData?.pairVersion&&<AnniversarySetting key={menuScope} owner={owner} partner={menuPairing.partner.userId} version={burrowData.pairVersion} saved={menuPairing.relationshipSince}/>}
                     <Pressable
                       onPress={() => {
                         void haptics.warning();
@@ -463,11 +472,11 @@ export default function MeScreen() {
                       </Pressable>
                       <Pressable
                         onPress={() => void confirmUnpair()}
-                        disabled={confirmText.trim() !== 'Confirm' || unpairing}
+                        disabled={!canConfirmUnpair}
                         style={({ pressed }) => [
                           styles.confirmUnpairButton,
-                          (confirmText.trim() !== 'Confirm' || unpairing) && styles.confirmUnpairDisabled,
-                          pressed && confirmText.trim() === 'Confirm' && !unpairing && styles.pressedBtn,
+                          !canConfirmUnpair && styles.confirmUnpairDisabled,
+                          pressed && canConfirmUnpair && styles.pressedBtn,
                         ]}
                       >
                         {unpairing ? (
@@ -512,7 +521,7 @@ function MenuPreferenceRow({icon,label,value,onValueChange,divider}:{
 }
 
 function MenuRow({ icon, label, onPress, divider }: {
-  icon: 'account' | 'wallet' | 'account-group' | 'cash-multiple' | 'link-variant' | 'star' | 'bug' | 'heart' | 'ticket-percent-outline';
+  icon: 'account' | 'wallet' | 'account-group' | 'cash-multiple' | 'link-variant' | 'star' | 'heart' | 'ticket-percent-outline';
   label: string;
   onPress: () => void;
   divider?: boolean;

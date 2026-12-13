@@ -27,9 +27,11 @@ export function dollFaceBounds(asset: BurrowArtAsset): readonly [number,number,n
   return windows[Math.max(0,index)] ?? windows[0];
 }
 
-/** Every frame has the same 201×290 opening on its original 500px canvas. */
-export function framePhotoRect(asset: BurrowArtAsset) {
-  const [left, top, right, bottom] = FRAME_PHOTO_BOUNDS;
-  return { left: `${left / asset.width * 100}%`, top: `${top / asset.height * 100}%`,
-    width: `${(right - left) / asset.width * 100}%`, height: `${(bottom - top) / asset.height * 100}%` } as const;
+/** Regular frames share a 201×290 opening. Limited art can supply its inset. */
+export function framePhotoRect(asset: BurrowArtAsset, horizontalBleed = 0) {
+  const bounds=asset.photoBounds??FRAME_PHOTO_BOUNDS;
+  const bleed=bounds.every((value,index)=>value===FRAME_PHOTO_BOUNDS[index])?horizontalBleed:0;
+  const [left, top, right, bottom] = bounds;
+  return { left: `${(left - bleed) / asset.width * 100}%`, top: `${top / asset.height * 100}%`,
+    width: `${(right - left + 2 * bleed) / asset.width * 100}%`, height: `${(bottom - top) / asset.height * 100}%` } as const;
 }

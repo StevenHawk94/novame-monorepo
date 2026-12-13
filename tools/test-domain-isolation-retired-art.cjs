@@ -20,5 +20,5 @@ test('deleted retired originals/thumbnails have no mobile registry or Admin prev
  const admin=require('../apps/admin/src/generated/shop-art.json');
  for(const p of manifest.products.filter(p=>ledger.identities[p.id]?.retiredArtRemoved)){assert.equal(admin.products[p.id].preview,null);assert.equal(model.SHOP_PRODUCT_ART[p.id],undefined);}
  const approved=require('../catalog/approvals/shop-art-refresh-2026-10-30.json');
- for(const id of approved.retiredIds){assert.ok(model.SHOP_PRODUCT_ART[id]);assert.ok(admin.products[id].preview,'new retirement must preserve historical artwork');}
+ for(const id of approved.retiredIds){assert.ok(model.SHOP_REMOVED_ART_IDS.has(id));assert.equal(admin.products[id].preview,null);}
 });

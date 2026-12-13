@@ -1,3 +1,4 @@
+import {plusHandoff,subscribePlusHandoff} from '@/lib/plus-welcome-flow';
 import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -16,9 +17,10 @@ import {registerOverlay} from '@/lib/overlay-presence';
 import {sessionEpoch,sessionUserId} from '@/lib/session-lifecycle';
 import {BURROW_MOTION} from '@/lib/burrow-motion';
 type Receipt=Awaited<ReturnType<typeof claimDailyPlusBonus>>;
-type Props={bonus?:DailyPlusBonusState;localDate:string;balance:number;anchor:HomeWalletAnchor|null;enabled:boolean};
+type Props={bonus?:DailyPlusBonusState;localDate:string;balance?:number;anchor:HomeWalletAnchor|null;enabled:boolean;onPostPurchaseEnd?:()=>void};
 export function DailyPlusBonus({userId,...props}:Props&{userId:string}){
  const [foreground,setForeground]=useState(AppState.currentState==='active');
+ const handoff=useSyncExternalStore(subscribePlusHandoff,plusHandoff,plusHandoff);
  useCoinRewards();
  const pending=useSyncExternalStore(coinOperations.subscribe,()=>coinOperations.has(props.bonus?.key??''),()=>false);
  useEffect(()=>{const sub=AppState.addEventListener('change',state=>setForeground(state==='active'));return()=>sub.remove();},[]);
@@ -28,17 +30,21 @@ export function DailyPlusBonus({userId,...props}:Props&{userId:string}){
   if(epoch!==sessionEpoch()||sessionUserId()!==userId)throw Error('session_changed');
   confirmDailyPlusBonusLocally(userId,receipt.dailyPlusBonus);return receipt;
  }
- return <DailyPlusBonusPresentation key={props.bonus?.key??props.localDate} {...props} bonus={bonus} enabled={props.enabled&&foreground} onClaim={claim} onRefresh={()=>void refreshBurrow({silent:true})}/>;
+ return <DailyPlusBonusPresentation key={props.bonus?.key??props.localDate} {...props} bonus={bonus} enabled={props.enabled&&foreground&&(!handoff||!!props.onPostPurchaseEnd)} onClaim={claim} onRefresh={()=>void refreshBurrow({silent:true})}/>;
 }
 /** Only the popup lives here. Wallet, particles, counter and monetary intent
  * belong to the SAME app-wide mechanism used by every other reward. */
-export function DailyPlusBonusPresentation({bonus,localDate,anchor,enabled,onClaim,onRefresh}:Props&{onClaim:(day:string)=>Promise<Receipt>;onRefresh:()=>void}){
+export function DailyPlusBonusPresentation({bonus,localDate,anchor,enabled,onClaim,onRefresh,onPostPurchaseEnd}:Props&{onClaim:(day:string)=>Promise<Receipt>;onRefresh:()=>void}){
  const [phase,setPhase]=useState<'ready'|'flying'|'closing'|'done'>('ready'),[error,setError]=useState<string|null>(null);
  const reveal=useSharedValue(0),origin=useRef<View>(null),point=useRef<{x:number;y:number}|null>(null);
  const alive=useRef(true),locked=useRef(false),owner=useRef({}).current;
  const {width,height}=useWindowDimensions();useActiveModalSlot();
  const available=dailyPlusBonusAvailable(bonus,localDate),slot=`daily-plus:${bonus?.key}`;
- const requested=enabled&&!!anchor&&phase!=='done'&&(available||phase==='flying'||phase==='closing');
+ // Away from Home the existing wallet portal supplies the global destination.
+ useEffect(()=>{
+  if(onPostPurchaseEnd&&(phase==='done'||(phase==='ready'&&!available)))onPostPurchaseEnd();
+ },[onPostPurchaseEnd,phase,available]);
+ const requested=enabled&&(!!anchor||!!onPostPurchaseEnd)&&phase!=='done'&&(available||phase==='flying'||phase==='closing');
  useEffect(()=>{if(requested)requestModalSlot('claim',slot);else releaseModalSlot('claim',slot);return()=>releaseModalSlot('claim',slot);},[requested,slot]);
  const visible=requested&&ownsModalSlot(slot);
  const popupVisible=visible;

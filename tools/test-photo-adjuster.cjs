@@ -4,7 +4,7 @@ const geometry=load('apps/mobile/src/lib/photo-adjustment.ts');
 const jsx=(type,props)=>({type,props}),nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
 function editor({width=390,height=844,aspect=1,decoration,confirm=async()=>{},platform='ios'}={}){
  const h=hooks(),gestures=[],busy=[];let cancelled=0;
- const make=()=>{const g={};for(const key of ['maxPointers','enabled'])g[key]=()=>g;for(const key of ['onStart','onBegin','onUpdate'])g[key]=fn=>{g[key+'Callback']=fn;return g;};gestures.push(g);return g;};
+ const make=()=>{const g={};for(const key of ['maxPointers','enabled'])g[key]=()=>g;for(const key of ['onStart','onBegin','onUpdate','onFinalize'])g[key]=fn=>{g[key+'Callback']=fn;return g;};gestures.push(g);return g;};
  const {PhotoAdjuster}=load('apps/mobile/src/components/burrow/photo-adjuster.tsx',{
  react:{...h.react,useId:()=>'qa'},'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Platform:{OS:platform},Text:'Text',TextInput:'Input',Pressable:'Button',View:'View',StyleSheet:{create:x=>x,absoluteFill:{}}},
  'react-native-gesture-handler':{GestureHandlerRootView:'NativeGestureRoot',GestureDetector:'Gesture',Gesture:{Pan:make,Pinch:make,Simultaneous:(...all)=>all}},

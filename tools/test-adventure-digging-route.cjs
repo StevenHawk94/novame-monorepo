@@ -167,7 +167,8 @@ test('the redesigned screen shares countdown/progress timestamps, retains header
   assert.ok(all.some(n=>n.type==='Text'&&n.props.children===layout.adventureCountdown(route.props.remaining).padStart(8,'0')));
  }
  let all=render(start+duration/2);all.find(n=>n.type==='Back').props.onPress();assert.equal(homes.length,1);
- assert.ok(all.some(n=>n.type==='Button'&&n.props.disabled),'Nudge is ineligible without a valid prepared party');
+ assert.ok(all.some(n=>n.props.children==='Solo Adventure'));
+ assert.ok(!all.some(n=>n.type==='Button'),'ongoing mode is a status, not a manual invitation');
  journal={id:'job',error:'offline',blocked:true};all=render(start+duration/2);all.find(n=>n.props.accessibilityLabel==='Retry syncing adventure record').props.onPress();assert.deepEqual(retried,['job']);
  assert.equal(JSON.stringify(data),original,'display must never change or settle the adventure');h.unmount();
  const source=fs.readFileSync('apps/mobile/src/components/burrow/adventure-progress-screen.tsx','utf8');
@@ -175,7 +176,7 @@ test('the redesigned screen shares countdown/progress timestamps, retains header
  const route=fs.readFileSync('apps/mobile/src/components/burrow/adventure-digging-route.tsx','utf8');
  assert.doesNotMatch(route,/setInterval|setTimeout|runOnJS|getPointAtLength|measure\(/);
 });
-test('durably saved Start shows numbers immediately; ordinary receipt never resets them',()=>{
+test('legacy optimistic Start shows numbers immediately; ordinary receipt never resets them',()=>{
  const h=hooks();let clockNow=0,journal={id:'job'};
  const {AdventureProgressScreen}=load('apps/mobile/src/components/burrow/adventure-progress-screen.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Button',StyleSheet:{create:s=>s,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})},

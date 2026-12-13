@@ -90,6 +90,7 @@ test('the foreground gate hydrates cached role metadata and propagates pairing-s
  const h=hooks(),listeners=new Set();let data={profile:{id:'a'},partner:{id:'b'},pairVersion:'v1'},cached={paired:true,partner:{userId:'b'},initiatorId:'a'},reads=0;
  avatar.configureAvatarPair(data.profile,data.partner);
  const gate=load('apps/mobile/src/components/burrow/burrow-sync-gate.tsx',{
+  '@/lib/download-queue':{},
   react:{...h.react,useEffect(){},useMemo:()=>''},'react-native':{AppState:{}},
   '@/lib/supabase':{},'@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},'@/lib/burrow-sync-controller':{},
   '@/lib/burrow-store':{useBurrowSnapshot:()=>({data})},'@/lib/burrow-memory-local':{},'@/lib/session-lifecycle':{},

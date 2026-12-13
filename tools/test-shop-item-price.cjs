@@ -6,11 +6,15 @@ const model=load('apps/mobile/src/lib/shop-item-price.ts');
 const jsx=(type,props)=>({type,props});
 const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
 const style=node=>Object.assign({},...(Array.isArray(node.props.style)?node.props.style:[node.props.style]));
-const {ShopItemPrice}=load('apps/mobile/src/components/burrow/shop-item-price.tsx',{
+const {ShopItemPrice:ShopPrice,ShopPlusBadge}=load('apps/mobile/src/components/burrow/shop-item-price.tsx',{
   react:{memo:x=>x},'react/jsx-runtime':{jsx,jsxs:jsx},
   'react-native':{View:'View',Text:'Text',StyleSheet:{create:x=>x}},
   'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},
   '@/lib/shop-item-price':model,'./coin-ui':{CoinIcon:'CoinIcon'}});
+const ShopItemPrice=props=>{
+ const tree=ShopPrice(props);
+ return tree.type===ShopPlusBadge?ShopPlusBadge(tree.props):tree;
+};
 
 test('normal products and Plus-member exclusive products show the actual coin price in dark brown',()=>{
   for(const [plus_only,hasPlus] of [[false,false],[false,true],[true,true]]){
@@ -27,6 +31,22 @@ test('Free users see a rust-orange rounded PLUS badge with a gold crown and whit
   assert.equal(nodes(tree).find(n=>n.type==='Path').props.fill,'#FFD16B');
   const text=nodes(tree).find(n=>n.type==='Text');assert.equal(text.props.children,'PLUS');assert.equal(style(text).color,'#FFFFFF');
   assert.ok(!nodes(tree).some(n=>n.type==='CoinIcon'));assert.equal(tree.props.accessibilityLabel,'Plus exclusive');
+});
+test('Shop shrinks the whole badge to 70% and Holiday locked offers render only that badge',()=>{
+ for(const [shopBadge,fontSize] of [['standard',12],['standard',16],['compact',16],['compact',17]]){
+  const props={item:{price:100,plus_only:true},owned:false,hasPlus:false,fontSize,shopBadge};
+  const badge=ShopItemPrice(props),base=ShopPlusBadge({fontSize,compact:shopBadge==='compact'});
+  assert.equal(badge.props.accessibilityLabel,'Plus exclusive');
+  assert.deepEqual(nodes(badge).filter(n=>n.type==='Text').map(n=>n.props.children),['PLUS']);
+  assert.ok(!nodes(badge).some(n=>n.type==='CoinIcon'));
+  for(const key of ['minHeight','paddingHorizontal','paddingVertical','gap','borderRadius'])
+   assert.equal(style(badge)[key],style(base)[key]*.7,key);
+  const [icon,word]=badge.props.children,[originalIcon,originalWord]=base.props.children;
+  for(const key of ['width','height'])assert.equal(icon.props[key],originalIcon.props[key]*.7);
+  for(const key of ['fontSize','lineHeight'])assert.equal(style(word)[key],style(originalWord)[key]*.7);
+  assert.equal(ShopItemPrice({...props,hasPlus:true}).props.accessibilityLabel,'100 coins');
+  assert.equal(ShopItemPrice({...props,owned:true}).props.children,'Owned');
+ }
 });
 test('Surprise can use white amounts without altering Shop defaults, coin art or Plus badges',()=>{
  const tree=ShopItemPrice({item:{price:300,plus_only:false},hasPlus:false,owned:false,numberColor:'#FFFFFF'});
@@ -63,8 +83,9 @@ test('every Shop list groups all Plus products last, preserving art order and th
 test('Shop grid, decoration options and details share one entitlement-aware price renderer and no old tick/star labels',()=>{
   const source=fs.readFileSync('apps/mobile/src/components/burrow/burrow-shop.tsx','utf8');
   assert.equal([...source.matchAll(/<ShopItemPrice /g)].length,3);
+  assert.equal((source.match(/<ShopItemPrice [^>]*shopBadge=/g)??[]).length,3);
   assert.doesNotMatch(source,/✓ Owned|✓ Partner owns|✦ PLUS|productPrice:/);
   assert.match(source,/hasPlus=\{data\.hasPlus\}/);
-  assert.match(source,/const variants = decorationOptions\(data\.catalog,detail\.item\.category/);
+  assert.match(source,/return decorationOptions\(data\.catalog,detailCategory/);
   assert.match(source,/detailPlusLocked \? 'Try Plus'/);
 });

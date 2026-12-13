@@ -1,5 +1,5 @@
 import {SURPRISE_COLLECTION} from './surprise-collection';
-export {SURPRISE_COLLECTION} from './surprise-collection';
+export {SURPRISE_COLLECTION, SURPRISE_LOVE_FIRST_ID, SURPRISE_SEASONAL_FIRST_ID} from './surprise-collection';
 /** Permanent wire IDs. Never infer identity from the selector's position. */
 export const SURPRISE_ANIMATIONS = [
   { id: 0, key: 'rainstorm', name: 'Rainstorm', count: 20 },
@@ -19,7 +19,7 @@ export type SurpriseAnimationId = typeof SURPRISE_ANIMATIONS[number]['id'];
 export const SURPRISE_ANIMATION_OPTIONS = SURPRISE_ANIMATIONS.filter(option => option.id >= 10);
 export function isSurpriseAnimationId(value: unknown): value is SurpriseAnimationId {
   'worklet';
-  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 31;
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 62;
 }
 /** Tolerant reading only. New sends must use strict validation. */
 export function surpriseAnimationId(value: unknown): SurpriseAnimationId {

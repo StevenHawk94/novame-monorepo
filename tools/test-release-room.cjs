@@ -43,7 +43,7 @@ test('room shows eight correctly named monsters, top-anchored proportional backg
  const snap=status();snap.monsters.find(m=>m.id==='overthinking').tamedCount=7;snap.monsters.find(m=>m.id==='overthinking').partnerTamedCount=10;
  const h=screenHarness({status:snap});await flush();
  assert.equal(h.all().filter(n=>/^View /.test(n.props?.accessibilityLabel??'')).length,8);
- assert.ok(h.all().some(n=>n.props?.children==='Release Room'));
+ assert.ok(h.all().some(n=>n.props?.children==='Monster Room'));
  const bg=h.find(n=>n.type==='Image'&&n.props.source===100);assert.equal(bg.props.style.top,0);assert.equal(bg.props.style.height,375*1870/841);
  h.press('View Overthinking');assert.ok(h.all().some(n=>n.props?.children==='Alex'));assert.ok(h.all().some(n=>n.props?.children==='Morgan'));
  assert.ok(h.all().some(n=>n.props?.children===7));assert.ok(h.all().some(n=>n.props?.children===10));h.h.unmount();
@@ -65,7 +65,7 @@ for(const order of ['heart-first','receipt-first'])test(`Victory follows the hea
  if(order==='heart-first'){h.complete();await flush();}else finish(false);
  h.render();h.render();assert.ok(h.all().some(n=>n.props?.children==='Victory'));
  assert.equal(h.all().filter(n=>n.type==='Confetti').length,1);assert.deepEqual(h.rewards,['release-ui:fixed-key']);
- h.blur();h.focus();h.render();assert.equal(h.rewards.length,1);h.press('Done');assert.ok(h.all().some(n=>n.props?.children==='Release Room'));h.h.unmount();
+ h.blur();h.focus();h.render();assert.equal(h.rewards.length,1);h.press('Done');assert.ok(h.all().some(n=>n.props?.children==='Monster Room'));h.h.unmount();
 });
 test('an ambiguous network failure keeps optimistic Victory and allows Done without a saving overlay',async()=>{
  const calls=[];

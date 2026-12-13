@@ -16,7 +16,8 @@ export function prepareSurpriseBitmap(uri: string): Promise<SkImage> {
   const active = pending.get(key); if (active) return active;
   const epoch = sessionEpoch();
   const task = (async () => {
-    const bytes = await Skia.Data.fromURI(key);
+    const prefix='data:image/webp;base64,';
+    const bytes = key.startsWith(prefix) ? Skia.Data.fromBase64(key.slice(prefix.length)) : await Skia.Data.fromURI(key);
     let image: SkImage | null;
     try { image = Skia.Image.MakeImageFromEncoded(bytes); } finally { bytes.dispose(); }
     if (!image) throw Error('surprise_bitmap_unavailable');

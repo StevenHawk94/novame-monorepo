@@ -2,7 +2,7 @@ import type { MajorUpdateBootstrap } from './app-major-update-api';
 
 type Photo=MajorUpdateBootstrap['roomPhotos'][number];
 export type PlushiePhotoScope={userId:string;partnerId:string;pairVersion:string};
-export type PlushiePhotoJob=PlushiePhotoScope&{key:string;ownerId:string;toyId:string;base64:string;
+export type PlushiePhotoJob=PlushiePhotoScope&{key:string;ownerId:string;toyId:string;base64:string;captureDay?:string;
   preview:Photo;previous?:Photo;failed?:string};
 type Receipt={photo:Photo;photoUsage?:MajorUpdateBootstrap['photoUsage']};
 const target=(job:{ownerId:string;toyId?:string})=>`${job.ownerId}:${job.toyId??''}`;

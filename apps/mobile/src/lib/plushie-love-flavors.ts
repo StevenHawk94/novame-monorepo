@@ -1,4 +1,4 @@
-import {countTouchEvent,createTouchCounter,rubTouchPoints,type TouchClip} from '@novame/domain';
+import {countTouchEvent,createTouchCounter,rubTouchPoints,type TouchClip,type LiveTouchBeat} from '@novame/domain';
 
 // Approved workbook burrow-love-flavors.xlsx, 结果文案 rows 6–70.
 const flavors:Record<string,readonly [string,string]>={
@@ -74,6 +74,24 @@ export function plushieLoveFlavor(clip:TouchClip|null){
  const counter=createTouchCounter(clip.version);
  for(const e of clip.events)countTouchEvent(counter,e);
  const points={R:rubTouchPoints(counter.rubMs),T:counter.tap,S:counter.squeeze,B:counter.bonk};
+ return loveFlavorForPoints(points);
+}
+
+export function liveTouchLoveFlavor(beats:readonly LiveTouchBeat[]){
+ const points={R:0,T:0,S:0,B:0};
+ for(const [,action,,ms] of beats){
+  if(action===1)points.R+=ms;else if(action===0)points.T++;else if(action===2)points.S++;else points.B++;
+ }
+ points.R=rubTouchPoints(points.R);
+ return loveFlavorForPoints(points);
+}
+
+export function liveTouchLoveFlavorFromTotals(totals:readonly number[]){
+ const [rub=0,T=0,S=0,B=0]=totals;
+ return loveFlavorForPoints({R:rubTouchPoints(rub),T,S,B});
+}
+
+function loveFlavorForPoints(points:{R:number;T:number;S:number;B:number}){
  const actions=['R','T','S','B'] as const;
  const values=actions.map(key=>points[key]),total=values.reduce((sum,n)=>sum+n,0),max=Math.max(...values);
  if(!total)return null;

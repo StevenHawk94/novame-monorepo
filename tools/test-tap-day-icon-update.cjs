@@ -47,7 +47,7 @@ test('selection border follows smaller art without shrinking twice; labels, colu
   assert.equal(tree.props.style[1].width, 76);
   assert.equal(tree.props.accessibilityState.checked, true);
   tree.props.onPress(); assert.equal(presses, 1);
-  assert.equal(tapItemGridMetrics(390).columns, 4);
+  assert.equal(tapItemGridMetrics(390).columns, 5);
   const preview = TapYourDayItem({ choice, width: 50, iconSize: 44, showLabel: false });
   const previewNodes = nodes(preview);
   assert.equal(previewNodes.find(n => n.type === 'TapDayIcon').props.size, 44);

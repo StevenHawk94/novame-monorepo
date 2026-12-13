@@ -48,3 +48,20 @@ test('TypeScript keeps mobile React 19 declarations while ordinary app aliases r
  assert.equal(runtime.requests[0],path.join(mobile,'src/lib/api'));
  assert.ok(fs.existsSync(path.join(mobile,'src/lib/api.ts')));
 });
+
+test('explicit Metro gives app imports the same public environment as the launcher',()=>{
+ const {execFileSync}=require('node:child_process');
+ const script=`
+   const assert=require('node:assert/strict');
+   const config=require('./metro.config');
+   const fallback=()=>({type:'empty'});
+   const request=(name,dev)=>config.resolver.resolveRequest({dev,resolveRequest:fallback},name,'ios');
+   const resolved=request('expo/virtual/env',true);
+   assert.equal(require(resolved.filePath).env.EXPO_PUBLIC_SUPABASE_URL, process.env.EXPO_PUBLIC_SUPABASE_URL);
+   assert.equal(request('expo/virtual/env',false).type,'empty');
+   assert.equal(request('other-module',true).type,'empty');
+ `;
+ for(const project of ['qa','production'])execFileSync(process.execPath,['-e',script],{
+  cwd:mobile,env:{...process.env,BURROW_METRO_EXPLICIT_ENV:'1',EXPO_PUBLIC_SUPABASE_URL:'https://'+project+'.example.test'}
+ });
+});

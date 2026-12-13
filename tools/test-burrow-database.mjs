@@ -313,10 +313,14 @@ try {
   check((await rpc('read_room_photo_v1',[a,photo.id])).error==='not_paired','unpair prevents issuing new signed photo URLs');
   check((await rpc('complete_room_photo_v1',[a,frame.ticketId])).error==='not_paired','unpair blocks upload completion including replay');
   await db.exec('alter table pairings add column created_at timestamptz default now()');
-  for (const file of ['20260920000147_burrow_solo_core.sql','20261001000151_couple_journal.sql',
+  // The history fixture needs the real sharing reader, but does not submit Reflect drafts.
+  await db.exec("create function begin_saved_reflect(uuid,jsonb,jsonb,integer,text) returns jsonb language sql as $$ select null::jsonb $$");
+  for (const file of ['20260920000138_burrow_record_sharing.sql','20260920000147_burrow_solo_core.sql','20260920000148_burrow_solo_adventure.sql','20261001000151_couple_journal.sql',
     '20261005000201_burrow_solo_history.sql']) await db.exec(readFileSync(resolve(`supabase/migrations/${file}`),'utf8'));
   const {testRepairIsolation}=await import('./test-repair-isolation-database.mjs');
   await testRepairIsolation({db,query,rpc,check});
+  const {testSoloMomentsAfterPairing}=await import('./test-solo-moments-after-pairing.mjs');
+  await testSoloMomentsAfterPairing({db,query,rpc,check});
   console.log(`Burrow PostgreSQL integration: ${tests} assertions passed.`);
 } catch (error) {
   console.error(`Burrow database test failed after ${tests} assertions: ${error.message}`);

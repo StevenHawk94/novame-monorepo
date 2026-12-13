@@ -12,7 +12,10 @@ function nodes(tree) {
 function harness(options = {}) {
   let h = hooks(); const time = clock(), products = deferred(), checkout = deferred(), calls = [];
   const appState = { currentState: 'active' };
-  let refreshReadiness;
+  let refreshReadiness, priceFlight, checkoutScope;
+  const storefront = { id: 'USA' };
+  let epoch = 1;
+  let hasPlus = options.hasPlus ?? false;
   let purchase = { busy: false, message: null }, subscriptionBusy = false;
   let cache = options.cachedPrices ?? {};
   let quote={pricing:Object.keys(cache).length?cache:null,status:Object.keys(cache).length?'ready':'idle'};
@@ -20,13 +23,16 @@ function harness(options = {}) {
     coinStorePrices:{read:()=>quote,subscribe:()=>()=>{}},
     cachedCoinPrices: () => cache,
     loadCoinPrices: async force => {
+      if (priceFlight) return priceFlight;
       if (!force && Object.keys(cache).length) return cache;
       quote={pricing:force?null:quote.pricing,status:'loading'};
       calls.push('products');
-      let rows;try{rows=await products.promise;}catch(error){quote={pricing:null,status:'error'};throw error;}
-      cache = Object.fromEntries(rows.filter(p => PRODUCTS.includes(p.id) && p.displayPrice).map(p => [p.id, p.displayPrice]));
-      quote={pricing:cache,status:'ready'};
-      return cache;
+      priceFlight = products.promise.then(rows => {
+        cache = Object.fromEntries(rows.filter(p => PRODUCTS.includes(p.id) && p.displayPrice).map(p => [p.id, p.displayPrice]));
+        quote={pricing:cache,status:'ready'};
+        return cache;
+      }, error => { quote={pricing:null,status:'error'}; throw error; }).finally(() => { priceFlight = undefined; });
+      return priceFlight;
     },
   };
   const react = {...Object.fromEntries(['useState', 'useRef', 'useEffect'].map(k => [k, (...args) => h.react[k](...args)])),useSyncExternalStore:(_sub,read)=>read()};
@@ -38,16 +44,27 @@ function harness(options = {}) {
     'expo-linear-gradient': { LinearGradient: 'Gradient' }, './coin-pack-art': { CoinPackArt: 'CoinPackArt' },
     '@/lib/haptics': { haptics: { selection() {}, light() {} } },
     '@/lib/coin-store-prices': priceModule,
+    '@/lib/storefront-state': { storeFront: { read: () => storefront } },
     '@/lib/carrot-iap': { CARROT_PRODUCTS: PRODUCTS,
       prewarmCarrotPurchase: force => calls.push(['prewarm',force]),
-      purchaseCarrots: async id => { calls.push(['buy', id]); return checkout.promise; }, useCarrotPurchase: () => purchase },
-    '@/lib/iap': { initIAP: async () => calls.push('init'), reconcileAvailablePurchases: async options => {assert.equal(options.coinsOnly,true);calls.push('reconcile');},
+      dismissPresentedCoinSuccess: expected => {
+        if (purchase === expected && purchase.status === 'success') purchase = { ...purchase, message: null };
+      },
+      clearMissingCoinPurchase: expected => { if (purchase === expected) purchase = {busy:false,status:'idle',message:null}; },
+      purchaseCarrots: async (id, canStart, prepare) => {
+        checkoutScope = { canStart, prepare };
+        calls.push(['buy', id]);
+        return checkout.promise;
+      }, useCarrotPurchase: () => purchase, useCoinSalesStatus: () => options.sales ?? 'ready' },
+    '@/lib/async-lifecycle': load('apps/mobile/src/lib/async-lifecycle.ts', {}, time.globals),
+    '@/lib/session-lifecycle': { sessionEpoch: () => epoch },
+    '@/lib/iap': { initIAP: async () => calls.push('init'), checkPendingCoinPurchases: async () => {calls.push('reconcile');return options.checkResult ?? 'empty';},
       isSubscriptionPurchaseBusy: () => subscriptionBusy },
   }, { ...time.globals, Error,
     setInterval: callback => { refreshReadiness = callback; return 1; },
     clearInterval: () => { refreshReadiness = undefined; },
   });
-  const render = () => h.render(() => api.CarrotShop({ balance: options.balance ?? 0,
+  const render = () => h.render(() => api.CarrotShop({ balance: options.balance ?? 0, hasPlus, canStartPurchase: () => true,
     onClose: () => calls.push('close'), onTryPlus: () => calls.push('plus') }));
   const all = () => nodes(render());
   const labelled = label => all().find(n => n.props?.accessibilityLabel === label);
@@ -58,8 +75,11 @@ function harness(options = {}) {
   };
   render();
   return { render, all, labelled, packs, pressText, calls, products, checkout, time, appState,
+    checkoutScope: () => checkoutScope,
     tickReadiness: () => refreshReadiness?.(),
     setQuote:next=>{quote=next;cache=next.pricing??{};},
+    switchAccount: () => epoch++,
+    setHasPlus: value => { hasPlus = value; },
     setPurchase: state => { purchase = state; }, setSubscriptionBusy: value => { subscriptionBusy = value; },
     async ready(rows = PRODUCTS.map((id, i) => ({ id, displayPrice: ['€2,99', '€4,99', '€9,99'][i] }))) {
       products.resolve(rows); await flush(); render();
@@ -91,6 +111,23 @@ test('a mounted shop uses the new shared currency and an old rendered purchase c
 });
 test('Burrow Coins explains quests and unlocks with the requested exact copy',()=>{
  const h=harness();assert.ok(h.all().some(n=>n.props?.children==='Complete quests to earn coins and unlock new items, gifts and games!'));h.unmount();
+});
+test('effective Plus hides the upgrade footer while coin packs stay available', async () => {
+  const h = harness({ hasPlus: true });
+  await h.ready();
+  const hasBonusCopy = () => h.all().some(n => n.type === 'Text' && n.props.children === 'Get daily bonus coins with Plus.');
+  assert.equal(h.labelled('Try Plus'), undefined);
+  assert.equal(hasBonusCopy(), false);
+  assert.equal(h.packs().length, 3);
+  assert.ok(h.packs().every(pack => !pack.props.disabled));
+
+  h.setHasPlus(false);
+  assert.ok(h.labelled('Try Plus'));
+  assert.ok(hasBonusCopy());
+  h.setHasPlus(true);
+  assert.equal(h.labelled('Try Plus'), undefined);
+  assert.equal(hasBonusCopy(), false);
+  h.unmount();
 });
 test('cold URI and warm ImageRef pack art have identical square viewports on all supported sizes',()=>{
  const flatten=s=>Object.assign({},...(Array.isArray(s)?s:[s]).filter(Boolean));
@@ -147,16 +184,53 @@ test('checkout shows a centered spinner immediately, hides connection/status cop
   const message='Your payment is not confirmed yet. Check pending purchases to retry safely; you will not be credited twice.';
   h.setPurchase({busy:false,message,status:'unconfirmed'});assert.equal(h.labelled('Processing purchase'),undefined);
   assert.ok(h.all().some(n=>n.type==='Text'&&n.props.children===message));
-  h.pressText('Check pending purchases');await flush();assert.ok(h.calls.includes('reconcile'));h.unmount();
+  h.pressText('Check pending purchases');assert.ok(h.labelled('Checking purchases'));
+  await flush();assert.ok(h.calls.includes('reconcile'));
+  assert.equal(h.all().some(n=>n.props?.children==='Check pending purchases'),false);
+  assert.ok(h.packs().every(n=>!n.props.disabled));
+  h.unmount();
 });
 test('slow or unavailable store never blocks Plus; missing products cannot be purchased', async () => {
-  const h = harness(); assert.ok(h.packs().every(n => n.props.disabled));
+  const h = harness(); assert.ok(h.packs().every(n => !n.props.disabled));
   assert.equal(h.labelled('Try Plus').props.disabled, false);
   h.labelled('Try Plus').props.onPress(); assert.ok(h.calls.includes('plus'));
   await h.ready([{ id: PRODUCTS[0], displayPrice: '¥18.00' }, { id: 'other.product', displayPrice: '$1' }]);
   assert.equal(h.packs()[0].props.disabled, false);
   assert.equal(h.packs()[1].props.disabled, true);
   h.packs()[1].props.onPress(); assert.equal(h.calls.filter(x=>Array.isArray(x)&&x[0]==='buy').length, 0); h.unmount();
+});
+test('opening while sales and quotes prepare leaves all packs actionable and shows no waiting UI until tapped',async()=>{
+ const h=harness({sales:'preparing'});await flush();
+ assert.ok(h.packs().every(n=>!n.props.disabled));
+ assert.equal(h.labelled('Processing purchase'),undefined);
+ assert.ok(!h.all().some(n=>n.type==='Text'&&/getting ready|Loading|Retry store/.test(n.props.children)));
+ h.packs()[2].props.onPress();assert.ok(h.labelled('Processing purchase'));
+ assert.deepEqual(h.calls.filter(x=>Array.isArray(x)&&x[0]==='buy'),[['buy',PRODUCTS[2]]]);
+ h.checkout.reject(Error('The store is taking longer than expected. Please try again.'));await flush();
+ assert.equal(h.labelled('Processing purchase'),undefined);
+ assert.ok(h.packs().every(n=>!n.props.disabled));
+ assert.ok(h.all().some(n=>n.props.children==='The store is taking longer than expected. Please try again.'));
+ h.unmount();
+});
+test('a confirmed sales denial still disables every pack',async()=>{
+ const h=harness({sales:'unavailable'});await h.ready();
+ assert.ok(h.packs().every(n=>n.props.disabled));
+ assert.ok(h.all().some(n=>n.props.children==='Coin purchases are temporarily unavailable. Please try again later.'));
+ h.packs()[0].props.onPress();assert.equal(h.calls.some(x=>x[0]==='buy'),false);h.unmount();
+});
+test('checkout uses the existing quote flight and invalidates handoff on background or close',async()=>{
+ const h=harness({sales:'preparing'});await flush();
+ h.packs()[0].props.onPress();
+ const scope=h.checkoutScope(), prepared=scope.prepare();
+ await flush();assert.equal(h.calls.filter(x=>x==='products').length,1);
+ await h.ready();const quote=await prepared;
+ assert.equal(quote.storefront.id,'USA');assert.equal(quote.isCurrent(),true);
+ h.setQuote({pricing:{[PRODUCTS[0]]:'£3.49'},status:'ready'});
+ assert.equal(quote.isCurrent(),false);
+ h.appState.currentState='background';assert.equal(scope.canStart(),false);
+ h.appState.currentState='active';assert.equal(scope.canStart(),true);
+ h.labelled('Close coin shop').props.onPress();assert.equal(scope.canStart(),false);
+ h.checkout.resolve();await flush();h.unmount();
 });
 test('a missing coin pack keeps its price-retry action after buying an available pack; recovery does not overwrite payment success',async()=>{
  const h=harness();await h.ready(PRODUCTS.slice(0,2).map((id,i)=>({id,displayPrice:['$2.99','$4.99'][i]})));
@@ -179,12 +253,12 @@ test('subscription ownership blocks coin checkout and Plus navigation', async ()
 });
 test('store failure shows bounded recovery actions; pending check reuses transaction reconciliation', async () => {
   const h = harness(); h.products.reject(Error('Store offline')); await flush();
-  assert.ok(h.packs().every(n => n.props.disabled));
+  assert.ok(h.packs().every(n => !n.props.disabled));
   assert.ok(h.all().some(n => n.props?.children === 'The store is unavailable. Please try again.'));
   h.pressText('Retry store'); await flush(); assert.equal(h.calls.includes('reconcile'),false); h.unmount();
 });
 test('coin checkout shows approved reconnect/unavailable copy instead of generic failure',async()=>{
- for(const message of ['We couldn’t reconnect to your account. Please try again.','Coin purchases are temporarily unavailable. Please try again later.']){
+ for(const message of ['We couldn’t reconnect to your account. Please try again.','Coin purchases are temporarily unavailable. Please try again later.','The store is still getting ready. Please try again in a moment.']){
   const h=harness();await h.ready();h.packs()[0].props.onPress();h.checkout.reject(Error(message));await flush();
   assert.ok(h.all().some(n=>n.type==='Text'&&n.props.children===message));
   assert.equal(h.all().some(n=>n.type==='Text'&&n.props.children==='Couldn’t start this purchase. Please try again.'),false);
@@ -196,7 +270,11 @@ test('pending coin-approval copy keeps purchase-recovery access without granting
  const message='Payment is pending approval. Coins will arrive after the store confirms it.';
  h.setPurchase({busy:false,status:'pending',message});
  assert.ok(h.all().some(n=>n.type==='Text'&&n.props.children===message));
- h.pressText('Check pending purchases');await flush();assert.ok(h.calls.includes('reconcile'));h.unmount();
+ h.pressText('Check pending purchases');assert.ok(h.labelled('Checking purchases'));
+  await flush();assert.ok(h.calls.includes('reconcile'));
+  assert.equal(h.all().some(n=>n.props?.children==='Check pending purchases'),false);
+  assert.ok(h.packs().every(n=>!n.props.disabled));
+  h.unmount();
 });
 test('cancelled checkout returns to the same shop without messages or recovery buttons',async()=>{
   const h=harness();await h.ready();h.packs()[0].props.onPress();h.checkout.resolve();await flush();
@@ -227,17 +305,56 @@ test('small screen stays scrollable, refunded balances are explained and close w
 });
 test('transparent route preserves underlying page and replaces itself with subscription paywall', () => {
   const calls = [],h=hooks();let overlays=0;
+  const snapshot = { data: null };
   const route = load('apps/mobile/app/(main)/coin-shop.tsx', {
-    react:h.react,'@react-navigation/native':{useIsFocused:()=>true},'@/lib/overlay-presence':{registerOverlay:()=>{overlays++;return()=>overlays--;}},
+    react:h.react,'@react-navigation/native':{useIsFocused:()=>true,useNavigation:()=>({isFocused:()=>true})},'@/lib/overlay-presence':{registerOverlay:()=>{overlays++;return()=>overlays--;}},
     'react/jsx-runtime': { jsx, jsxs: jsx }, 'expo-router': { router: { canGoBack: () => true, back: () => calls.push('back'), replace: x => calls.push(x) } },
     'react-native': { Pressable: 'Pressable', View: 'View', StyleSheet: { create: x => x, absoluteFill: {} } },
     'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 44, bottom: 34 }) },
-    '@/components/burrow/carrot-shop': { CarrotShop: 'CarrotShop' }, '@/lib/burrow-store': { useBurrowSnapshot: () => ({ data: null }) },
+    '@/components/burrow/carrot-shop': { CarrotShop: 'CarrotShop' }, '@/lib/burrow-store': { useBurrowSelector: select => select(snapshot) },
   });
   const tree = nodes(h.render(route.default)); const card = tree.find(n => n.type === 'CarrotShop');assert.equal(overlays,1,'incoming pairing waits until the native shop window closes');
-  assert.equal(card.props.balance, 0); card.props.onTryPlus(); card.props.onClose();
+  assert.equal(card.props.balance, 0); assert.equal(card.props.canStartPurchase(),true);
+  assert.equal(card.props.hasPlus, false);
+  snapshot.data = { wallet: { balance: 15 }, hasPlus: true };
+  assert.equal(nodes(h.render(route.default)).find(n => n.type === 'CarrotShop').props.hasPlus, true);
+  card.props.onTryPlus(); card.props.onClose(); assert.equal(card.props.canStartPurchase(),false);
   assert.deepEqual(calls, ['/(main)/(modals)/subscription-paywall', 'back']);
   assert.match(fs.readFileSync('apps/mobile/app/(main)/_layout.tsx', 'utf8'), /name="coin-shop" options=\{\{ presentation: 'transparentModal'/);
   assert.match(fs.readFileSync('apps/mobile/app/(main)/burrow-detail.tsx', 'utf8'), /section==='carrot_shop'.*Redirect href="\/\(main\)\/coin-shop"/);
   h.unmount();assert.equal(overlays,0);
+});
+
+test('a pending check reports timeout and never replaces a subsequent credited result', async () => {
+ const check=deferred(),h=harness({checkResult:check.promise});await h.ready();
+ h.setPurchase({busy:false,status:'pending',message:'Waiting for approval'});
+ h.pressText('Check pending purchases');assert.ok(h.labelled('Checking purchases'));
+ h.time.advance(10_000);await flush();
+ assert.ok(h.all().some(n=>n.props?.children==='Couldn’t check purchases right now. Please try again.'));
+ assert.equal(h.labelled('Checking purchases'),undefined);
+ h.setPurchase({busy:false,status:'success',message:'Coins added to your balance.'});
+ check.resolve('empty');await flush();
+ assert.ok(h.all().some(n=>n.props?.children==='Coins added to your balance.'));
+ h.unmount();
+});
+
+test('credited feedback is consumed on exit while pending feedback survives reopening the shop', async () => {
+ const h=harness();await h.ready();
+ const visible=message=>h.all().some(node=>node.props?.children===message);
+ const success='Coins added to your balance.', pending='Waiting for approval';
+ h.setPurchase({busy:false,status:'success',message:success});
+ assert.ok(visible(success));h.remount();assert.equal(visible(success),false);
+ h.setPurchase({busy:false,status:'pending',message:pending});
+ assert.ok(visible(pending));h.remount();assert.ok(visible(pending));h.unmount();
+});
+
+test('a pending check from a previous account cannot publish a result', async () => {
+ const check=deferred(),h=harness({checkResult:check.promise});await h.ready();
+ h.setPurchase({busy:false,status:'unconfirmed',message:'Store outcome unknown'});
+ h.pressText('Check pending purchases');h.switchAccount();
+ h.setPurchase({busy:false,status:'idle',message:null});
+ check.resolve('unavailable');await flush();
+ assert.equal(h.labelled('Checking purchases'),undefined);
+ assert.equal(h.all().some(n=>n.props?.children==='Couldn’t check purchases right now. Please try again.'),false);
+ h.unmount();
 });

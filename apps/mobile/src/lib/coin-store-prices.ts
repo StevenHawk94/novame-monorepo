@@ -4,6 +4,7 @@ import { storage } from './storage';
 import { kCoinStorePrices } from '../shared/storage/keys';
 import {createStorePricingState} from './store-pricing-state';
 import {storeFront} from './storefront-state';
+import {iosCoinStore} from './coin-storekit';
 
 export const CARROT_PRODUCTS = ['burrow.coin.200', 'burrow.coin.400', 'burrow.coin.1000'] as const;
 const FRESH_MS = 5 * 60_000;
@@ -44,20 +45,26 @@ export const coinStorePrices=createStorePricingState<Prices>(async(context,force
       cache = null;
       try { storage.remove(kCoinStorePrices.name); } catch { /* Cache writes are best effort. */ }
     }
-    if (!force && cache && complete(cache.prices) && Date.now() - cache.savedAt < FRESH_MS) return cache.prices;
+    if (!force && cache && complete(cache.prices) && Date.now() - cache.savedAt < FRESH_MS) {
+      void iosCoinStore?.prepare(storefront).catch(() => {});
+      return cache.prices;
+    }
     // Product lookup does not require login or a server preflight. Checkout
     // still checks the authenticated server's gate before opening payment.
-    const products = await fetchProducts({ skus: [...CARROT_PRODUCTS], type: 'in-app' });
-    const quoted=(rows:typeof products,ids:readonly string[])=>Object.fromEntries((rows??[])
+    const nativeStore = iosCoinStore;
+    const quoted=(rows:Awaited<ReturnType<typeof fetchProducts>>,ids:readonly string[])=>Object.fromEntries((rows??[])
       .filter(p=>ids.includes(p.id)&&typeof p.displayPrice==='string'&&p.displayPrice.trim().length>0&&p.displayPrice.length<100)
       .map(p=>[p.id,p.displayPrice]));
-    const prices:Prices=quoted(products,CARROT_PRODUCTS);
+    const query = async (ids: readonly string[]): Promise<Prices> => nativeStore
+      ? nativeStore.prepare(storefront)
+      : quoted(await fetchProducts({ skus: [...ids], type: 'in-app' }),ids);
+    const prices = await query(CARROT_PRODUCTS);
     const missing=CARROT_PRODUCTS.filter(id=>!prices[id]);
     // One partial native response must not pin an otherwise sellable pack as
     // unavailable. Retry only its missing SKUs once, within this shared flight.
     if(missing.length>0&&missing.length<CARROT_PRODUCTS.length){
       if(storeFront.read()!==context)throw Error('Store region changed. Please retry.');
-      try{Object.assign(prices,quoted(await fetchProducts({skus:[...missing],type:'in-app'}),missing));}
+      try{Object.assign(prices,await query(missing));}
       catch{/* Keep the packs actually quoted; never invent the missing price. */}
     }
     if (!Object.keys(prices).length) throw new Error('Store products could not be loaded. Please retry.');

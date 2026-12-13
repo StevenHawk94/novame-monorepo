@@ -5,6 +5,7 @@ const { load, clock, deferred, flush } = require('./lifecycle-test-utils.cjs');
 function harness(postImpl) {
   const values = new Map();
   const c = clock();
+  const starters=new Map(),tones=new Map();
   let posts = 0;
   const onboarding = load('apps/mobile/src/lib/onboarding.ts', {
     './api': { apiClient: { post(...args) { posts++; return postImpl(...args); } } },
@@ -12,6 +13,8 @@ function harness(postImpl) {
       kOnboardingIntroSeen: { name: 'intro' },
       kOnboardingState: { name: 'state' },
     },
+    './onboarding-gifts': {readStarter: user=>starters.get(user),writeStarter: (user,data)=>starters.set(user,data)},
+    './plushie-appearance': {setPlushieSkinTone: (user,tone)=>tones.set(user,tone)},
     './storage': {
       storage: {
         getString: (key) => values.get(key),
@@ -20,7 +23,7 @@ function harness(postImpl) {
     },
   }, { ...c.globals, AbortController });
   return {
-    onboarding,
+    starters,tones,onboarding,
     clock: c,
     values,
     get posts() { return posts; },
@@ -83,4 +86,18 @@ test('30-second network timeout retains the durable task for a later lifecycle r
   assert.equal(await result, false);
   assert.equal(h.state().companionId, 'pet1');
   assert.equal(h.state().companionSyncAttempts, 1);
+});
+
+test('a skipped guest plushie persists before auth and binds only to the matching onboarding owner', () => {
+  const h=harness(()=>{throw Error('offline');});
+  h.onboarding.queueGuestStarter('toy-4',2);
+  h.onboarding.bindGuestSelections('unrelated',false);
+  assert.equal(h.starters.size,0);
+  h.onboarding.retainPendingOnboardingOwner('guest');
+  h.onboarding.bindGuestSelections('another-guest',true);
+  assert.equal(h.starters.size,0);
+  h.onboarding.bindGuestSelections('guest',true);
+  assert.equal(h.starters.get('guest').toyId,'toy-4');
+  assert.equal(h.tones.get('guest'),2);
+  assert.equal(h.state().starterChoice,undefined);assert.equal(h.posts,0);
 });

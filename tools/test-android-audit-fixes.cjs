@@ -52,7 +52,8 @@ test('all 19 immutable Android food clips match the original time/geometry; fina
  const m=load('apps/mobile/src/lib/garden-care-motion.ts');
  for(const action of ['carrot','leaf']){
   const clips=m.gardenFoodClips(action);assert.equal(clips.length,19);
-  for(let i=0;i<=18;i++)assert.equal(clips[i],m.gardenClipPath(action,i===18?5000:i*5000/18+.01));
+  const duration=m.GARDEN_DURATION[action];
+  for(let i=0;i<=18;i++)assert.equal(clips[i],m.gardenClipPath(action,i===18?duration:i*duration/18+.01));
   assert.equal(clips[18],'M0 0Z');assert.equal(m.gardenFoodClips(action),clips);
  }
  const source=read('apps/mobile/src/components/burrow/garden-care-interaction.tsx');
@@ -62,7 +63,7 @@ test('all 19 immutable Android food clips match the original time/geometry; fina
 });
 test('Memories Android Back is above the full-width decorative title, with no iOS z-order change',()=>{
  const source=read('apps/mobile/src/components/burrow/couple-journal-screen.tsx');
- assert.match(source,/style=\{Platform.OS==='android'\?styles.androidBack:undefined\}/);
+ assert.match(source,/Platform.OS==='android'&&styles.androidBack/);
  assert.match(source,/androidBack:\{zIndex:1\}/);
 });
 test('Android seven Light slots leave silence and include native dispatch age, without changing iOS scheduling',()=>{

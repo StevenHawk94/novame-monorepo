@@ -9,8 +9,8 @@ export const SURPRISE_CREAM='#FAF3E5',SURPRISE_INK='#4A2917';
 // Same vector animation as recording.lottie, embedded JSON avoids a separate
 // Metro/archive fetch and native ZIP unpack on the record-page transition.
 const recordingSource=require('../../../assets/animations/recording.json');
-export function SurpriseAction({title,onPress,dark=false,disabled=false}:{title:string;onPress:()=>void;dark?:boolean;disabled?:boolean}){
- return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
+export function SurpriseAction({title,onPress,dark=false,disabled=false,...hold}:{title:string;onPress?:()=>void;onPressIn?:()=>void;onPressOut?:()=>void;onLongPress?:()=>void;delayLongPress?:number;accessibilityHint?:string;onAccessibilityTap?:()=>void;dark?:boolean;disabled?:boolean}){
+ return <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress} {...hold}
   style={({pressed})=>[s.button,dark&&s.dark,{opacity:disabled?.45:1,transform:[{translateY:pressed?3:0}]}]}>
   <Text style={[s.buttonText,dark&&{color:'#FFF9F0'}]}>{title}</Text>
  </Pressable>;
@@ -36,7 +36,7 @@ export function SurpriseGiftbox({size=170,wobble=false}:{size?:number;wobble?:bo
    Animated.timing(rotation,{toValue:0,duration:700,useNativeDriver:true,isInteraction:false}),
   ]));motion.start();return()=>motion.stop();
  },[wobble,rotation]);
- const style={width:size,height:size,transform:[{rotate:angle}]};
+ const style={width:size,height:size,transform:[{rotate:wobble?angle:'0deg'}]};
  const art=()=> <Image source={require('../../../assets/burrow-webp/surprise-room/giftbox.webp')} contentFit="contain" style={StyleSheet.absoluteFill}/>;
  // Keep Android's native AnimatedProps graph attached when recording/audio
  // state redraws the preview. A changing JSX child can restore rotation=0.

@@ -150,11 +150,33 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
     gestureGeneration.current += 1;
     gestureAnimation.current?.stop();
   }, []);
-  useLayoutEffect(() => { if (!focused) touchStartX.current = null; }, [focused]);
+  // A covered tab can regain focus before the previous finger's final
+  // responder callbacks arrive. Never reuse that drag on the exposed route.
+  const edgeSession = useMemo(() => ({ active: false }), [selected, focused, canExit, transition, settling]);
+  useLayoutEffect(() => {
+    edgeSession.active = focused && canExit && !transition && !settling;
+    if (!focused && gestureExitFrom.current === selected) {
+      ++gestureGeneration.current;
+      gestureAnimation.current?.stop();
+      gestureAnimation.current = null;
+      gestureExitFrom.current = null;
+      selectedOffset.setValue(0);
+      setSettling(false);
+      uiWorkPriority.transition('retained-exit', false);
+    }
+    return () => {
+      edgeSession.active = false;
+      touchStartX.current = null;
+      if (dragging.current) {
+        dragging.current = false;
+        selectedOffset.setValue(0);
+      }
+    };
+  }, [edgeSession, focused, canExit, transition, settling, selected, selectedOffset]);
 
   const exitCard=useCallback((translation=0,velocity=0)=>{
     if(!focused||!canExit)return false;
-    if(transition||settling)return true;
+    if(transition||settling||gestureExitFrom.current)return true;
     gestureExitFrom.current=selected;setSettling(true);
     const generation=++gestureGeneration.current;
     const remaining=width-Math.max(0,Math.min(width,translation));
@@ -181,22 +203,28 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
   useEffect(()=>()=>uiWorkPriority.transition('retained-exit',false),[]);
   const pan = useMemo(() => PanResponder.create({
     onStartShouldSetPanResponderCapture: event => {
+      if (!edgeSession.active) return false;
       touchStartX.current = pageTouchStartX(event);
       return false; // Observe the start without stealing taps or vertical scroll.
     },
     // Capture owns only the reserved edge. Product paging/category rails own
     // the rest of the screen, even if PanResponder's ungranted x0 is zero.
-    onMoveShouldSetPanResponderCapture: (_, g) => focused && canExit && !transition && !settling
+    onMoveShouldSetPanResponderCapture: (_, g) => edgeSession.active
       && shouldStartEdgeBack(touchStartX.current, g.dx, g.dy, g.numberActiveTouches),
-    onMoveShouldSetPanResponder: (_, g) => focused && canExit && !transition && !settling
+    onMoveShouldSetPanResponder: (_, g) => edgeSession.active
       && shouldStartEdgeBack(touchStartX.current, g.dx, g.dy, g.numberActiveTouches),
     onPanResponderTerminationRequest: () => !dragging.current,
-    onPanResponderGrant: () => { dragging.current = true; selectedOffset.stopAnimation(); },
+    onPanResponderGrant: () => {
+      if (!edgeSession.active || gestureExitFrom.current) return;
+      touchStartX.current = null;
+      dragging.current = true;
+      selectedOffset.stopAnimation();
+    },
     onPanResponderMove: (_, g) => {
-      if (dragging.current) selectedOffset.setValue(Math.max(0, Math.min(width, g.dx)));
+      if (edgeSession.active && dragging.current) selectedOffset.setValue(Math.max(0, Math.min(width, g.dx)));
     },
     onPanResponderRelease: (_, g) => {
-      if (!dragging.current) return;
+      if (!edgeSession.active || !dragging.current) return;
       dragging.current = false;
       if (shouldExitRetainedTab(g.dx, g.vx, width)) {
         // Finish on the native driver BEFORE changing focus. Otherwise Home's
@@ -213,13 +241,13 @@ export function RetainedTabsNavigator(props: BottomTabNavigatorProps) {
     onPanResponderTerminate: () => {
       // A released/committed gesture no longer owns the responder. Never start
       // a reverse animation because React removes its handlers during a commit.
-      if (!dragging.current) return;
+      if (!edgeSession.active || !dragging.current) return;
       dragging.current = false;
       setSettling(true);
       Animated.timing(selectedOffset, { toValue: 0, duration: 180, useNativeDriver: true })
         .start(() => setSettling(false));
     },
-  }), [focused, canExit, hasTabBack, transition, settling, selected, selectedOffset, width,exitCard]);
+  }), [edgeSession, selectedOffset, width, exitCard]);
 
   // Hit testing follows the native moving cover, not the JS completion
   // callback. During a close the outgoing host consumes covered taps without

@@ -1,6 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),{createHash}=require('node:crypto');
 const {load,deferred,flush}=require('./lifecycle-test-utils.cjs');
-const draft={userId:'u',partnerId:'p',pairVersion:'a'.repeat(32),key:'key',frame:'santa',photoUri:'face.jpg',audioUri:'voice.m4a',durationMs:12000,expectedPrice:300,deliveryVersion:1};
+const draft={userId:'u',partnerId:'p',pairVersion:'a'.repeat(32),key:'key',frame:'santa',photoUri:'face.jpg',audioUri:'voice.m4a',durationMs:12000,expectedPrice:300,deliveryVersion:1,locked:true};
 function harness(options={}){
  const calls=[];let epoch=1;
  const api=load('apps/mobile/src/lib/surprise-api.ts',{
@@ -42,5 +42,27 @@ test('selected animation is included in both paid requests and their versioned d
  assert.equal(pay.animationId,7);assert.equal(delivery.animationId,7);
  assert.equal(pay.digest,createHash('sha256').update(JSON.stringify(['surprise-animation-v1','santa',12000,'PHOTO','AUDIO',7])).digest('hex'));
  const q=harness();await q.send({...draft,animationId:7},true);assert.equal(q.calls.some(x=>x?.action==='pay_animation'),false);assert.equal(q.calls.at(-1).animationId,7);
- const bad=harness();await assert.rejects(bad.send({...draft,animationId:10}),/invalid_request/);assert.equal(bad.calls.length,0);
+ const bad=harness();await assert.rejects(bad.send({...draft,animationId:63}),/invalid_request/);assert.equal(bad.calls.length,0);
+});
+
+test('all ten added offers keep the exact head-v2 digest, media and quote through send and retry',async()=>{
+ const added=load('packages/domain/src/surprise-collection.ts').SURPRISE_COLLECTION.filter(item=>item.id>=53);
+ assert.equal(added.length,10);
+ for(const {frame,id} of added){
+  const h=harness();
+  const seasonal={...draft,frame,animationId:id,expectedPrice:100,locked:false};
+  await h.send(seasonal);
+  const pay=h.calls.find(call=>call?.action==='pay_head');
+  const upload=h.calls.find(call=>call?.action==='deliver_paid_head');
+  assert.equal(pay.expectedPrice,100);
+  assert.equal(pay.digest,createHash('sha256').update(JSON.stringify(['surprise-head-v2',frame,12000,'PHOTO','AUDIO',id])).digest('hex'));
+  assert.equal(pay.photo,undefined);
+  assert.equal(upload.animationId,id);
+  assert.equal(upload.photo,'PHOTO');
+  assert.equal(upload.audio,'AUDIO');
+  const retry=harness();
+  await retry.send(seasonal,true);
+  assert.equal(retry.calls.some(call=>call?.action==='pay_head'),false);
+  assert.deepEqual(JSON.parse(JSON.stringify(retry.calls.at(-1))),JSON.parse(JSON.stringify(upload)));
+ }
 });

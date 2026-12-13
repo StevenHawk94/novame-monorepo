@@ -109,8 +109,21 @@ support sets; no catalog publication or production title update is required for
 this copy review. The original workbook decision and subsequent clarification
 are both preserved in `approvals/copy-review-2026-10-29.json`.
 
-The App reports its compiled catalog hash. Missing/unknown hashes use the frozen
-legacy capability list, never the latest list. Shop offers and new Adventure
+The App reports a capability key for its sorted, renderable permanent product IDs.
+The generator reuses an existing key for the same IDs, and preserves all older
+keys. App version, price, text and artwork changes keep the same capability when
+the renderable set is unchanged. Artwork hashes are still verified separately.
+Metro defaults to the published key in `shop-metro-release.json`. Set
+`EXPO_PUBLIC_BURROW_SHOP_USE_CANDIDATE=1` on a dev client to test against an API
+and database that already support the candidate. Once live, advance the Metro
+key and regenerate. Both production EAS commands and the cloud pre-install hook
+require the deployed API and its database to verify the exact archived set before
+building. Keep the local API production preflight as a separate deploy check.
+The legacy full-publication SQL retains its separate immutable snapshot key for
+the existing publication/rollback RPC. Its key includes the Adventure treasure
+category policy. Routine updates use scoped migrations.
+
+Missing/unknown hashes use the frozen legacy capability list. Shop offers and new Adventure
 treasure candidates are filtered by supported IDs. Since repair 262, retired
 products are not supplemented into the active catalog or offered for placement,
 including owned products. Historical inventory/receipts remain untouched; old
@@ -119,10 +132,13 @@ new additions, not retirement. A binary update is
 still required to see replaced image bytes. Existing gift-notification readiness
 checks continue to withhold any gift whose art is absent from that bundle.
 
-Adventure still excludes Outfits/Wallpapers/Plushies/Games/Surprises, includes
-50/100-coin tickets and falls back to 100 coins when no eligible item remains.
-Only unstarted chest reservations refresh. Bound/revealed/claimed rewards and
-friend reservations remain unchanged, as do durations and notifications.
+Migration 348 makes Vases eligible for new Adventure chests and excludes
+Flowers. Outfits, Wallpapers, Plushies, Games and Surprises remain excluded.
+An eligible item must be active, paid, non-Plus, non-starter, supported by
+the requesting bundle and available to that player. The 50/100-coin tickets
+and the 100-coin fallback still apply. Migration 348 preserves all existing
+chest and friend reservations. The legacy full-publication RPC separately
+retains its rule of refreshing only unstarted chest reservations.
 
 ## Purchase checkout (262)
 

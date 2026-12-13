@@ -1,7 +1,7 @@
 import {useId} from 'react';
 import Svg,{ClipPath,Defs,G,Image as SvgImage,Path,Rect,SvgXml} from 'react-native-svg';
 import type {BurrowArtAsset} from '@/lib/burrow-art-assets';
-import {plushieFaceMask} from '@/lib/plushie-face-mask';
+import {PLUSHIE_FACE_EDGE_COLOR,PLUSHIE_FACE_FEATHER,plushieFaceMask} from '@/lib/plushie-face-mask';
 import {useRoomPhotoResource} from '@/lib/use-room-photo-uri';
 import {roomPhotoPlaceholderSvg} from '@/lib/room-photo-placeholder-art';
 
@@ -17,16 +17,25 @@ export function PlushieFaceMask({asset,photo,sourceUri,placeholder=false,backgro
  const pending=sourceUri?null:resource.pendingUri;
  const bounds=asset.photoBounds??[0,0,asset.width,asset.height];
  const w=width??mask?.width??bounds[2]-bounds[0],h=height??mask?.height??bounds[3]-bounds[1];
- if(edgeOnly&&(!uri||!mask?.edgePath))return null;
+ const feather=edgeOnly&&asset.softFaceEdge&&uri?mask?.featherPath:undefined;
+ const clip=edgeOnly?mask?.edgePath:mask?.path;
+ if(edgeOnly&&(!uri||(!clip&&!feather)))return null;
+ const paintPhoto=!edgeOnly||!!clip;
+ const transform=mask?`scale(${w/mask.width} ${h/mask.height})`:undefined;
  return <Svg pointerEvents="none" width="100%" height="100%" viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none">
-  <Defs><ClipPath id={id}>{mask?<Path d={edgeOnly?mask.edgePath:mask.path} transform={`scale(${w/mask.width} ${h/mask.height})`}/>:<Rect width={w} height={h}/>}</ClipPath></Defs>
-  <G clipPath={`url(#${id})`}>
+  {paintPhoto&&<Defs><ClipPath id={id}>{clip?<Path d={clip} transform={transform}/>:<Rect width={w} height={h}/>}</ClipPath></Defs>}
+  {paintPhoto&&<G clipPath={`url(#${id})`}>
    <Rect width={w} height={h} fill={backgroundColor}/>
    {!uri&&placeholder&&<SvgXml xml={camera} width={w} height={h}/>}
    {uri&&<SvgImage key={uri} href={{uri}} x={imageRect?.x??0} y={imageRect?.y??0}
     width={imageRect?.width??w} height={imageRect?.height??h} preserveAspectRatio={imageRect?'none':'xMidYMid slice'}/>}
    {pending&&!edgeOnly&&<SvgImage key={pending} href={{uri:pending}} opacity={0} x={imageRect?.x??0} y={imageRect?.y??0}
     width={imageRect?.width??w} height={imageRect?.height??h} preserveAspectRatio={imageRect?'none':'xMidYMid slice'} onLoad={()=>resource.onLoad(pending)}/>}
-  </G>
+  </G>}
+  {feather&&<Defs><ClipPath id={`${id}Feather`}><Path d={feather} transform={transform}/></ClipPath></Defs>}
+  {feather&&<G clipPath={`url(#${id}Feather)`}>
+   {PLUSHIE_FACE_FEATHER.map(({width,opacity})=><Path key={width} d={feather} transform={transform} fill="none"
+     stroke={PLUSHIE_FACE_EDGE_COLOR} strokeOpacity={opacity} strokeWidth={width} strokeLinejoin="round"/>)}
+  </G>}
  </Svg>;
 }

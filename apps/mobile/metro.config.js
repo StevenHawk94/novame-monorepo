@@ -50,4 +50,16 @@ if (brownCafeOnDisk && brownCafeOnDisk !== brownCafeName) {
   };
 }
 
+// Expo SDK 54's dev env module overlays dotenv files on top of the CLI env.
+// Explicit launchers have already selected and checked their backend settings.
+if (process.env.BURROW_METRO_EXPLICIT_ENV === '1') {
+  const resolveRequest = config.resolver.resolveRequest;
+  config.resolver.resolveRequest = (context, moduleName, platform) => {
+    if (context.dev && moduleName === 'expo/virtual/env') {
+      return { type: 'sourceFile', filePath: path.join(__dirname, 'scripts/metro-client-env.js') };
+    }
+    return (resolveRequest ?? context.resolveRequest)(context, moduleName, platform);
+  };
+}
+
 module.exports = config;

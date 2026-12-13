@@ -18,15 +18,21 @@ export function ConnectAccountView({ onClose, onProvider, busy, children, connec
   return <View style={styles.root}><KeyboardAvoidingView style={styles.keyboardAvoider} behavior={Platform.OS==='ios'?'padding':'height'}>
     <ScrollView contentContainerStyle={[styles.inner,{paddingTop:insets.top+10,paddingBottom:Math.max(insets.bottom,24)}]}
       keyboardShouldPersistTaps="handled" keyboardDismissMode={Platform.OS==='ios'?'interactive':'on-drag'} showsVerticalScrollIndicator={false}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Close account connection" onPress={onClose} style={styles.close} hitSlop={10}>
+      <Pressable accessibilityRole="button" accessibilityLabel="Close account connection" onPress={onClose} disabled={busy} style={styles.close} hitSlop={10}>
         <MaterialIcons name="close" size={32} color="#FFF9EF"/>
       </Pressable>
-      <View style={[styles.content,{paddingTop:emailOpen?30:Math.max(42,Math.min(100,height*.09))}]}>
-        <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.7}>Connect Your Account</Text>
-        <Text style={styles.description}>{connectedAs?`You're connected as ${connectedAs}.\nYour memories are safe.`:
-          "We recommend connecting your account so you can keep your data safe."}</Text>
-        {connectedAs?<MaterialIcons name="check-circle" size={54} color="#7BB661" style={styles.connected}/>:
-          <><View style={[styles.providers,{marginTop:emailOpen?28:52}]}>
+      {connectedAs ? (
+        <View style={[styles.content, styles.connected, { paddingBottom: Math.min(132, height * .15) }]}>
+          <MaterialIcons name="check-circle" size={48} color="#7BB661" />
+          <Text accessibilityRole="header" style={styles.connectedTitle}>Your burrow account is safe</Text>
+          <Text style={styles.connectedLabel}>Your connected account is</Text>
+          <Text style={styles.connectedIdentity}>{connectedAs}</Text>
+        </View>
+      ) : <>
+        <View style={[styles.content,{paddingTop:emailOpen?30:Math.max(42,Math.min(100,height*.09))}]}>
+          <Text style={styles.title} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.7}>Connect Your Account</Text>
+          <Text style={styles.description}>To keep your data safe.</Text>
+          <View style={[styles.providers,{marginTop:emailOpen?28:52}]}>
             {Platform.OS==='ios'&&<Pressable accessibilityRole="button" accessibilityLabel="Sign in with Apple" disabled={busy}
               onPress={()=>onProvider('apple')} style={[styles.provider,busy&&styles.disabled]}>
               <MaterialCommunityIcons name="apple" size={26} color="#111111"/><Text style={styles.providerText}>Sign in with Apple</Text>
@@ -43,13 +49,14 @@ export function ConnectAccountView({ onClose, onProvider, busy, children, connec
           </View>
           <Pressable accessibilityRole="button" disabled={busy} onPress={()=>setEmailOpen(true)} style={styles.login} hitSlop={8}>
             <Text style={styles.loginText}>Already have an account? Log in</Text>
-          </Pressable></>}
-      </View>
-      <View style={styles.footer}><Text style={styles.legal}>By continuing, you agree to Burrow’s{ '\n' }
-        <Text accessibilityRole="link" onPress={event=>withSoftPress(()=>openLegal('terms'),event)} style={styles.link}>Terms &amp; Conditions</Text>
-        {' and acknowledge the '}
-        <Text accessibilityRole="link" onPress={event=>withSoftPress(()=>openLegal('privacy'),event)} style={styles.link}>Privacy Policy</Text>.
-      </Text></View>
+          </Pressable>
+        </View>
+        <View style={styles.footer}><Text style={styles.legal}>By continuing, you agree to Burrow’s{ '\n' }
+          <Text accessibilityRole="link" onPress={event=>withSoftPress(()=>openLegal('terms'),event)} style={styles.link}>Terms &amp; Conditions</Text>
+          {' and acknowledge the '}
+          <Text accessibilityRole="link" onPress={event=>withSoftPress(()=>openLegal('privacy'),event)} style={styles.link}>Privacy Policy</Text>.
+        </Text></View>
+      </>}
     </ScrollView>
   </KeyboardAvoidingView></View>;
 }
@@ -66,5 +73,8 @@ const styles=StyleSheet.create({
   login:{marginTop:38,paddingVertical:8},loginText:{fontFamily:'Inter_700Bold',fontSize:12,color:'#111111',textAlign:'center'},
   footer:{flex:1,justifyContent:'flex-end',paddingTop:64,paddingBottom:32},
   legal:{fontFamily:'Inter_400Regular',fontSize:11,lineHeight:17,color:'#111111',textAlign:'center'},link:{fontFamily:'Inter_700Bold',textDecorationLine:'underline'},
-  connected:{alignSelf:'center',marginTop:30},
+  connected: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', paddingTop: 16 },
+  connectedTitle: { fontFamily: 'Inter_700Bold', fontSize: 20, lineHeight: 28, color: '#111111', textAlign: 'center', marginTop: 40 },
+  connectedLabel: { fontFamily: 'Inter_400Regular', fontSize: 18, lineHeight: 26, color: '#111111', textAlign: 'center', marginTop: 18 },
+  connectedIdentity: { fontFamily: 'Inter_400Regular', fontSize: 20, lineHeight: 28, color: '#111111', textAlign: 'center', marginTop: 18 },
 });

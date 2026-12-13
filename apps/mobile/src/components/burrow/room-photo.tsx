@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Platform, PanResponder, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
+import {ScreenOverlay} from '@/components/ui/screen-overlay';
 import {AppModal as Modal} from '@/components/layout/app-modal';
 import { Image } from './burrow-image';
 import * as ImagePicker from 'expo-image-picker';
@@ -29,7 +30,7 @@ import {useRoomPhotoResource} from '@/lib/use-room-photo-uri';
 import {RoomPhotoPlaceholder} from './room-photo-placeholder';
 import {currentFramePhotoFor} from '@/lib/current-room-photo';
 
-async function renderPhotoAdjustment(asset:{uri:string;width:number;height:number},crop:PhotoCrop,output:{width:number;height:number},quality:number,base64:boolean){
+export async function renderPhotoAdjustment(asset:{uri:string;width:number;height:number},crop:PhotoCrop,output:{width:number;height:number},quality:number,base64:boolean){
  if(crop.rotation||crop.originX<0||crop.originY<0||crop.originX+crop.width>asset.width||crop.originY+crop.height>asset.height)
   return (await import('@/lib/render-photo-adjustment')).renderPhotoAdjustment(asset,crop,output,quality,base64);
  const {rotation,...nativeCrop}=crop;
@@ -53,18 +54,19 @@ export async function pickRoomPhoto(source: 'camera' | 'library', kind: 'frame' 
   }
   // iOS forces its native editor to a square, regardless of the chosen aspect.
   // Frame photos use our own 201:290 cropper after camera/library returns.
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: kind === 'doll', aspect: [1, 1], quality: .9, exif: false };
+  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], allowsEditing: kind === 'doll', aspect: [1, 1], quality: .9, exif: kind === 'frame' };
   const result = source === 'camera' ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
   return result.canceled ? null : result.assets[0];
 }
 
-export async function uploadRoomPhoto(data: MajorUpdateBootstrap, ownerId: string, kind: 'frame' | 'doll', asset: Pick<ImagePicker.ImagePickerAsset, 'uri' | 'width' | 'height'>, crop?: PhotoCrop, toyId?: string) {
+export async function uploadRoomPhoto(data: MajorUpdateBootstrap, ownerId: string, kind: 'frame' | 'doll', asset: Pick<ImagePicker.ImagePickerAsset, 'uri' | 'width' | 'height' | 'exif'>, crop?: PhotoCrop, toyId?: string, prepared?:ReturnType<typeof renderPhotoAdjustment>) {
   if (kind === 'doll' && !toyId) throw Error('toy_required');
   const epoch = sessionEpoch();
-  const image = await renderPhotoAdjustment(asset,crop??centeredRoomPhotoCrop(asset.width,asset.height,kind),kind==='frame'?FRAME_PHOTO_OUTPUT_SIZE:{width:512,height:512},.8,true);
+  const image = await (prepared??renderPhotoAdjustment(asset,crop??centeredRoomPhotoCrop(asset.width,asset.height,kind),kind==='frame'?FRAME_PHOTO_OUTPUT_SIZE:{width:512,height:512},.8,true));
   if (!image.base64 || epoch !== sessionEpoch()) throw new Error('photo_session_changed');
   if(kind==='frame'){
-    await enqueueFramePhoto(data,ownerId,image.base64,randomUUID());
+    const taken=asset.exif?(await import('@/lib/gallery-model')).captureDay(asset.exif):undefined;
+    await enqueueFramePhoto(data,ownerId,image.base64,randomUUID(),image.uri,taken);
     return;
   }
   const scope = { userId: data.profile.id, partnerId: data.partner?.id ?? '' };
@@ -74,7 +76,7 @@ export async function uploadRoomPhoto(data: MajorUpdateBootstrap, ownerId: strin
   const target = roomPhotoTarget(kind, ownerId, toyId);
   persistPhotoDraft(scope, target, draft);
   if(kind==='doll'){
-    await enqueuePlushiePhoto(data,ownerId,toyId!,image.base64,draft.key);
+    await enqueuePlushiePhoto(data,ownerId,toyId!,image.base64,draft.key,image.uri);
     try{removePhotoDraft(scope,target,draft.key);}catch{console.warn('[plushie-photo/local]','legacy_draft_cleanup_pending');}
     return;
   }
@@ -238,7 +240,7 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
       if (camera) {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
         if (!current()) return;
-        if (!permission.granted) { Alert.alert('Camera permission needed', 'Allow camera access in Settings to take a room photo.'); return; }
+        if (!permission.granted) { if(initialSource&&!draft)onClose(); Alert.alert('Camera permission needed', 'Allow camera access in Settings to take a room photo.'); return; }
       }
       const frame = kind === 'frame' && !memory;
       const plushie=kind==='doll'&&!!toyAsset&&!memory;
@@ -288,12 +290,17 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
   const initialSourceLaunched=useRef(false);
   useEffect(()=>{
     if(!initialSource||initialSourceLaunched.current)return;
-    initialSourceLaunched.current=true;
+    // The album is already presented. Never push a second screen or
+    // replace a recovered draft with a new selection.
     try { if (readPhotoDraft(scope,target)) return; }
-    catch { return; } // The restore effect already exposes the disk error.
-    // Direct Plushie selection has no editor Modal to present first. Its source
-    // menu has already dismissed before this component is mounted.
-    const timer=setTimeout(()=>void choose(initialSource==='camera'),captureOnly?0:280);
+    catch { return; }
+    const launch=()=>{
+      if(!current()||initialSourceLaunched.current)return;
+      initialSourceLaunched.current=true;
+      void choose(initialSource==='camera');
+    };
+    if(embedded){launch();return;}
+    const timer=setTimeout(launch,0);
     return()=>clearTimeout(timer);
   },[initialSource]);
   function flipCamera(){
@@ -443,10 +450,10 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
       </View>}
       {error&&<Text style={styles.cameraTitle}>{error}</Text>}
       <View style={[styles.cameraActions,{paddingBottom:insets.bottom+24}]}><Pressable accessibilityRole="button" accessibilityLabel="Take photo" disabled={busy||!cameraReady||!cameraActive} onPress={()=>void takeToyPhoto()} style={({pressed})=>[styles.shutter,(pressed||cameraProcessing)&&styles.shutterPressed]}>{cameraProcessing?<ActivityIndicator color="#4C2B22"/>:<View style={styles.shutterInner}/>}</Pressable></View>
-    </View> : <View style={embedded ? styles.embedded : styles.scrim}><ScrollView style={embedded ? styles.embeddedSheet : styles.sheet} contentContainerStyle={{ padding: 22, gap: 14, paddingBottom: embedded ? 44 : 22 }} keyboardShouldPersistTaps="handled">
-      {embedded&&<BurrowBackButton onPress={onClose}/>}
-      <Text style={styles.title}>{memory ? 'A photo to remember' : kind === 'doll' ? 'A familiar little face' : 'A memory on the wall'}</Text>
-      <Text style={styles.copy}>{memory ? canEdit ? `Drag and zoom to crop. Only you can change this memory.${data.partner?' Photos are shared privately with your current partner.':''} No AI.` : 'Your partner’s memory · view only' : kind === 'doll' ? "Fit the face inside your plushie’s face opening." : ownerId === data.profile.id ? 'Drag and zoom in the photo editor.' : 'Your partner’s photo · view only'}</Text>
+    </View> : <View style={styles.scrim}><ScrollView style={styles.sheet} contentContainerStyle={{ padding:22,gap:14 }} keyboardShouldPersistTaps="handled">
+      <Text style={styles.title}>{draft?'Review photo':'Photo'}</Text>
+      {memory && <Text style={styles.copy}>{canEdit ? `Only you can change this memory.${data.partner?' Photos are shared privately with your current partner.':''} No AI.` : 'Your partner’s memory · view only'}</Text>}
+      {!memory&&draft&&<Text style={styles.copy}>{kind==='doll'?'Fit the face inside your plushie’s face opening.':'Drag and zoom in the photo editor.'}</Text>}
       {kind==='doll'&&toyAsset?<View style={[styles.toyPreview,{width:toySize,height:toyHeight}]}>
         <View style={[styles.toyArt,toyArt]}>
           <View style={[styles.toyFace,dollFaceRect(toyAsset)]} {...drag}><PlushieFaceMask asset={toyAsset}
@@ -462,17 +469,17 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
       </View>:<View style={[styles.preview,kind==='frame'&&!memory&&styles.framePreview]}>{draft ? <Image source={{ uri: draft.uri }} cachePolicy="none" contentFit="cover" style={styles.image} /> : <RoomPhoto photo={photo} memory={!!memory} />}</View>}
       {kind==='doll'&&draft&&!draft.submitted&&<View style={styles.row}><Button label="− Zoom" disabled={busy} onPress={()=>zoom(-1)}/><Button label="+ Zoom" disabled={busy} onPress={()=>zoom(1)}/></View>}
       {error && <Text accessibilityRole="alert" style={styles.copy}>{error}</Text>}
-      {canEdit && <View style={styles.row}>{(memory||kind==='frame')&&<Button label="Photo library" disabled={busy} onPress={() => void choose(false)} />}<Button label="Camera" disabled={busy} onPress={() => void choose(true)} /></View>}
+      {canEdit && (!embedded || draft || error) && <View style={styles.row}>{(memory||kind==='frame')&&<Button label="Photo library" disabled={busy} onPress={() => void choose(false)} />}<Button label="Camera" disabled={busy} onPress={() => void choose(true)} /></View>}
       {draft && <><Text style={styles.copy}>Draft kept on this device. Review and tap Save to send; closing the app does not upload it. Signing out removes local drafts.</Text>
         <Button label={busy && (memory || kind==='doll') ? 'Saving…' : 'Save / retry photo'} disabled={busy || (!canEdit&&!draft.submitted)} onPress={() => void save()} />
-        <Button label="Discard local photo draft" disabled={busy} onPress={()=>Alert.alert('Discard this local draft?','This will not undo a photo that the server already saved.',[{text:'Keep',style:'cancel'},{text:'Discard',style:'destructive',onPress:()=>{try{removePhotoDraft(scope,target,draft.key);setDraft(null);}catch{setError('Could not remove the draft. Please try again.');}}}])}/></>}
+        <Button label="Discard local photo draft" disabled={busy} onPress={()=>Alert.alert('Discard this local draft?','This will not undo a photo that the server already saved.',[{text:'Keep',style:'cancel'},{text:'Discard',style:'destructive',onPress:()=>{try{removePhotoDraft(scope,target,draft.key);setDraft(null);if(embedded)onClose();}catch{setError('Could not remove the draft. Please try again.');}}}])}/></>}
       {memory && photo && canEdit && !draft && <Button label="Delete photo" disabled={busy} onPress={() => Alert.alert('Delete this photo?', 'It will disappear from this memory for both of you. Your words stay saved.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => void remove() }])} />}
       <Button label={draft ? 'Close · keep draft' : 'Close'} disabled={busy} onPress={onClose} />
     </ScrollView></View>;
   // Never mount the legacy preview/confirmation sheet for the direct Plushie
   // flow, including while the system photo library is being presented.
   if (captureOnly && !cameraOpen) return <>
-    {pendingToyAsset&&toyAsset&&<PlushiePhotoCropper asset={pendingToyAsset} toy={toyAsset} onCancel={()=>{setPendingToyAsset(null);onClose();}} onConfirm={async crop=>{
+    {pendingToyAsset&&toyAsset&&<PlushiePhotoCropper inRoom asset={pendingToyAsset} toy={toyAsset} onCancel={()=>{setPendingToyAsset(null);onClose();}} onConfirm={async crop=>{
       if(!current()||operationInFlight.current)return;
       operationInFlight.current=true;setLibraryProcessing(true);
       try{await uploadRoomPhoto(data,ownerId,kind,pendingToyAsset,crop,toyId);if(current()){setPendingToyAsset(null);onSaved?.();onClose();}}
@@ -490,7 +497,12 @@ export function RoomPhotoEditor({ data, ownerId, kind, onClose, onSaved, onDaily
       </View>
     </View>}
   </>;
-  return <>{embedded ? content : <Modal transparent presentationStyle="overFullScreen" animationType="slide" onRequestClose={() => { if (!busy) onClose(); }}>{content}</Modal>}
+  if(captureOnly)return <ScreenOverlay withinScreen visible onRequestClose={()=>{if(!operationInFlight.current)onClose();}}>{content}</ScreenOverlay>;
+  if(embedded){
+    if(initialSource&&!draft&&!error)return null;
+    return <View style={StyleSheet.absoluteFillObject}>{content}</View>;
+  }
+  return <><Modal transparent presentationStyle="overFullScreen" animationType="slide" onRequestClose={() => { if (!busy) onClose(); }}>{content}</Modal>
     {pendingToyAsset&&toyAsset&&<PlushiePhotoCropper asset={pendingToyAsset} toy={toyAsset} onCancel={()=>setPendingToyAsset(null)} onConfirm={async crop=>{await preparePhoto(pendingToyAsset.uri,pendingToyAsset.width,pendingToyAsset.height,crop);setPendingToyAsset(null);}}/>}
     {pendingFrameAsset&&<FramePhotoCropper asset={pendingFrameAsset} onCancel={()=>setPendingFrameAsset(null)}
       onConfirm={async crop=>{await preparePhoto(pendingFrameAsset.uri,pendingFrameAsset.width,pendingFrameAsset.height,crop);setPendingFrameAsset(null);}}/>}</>;
@@ -505,8 +517,7 @@ const styles = StyleSheet.create({
   preview: { width: 180, height: 180, alignSelf: 'center', overflow: 'hidden', borderRadius: 14, backgroundColor: '#E8C8A0' },
   framePreview: { height: 180 / FRAME_PHOTO_ASPECT },
   image: { width: '100%', height: '100%' }, empty: { flex: 1, alignItems: 'center', justifyContent: 'center' }, row: { flexDirection: 'row', gap: 12 },
-  button: { flexGrow: 1, borderRadius: 16, backgroundColor: '#2F8D72', padding: 14, alignItems: 'center' }, buttonText: { color: '#FFF4E1', fontWeight: '700' },
-  embedded:{flex:1,width:'100%',backgroundColor:'#FFFAF2'},embeddedSheet:{flex:1,width:'100%',backgroundColor:'#FFFAF2'},
+  button: { flexGrow: 1, borderRadius: 16, backgroundColor: '#71432F', padding: 14, alignItems: 'center' }, buttonText: { color: '#FFF4E1', fontWeight: '700' },
   toyPreview:{alignSelf:'center',position:'relative'},toyArt:{position:'absolute'},toyFace:{position:'absolute',overflow:'hidden'},
   cameraPage:{flex:1,backgroundColor:'#17120E',justifyContent:'space-between',alignItems:'center'},
   cameraHeader:{width:'100%',paddingTop:58,paddingHorizontal:22,flexDirection:'row',alignItems:'center',justifyContent:'space-between'},

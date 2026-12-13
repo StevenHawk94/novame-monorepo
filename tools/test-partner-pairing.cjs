@@ -12,6 +12,26 @@ test('Home ladder dispatches the shared Partner Room route, not the Burrow tab',
 });
 const snapshot=()=>({profile:{id:'me',display_name:'Sam',avatar_url:'default-1'},partner:null,pairVersion:undefined});
 const partner={userId:'alex',displayName:'Alex',avatarUrl:'https://example.test/alex.jpg',isDefaultAvatar:false};
+test('refreshing an existing match never opens an invitation; confirmed Solo does',()=>{
+  const paths=[];
+  const paired={...snapshot(),partner:{id:'alex'},pairVersion:'current'};
+  let current={data:paired,pairInvalidated:false};
+  const api=load('apps/mobile/src/lib/partner-pairing.ts',{
+    'expo-router':{router:{navigate:path=>paths.push(path)}},
+    './burrow-store':{getBurrowSnapshot:()=>current},
+    './session-lifecycle':{sessionUserId:()=> 'me',sessionEpoch:()=>1,subscribeSessionIdentity(){}},
+  });
+  assert.equal(api.requirePartner(),false);
+  current={data:null,pairInvalidated:true};
+  assert.equal(api.requirePartner(),true);
+  assert.equal(api.requirePartner(paired),true);
+  assert.deepEqual(paths,[]);
+  current={data:paired,pairInvalidated:false};
+  assert.equal(api.requirePartner(),false);
+  current={data:snapshot(),pairInvalidated:false};
+  assert.equal(api.requirePartner(paired),true);
+  assert.deepEqual(paths,['/(main)/pair-partner']);
+});
 test('one shared gate is repeatable until paired; confirmed success receipts cannot cross account epochs',()=>{
   const paths=[],listeners=[];let data=snapshot(),owner='me',epoch=1;
   const api=load('apps/mobile/src/lib/partner-pairing.ts',{
@@ -118,9 +138,9 @@ function modalHarness(options={}){
     'expo-clipboard':{setStringAsync:async text=>copies.push(text)},
     '@/components/onboarding/partner-pairing-ui':{PairingCodeSheet:'CodeSheet',PairingInviteCard:'Invite'},
     '@/components/onboarding/partner-connected-screen':{PartnerConnectedScreen:'Connected'},
-    '@/lib/friends-api':{getCachedFriends:()=>({inviteCode:options.code??null}),fetchFriends:()=>{const request=deferred();invites.push(request);return request.promise;},addFriend:(...args)=>{const request=deferred();pairCalls.push({args,request});return request.promise;}},
-    '@/lib/burrow-store':{useBurrowSnapshot:()=>({data}),burrowClock:()=>time.globals.Date.now(),refreshBurrowAfterCurrent:async options=>{refreshes.push(options);if(refreshResult)await refreshResult;}},
-    '@/lib/partner-pairing':{rememberPartnerConnection:(self,partner)=>{receipts.push({self,partner});return true;}},
+    '@/lib/friends-api':{getCachedFriends:()=>({inviteCode:options.code??null}),fetchFriends:()=>{const request=deferred();invites.push(request);return request.promise;},readConfirmedPair:async()=>options.receipt,addFriend:(...args)=>{const request=deferred();pairCalls.push({args,request});return request.promise;}},
+    '@/lib/burrow-store':{useBurrowSnapshot:()=>({data}),burrowClock:()=>time.globals.Date.now(),burrowPairGeneration:()=>1,refreshBurrowAfterCurrent:async options=>{refreshes.push(options);if(refreshResult)await refreshResult;}},
+    '@/lib/partner-pairing':{rememberPartnerConnection:(self,partner,pairVersion)=>{receipts.push({self,partner,pairVersion});return true;}},
     '@/lib/session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>owner},'@/lib/async-lifecycle':{withDeadline:promise=>promise},
     '@/lib/haptics':{haptics:{success:async()=>{}}},'@/lib/overlay-presence':{registerOverlay:()=>()=>{}},
   },{...time.globals,setInterval:fn=>{intervals.add(fn);return fn;},clearInterval:fn=>intervals.delete(fn)});
@@ -155,7 +175,7 @@ test('retained Moments prompts on each real return, not on modal close or preloa
  data=snapshot();draw();jobs.at(-1)();assert.equal(calls.length,3);h.unmount();
 });
 test('Pair Now shows success inside the current route without waiting for background refresh',async()=>{
-  const h=modalHarness();h.render();h.find('Invite').props.openCode();h.find('CodeSheet').props.onChange('ABC123');
+  const h=modalHarness();h.render();await flush();h.find('Invite').props.openCode();h.find('CodeSheet').props.onChange('ABC123');
   const pair=h.find('CodeSheet').props.onPair;pair();pair();assert.equal(h.pairCalls.length,1);assert.deepEqual(plain(h.pairCalls[0].args),['ABC123',{relationship:'Partner',deferRefresh:true}]);
   const slow=deferred();h.refresh(slow.promise);
   h.pairCalls[0].request.resolve({ok:true,partner});await flush();assert.deepEqual(h.paths,[]);assert.equal(h.render().type,'Connected');assert.equal(h.refreshes.length,2);assert.equal(h.receipts[0].self.userId,'me');assert.equal(h.receipts[0].partner.userId,'alex');slow.resolve();h.h.unmount();
@@ -178,6 +198,73 @@ test('a late code response after account switch cannot show success or start ref
  const task=fn('ABC123',{deferRefresh:true});await flush();epoch++;response.resolve({success:true,partner});
  assert.equal((await task).ok,false);assert.equal(reads,0);
 });
+test('an uncertain POST recovers only the submitted partner, without repeating the pair mutation',async()=>{
+ const pairVersion='a'.repeat(32),posts=[],reads=[];
+ let receipt={partner,pairVersion};
+ const fn=run(extract('apps/mobile/src/lib/friends-api.ts','addFriend','function'),{
+  sessionEpoch:()=>1,sessionUserId:()=> 'me',supabase:{auth:{getSession:async()=>({data:{session:{user:{id:'me'}}}})}},
+  apiClient:{post:async(path,body)=>{posts.push({path,body});throw Error('network');}},
+  readConfirmedPair:async(...args)=>{reads.push(args);return receipt;},
+ }).addFriend;
+ assert.equal((await fn(' abc123 ')).pairVersion,pairVersion);
+ assert.equal(posts.length,1);assert.equal(posts[0].body.receiptVersion,1);
+ assert.deepEqual(reads,[['me','ABC123']]);
+ receipt=null;
+ assert.equal((await fn('BAD123')).error,'unconfirmed');
+ assert.equal(posts.length,2);assert.deepEqual(reads.at(-1),['me','BAD123']);
+});
+
+function pairApiHarness({mode}={}){
+ const calls=[],jobs=[],team={userId:'me',partnerId:partner.userId,pairVersion:'a'.repeat(32)};
+ const database={
+  from(){return {select(){return this;},eq(){return this;},async maybeSingle(){return {data:{id:partner.userId,display_name:partner.displayName}};}};},
+  async rpc(name,args){
+   calls.push([name,args]);
+   if(name==='pair_immediately_with_receipt_v1'&&mode==='legacy-schema')return {error:{code:'PGRST202'}};
+   if(name==='pair_immediately_with_receipt_v1'&&mode==='write-unknown')return {error:{code:'08006'}};
+   if(name==='adventure_team_snapshot_v1')return {data:team};
+   if(name==='read_pairing_receipt_v1')return {data:args.p_expected_code==='BAD123'?null:{partner,pairVersion:team.pairVersion}};
+   return {data:{partner,pairVersion:team.pairVersion}};
+  },
+ };
+ const imports={'next/server':{NextResponse:{json:(body,options)=>({body,status:options?.status??200,headers:options?.headers})},after:fn=>jobs.push(fn)},
+  '@/lib/auth-guard':{verifyToken:async token=>token==='valid'?{id:'me'}:null},'@supabase/supabase-js':{createClient:()=>database},
+  '@/lib/rate-limit':{clientIp:()=> 'local',rateLimit:async()=>({allowed:true})},'@/lib/duo-auto':{autoGrantDuoBothWays:async()=>{}},
+ };
+ const options={process:{env:{}},URL,console:{error(){}}};
+ const {POST}=load('apps/api/src/app/api/friends/add/route.js',imports,options);
+ const {GET}=load('apps/api/src/app/api/friends/pair/route.js',imports,options);
+ return {calls,jobs,POST:(receiptVersion)=>POST({headers:new Headers({authorization:'Bearer valid'}),json:async()=>({userId:'me',code:'ABC123',receiptVersion})}),
+  GET:(owner,code)=>GET({url:`https://example.test/api/friends/pair?userId=${owner}&view=receipt`,headers:new Headers({authorization:'Bearer valid','X-Burrow-Pair-Code':code})})};
+}
+
+test('new pairing returns the committed receipt without fetching Adventure; legacy response remains intact',async()=>{
+ const fast=pairApiHarness(),response=await fast.POST(1);
+ assert.equal(response.body.partner.userId,partner.userId);
+ assert.match(response.body.pairVersion,/^[a-f0-9]{32}$/);
+ assert.deepEqual(fast.calls.map(call=>call[0]),['pair_immediately_with_receipt_v1']);
+ assert.equal(fast.jobs.length,1);
+ const old=pairApiHarness(),legacy=await old.POST();
+ assert.equal(legacy.body.adventureTeam.partnerId,partner.userId);
+ assert.deepEqual(old.calls.map(call=>call[0]),['pair_immediately','adventure_team_snapshot_v1']);
+ const schema=pairApiHarness({mode:'legacy-schema'});
+ assert.equal((await schema.POST(1)).body.adventureTeam.partnerId,partner.userId);
+ assert.deepEqual(schema.calls.map(call=>call[0]),['pair_immediately_with_receipt_v1','pair_immediately','adventure_team_snapshot_v1']);
+ const uncertain=pairApiHarness({mode:'write-unknown'});
+ assert.equal((await uncertain.POST(1)).status,500);
+ assert.deepEqual(uncertain.calls.map(call=>call[0]),['pair_immediately_with_receipt_v1']);
+});
+test('read-only receipt is authenticated, code-bound for recovery and uncacheable',async()=>{
+ const api=pairApiHarness();
+ assert.equal((await api.GET('other','ABC123')).status,401);
+ assert.equal(api.calls.length,0);
+ const wrong=await api.GET('me','BAD123');
+ assert.equal(wrong.body.receipt,null);
+ assert.equal(wrong.headers['Cache-Control'],'private, no-store');
+ const match=await api.GET('me','ABC123');
+ assert.equal(match.body.receipt.partner.userId,partner.userId);
+ assert.deepEqual(plain(api.calls.at(-1)),['read_pairing_receipt_v1',{p_user_id:'me',p_expected_code:'ABC123'}]);
+});
 test('wrong code keeps the sheet available for retry and never creates a success receipt',async()=>{
   const h=modalHarness();h.render();h.find('Invite').props.openCode();h.find('CodeSheet').props.onChange('BAD123');h.find('CodeSheet').props.onPair();
   h.pairCalls[0].request.resolve({ok:false,error:'wrong_code'});await flush();assert.ok(h.find('CodeSheet').props.error.includes('Double-check'));assert.equal(h.receipts.length,0);assert.equal(h.paths.length,0);
@@ -185,14 +272,20 @@ test('wrong code keeps the sheet available for retry and never creates a success
 });
 test('closing during pairing still refreshes a late confirmed mutation but never navigates again; account changes reject it',async()=>{
   for(const reason of ['close','account']){
-    const h=modalHarness();h.render();h.find('Invite').props.openCode();h.find('CodeSheet').props.onChange('ABC123');h.find('CodeSheet').props.onPair();
+    const h=modalHarness();h.render();await flush();h.find('Invite').props.openCode();h.find('CodeSheet').props.onChange('ABC123');h.find('CodeSheet').props.onPair();
     if(reason==='close'){h.button('Close partner invitation').props.onPress();h.h.unmount();}else h.account();
     h.pairCalls[0].request.resolve({ok:true,partner});await flush();assert.equal(h.receipts.length,0);assert.deepEqual(h.paths,reason==='close'?['back']:[]);assert.equal(h.refreshes.length,reason==='close'?2:1);h.h.unmount();
   }
 });
-test('external pairing uses fresh bootstrap rather than cached friends; background polling is paused',()=>{
-  const h=modalHarness();h.render();assert.equal(h.refreshes.length,1);h.background('background');h.intervals.forEach(fn=>fn());assert.equal(h.refreshes.length,1);
-  h.background('active');assert.equal(h.refreshes.length,2);h.setData({...snapshot(),partner:{id:'alex',display_name:'Alex',avatar_url:partner.avatarUrl,is_default_avatar:false},pairVersion:'confirmed'});h.render();assert.deepEqual(h.paths,[]);assert.equal(h.render().type,'Connected');h.h.unmount();assert.equal(h.intervals.size,0);
+test('passive pairing uses the narrow receipt without waiting on bootstrap',async()=>{
+  const pairVersion='a'.repeat(32),h=modalHarness({receipt:{partner,pairVersion}}),slow=deferred();
+  h.refresh(slow.promise);h.render();await flush();
+  assert.equal(h.render().type,'Connected');assert.equal(h.receipts[0].pairVersion,pairVersion);
+  assert.equal(h.refreshes.length,1);slow.resolve();h.h.unmount();
+});
+test('legacy API uses fresh bootstrap rather than cached friends; background polling is paused',async()=>{
+  const h=modalHarness();h.render();await flush();assert.equal(h.refreshes.length,1);h.background('background');h.intervals.forEach(fn=>fn());assert.equal(h.refreshes.length,1);
+  h.background('active');await flush();assert.equal(h.refreshes.length,2);h.setData({...snapshot(),partner:{id:'alex',display_name:'Alex',avatar_url:partner.avatarUrl,is_default_avatar:false},pairVersion:'confirmed'});h.render();assert.deepEqual(h.paths,[]);assert.equal(h.render().type,'Connected');h.h.unmount();assert.equal(h.intervals.size,0);
 });
 test('confirmed success closes without another bootstrap, including offline; repeated or stale continuations cannot pop twice',async()=>{
   for(const reason of ['confirmed','offline','unmount','identity','unfocused','revoked-settings']){

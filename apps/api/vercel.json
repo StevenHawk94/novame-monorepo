@@ -7,6 +7,9 @@
     }
   },
   "crons": [
+    {"path":"/api/cron/gallery-cleanup","schedule":"7 * * * *"},
+    {"path":"/api/cron/surprise-studio-cleanup","schedule":"25 * * * *"},
+    {"path":"/api/cron/doodle-cleanup","schedule":"40 * * * *"},
     {"path":"/api/cron/plushie-touch-cleanup","schedule":"15 * * * *"},
     {"path":"/api/cron/store-reconcile","schedule":"*/5 * * * *"},
     {"path":"/api/cron/avatar-cleanup","schedule":"50 * * * *"},

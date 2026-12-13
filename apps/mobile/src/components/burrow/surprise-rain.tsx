@@ -8,7 +8,8 @@ import {useSurprisePreview} from '@/lib/surprise-preview';
 import {SURPRISE_RAIN_COUNT,surpriseRainProgress} from '@/lib/surprise-rain-motion';
 import {SURPRISE_ANIMATIONS,surpriseAnimationId} from '@novame/domain';
 import {surpriseAvatarPose} from '@/lib/surprise-avatar-motion';
-import {SurpriseCollectionCanvas} from './surprise-collection-canvas';
+import {SurpriseCatalogCanvas, SurpriseCollectionCanvas} from './surprise-collection-canvas';
+import type {SurpriseCatalogFirstFrame} from '@/lib/surprise-catalog-first-frame';
 const TemplateFace=memo(function TemplateFace({index,width,height,image,clock,effect}:{index:number;width:number;height:number;image:SkImage;clock:SharedValue<number>;effect:string}){
  const scale=Math.min(width/390,height/780);
  const transform=useDerivedValue(()=>{
@@ -42,14 +43,14 @@ const FallingCanvas=memo(function FallingCanvas({portrait,width,height,playing,o
    :<TemplateFace key={index} index={index} width={width} height={height} image={image} clock={clock} effect={template.key}/>)}
  </Canvas>:null;
 });
-export const SurpriseRain=memo(function SurpriseRain({frame,uri,playing,portraitUri,onReady,animationId=10,replay=0}:{frame:string;uri?:string;playing:boolean;transparent?:boolean;portraitUri?:string;onReady?:()=>void;animationId?:number;replay?:number}){
- const portrait=useSurprisePreview(frame,uri,portraitUri),focused=useIsFocused();
- const [area,setArea]=useState({width:0,height:0}),[reduce,setReduce]=useState(false),[active,setActive]=useState(AppState.currentState==='active');
+export const SurpriseRain=memo(function SurpriseRain({frame,uri,playing,portraitUri,onReady,animationId=10,replay=0,catalogFrame}:{frame:string;uri?:string;playing:boolean;transparent?:boolean;portraitUri?:string;onReady?:()=>void;animationId?:number;replay?:number;catalogFrame?:SurpriseCatalogFirstFrame}){
+ const portrait=useSurprisePreview(frame,uri,catalogFrame?.uri??portraitUri),focused=useIsFocused();
+ const [area,setArea]=useState({width:0,height:0}),[reduce,setReduce]=useState(catalogFrame?.reduce??false),[active,setActive]=useState(AppState.currentState==='active');
  useEffect(()=>{let live=true;void AccessibilityInfo.isReduceMotionEnabled().then(value=>{if(live)setReduce(value);});
   const sub=AccessibilityInfo.addEventListener('reduceMotionChanged',setReduce),app=AppState.addEventListener('change',v=>setActive(v==='active'));
   return()=>{live=false;sub.remove();app.remove();};},[]);
  return <View pointerEvents="none" style={s.root} onLayout={e=>{const {width,height}=e.nativeEvent.layout;setArea(a=>a.width===width&&a.height===height?a:{width,height});}}>
-  {portrait&&(animationId>=10?area.width>0&&<SurpriseCollectionCanvas uri={portrait} {...area} playing={playing&&focused&&active} animationId={animationId} replay={replay} onReady={onReady} reduce={reduce}/>:reduce?<View style={s.still}><SurprisePortrait frame={frame} uri={uri} portraitUri={portrait} onLoad={onReady} size={230}/></View>:area.width>0&&<FallingCanvas key={`${portrait}:${animationId}`} portrait={portrait} {...area} animationId={animationId} onReady={onReady} playing={playing&&focused&&active}/>)}
+  {catalogFrame?<SurpriseCatalogCanvas frame={catalogFrame} width={area.width||catalogFrame.width} height={area.height||catalogFrame.height} playing={playing&&focused&&active&&area.width>0&&area.height>0} reduce={reduce}/>:portrait&&(animationId>=10?area.width>0&&<SurpriseCollectionCanvas uri={portrait} {...area} playing={playing&&focused&&active} animationId={animationId} replay={replay} onReady={onReady} reduce={reduce}/>:reduce?<View style={s.still}><SurprisePortrait frame={frame} uri={uri} portraitUri={portrait} onLoad={onReady} size={230}/></View>:area.width>0&&<FallingCanvas key={`${portrait}:${animationId}`} portrait={portrait} {...area} animationId={animationId} onReady={onReady} playing={playing&&focused&&active}/>)}
  </View>;
 });
 const s=StyleSheet.create({root:{...StyleSheet.absoluteFillObject,backgroundColor:'transparent',overflow:'hidden'},still:{flex:1,justifyContent:'center',alignItems:'center'}});

@@ -13,12 +13,12 @@ function harness(){
  const components=load('apps/mobile/src/components/burrow/burrow-shop.tsx',{
   '@/lib/page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts'),
   ...require('./coin-purchase-test-mock.cjs')().imports,react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-  'react-native':{FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
+  'react-native':{AppState:{addEventListener:()=>({remove(){}})},FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
    StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})},
   './burrow-image':{Image:'Image'},'./coin-ui':{CoinLabel:'CoinLabel'},'expo-router':{router:{}},
   '@/lib/retained-tab-navigation':{},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},
-  '@/lib/burrow-shop-categories':{BURROW_SHOP_CATEGORIES:['outfits','cushions'],burrowShopCategoryName:x=>x},
-  '@/lib/app-major-update-api':{},'@/lib/burrow-store':{},'@/lib/burrow-presentation':{roomSlots:()=>saved},
+  '@/lib/burrow-shop-categories':{BURROW_SHOP_CATEGORIES:['outfits','cushions','wallpapers','tables'],burrowShopCategoryName:x=>x},
+  '@/lib/app-major-update-api':{},'@/lib/burrow-store':{getBurrowSnapshot:()=>null},'@/lib/burrow-presentation':{roomSlots:()=>saved},
   '@/lib/burrow-collection-options':load('apps/mobile/src/lib/burrow-collection-options.ts'),
   '@/lib/burrow-art-assets':{BURROW_BACKGROUNDS:{common:1},burrowArtForItem:()=>({source:1,width:512,height:512,bounds:[0,0,512,512]})},
   '@/lib/room-photo-crop':{},'@/lib/burrow-shop-icons':{},'./burrow-back-button':{},
@@ -87,4 +87,31 @@ test('Default thumbnail is a centered brown prohibition symbol, not a bunny or r
  const itemNode=list.props.renderItem({item:first}),itemCard=itemNode.type(itemNode.props),itemArt=itemCard.props.children[0];
  assert.notEqual(itemArt.type(itemArt.props).props.testID,'default-outfit-icon','real products keep their original artwork');
  x.h.unmount();
+});
+
+test('Holiday detail switches between all live event slots and excludes expired items and ordinary stock',()=>{
+ const x=harness();
+ const rows=require('../catalog/holiday-limited-2026-red-gold-gingerbread.json').map(p=>({
+  stable_id:p.id,title:p.title,price:p.price,plus_only:p.plusOnly,tradable:true,category:p.category,
+  tags:[],metadata:{slot:p.slot,limitedGroup:p.group}
+ }));
+ const paper=rows[0],table=rows.find(p=>p.category==='tables'&&p.plus_only);
+ const expired={...paper,stable_id:'limited:old:wallpaper'};
+ x.data.catalog.push(...rows,expired);
+ x.data.serverNow='2026-12-01T12:00:00Z';
+ x.data.limitedShopEvents=[{id:'holiday-2026',title:'Holiday Limited',startsAt:'2026-11-28T12:00:00Z',
+  endsAt:'2026-12-28T12:00:00Z',items:rows.map(p=>p.stable_id)}];
+ const props={initialDetail:{itemId:paper.stable_id}};
+ try{
+  const controls=x.render(props);
+  const rail=controls.find(n=>n.type==='List'&&n.props.horizontal);
+  assert.deepEqual(Array.from(rail.props.data,c=>c.item.stable_id).sort(),rows.map(p=>p.stable_id).sort());
+  rail.props.renderItem({item:rail.props.data.find(c=>c.item===table)}).props.onPress();
+  const switched=x.render(props);
+  assert.equal(switched.find(n=>n.type==='Preview').props.slots.table,table);
+  assert.ok(switched.some(n=>n.props.label==='Try Plus'));
+  const next=switched.find(n=>n.type==='List'&&n.props.horizontal);
+  assert.equal(next.props.data.length,30);
+  assert.equal(next.props.renderItem({item:next.props.data.find(c=>c.item===table)}).props.accessibilityState.selected,true);
+ }finally{x.h.unmount();}
 });

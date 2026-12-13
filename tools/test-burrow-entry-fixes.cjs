@@ -67,11 +67,13 @@ for(const platform of ['ios','android'])test(`${platform}: name input remains mo
   'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{...Object.fromEntries(['ActivityIndicator','KeyboardAvoidingView','Pressable','ScrollView','Text','TextInput','View'].map(n=>[n,n])),Platform:{OS:platform},StyleSheet:{create:x=>x},useWindowDimensions:()=>({width:390,height}),Linking:{}},
   'expo-image':{Image:'Image'},'expo-status-bar':{StatusBar:'Status'},'expo-linear-gradient':{LinearGradient:'Gradient'},'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},'@expo/vector-icons':{MaterialIcons:'Icon'},
   'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},'@/components/ui/grid-background':{GridBackground:'Grid'},
-  '@/lib/burrow-onboarding-design':{ONBOARDING_ART:{},ONBOARDING_FEATURES:[],ONBOARDING_FLOW:['self-info'],onboardingMetrics:()=>({footer:130,padding:24,body:16}),onboardingFeatureMetrics:()=>({}),onboardingWelcomeMetrics:()=>({})},
+  '@/lib/burrow-onboarding-design':{ONBOARDING_ART:{},ONBOARDING_FEATURES:[],ONBOARDING_FLOW:['self-info'],onboardingMetrics:()=>({footer:130,padding:24,body:16}),onboardingFeatureMetrics:()=>({}),onboardingWelcomeMetrics:()=>({}),onboardingProfileHeader:()=>({})},
+  './choose-bunny-page':{ChooseBunnyPage:'Bunny'},'./onboarding-review':{OnboardingReview:'Review'},
+  './pairing-completion-page':{PairingCompletionPage:'Completion'},'@/components/paywall/burrow-paywall-page':{BurrowPaywallPage:'Paywall',PAYWALL_BENEFITS:Array(10)},
   './onboarding-pager':{OnboardingImage:'Image',OnboardingPage:'Page',OnboardingPager:'Pager'},'./plus-benefit-icon':{PlusBenefitIcon:'Benefit'},
   './partner-pairing-ui':{PairingCodeSheet:'Code',PairingConnectedPage:'Connected',PairingInviteCard:'Invite'},
  });
- function render(){const tree=module.BurrowOnboardingPages({step:'self-info',firstName:name,setFirstName:v=>name=v,validInfo:true});return nodes(tree).find(n=>n.type==='Page'&&n.props.id==='self-info');}
+ function render(){const tree=module.BurrowOnboardingPages({step:'self-info',pairCode:'',firstName:name,setFirstName:v=>name=v,validInfo:true});return nodes(tree).find(n=>n.type==='Page'&&n.props.id==='self-info');}
  for(height of [844,510,390]){
   const tree=render(),list=nodes(tree),avoid=list.find(n=>n.type==='KeyboardAvoidingView'),scroll=list.find(n=>n.type==='ScrollView');
   assert.equal(avoid.props.behavior,platform==='ios'?'padding':undefined);

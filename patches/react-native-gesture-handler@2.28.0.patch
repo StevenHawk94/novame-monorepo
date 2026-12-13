@@ -1,0 +1,116 @@
+diff --git a/apple/RNGestureHandlerPointerTracker.h b/apple/RNGestureHandlerPointerTracker.h
+--- a/apple/RNGestureHandlerPointerTracker.h
++++ b/apple/RNGestureHandlerPointerTracker.h
+@@ -8,6 +8,7 @@
+ 
+ @interface RNGestureHandlerPointerTracker : NSObject
+ 
++@property (nonatomic) BOOL collectTouchHistory;
+ @property (nonatomic) RNGHTouchEventType eventType;
+ @property (nonatomic) NSArray<NSDictionary *> *changedPointersData;
+ @property (nonatomic) NSArray<NSDictionary *> *allPointersData;
+diff --git a/apple/RNGestureHandler.mm b/apple/RNGestureHandler.mm
+--- a/apple/RNGestureHandler.mm
++++ b/apple/RNGestureHandler.mm
+@@ -141,6 +141,7 @@
+   }
+ #endif
+ 
++  self.pointerTracker.collectTouchHistory = [RCTConvert BOOL:config[@"collectTouchHistory"]];
+   prop = config[@"needsPointerData"];
+   if (prop != nil) {
+     _needsPointerData = [RCTConvert BOOL:prop];
+diff --git a/apple/RNGestureHandlerPointerTracker.m b/apple/RNGestureHandlerPointerTracker.m
+--- a/apple/RNGestureHandlerPointerTracker.m
++++ b/apple/RNGestureHandlerPointerTracker.m
+@@ -89,6 +89,28 @@
+   };
+ }
+ 
++// Only opt-in ink surfaces request historical (never predicted) samples.
++- (NSDictionary *)pointerDataAtIndex:(int)index touch:(RNGHUITouch *)touch event:(UIEvent *)event
++{
++  NSDictionary *current = [self extractPointerData:index forTouch:touch];
++#if !TARGET_OS_OSX
++  if (self.collectTouchHistory) {
++    NSArray<UITouch *> *samples = [event coalescedTouchesForTouch:touch];
++    NSMutableArray *history = [NSMutableArray arrayWithCapacity:samples.count];
++    for (UITouch *sample in samples) {
++      if (sample.timestamp >= touch.timestamp) continue;
++      CGPoint point = [sample locationInView:_gestureHandler.recognizer.view];
++      [history addObject:@[@(point.x), @(point.y), @(sample.timestamp * 1000.0)]];
++    }
++    NSMutableDictionary *result = [current mutableCopy];
++    result[@"sampleTime"] = @(touch.timestamp * 1000.0);
++    result[@"history"] = history;
++    return result;
++  }
++#endif
++  return current;
++}
++
+ - (void)extractAllTouches
+ {
+   int registeredTouches = [self registeredTouchesCount];
+@@ -123,7 +145,7 @@
+       _trackedPointersCount++;
+     }
+ 
+-    data[i] = [self extractPointerData:index forTouch:touch];
++    data[i] = [self pointerDataAtIndex:index touch:touch event:event];
+   }
+ 
+   _changedPointersData = [[NSArray alloc] initWithObjects:data count:[touches count]];
+@@ -145,7 +167,7 @@
+   for (int i = 0; i < [touches count]; i++) {
+     RNGHUITouch *touch = [[touches allObjects] objectAtIndex:i];
+     int index = [self findTouchIndex:touch];
+-    data[i] = [self extractPointerData:index forTouch:touch];
++    data[i] = [self pointerDataAtIndex:index touch:touch event:event];
+   }
+ 
+   _changedPointersData = [[NSArray alloc] initWithObjects:data count:[touches count]];
+@@ -173,7 +195,7 @@
+       _trackedPointersCount--;
+     }
+ 
+-    data[i] = [self extractPointerData:index forTouch:touch];
++    data[i] = [self pointerDataAtIndex:index touch:touch event:event];
+   }
+ 
+   _changedPointersData = [[NSArray alloc] initWithObjects:data count:[touches count]];
+diff --git a/lib/module/handlers/gestureHandlerCommon.js b/lib/module/handlers/gestureHandlerCommon.js
+--- a/lib/module/handlers/gestureHandlerCommon.js
++++ b/lib/module/handlers/gestureHandlerCommon.js
+@@ -8,7 +8,7 @@
+ const commonProps = ['id', 'enabled', 'shouldCancelWhenOutside', 'hitSlop', 'cancelsTouchesInView', 'userSelect', 'activeCursor', 'mouseButton', 'enableContextMenu', 'touchAction'];
+ const componentInteractionProps = ['waitFor', 'simultaneousHandlers', 'blocksHandlers'];
+ export const baseGestureHandlerProps = [...commonProps, ...componentInteractionProps, 'onBegan', 'onFailed', 'onCancelled', 'onActivated', 'onEnded', 'onGestureEvent', 'onHandlerStateChange'];
+-export const baseGestureHandlerWithDetectorProps = [...commonProps, 'needsPointerData', 'manualActivation'];
++export const baseGestureHandlerWithDetectorProps = [...commonProps, 'needsPointerData', 'collectTouchHistory', 'manualActivation'];
+ export let MouseButton = /*#__PURE__*/function (MouseButton) {
+   MouseButton[MouseButton["LEFT"] = 1] = "LEFT";
+   MouseButton[MouseButton["RIGHT"] = 2] = "RIGHT";
+diff --git a/lib/commonjs/handlers/gestureHandlerCommon.js b/lib/commonjs/handlers/gestureHandlerCommon.js
+--- a/lib/commonjs/handlers/gestureHandlerCommon.js
++++ b/lib/commonjs/handlers/gestureHandlerCommon.js
+@@ -12,7 +12,7 @@
+ const commonProps = ['id', 'enabled', 'shouldCancelWhenOutside', 'hitSlop', 'cancelsTouchesInView', 'userSelect', 'activeCursor', 'mouseButton', 'enableContextMenu', 'touchAction'];
+ const componentInteractionProps = ['waitFor', 'simultaneousHandlers', 'blocksHandlers'];
+ const baseGestureHandlerProps = exports.baseGestureHandlerProps = [...commonProps, ...componentInteractionProps, 'onBegan', 'onFailed', 'onCancelled', 'onActivated', 'onEnded', 'onGestureEvent', 'onHandlerStateChange'];
+-const baseGestureHandlerWithDetectorProps = exports.baseGestureHandlerWithDetectorProps = [...commonProps, 'needsPointerData', 'manualActivation'];
++const baseGestureHandlerWithDetectorProps = exports.baseGestureHandlerWithDetectorProps = [...commonProps, 'needsPointerData', 'collectTouchHistory', 'manualActivation'];
+ let MouseButton = exports.MouseButton = /*#__PURE__*/function (MouseButton) {
+   MouseButton[MouseButton["LEFT"] = 1] = "LEFT";
+   MouseButton[MouseButton["RIGHT"] = 2] = "RIGHT";
+diff --git a/src/handlers/gestureHandlerCommon.ts b/src/handlers/gestureHandlerCommon.ts
+--- a/src/handlers/gestureHandlerCommon.ts
++++ b/src/handlers/gestureHandlerCommon.ts
+@@ -43,6 +43,7 @@
+ export const baseGestureHandlerWithDetectorProps = [
+   ...commonProps,
+   'needsPointerData',
++  'collectTouchHistory',
+   'manualActivation',
+ ];
+ 

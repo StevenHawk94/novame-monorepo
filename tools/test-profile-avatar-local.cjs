@@ -83,3 +83,31 @@ test('completed onboarding cannot replace a newer Menu avatar or adopt another a
  const current=await h.save('new-menu');await h.retain({userId:'me',localUri:'file:///onboarding.jpg',avatarUrl:'https://old-onboard'});
  assert.equal(h.state().localUri,current);assert.equal(h.state().pending,true);
 });
+
+for(const legacy of [false,true])test(`onboarding avatar has a local preview while solo and uploads once after a verified ${legacy?'legacy':'receipt'} match`,async()=>{
+ const saved=new Map([['onboarding',JSON.stringify({userId:'me',localUri:'file:///avatar.jpg',afterPairing:true})]]);
+ let paired=false;
+ const calls=[];
+ const api=load('apps/mobile/src/lib/avatar-upload-queue.ts',{
+   'base64-arraybuffer':{decode:()=>new Uint8Array()},
+   'expo-file-system/legacy':{EncodingType:{Base64:'base64'},readAsStringAsync:async()=>{calls.push('read');return 'jpeg';}},
+   '../shared/storage/artifacts':{ONBOARDING_AVATAR_PATH:'file:///avatar.jpg',deleteOnboardingAvatar:async()=>{}},
+   '../shared/storage/keys':{kOnboardingAvatarUpload:{name:'onboarding'}},
+   './session-lifecycle':{sessionUserId:()=> 'me',sessionEpoch:()=>1},
+   './friends-api':{readConfirmedPair:async()=>legacy?undefined:paired?{pairVersion:'verified'}:null},
+   './api':{apiClient:{get:async path=>{assert.equal(path,'/api/friends/pair?userId=me');return {success:true,paired,partner:paired?{userId:'partner'}:null};}}},
+   './account-api':{
+     prepareProfileAvatarUpload:async()=>{calls.push('ticket');return {kind:'success',path:'remote',token:'token'};},
+     completeProfileAvatarUpload:async()=>{calls.push('commit');return {kind:'success',avatarUrl:'published'};},
+   },
+   './supabase':{supabase:{storage:{from:()=>({uploadToSignedUrl:async()=>{calls.push('upload');return {error:null};}})}}},
+   './storage':{storage:{getString:k=>saved.get(k),set:(k,v)=>saved.set(k,v),remove:k=>saved.delete(k)}},
+ });
+ assert.equal(api.pendingOnboardingAvatarUri('me'),'file:///avatar.jpg');
+ assert.equal(await api.syncProfileAvatar('me'),false);
+ assert.deepEqual(calls,[]);
+ paired=true;
+ await Promise.all([api.syncProfileAvatar('me'),api.syncProfileAvatar('me')]);
+ assert.deepEqual(calls,['ticket','read','upload','commit']);
+ assert.equal(saved.size,0);
+});

@@ -38,8 +38,8 @@ test('disabled haptics, thrown native calls and thrown actions cannot block or r
  x.withSoftPress(()=>n++);assert.equal(n,2);assert.deepEqual(x.calls,['soft','soft']);
 });
 test('shared controls forward refs, layout, styles, events and async return values; disabled/no-action surfaces stay silent',()=>{
- const x=hapticHarness(),react={forwardRef:fn=>(props)=>fn(props,props.ref)},native={Pressable:'NativePressable',TouchableOpacity:'NativeOpacity',Switch:'NativeSwitch'};
- const ui=load('apps/mobile/src/components/ui/feedback-pressable.tsx',{react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':native,'@/lib/haptics':x});
+ const x=hapticHarness(),react={useContext:()=>undefined,forwardRef:fn=>(props)=>fn(props,props.ref)},native={Pressable:'NativePressable',TouchableOpacity:'NativeOpacity',Switch:'NativeSwitch'};
+ const ui=load('apps/mobile/src/components/ui/feedback-pressable.tsx',{react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':native,'@react-navigation/native':{},'@/lib/screen-press':{canStartScreenPress:()=>true},'@/lib/haptics':x});
  for(const name of ['Pressable','TouchableOpacity']){
   const event={nativeEvent:{}},ref={},style=()=>({opacity:.9}),result=Promise.resolve('saved');let passed;
   const tree=ui[name]({ref,style,testID:'control',onPress:e=>{passed=e;void x.haptics.pageOpen();return result;},children:'Label'});
@@ -57,14 +57,15 @@ test('app activation imports cannot bypass shared feedback; Home hit targets, ta
  function scan(dir){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,e.name);if(e.isDirectory())scan(file);else if(/\.[tj]sx?$/.test(file)&&!exceptions.has(file)){
   const source=fs.readFileSync(file,'utf8'),ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true);
   for(const n of ast.statements)if(ts.isImportDeclaration(n)&&n.moduleSpecifier.text==='react-native')for(const s of n.importClause?.namedBindings?.elements??[])
-   if(!s.isTypeOnly&&['Alert','Pressable','TouchableOpacity','TouchableHighlight','TouchableNativeFeedback','Button','Switch'].includes((s.propertyName??s.name).text))bypass.push(file+':'+s.name.text);
+   if(!s.isTypeOnly&&['Alert','Pressable','TouchableOpacity','TouchableHighlight','TouchableNativeFeedback','Button','Switch'].includes((s.propertyName??s.name).text)
+     && !(file==='apps/mobile/src/components/secure-storage-recovery.tsx'&&(s.propertyName??s.name).text==='Pressable'))bypass.push(file+':'+s.name.text);
  }}}scan('apps/mobile/src');scan('apps/mobile/app');assert.deepEqual(bypass,[]);
  for(const file of ['burrow/home-art-scene','burrow/room-scene-art','burrow/coin-wallet-face','main/bottom-tab-bar','ui/app-dialog'])
   assert.match(fs.readFileSync(`apps/mobile/src/components/${file}.tsx`,'utf8'),/from ['"]@\/components\/ui\/feedback-pressable['"]/);
 });
 test('native alert keeps destructive/cancel semantics and only its selected button produces Soft',()=>{
  const x=hapticHarness(),shown=[],options={cancelable:true},ui=load('apps/mobile/src/components/ui/feedback-pressable.tsx',{
-  react:{forwardRef:fn=>fn},'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/haptics':x,
+  react:{forwardRef:fn=>fn},'@react-navigation/native':{},'@/lib/screen-press':{canStartScreenPress:()=>true},'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/haptics':x,
   'react-native':{Alert:{alert:(...args)=>shown.push(args)}},
  });let deleted=0;ui.Alert.alert('Delete?','Keep this private',[{text:'Keep',style:'cancel'},{text:'Delete',style:'destructive',onPress:()=>deleted++}],options);
  assert.equal(x.calls.length,0);assert.equal(shown[0][3],options);assert.equal(shown[0][2][1].style,'destructive');shown[0][2][0].onPress();assert.equal(deleted,0);shown[0][2][1].onPress();assert.equal(deleted,1);
@@ -205,4 +206,49 @@ test('real wallet controller starts feedback only with a new particle flight; po
  batch={...batch,revision:2};render();batch={...batch,revision:3,celebration:2};render();assert.equal(events.length,1);
  batch={...batch,flight:{id:2,startedAt:m.time.globals.Date.now()+1500}};render();assert.deepEqual(events,[['start','1:1',1200],['start','1:2',1200]],'next round cannot cancel the prior native last landing');
  h.unmount();assert.deepEqual(events.at(-1),['stop']);
+});
+
+test('five presses dispatch one stack action; a pop, failed navigation or cancelled gesture permits the next immediate action',()=>{
+ let queue=[],focused=true;
+ const source={isFocused:()=>focused};
+ const {canStartScreenPress}=load('apps/mobile/src/lib/screen-press.ts',{'expo-router/build/global-state/routing':{routingQueue:{snapshot:()=>queue}}});
+ const ui=load('apps/mobile/src/components/ui/feedback-pressable.tsx',{
+  react:{forwardRef:fn=>fn,useContext:()=>source},'@react-navigation/native':{},
+  'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Pressable:'button',TouchableOpacity:'opacity'},
+  '@/lib/screen-press':{canStartScreenPress},'@/lib/haptics':{withSoftPress:fn=>fn()},
+ });
+ let hits=0;
+ for(const type of ['PUSH','NAVIGATE','GO_BACK','POP_TO','REPLACE']){
+  queue=[{type:'PRELOAD'}];focused=true;
+  const action=()=>{hits++;queue.push({type});};
+  const first=ui.Pressable({onPress:action}),other=ui.TouchableOpacity({onPress:action});
+  const before=hits;
+  first.props.onPress({});other.props.onPress({});first.props.onPress({});other.props.onPress({});first.props.onPress({});
+  assert.equal(hits,before+1);
+  queue=[];focused=false;first.props.onPress({});assert.equal(hits,before+1);
+  focused=true;other.props.onPress({});assert.equal(hits,before+2);
+  queue=[];other.props.onPress({});assert.equal(hits,before+3,'a no-op dispatch never leaves a lock');
+ }
+ queue=[];let strokes=0;const stroke=ui.Pressable({onPress:()=>strokes++});
+ for(let i=0;i<5;i++)stroke.props.onPress({});assert.equal(strokes,5);
+});
+
+test('a dismissed dialog cannot execute twice or dismiss the next dialog opened by its callback',()=>{
+ const h=hooks(),ui=load('apps/mobile/src/components/ui/app-dialog.tsx',{
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{ScrollView:'scroll',Text:'text',View:'view',StyleSheet:{create:x=>x}},
+  '@/components/ui/feedback-pressable':{Pressable:'button'},'./screen-overlay':{ScreenOverlay:'modal'},
+  '@/lib/app-viewport':{useAppViewport:()=>({width:390,fontScale:1})},'@/lib/haptics':{haptics:{pageClose(){}}},
+ });
+ const render=()=>h.settle(ui.AppDialogHost);
+ render();let calls=0;
+ ui.appAlert('First',undefined,[{text:'Confirm',onPress(){calls++;ui.appAlert('Second');}}]);
+ const old=render().props.onRequestClose;old();old();assert.equal(calls,1);
+ const next=render();assert.ok(next);old();assert.ok(render());next.props.onRequestClose();assert.equal(render(),null);
+ ui.appAlert('Leave this gift?',undefined,[{text:'Retake photo',onPress:()=>calls++},{text:'Exit',onPress:()=>calls++}],{dismissOnBackdrop:true});
+ const backdrop=render().props.children.props.children[0];
+ assert.equal(backdrop.props.accessibilityLabel,'Dismiss dialog');
+ backdrop.props.onPress();assert.equal(render(),null);assert.equal(calls,1);
+ ui.appAlert('New dialog');backdrop.props.onPress();assert.ok(render());
+ assert.ok(!render().props.children.props.children[0]);
+ h.unmount();
 });

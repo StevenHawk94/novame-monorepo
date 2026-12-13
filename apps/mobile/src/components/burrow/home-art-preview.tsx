@@ -17,7 +17,7 @@ const noop = () => {};
 /** Uses the actual Home art and coordinates instead of a second miniature room.
  * The width is fitted first; only small/short screens scale further. The most
  * we can crop from the top is above the string lights at design Y=416. */
-export const HomeArtPreview = memo(function HomeArtPreview({ slots, photos, ownerId, away, availableHeight, onSlot, timeZone, now }: {
+export const HomeArtPreview = memo(function HomeArtPreview({ slots, photos, ownerId, away, availableHeight, availableWidth, onSlot, timeZone, now }: {
   timeZone?: string | null;
   now?: number;
   slots: Record<string, MajorUpdateCatalogItem>;
@@ -25,6 +25,7 @@ export const HomeArtPreview = memo(function HomeArtPreview({ slots, photos, owne
   ownerId: string;
   away?: boolean;
   availableHeight?: number;
+  availableWidth?: number;
   onSlot?: (slot: string) => void;
 }) {
   const window = useWindowDimensions();
@@ -40,9 +41,9 @@ export const HomeArtPreview = memo(function HomeArtPreview({ slots, photos, owne
   },[focused,slots,variant,warmer,ownerId]);
   const [width, setWidth] = useState(Math.min(524, window.width - 36));
   const maxHeight = availableHeight ?? Math.max(360, window.height - insets.top - 96);
-  const { artWidth, viewportHeight } = decorationPreviewLayout(width, maxHeight);
+  const { artWidth, viewportHeight } = decorationPreviewLayout(availableWidth ?? width, maxHeight);
   return <View testID="burrow-decoration-preview" style={[styles.viewport, { height: viewportHeight }]}
-    onLayout={event => setWidth(event.nativeEvent.layout.width)}>
+    onLayout={availableWidth === undefined ? event => setWidth(event.nativeEvent.layout.width) : undefined}>
     <Image source={(burrowArtForItem(slots.wallpaper, 'wallpapers') ?? burrowArtFor('wallpapers'))!.source} contentFit="cover" style={StyleSheet.absoluteFillObject} pointerEvents="none" />
     <View pointerEvents="none" style={styles.dimmedBackground} />
     <View style={[styles.artFrame, { width: artWidth, height: viewportHeight }]}>

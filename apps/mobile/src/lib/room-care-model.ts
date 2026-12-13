@@ -31,5 +31,5 @@ export function roomCarePayload(data:MajorUpdateBootstrap,ownerId:string,need:'f
   localDate:now===undefined?data.localDate:burrowEconomicDay(data,now),idempotencyKey};
 }
 export function roomCareTitle(action:RoomCareAction,name:string){
- return {carrot:'Feed your bunny',water:'Water your flower',leaf:`Feed ${name}'s bunny some greens`,fertilizer:`Fertilize ${name}'s flower`}[action];
+ return {carrot:'Feed your bunny',water:'Water your flower',leaf:`Feed ${name}'s bunny`,fertilizer:`Fertilize ${name}'s flower`}[action];
 }

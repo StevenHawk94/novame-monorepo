@@ -1,4 +1,4 @@
-import {AppStoreServerAPIClient,SignedDataVerifier,Environment,Status} from '@apple/app-store-server-library'
+import {AppStoreServerAPIClient,SignedDataVerifier,Environment,Status,AutoRenewStatus} from '@apple/app-store-server-library'
 
 // Public Apple Root CA G3, downloaded from Apple's Certificate Authority.
 // This is a trust anchor, not a key or a signature-verification escape hatch.
@@ -23,9 +23,13 @@ export const STORE_PRODUCTS=Object.freeze({
  'novame.plusduo.monthly':{cycle:'monthly',seats:'duo'},'novame.plusduo.yearly':{cycle:'yearly',seats:'duo'},
 })
 export const storeFailure=(code,status=503)=>{throw Object.assign(Error(code),{status})}
+export function requireSandboxStoreEnvironment(environment){
+ if(process.env.BURROW_STORE_SANDBOX_ONLY==='true'&&environment!=='sandbox')storeFailure('store_environment_mismatch',422)
+}
 const verifiers=new Map()
 function verifier(environment){
  if(![Environment.PRODUCTION,Environment.SANDBOX].includes(environment))storeFailure('invalid_store_environment',401)
+ requireSandboxStoreEnvironment(environment===Environment.SANDBOX?'sandbox':'production')
  const appId=Number(process.env.APPLE_APP_ID)
  if(!Number.isSafeInteger(appId)||appId<1)storeFailure('apple_verification_not_configured')
  if(!verifiers.has(environment))verifiers.set(environment,new SignedDataVerifier([Buffer.from(ROOT)],true,environment,APPLE_BUNDLE,appId))
@@ -56,6 +60,7 @@ class BoundedAppleClient extends AppStoreServerAPIClient{
 }
 export function appleClient(environment){
  if(![Environment.PRODUCTION,Environment.SANDBOX].includes(environment))storeFailure('invalid_store_environment',401)
+ requireSandboxStoreEnvironment(environment===Environment.SANDBOX?'sandbox':'production')
  const key=process.env.APPLE_IAP_PRIVATE_KEY?.replace(/\\n/g,'\n'),keyId=process.env.APPLE_IAP_KEY_ID,issuer=process.env.APPLE_IAP_ISSUER_ID
  if(!key||!keyId||!issuer)storeFailure('apple_verification_not_configured')
  return new BoundedAppleClient(key,keyId,issuer,APPLE_BUNDLE,environment)
@@ -80,30 +85,52 @@ export async function currentAppleSubscription(initial,expectedUser,client=apple
  if(!STORE_PRODUCTS[initial.productId]||initial.type!=='Auto-Renewable Subscription'||initial.bundleId!==APPLE_BUNDLE
   ||!/^\d+$/.test(initial.originalTransactionId??''))storeFailure('invalid_store_transaction',400)
  if(initial.appAccountToken&&initial.appAccountToken.toLowerCase()!==expectedUser.toLowerCase())storeFailure('purchase_account_conflict',409)
- const observedAt=new Date().toISOString()
- const snapshot=await client.getAllSubscriptionStatuses(initial.originalTransactionId)
- if(snapshot.bundleId!==APPLE_BUNDLE||snapshot.environment!==initial.environment
+ return readAppleSubscription({
+  credential:initial.originalTransactionId,environment:initial.environment,transactionId:initial.transactionId,expectedUser,
+ },client)
+}
+
+async function lookupSubscriptionRows(client,id,credential,environment){
+ const snapshot=await client.getAllSubscriptionStatuses(id)
+ if(snapshot.bundleId!==APPLE_BUNDLE||snapshot.environment!==environment
   ||(snapshot.appAppleId!=null&&snapshot.appAppleId!==Number(process.env.APPLE_APP_ID))
-  ||(initial.environment===Environment.PRODUCTION&&snapshot.appAppleId==null))storeFailure('store_app_mismatch',401)
- const rows=[]
- for(const group of snapshot.data??[])for(const row of group.lastTransactions??[]){
-  if(row.originalTransactionId!==initial.originalTransactionId)continue
-  if(![Status.ACTIVE,Status.EXPIRED,Status.BILLING_RETRY,Status.BILLING_GRACE_PERIOD,Status.REVOKED].includes(row.status))storeFailure('incomplete_store_response')
-  const tx=await verifier(initial.environment).verifyAndDecodeTransaction(row.signedTransactionInfo)
-  if(tx.originalTransactionId!==initial.originalTransactionId||!STORE_PRODUCTS[tx.productId]||tx.type!=='Auto-Renewable Subscription')storeFailure('invalid_store_transaction',400)
-  if(tx.appAccountToken&&tx.appAccountToken.toLowerCase()!==expectedUser.toLowerCase())storeFailure('purchase_account_conflict',409)
-  const renewal=row.signedRenewalInfo?await verifier(initial.environment).verifyAndDecodeRenewalInfo(row.signedRenewalInfo):null
-  if(renewal&&renewal.originalTransactionId!==tx.originalTransactionId)storeFailure('invalid_renewal',401)
-  if(!Number.isFinite(tx.expiresDate)||!Number.isFinite(tx.signedDate))storeFailure('incomplete_store_response')
-  const grace=row.status===Status.BILLING_GRACE_PERIOD&&Number.isFinite(renewal?.gracePeriodExpiresDate)?renewal.gracePeriodExpiresDate:null
-  const until=grace??tx.expiresDate
-  const state=tx.revocationDate||row.status===Status.REVOKED?'revoked'
-   :until>Date.now()&&[Status.ACTIVE,Status.BILLING_GRACE_PERIOD].includes(row.status)?grace?'grace_period':'active'
-   :row.status===Status.BILLING_RETRY?'on_hold':'expired'
-  rows.push({store:'apple',environment:tx.environment==='Sandbox'?'sandbox':'production',credential:tx.originalTransactionId,
-   transactionId:String(tx.transactionId),productId:tx.productId,periodEnd:new Date(until).toISOString(),state,
-   observedAt,eventAt:new Date(tx.signedDate).toISOString(),...STORE_PRODUCTS[tx.productId]})
+  ||(environment===Environment.PRODUCTION&&snapshot.appAppleId==null))storeFailure('store_app_mismatch',401)
+ return (snapshot.data??[]).flatMap(group=>group.lastTransactions??[])
+  .filter(row=>row.originalTransactionId===credential)
+}
+
+// Callers supply a verified StoreKit transaction or a previously bound database credential.
+export async function readAppleSubscription({credential,environment,transactionId,expectedUser},client=appleClient(environment)){
+ if(!/^\d+$/.test(credential??''))storeFailure('invalid_store_transaction',400)
+ const observedAt=new Date().toISOString()
+ const hasAlternate=transactionId!==credential&&/^\d+$/.test(transactionId??'')
+ let rows
+ try{
+  rows=await lookupSubscriptionRows(client,credential,credential,environment)
+ }catch(error){
+  if(!hasAlternate||error?.apiError!==4040010)throw error
+  rows=[]
  }
+ if(rows.length===0&&hasAlternate)rows=await lookupSubscriptionRows(client,transactionId,credential,environment)
  if(rows.length!==1)storeFailure('subscription_state_unavailable')
- return rows[0]
+ const [row]=rows
+ if(![Status.ACTIVE,Status.EXPIRED,Status.BILLING_RETRY,Status.BILLING_GRACE_PERIOD,Status.REVOKED].includes(row.status))storeFailure('incomplete_store_response')
+ const v=verifier(environment)
+ const tx=await v.verifyAndDecodeTransaction(row.signedTransactionInfo)
+ if(tx.originalTransactionId!==credential||!STORE_PRODUCTS[tx.productId]||tx.type!=='Auto-Renewable Subscription')storeFailure('invalid_store_transaction',400)
+ if(tx.appAccountToken&&tx.appAccountToken.toLowerCase()!==expectedUser.toLowerCase())storeFailure('purchase_account_conflict',409)
+ const renewal=row.signedRenewalInfo?await v.verifyAndDecodeRenewalInfo(row.signedRenewalInfo):null
+ if(renewal&&renewal.originalTransactionId!==credential)storeFailure('invalid_renewal',401)
+ if(!Number.isFinite(tx.expiresDate)||!Number.isFinite(tx.signedDate))storeFailure('incomplete_store_response')
+ const grace=row.status===Status.BILLING_GRACE_PERIOD&&Number.isFinite(renewal?.gracePeriodExpiresDate)?renewal.gracePeriodExpiresDate:null
+ const until=grace??tx.expiresDate
+ let state='expired'
+ if(tx.revocationDate||row.status===Status.REVOKED)state='revoked'
+ else if(until>Date.now()&&[Status.ACTIVE,Status.BILLING_GRACE_PERIOD].includes(row.status)){
+  state=grace!==null?'grace_period':renewal?.autoRenewStatus===AutoRenewStatus.OFF?'cancelled':'active'
+ }else if(row.status===Status.BILLING_RETRY)state='on_hold'
+ const eventTime=Number.isFinite(renewal?.signedDate)?Math.max(tx.signedDate,renewal.signedDate):tx.signedDate
+ return {store:'apple',environment:environment===Environment.SANDBOX?'sandbox':'production',credential,
+  transactionId:String(tx.transactionId),productId:tx.productId,periodEnd:new Date(until).toISOString(),state,
+  observedAt,eventAt:new Date(eventTime).toISOString(),...STORE_PRODUCTS[tx.productId]}
 }

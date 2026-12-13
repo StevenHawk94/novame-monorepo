@@ -6,7 +6,7 @@ const edge=load('apps/mobile/src/lib/page-edge-gesture.ts');
 const categories=['wallpapers','outfits','cushions','tables','dresser_plants'];
 const jsx=(type,props,key)=>({type,props,key});
 function harness(asset,platform='ios') {
-  const h=hooks(),nativeScrolls=[],changes=[];
+  const h=hooks(),nativeScrolls=[],changes=[],warmSizes=[];
   let selected='wallpapers',width=390,selectionRevision=0;
   const imports={...require('./coin-purchase-test-mock.cjs')().imports,react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
     'react-native':{Platform:{OS:platform},FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
@@ -18,19 +18,23 @@ function harness(asset,platform='ios') {
     '@/lib/burrow-collection-options':{},'@/lib/burrow-art-assets':{burrowArtForItem:()=>asset},'@/lib/room-photo-crop':{},
     '@/lib/burrow-shop-icons':{},'./burrow-back-button':{},'./outfit-bunny':{},'./home-art-preview':{},
     './shop-category-icon':{ShopCategoryIcon:'CategoryIcon'},'@/lib/burrow-shop-paging':model,'@/lib/page-edge-gesture':edge};
-  imports['@/lib/burrow-shop-thumbnails']={createShopThumbnailWarmer:()=>({warm(){},cancel(){}})};
+  imports['@/lib/burrow-shop-thumbnails']={
+    createShopThumbnailWarmer:()=>({warm(items,size){for(const item of items)warmSizes.push(typeof size==='function'?size(item):size);},cancel(){}}),
+    shopThumbnailSize:(_item,size)=>size,
+  };
   imports['./shop-item-price']={ShopItemPrice:'ShopItemPrice'};
+  imports['@/lib/limited-shop-bundles/holiday-2026']={holidayShopBanner:73};
   imports['@/lib/insufficient-coins']={showInsufficientCoins(){}};
   const components=load('apps/mobile/src/components/burrow/burrow-shop.tsx',imports);
   const pages=Object.fromEntries(categories.map(cat=>[cat,[]]));
-  const props=()=>({selected,selectionRevision,width,pages,owned:new Set(),mine:new Set(),partnerOwned:new Set(),giftMode:false,hasPlus:false,partnerName:'Alex',onOpen(){},
+  const props=()=>({ownerId:"room-owner",selected,selectionRevision,width,pages,owned:new Set(),mine:new Set(),partnerOwned:new Set(),giftMode:false,hasPlus:false,partnerName:'Alex',onOpen(){},
     onChange:next=>{changes.push(next);selected=next;}});
   let node;
   const render=()=>{
     node=h.render(()=>components.ShopCategoryPager(props()));
     node.props.ref.current={scrollTo:({x,animated})=>nativeScrolls.push({offset:x,animated})};return node;
   };
-  return {h,components,pages,render,nativeScrolls,changes,select:next=>{selected=next;selectionRevision++;},resize:next=>{width=next;},selected:()=>selected};
+  return {h,components,pages,render,nativeScrolls,changes,warmSizes,select:next=>{selected=next;selectionRevision++;},resize:next=>{width=next;},selected:()=>selected};
 }
 test('shop uses native bounded grids in persistent page shells with warm adjacent grids and no network or per-frame category state',()=>{
   const h=harness(),pager=h.render();
@@ -160,6 +164,60 @@ test('Shop product headings omit the generic tagline while keeping the gift-reci
  const heading=giftMode=>page.type({...page.props,giftMode}).props.children.props.ListHeaderComponent.props.children;
  assert.equal(heading(false)[1],false);assert.equal(heading(true)[1].props.children,'Choosing a gift for Alex.');h.h.unmount();
 });
+test('Christmas banner is the first full-width item of the Holiday category header only',()=>{
+ const h=harness(),page=h.render().props.children[0].props.children;
+ const header=(category,id,active=true)=>page.type({...page.props,category,active,
+   event:id?{id,title:'Holiday Limited'}:undefined}).props.children.props.ListHeaderComponent.props.children;
+ for(const id of ['holiday-2026','qa350-noon-starting']){
+  const [banner,title]=header('limited',id);
+  assert.equal(banner.props.source,73);
+  assert.equal(banner.props.style.width,'100%');
+  assert.equal(banner.props.style.aspectRatio,3);
+  assert.equal(banner.props.accessible,true);
+  assert.ok(title.props.children);
+ }
+ assert.equal(header('limited','holiday-2026',false)[0].props.accessibilityElementsHidden,true);
+ assert.equal(header('limited','next-event')[0],null);
+ assert.equal(header('limited')[0],null);
+ assert.equal(header('outfits','holiday-2026')[0].props.children,'outfits');
+ h.h.unmount();
+});
+test('Shop grids inset flower and vase artwork without moving card layout or changing the shared detail artwork',async()=>{
+  const bounds=[25,75,225,375];
+  const close=(actual,expected)=>assert.ok(Math.abs(actual-expected)<1e-8,`${actual} ≠ ${expected}`);
+  for(const [category,factor] of [['vases',0.8],['flower_vases',0.7],['tables',1]]){
+    const h=harness({source:1,width:500,height:500,bounds});
+    const page=h.render().props.children[0].props.children;
+    const item={stable_id:category,title:'Example',category,tags:[],metadata:{}};
+    const list=page.type({...page.props,category,items:[item]}).props.children;
+    const node=list.props.renderItem({item});
+    const [artwork,title]=node.type(node.props).props.children;
+    const rendered=artwork.type(artwork.props),preview=artwork.type({item,size:artwork.props.size});
+    const size=page.props.width/3-56/3-12;
+    const image=rendered.props.children.props,style=image.style;
+    close(rendered.props.style.width,size);
+    close(rendered.props.style.height,size);
+    close(style.height,preview.props.children.props.style.height*factor);
+    close(style.width,preview.props.children.props.style.width*factor);
+    close(style.left+125*style.width/500,size/2);
+    close(style.top+225*style.height/500,size/2);
+    assert.equal(title.props.children,item.title);
+    h.render();await flush();
+    close(h.warmSizes.at(-1),image.thumbnailSize);
+    close(image.thumbnailSize,size*.7*factor);
+    h.h.unmount();
+  }
+});
+test('mixed Holiday rows use the ordinary artwork proportions of each item',()=>{
+  const h=harness(),page=h.render().props.children[0].props.children;
+  const items=['tables','vases','flower_vases'].map(category=>({stable_id:'limited:'+category,category,metadata:{limitedGroup:'Red Gold'}}));
+  const list=page.type({...page.props,category:'limited',items}).props.children;
+  const row=list.props.renderItem({item:list.props.data[0]});
+  const cells=row.props.children[1].props.children.map(fragment=>fragment.props.children);
+  const size=(390-56)/3-12;
+  assert.deepEqual(Array.from(cells,cell=>cell.props.artSize),[size*.7,size*.7*.8,size*.7*.7]);
+  h.h.unmount();
+});
 test('page indices and edge ownership cannot wrap, drift on rotation, or turn center swipes into exits',()=>{
   for(const [x,width,n,index] of [[0,390,5,0],[390,390,5,1],[780,390,5,2],[-200,390,5,0],[9999,390,5,4],[1290,430,5,3]])
     assert.equal(model.shopPageIndex(x,width,n),index);
@@ -167,16 +225,28 @@ test('page indices and edge ownership cannot wrap, drift on rotation, or turn ce
   assert.equal(edge.shouldStartEdgeBack(160,120,0),false);assert.equal(edge.shouldStartEdgeBack(10,120,0),true);
 });
 test('Shop Plushie thumbnails keep the common portrait viewport rather than normalizing each silhouette',()=>{
+ const calls=[], tinted={uri:'file:///colored-plushie.png'};
+ const {PlushieThumbnail}=load('apps/mobile/src/components/burrow/plushie-thumbnail.tsx',{
+  react:{memo:component=>component},'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View'},
+  './burrow-image':{Image:'Image'},'@/lib/plushie-room-layout':load('apps/mobile/src/lib/plushie-room-layout.ts'),
+  '@/lib/plushie-appearance':{useOwnerPlushieAppearance:(asset,ownerId,toyId,preview,active)=>{
+   calls.push({ownerId,toyId,preview,active});return {...asset,source:tinted};
+  }},
+ });
  for(const bounds of [[100,10,400,512],[40,10,470,512],[180,90,320,470]]){
   const h=harness({source:1,width:512,height:512,bounds});const pager=h.render();
   const page=pager.props.children[0].props.children,item={stable_id:'toy',category:'couple_dolls',metadata:{},title:'Toy'};
   const list=page.type({...page.props,items:[item]}).props.children;
-  const cardNode=list.props.renderItem({item}),card=cardNode.type(cardNode.props),artwork=card.props.children[0],image=artwork.type(artwork.props);
+  const cardNode=list.props.renderItem({item}),card=cardNode.type(cardNode.props),artwork=card.props.children[0],thumbnail=artwork.type(artwork.props).props.children;
+  assert.equal(thumbnail.type,'PlushieThumbnail');
+  const image=PlushieThumbnail(thumbnail.props);
   assert.equal(image.type,'View');assert.equal(image.props.style.overflow,'hidden');
   const art=image.props.children;assert.equal(art.type,'Image');assert.equal(art.props.contentFit,'fill');
   assert.equal(image.props.style.width,image.props.style.height,'shared square viewport');
+  assert.equal(art.props.source,tinted,'the displayed image uses the viewer’s prepared color');
   assert.ok(art.props.style.width>0&&art.props.style.height>0);h.h.unmount();
  }
+ assert.deepEqual(calls,Array(3).fill({ownerId:'room-owner',toyId:'toy',preview:true,active:true}));
 });
 
 test('every distant category tap mounts its real first viewport in the same render, without idle or network readiness',()=>{

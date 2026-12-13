@@ -47,6 +47,11 @@ test('only the displayed photo-bearing toy counts; another toy photo cannot qual
   h.time.advance(250);await flush();assert.equal(h.calls.length,1);assert.equal(h.calls[0].photoId,'photo-a');
   assert.equal(h.questFacts.at(-1).status,'confirmed');
 });
+test('an unsent starter face never queues a cloud interaction or a quest receipt',async()=>{
+  const h=harness();h.data.roomPhotos[0].id='local-plushie-starter-original';
+  h.api.recordToyInteraction('toy-a');h.time.advance(1000);await flush();
+  assert.equal(h.values.size,0);assert.equal(h.calls.length,0);assert.equal(h.questFacts.length,0);
+});
 test('local pending photo qualifies without waiting; midnight uses projected server clock, not stale bootstrap day',async()=>{
   const h=harness();h.setFail(null);h.data.roomPhotos[0].id='local-plushie-33333333-3333-4333-8333-333333333333';
   h.data.serverNow='2026-10-14T23:59:59Z';h.api.recordToyInteraction('toy-a');h.time.advance(250);await flush();

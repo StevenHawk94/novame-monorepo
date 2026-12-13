@@ -105,7 +105,7 @@ test('prewarm follows actual Shop thumbnails and every visible Game category wit
   './burrow-map-model':load('apps/mobile/src/lib/burrow-map-model.ts'),
   'react-native':{Dimensions:{get:()=>({width:390,height:400})}},
   './game-room-layout':load('apps/mobile/src/lib/game-room-layout.ts'),
-  './burrow-art-assets':{BURROW_BACKGROUNDS:{common:100},burrowArtForItem:item=>({source:item.source,thumbnail:item.thumb})},
+  './burrow-art-assets':{BURROW_FIXED_ART:{treasureClosed:311},BURROW_BACKGROUNDS:{common:100},burrowArtForItem:item=>({source:item.source,thumbnail:item.thumb})},
   './burrow-collection-options':{decorationOptions:(items,category)=>items.filter(item=>item.category===category)},
   './burrow-shop-categories':load('apps/mobile/src/lib/burrow-shop-categories.ts'),
   './prepared-burrow-images':{retainPageImages(){},preparedImageKey:String,preparedBurrowImage:source=>resident.has(source)?{}:undefined,
@@ -123,7 +123,7 @@ test('prewarm follows actual Shop thumbnails and every visible Game category wit
  assert.equal(api.burrowPageArtReady('shop',data),true);resident.delete(5);assert.equal(api.burrowPageArtReady('shop',data),false);
  await api.warmBurrowPageArt('shop',data);assert.equal(api.burrowPageArtReady('shop',data),true);
  await api.warmBurrowPageArt('adventure',data);
- assert.deepEqual(calls.at(-1),[304,305,301,302,303,308,309,310],'only the shared current season is warmed, not all eight banners or a deleted fixed banner');
+ assert.deepEqual(calls.at(-1),[311,308,309,310],'the rules chest and ongoing art are warmed without the retired choice page');
 });
 test('a complete Home survives a year without opening another owner or promoting partial catalogues',()=>{
  const time=clock(),disk=new Map(),api=load('apps/mobile/src/lib/burrow-cache.ts',{

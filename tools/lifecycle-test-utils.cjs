@@ -30,6 +30,7 @@ function load(file, imports = {}, globals = {}) {
         withSoftPress:action=>action(),...imports[name],
         haptics:{soft:imports[name].haptics?.light??(()=>Promise.resolve()),touchImpact:style=>(imports[name].haptics?.[style]??imports[name].haptics?.touchPulse??(()=>Promise.resolve()))(),...imports[name].haptics},
       };
+      if(name==='@/lib/moments-cache'&&imports[name]?.momentsCache)return {momentsCache:{localDisplay:()=>null,...imports[name].momentsCache}};
       if(name==='./burrow-cache'&&Object.hasOwn(imports,name))return{persistBurrowNotificationIndex(){},...imports[name]};
       if(name==='./update-badge'||name==='../burrow/update-badge')return {
         ...load('apps/mobile/src/components/burrow/update-badge.tsx',{'react-native':{StyleSheet:{create:x=>x},Text:'Text',View:'View'},'react/jsx-runtime':{jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})},'@/lib/burrow-attention':{badgeLabel:count=>count>0?(count>9?'9+':String(count)):null}}),
@@ -42,12 +43,23 @@ function load(file, imports = {}, globals = {}) {
       if(name==='react-native'&&Object.hasOwn(imports,name))return {Platform:{OS:'ios'},...imports[name]};
       if(name==='./surprise-media-cache'&&Object.hasOwn(imports,name))return{removeLegacySurpriseMedia:async()=>{},...imports[name]};
       if(Object.hasOwn(imports,name))return imports[name];
+      if(name==='./onboarding-gifts'||name==='@/lib/onboarding-gifts')return {projectStarter:data=>data,readStarter:()=>null,subscribeStarterAppearance:()=>()=>{}};
+      if(name==='@/components/onboarding/starter-experience')return {StarterExperience:'StarterExperience',IntroSurprise:'IntroSurprise'};
+      if(name==='@/components/me/anniversary-setting')return {AnniversarySetting:'AnniversarySetting'};
+      if(name==='@/lib/onboarding-gift-delivery')return {startStarterDelivery:()=>()=>{}};
+      // General room fixtures have no Gym Bro selection or native storage.
+      if(name==='@/lib/plushie-appearance')return {useLivePlushieCostume:()=>undefined,plushieSkinEnabled:()=>false,usePlushieAppearance:asset=>asset,useOwnerPlushieAppearance:asset=>asset,usePlushieSkinTone:()=>null};
+      if(name==='./wallpaper-roll')return {WallpaperRoll:'WallpaperRoll'};
+      if(name==='./plushie-thumbnail')return {PlushieThumbnail:'PlushieThumbnail'};
+      if(name==='@/components/burrow/plushie-skin-tones')return {PlushieSkinTones:'PlushieSkinTones'};
       if(file.endsWith('surprise-frame-assets.ts')&&name.endsWith('.webp'))return name;
       if(name==='@/lib/surprise-frame-assets')return load('apps/mobile/src/lib/surprise-frame-assets.ts',{},globals);
       if(name==='./surprise-collection-canvas')return{SurpriseCollectionCanvas:'SurpriseCollectionCanvas'};
       if(name==='@/lib/affection-heart-motion')return load('apps/mobile/src/lib/affection-heart-motion.ts');
+      if(name==='@/components/burrow/live-touch-banner')return {LiveTouchBanner:()=>null};
       if(name==='./affection-heart-particles')return {ReceiveHeartMotion:'ReceiveHeartMotion'};
       if(name==='@/lib/surprise-avatar-motion')return load('apps/mobile/src/lib/surprise-avatar-motion.ts');
+      if(name==='./sweet-spot-unboxing')return {GiftReveal:'GiftReveal',readGiftOrigin:()=>undefined};
       if(name==='./surprise-animation-picker')return load('apps/mobile/src/components/burrow/surprise-animation-picker.tsx',{
         'react/jsx-runtime':imports['react/jsx-runtime'],'react-native':imports['react-native'],
         './surprise-composer-ui':imports['./surprise-composer-ui'],
@@ -76,10 +88,13 @@ function load(file, imports = {}, globals = {}) {
         });
       }
       if(['./touch-note-haptics','@/lib/touch-note-haptics','./touch-note-presentation','@/lib/touch-note-presentation'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
+      if(name==='./touch-note-runtime'&&file.endsWith('/use-squishy-toy.ts'))return {
+        createLiveTouchHaptics:()=>({prepare(){},playAction(){},stop(){}}),
+      };
       if(name==='./plushie-heart-effects'&&file.endsWith('.tsx'))return {PlushieHeartEffects:'PlushieHeartEffects'};
       if(['./plushie-heart-gestures','./plushie-heart-effects','@/lib/plushie-heart-effects'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
       if(name==='@/lib/plushie-love-flavors')return load('apps/mobile/src/lib/plushie-love-flavors.ts',{'@novame/domain':load('packages/domain/src/plushie-touch.ts')});
-      if(name==='@novame/domain')return {...load('packages/domain/src/room-care.ts'),...load('packages/domain/src/profile-name.ts'),...load('packages/domain/src/surprise-animation.ts'),...load('packages/domain/src/plushie-touch.ts')};
+      if(name==='@novame/domain')return {...load('packages/domain/src/app-major-update.ts'),...load('packages/domain/src/room-care.ts'),...load('packages/domain/src/profile-name.ts'),...load('packages/domain/src/surprise-animation.ts'),...load('packages/domain/src/plushie-touch.ts')};
       if(['./room-care-model','@/lib/room-care-model'].includes(name))return load('apps/mobile/src/lib/room-care-model.ts');
       if(name==='./burrow-care-cooldown')return load('apps/mobile/src/lib/burrow-care-cooldown.ts');
       if(name==='@/lib/room-care-contract.mjs')return load('apps/api/src/lib/room-care-contract.mjs');
@@ -99,6 +114,7 @@ function load(file, imports = {}, globals = {}) {
       if(name==='@/lib/use-monster-attack-sound')return {useMonsterAttackSound:()=>()=>false};
       if(name==='@/lib/launch-notice-contract.mjs')return load('apps/api/src/lib/launch-notice-contract.mjs');
       if(['./adventure-friend-identity','@/lib/adventure-friend-identity'].includes(name))return load('apps/mobile/src/lib/adventure-friend-identity.ts');
+      if(name==='./generated/retired-shop-ids.json')return require('../apps/mobile/src/lib/generated/retired-shop-ids.json');
       if(name==='./adventure-friend-identities.json')return require('../apps/mobile/src/lib/adventure-friend-identities.json');
       if(['./friend-text-layout','@/lib/friend-text-layout','./friend-visit-presentation','@/lib/friend-visit-presentation'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
       if(['./adventure-friend-bounds.json','./adventure-friend-body-anchors.json'].includes(name))return require('../apps/mobile/src/lib/'+name.slice(2));
@@ -107,18 +123,21 @@ function load(file, imports = {}, globals = {}) {
         'react-native':{Pressable:'Button',ScrollView:'Scroll',Text:'Text',View:'View',StyleSheet:{create:x=>x}},
         './adventure-reveal':{AdventureReveal:'Reveal'},'./burrow-back-button':{BackIcon:'BackIcon'},
       });
-      if(name==='../../../assets/burrow-webp/adventure-page/pinky.webp'){
-        assert.ok(fs.existsSync(path.resolve(__dirname,'../apps/mobile/assets/burrow-webp/adventure-page/pinky.webp')));
-        return 'adventure-ready-pinky';
+      if(name==='@/lib/adventure-progress-assets') {
+        const files=['process-start','process-end','process-icon-biscuit','process-icon-pinky'].map(stem=>'../../assets/burrow-webp/adventure-page/'+stem+'.webp');
+        for(const f of files)assert.ok(fs.existsSync(path.resolve(__dirname,'../apps/mobile/src/lib',f)));
+        return imports[name]??load('apps/mobile/src/lib/adventure-progress-assets.ts',Object.fromEntries(files.map(f=>[f,path.basename(f)])));
       }
-      if(name==='../../../assets/burrow-webp/adventure-page/biscuit.webp'){
-        assert.ok(fs.existsSync(path.resolve(__dirname,'../apps/mobile/assets/burrow-webp/adventure-page/biscuit.webp')));
-        return 'adventure-ready-biscuit';
+      if(name==='../../../assets/burrow-webp/adventure-page/map.webp'){
+        assert.ok(fs.existsSync(path.resolve(__dirname,'../apps/mobile/assets/burrow-webp/adventure-page/map.webp')));
+        return 'map.webp';
       }
       // Older UI fixtures have no authenticated transport. Dedicated entry
       // tests inject the real narrow prefetch controller and lifecycle hook.
-      if(['./adventure-team-prefetch','@/lib/adventure-team-prefetch'].includes(name))return{prefetchAdventureTeam:async()=>{},preparedAdventureTeam:()=>undefined,readActiveAdventureCoordination:async()=>{throw Error('unavailable');}};
+      if(['./adventure-team-prefetch','@/lib/adventure-team-prefetch'].includes(name))return{prefetchAdventureTeam:async()=>{},preparedAdventureTeam:()=>undefined,preparedActiveAdventureCoordination:()=>undefined,readActiveAdventureCoordination:async()=>{throw Error('unavailable');}};
+      if(name==='@/lib/use-adventure-start-presentation')return{useAdventureStartPresentation:()=>({holding:false,preparing:false,enter:false,blocked:false,start:commit=>commit()})};
       if(name==='@/lib/use-adventure-team-prefetch')return{useAdventureTeamPrefetch(){}};
+      if(name==='@/lib/doodle-invite-signal')return load('apps/mobile/src/lib/doodle-invite-signal.ts');
       if(name==='@/lib/plushie-touch-signals')return load('apps/mobile/src/lib/plushie-touch-signals.ts');
       if(name==='@/lib/bunny-adventure-contract.mjs')return load('apps/api/src/lib/bunny-adventure-contract.mjs');
       if(['./cooperative-adventure','@/lib/cooperative-adventure'].includes(name))return load('apps/mobile/src/lib/cooperative-adventure.ts');
@@ -159,7 +178,7 @@ function load(file, imports = {}, globals = {}) {
       // quest-progress tests inject the real model/store and monetary outbox.
       if(['./quest-progress-store','@/lib/quest-progress-store'].includes(name))return{
         questProgress:{fact(){},rejectPendingFact(){},claim(){},project:d=>d,unproject:d=>d,observe(){},reset(){}},
-        captureQuestFact:()=>undefined,currentQuestData:()=>null,guardQuestClaim(){},configureQuestProgress(){},subscribeQuestProgress:()=>()=>{},
+        confirmSentRoomQuest(){},refreshRoomQuests(){},captureQuestFact:()=>undefined,currentQuestData:()=>null,guardQuestClaim(){},configureQuestProgress(){},subscribeQuestProgress:()=>()=>{},
       };
       if(['./quest-progress-model','@/lib/quest-progress-model'].includes(name))return load('apps/mobile/src/lib/quest-progress-model.ts');
       if(['./adventure-entry-state','@/lib/adventure-entry-state'].includes(name))return load('apps/mobile/src/lib/adventure-entry-state.ts',{'./burrow-local-day':load('apps/mobile/src/lib/burrow-local-day.ts')});
@@ -169,7 +188,7 @@ function load(file, imports = {}, globals = {}) {
       if(name==='./adventure-delivery'&&file.endsWith('adventure-journal-jobs.ts'))return{finishAdventureDeliveryBeforeStart:async()=>true};
       if(name==='@/lib/use-adventure-completion-guard')return{useAdventureCompletionGuard:()=>false};
       if(name==='./burrow-daily-entry')return load('apps/mobile/src/lib/burrow-daily-entry.ts',{'./burrow-local-day':load('apps/mobile/src/lib/burrow-local-day.ts')});
-      if(name==='./burrow-local-day')return load('apps/mobile/src/lib/burrow-local-day.ts',{}, {Intl,Date});
+      if((name==='./burrow-local-day'||name==='@/lib/burrow-local-day')&&!Object.hasOwn(imports,name))return load('apps/mobile/src/lib/burrow-local-day.ts',{}, {Intl,Date});
       if(name==='./coin-reward-store'&&file.endsWith('toy-interaction-records.ts'))return{
         coinRewardDefinitelyRejected:e=>['invalid_request','own_toy_only','pair_changed','not_paired'].includes(e?.body?.error??e?.message),
       };
@@ -199,6 +218,7 @@ function load(file, imports = {}, globals = {}) {
         useAppWindowGeometry:()=>({left:0,top:0}),
         getAppViewport:()=>imports['react-native'].Dimensions.get('window'),
       };
+      if(name==='@/components/ui/screen-overlay')return {ScreenOverlay:'ScreenOverlay'};
       if(['@/components/layout/app-modal','./app-modal'].includes(name))return {AppModal:imports['react-native']?.Modal??'Modal'};
       if(['@/components/layout/app-window-layer','./app-window-layer'].includes(name))return {AppWindowLayer:'AppWindowLayer'};
       if(name==='@/lib/push-notifications')return{drainPushNotificationOutbox:async()=>({sent:0})};
@@ -258,6 +278,7 @@ function load(file, imports = {}, globals = {}) {
       if(['./burrow-surface','@/lib/burrow-surface'].includes(name))return load('apps/mobile/src/lib/burrow-surface.ts');
       if(name==='./native-vertical-gradient')return{NativeVerticalGradient:'Gradient'};
       if(name==='@/lib/burrow-destination-preload')return{useBurrowDestinationPreload(){}};
+      if(name==='@/lib/burrow-map-model')return load('apps/mobile/src/lib/burrow-map-model.ts');
       if(name==='@/lib/burrow-destination-model')return load('apps/mobile/src/lib/burrow-destination-model.ts');
       if(name==='@/lib/game-room-layout')return load('apps/mobile/src/lib/game-room-layout.ts');
       if(name==='@/lib/adventure-presentation-clock')return load('apps/mobile/src/lib/adventure-presentation-clock.ts');
@@ -300,6 +321,9 @@ function load(file, imports = {}, globals = {}) {
       if(name==='./api'&&file.endsWith('burrow-store.ts'))return{apiClient:{post:async()=>{throw Error('offline');}}};
       if(name==='./storage'&&file.endsWith('burrow-store.ts'))return{storage:{getString(){},set(){}}};
       if(name==='../shared/storage/keys'&&file.endsWith('burrow-store.ts'))return{kPersonalRoomEdits:{keyFor:owner=>'personal-room-edits:'+owner},kShopPurchases:{name:'burrow.shop-purchases.v1'},kLoveNoteOutbox:{keyFor:owner=>'love-note-outbox:'+owner},kFramePhotoOutbox:{keyFor:owner=>'frame-outbox:'+owner},kPlushiePhotoOutbox:{keyFor:owner=>'plushie-outbox:'+owner},kBurrowRoomEdits:{keyFor:owner=>'room-edits:'+owner}};
+      if(name==='@/lib/limited-shop-clock')return load('apps/mobile/src/lib/limited-shop-clock.ts');
+      if(name==='@/lib/shop-offer-order')return load('apps/mobile/src/lib/shop-offer-order.ts');
+      if(name==='@/lib/limited-shop.mjs')return load('apps/api/src/lib/limited-shop.mjs');
       if(name==='@/lib/personal-room-contract.mjs')return load('apps/api/src/lib/personal-room-contract.mjs');
       if(name==='./coin-purchase-prompt'&&file.endsWith('burrow-store.ts'))return{showCoinPurchaseSuccess(){},showCoinPurchaseNotice(){}};
       if(name==='./official-rating-milestones'&&file.endsWith('burrow-store.ts'))return{trackItemPurchaseForRating:p=>p};
@@ -307,8 +331,19 @@ function load(file, imports = {}, globals = {}) {
       // Layered artwork has its own pixel/renderer tests; lifecycle tests keep
       // native image/decode boundaries inert unless explicitly provided.
       if(name==='./window-artwork')return{WindowArtwork:'WindowArtwork',SeasonalWindowArtwork:'SeasonalWindowArtwork'};
+      if(name==='./surprise-window-hit-target')return{SurpriseWindowHitTarget:'SurpriseWindowHitTarget'};
+      if(name==='@/lib/surprise-inbox'&&!Object.hasOwn(imports,name)&&file.endsWith('burrow-screen.tsx'))return{verifiedSurpriseScope:()=>''};
+      if(name==='./flower-arrangement-artwork')return{FlowerArrangementArtwork:'FlowerArrangementArtwork'};
+      if(['./flower-arrangement','@/lib/flower-arrangement'].includes(name)){
+        const art=imports['./burrow-art-assets']??imports['@/lib/burrow-art-assets']??{};
+        return load('apps/mobile/src/lib/flower-arrangement.ts',{'./burrow-art-assets':{
+          burrowArtFor:category=>({source:category,width:500,height:500,bounds:[0,0,500,500]}),
+          burrowArtForItem:()=>undefined,...art,
+        }});
+      }
       // Fixed background geometry/decoded-ref parity has its own renderer suite.
       if(name==='./affection-background')return{AffectionBackground:'AffectionBackground'};
+      if(name==='./emotion-jar' && !Object.hasOwn(imports,name))return {RoomEmotionJar:'RoomEmotionJar'};
       if(name==='./room-photo-placeholder')return{RoomPhotoPlaceholder:'RoomPhotoPlaceholder'};
       if(['./coin-wallet','./coin-wallet-face','@/lib/coin-wallet-layout','./coin-wallet-context','@/lib/coin-wallet-registry',
         '@/components/layout/adaptive-app-frame','./coin-command-outbox','@/lib/coin-command-outbox'].includes(name)){

@@ -255,3 +255,32 @@ test('retired bubbles cannot pay in Burrow mode but legacy mode preserves reward
     'set_burrow_record_sharing_v2(uuid,uuid,text,uuid,boolean,bigint,text)','burrow_shared_record_pre_version_v1(uuid,text,uuid,uuid)'])
     assert.equal((await row("select has_function_privilege('authenticated',$1,'EXECUTE') ok",[fn])).ok,false);
 });
+test('a photo Recap recovers its saved picks when the item dictionary was missing, and later submissions save them immediately',async()=>{
+  const [author,partner]=await pair();
+  const picks=[{itemId:'memory.1452_home',label:'At Home'},{itemId:'tap.person.just_me',label:'Just Me'}];
+  await db.exec(`alter table items add sheet_id text,add row smallint,add col smallint,add display_name text,add rarity text,add category text;
+    alter table reflect_items add created_at timestamptz default now();
+    create table adventure_journal_details(record_id uuid primary key,owner_id uuid,mood text,photo_id uuid);`);
+  async function save(shared){
+    const {draft}=await begin(author,randomUUID(),{mode:'prompt',body:'Nice day',matches:picks,share_to_partner:shared});
+    await complete(author,draft.id);
+    await db.query("insert into adventure_journal_details values ($1,$2,'Loving',$3)",[draft.saved_reflect_id,author,randomUUID()]);
+    return draft.saved_reflect_id;
+  }
+  const readRecord=(viewer,id)=>rpc('select burrow_shared_record_v1($1,$2,least($3::uuid,$4::uuid),greatest($3::uuid,$4::uuid)) result',[viewer,id,author,partner]);
+  const legacy=await save(true),privateId=await save(false);
+  assert.deepEqual((await readRecord(partner,legacy)).items,[]);
+  const migration=read('20261201000362_restore_recap_items.sql');
+  await db.exec(migration);
+  await db.exec(migration);
+  const picker=require('../packages/engine/src/items/tap-your-day-local.json').flatMap(g=>[...g.defaults,...g.optional].map(i=>i.itemId));
+  const {rows}=await db.query('select id from items where id=any($1::text[])',[picker]);
+  assert.equal(rows.length,391);
+  for(const id of [legacy,await save(true)]){
+    const record=await readRecord(partner,id);
+    assert.equal(record.body,'Nice day');
+    assert.deepEqual(record.items.map(({itemId,label})=>({itemId,label})),picks);
+  }
+  assert.equal(await readRecord(partner,privateId),null);
+  assert.equal((await readRecord(author,privateId)).items.length,2);
+});

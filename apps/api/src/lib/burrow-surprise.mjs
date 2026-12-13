@@ -1,11 +1,11 @@
 import { decodeRoomPhoto, photoUUID } from './burrow-photo.mjs'
 // Edge/Node codec counterpart of domain/surprise-animation; parity is tested.
-export const isSurpriseAnimationId=value=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=31
+export const isSurpriseAnimationId=value=>typeof value==='number'&&Number.isInteger(value)&&value>=0&&value<=62
 export const surpriseDigestInput=(frame,duration,photo,audio,animationId)=>JSON.stringify(animationId===undefined
   ?[frame,duration,photo,audio]:[animationId>=10?'surprise-head-v2':'surprise-animation-v1',frame,duration,photo,audio,animationId])
 export const SURPRISE_BUCKET = 'burrow-surprises'
 /** New content binds each permanent animation to its own quoted product. */
-export const isHeadSurprise=(frame,id)=>typeof frame==='string'&&frame.startsWith('head_')&&SURPRISE_FRAMES.indexOf(frame)===id-10
+export const isHeadSurprise=(frame,id)=>id>=10&&typeof frame==='string'&&frame.startsWith('head_')&&SURPRISE_FRAMES.indexOf(frame)===id-10
 export function decodeSurpriseHead(base64){
   if(typeof base64!=='string'||base64.length>1398104||base64.length%4||/[^A-Za-z0-9+/]/.test(base64.replace(/={1,2}$/, '')))throw Error('invalid_request')
   const b=Uint8Array.from(atob(base64),c=>c.charCodeAt(0)),v=new DataView(b.buffer),tag=at=>String.fromCharCode(...b.slice(at,at+4))
@@ -23,7 +23,7 @@ export function decodeSurpriseHead(base64){
   return b
 }
 const LEGACY_SURPRISE_FRAMES = ["pumpkin", "santa", "birthday", "ghost", "good_night", "witch_cauldron", "bat", "spicy_mood", "christmas_ornament", "snow_globe", "christmas_elf", "christmas_stocking", "christmas_wreath", "snowman", "gingerbread_man", "champagne", "nightcap", "alarm_clock", "four_leaf_clover", "heart", "ice_cream", "coffee_mug", "gold_trophy", "easter", "popcorn", "pizza", "game_controller", "lollipop", "love_polaroid", "fried_egg", "wrapped_gift", "party_hat", "birthday_balloons", "olive_branch", "white_flag", "rainbow"];
-export const SURPRISE_FRAMES = ["head_bedazzled","head_holo_crush","head_disco_bae","head_charm_drop","head_starfall","head_gem_reveal","head_gloss_pass","head_pov_you_miss_me","head_reaction_stack","head_cuteness_overload","head_side_quest","head_photo_booth_fail","head_heart_catch","head_pillow_peek","head_peace_offering","head_good_morning","head_santa_side_quest","head_tree_topper","head_sleigh_mode","head_roll_model","head_gratitude_receipt","head_cake_jump_scare"]
+export const SURPRISE_FRAMES = ["head_bedazzled","head_holo_crush","head_disco_bae","head_charm_drop","head_starfall","head_gem_reveal","head_gloss_pass","head_pov_you_miss_me","head_reaction_stack","head_cuteness_overload","head_side_quest","head_photo_booth_fail","head_heart_catch","head_pillow_peek","head_peace_offering","head_good_morning","head_santa_side_quest","head_tree_topper","head_sleigh_mode","head_roll_model","head_gratitude_receipt","head_cake_jump_scare","head_brain_full_of_you","head_win_a_clingy_me","head_you_on_every_channel","head_default_setting_is_you","head_nyan_rainbow_ride","head_rainbow_spin","head_this_is_fine","head_i_love_you_all_day","head_love_is_chasing_you","head_stealing_my_heart","head_i_heart_you","head_looking_for_love","head_missing_you_forecast","head_you_recharge_me","head_love_receipt","head_i_like_you_this_much","head_deeply_in_love_with_you","head_open_for_a_kiss","head_little_love_delivery","head_goodnight_kiss","head_all_my_love_for_you","head_falling_for_you","head_merry_christmas","head_under_the_tree","head_all_i_want_for_christmas","head_most_thankful_for_you","head_all_the_thanks","head_find_my_love","head_inside_and_out","head_you_are_my_universe","head_sorry"]
 /** Inspect container duration and audio-only tracks, not the client stopwatch. */
 export function surpriseAudioDuration(bytes) {
   const view = new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength)

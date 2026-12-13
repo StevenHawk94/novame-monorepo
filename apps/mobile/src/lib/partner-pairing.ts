@@ -9,12 +9,14 @@ import {canPresentCachedPartnerRoom} from './room-photo-presentation';
 
 /** All shared-feature gates open the same native overlay; never stack duplicate prompts. */
 export function showPartnerPairing(){receipt=null;router.navigate('/(main)/pair-partner');}
-export function requirePartner(data:MajorUpdateBootstrap|null|undefined=getBurrowSnapshot().data,{cachedRoom=false}:{cachedRoom?:boolean}={}){
+export function requirePartner(data?:MajorUpdateBootstrap|null,{cachedRoom=false}:{cachedRoom?:boolean}={}){
   const snapshot=getBurrowSnapshot();
-  // Retained screens/callbacks may still capture the old pair. The shared
-  // invalidation barrier wins until a fresh bootstrap confirms authorization.
-  if(!snapshot.pairInvalidated&&(snapshot.data??data)?.partner)return false;
-  if(cachedRoom&&canPresentCachedPartnerRoom(snapshot.data??data))return false;
+  const current=snapshot.data??data;
+  if(!snapshot.pairInvalidated&&current?.partner)return false;
+  if(cachedRoom&&canPresentCachedPartnerRoom(current))return false;
+  // The invalidation barrier pauses partner actions. Only the current Solo
+  // snapshot can turn a blocked action into a pairing invitation.
+  if(snapshot.pairInvalidated||!snapshot.data||snapshot.data.profile.id!==sessionUserId())return true;
   showPartnerPairing();return true;
 }
 type Receipt={ownerId:string;epoch:number;self:PairingPerson;partner:PairingPerson;pairVersion?:string;presentation:PairingPresentationScope|null};

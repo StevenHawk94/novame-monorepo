@@ -179,6 +179,31 @@ test('single native confetti composition has exactly double the particles, with 
     }
   }
 });
+test('Gift and Date Ideas use the Recap composition with only the four particle colors changed', () => {
+  function inspect(name) {
+    const animation = JSON.parse(read('apps/mobile/assets/animations/' + name + '.json'));
+    const colors = new Set();
+    function inspectShape(shape) {
+      shape.it?.forEach(inspectShape);
+      if (shape.ty !== 'fl' && shape.ty !== 'st') return;
+      const rgba = shape.c.k;
+      colors.add(rgba.slice(0, 3).map(n => Math.round(n * 255).toString(16).padStart(2, '0')).join(''));
+      rgba.fill(0, 0, 3);
+    }
+    for (const asset of animation.assets) for (const layer of asset.layers) layer.shapes?.forEach(inspectShape);
+    return { animation, colors };
+  }
+  const recap = inspect('reflect-dense');
+  for (const [name, palette] of [
+    ['gift-sent-confetti', ['ef464b', 'ffcb38', '368af4', '995be5']],
+    ['date-result-confetti', ['ff842e', 'ffcf38', '39ac68', '438fea']],
+  ]) {
+    const themed = inspect(name);
+    assert.deepEqual(themed.colors, new Set(palette));
+    assert.deepEqual(themed.animation, recap.animation);
+  }
+});
+
 test('Quest uses card-local native particles without the retired JSON asset', () => {
   const quest=read('apps/mobile/src/components/burrow/quest-claim-confetti.tsx');
   assert.match(quest,/length: 12/);assert.match(quest,/useSharedValue/);

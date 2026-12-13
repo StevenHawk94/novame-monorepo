@@ -63,7 +63,7 @@ test('only the visitor welcome centres badge/title/body/action; dialogue stays l
  const title=tree.find(n=>n.type==='Text'&&copy(n)==='Mr Mole is here');assert.equal(Object.assign({},...title.props.style).textAlign,'center');assert.equal(Object.assign({},...title.props.style).fontSize,26);
  const talk=tree.find(n=>n.type==='Button'&&copy(n).includes('Talk to'));
  assert.equal(talk.props.style({pressed:false})[0].backgroundColor,'#6B3B24');
- const header=tree.find(n=>n.props?.accessibilityRole==='header');assert.equal(copy(header),"Friend's Room");
+ const header=tree.find(n=>n.props?.accessibilityRole==='header');assert.equal(copy(header),'Guest Room');
  assert.equal(Object.assign({},...header.props.style).fontSize,24);
  const background=tree.find(n=>n.type==='Image');assert.equal(background.props.contentFit,'cover');assert.equal(background.props.style[1].transform[0].translateY,-926*.12);
  h.press('Talk to');tree=nodes(h.render());assert.equal(tree.find(n=>n.type==='EncounterLayout').props.visitMode,'dialogue');

@@ -9,6 +9,8 @@
   },
   "packageManager": "pnpm@9.15.9",
   "scripts": {
+    "metro:qa": "bash apps/mobile/scripts/start-qa-metro.sh",
+    "metro:prod": "bash apps/mobile/scripts/start-production-metro.sh",
     "test:domain-isolation": "node tools/test-domain-release.cjs",
     "test:personal-rooms:db": "node tools/test-personal-room267-database.mjs",
     "test:security:db": "node --test tools/test-security-boundaries-database.mjs",
@@ -70,6 +72,9 @@
       "sharp@0.34.5": "0.35.0"
     },
     "patchedDependencies": {
+      "react-native-fbsdk-next@13.4.3": "patches/react-native-fbsdk-next@13.4.3.patch",
+      "react-native-gesture-handler@2.28.0": "patches/react-native-gesture-handler@2.28.0.patch",
+      "react-native-screens@4.16.0": "patches/react-native-screens@4.16.0.patch",
       "react-native-svg@15.12.1": "patches/react-native-svg@15.12.1.patch"
     }
   }

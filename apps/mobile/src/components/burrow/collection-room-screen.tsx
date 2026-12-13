@@ -1,4 +1,5 @@
-import {plushieArtStyle} from '@/lib/plushie-room-layout';
+import { WallpaperRoll } from './wallpaper-roll';
+import { PlushieThumbnail } from './plushie-thumbnail';
 import { memo, useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -56,7 +57,7 @@ function MysteryArt({ id, size }: { id: string; size: number }) {
   </Svg>;
 }
 
-function CollectionArt({ entry, size, tab }: { entry: CollectionEntry; size: number; tab: CollectionTab }) {
+function CollectionArt({ entry, size, tab, ownerId }: { ownerId?: string; entry: CollectionEntry; size: number; tab: CollectionTab }) {
   if (tab === 'items' && !entry.found) return <View style={[s.unknownItem, { width: size, height: size }]}><Text style={s.unknownItemMark}>?</Text></View>;
   const item = entry.item;
   const friendSource = entry.friend ? burrowFriendArt(entry.friend.name) : undefined;
@@ -70,11 +71,11 @@ function CollectionArt({ entry, size, tab }: { entry: CollectionEntry; size: num
       : localArt ? (() => {
         // Toy/kettle/outfit canvases keep their supplied proportions. Other local
         // decorations are fitted by visible bounds, just like Shop cards.
-        if(item?.category==='couple_dolls')return <View style={{width:size,height:size,overflow:'hidden'}}>
-          <Image source={localArt.source} contentFit="fill" allowDownscaling enforceEarlyResizing tintColor={entry.found?undefined:silhouette} style={plushieArtStyle(localArt,size)}/></View>;
+        if(item?.category==='couple_dolls')return <PlushieThumbnail ownerId={ownerId} asset={localArt} toyId={entry.found ? item.stable_id : undefined}
+          size={size} tintColor={entry.found ? undefined : silhouette}/>;
         if (item?.category === 'dresser_plants' || item?.category === 'outfits' || tab === 'gifts') return <Image source={localArt.source} contentFit="contain" allowDownscaling enforceEarlyResizing
           tintColor={entry.found ? undefined : silhouette} style={{ width: size, height: size }}/>;
-        if (item?.category === 'wallpapers') return <Image source={localArt.thumbnail ?? localArt.source} contentFit="cover" allowDownscaling enforceEarlyResizing style={{ width: size, height: size, borderRadius: 8 }}/>;
+        if (item?.category === 'wallpapers') return <WallpaperRoll asset={localArt} size={size}/>;
         const [left, top, right, bottom] = item?.category === 'frames' ? FRAME_ART_REFERENCE_BOUNDS : localArt.bounds;
         const scale = size / Math.max(right - left, bottom - top);
         if (item?.category === 'windows') return <View style={{ width: size, height: size, overflow: 'hidden' }}>
@@ -99,7 +100,7 @@ const CollectionCard = memo(function CollectionCard({ entry, tab, cardWidth, own
       if (!entry.item || !canPlace) return;
       router.push({ pathname: '/(main)/burrow-detail', params: { section: 'decorate', category: entry.item.category, ownedOnly: '1', itemId: entry.id, ownerId } } as Href);
     }} style={[s.card, !entry.found && s.lockedCard, { width: cardWidth, minHeight: cardWidth + (tab === 'gifts' ? 48 : 20) }]}>
-    <CollectionArt entry={entry} tab={tab} size={cardWidth - 12}/>
+    <CollectionArt ownerId={ownerId} entry={entry} tab={tab} size={cardWidth - 12}/>
     {(entry.found || tab !== 'items') && <Text numberOfLines={entry.found ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.cardTitle, tab === 'friends' && s.friendTitle,
       !entry.found && tab === 'gifts' && { fontSize: Math.min(11, (cardWidth - 12) / 6.5) }]}>{entry.found ? entry.title : tab === 'friends' ? 'Locked' : 'Undiscovered'}</Text>}
     {entry.found && tab === 'gifts' && <Text numberOfLines={2} style={s.origin}>{entry.origin}</Text>}

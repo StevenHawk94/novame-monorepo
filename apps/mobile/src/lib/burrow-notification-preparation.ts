@@ -88,7 +88,18 @@ export function prepareBurrowNotifications(data:MajorUpdateBootstrap,{pendingOnl
         const value=momentsCache.read(data);
         if(value.error||!value.page||value.loading)throw Error('moments_not_ready');
         const available=new Set(value.page.rows.map(row=>`${row.id}:${row.created_at}`));
-        if([...required].every(id=>available.has(id)))return;
+        if([...required].every(id=>available.has(id))){
+          for(const row of value.page.rows){
+            if(!required.has(`${row.id}:${row.created_at}`) || !('event_type' in row) || row.event_type!=='adventure_record_saved')continue;
+            if(row.record===undefined)throw Error('moment_record_not_ready');
+            if(row.record?.photoId){
+              if(!valid())return;
+              const {readJournalPhoto}=await import('./journal-photos');
+              if(!valid()||!await readJournalPhoto(data.profile.id,row.record.photoId))throw Error('moment_photo_not_ready');
+            }
+          }
+          return;
+        }
         const cursor=JSON.stringify(value.page.next);
         if(!value.page.hasMore||!value.page.next||cursors.has(cursor))throw Error('moment_revision_not_ready');
         if(pages++===4)throw Error('notification_batch_pending');

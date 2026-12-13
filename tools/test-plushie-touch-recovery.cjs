@@ -4,11 +4,12 @@ const contract=load('packages/domain/src/plushie-touch.ts');
 const model=load('apps/mobile/src/lib/plushie-touch-recorder.ts',{'@novame/domain':contract});
 const jsx={jsx:(type,props)=>({type,props}),jsxs:(type,props)=>({type,props})};
 function find(node,type){if(!node)return;if(Array.isArray(node))return node.map(n=>find(n,type)).find(Boolean);return node.type===type?node:find(node.props?.children,type);}
-function recordingHarness(version=5){
+function recordingHarness(version=5,tactile){
  const h=hooks(),complete=[],errors=[],ui=[],js=[],statuses=[];let app,focused=true,tree,progressCalls=0,checkpointCalls=0,writeCalls=0;
  const rn={AppState:{currentState:'active',addEventListener(_event,fn){app=fn;return{remove(){}};}},View:'View',Text:'Text'};
  const {PlushieTouchRecording}=load('apps/mobile/src/components/burrow/plushie-touch-recording.tsx',{
-  '@novame/domain':contract,react:h.react,'react/jsx-runtime':jsx,'react-native':rn,'@react-navigation/native':{useIsFocused:()=>focused},
+  '@/lib/touch-note-runtime':{createLiveTouchHaptics:()=>tactile??{custom:false}},
+  '@novame/domain':{...contract,...load('packages/domain/src/live-touch-note.ts')},react:h.react,'react/jsx-runtime':jsx,'react-native':rn,'@react-navigation/native':{useIsFocused:()=>focused},
   'react-native-reanimated':{runOnJS:fn=>(...args)=>{progressCalls++;js.push(()=>fn(...args));},runOnUI:fn=>(...args)=>ui.push(()=>fn(...args)),useReducedMotion:()=>false,useSharedValue:value=>{const r=h.react.useRef(null);return r.current??={value};}},
   '@/lib/plushie-touch-recorder':{...model,createTouchRecorder(...args){const r=model.createTouchRecorder(...args),checkpoint=r.checkpoint;r.checkpoint=(...a)=>{checkpointCalls++;return checkpoint(...a);};return r;}},
   './plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Heart',TouchFlyingHearts:'Flying'},
@@ -17,12 +18,32 @@ function recordingHarness(version=5){
  function drain(){for(const f of ui.splice(0))f();for(const f of js.splice(0))f();}
  const render=()=>{tree=h.render(()=>PlushieTouchRecording({asset:{},photo:{id:'p'},size:300,scope:'A:B:pair',version,
   onComplete:c=>complete.push(c),onInterrupted:()=>errors.push('empty'),onStatus:s=>statuses.push(s),
+  onLiveBeats:tactile?.send,onLiveComplete:tactile?.finish,
   onCheckpoint(){writeCalls++;throw Error('disk is unavailable');}}));drain();return tree;};
  return {render,complete,errors,statuses,h,drain,get checkpointCalls(){return checkpointCalls;},get writeCalls(){return writeCalls;},get progressCalls(){return progressCalls;},
   frame(timestamp,drainNow=true){find(tree,'Toy').props.onFrame({feedbackAt:0},{timestamp,timeSincePreviousFrame:16});if(drainNow)drain();},
-  input(timestamp,events){const t=find(tree,'Toy');if(t.props.inputStart.value<0)t.props.inputStart.value=timestamp;t.props.onInput(events);},
+  input(timestamp,events){const t=find(tree,'Toy');if(t.props.inputStart.value<0)t.props.inputStart.value=timestamp;t.props.onInput(events,timestamp);},
   app(status){rn.AppState.currentState=status;app(status);drain();},focus(v){focused=v;render();},get elapsed(){return find(tree,'Heart').props.clock.value;}};
 }
+test('live capture uses only accepted transmitted beats for native feedback and stops when interrupted',()=>{
+ const played=[],sent=[];
+ let prepared=0,stopped=0,finished=0;
+ const q=recordingHarness(5,{
+  custom:true,prepare:()=>prepared++,stop:()=>stopped++,
+  play:(beat,custom,requestedAt)=>played.push({beat,custom,requestedAt}),
+  send:beats=>sent.push(...beats),finish:()=>finished++,
+ });
+ q.render();assert.equal(prepared,1);
+ q.input(1000,[[0,0,4,500,500],[200,8,4,500,500],[240,1,4,600,500],[400,7,4,140,0],[480,2,4,600,500],[600,4,0,0,0],[800,5,0,0,0]]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sent)),[[0,0,0,0],[200,0,1,0],[400,1,0,140],[600,2,0,0],[800,3,0,0]]);
+ assert.deepEqual(played.map(event=>event.beat),sent);
+ assert.ok(played.every(event=>event.custom&&event.requestedAt===1000));
+ q.app('inactive');assert.equal(stopped,1);
+ q.input(2100,[[900,4,0,0,0]]);assert.equal(played.length,5);assert.equal(sent.length,5);
+ q.app('active');assert.equal(prepared,2);
+ q.frame(90000);q.frame(151000);assert.equal(finished,1);assert.equal(stopped,2);
+ q.h.unmount();assert.equal(stopped,3);
+});
 for(const version of [1,2,3,4,5])test(`memory-only capture v${version} keeps exact duration, final validation and one completion with no periodic save`,()=>{
  const q=recordingHarness(version),duration=contract.touchDuration(version);q.render();q.frame(1234.6);q.input(1234.6,[[0,4,0,0,0]]);
  q.frame(1234.6+duration-.1);assert.equal(q.complete.length,0);q.frame(1234.6+duration);
@@ -57,7 +78,9 @@ function screenHarness(mode='record',options={}){
  const m={id:'msg',sender_id:'B',recipient_id:'A',pair_version:'pair',touches:1,toy:{stable_id:'toy'},clip:{version:2,durationMs:60000,touches:1,events:[[0,4,0,0,0]]},created_at:'2026-10-25',read_at:options.readAt??null};
  const meta={version:5,items:mode==='record'?[]:[m],hasPlus:false,remaining:1,sameDomain:true,...options.meta},state={scope,meta,jobs:[],seen:[],ready:mode==='record'||options.unprepared?[]:['msg']};
  const {PlushieTouchScreen}=load('apps/mobile/src/components/burrow/plushie-touch-screen.tsx',{
+ '@/lib/touch-notes':{useNotes:()=>({scope:'',rows:[]})},'./touch-note-inbox':{NoteHistory:'NoteHistory'},
   '@novame/domain':contract,
+  '@/lib/live-touch-note-sender':{flushLiveTouchSender(){},recordLiveTouchBeats(){}},
   './touch-note-countdown':{TouchNoteCountdown:'Countdown'},
   '@/lib/haptics':{withSoftPress:action=>action()},
   react:h.react,'react/jsx-runtime':jsx,'react-native':{AppState:{currentState:'active',addEventListener(_name,fn){appListeners.add(fn);return{remove:()=>appListeners.delete(fn)};}},ActivityIndicator:'Busy',Pressable:'Pressable',ScrollView:'Scroll',Text:'Text',View:'View',StyleSheet:{create:v=>v,absoluteFillObject:{}},BackHandler:{addEventListener:(_event,fn)=>{backs.push(fn);return{remove:()=>backs.push('removed')};}}},
@@ -70,13 +93,26 @@ function screenHarness(mode='record',options={}){
   '@/lib/plushie-touch-store':{usePlushieTouches:()=>({...state,scope}),touchSnapshot:()=>state,touchDraft:()=>null,touchRecording:()=>null,touchGuideSeen:()=>true,touchMessage:id=>state.ready.includes(id)?m:undefined,pinTouchMessage(){},markTouchPlayed:id=>{read.push(id);state.seen.push(id);},prepareTouchPage:async()=>{},prepareTouchMessage:options.prepare??(async()=>{}),
    refreshPlushieTouch:async()=>{},clearUnsubmittedTouchState(){},saveTouchRecording(){throw Error('unexpected checkpoint write');},saveTouchDraft(){throw Error('unexpected pre-Send draft write');},discardTouchRecording(){},discardTouchDraft(){discarded++;},queuePlushieTouch:(...args)=>{if(diskFail)throw Error('disk_full');writes.push(args);queued.push(args);return 'send-key';},recoverTouchJob:key=>state.jobs.find(j=>j.payload.key===key)?.payload.clip,discardBlockedTouchJob(){state.jobs=[];}},
   './burrow-back-button':{BurrowBackButton:'Back'},'./plushie-room-background':{PlushieRoomBackground:'Background'},'./plushie-touch-recording':{PlushieTouchRecording:'Recording'},
+  './squishy-toy-controls':{PendingSquishyToyControls:'PendingControls'},
   './plushie-touch-playback':{PlushieTouchPlayback:'Playback'},'./plushie-touch-toy':{PlushieTouchToy:'Toy'},'./plushie-touch-heart':{TouchHeartMeter:'Heart'},
   './touch-note-ui':{TouchNoteButton:'Action',TouchNoteDialog:'Dialog',TouchNoteIcon:'TouchIcon',TouchLoveFlavorIcon:'LoveFlavorIcon',touchNoteStyles:{}},'./burrow-image':{Image:'Image'},
  });
  const render=()=>tree=h.render(PlushieTouchScreen);render();render();
  const all=n=>Array.isArray(n)?n.flatMap(all):n&&typeof n==='object'?[n,...all(n.props?.children)]:[];
- return {render,guards,gestures,backs,writes,h,routes,queued,read,state,get discarded(){return discarded;},get tree(){return tree;},focus(value){focused=value;render();},app(value){for(const fn of appListeners)fn(value);},button:label=>all(tree).find(n=>n.props?.label===label||n.props?.accessibilityLabel===label),get recording(){return find(tree,'Recording').props;},fail:v=>diskFail=v,useAllowance(){meta.remaining=0;render();},revoke(){data={...data,partner:null};scope='';render();}};
+ return {render,guards,gestures,backs,writes,h,routes,queued,read,state,get discarded(){return discarded;},get tree(){return tree;},focus(value){focused=value;render();},app(value){for(const fn of appListeners)fn(value);},button:label=>all(tree).find(n=>n.props?.label===label||n.props?.accessibilityLabel===label),get recording(){return find(tree,'Recording').props;},fail:v=>diskFail=v,useAllowance(){meta.remaining=0;render();},revoke(){data={...data,partner:null};scope='';render();},
+  photo(id){data={...data,roomPhotos:id?[{id,ownerId:'A'}]:[]};render();}};
 }
+test('sender keeps the control layout while syncing, then mounts the recorder without leaving',()=>{
+ const q=screenHarness();
+ const meta=q.state.meta;q.state.meta=null;q.photo('local-upload');
+ assert.ok(find(q.tree,'PendingControls'));assert.equal(find(q.tree,'Recording'),undefined);
+ assert.match(JSON.stringify(q.tree),/photo is syncing/);
+ q.photo('uploaded');
+ assert.ok(find(q.tree,'PendingControls'));assert.match(JSON.stringify(q.tree),/Checking your allowance/);
+ q.state.meta=meta;q.render();
+ assert.equal(find(q.tree,'PendingControls'),undefined);assert.ok(q.recording);
+ assert.deepEqual(q.routes,[]);assert.deepEqual(q.writes,[]);q.h.unmount();
+});
 test('screen locks only started recording; completion stays in RAM and releases navigation without touching disk',()=>{
  const q=screenHarness(),record=q.recording;assert.equal(q.guards.at(-1),false);assert.equal(q.gestures.at(-1),true);
  record.onStatus({started:true,count:1,seconds:45});q.render();assert.equal(q.guards.at(-1),true);assert.equal(q.gestures.at(-1),false);assert.equal(q.backs.at(-1)(),true);
@@ -129,11 +165,30 @@ test('iPad/no-vibrator recipient can play animation, clear unread, Stop/Continue
  find(q.tree,'Playback').props.onFinish();q.render();q.button('Replay').props.onPress();q.render();assert.equal(find(q.tree,'Playback').props.paused,false);
  q.h.unmount();
 });
-test('read history preview has no unread banner; unopened history keeps it until explicit play',()=>{
- const read=screenHarness('history',{readAt:'2026-10-26T00:00:00Z'});read.button('Replay 1 touches').props.onPress();read.render();
- assert.ok(read.button('Feel Sam’s touch'));assert.ok(!JSON.stringify(read.tree).includes('You have an unread Touch Note'));assert.equal(read.read.length,0);read.h.unmount();
- const fresh=screenHarness('history');fresh.button('Replay 1 touches').props.onPress();fresh.render();
- assert.ok(JSON.stringify(fresh.tree).includes('You have an unread Touch Note'));assert.equal(fresh.read.length,0);fresh.h.unmount();
+test('history keeps the title and back button above both generations of scrollable notes',()=>{
+ for(const hasPlus of [true,false]){
+  const q=screenHarness('history',{meta:{hasPlus}});
+  const [header,list]=q.tree.props.children;
+  assert.ok(find(header,'Back'));
+  assert.equal(find(header,'Text').props.children,'Touch Note History');
+  assert.equal(list.type,'Scroll');
+  assert.ok(find(list,'NoteHistory'));
+  assert.doesNotMatch(JSON.stringify(list),/Touch Note History|stay on this device|saved in the cloud/);
+  assert.ok(q.button('Touch Note'));
+  q.h.unmount();
+ }
+});
+test('opening history routes to the exact recording without marking it read',()=>{
+ for(const readAt of [null,'2026-10-26T00:00:00Z']){
+  const q=screenHarness('history',{readAt});
+  q.button('Touch Note').props.onPress();
+  assert.equal(q.routes.length,1);
+  assert.equal(q.routes[0].params.mode,'heart-replay');
+  assert.equal(q.routes[0].params.source,'history');
+  assert.equal(q.routes[0].params.messageId,'msg');
+  assert.equal(q.read.length,0);
+  q.h.unmount();
+ }
 });
 
 test('a full 30-second recording publishes at most one progress tick per second and no checkpoints',()=>{

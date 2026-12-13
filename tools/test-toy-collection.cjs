@@ -4,7 +4,10 @@ const { load, hooks, deferred, flush, clock } = require('./lifecycle-test-utils.
 const fs=require('node:fs');
 const artFile='apps/mobile/src/lib/burrow-art-assets.ts';
 const artImports=Object.fromEntries([...fs.readFileSync(artFile,'utf8').matchAll(/require\((['"])(.*?)\1\)/g)].map(m=>[m[2],m[2]]));
-const artwork=load(artFile,artImports);
+const artwork=load(artFile,{...artImports,
+  './limited-shop-bundles/holiday-2026':{limitedShopBundle:{}},
+  './limited-shop-bundles/holiday-plushie-art':{holidayPlushieGeometry:()=>undefined},
+});
 const plain = value => JSON.parse(JSON.stringify(value));
 const jsx = (type, props) => ({ type, props });
 const toyPhotos=load('apps/mobile/src/lib/burrow-toy-photos.ts');
@@ -35,6 +38,17 @@ test('toy-only store excludes owned, missing art, placeholders, invalid slots, a
   const data=snapshot();data.catalog.push(item('bad-art',999),item('reward',5,{price:null}),
     item('fake',6,{is_placeholder:true}),item('lamp',7,{category:'lamps'}),item('wrong-slot',8,{metadata:{slot:'table'}}));
   assert.deepEqual(plain(model.toyShopItems(data).map(x=>x.stable_id)),['blue','plus']);
+});
+test('Santa and Reindeer are holiday offers and remain equippable from the owner’s collection',()=>{
+  const data=snapshot();
+  for(const theme of ['red-gold','gingerbread']){
+    const id='limited:holiday26-'+theme+':couple_doll';
+    data.catalog.push(item(id,1,{asset:{sha256:'a'.repeat(64),width:100,height:100,bounds:[0,0,100,100]}}));
+    assert.ok(model.toyCatalog(data).some(row=>row.stable_id===id));
+    assert.ok(!model.toyShopItems(data).some(row=>row.stable_id===id));
+    data.inventory.push({owner_id:'A',item_id:id,source:'gift'});
+    assert.equal(model.toyRoomLoadout(data,id).couple_doll,id);
+  }
 });
 test('switching keeps wallpaper/table, excludes outfits and rejects partner-owned or unowned toys',()=>{
   assert.deepEqual(plain(model.toyRoomLoadout(snapshot(),'bunny')),{couple_doll:'bunny',table:'table',wallpaper:'wallpaper'});

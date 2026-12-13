@@ -84,6 +84,8 @@ test('gift collection opens the 15-category grid; unknown categories never downl
   const gifts=content.flatMap(c=>c.gifts.map(g=>({stable_id:g.id,title:g.name,tags:['adventure_v2_gift'],metadata:{giftCategory:g.category}})));
   const data={catalog:gifts,inventory:[],adventureCollection:{displays:[]}};
   const {AdventureGiftCollection}=load('apps/mobile/src/components/burrow/adventure-gift-collection.tsx',{
+    '@expo/vector-icons':{Feather:'Feather'},'@/components/ui/screen-overlay':{ScreenOverlay:'Modal'},
+    '../../../assets/burrow-webp/surprise-room/how.webp':'how.webp',
     '@react-navigation/native':{usePreventRemove(){}},'@/lib/use-page-back-gesture':{usePageBackGesture(){}},
     './burrow-back-button':{BurrowBackButton:'Button'},
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':native,'./burrow-image':{Image:'Image'},
@@ -95,6 +97,7 @@ test('gift collection opens the 15-category grid; unknown categories never downl
   const tree=nodes(h.render(()=>AdventureGiftCollection({data,ownerId:'me',onBack(){},onOpenCategory(){}}))),list=tree.find(n=>n.type==='List');
   assert.equal(list.props.data.length,15);assert.equal(list.props.numColumns,3);assert.equal(list.props.windowSize,5);
   const unknown=nodes(list.props.renderItem({item:list.props.data[0]}));assert.equal(unknown.some(n=>n.type==='Image'),false);assert.deepEqual(resolved,[]);
-  assert.equal(tree.filter(n=>n.type==='Button').length,1);
+  assert.equal(tree.filter(n=>n.type==='Button'&&n.props.accessibilityLabel==='Back to Home').length,1);
+  assert.equal(tree.filter(n=>n.type==='Button'&&n.props.accessibilityLabel==='How to collect gifts').length,1);
   h.unmount();
 });

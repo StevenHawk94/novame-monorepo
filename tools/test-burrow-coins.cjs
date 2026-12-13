@@ -16,7 +16,11 @@ const load=(file,imports={},globals={})=>baseLoad(file,{
 const walletReceipts=[];
 const a='00000000-0000-0000-0000-000000000001',b='00000000-0000-0000-0000-000000000002';
 const tx={productId:'burrow.coin.200',type:'Consumable',bundleId:'com.novame.app',appAccountToken:a,quantity:1,transactionId:'1000000001',signedDate:Date.now(),environment:'Sandbox'};
-function server(extra={}) {return load('apps/api/src/lib/burrow-coins.mjs',{'node:crypto':crypto,'./apple-store-state.mjs':{verifyAppleTransaction:async()=>tx,currentAppleTransaction:async v=>v},'google-auth-library':{GoogleAuth:class{async getAccessToken(){return 'access';}}}},{process:{env:{BURROW_IAP_ENVIRONMENT:'sandbox',GOOGLE_PLAY_SA_EMAIL:'service',GOOGLE_PLAY_SA_PRIVATE_KEY:'key'}},AbortSignal,...extra});}
+function server(extra={}) {
+ const globals={process:{env:{BURROW_IAP_ENVIRONMENT:'sandbox',GOOGLE_PLAY_SA_EMAIL:'service',GOOGLE_PLAY_SA_PRIVATE_KEY:'key'}},AbortSignal,...extra};
+ const {requireSandboxStoreEnvironment}=load('apps/api/src/lib/apple-store-state.mjs',{'@apple/app-store-server-library':{AppStoreServerAPIClient:class{}}},globals);
+ return load('apps/api/src/lib/burrow-coins.mjs',{'node:crypto':crypto,'./apple-store-state.mjs':{verifyAppleTransaction:async()=>tx,currentAppleTransaction:async v=>v,requireSandboxStoreEnvironment},'google-auth-library':{GoogleAuth:class{async getAccessToken(){return 'access';}}}},globals);
+}
 const google=()=>({productLineItem:[{productId:'burrow.coin.200',productOfferDetails:{quantity:2,refundableQuantity:1,consumptionState:'CONSUMPTION_STATE_YET_TO_BE_CONSUMED'}}],purchaseStateContext:{purchaseState:'PURCHASED'},obfuscatedExternalProfileId:a,obfuscatedExternalAccountId:crypto.createHash('sha256').update(`novame:${a}`).digest('hex'),testPurchaseContext:{fopType:'TEST'}});
 test('Apple trusts verified quantity/product/account/environment, never caller amounts',()=>{
   const m=server();const args=m.appleCoin(tx,a);assert.equal(args.p_quantity,1);assert.equal(args.p_refunded,0);
@@ -38,6 +42,16 @@ test('receipt environment is store-authoritative; unknown environments fail clos
   const m=server({process:{env:{}}});assert.equal(m.appleCoin(tx,a).p_environment,'sandbox');
   assert.equal(m.appleCoin({...tx,environment:'Production'},a).p_environment,'production');
   assert.throws(()=>m.appleCoin({...tx,environment:'Unknown'},a),/store_environment_mismatch/);
+});
+test('sandbox-only QA credits store-verified test coins without allowing production coins or consume jobs',async()=>{
+  const m=server({process:{env:{BURROW_STORE_SANDBOX_ONLY:'true'}}});
+  const calls=[];
+  const db={rpc:async(name,args)=>{calls.push([name,args]);return{data:{delta:200}};}};
+  const purchase=m.googleCoin(google(),'token',a,'burrow.coin.200');
+  await assert.rejects(m.applyCoin(db,{...purchase,p_environment:'production'},false,{token:'token',consume:true}),/store_environment_mismatch/);
+  assert.equal(calls.length,0);
+  assert.equal((await m.applyCoin(db,purchase,false,{token:'token',consume:true})).delta,200);
+  assert.equal(calls[0][1].p_args.p_environment,'sandbox');
 });
 test('verified sandbox admission always uses the protected database domain, without a tester allowlist',async()=>{
   const enabled=server();
@@ -75,9 +89,11 @@ test('verify endpoint authenticates, validates product and ignores client amount
   assert.equal(args[2],a);assert.equal(args.length,4);
 });
 function mobile(platform='ios',extra={}){
-  const time=clock(),calls=[],readinessCalls=[],signals=[],gate=deferred();let auth=extra.withoutSession?null:a,identity,epoch=0,sessionReads=0;
-  const m=load('apps/mobile/src/lib/carrot-iap.ts',{'react':{useSyncExternalStore:(_,get)=>get()},'react-native':{Platform:{OS:platform}},'expo-crypto':{CryptoDigestAlgorithm:{SHA256:'sha256'},digestStringAsync:async(_,v)=>crypto.createHash('sha256').update(v).digest('hex')},'expo-iap':{ErrorCode:{UserCancelled:'cancelled'},requestPurchase:async body=>{calls.push(['request',body]);if(extra.requestError)throw extra.requestError;},fetchProducts:async()=>[],finishTransaction:async()=>{calls.push(['finish']);if(extra.finishError)throw extra.finishError;}},'./async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},time.globals),'./supabase':{supabase:{auth:{getSession:async()=>{sessionReads++;return {data:{session:auth?{user:{id:auth}}:null}};}}}},'./api':{apiClient:{get:async(_path,{signal})=>{readinessCalls.push(epoch);signals.push(signal);return extra.readiness?extra.readiness():{available:!extra.disabled,environment:extra.environment};},post:async()=>{calls.push(['verify']);return extra.pending?gate.promise:{success:!extra.fail,environment:extra.environment,balance:extra.balance};}}},'./burrow-store':{refreshBurrow:async()=>calls.push(['refresh'])},'./session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>auth,subscribeSessionIdentity:fn=>{identity=fn;}}},time.globals);
-  return {m,calls,readinessCalls,signals,gate,time,sessionReads:()=>sessionReads,switchUser:()=>{auth=b;epoch++;identity();}};
+  const time=clock(),calls=[],readinessCalls=[],signals=[],gate=deferred();let auth=extra.withoutSession?null:a,identity,epoch=0;
+  const m=load('apps/mobile/src/lib/carrot-iap.ts',{'./coin-storekit':{iosCoinStore:extra.nativeStore??null},'./storefront-state':{storeFront:{read:()=>extra.storefront}},'react':{useSyncExternalStore:(_,get)=>get()},'react-native':{Platform:{OS:platform}},'expo-crypto':{CryptoDigestAlgorithm:{SHA256:'sha256'},digestStringAsync:async(_,v)=>crypto.createHash('sha256').update(v).digest('hex')},'expo-iap':{ErrorCode:{UserCancelled:'cancelled'},requestPurchase:async body=>{calls.push(['request',body]);if(extra.requestError)throw extra.requestError;return extra.purchaseResult;},fetchProducts:async()=>[],finishTransaction:async()=>{calls.push(['finish']);if(extra.finishError)throw extra.finishError;}},'./async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},time.globals),'./api':{apiClient:{get:async(path,{signal})=>{assert.match(path,/mode=sale/);readinessCalls.push(epoch);signals.push(signal);return extra.readiness?extra.readiness():{available:!extra.disabled,environment:extra.environment};},post:async()=>{calls.push(['verify']);if(extra.verifyError)throw extra.verifyError;return extra.pending?gate.promise:{success:!extra.fail,environment:extra.environment,balance:extra.balance};}}},'./burrow-store':{refreshBurrow:async()=>calls.push(['refresh'])},'./session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>auth,subscribeSessionIdentity:fn=>{identity=fn;}}},time.globals);
+  const warm = async () => { m.prewarmCarrotPurchase(); await flush(); };
+  const buy = async (...args) => { await warm(); return m.purchaseCarrots(...args); };
+  return {m,calls,readinessCalls,signals,gate,time,warm,buy,switchUser:()=>{auth=b;epoch++;identity();}};
 }
 test('mobile consumable finishes only after successful server credit',async()=>{
   const h=mobile();await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'jws',purchaseState:'purchased'});
@@ -112,7 +128,7 @@ test('verified purchase immediately updates versioned Home wallet without waitin
 test('same consumable can open another checkout after the previous transaction completes',async()=>{
   const h=mobile();
   for(const token of ['first','second']){
-    await h.m.purchaseCarrots('burrow.coin.200');
+    await h.buy('burrow.coin.200');
     await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:token,purchaseState:'purchased'});
     assert.equal(h.m.coinPurchaseBusy(),false);
   }
@@ -189,9 +205,9 @@ test('duplicate listeners share one verification and one finish operation',async
   assert.equal(h.calls.filter(x=>x[0]==='verify').length,1);assert.equal(h.calls.filter(x=>x[0]==='finish').length,1);
 });
 test('request binds both stores to signed-in identity and cancellation clears busy state',async()=>{
-  const h=mobile();await h.m.purchaseCarrots('burrow.coin.200');const request=h.calls[0][1];
+  const h=mobile();await h.buy('burrow.coin.200');const request=h.calls[0][1];
   assert.equal(request.type,'in-app');assert.equal(request.request.apple.appAccountToken,a);
-  const android=mobile('android');await android.m.purchaseCarrots('burrow.coin.200');
+  const android=mobile('android');await android.buy('burrow.coin.200');
   const google=android.calls[0][1].request.google;
   assert.equal(google.obfuscatedProfileId,a);
   assert.equal(google.obfuscatedAccountId,crypto.createHash('sha256').update('novame:'+a).digest('hex'));
@@ -200,13 +216,13 @@ test('request binds both stores to signed-in identity and cancellation clears bu
 });
 test('direct native cancellation is silent, releases checkout and allows another purchase',async()=>{
  const h=mobile('ios',{requestError:{code:'cancelled'}});
- await h.m.purchaseCarrots('burrow.coin.200');assert.equal(h.m.coinPurchaseBusy(),false);
+ await h.buy('burrow.coin.200');assert.equal(h.m.coinPurchaseBusy(),false);
  assert.equal(h.m.useCarrotPurchase().message,null);assert.equal(h.m.useCarrotPurchase().status,'idle');
- await h.m.purchaseCarrots('burrow.coin.400');assert.equal(h.calls.filter(x=>x[0]==='request').length,2);
+ await h.buy('burrow.coin.400');assert.equal(h.calls.filter(x=>x[0]==='request').length,2);
 });
 test('an unknown store handoff error is unconfirmed, not an unpaid failure; late errors cannot downgrade committed success',async()=>{
  const h=mobile('ios',{requestError:Error('connection closed')});
- await h.m.purchaseCarrots('burrow.coin.200');
+ await h.buy('burrow.coin.200');
  assert.equal(h.m.useCarrotPurchase().status,'unconfirmed');assert.equal(h.m.coinPurchaseBusy(),false);
  await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'confirmed'});
  assert.equal(h.m.useCarrotPurchase().status,'success');
@@ -221,115 +237,154 @@ test('committed credit remains success when native finishing fails; replay uses 
  assert.equal(await h.m.handleCarrotPurchase(purchase),true);
  assert.equal(h.m.useCarrotPurchase().status,'success');
 });
-test('disabled server cannot open store checkout; account switch during readiness cancels checkout',async()=>{
-  const h=mobile('ios',{disabled:true});await assert.rejects(h.m.purchaseCarrots('burrow.coin.200'),{message:'Coin purchases are temporarily unavailable. Please try again later.'});assert.equal(h.calls.length,0);
-  const next=mobile(),purchase=next.m.purchaseCarrots('burrow.coin.200');next.switchUser();await assert.rejects(purchase,/account changed/);assert.equal(next.calls.length,0);
-});
-test('missing internal session uses reconnect copy without starting payment or requesting manual sign-in',async()=>{
-  const h=mobile('ios',{withoutSession:true});
-  await assert.rejects(h.m.purchaseCarrots('burrow.coin.200'),{message:'We couldn’t reconnect to your account. Please try again.'});
-  assert.equal(h.calls.length,0);assert.equal(h.m.coinPurchaseBusy(),false);
-});
-test('mobile environment-conflict responses block checkout before the native payment sheet',async()=>{
-  const source=require('node:fs').readFileSync(require('node:path').join(__dirname,'../apps/mobile/src/lib/carrot-iap.ts'),'utf8');
-  for(const reason of ['sandbox_account_conflict','production_account_conflict']) {
-    assert.ok(source.indexOf(`ready.reason==='${reason}'`)<source.indexOf('await requestPurchase('));
-  }
+test('disabled sales and missing identities fail before StoreKit',async()=>{
+  const denied=mobile('ios',{disabled:true});
+  await denied.warm();
+  await assert.rejects(denied.m.purchaseCarrots('burrow.coin.200'),/temporarily unavailable/);
+  assert.equal(denied.calls.length,0);
+  const guest=mobile('ios',{withoutSession:true});
+  await assert.rejects(guest.m.purchaseCarrots('burrow.coin.200'),/reconnect to your account/);
+  assert.equal(guest.calls.length,0);
 });
 test('rapid double tap opens only one checkout',async()=>{
-  const h=mobile();await Promise.allSettled([h.m.purchaseCarrots('burrow.coin.200'),h.m.purchaseCarrots('burrow.coin.200')]);
-  assert.equal(h.calls.filter(x=>x[0]==='request').length,1);h.time.advance(120000);assert.equal(h.m.coinPurchaseBusy(),false);
-});
-test('shop prewarm removes the authenticated round trip from a recent checkout and coalesces in-flight checks',async()=>{
-  const ready=deferred(),h=mobile('ios',{readiness:()=>ready.promise});
-  h.m.prewarmCarrotPurchase();h.m.prewarmCarrotPurchase();assert.equal(h.readinessCalls.length,1);
-  assert.equal(h.m.coinPurchaseBusy(),false,'warmup does not lock or show checkout');
-  const purchase=h.m.purchaseCarrots('burrow.coin.200');assert.equal(h.m.coinPurchaseBusy(),true);
-  assert.equal(h.readinessCalls.length,1,'tap joins unfinished warmup');assert.equal(h.calls.length,0);
-  ready.resolve({available:true,environment:'production',wallet:'room'});await purchase;
+  const h=mobile();await h.warm();
+  await Promise.allSettled([h.m.purchaseCarrots('burrow.coin.200'),h.m.purchaseCarrots('burrow.coin.200')]);
   assert.equal(h.calls.filter(x=>x[0]==='request').length,1);
-  h.m.handleCarrotError({code:'cancelled',productId:'burrow.coin.200'});
-  h.m.prewarmCarrotPurchase();await flush();assert.equal(h.readinessCalls.length,1,'cancellation preserves authenticated readiness');
-  await h.m.purchaseCarrots('burrow.coin.400');assert.equal(h.readinessCalls.length,1,'recent authenticated success reused across packs');
-  assert.equal(h.sessionReads(),1,'the second checkout also reuses the observed account');
+  h.time.advance(120000);assert.equal(h.m.coinPurchaseBusy(),false);
 });
-test('visible shop refresh allows immediate handoff on the still-valid result, then honors a denial', async () => {
-  const refreshing=deferred();
-  let calls=0;
+test('a cold tap shares the background check, unlocks at four seconds and never opens later',async()=>{
+  const ready=deferred(),h=mobile('ios',{readiness:()=>ready.promise});
+  h.m.prewarmCarrotPurchase();h.m.prewarmCarrotPurchase();
+  assert.equal(h.readinessCalls.length,1);
+  const wait = assert.rejects(h.m.purchaseCarrots('burrow.coin.200'),/taking longer than expected/);
+  h.time.advance(3999); await flush();
+  assert.equal(h.m.coinPurchaseBusy(),true);
+  h.time.advance(1); await wait;
+  assert.equal(h.m.coinPurchaseBusy(),false);
+  assert.equal(h.calls.length,0);
+  ready.resolve({available:true});await flush();
+  assert.equal(h.calls.length,0);
+  await h.m.purchaseCarrots('burrow.coin.200');
+  h.m.handleCarrotError({code:'cancelled',productId:'burrow.coin.200'});
+  await h.m.purchaseCarrots('burrow.coin.400');
+  assert.equal(h.readinessCalls.length,1);
+  assert.deepEqual(h.calls.map(([step])=>step),['request','request']);
+});
+test('sales, quote and native product share one four-second deadline; late product only helps a new tap',async()=>{
+  const sales=deferred(), quote=deferred(), native=deferred(), opens=[];
+  const storefront={id:'USA'};
+  const h=mobile('ios',{readiness:()=>sales.promise,storefront,nativeStore:{
+    prepare:()=>native.promise,
+    purchase:async id=>{opens.push(id);return {state:'cancelled'};},
+  }});
+  const id='burrow.coin.1000';
+  const prepare=()=>quote.promise;
+  const first=assert.rejects(h.m.purchaseCarrots(id,()=>true,prepare),/taking longer than expected/);
+  h.time.advance(1800);sales.resolve({available:true});await flush();
+  h.time.advance(1900);quote.resolve({storefront,isCurrent:()=>true});await flush();
+  h.time.advance(300);await first;
+  assert.equal(h.m.coinPurchaseBusy(),false);
+  native.resolve({[id]:'$9.99'});await flush();
+  assert.deepEqual(opens,[]);
+  await h.m.purchaseCarrots(id,()=>true,prepare);
+  assert.deepEqual(opens,[id]);
+  assert.equal(h.readinessCalls.length,1);
+});
+test('every pack hands off once when cold preparation completes within budget',async()=>{
+  for(const platform of ['ios','android'])for(const amount of [200,400,1000]){
+    const sales=deferred(), quote=deferred();
+    const storefront={id:'USA'},id='burrow.coin.'+amount;
+    const h=mobile(platform,{readiness:()=>sales.promise,storefront,requestError:{code:'cancelled'}});
+    const first=h.m.purchaseCarrots(id,()=>true,()=>quote.promise);
+    h.time.advance(2500);quote.resolve({storefront,isCurrent:()=>true});await flush();
+    assert.equal(h.calls.length,0);
+    h.time.advance(1200);sales.resolve({available:true});await first;
+    const request=h.calls[0][1].request;
+    assert.equal(request.apple?.sku??request.google.skus[0],id);
+    assert.equal(h.m.useCarrotPurchase().status,'idle');
+    assert.equal(h.calls.length,1);
+  }
+});
+test('a changed storefront or quote before native handoff prevents checkout',async()=>{
+  for(const changed of ['storefront','quote']){
+    const native=deferred(), opens=[];
+    const storefront={id:'USA'}, id='burrow.coin.400';
+    const options={storefront,nativeStore:{prepare:()=>native.promise,purchase:()=>opens.push(id)}};
+    const h=mobile('ios',options);
+    let current=true;
+    const buying=assert.rejects(h.m.purchaseCarrots(id,()=>true,async()=>({storefront,isCurrent:()=>current})),/price changed/);
+    await flush();
+    if(changed==='storefront')options.storefront={id:'GBR'};
+    else current=false;
+    native.resolve({[id]:'$4.99'});await buying;
+    assert.deepEqual(opens,[]);
+  }
+});
+test('an in-flight sales refresh leaves the valid sale usable and a subsequent denial stops purchases', async () => {
+  const refreshing=deferred();let calls=0;
   const h=mobile('ios',{readiness:()=>++calls===1?{available:true}:refreshing.promise});
-  h.m.prewarmCarrotPurchase();await flush();
-  h.time.advance(20_000);
-  h.m.prewarmCarrotPurchase();
+  await h.warm();h.time.advance(20_000);h.m.prewarmCarrotPurchase();
   assert.equal(h.readinessCalls.length,2);
   await h.m.purchaseCarrots('burrow.coin.1000');
-  assert.equal(h.calls.length,1,'StoreKit can open while refresh is still pending');
-  assert.equal(h.sessionReads(),0);
   h.m.handleCarrotError({code:'cancelled',productId:'burrow.coin.1000'});
   refreshing.resolve({available:false});await flush();
   await assert.rejects(h.m.purchaseCarrots('burrow.coin.200'),/temporarily unavailable/);
   assert.equal(h.calls.length,1);
 });
-test('a timed-out preflight can be retried and its late response cannot authorize a purchase', async () => {
-  const slow=deferred();
-  let calls=0;
-  const h=mobile('ios',{readiness:()=>++calls===1?slow.promise:{available:true}});
-  const checkout=h.m.purchaseCarrots('burrow.coin.200');
-  const rejected=assert.rejects(checkout,/temporarily unavailable/);
-  h.time.advance(2500);await rejected;
+test('a stalled background check is aborted and an expired or previous account result cannot authorize checkout', async () => {
+  const slow=deferred();let calls=0;
+  const h=mobile('ios',{readiness:()=>++calls===1?slow.promise:{available:true},requestError:{code:'cancelled'}});
+  h.m.prewarmCarrotPurchase();h.time.advance(10_000);await flush();
   assert.equal(h.signals[0].aborted,true);
-  assert.equal(h.m.coinPurchaseBusy(),false);
-  assert.equal(h.calls.length,0);
   slow.resolve({available:true});await flush();
-  await h.m.purchaseCarrots('burrow.coin.200');
-  assert.equal(h.readinessCalls.length,2);
-  assert.equal(h.calls.length,1);
-});
-test('closing during preparation does not open a late native payment window', async () => {
-  const ready=deferred(),h=mobile('ios',{readiness:()=>ready.promise});
-  let open=true;
-  const checkout=h.m.purchaseCarrots('burrow.coin.400',()=>open);
-  open=false;
-  ready.resolve({available:true});
-  await checkout;
+  assert.equal(h.m.coinSalesStatus(),'preparing');
   assert.equal(h.calls.length,0);
-  assert.equal(h.m.coinPurchaseBusy(),false);
-  await h.m.purchaseCarrots('burrow.coin.400');
-  assert.equal(h.readinessCalls.length,1);
-  assert.equal(h.calls.length,1);
+  await h.m.purchaseCarrots('burrow.coin.1000');
+  assert.equal(h.m.coinSalesStatus(),'ready');
+  h.time.advance(30_000);
+  assert.equal(h.m.coinSalesStatus(),'preparing');
+  h.switchUser();assert.equal(h.m.coinSalesStatus(),'preparing');
+  await flush();assert.equal(h.m.coinSalesStatus(),'preparing');
+  await h.buy('burrow.coin.1000');
+  assert.equal(h.calls.length,2);
 });
-test('readiness is memory-only, expires after 30 seconds, fails closed and discards old-account responses',async()=>{
-  const h=mobile();h.m.prewarmCarrotPurchase();await flush();h.time.advance(30000);
-  await h.m.purchaseCarrots('burrow.coin.200');assert.equal(h.readinessCalls.length,2,'expired success rechecked');
-  const denied=mobile('ios',{disabled:true});denied.m.prewarmCarrotPurchase();await flush();
-  await assert.rejects(denied.m.purchaseCarrots('burrow.coin.200'),{message:'Coin purchases are temporarily unavailable. Please try again later.'});
-  assert.equal(denied.readinessCalls.length,2,'failed availability cannot be reused');assert.equal(denied.calls.length,0);
-  const first=deferred(),second=deferred();let count=0;
-  const swapped=mobile('ios',{readiness:()=>++count===1?first.promise:second.promise});
-  swapped.m.prewarmCarrotPurchase();swapped.switchUser();swapped.m.prewarmCarrotPurchase();
-  first.resolve({available:true,environment:'production'});await flush();
-  const purchase=swapped.m.purchaseCarrots('burrow.coin.200');await flush();assert.equal(swapped.calls.length,0);
-  second.resolve({available:false,reason:'sandbox_account_conflict'});
-  await assert.rejects(purchase,/separate live account/);assert.equal(swapped.calls.length,0);
-  assert.equal(swapped.m.coinPurchaseBusy(),false);
+test('an empty manual lookup clears only the same unresolved checkout', async () => {
+  const h=mobile('ios',{requestError:Error('connection closed')});
+  await h.buy('burrow.coin.200');
+  const unresolved=h.m.useCarrotPurchase();
+  h.m.clearMissingCoinPurchase(unresolved);
+  assert.equal(h.m.useCarrotPurchase().status,'idle');
+  await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'late-paid'});
+  h.m.clearMissingCoinPurchase(unresolved);
+  assert.equal(h.m.useCarrotPurchase().status,'success');
 });
-test('subscription checkout acquiring ownership during coin readiness blocks coin sheet',async()=>{
-  const h=mobile();let busy=false;h.m.setSubscriptionPurchaseGuard(()=>busy);
-  const pending=h.m.purchaseCarrots('burrow.coin.200');busy=true;
-  await assert.rejects(pending,/subscription purchase first/);assert.equal(h.calls.length,0);
-  assert.equal(h.m.coinPurchaseBusy(),false);
-  await assert.rejects(h.m.purchaseCarrots('burrow.coin.400'),/subscription purchase first/);
+test('closing or a competing subscription during native preparation cannot open a late payment window', async () => {
+  for(const exit of ['close','identity','subscription']){
+    const native=deferred(), requests=[];
+    const h=mobile('ios',{storefront:{id:'USA'},nativeStore:{prepare:()=>native.promise,purchase:()=>requests.push('open')}});
+    await h.warm();let open=true,busy=false;
+    h.m.setSubscriptionPurchaseGuard(()=>busy);
+    const purchase=h.m.purchaseCarrots('burrow.coin.400',()=>open);
+    const result=exit==='close'?purchase:assert.rejects(purchase,exit==='identity'?/account changed/:/subscription purchase first/);
+    if(exit==='close')open=false;
+    else if(exit==='identity')h.switchUser();
+    else busy=true;
+    native.resolve({'burrow.coin.400':'$4.99'});
+    await result;
+    assert.deepEqual(requests,[]);assert.equal(h.m.coinPurchaseBusy(),false);
+  }
 });
 test('late verification failure from old identity cannot clear a new account checkout',async()=>{
   const h=mobile('ios',{pending:true});
   const old=h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'old'});
-  await flush();assert.ok(h.calls.some(x=>x[0]==='verify'));h.switchUser();await h.m.purchaseCarrots('burrow.coin.400');
+  await flush();assert.ok(h.calls.some(x=>x[0]==='verify'));h.switchUser();await h.buy('burrow.coin.400');
   h.gate.reject(Error('old request failed'));await old;
   assert.equal(h.m.coinPurchaseBusy(),true);assert.equal(h.m.useCarrotPurchase().message,'Waiting for the store…');
 });
 test('late same-account verification cannot clear a newer checkout; subscription errors are not swallowed',async()=>{
   const h=mobile('ios',{pending:true});
   const old=h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'old'});
-  await flush();assert.ok(h.calls.some(x=>x[0]==='verify'));await h.m.purchaseCarrots('burrow.coin.400');
+  await flush();assert.ok(h.calls.some(x=>x[0]==='verify'));await h.buy('burrow.coin.400');
   assert.equal(h.m.handleCarrotError({productId:'novame.plus.monthly',code:'failed'}),false);
   h.gate.resolve({success:true});await old;
   assert.equal(h.m.coinPurchaseBusy(),true);assert.equal(h.m.useCarrotPurchase().message,'Waiting for the store…');
@@ -346,4 +401,130 @@ test('Apple coin webhook verifies inner transaction before credit',async()=>{
   const route=load('apps/api/src/app/api/webhooks/apple/route.js',{'@supabase/supabase-js':{createClient:()=>({})},'@/lib/store-subscription-state.mjs':{},'@/lib/apple-store-state.mjs':{verifyAppleNotification:async()=>{calls.push('outer');return {notificationType:'REFUND',signedDate:tx.signedDate,data:{bundleId:'com.novame.app',signedTransactionInfo:'inner'}};},verifyAppleTransaction:async()=>{calls.push('inner');return tx;}},'@/lib/burrow-coins.mjs':{coinProduct:id=>id==='burrow.coin.200',appleCoin:()=>({}),applyCoin:async()=>calls.push('credit')}},{process:{env:{}},Buffer,Response});
   const result=await route.POST(new Request('https://test.invalid',{method:'POST',body:JSON.stringify({signedPayload:'outer'})}));
   assert.equal(result.status,200);assert.deepEqual(calls,['outer','inner','credit']);
+});
+
+test('the iOS direct result can recover a missing listener event for every coin SKU without crediting twice', async () => {
+ for(const amount of [200,400,1000]){
+  const productId='burrow.coin.'+amount;
+  const purchase={id:'coin-'+amount,productId,purchaseToken:'signed-'+amount,purchaseState:'purchased'};
+  const h=mobile('ios',{purchaseResult:purchase,pending:true});
+  await h.buy(productId);
+  const listener=h.m.handleCarrotPurchase(purchase);
+  h.gate.resolve({success:true});
+  assert.equal(await listener,true);
+  assert.equal(h.calls.filter(x=>x[0]==='verify').length,1);
+  assert.equal(h.calls.filter(x=>x[0]==='finish').length,1);
+  assert.equal(h.m.useCarrotPurchase().status,'success');
+ }
+});
+
+test('an explicit account or store-environment rejection exits the pending state without finishing the receipt', async () => {
+ for(const code of ['purchase_account_conflict','sandbox_account_conflict','production_account_conflict']){
+  const h=mobile('ios',{verifyError:{status:409,body:{error:code}}});
+  await h.buy('burrow.coin.200');
+  assert.equal(await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'unclaimed'}),false);
+  assert.equal(h.m.useCarrotPurchase().status,'failed');
+  assert.equal(h.m.coinPurchaseBusy(),false);
+  assert.equal(h.calls.some(([step])=>step==='finish'),false);
+ }
+});
+test('an iOS receipt explicitly belonging to another account cannot interrupt new checkout or reach verification', async () => {
+ const h=mobile();
+ await h.buy('burrow.coin.200');
+ assert.equal(await h.m.handleCarrotPurchase({productId:'burrow.coin.200',purchaseToken:'old',appAccountToken:'other'}),false);
+ assert.equal(h.m.coinPurchaseBusy(),true);
+ assert.equal(h.calls.some(([step])=>step==='verify'||step==='finish'),false);
+});
+
+test('the native iOS presenter starts all three warmed packs immediately, without a second StoreKit request', async () => {
+ for(const amount of [200,400,1000]){
+  const sku='burrow.coin.'+amount, sheet=deferred(), calls=[];
+  const h=mobile('ios',{storefront:{id:'USA'},nativeStore:{
+   prepare:async region=>{assert.equal(region,'USA');return {[sku]:'$2.99'};},
+   purchase:(id,user,region)=>{calls.push({id,user,region});return sheet.promise;},
+  }});
+  h.m.prewarmCarrotPurchase();await flush();
+  const purchase=h.m.purchaseCarrots(sku);await flush();
+  assert.deepEqual(calls,[{id:sku,user:a,region:'USA'}]);
+  assert.equal(h.readinessCalls.length,1);
+  assert.equal(h.calls.some(([step])=>step==='request'),false);
+  h.time.advance(3000);
+  assert.equal(h.m.useCarrotPurchase().waitingForStore,true);
+  assert.equal(h.m.coinPurchaseBusy(),true,'waiting for the system does not authorize a second purchase');
+  await assert.rejects(h.m.purchaseCarrots(sku),/already in progress/);
+  sheet.resolve({state:'cancelled'});await purchase;
+  assert.equal(h.m.useCarrotPurchase().status,'idle');
+  assert.equal(h.m.useCarrotPurchase().waitingForStore,false);
+ }
+});
+test('the active native StoreKit receipt still uses the signed, idempotent server settlement',async()=>{
+ const sku='burrow.coin.1000';
+ const h=mobile('ios',{storefront:{id:'USA'},nativeStore:{
+  prepare:async()=>({[sku]:'$9.99'}),
+  purchase:async()=>({state:'purchased',purchase:{productId:sku,purchaseToken:'apple-signed',appAccountToken:a}}),
+ }});
+ await h.buy(sku);await flush();
+ assert.deepEqual(h.calls.map(([step])=>step),['verify','refresh','finish']);
+ assert.equal(h.m.useCarrotPurchase().status,'success');
+});
+
+test('lightweight sales status uses only authenticated platform config and the global switch', async () => {
+  const calls = [];
+  const env = {BURROW_COIN_PURCHASES_ENABLED:'true', BURROW_COIN_PURCHASE_PLATFORMS:'ios',
+    APPLE_APP_ID:'1', APPLE_IAP_PRIVATE_KEY:'key', APPLE_IAP_KEY_ID:'id', APPLE_IAP_ISSUER_ID:'issuer'};
+  let user = a, switchEnabled = true;
+  const route = load('apps/api/src/app/api/vnext/coins/verify/route.js', {
+    'next/server':{NextResponse:{json:(body,options)=>({body,...options})}},
+    '@/lib/app-major-update':{
+      authenticatedUserId:async()=>user,
+      appMajorUpdateServiceClient:()=>({
+        from(){assert.fail('sales status must not query the ledger');},
+        rpc(){assert.fail('sales status must not read the economic domain');},
+      }),
+      majorUpdateEnabled:async()=>{calls.push('switch');return switchEnabled;},
+    },
+    '@/lib/security-boundary':{securityRateLimit(){assert.fail('sales status must not run account/IP rate-limit RPCs');}},
+    '@/lib/burrow-coins.mjs':{},
+  }, {process:{env},URL});
+  const read = platform => route.GET(new Request('https://test.invalid?mode=sale&platform='+platform));
+  assert.equal((await read('ios')).body.available,true);
+  assert.equal((await read('android')).body.available,false);
+  assert.deepEqual(calls,['switch']);
+  switchEnabled=false;
+  assert.equal((await read('ios')).body.available,false);
+  user=null;
+  assert.equal((await read('ios')).status,401);
+});
+
+test('direct coin receipt with a different owner exits confirmation without verifying or finishing', async () => {
+  const sku = 'burrow.coin.200';
+  const h = mobile('ios',{storefront:{id:'USA'},nativeStore:{
+    prepare:async()=>({[sku]:'$2.99'}),
+    purchase:async()=>({state:'purchased',purchase:{productId:sku,purchaseToken:'signed',appAccountToken:b}}),
+  }});
+  await h.buy(sku);await flush();
+  assert.equal(h.m.coinPurchaseBusy(),false);
+  assert.equal(h.m.useCarrotPurchase().status,'failed');
+  assert.match(h.m.useCarrotPurchase().message,/different account/);
+  assert.deepEqual(h.calls,[]);
+});
+
+test('a signed coin receipt with a stalled verifier exposes recovery without cancelling settlement', async () => {
+  const sku = 'burrow.coin.400';
+  const receipt = {productId:sku,purchaseToken:'signed',appAccountToken:a};
+  const h = mobile('ios',{pending:true,storefront:{id:'USA'},nativeStore:{
+    prepare:async()=>({[sku]:'$4.99'}),
+    purchase:async()=>({state:'purchased',purchase:receipt}),
+  }});
+  await h.buy(sku);await flush();
+  assert.equal(h.m.useCarrotPurchase().message,'Confirming your coin purchase…');
+  h.time.advance(15_000);await flush();
+  assert.equal(h.m.coinPurchaseBusy(),false);
+  assert.equal(h.m.useCarrotPurchase().status,'unconfirmed');
+  await assert.rejects(h.m.purchaseCarrots(sku),/check pending purchases/);
+  const retry = h.m.handleCarrotPurchase(receipt);
+  h.gate.resolve({success:true});assert.equal(await retry,true);
+  assert.equal(h.calls.filter(([name])=>name==='verify').length,1);
+  assert.equal(h.calls.filter(([name])=>name==='finish').length,1);
+  assert.equal(h.m.useCarrotPurchase().status,'success');
 });

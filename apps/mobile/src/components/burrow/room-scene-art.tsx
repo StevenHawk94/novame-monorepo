@@ -1,3 +1,4 @@
+import { useOwnerPlushieAppearance } from '@/lib/plushie-appearance';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -6,6 +7,7 @@ import { SeasonalWindowArtwork } from './window-artwork';
 import type { MajorUpdateCatalogItem, MajorUpdateBootstrap } from '@/lib/app-major-update-api';
 import { BURROW_BACKGROUNDS, burrowArtForItem, type BurrowArtAsset } from '@/lib/burrow-art-assets';
 import { BunnyActor } from './bunny-actor';
+import { RoomEmotionJar } from './emotion-jar';
 import { RoomPhoto } from './room-photo';
 import { RoomPhotoPlaceholder } from './room-photo-placeholder';
 import { InteractiveDoll } from './interactive-doll';
@@ -14,6 +16,8 @@ import { dollFaceRect, framePhotoRect } from '@/lib/burrow-doll-face';
 import {PlushieFaceMask} from './plushie-face-mask';
 import {homeAnchoredBox} from '@/lib/burrow-home-layout';
 import {currentFramePhotoFor} from '@/lib/current-room-photo';
+import { FlowerArrangementArtwork } from './flower-arrangement-artwork';
+import { flowerArrangementFor } from '@/lib/flower-arrangement';
 
 type Placement = { category: string; slot: string; x: number; y: number; width: number; anchor: 'top' | 'bottom'; canvasWidth?: number };
 const ROOM_WIDTH = 360;
@@ -25,7 +29,6 @@ const furniture: Placement[] = [
   { category: 'music_players', slot: 'music_player', x: 295, y: 185, width: 43, anchor: 'bottom' },
   { category: 'posters', slot: 'poster', x: 82, y: 240, width: 44, anchor: 'top' },
   { category: 'cabinets', slot: 'cabinet', x: 148, y: 300, width: 115, anchor: 'top' },
-  { category: 'dresser_plants', slot: 'dresser_plant', x: 137, y: 300, width: 30, canvasWidth: 500 * 30 / 410, anchor: 'bottom' },
   { category: 'lamps', slot: 'lamp', x: 35, y: 355, width: 60, anchor: 'bottom' },
   { category: 'rugs', slot: 'rug', x: 200, y: 430, width: 145, anchor: 'bottom' },
   { category: 'cushions', slot: 'cushion', x: 40, y: 420, width: 125, anchor: 'bottom' },
@@ -56,7 +59,7 @@ export function RoomSceneArt({ slots, away, shared = false, sleeping, photos = [
   const photo = currentFramePhotoFor(photos,photoOwner);
   const doll = toyPhotoFor(photos,photoOwner,slots.couple_doll?.stable_id);
   const frameArt = burrowArtForItem(slots.frame, 'frames');
-  const dollArt = burrowArtForItem(slots.couple_doll, 'couple_dolls');
+  const dollArt = useOwnerPlushieAppearance(burrowArtForItem(slots.couple_doll, 'couple_dolls'),ownerId,slots.couple_doll?.stable_id);
   const framePlacement: Placement = { category: 'frames', slot: 'frame', x: 261, y: 221, width: 47, canvasWidth: 500 * 47 / 304, anchor: 'top' };
   const dollPlacement: Placement = { category: 'couple_dolls', slot: 'couple_doll', x: 176, y: 300, width: 39, canvasWidth: 512 * 39 / 300, anchor: 'bottom' };
   const dollBox=dollArt?artStyle(dollArt,dollPlacement,scale):null;
@@ -67,10 +70,17 @@ export function RoomSceneArt({ slots, away, shared = false, sleeping, photos = [
   return <View style={styles.scene} onLayout={event => setWidth(event.nativeEvent.layout.width)} accessibilityLabel={shared ? 'Our shared burrow' : 'Your bunny’s room'}>
     <Image source={BURROW_BACKGROUNDS.common} contentFit="cover" contentPosition="bottom" style={StyleSheet.absoluteFillObject} pointerEvents="none" />
     {furniture.map(placement => {
+      if (placement.slot === 'vase') {
+        const arrangement = flowerArrangementFor(slots);
+        return <FlowerArrangementArtwork key={placement.slot} arrangement={arrangement}
+          style={artStyle(arrangement.vase,placement,scale)} />;
+      }
       const asset = burrowArtForItem(slots[placement.slot], placement.category);
       if (asset && placement.category === 'windows') return <SeasonalWindowArtwork key={placement.slot} asset={asset} style={artStyle(asset, placement, scale)}/>;
       return asset && <Image key={placement.slot} source={asset.source} contentFit="fill" style={artStyle(asset, placement, scale)} pointerEvents="none" />;
     })}
+    <Pressable accessibilityRole="button" accessibilityLabel="Open Moods" disabled={busy||!onSlot} onPress={()=>onSlot?.('emotion_jar')}
+      style={{position:'absolute',left:137*scale,top:(300-30*228/236)*scale}}><RoomEmotionJar owner={photoOwner} width={30*scale}/></Pressable>
     {shared && <View pointerEvents="none" style={[styles.sharedBed, { left: 65 * scale, top: 340 * scale, width: 200 * scale, height: 70 * scale }]} />}
     {frameArt && <View pointerEvents="none" style={artStyle(frameArt, framePlacement, scale)}>
       <Image source={frameArt.source} contentFit="fill" style={styles.fill} />

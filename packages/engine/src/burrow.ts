@@ -1,4 +1,4 @@
-import { SPECIAL_QUEST_STEPS } from '@novame/domain';
+import { questStageTarget, SPECIAL_QUEST_STEPS } from '@novame/domain';
 
 export const ROOM_NEED_MAX = 100;
 export const ROOM_NEED_DECAY_INTERVAL_MS = 5 * 60 * 1000;
@@ -67,7 +67,7 @@ export function acceleratedAdventureEndMs(
 // Do not locally reshuffle a second, potentially divergent task list.
 export function specialQuestTarget(stage: number, kind: keyof typeof SPECIAL_QUEST_STEPS): number {
   const safeStage = Math.max(1, clampInteger(stage, 1, 10_000));
-  return SPECIAL_QUEST_STEPS[kind] * safeStage;
+  return questStageTarget(kind, safeStage, SPECIAL_QUEST_STEPS[kind]);
 }
 
 export type PairItemDisposition = 'grant_self' | 'gift_partner' | 'exclude';

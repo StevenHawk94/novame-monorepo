@@ -15,7 +15,7 @@ function getSupabase() {
 
 /**
  * GET: 获取当前用户未读的公告
- * 参数: userId, userTier (free/premium/pro/ultra)
+ * 参数: userId，以及可选的 platform、version。
  */
 export async function GET(request) {
   try {
@@ -54,8 +54,10 @@ export async function GET(request) {
       console.warn('[announcements] GET rejected: token user', authUser.id, '!= query userId', userId)
       return Response.json({ error: 'Unauthorized' }, { status: 401 })
     }
-    const announcement = await readUnreadAnnouncement(supabase, userId, effectiveHasPlus)
-    return Response.json({ success: true, announcement })
+    const announcement = await readUnreadAnnouncement(supabase, userId, effectiveHasPlus, {
+      platform: searchParams.get('platform'), version: searchParams.get('version'),
+    })
+    return Response.json({ success: true, announcement }, { headers: { 'Cache-Control': 'private, no-store' } })
 
   } catch (e) {
     return Response.json({ error: e.message }, { status: 500 })

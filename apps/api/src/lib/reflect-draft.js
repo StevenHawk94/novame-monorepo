@@ -51,7 +51,7 @@ export async function resolveDraftInput(supabase, input, { recordOnly = false } 
   if (mode === 'typing') return { mode, body, matches: [], removedMatches: [] }
   // Current/v4 manual allowlists resolve locally, with frozen v4 meanings.
   if (isTapYourDay && [TAP_YOUR_DAY_VERSION, 'tap-your-day-v4'].includes(input.selectionVersion)) {
-    if (!Array.isArray(input.selectedItems) || !input.selectedItems.length) return { error: 'empty' }
+    if (!Array.isArray(input.selectedItems) || (!input.selectedItems.length && !(recordOnly && input.journalMood && input.selectionVersion===TAP_YOUR_DAY_VERSION))) return { error: 'empty' }
     if (input.selectedItems.length > selectionLimit) return { error: 'too_many_items' }
     const matches = [], seen = new Set()
     for (const selected of input.selectedItems) {

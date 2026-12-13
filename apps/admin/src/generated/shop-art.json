@@ -1,6 +1,7 @@
 {
-  "appVersion": "1.0.31",
-  "catalogRelease": "23ba8ee3410ab41e1d17f44c835a0bbba3daf35f7237277705f98593af653137",
+  "appVersion": "1.0.37",
+  "catalogRelease": "2aab068f94942d240130ebee9a12f2414d9c4cc5d1bffa56b656bcf58c2e08d1",
+  "artRevision": "45131cde21b21e4db1bb308956409f0d3777150c9e6e948d6c27cc3594245156",
   "categories": {
     "outfits": [
       {
@@ -812,23 +813,11 @@
       }
     ],
     "couple_dolls": [
-      {
-        "name": "Pink Bunny",
-        "url": "/shop-art/84d972c924e5e1f435efcb07.webp",
-        "width": 512,
-        "height": 768,
-        "bounds": [
-          92,
-          270,
-          415,
-          705
-        ],
-        "squareThumbnail": false
-      },
+      null,
       null,
       {
         "name": "Ballerina",
-        "url": "/shop-art/ed09b040a0794d745573d520.webp",
+        "url": "/shop-art/27810f89dcf34b471ce68318.webp",
         "width": 512,
         "height": 768,
         "bounds": [
@@ -842,151 +831,151 @@
       null,
       {
         "name": "Bunny Babe",
-        "url": "/shop-art/9f1292b0244f1518f6ab8973.webp",
+        "url": "/shop-art/1846a6fd51a250c02da5880e.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          102,
+          101,
           241,
           411,
-          722
+          724
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cheerleader",
-        "url": "/shop-art/c7de3eaeda3dd6fcf00e3754.webp",
+        "url": "/shop-art/568bf96fe2b5576326df894e.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          73,
+          72,
           271,
           439,
-          714
+          716
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cowboy",
-        "url": "/shop-art/08c4f5cecebbe967f09f8e2d.webp",
+        "url": "/shop-art/f0e6ebda4b882ebb822b3176.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          101,
-          272,
+          100,
+          271,
           412,
-          730
+          731
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cowgirl",
-        "url": "/shop-art/86f40f2108f0cb27064e6388.webp",
+        "url": "/shop-art/5296b4f6dd09cfe1cc074a8a.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          101,
+          102,
           272,
-          411,
-          713
+          410,
+          715
         ],
         "squareThumbnail": false
       },
       {
         "name": "Disco Queen",
-        "url": "/shop-art/40939a2e183ecfdb46d04bec.webp",
+        "url": "/shop-art/3d7c4d29f0fafe953d64b759.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           86,
-          271,
-          427,
-          722
+          272,
+          425,
+          721
         ],
         "squareThumbnail": false
       },
       {
         "name": "Farm Girl",
-        "url": "/shop-art/9b94433eccda6a73d01af552.webp",
+        "url": "/shop-art/da22755ceb23a02611e637a3.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           94,
           271,
-          419,
-          698
+          418,
+          699
         ],
         "squareThumbnail": false
       },
       {
         "name": "Festival Girl",
-        "url": "/shop-art/f660ff8badb141fee4873793.webp",
+        "url": "/shop-art/60e0c103e24820c1e55c1dd9.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           75,
-          272,
-          437,
-          740
+          271,
+          436,
+          738
         ],
         "squareThumbnail": false
       },
       {
         "name": "Fitness Coach",
-        "url": "/shop-art/6b89cbae52fa8a2c7695efc2.webp",
+        "url": "/shop-art/8e5903103011c69b8fa7fbb5.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          129,
+          128,
           271,
-          382,
-          714
+          384,
+          716
         ],
         "squareThumbnail": false
       },
       null,
       {
         "name": "Gym Bro",
-        "url": "/shop-art/845d204a9ed4cc68e8aaa46d.webp",
+        "url": "/shop-art/342fc93a69abffa3733e647a.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          128,
-          271,
-          379,
-          710
+          129,
+          272,
+          382,
+          709
         ],
         "squareThumbnail": false
       },
       {
         "name": "Heart Boxers",
-        "url": "/shop-art/259e1bffc2cf9e7fbee0436f.webp",
+        "url": "/shop-art/010013a52e8d1195a4239f40.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          113,
+          112,
           272,
-          400,
-          737
+          399,
+          736
         ],
         "squareThumbnail": false
       },
       {
         "name": "Lingerie Babe",
-        "url": "/shop-art/1d36dae35b62670913ec8042.webp",
+        "url": "/shop-art/5e86622f0cabf76b16933369.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          104,
-          271,
+          103,
+          272,
           409,
-          715
+          717
         ],
         "squareThumbnail": false
       },
       {
         "name": "Lumberjack",
-        "url": "/shop-art/ba3d9a3533f8f7bb1cd3f8e0.webp",
+        "url": "/shop-art/3503be6bbfc2b98e0c7043c3.webp",
         "width": 512,
         "height": 768,
         "bounds": [
@@ -999,27 +988,27 @@
       },
       {
         "name": "Mermaid",
-        "url": "/shop-art/2bcb2f7ae46356627ba3b7fd.webp",
+        "url": "/shop-art/e1eb6c860baa1f0f746eac86.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          106,
+          105,
           271,
-          407,
-          698
+          406,
+          699
         ],
         "squareThumbnail": false
       },
       {
         "name": "Prom Queen",
-        "url": "/shop-art/a940175c228fa3e0098471a1.webp",
+        "url": "/shop-art/5726665d71f3e52a63de1241.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           114,
           272,
-          398,
-          712
+          397,
+          711
         ],
         "squareThumbnail": false
       },
@@ -1027,39 +1016,39 @@
       null,
       {
         "name": "Rugby Guy",
-        "url": "/shop-art/982d18d0d196b32268df2bd2.webp",
+        "url": "/shop-art/b5dc589a8cf8521a2c70bf1c.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           112,
           271,
-          401,
-          724
+          400,
+          726
         ],
         "squareThumbnail": false
       },
       null,
       {
         "name": "Sailor Man",
-        "url": "/shop-art/3d0838ccebcc1a261dafe29e.webp",
+        "url": "/shop-art/76f8b470f3139fc616574a25.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          120,
+          118,
           272,
           393,
-          713
+          714
         ],
         "squareThumbnail": false
       },
       null,
       {
         "name": "Spa Girl",
-        "url": "/shop-art/a25f5308f101f17013956e90.webp",
+        "url": "/shop-art/6299d022951eae3ef8d53602.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          130,
+          129,
           272,
           383,
           704
@@ -1068,27 +1057,27 @@
       },
       {
         "name": "Super Hero",
-        "url": "/shop-art/1366e1093e7819a795e39ebb.webp",
+        "url": "/shop-art/5cccbbc1890eb04e12a5d038.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          71,
-          271,
-          441,
-          712
+          69,
+          272,
+          442,
+          716
         ],
         "squareThumbnail": false
       },
       {
         "name": "Surfer Boy",
-        "url": "/shop-art/c8f849b64358b6dcc9f4e29b.webp",
+        "url": "/shop-art/290c5122d1b037357ab7e05b.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          115,
+          114,
           271,
           398,
-          719
+          721
         ],
         "squareThumbnail": false
       },
@@ -1096,14 +1085,14 @@
       null,
       {
         "name": "Rock Star",
-        "url": "/shop-art/bb43fa6a0d3827e815158ec1.webp",
+        "url": "/shop-art/ef72649296f4816bd22ac89b.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           133,
-          272,
-          378,
-          708
+          271,
+          380,
+          706
         ],
         "squareThumbnail": false
       },
@@ -1111,37 +1100,37 @@
       null,
       {
         "name": "Space Explorer",
-        "url": "/shop-art/ada425a96c41c34c27118cfd.webp",
+        "url": "/shop-art/c9f7d7b3ee55963d29f67458.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           115,
-          271,
-          394,
+          272,
+          395,
           715
         ],
         "squareThumbnail": false
       },
       {
         "name": "Retro Racer",
-        "url": "/shop-art/61034dda704577c96cab2443.webp",
+        "url": "/shop-art/354971e978d22c5534cd5ae5.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          124,
+          123,
           271,
-          388,
-          713
+          389,
+          712
         ],
         "squareThumbnail": false
       },
       {
         "name": "Ocean Sailor",
-        "url": "/shop-art/4312048c7270024bbd8fd1e6.webp",
+        "url": "/shop-art/3a8c39bba96c5135ed66fe69.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          132,
+          131,
           271,
           381,
           710
@@ -1150,64 +1139,64 @@
       },
       {
         "name": "Forest Wizard",
-        "url": "/shop-art/31314c47c426016cf658f5ed.webp",
+        "url": "/shop-art/9ce47f0e9423bbfd6607bf57.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           128,
           272,
-          384,
+          383,
           699
         ],
         "squareThumbnail": false
       },
       {
         "name": "Royal Prince",
-        "url": "/shop-art/c1c7b994b10661a45dcd4943.webp",
+        "url": "/shop-art/1776222301a926d081eb4fc5.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          134,
-          236,
-          378,
-          713
+          133,
+          242,
+          379,
+          711
         ],
         "squareThumbnail": false
       },
       {
         "name": "Snow Day",
-        "url": "/shop-art/020bb4c6fbd6e160fbc257b8.webp",
+        "url": "/shop-art/2b9bee1ba8ab06da3f435eb7.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           136,
-          241,
-          376,
-          706
+          242,
+          377,
+          705
         ],
         "squareThumbnail": false
       },
       {
         "name": "Strawberry Sweet",
-        "url": "/shop-art/069f52ab342109da2b6a7474.webp",
+        "url": "/shop-art/32b9f9b19845879cb1c413c9.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          119,
+          118,
           270,
           394,
-          718
+          721
         ],
         "squareThumbnail": false
       },
       {
         "name": "Garden Fairy",
-        "url": "/shop-art/f6e55b07663bb73c34d36eb2.webp",
+        "url": "/shop-art/93957b80cb4a7e0d510e62e3.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           113,
-          271,
+          270,
           398,
           714
         ],
@@ -1215,89 +1204,89 @@
       },
       {
         "name": "Moon Witch",
-        "url": "/shop-art/bc342be086a9dc4c53b0453b.webp",
+        "url": "/shop-art/1b62d4c23f63e32e79df4ad2.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           107,
-          272,
+          273,
           404,
-          705
+          704
         ],
         "squareThumbnail": false
       },
       {
         "name": "Dino Buddy",
-        "url": "/shop-art/5b31e48e7801f1d9e850cf78.webp",
+        "url": "/shop-art/20044e28118ad95319298be8.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          137,
+          136,
           272,
-          376,
+          375,
           707
         ],
         "squareThumbnail": false
       },
       {
         "name": "Royal Princess",
-        "url": "/shop-art/298d9707d3d8fedd355034a0.webp",
+        "url": "/shop-art/95f21e2b25ce7bce9992fab9.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           101,
-          271,
-          412,
-          687
+          272,
+          411,
+          688
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cozy Academia",
-        "url": "/shop-art/ddce5d1cc060c57d6f2c1d68.webp",
+        "url": "/shop-art/99c870f6e0de85e987252ad8.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          115,
-          271,
-          395,
-          727
+          116,
+          270,
+          394,
+          726
         ],
         "squareThumbnail": false
       },
       {
         "name": "Goth Girl",
-        "url": "/shop-art/5e399ff90cf91edb122f2bd6.webp",
+        "url": "/shop-art/345ff4c9c8fb61a94362d7f7.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           93,
           271,
-          419,
-          735
+          418,
+          734
         ],
         "squareThumbnail": false
       },
       {
         "name": "Gamer Boy",
-        "url": "/shop-art/e7892dc5415e6da9524c74b0.webp",
+        "url": "/shop-art/0d1fb457c01a900eb459b9a7.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           123,
-          272,
+          271,
           389,
-          718
+          715
         ],
         "squareThumbnail": false
       },
       {
         "name": "Chaos Chef",
-        "url": "/shop-art/de5fd6a4b3532998a015f8ab.webp",
+        "url": "/shop-art/9acb3ec56edb847c4a52d394.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          135,
+          134,
           242,
           378,
           701
@@ -1306,33 +1295,33 @@
       },
       {
         "name": "Festival DJ",
-        "url": "/shop-art/fd768125ed02f1386bb954e4.webp",
+        "url": "/shop-art/078d7afb6c42f12f9baf1e51.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          129,
+          128,
           271,
-          380,
-          710
+          381,
+          709
         ],
         "squareThumbnail": false
       },
       {
         "name": "Space Cowgirl",
-        "url": "/shop-art/163c4550591fdb23b2c67504.webp",
+        "url": "/shop-art/3bbe8c60122590029a2d5dc2.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          107,
+          106,
           272,
-          402,
-          724
+          404,
+          726
         ],
         "squareThumbnail": false
       },
       {
         "name": "Boxer",
-        "url": "/shop-art/ce03368db8fe375b19c29643.webp",
+        "url": "/shop-art/60baf6b051d26322e38e0776.webp",
         "width": 512,
         "height": 768,
         "bounds": [
@@ -1345,66 +1334,66 @@
       },
       {
         "name": "Roller Girl",
-        "url": "/shop-art/809ba5e453a7aec88d421981.webp",
+        "url": "/shop-art/74cbd4a96ea919560b699341.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          101,
+          102,
           271,
-          407,
-          748
+          408,
+          754
         ],
         "squareThumbnail": false
       },
       {
         "name": "Baseball Boy",
-        "url": "/shop-art/24daca42bfcbe08bbfb562da.webp",
+        "url": "/shop-art/55b7858158936c2918589698.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          132,
-          272,
-          379,
+          131,
+          271,
+          380,
           709
         ],
         "squareThumbnail": false
       },
       {
         "name": "Firefighter",
-        "url": "/shop-art/504d7372a53882d3ee16a89c.webp",
+        "url": "/shop-art/bdc004cd8e3e1c27c12e0dbe.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           129,
-          271,
-          383,
-          709
+          272,
+          382,
+          710
         ],
         "squareThumbnail": false
       },
       {
         "name": "Dark Witch",
-        "url": "/shop-art/91cd0bbf47f15f386321ca9f.webp",
+        "url": "/shop-art/b4e5422fb6c9de8ca935f87e.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          116,
+          114,
           270,
-          395,
-          714
+          396,
+          715
         ],
         "squareThumbnail": false
       },
       {
         "name": "Purple Witch",
-        "url": "/shop-art/ba19c456966f636bf66b2957.webp",
+        "url": "/shop-art/5b6c66d1e0564c4b99751a43.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          94,
-          242,
-          420,
-          715
+          95,
+          243,
+          417,
+          712
         ],
         "squareThumbnail": false
       }
@@ -2731,208 +2720,405 @@
     "vases": [
       {
         "name": "Calendula",
-        "url": "/shop-art/b8707780beeafefa0ffc05f2.webp",
+        "url": "/shop-art/48739b63df622c1da1c1abe4.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          74,
-          38,
-          427,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Carnation",
-        "url": "/shop-art/44e7f04ef51072f0641568ce.webp",
+        "url": "/shop-art/4e5f885fee4efdfebd8bd73f.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          87,
-          23,
-          439,
-          500
+          72,
+          35,
+          415,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Cherry Blossom",
-        "url": "/shop-art/97a397af7e8a069704379e2a.webp",
+        "url": "/shop-art/ecd33775cc429512fb2ada74.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          70,
-          33,
-          426,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Daffodil",
-        "url": "/shop-art/1d191a35e5e2a07fa7e607a6.webp",
+        "url": "/shop-art/b415fc5752a68a9bdf3eb0ad.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          75,
-          15,
-          422,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Daisy",
-        "url": "/shop-art/70f6cb0844bdbba80cb31dde.webp",
+        "url": "/shop-art/ea8eb4315f4d70ceb98f0595.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          73,
-          16,
-          437,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Hydrangea",
-        "url": "/shop-art/31bab81c8f873ad831b6e1e3.webp",
+        "url": "/shop-art/fe2a80b714a96abcda1460cd.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          66,
-          16,
-          432,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Iris",
-        "url": "/shop-art/33ea06db5cd05acd9e9c2272.webp",
+        "url": "/shop-art/f067663ceca290dbf6a1ff1f.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          67,
-          1,
-          455,
-          500
+          73,
+          35,
+          415,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Lavender",
-        "url": "/shop-art/374bf06d967e8eb70abdbc7c.webp",
+        "url": "/shop-art/124df26b83176bd607d5d506.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          92,
-          16,
-          422,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Lily",
-        "url": "/shop-art/b63171fee58c5a5dcae27683.webp",
+        "url": "/shop-art/e0e85b76e7f4518b9eee649c.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          73,
-          8,
-          458,
-          500
+          72,
+          35,
+          415,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Peony",
-        "url": "/shop-art/cab1810be2837fce15a8b367.webp",
+        "url": "/shop-art/fbd6951c9e341ccfc35f9161.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          53,
-          3,
-          446,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Poppy",
-        "url": "/shop-art/8694302f3419f052aba7a1fd.webp",
+        "url": "/shop-art/d47231a921967102299b842f.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          82,
-          15,
-          431,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Rose",
-        "url": "/shop-art/48c900a3886b81948dbe0857.webp",
+        "url": "/shop-art/0032917ce6d3cd99f53fc84d.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          74,
-          26,
-          431,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Sunflower",
-        "url": "/shop-art/ff1c9d5297c7aac29ace41cd.webp",
+        "url": "/shop-art/39444f65ac17b095a2954134.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          62,
-          6,
-          433,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Tulip",
-        "url": "/shop-art/cc2dc01ad3b7c5f083429cbc.webp",
+        "url": "/shop-art/34f8671bd7205309bb9a2450.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          61,
-          14,
-          434,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Zinnia",
-        "url": "/shop-art/99c8da3f8096531173e71d48.webp",
+        "url": "/shop-art/2acc28b48a79f1ad8baceac7.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          69,
-          40,
-          419,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       },
       {
         "name": "Baby's Breath",
-        "url": "/shop-art/1e160a4e79db721e07a3e247.webp",
+        "url": "/shop-art/bd4948e40195ec1ad433598a.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          88,
-          38,
-          436,
+          72,
+          35,
+          416,
+          434
+        ],
+        "squareThumbnail": false
+      }
+    ],
+    "flower_vases": [
+      {
+        "name": "Default Vase",
+        "url": "/shop-art/e722351f35aa34cb59b64639.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Daisy Meadow",
+        "url": "/shop-art/d8af781e0e250fdb582676f0.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Blue Tulips",
+        "url": "/shop-art/7dc4f98028e8c6504bf83b6f.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Honey Gingham",
+        "url": "/shop-art/678a7d6db2fc4221a2389f52.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Coastal Waves",
+        "url": "/shop-art/46a522ece0ef375fc732c64a.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Sakura Petals",
+        "url": "/shop-art/4c454e35beb4c247be91fe01.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Sunshine",
+        "url": "/shop-art/49878fc84230852f8a2f5ff0.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Forest Ferns",
+        "url": "/shop-art/7b2ae6150cb32fe56541970b.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Love Hearts",
+        "url": "/shop-art/4473d8ba6008302d858af2e0.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Tangerine Wiggles",
+        "url": "/shop-art/85e49fb76349174f195d3e52.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Emerald Checker",
+        "url": "/shop-art/f724bd611f50126ad13f891b.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Cherry Bullseye",
+        "url": "/shop-art/c6cd77cfa2425f4f392871c8.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Cobalt Ripples",
+        "url": "/shop-art/4c4e467fed6caa2ce4da6806.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Sky Plaid",
+        "url": "/shop-art/6880615165964df35d2876cb.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      },
+      {
+        "name": "Lemon Grove",
+        "url": "/shop-art/8b1eefaeb0fd870c5dade291.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
           500
         ],
         "squareThumbnail": false
@@ -3267,588 +3453,596 @@
     ],
     "windows": [
       {
-        "name": "Cross Dark Wood",
-        "url": "/shop-art/32e0fe27e3953cc9bb8ebe2a.webp",
+        "name": "Classic Walnut",
+        "url": "/shop-art/6b75cb7853f73337ed58eead.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          30,
-          64,
-          482,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Dark_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Cross Green",
-        "url": "/shop-art/8c3f7bb7e1b6315de251f60a.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          29,
-          63,
-          483,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Green",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Cross Light Wood",
-        "url": "/shop-art/b5e83a446b7de9fef34811a9.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          63,
+          35,
+          65,
           480,
-          511
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Cross_Light_Wood",
+        "windowFrameKey": "Classic_Walnut",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       },
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
       {
-        "name": "Cross Navy",
-        "url": "/shop-art/8ba3844bb0b77674d383cbe9.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Navy",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Cross Orange",
-        "url": "/shop-art/ce521b55dcdedf676bdd01ec.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          31,
-          63,
-          481,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Orange",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Cross Pink",
-        "url": "/shop-art/4f5962cc94f718a65bccddac.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          63,
-          480,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Pink",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Cross Purple",
-        "url": "/shop-art/2da8f559a34b67f89bb29a70.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          31,
-          63,
-          480,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Purple",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Cross White",
-        "url": "/shop-art/2260fa11cef7bcdec9177fcf.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          29,
-          63,
-          482,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_White",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Curtain Dark Wood",
-        "url": "/shop-art/cd3ffe220c96f4119b89042c.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          34,
-          63,
-          478,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Dark_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Curtain Green",
-        "url": "/shop-art/91167d5024f9cf7beb2ba562.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Green",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Curtain Light Wood",
-        "url": "/shop-art/48af7b03d21920e81f95a452.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Light_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Curtain Navy",
-        "url": "/shop-art/22da22e4582345c6c4135e27.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Navy",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Curtain Orange",
-        "url": "/shop-art/dbd49efc7bd8b806322f0873.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          64,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Orange",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Curtain Pink",
-        "url": "/shop-art/a3949cfe8db9a93d1ca6703d.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          478,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Pink",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Curtain Purple",
-        "url": "/shop-art/61abede32e26b35599483c00.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Purple",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Curtain White",
-        "url": "/shop-art/cb7e9551e6afc5f39ed8e981.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_White",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Pattern Clouds",
-        "url": "/shop-art/65e3b1ebbdb1c7ab8dcb82c8.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          38,
-          63,
-          474,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Clouds",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Pattern Flowers",
-        "url": "/shop-art/564a17f90281cabbe6e4715c.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          40,
-          64,
-          472,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Flowers",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Pattern Gingham",
-        "url": "/shop-art/57db5bacdb818d462000942c.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          37,
-          63,
-          475,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Gingham",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Pattern Hearts",
-        "url": "/shop-art/1aec4ffae45664c57a915ed5.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          37,
-          63,
-          475,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Hearts",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Pattern Polka Dots",
-        "url": "/shop-art/b0cd4f305e1eb2849a3b7c12.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          37,
-          64,
-          475,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Polka_Dots",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Pattern Rainbow",
-        "url": "/shop-art/4a827b01d41ef4d2c6036af2.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          38,
-          63,
-          473,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Rainbow",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Pattern Stars",
-        "url": "/shop-art/cd026b4db7d524cf6b6c3eb4.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          37,
-          63,
-          475,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Stars",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Pattern Waves",
-        "url": "/shop-art/dc630fa2af5b4299f59ab348.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          40,
-          64,
-          472,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Waves",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Theme Christmas",
-        "url": "/shop-art/7f10159f48331a17866c681f.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          28,
-          63,
-          484,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Christmas",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Theme Gingerbread",
-        "url": "/shop-art/09f20465ddb9b660277c247f.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          38,
-          63,
-          474,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Gingerbread",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Theme Halloween",
-        "url": "/shop-art/404638adda083024e8c75e08.webp",
+        "name": "Christmas Garland",
+        "url": "/shop-art/360358ee9ef84904b0bb8025.webp",
         "width": 512,
         "height": 512,
         "bounds": [
           35,
           63,
-          475,
-          511
+          481,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Theme_Halloween",
+        "windowFrameKey": "Christmas_Garland",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       },
       {
-        "name": "Theme Mushroom",
-        "url": "/shop-art/e587820fecd837b8ee6011bb.webp",
+        "name": "Christmas Holly",
+        "url": "/shop-art/5bc514cff9d454ed7865c318.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          21,
-          63,
-          491,
-          511
+          37,
+          44,
+          479,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Theme_Mushroom",
+        "windowFrameKey": "Christmas_Holly",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       },
       {
-        "name": "Theme Snowman",
-        "url": "/shop-art/624033ec8cf30b58807ce2a6.webp",
+        "name": "Cloud Blue",
+        "url": "/shop-art/523e165521d15969da470c30.webp",
         "width": 512,
         "height": 512,
         "bounds": [
           32,
-          63,
+          39,
+          482,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Cloud_Blue",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Cloud Lilac",
+        "url": "/shop-art/1b9dcc6f65bee66085dbc05c.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
           480,
-          511
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Theme_Snowman",
+        "windowFrameKey": "Cloud_Lilac",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       },
       {
-        "name": "Theme Sunflower",
-        "url": "/shop-art/41301eabdb90c46193254672.webp",
+        "name": "Cloud Peach",
+        "url": "/shop-art/867b6beb2d0d25e5a70b0b18.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          36,
-          63,
-          476,
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Cloud_Peach",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Coastal Stripe",
+        "url": "/shop-art/8a123b8058679eed588fa3d2.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Coastal_Stripe",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Coastal Wave",
+        "url": "/shop-art/2ccab63c9cb6b75846780f2a.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Coastal_Wave",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Deco Burgundy",
+        "url": "/shop-art/257daee0c231f624ef4ee806.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Deco_Burgundy",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Deco Emerald",
+        "url": "/shop-art/0a0e7f85b9a53de7161e0e31.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Deco_Emerald",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Desert Cactus",
+        "url": "/shop-art/6794dc6d1bfb937e81d92cea.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Desert_Cactus",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Desert Canyon",
+        "url": "/shop-art/759058a765766d387e5f6350.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Desert_Canyon",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Desert Diamond",
+        "url": "/shop-art/080899d95b2d6fdd72d79fb9.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Desert_Diamond",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Funky Coral",
+        "url": "/shop-art/1302b0470cec73a0083a8a18.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          47,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Funky_Coral",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Gothic Gold",
+        "url": "/shop-art/ef9a526e2b06e4c65de41e5f.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          44,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Gothic_Gold",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Marble Gold",
+        "url": "/shop-art/094d85411ea856c5e5342c6a.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          66,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Marble_Gold",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Marble Jade",
+        "url": "/shop-art/249a31b6d9886176a139d2d7.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Marble_Jade",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Marble Noir",
+        "url": "/shop-art/c4edcaf95b78ec0e89b93f96.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Marble_Noir",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Metal Brass",
+        "url": "/shop-art/5a8c484e1c422ff4a3818f63.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Metal_Brass",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Metal Copper",
+        "url": "/shop-art/803486f73e3285ce839d1947.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Metal_Copper",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Metal Pewter",
+        "url": "/shop-art/50ebe88c8a446dab7f6381b8.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Metal_Pewter",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Mosaic Terracotta",
+        "url": "/shop-art/e3434ce783c5ef4bee688c2b.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
           510
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Theme_Sunflower",
+        "windowFrameKey": "Mosaic_Terracotta",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       },
       {
-        "name": "Theme Sweetheart",
-        "url": "/shop-art/2e99c963de577c6ab554dbfa.webp",
+        "name": "Neon Star",
+        "url": "/shop-art/a8069058036a126a86bb8f7c.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          25,
-          63,
-          487,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Sweetheart",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Valance Dark Wood",
-        "url": "/shop-art/ef87651f1fc423e15303b352.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          25,
-          63,
-          487,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Dark_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Valance Green",
-        "url": "/shop-art/e31ee5260c3985a20510a0a0.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
-          63,
-          488,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Green",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Valance Light Wood",
-        "url": "/shop-art/382f072c18cf4ddb70aa8a6f.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          25,
-          63,
-          487,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Light_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Valance Navy",
-        "url": "/shop-art/135c5377cf9dc14d2887f3cc.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
-          63,
-          488,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Navy",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Valance Orange",
-        "url": "/shop-art/3aae0fe1642af6377f996e0d.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
+          33,
           64,
-          488,
-          510
+          482,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Valance_Orange",
+        "windowFrameKey": "Neon_Star",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       },
       {
-        "name": "Valance Pink",
-        "url": "/shop-art/db0703bedaf06b80a1064340.webp",
+        "name": "Patchwork Cottage",
+        "url": "/shop-art/8a8396c99482f621e30aed71.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          25,
-          63,
-          487,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Pink",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      },
-      {
-        "name": "Valance Purple",
-        "url": "/shop-art/cfe18c2a97fea3a2eacbc8ec.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
+          35,
           64,
-          488,
-          510
+          480,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Valance_Purple",
+        "windowFrameKey": "Patchwork_Cottage",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       },
       {
-        "name": "Valance White",
-        "url": "/shop-art/c1f7101655f6b3486e0dde96.webp",
+        "name": "Plaid Tartan",
+        "url": "/shop-art/ee84a23054fb5a3f0c665379.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          24,
-          63,
-          489,
-          511
+          34,
+          65,
+          481,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Valance_White",
+        "windowFrameKey": "Plaid_Tartan",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Pop Cobalt",
+        "url": "/shop-art/fcc931a124cd3477f1383987.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Pop_Cobalt",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Pop Mint",
+        "url": "/shop-art/0e22981ac052f53bbfa706c5.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Pop_Mint",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Retro Amber",
+        "url": "/shop-art/694a07057a10b1e9a73bc59b.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          64,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Retro_Amber",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Retro Daisy",
+        "url": "/shop-art/fc70e7bf4ce02430901cc01e.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Retro_Daisy",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Retro Tile",
+        "url": "/shop-art/5e4fede49a9bc8f12f0f4f5a.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Retro_Tile",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Retro Wave",
+        "url": "/shop-art/281d22b434e2370d7774e3ec.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Retro_Wave",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Terrazzo Charcoal",
+        "url": "/shop-art/b9cadf5b1133cd9a2b0b0a17.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Terrazzo_Charcoal",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Terrazzo Cream",
+        "url": "/shop-art/9839df1cf9c9a418abf2aed5.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Terrazzo_Cream",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Terrazzo Rose",
+        "url": "/shop-art/a68a00200afd941377a78c31.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Terrazzo_Rose",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Treehouse Birch",
+        "url": "/shop-art/1ca98f9f03697383e09e8f73.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          61,
+          482,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Treehouse_Birch",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Treehouse Oak",
+        "url": "/shop-art/8452b5ca6fc2bcf78dc70b93.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          15,
+          45,
+          496,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Treehouse_Oak",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      },
+      {
+        "name": "Treehouse Walnut",
+        "url": "/shop-art/0b2ce53caaff0269aaa72221.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          29,
+          60,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Treehouse_Walnut",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
     ],
@@ -4651,39 +4845,39 @@
     ],
     "music_players": [
       {
-        "name": "Candy",
-        "url": "/shop-art/faaa88fd450cd6d71f3add79.webp",
+        "name": "Cocoa",
+        "url": "/shop-art/3262a3260dc6e1e67ce6da1f.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          25,
-          112,
-          577,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
       },
       {
         "name": "Matcha",
-        "url": "/shop-art/27b214ca3eeb12d63db09ae0.webp",
+        "url": "/shop-art/182e86ddddf60bedb06da9b8.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          28,
-          114,
-          577,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
       },
       {
-        "name": "Cocoa",
-        "url": "/shop-art/82635c47f73e3a1a30d19109.webp",
+        "name": "Candy",
+        "url": "/shop-art/b0cd21e2a1205b03bc1ad67e.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          26,
-          114,
+          20,
+          180,
           580,
           600
         ],
@@ -4691,65 +4885,65 @@
       },
       {
         "name": "Mixtape",
-        "url": "/shop-art/04894cee91444cc9390d2e8d.webp",
+        "url": "/shop-art/f24d114dfd1b73f45ff56f81.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          25,
-          126,
-          576,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
       },
       {
         "name": "Beats",
-        "url": "/shop-art/05faccdf4e7766204a983beb.webp",
+        "url": "/shop-art/218bc1452a1f909cdad6a752.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          21,
-          147,
-          583,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
       },
       {
         "name": "Amber",
-        "url": "/shop-art/0697ae152e92e4369839acaa.webp",
+        "url": "/shop-art/7e9451872845f86fbee1ad1f.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          24,
-          115,
-          582,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
       },
       {
         "name": "Lavender",
-        "url": "/shop-art/06ec06d571db3245fc0eed73.webp",
+        "url": "/shop-art/212e855bbc07ceb620d3bdb7.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          21,
-          137,
-          579,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
       },
       {
         "name": "Fern",
-        "url": "/shop-art/ac986dc466836479bfa00670.webp",
+        "url": "/shop-art/ba5ed808f46808b4ba16ac08.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          28,
-          122,
-          579,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
@@ -4887,567 +5081,7 @@
         "squareThumbnail": false
       }
     ],
-    "dresser_plants": [
-      {
-        "name": "Diamond Band",
-        "url": "/shop-art/a5247c34f3a98a8b667a5896.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          82,
-          104,
-          492,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Moon Stars",
-        "url": "/shop-art/b895602c56d60cc209e3d424.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          74,
-          78,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Butterfly Tulips",
-        "url": "/shop-art/b624ff7373fa2d50cd80bc5e.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          13,
-          160,
-          486,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Cherry",
-        "url": "/shop-art/f1fda667ee469557c1befaa8.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          87,
-          104,
-          499,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Ocean Waves",
-        "url": "/shop-art/aba4f8f5b86b8f0a27905568.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          78,
-          113,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Sunflower",
-        "url": "/shop-art/ee4e6c7dae9567a497b2b067.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          20,
-          138,
-          486,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Rabbit Carrots",
-        "url": "/shop-art/d58ab839d94a21c6ad73b234.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          84,
-          113,
-          489,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Mushroom",
-        "url": "/shop-art/f6eb7ca9809c8f19400249ff.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          11,
-          145,
-          490,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Hearts",
-        "url": "/shop-art/4f46b47ff22857cece201464.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          58,
-          93,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Koi Fish",
-        "url": "/shop-art/615363384e3cc135c7a4e7dc.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          13,
-          144,
-          493,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Botanical Sprig",
-        "url": "/shop-art/ba7f48b079c3e28bfb04a776.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          61,
-          78,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Orange Slice",
-        "url": "/shop-art/4ca9f79528b442d06d7fe4b9.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          9,
-          143,
-          498,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Cat Paws",
-        "url": "/shop-art/9a91ecaa9f9366f562a6cc98.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          56,
-          91,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Mountain",
-        "url": "/shop-art/e11c70090d514d1a71ff5ddb.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          35,
-          88,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Gingham",
-        "url": "/shop-art/793406435f369616592a4d18.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          54,
-          92,
-          496,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Sailor Stripes",
-        "url": "/shop-art/be9187d2d7671a29df7785c9.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          65,
-          106,
-          497,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Polka Dots",
-        "url": "/shop-art/49b4b3528cf40ee73def5419.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          8,
-          151,
-          496,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Color Bands",
-        "url": "/shop-art/bfa77c994f7eeac2090202a0.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          49,
-          90,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Blue Flowers",
-        "url": "/shop-art/45f1f9e9b77c0470729761a6.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          5,
-          143,
-          494,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Chevron",
-        "url": "/shop-art/acce9b44aa9b4fdc52db89f2.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          14,
-          140,
-          485,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Deco Fans",
-        "url": "/shop-art/a2b18ef97dc733e214892d92.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          63,
-          103,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Checkerboard",
-        "url": "/shop-art/82bf19a11d4619c7c3a556c9.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          4,
-          145,
-          493,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Greek Key",
-        "url": "/shop-art/5e649369f40173145527ba83.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          62,
-          104,
-          497,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Quatrefoil",
-        "url": "/shop-art/c250eebcfebe28dae45e8d2a.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          5,
-          138,
-          489,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Retro Arches",
-        "url": "/shop-art/7047c7ba2cbf1c8e2c4fc38a.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          62,
-          118,
-          496,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Wavy Ribbons",
-        "url": "/shop-art/418f1a1eb7fa30f13932059c.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          19,
-          154,
-          490,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Tartan",
-        "url": "/shop-art/7066c3786e6d6c4e2e76345a.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          68,
-          116,
-          495,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Daisies",
-        "url": "/shop-art/6a4b053cb1df4ebe19560b3b.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          7,
-          135,
-          489,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Brick Bond",
-        "url": "/shop-art/50efeb2ea0dfb0e62fbeba18.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          49,
-          97,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Herringbone",
-        "url": "/shop-art/831be65238c5dfccba15f700.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          49,
-          108,
-          498,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Bauhaus",
-        "url": "/shop-art/85ac2360b115a58f12554779.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          62,
-          99,
-          498,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Paisley",
-        "url": "/shop-art/3a614713cd1405960a32883c.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          50,
-          103,
-          481,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Linked Rings",
-        "url": "/shop-art/c9a058f0f594263cf50c8337.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          53,
-          109,
-          497,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Hexagon Tiles",
-        "url": "/shop-art/60397103323fa27643f39bf5.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          56,
-          111,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Triangle Mosaic",
-        "url": "/shop-art/cc3ff99c3dea5b457f9a7cc4.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          60,
-          108,
-          483,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Celtic Knot",
-        "url": "/shop-art/a555011ea2b5756b7c5ddcf5.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          62,
-          94,
-          498,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Fleur Lis",
-        "url": "/shop-art/26801cd71ed48b472a811194.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          55,
-          108,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Sunburst",
-        "url": "/shop-art/e2ff0893b1713759abc9649d.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          57,
-          103,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Polygon Mosaic",
-        "url": "/shop-art/6d426d1898e42e211c1d4da4.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          48,
-          103,
-          485,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Stair Steps",
-        "url": "/shop-art/0c2856d6ba518738c256dcb7.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          47,
-          99,
-          499,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Lightning",
-        "url": "/shop-art/f719c75e80c21ef846562221.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          62,
-          122,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Windowpane",
-        "url": "/shop-art/c381468b253a3e4fcbd952d9.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          60,
-          113,
-          500,
-          500
-        ],
-        "squareThumbnail": false
-      },
-      {
-        "name": "Lace Border",
-        "url": "/shop-art/219e1f6072f0929a39f152d0.webp",
-        "width": 500,
-        "height": 500,
-        "bounds": [
-          52,
-          118,
-          490,
-          500
-        ],
-        "squareThumbnail": false
-      }
-    ],
+    "dresser_plants": [],
     "light_strings": [
       {
         "name": "Classic",
@@ -5557,19 +5191,7 @@
         ],
         "squareThumbnail": false
       },
-      {
-        "name": "Christmas Bauble",
-        "url": "/shop-art/fed712d9819d9fd5539aea25.webp",
-        "width": 625,
-        "height": 187,
-        "bounds": [
-          0,
-          26,
-          625,
-          172
-        ],
-        "squareThumbnail": false
-      },
+      null,
       {
         "name": "Christmas Stocking",
         "url": "/shop-art/b92fb5cf7d72e11b9ed658f2.webp",
@@ -5674,19 +5296,7 @@
         ],
         "squareThumbnail": false
       },
-      {
-        "name": "Gingerbread Man",
-        "url": "/shop-art/c84739112694a8fc69f111f4.webp",
-        "width": 625,
-        "height": 187,
-        "bounds": [
-          0,
-          26,
-          625,
-          175
-        ],
-        "squareThumbnail": false
-      },
+      null,
       {
         "name": "Hexagon",
         "url": "/shop-art/3cfc678f4ad12e96fce27b39.webp",
@@ -6903,316 +6513,7 @@
         "squareThumbnail": false
       }
     ],
-    "surprises": [
-      {
-        "name": "Bedazzled",
-        "url": "/shop-art/abd07393b9c458f0b0fa9af2.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_bedazzled"
-      },
-      {
-        "name": "Holo Crush",
-        "url": "/shop-art/6b048a99fd48d5c822557ce7.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_holo_crush"
-      },
-      {
-        "name": "Disco Bae",
-        "url": "/shop-art/b92e28275abb6b4170ea48c9.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_disco_bae"
-      },
-      {
-        "name": "Charm Drop",
-        "url": "/shop-art/a121837bf662f9f93a0a94d9.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_charm_drop"
-      },
-      {
-        "name": "Starfall",
-        "url": "/shop-art/c3548644b81757c0674a29e0.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_starfall"
-      },
-      {
-        "name": "Gem Reveal",
-        "url": "/shop-art/66a77a55fb95d98a9a449ba0.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_gem_reveal"
-      },
-      {
-        "name": "Gloss Pass",
-        "url": "/shop-art/b25ccc9a6dda99df243cadef.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_gloss_pass"
-      },
-      {
-        "name": "POV: You Miss Me",
-        "url": "/shop-art/9071a9128a3901f851125bbe.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_pov_you_miss_me"
-      },
-      {
-        "name": "Reaction Stack",
-        "url": "/shop-art/1850e4cae75068f81fc6d00f.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_reaction_stack"
-      },
-      {
-        "name": "Cuteness Overload",
-        "url": "/shop-art/0e70e09692a15f60399db3ce.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_cuteness_overload"
-      },
-      {
-        "name": "Side Quest",
-        "url": "/shop-art/b63ab98692097d5f38823f21.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_side_quest"
-      },
-      {
-        "name": "Photo Booth Fail",
-        "url": "/shop-art/f353a0eac28ca0564cfe61a8.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_photo_booth_fail"
-      },
-      {
-        "name": "Heart Catch",
-        "url": "/shop-art/aee4a8a78556e363315c01e7.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_heart_catch"
-      },
-      {
-        "name": "Pillow Peek",
-        "url": "/shop-art/9c78e309e08ccf83d1c19411.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_pillow_peek"
-      },
-      {
-        "name": "Peace Offering",
-        "url": "/shop-art/8262a43170769885fb33fc9e.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_peace_offering"
-      },
-      {
-        "name": "Good Morning",
-        "url": "/shop-art/6c142313a8502df1b48a66f1.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_good_morning"
-      },
-      {
-        "name": "Santa Side Quest",
-        "url": "/shop-art/6c7eb4e8b95e4d46e6dcf951.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_santa_side_quest"
-      },
-      {
-        "name": "Tree Topper",
-        "url": "/shop-art/36a4a226f480568dbe6f6e1a.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_tree_topper"
-      },
-      {
-        "name": "Sleigh Mode",
-        "url": "/shop-art/7def8c9ac1aa13ddea565c04.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_sleigh_mode"
-      },
-      {
-        "name": "Roll Model",
-        "url": "/shop-art/5b1d9a173668824724540ff6.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_roll_model"
-      },
-      {
-        "name": "Gratitude Receipt",
-        "url": "/shop-art/7e909f1c38aabf6fda046539.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_gratitude_receipt"
-      },
-      {
-        "name": "Cake Jump Scare",
-        "url": "/shop-art/c3ea5fac330efbe2aef1797c.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_cake_jump_scare"
-      }
-    ]
+    "surprises": []
   },
   "products": {
     "adventure_fossil_lamp_01": {
@@ -7237,19 +6538,7 @@
     },
     "burrow_art_cabinets_04": {
       "status": "retired",
-      "preview": {
-        "name": "Art Deco",
-        "url": "/shop-art/c58e69da46b9d01c23a7c29d.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          13,
-          0,
-          490,
-          317
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_05": {
       "status": "retired",
@@ -7257,67 +6546,19 @@
     },
     "burrow_art_cabinets_06": {
       "status": "retired",
-      "preview": {
-        "name": "Bubblegum",
-        "url": "/shop-art/826e29b3ce299cb0729a5d9b.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          8,
-          0,
-          494,
-          316
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_07": {
       "status": "retired",
-      "preview": {
-        "name": "Lilac",
-        "url": "/shop-art/8a0d42c0d5c691e15dcbd598.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          13,
-          1,
-          490,
-          319
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_08": {
       "status": "retired",
-      "preview": {
-        "name": "Blossom",
-        "url": "/shop-art/aacf4599201ff610c197cee7.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          18,
-          0,
-          484,
-          321
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_09": {
       "status": "retired",
-      "preview": {
-        "name": "Cocoa",
-        "url": "/shop-art/052544a48965725463f8aab0.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          14,
-          0,
-          487,
-          321
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_10": {
       "status": "active",
@@ -7337,83 +6578,23 @@
     },
     "burrow_art_cabinets_11": {
       "status": "retired",
-      "preview": {
-        "name": "Harbor",
-        "url": "/shop-art/63a12a2ccaa8c89f813ac55e.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          13,
-          0,
-          491,
-          321
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_12": {
       "status": "retired",
-      "preview": {
-        "name": "Honey",
-        "url": "/shop-art/94a9ecdf093e7e7179c67083.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          14,
-          0,
-          487,
-          324
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_13": {
       "status": "retired",
-      "preview": {
-        "name": "Jade",
-        "url": "/shop-art/8fbe25132606dbfea012f360.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          18,
-          0,
-          484,
-          324
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_14": {
       "status": "retired",
-      "preview": {
-        "name": "Meadow",
-        "url": "/shop-art/8f308f0684ed3f1915aff957.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          6,
-          0,
-          494,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_15": {
       "status": "retired",
-      "preview": {
-        "name": "Mint",
-        "url": "/shop-art/d3c59f675a5fb17e147dae77.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          493,
-          325
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_16": {
       "status": "retired",
@@ -7441,89 +6622,29 @@
     },
     "burrow_art_cabinets_19": {
       "status": "retired",
-      "preview": {
-        "name": "Retro",
-        "url": "/shop-art/0f04c0d62d4647334a680dd6.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          17,
-          0,
-          484,
-          325
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_20": {
       "status": "retired",
-      "preview": {
-        "name": "Ripple",
-        "url": "/shop-art/42c82669324b3d664148e4d8.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          14,
-          0,
-          487,
-          324
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_21": {
       "status": "retired",
-      "preview": {
-        "name": "Starlight",
-        "url": "/shop-art/6971325482633dacedd5c58c.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          4,
-          0,
-          496,
-          319
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_22": {
       "status": "retired",
-      "preview": {
-        "name": "Sunrise",
-        "url": "/shop-art/910a38d4bd4f4a7f5b979c48.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          19,
-          0,
-          485,
-          321
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cabinets_23": {
       "status": "retired",
-      "preview": {
-        "name": "Terracotta",
-        "url": "/shop-art/970024854d2a9e28d3975c29.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          3,
-          0,
-          498,
-          321
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_03": {
       "status": "active",
       "preview": {
         "name": "Ballerina",
-        "url": "/shop-art/ed09b040a0794d745573d520.webp",
+        "url": "/shop-art/27810f89dcf34b471ce68318.webp",
         "width": 512,
         "height": 768,
         "bounds": [
@@ -7537,32 +6658,20 @@
     },
     "burrow_art_couple_dolls_04": {
       "status": "retired",
-      "preview": {
-        "name": "Baseball Player",
-        "url": "/shop-art/6645d8e63e039d5a7dbe2edb.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          104,
-          11,
-          408,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_05": {
       "status": "active",
       "preview": {
         "name": "Bunny Babe",
-        "url": "/shop-art/9f1292b0244f1518f6ab8973.webp",
+        "url": "/shop-art/1846a6fd51a250c02da5880e.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          102,
+          101,
           241,
           411,
-          722
+          724
         ],
         "squareThumbnail": false
       }
@@ -7571,14 +6680,14 @@
       "status": "active",
       "preview": {
         "name": "Cheerleader",
-        "url": "/shop-art/c7de3eaeda3dd6fcf00e3754.webp",
+        "url": "/shop-art/568bf96fe2b5576326df894e.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          73,
+          72,
           271,
           439,
-          714
+          716
         ],
         "squareThumbnail": false
       }
@@ -7587,14 +6696,14 @@
       "status": "active",
       "preview": {
         "name": "Cowboy",
-        "url": "/shop-art/08c4f5cecebbe967f09f8e2d.webp",
+        "url": "/shop-art/f0e6ebda4b882ebb822b3176.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          101,
-          272,
+          100,
+          271,
           412,
-          730
+          731
         ],
         "squareThumbnail": false
       }
@@ -7603,14 +6712,14 @@
       "status": "active",
       "preview": {
         "name": "Cowgirl",
-        "url": "/shop-art/86f40f2108f0cb27064e6388.webp",
+        "url": "/shop-art/5296b4f6dd09cfe1cc074a8a.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          101,
+          102,
           272,
-          411,
-          713
+          410,
+          715
         ],
         "squareThumbnail": false
       }
@@ -7619,14 +6728,14 @@
       "status": "active",
       "preview": {
         "name": "Disco Queen",
-        "url": "/shop-art/40939a2e183ecfdb46d04bec.webp",
+        "url": "/shop-art/3d7c4d29f0fafe953d64b759.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           86,
-          271,
-          427,
-          722
+          272,
+          425,
+          721
         ],
         "squareThumbnail": false
       }
@@ -7635,14 +6744,14 @@
       "status": "active",
       "preview": {
         "name": "Farm Girl",
-        "url": "/shop-art/9b94433eccda6a73d01af552.webp",
+        "url": "/shop-art/da22755ceb23a02611e637a3.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           94,
           271,
-          419,
-          698
+          418,
+          699
         ],
         "squareThumbnail": false
       }
@@ -7651,14 +6760,14 @@
       "status": "active",
       "preview": {
         "name": "Festival Girl",
-        "url": "/shop-art/f660ff8badb141fee4873793.webp",
+        "url": "/shop-art/60e0c103e24820c1e55c1dd9.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           75,
-          272,
-          437,
-          740
+          271,
+          436,
+          738
         ],
         "squareThumbnail": false
       }
@@ -7667,46 +6776,34 @@
       "status": "active",
       "preview": {
         "name": "Fitness Coach",
-        "url": "/shop-art/6b89cbae52fa8a2c7695efc2.webp",
+        "url": "/shop-art/8e5903103011c69b8fa7fbb5.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          129,
+          128,
           271,
-          382,
-          714
+          384,
+          716
         ],
         "squareThumbnail": false
       }
     },
     "burrow_art_couple_dolls_13": {
       "status": "retired",
-      "preview": {
-        "name": "French Maid",
-        "url": "/shop-art/cb7eaf4522d4e0ca2fd51313.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          89,
-          22,
-          423,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_14": {
       "status": "active",
       "preview": {
         "name": "Gym Bro",
-        "url": "/shop-art/845d204a9ed4cc68e8aaa46d.webp",
+        "url": "/shop-art/342fc93a69abffa3733e647a.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          128,
-          271,
-          379,
-          710
+          129,
+          272,
+          382,
+          709
         ],
         "squareThumbnail": false
       }
@@ -7715,14 +6812,14 @@
       "status": "active",
       "preview": {
         "name": "Heart Boxers",
-        "url": "/shop-art/259e1bffc2cf9e7fbee0436f.webp",
+        "url": "/shop-art/010013a52e8d1195a4239f40.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          113,
+          112,
           272,
-          400,
-          737
+          399,
+          736
         ],
         "squareThumbnail": false
       }
@@ -7731,14 +6828,14 @@
       "status": "active",
       "preview": {
         "name": "Lingerie Babe",
-        "url": "/shop-art/1d36dae35b62670913ec8042.webp",
+        "url": "/shop-art/5e86622f0cabf76b16933369.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          104,
-          271,
+          103,
+          272,
           409,
-          715
+          717
         ],
         "squareThumbnail": false
       }
@@ -7747,7 +6844,7 @@
       "status": "active",
       "preview": {
         "name": "Lumberjack",
-        "url": "/shop-art/ba3d9a3533f8f7bb1cd3f8e0.webp",
+        "url": "/shop-art/3503be6bbfc2b98e0c7043c3.webp",
         "width": 512,
         "height": 768,
         "bounds": [
@@ -7763,14 +6860,14 @@
       "status": "active",
       "preview": {
         "name": "Mermaid",
-        "url": "/shop-art/2bcb2f7ae46356627ba3b7fd.webp",
+        "url": "/shop-art/e1eb6c860baa1f0f746eac86.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          106,
+          105,
           271,
-          407,
-          698
+          406,
+          699
         ],
         "squareThumbnail": false
       }
@@ -7779,123 +6876,75 @@
       "status": "active",
       "preview": {
         "name": "Prom Queen",
-        "url": "/shop-art/a940175c228fa3e0098471a1.webp",
+        "url": "/shop-art/5726665d71f3e52a63de1241.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           114,
           272,
-          398,
-          712
+          397,
+          711
         ],
         "squareThumbnail": false
       }
     },
     "burrow_art_couple_dolls_20": {
       "status": "retired",
-      "preview": {
-        "name": "Red Riding Hood",
-        "url": "/shop-art/02725e72031c8697e8e67df7.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          82,
-          33,
-          430,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_21": {
       "status": "retired",
-      "preview": {
-        "name": "Retro Waitress",
-        "url": "/shop-art/7077ea6e4019d355f8437dbe.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          96,
-          14,
-          416,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_22": {
       "status": "active",
       "preview": {
         "name": "Rugby Guy",
-        "url": "/shop-art/982d18d0d196b32268df2bd2.webp",
+        "url": "/shop-art/b5dc589a8cf8521a2c70bf1c.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           112,
           271,
-          401,
-          724
+          400,
+          726
         ],
         "squareThumbnail": false
       }
     },
     "burrow_art_couple_dolls_23": {
       "status": "retired",
-      "preview": {
-        "name": "Sailor Girl",
-        "url": "/shop-art/59367b585f2e3d7e30868944.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          78,
-          20,
-          434,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_24": {
       "status": "active",
       "preview": {
         "name": "Sailor Man",
-        "url": "/shop-art/3d0838ccebcc1a261dafe29e.webp",
+        "url": "/shop-art/76f8b470f3139fc616574a25.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          120,
+          118,
           272,
           393,
-          713
+          714
         ],
         "squareThumbnail": false
       }
     },
     "burrow_art_couple_dolls_25": {
       "status": "retired",
-      "preview": {
-        "name": "Sleepy Head",
-        "url": "/shop-art/e17d6c6c0d72867d2a46611b.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          58,
-          7,
-          453,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_26": {
       "status": "active",
       "preview": {
         "name": "Spa Girl",
-        "url": "/shop-art/a25f5308f101f17013956e90.webp",
+        "url": "/shop-art/6299d022951eae3ef8d53602.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          130,
+          129,
           272,
           383,
           704
@@ -7907,14 +6956,14 @@
       "status": "active",
       "preview": {
         "name": "Super Hero",
-        "url": "/shop-art/1366e1093e7819a795e39ebb.webp",
+        "url": "/shop-art/5cccbbc1890eb04e12a5d038.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          71,
-          271,
-          441,
-          712
+          69,
+          272,
+          442,
+          716
         ],
         "squareThumbnail": false
       }
@@ -7923,97 +6972,49 @@
       "status": "active",
       "preview": {
         "name": "Surfer Boy",
-        "url": "/shop-art/c8f849b64358b6dcc9f4e29b.webp",
+        "url": "/shop-art/290c5122d1b037357ab7e05b.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          115,
+          114,
           271,
           398,
-          719
+          721
         ],
         "squareThumbnail": false
       }
     },
     "burrow_art_couple_dolls_29": {
       "status": "retired",
-      "preview": {
-        "name": "Witch",
-        "url": "/shop-art/9e7c48fa8802e8189c212025.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          82,
-          7,
-          430,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_30": {
       "status": "retired",
-      "preview": {
-        "name": "Racing Ace",
-        "url": "/shop-art/e5710c3dd1f23ba4cde81ea9.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          103,
-          12,
-          409,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_31": {
       "status": "active",
       "preview": {
         "name": "Rock Star",
-        "url": "/shop-art/bb43fa6a0d3827e815158ec1.webp",
+        "url": "/shop-art/ef72649296f4816bd22ac89b.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           133,
-          272,
-          378,
-          708
+          271,
+          380,
+          706
         ],
         "squareThumbnail": false
       }
     },
     "burrow_art_couple_dolls_32": {
       "status": "retired",
-      "preview": {
-        "name": "Skater Boy",
-        "url": "/shop-art/0613d6810f18a8ed4a4b5d71.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          96,
-          10,
-          415,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_couple_dolls_33": {
       "status": "retired",
-      "preview": {
-        "name": "Y2K Idol",
-        "url": "/shop-art/a89fc3d2a6a6b73ecc2f45b0.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          92,
-          2,
-          420,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_cushions_03": {
       "status": "active",
@@ -9233,19 +8234,7 @@
     },
     "burrow_art_light_strings_02": {
       "status": "retired",
-      "preview": {
-        "name": "Lantern",
-        "url": "/shop-art/c29e3cae595ba35d07666820.webp",
-        "width": 625,
-        "height": 187,
-        "bounds": [
-          0,
-          20,
-          625,
-          152
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_light_strings_03": {
       "status": "active",
@@ -9281,19 +8270,7 @@
     },
     "burrow_art_light_strings_05": {
       "status": "retired",
-      "preview": {
-        "name": "Daisy",
-        "url": "/shop-art/bb68c93d8603fb811138342d.webp",
-        "width": 625,
-        "height": 187,
-        "bounds": [
-          0,
-          27,
-          625,
-          153
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_light_strings_06": {
       "status": "active",
@@ -9313,46 +8290,22 @@
     },
     "burrow_art_light_strings_07": {
       "status": "retired",
-      "preview": {
-        "name": "Dewdrop",
-        "url": "/shop-art/b385b616ad2dc1480f7391d2.webp",
-        "width": 625,
-        "height": 187,
-        "bounds": [
-          0,
-          26,
-          625,
-          153
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_light_strings_08": {
       "status": "retired",
-      "preview": {
-        "name": "Moon",
-        "url": "/shop-art/727a661f7caf85579e186c3a.webp",
-        "width": 625,
-        "height": 187,
-        "bounds": [
-          0,
-          27,
-          625,
-          155
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "burrow_art_music_players_03": {
       "status": "active",
       "preview": {
         "name": "Cocoa",
-        "url": "/shop-art/82635c47f73e3a1a30d19109.webp",
+        "url": "/shop-art/3262a3260dc6e1e67ce6da1f.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          26,
-          114,
+          20,
+          180,
           580,
           600
         ],
@@ -9363,13 +8316,13 @@
       "status": "active",
       "preview": {
         "name": "Mixtape",
-        "url": "/shop-art/04894cee91444cc9390d2e8d.webp",
+        "url": "/shop-art/f24d114dfd1b73f45ff56f81.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          25,
-          126,
-          576,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
@@ -9379,13 +8332,13 @@
       "status": "active",
       "preview": {
         "name": "Beats",
-        "url": "/shop-art/05faccdf4e7766204a983beb.webp",
+        "url": "/shop-art/218bc1452a1f909cdad6a752.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          21,
-          147,
-          583,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
@@ -9395,13 +8348,13 @@
       "status": "active",
       "preview": {
         "name": "Amber",
-        "url": "/shop-art/0697ae152e92e4369839acaa.webp",
+        "url": "/shop-art/7e9451872845f86fbee1ad1f.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          24,
-          115,
-          582,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
@@ -9411,13 +8364,13 @@
       "status": "active",
       "preview": {
         "name": "Lavender",
-        "url": "/shop-art/06ec06d571db3245fc0eed73.webp",
+        "url": "/shop-art/212e855bbc07ceb620d3bdb7.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          21,
-          137,
-          579,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
@@ -9427,13 +8380,13 @@
       "status": "active",
       "preview": {
         "name": "Fern",
-        "url": "/shop-art/ac986dc466836479bfa00670.webp",
+        "url": "/shop-art/ba5ed808f46808b4ba16ac08.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          28,
-          122,
-          579,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
@@ -10547,14 +9500,14 @@
       "status": "active",
       "preview": {
         "name": "Cherry Blossom",
-        "url": "/shop-art/97a397af7e8a069704379e2a.webp",
+        "url": "/shop-art/ecd33775cc429512fb2ada74.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          70,
-          33,
-          426,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10563,14 +9516,14 @@
       "status": "active",
       "preview": {
         "name": "Daffodil",
-        "url": "/shop-art/1d191a35e5e2a07fa7e607a6.webp",
+        "url": "/shop-art/b415fc5752a68a9bdf3eb0ad.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          75,
-          15,
-          422,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10579,14 +9532,14 @@
       "status": "active",
       "preview": {
         "name": "Daisy",
-        "url": "/shop-art/70f6cb0844bdbba80cb31dde.webp",
+        "url": "/shop-art/ea8eb4315f4d70ceb98f0595.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          73,
-          16,
-          437,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10595,14 +9548,14 @@
       "status": "active",
       "preview": {
         "name": "Hydrangea",
-        "url": "/shop-art/31bab81c8f873ad831b6e1e3.webp",
+        "url": "/shop-art/fe2a80b714a96abcda1460cd.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          66,
-          16,
-          432,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10611,14 +9564,14 @@
       "status": "active",
       "preview": {
         "name": "Iris",
-        "url": "/shop-art/33ea06db5cd05acd9e9c2272.webp",
+        "url": "/shop-art/f067663ceca290dbf6a1ff1f.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          67,
-          1,
-          455,
-          500
+          73,
+          35,
+          415,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10627,14 +9580,14 @@
       "status": "active",
       "preview": {
         "name": "Lavender",
-        "url": "/shop-art/374bf06d967e8eb70abdbc7c.webp",
+        "url": "/shop-art/124df26b83176bd607d5d506.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          92,
-          16,
-          422,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10643,14 +9596,14 @@
       "status": "active",
       "preview": {
         "name": "Lily",
-        "url": "/shop-art/b63171fee58c5a5dcae27683.webp",
+        "url": "/shop-art/e0e85b76e7f4518b9eee649c.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          73,
-          8,
-          458,
-          500
+          72,
+          35,
+          415,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10659,14 +9612,14 @@
       "status": "active",
       "preview": {
         "name": "Peony",
-        "url": "/shop-art/cab1810be2837fce15a8b367.webp",
+        "url": "/shop-art/fbd6951c9e341ccfc35f9161.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          53,
-          3,
-          446,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10675,14 +9628,14 @@
       "status": "active",
       "preview": {
         "name": "Poppy",
-        "url": "/shop-art/8694302f3419f052aba7a1fd.webp",
+        "url": "/shop-art/d47231a921967102299b842f.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          82,
-          15,
-          431,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10691,14 +9644,14 @@
       "status": "active",
       "preview": {
         "name": "Rose",
-        "url": "/shop-art/48c900a3886b81948dbe0857.webp",
+        "url": "/shop-art/0032917ce6d3cd99f53fc84d.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          74,
-          26,
-          431,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10707,14 +9660,14 @@
       "status": "active",
       "preview": {
         "name": "Sunflower",
-        "url": "/shop-art/ff1c9d5297c7aac29ace41cd.webp",
+        "url": "/shop-art/39444f65ac17b095a2954134.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          62,
-          6,
-          433,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10723,14 +9676,14 @@
       "status": "active",
       "preview": {
         "name": "Tulip",
-        "url": "/shop-art/cc2dc01ad3b7c5f083429cbc.webp",
+        "url": "/shop-art/34f8671bd7205309bb9a2450.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          61,
-          14,
-          434,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10739,14 +9692,14 @@
       "status": "active",
       "preview": {
         "name": "Zinnia",
-        "url": "/shop-art/99c8da3f8096531173e71d48.webp",
+        "url": "/shop-art/2acc28b48a79f1ad8baceac7.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          69,
-          40,
-          419,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -10755,14 +9708,14 @@
       "status": "active",
       "preview": {
         "name": "Baby's Breath",
-        "url": "/shop-art/1e160a4e79db721e07a3e247.webp",
+        "url": "/shop-art/bd4948e40195ec1ad433598a.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          88,
-          38,
-          436,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -11012,7 +9965,7 @@
       "preview": null
     },
     "burrow_kettle_01_01": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Moon Stars",
         "url": "/shop-art/b895602c56d60cc209e3d424.webp",
@@ -11028,7 +9981,7 @@
       }
     },
     "burrow_kettle_01_02": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Butterfly Tulips",
         "url": "/shop-art/b624ff7373fa2d50cd80bc5e.webp",
@@ -11044,7 +9997,7 @@
       }
     },
     "burrow_kettle_01_03": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Cherry",
         "url": "/shop-art/f1fda667ee469557c1befaa8.webp",
@@ -11060,7 +10013,7 @@
       }
     },
     "burrow_kettle_01_04": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Diamond Band",
         "url": "/shop-art/a5247c34f3a98a8b667a5896.webp",
@@ -11076,7 +10029,7 @@
       }
     },
     "burrow_kettle_01_05": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Ocean Waves",
         "url": "/shop-art/aba4f8f5b86b8f0a27905568.webp",
@@ -11092,7 +10045,7 @@
       }
     },
     "burrow_kettle_01_06": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Sunflower",
         "url": "/shop-art/ee4e6c7dae9567a497b2b067.webp",
@@ -11108,7 +10061,7 @@
       }
     },
     "burrow_kettle_01_07": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Rabbit Carrots",
         "url": "/shop-art/d58ab839d94a21c6ad73b234.webp",
@@ -11124,7 +10077,7 @@
       }
     },
     "burrow_kettle_01_08": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Mushroom",
         "url": "/shop-art/f6eb7ca9809c8f19400249ff.webp",
@@ -11140,7 +10093,7 @@
       }
     },
     "burrow_kettle_01_09": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Hearts",
         "url": "/shop-art/4f46b47ff22857cece201464.webp",
@@ -11156,7 +10109,7 @@
       }
     },
     "burrow_kettle_01_10": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Koi Fish",
         "url": "/shop-art/615363384e3cc135c7a4e7dc.webp",
@@ -11172,7 +10125,7 @@
       }
     },
     "burrow_kettle_01_11": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Botanical Sprig",
         "url": "/shop-art/ba7f48b079c3e28bfb04a776.webp",
@@ -11188,7 +10141,7 @@
       }
     },
     "burrow_kettle_01_12": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Orange Slice",
         "url": "/shop-art/4ca9f79528b442d06d7fe4b9.webp",
@@ -11204,7 +10157,7 @@
       }
     },
     "burrow_kettle_01_13": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Cat Paws",
         "url": "/shop-art/9a91ecaa9f9366f562a6cc98.webp",
@@ -11220,7 +10173,7 @@
       }
     },
     "burrow_kettle_01_14": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Mountain",
         "url": "/shop-art/e11c70090d514d1a71ff5ddb.webp",
@@ -11236,7 +10189,7 @@
       }
     },
     "burrow_kettle_01_15": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Gingham",
         "url": "/shop-art/793406435f369616592a4d18.webp",
@@ -11252,7 +10205,7 @@
       }
     },
     "burrow_kettle_02_01": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Sailor Stripes",
         "url": "/shop-art/be9187d2d7671a29df7785c9.webp",
@@ -11268,7 +10221,7 @@
       }
     },
     "burrow_kettle_02_02": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Polka Dots",
         "url": "/shop-art/49b4b3528cf40ee73def5419.webp",
@@ -11284,7 +10237,7 @@
       }
     },
     "burrow_kettle_02_05": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Color Bands",
         "url": "/shop-art/bfa77c994f7eeac2090202a0.webp",
@@ -11300,7 +10253,7 @@
       }
     },
     "burrow_kettle_02_06": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Blue Flowers",
         "url": "/shop-art/45f1f9e9b77c0470729761a6.webp",
@@ -11316,7 +10269,7 @@
       }
     },
     "burrow_kettle_02_08": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Chevron",
         "url": "/shop-art/acce9b44aa9b4fdc52db89f2.webp",
@@ -11332,7 +10285,7 @@
       }
     },
     "burrow_kettle_02_09": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Deco Fans",
         "url": "/shop-art/a2b18ef97dc733e214892d92.webp",
@@ -11348,7 +10301,7 @@
       }
     },
     "burrow_kettle_02_10": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Checkerboard",
         "url": "/shop-art/82bf19a11d4619c7c3a556c9.webp",
@@ -11364,7 +10317,7 @@
       }
     },
     "burrow_kettle_02_11": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Greek Key",
         "url": "/shop-art/5e649369f40173145527ba83.webp",
@@ -11380,7 +10333,7 @@
       }
     },
     "burrow_kettle_02_12": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Quatrefoil",
         "url": "/shop-art/c250eebcfebe28dae45e8d2a.webp",
@@ -11396,7 +10349,7 @@
       }
     },
     "burrow_kettle_02_13": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Retro Arches",
         "url": "/shop-art/7047c7ba2cbf1c8e2c4fc38a.webp",
@@ -11412,7 +10365,7 @@
       }
     },
     "burrow_kettle_02_14": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Wavy Ribbons",
         "url": "/shop-art/418f1a1eb7fa30f13932059c.webp",
@@ -11428,7 +10381,7 @@
       }
     },
     "burrow_kettle_02_15": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Tartan",
         "url": "/shop-art/7066c3786e6d6c4e2e76345a.webp",
@@ -11444,7 +10397,7 @@
       }
     },
     "burrow_kettle_02_16": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Daisies",
         "url": "/shop-art/6a4b053cb1df4ebe19560b3b.webp",
@@ -11460,7 +10413,7 @@
       }
     },
     "burrow_kettle_03_01": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Brick Bond",
         "url": "/shop-art/50efeb2ea0dfb0e62fbeba18.webp",
@@ -11476,7 +10429,7 @@
       }
     },
     "burrow_kettle_03_02": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Herringbone",
         "url": "/shop-art/831be65238c5dfccba15f700.webp",
@@ -11492,7 +10445,7 @@
       }
     },
     "burrow_kettle_03_03": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Bauhaus",
         "url": "/shop-art/85ac2360b115a58f12554779.webp",
@@ -11508,7 +10461,7 @@
       }
     },
     "burrow_kettle_03_04": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Paisley",
         "url": "/shop-art/3a614713cd1405960a32883c.webp",
@@ -11524,7 +10477,7 @@
       }
     },
     "burrow_kettle_03_06": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Linked Rings",
         "url": "/shop-art/c9a058f0f594263cf50c8337.webp",
@@ -11540,7 +10493,7 @@
       }
     },
     "burrow_kettle_03_07": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Hexagon Tiles",
         "url": "/shop-art/60397103323fa27643f39bf5.webp",
@@ -11556,7 +10509,7 @@
       }
     },
     "burrow_kettle_03_08": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Triangle Mosaic",
         "url": "/shop-art/cc3ff99c3dea5b457f9a7cc4.webp",
@@ -11572,7 +10525,7 @@
       }
     },
     "burrow_kettle_03_09": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Celtic Knot",
         "url": "/shop-art/a555011ea2b5756b7c5ddcf5.webp",
@@ -11588,7 +10541,7 @@
       }
     },
     "burrow_kettle_03_10": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Fleur Lis",
         "url": "/shop-art/26801cd71ed48b472a811194.webp",
@@ -11604,7 +10557,7 @@
       }
     },
     "burrow_kettle_03_11": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Sunburst",
         "url": "/shop-art/e2ff0893b1713759abc9649d.webp",
@@ -11620,7 +10573,7 @@
       }
     },
     "burrow_kettle_03_12": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Polygon Mosaic",
         "url": "/shop-art/6d426d1898e42e211c1d4da4.webp",
@@ -11636,7 +10589,7 @@
       }
     },
     "burrow_kettle_03_13": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Stair Steps",
         "url": "/shop-art/0c2856d6ba518738c256dcb7.webp",
@@ -11652,7 +10605,7 @@
       }
     },
     "burrow_kettle_03_14": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Lightning",
         "url": "/shop-art/f719c75e80c21ef846562221.webp",
@@ -11668,7 +10621,7 @@
       }
     },
     "burrow_kettle_03_15": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Windowpane",
         "url": "/shop-art/c381468b253a3e4fcbd952d9.webp",
@@ -11684,7 +10637,7 @@
       }
     },
     "burrow_kettle_03_16": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Lace Border",
         "url": "/shop-art/219e1f6072f0929a39f152d0.webp",
@@ -13168,36 +12121,24 @@
       }
     },
     "placeholder_couple_dolls_01": {
-      "status": "active",
+      "status": "retired",
       "preview": {
         "name": "Pink Bunny",
-        "url": "/shop-art/84d972c924e5e1f435efcb07.webp",
+        "url": "/shop-art/fb1f96613fed59ea16590042.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          92,
+          90,
           270,
           415,
-          705
+          704
         ],
         "squareThumbnail": false
       }
     },
     "placeholder_couple_dolls_02": {
       "status": "retired",
-      "preview": {
-        "name": "BBQ Dad",
-        "url": "/shop-art/066bd0992ca4f2cb09182b6b.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          112,
-          15,
-          400,
-          512
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "placeholder_cushions_02": {
       "status": "active",
@@ -13267,13 +12208,13 @@
       "status": "active",
       "preview": {
         "name": "Candy",
-        "url": "/shop-art/faaa88fd450cd6d71f3add79.webp",
+        "url": "/shop-art/b0cd21e2a1205b03bc1ad67e.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          25,
-          112,
-          577,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
@@ -13283,13 +12224,13 @@
       "status": "active",
       "preview": {
         "name": "Matcha",
-        "url": "/shop-art/27b214ca3eeb12d63db09ae0.webp",
+        "url": "/shop-art/182e86ddddf60bedb06da9b8.webp",
         "width": 600,
         "height": 600,
         "bounds": [
-          28,
-          114,
-          577,
+          20,
+          180,
+          580,
           600
         ],
         "squareThumbnail": false
@@ -13299,14 +12240,14 @@
       "status": "active",
       "preview": {
         "name": "Carnation",
-        "url": "/shop-art/44e7f04ef51072f0641568ce.webp",
+        "url": "/shop-art/4e5f885fee4efdfebd8bd73f.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          87,
-          23,
-          439,
-          500
+          72,
+          35,
+          415,
+          434
         ],
         "squareThumbnail": false
       }
@@ -13363,14 +12304,14 @@
       "status": "active",
       "preview": {
         "name": "Calendula",
-        "url": "/shop-art/b8707780beeafefa0ffc05f2.webp",
+        "url": "/shop-art/48739b63df622c1da1c1abe4.webp",
         "width": 500,
         "height": 500,
         "bounds": [
-          74,
-          38,
-          427,
-          500
+          72,
+          35,
+          416,
+          434
         ],
         "squareThumbnail": false
       }
@@ -13425,19 +12366,7 @@
     },
     "shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66": {
       "status": "retired",
-      "preview": {
-        "name": "Orange Lattice",
-        "url": "/shop-art/9a134c2aa70249d211019e6f.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:0c205846-82ec-462f-b31e-4487f52e273d": {
       "status": "active",
@@ -13521,35 +12450,11 @@
     },
     "shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3": {
       "status": "retired",
-      "preview": {
-        "name": "Rustic Walnut",
-        "url": "/shop-art/188e2323e2c1c45b00503283.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:1f5be4aa-50f7-4ab8-8f22-ba68736e0905": {
       "status": "retired",
-      "preview": {
-        "name": "Mustard Minimal",
-        "url": "/shop-art/72c15f6d6ffce77ddee3d892.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:22623dbf-b204-4f5e-989c-947da0643c12": {
       "status": "active",
@@ -13617,19 +12522,7 @@
     },
     "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069": {
       "status": "retired",
-      "preview": {
-        "name": "Brick Red Brass",
-        "url": "/shop-art/c02f83c49339657100bc4451.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:35d73747-21a6-49a1-a78d-6f1a8427fef9": {
       "status": "active",
@@ -13665,19 +12558,7 @@
     },
     "shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0": {
       "status": "retired",
-      "preview": {
-        "name": "Olive Arched Glass",
-        "url": "/shop-art/c3edb54f8e22aee70cd69d02.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:3d42541c-75c5-4822-ad27-9cac0d7163d1": {
       "status": "active",
@@ -13857,19 +12738,7 @@
     },
     "shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f": {
       "status": "retired",
-      "preview": {
-        "name": "Natural Oak Fluted",
-        "url": "/shop-art/7e52412e5ca26af501ba43f7.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:79b7790c-46b2-49e1-a8fd-01d37c23f6e6": {
       "status": "active",
@@ -13921,19 +12790,7 @@
     },
     "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91": {
       "status": "retired",
-      "preview": {
-        "name": "Honey Oak",
-        "url": "/shop-art/d4889655d6bf2ce6be118b94.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:8786031c-6c37-4510-a27e-0f327a1b4c18": {
       "status": "active",
@@ -13985,19 +12842,7 @@
     },
     "shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e": {
       "status": "retired",
-      "preview": {
-        "name": "Dark Green Floral",
-        "url": "/shop-art/e594d12689ebac1cdca0f705.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:9735a087-3abc-468d-b79d-bb130a89255a": {
       "status": "active",
@@ -14161,19 +13006,7 @@
     },
     "shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1": {
       "status": "retired",
-      "preview": {
-        "name": "Forest Green Panel",
-        "url": "/shop-art/350e1f0c528db4ac8346bdb2.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:cabinets:b7b1524f-ed55-41ec-ae24-ca7a6fc4ee91": {
       "status": "active",
@@ -14401,32 +13234,20 @@
     },
     "shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1": {
       "status": "retired",
-      "preview": {
-        "name": "Sage Vintage",
-        "url": "/shop-art/1e645a517d75b1a25c10469c.webp",
-        "width": 500,
-        "height": 330,
-        "bounds": [
-          9,
-          0,
-          491,
-          318
-        ],
-        "squareThumbnail": false
-      }
+      "preview": null
     },
     "shop:couple_dolls:285fb8e3-b74e-42e0-97b9-400c822d0093": {
       "status": "active",
       "preview": {
         "name": "Goth Girl",
-        "url": "/shop-art/5e399ff90cf91edb122f2bd6.webp",
+        "url": "/shop-art/345ff4c9c8fb61a94362d7f7.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           93,
           271,
-          419,
-          735
+          418,
+          734
         ],
         "squareThumbnail": false
       }
@@ -14435,14 +13256,14 @@
       "status": "active",
       "preview": {
         "name": "Festival DJ",
-        "url": "/shop-art/fd768125ed02f1386bb954e4.webp",
+        "url": "/shop-art/078d7afb6c42f12f9baf1e51.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          129,
+          128,
           271,
-          380,
-          710
+          381,
+          709
         ],
         "squareThumbnail": false
       }
@@ -14451,14 +13272,14 @@
       "status": "active",
       "preview": {
         "name": "Moon Witch",
-        "url": "/shop-art/bc342be086a9dc4c53b0453b.webp",
+        "url": "/shop-art/1b62d4c23f63e32e79df4ad2.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           107,
-          272,
+          273,
           404,
-          705
+          704
         ],
         "squareThumbnail": false
       }
@@ -14467,13 +13288,13 @@
       "status": "active",
       "preview": {
         "name": "Forest Wizard",
-        "url": "/shop-art/31314c47c426016cf658f5ed.webp",
+        "url": "/shop-art/9ce47f0e9423bbfd6607bf57.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           128,
           272,
-          384,
+          383,
           699
         ],
         "squareThumbnail": false
@@ -14483,14 +13304,14 @@
       "status": "active",
       "preview": {
         "name": "Dark Witch",
-        "url": "/shop-art/91cd0bbf47f15f386321ca9f.webp",
+        "url": "/shop-art/b4e5422fb6c9de8ca935f87e.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          116,
+          114,
           270,
-          395,
-          714
+          396,
+          715
         ],
         "squareThumbnail": false
       }
@@ -14499,14 +13320,14 @@
       "status": "active",
       "preview": {
         "name": "Roller Girl",
-        "url": "/shop-art/809ba5e453a7aec88d421981.webp",
+        "url": "/shop-art/74cbd4a96ea919560b699341.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          101,
+          102,
           271,
-          407,
-          748
+          408,
+          754
         ],
         "squareThumbnail": false
       }
@@ -14515,14 +13336,14 @@
       "status": "active",
       "preview": {
         "name": "Gamer Boy",
-        "url": "/shop-art/e7892dc5415e6da9524c74b0.webp",
+        "url": "/shop-art/0d1fb457c01a900eb459b9a7.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           123,
-          272,
+          271,
           389,
-          718
+          715
         ],
         "squareThumbnail": false
       }
@@ -14531,14 +13352,14 @@
       "status": "active",
       "preview": {
         "name": "Cozy Academia",
-        "url": "/shop-art/ddce5d1cc060c57d6f2c1d68.webp",
+        "url": "/shop-art/99c870f6e0de85e987252ad8.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          115,
-          271,
-          395,
-          727
+          116,
+          270,
+          394,
+          726
         ],
         "squareThumbnail": false
       }
@@ -14547,14 +13368,14 @@
       "status": "active",
       "preview": {
         "name": "Royal Prince",
-        "url": "/shop-art/c1c7b994b10661a45dcd4943.webp",
+        "url": "/shop-art/1776222301a926d081eb4fc5.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          134,
-          236,
-          378,
-          713
+          133,
+          242,
+          379,
+          711
         ],
         "squareThumbnail": false
       }
@@ -14563,12 +13384,12 @@
       "status": "active",
       "preview": {
         "name": "Garden Fairy",
-        "url": "/shop-art/f6e55b07663bb73c34d36eb2.webp",
+        "url": "/shop-art/93957b80cb4a7e0d510e62e3.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           113,
-          271,
+          270,
           398,
           714
         ],
@@ -14579,13 +13400,13 @@
       "status": "active",
       "preview": {
         "name": "Dino Buddy",
-        "url": "/shop-art/5b31e48e7801f1d9e850cf78.webp",
+        "url": "/shop-art/20044e28118ad95319298be8.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          137,
+          136,
           272,
-          376,
+          375,
           707
         ],
         "squareThumbnail": false
@@ -14595,14 +13416,14 @@
       "status": "active",
       "preview": {
         "name": "Firefighter",
-        "url": "/shop-art/504d7372a53882d3ee16a89c.webp",
+        "url": "/shop-art/bdc004cd8e3e1c27c12e0dbe.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           129,
-          271,
-          383,
-          709
+          272,
+          382,
+          710
         ],
         "squareThumbnail": false
       }
@@ -14611,14 +13432,14 @@
       "status": "active",
       "preview": {
         "name": "Purple Witch",
-        "url": "/shop-art/ba19c456966f636bf66b2957.webp",
+        "url": "/shop-art/5b6c66d1e0564c4b99751a43.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          94,
-          242,
-          420,
-          715
+          95,
+          243,
+          417,
+          712
         ],
         "squareThumbnail": false
       }
@@ -14627,11 +13448,11 @@
       "status": "active",
       "preview": {
         "name": "Chaos Chef",
-        "url": "/shop-art/de5fd6a4b3532998a015f8ab.webp",
+        "url": "/shop-art/9acb3ec56edb847c4a52d394.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          135,
+          134,
           242,
           378,
           701
@@ -14643,7 +13464,7 @@
       "status": "active",
       "preview": {
         "name": "Boxer",
-        "url": "/shop-art/ce03368db8fe375b19c29643.webp",
+        "url": "/shop-art/60baf6b051d26322e38e0776.webp",
         "width": 512,
         "height": 768,
         "bounds": [
@@ -14659,11 +13480,11 @@
       "status": "active",
       "preview": {
         "name": "Ocean Sailor",
-        "url": "/shop-art/4312048c7270024bbd8fd1e6.webp",
+        "url": "/shop-art/3a8c39bba96c5135ed66fe69.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          132,
+          131,
           271,
           381,
           710
@@ -14675,14 +13496,14 @@
       "status": "active",
       "preview": {
         "name": "Snow Day",
-        "url": "/shop-art/020bb4c6fbd6e160fbc257b8.webp",
+        "url": "/shop-art/2b9bee1ba8ab06da3f435eb7.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           136,
-          241,
-          376,
-          706
+          242,
+          377,
+          705
         ],
         "squareThumbnail": false
       }
@@ -14691,14 +13512,14 @@
       "status": "active",
       "preview": {
         "name": "Space Cowgirl",
-        "url": "/shop-art/163c4550591fdb23b2c67504.webp",
+        "url": "/shop-art/3bbe8c60122590029a2d5dc2.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          107,
+          106,
           272,
-          402,
-          724
+          404,
+          726
         ],
         "squareThumbnail": false
       }
@@ -14707,14 +13528,14 @@
       "status": "active",
       "preview": {
         "name": "Strawberry Sweet",
-        "url": "/shop-art/069f52ab342109da2b6a7474.webp",
+        "url": "/shop-art/32b9f9b19845879cb1c413c9.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          119,
+          118,
           270,
           394,
-          718
+          721
         ],
         "squareThumbnail": false
       }
@@ -14723,14 +13544,14 @@
       "status": "active",
       "preview": {
         "name": "Retro Racer",
-        "url": "/shop-art/61034dda704577c96cab2443.webp",
+        "url": "/shop-art/354971e978d22c5534cd5ae5.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          124,
+          123,
           271,
-          388,
-          713
+          389,
+          712
         ],
         "squareThumbnail": false
       }
@@ -14739,13 +13560,13 @@
       "status": "active",
       "preview": {
         "name": "Baseball Boy",
-        "url": "/shop-art/24daca42bfcbe08bbfb562da.webp",
+        "url": "/shop-art/55b7858158936c2918589698.webp",
         "width": 512,
         "height": 768,
         "bounds": [
-          132,
-          272,
-          379,
+          131,
+          271,
+          380,
           709
         ],
         "squareThumbnail": false
@@ -14755,14 +13576,14 @@
       "status": "active",
       "preview": {
         "name": "Royal Princess",
-        "url": "/shop-art/298d9707d3d8fedd355034a0.webp",
+        "url": "/shop-art/95f21e2b25ce7bce9992fab9.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           101,
-          271,
-          412,
-          687
+          272,
+          411,
+          688
         ],
         "squareThumbnail": false
       }
@@ -14771,14 +13592,254 @@
       "status": "active",
       "preview": {
         "name": "Space Explorer",
-        "url": "/shop-art/ada425a96c41c34c27118cfd.webp",
+        "url": "/shop-art/c9f7d7b3ee55963d29f67458.webp",
         "width": 512,
         "height": 768,
         "bounds": [
           115,
-          271,
-          394,
+          272,
+          395,
           715
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:0ecaf82a-e422-49ed-8d21-d58437486a58": {
+      "status": "active",
+      "preview": {
+        "name": "Sky Plaid",
+        "url": "/shop-art/6880615165964df35d2876cb.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:14dfa7d6-4e5c-4a18-93c1-364d4e17b863": {
+      "status": "active",
+      "preview": {
+        "name": "Love Hearts",
+        "url": "/shop-art/4473d8ba6008302d858af2e0.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:2e0458f4-bdec-4b27-9f10-3a33ab5e0500": {
+      "status": "active",
+      "preview": {
+        "name": "Sunshine",
+        "url": "/shop-art/49878fc84230852f8a2f5ff0.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:3b714c99-911b-4549-926e-2305fd0829ed": {
+      "status": "active",
+      "preview": {
+        "name": "Emerald Checker",
+        "url": "/shop-art/f724bd611f50126ad13f891b.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:59e8662c-aef8-4134-9699-baa2a3b2f6dc": {
+      "status": "active",
+      "preview": {
+        "name": "Honey Gingham",
+        "url": "/shop-art/678a7d6db2fc4221a2389f52.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:722cfeba-683f-4025-a00b-057144c5e19c": {
+      "status": "active",
+      "preview": {
+        "name": "Forest Ferns",
+        "url": "/shop-art/7b2ae6150cb32fe56541970b.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:76471c9b-5117-4f92-9456-8f57d5e9e219": {
+      "status": "active",
+      "preview": {
+        "name": "Blue Tulips",
+        "url": "/shop-art/7dc4f98028e8c6504bf83b6f.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:7ce62bed-7b46-4779-835f-4d7a4ced10f0": {
+      "status": "active",
+      "preview": {
+        "name": "Coastal Waves",
+        "url": "/shop-art/46a522ece0ef375fc732c64a.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:7ee9df13-3f78-49e3-8f47-5dde5fc5560a": {
+      "status": "active",
+      "preview": {
+        "name": "Daisy Meadow",
+        "url": "/shop-art/d8af781e0e250fdb582676f0.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:84c90a21-3002-42e2-8d91-96c0123116ea": {
+      "status": "active",
+      "preview": {
+        "name": "Lemon Grove",
+        "url": "/shop-art/8b1eefaeb0fd870c5dade291.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:9dda4a22-170c-45f6-940a-455190baa24a": {
+      "status": "active",
+      "preview": {
+        "name": "Cherry Bullseye",
+        "url": "/shop-art/c6cd77cfa2425f4f392871c8.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:a3909c96-430b-454e-8fad-cee9874914b3": {
+      "status": "active",
+      "preview": {
+        "name": "Sakura Petals",
+        "url": "/shop-art/4c454e35beb4c247be91fe01.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:b17f251b-95b5-40e6-91e0-4ec07afe6953": {
+      "status": "active",
+      "preview": {
+        "name": "Tangerine Wiggles",
+        "url": "/shop-art/85e49fb76349174f195d3e52.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:c3ccfe58-bb63-4800-a0db-2031f2c1a0eb": {
+      "status": "active",
+      "preview": {
+        "name": "Default Vase",
+        "url": "/shop-art/e722351f35aa34cb59b64639.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
+        ],
+        "squareThumbnail": false
+      }
+    },
+    "shop:flower_vases:f095f106-8e7e-43c3-942b-9f19abca272f": {
+      "status": "active",
+      "preview": {
+        "name": "Cobalt Ripples",
+        "url": "/shop-art/4c4e467fed6caa2ce4da6806.webp",
+        "width": 500,
+        "height": 500,
+        "bounds": [
+          156,
+          289,
+          343,
+          500
         ],
         "squareThumbnail": false
       }
@@ -14800,20 +13861,8 @@
       }
     },
     "shop:light_strings:0cff1a91-f39d-48bc-a957-79024f98b81f": {
-      "status": "active",
-      "preview": {
-        "name": "Christmas Bauble",
-        "url": "/shop-art/fed712d9819d9fd5539aea25.webp",
-        "width": 625,
-        "height": 187,
-        "bounds": [
-          0,
-          26,
-          625,
-          172
-        ],
-        "squareThumbnail": false
-      }
+      "status": "retired",
+      "preview": null
     },
     "shop:light_strings:2ae2f563-0652-4db0-a749-b83d5d0af9fc": {
       "status": "active",
@@ -14880,20 +13929,8 @@
       }
     },
     "shop:light_strings:680b459f-0135-4fdc-adfc-4623ec3af952": {
-      "status": "active",
-      "preview": {
-        "name": "Gingerbread Man",
-        "url": "/shop-art/c84739112694a8fc69f111f4.webp",
-        "width": 625,
-        "height": 187,
-        "bounds": [
-          0,
-          26,
-          625,
-          175
-        ],
-        "squareThumbnail": false
-      }
+      "status": "retired",
+      "preview": null
     },
     "shop:light_strings:6ce4f4b9-a735-45cd-b9bd-87d1672c94ed": {
       "status": "active",
@@ -15763,379 +14800,217 @@
       "status": "retired",
       "preview": null
     },
+    "surprise:head_all_i_want_for_christmas": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_all_my_love_for_you": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_all_the_thanks": {
+      "status": "retired",
+      "preview": null
+    },
     "surprise:head_bedazzled": {
-      "status": "active",
-      "preview": {
-        "name": "Bedazzled",
-        "url": "/shop-art/abd07393b9c458f0b0fa9af2.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_bedazzled"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_brain_full_of_you": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_cake_jump_scare": {
-      "status": "active",
-      "preview": {
-        "name": "Cake Jump Scare",
-        "url": "/shop-art/c3ea5fac330efbe2aef1797c.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_cake_jump_scare"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_charm_drop": {
-      "status": "active",
-      "preview": {
-        "name": "Charm Drop",
-        "url": "/shop-art/a121837bf662f9f93a0a94d9.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_charm_drop"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_cuteness_overload": {
-      "status": "active",
-      "preview": {
-        "name": "Cuteness Overload",
-        "url": "/shop-art/0e70e09692a15f60399db3ce.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_cuteness_overload"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_deeply_in_love_with_you": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_default_setting_is_you": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_disco_bae": {
-      "status": "active",
-      "preview": {
-        "name": "Disco Bae",
-        "url": "/shop-art/b92e28275abb6b4170ea48c9.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_disco_bae"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_falling_for_you": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_find_my_love": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_gem_reveal": {
-      "status": "active",
-      "preview": {
-        "name": "Gem Reveal",
-        "url": "/shop-art/66a77a55fb95d98a9a449ba0.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_gem_reveal"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_gloss_pass": {
-      "status": "active",
-      "preview": {
-        "name": "Gloss Pass",
-        "url": "/shop-art/b25ccc9a6dda99df243cadef.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_gloss_pass"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_good_morning": {
-      "status": "active",
-      "preview": {
-        "name": "Good Morning",
-        "url": "/shop-art/6c142313a8502df1b48a66f1.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_good_morning"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_goodnight_kiss": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_gratitude_receipt": {
-      "status": "active",
-      "preview": {
-        "name": "Gratitude Receipt",
-        "url": "/shop-art/7e909f1c38aabf6fda046539.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_gratitude_receipt"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_heart_catch": {
-      "status": "active",
-      "preview": {
-        "name": "Heart Catch",
-        "url": "/shop-art/aee4a8a78556e363315c01e7.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_heart_catch"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_holo_crush": {
-      "status": "active",
-      "preview": {
-        "name": "Holo Crush",
-        "url": "/shop-art/6b048a99fd48d5c822557ce7.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_holo_crush"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_i_heart_you": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_i_like_you_this_much": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_i_love_you_all_day": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_inside_and_out": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_little_love_delivery": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_looking_for_love": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_love_is_chasing_you": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_love_receipt": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_merry_christmas": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_missing_you_forecast": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_most_thankful_for_you": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_nyan_rainbow_ride": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_open_for_a_kiss": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_peace_offering": {
-      "status": "active",
-      "preview": {
-        "name": "Peace Offering",
-        "url": "/shop-art/8262a43170769885fb33fc9e.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_peace_offering"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_photo_booth_fail": {
-      "status": "active",
-      "preview": {
-        "name": "Photo Booth Fail",
-        "url": "/shop-art/f353a0eac28ca0564cfe61a8.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_photo_booth_fail"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_pillow_peek": {
-      "status": "active",
-      "preview": {
-        "name": "Pillow Peek",
-        "url": "/shop-art/9c78e309e08ccf83d1c19411.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_pillow_peek"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_pov_you_miss_me": {
-      "status": "active",
-      "preview": {
-        "name": "POV: You Miss Me",
-        "url": "/shop-art/9071a9128a3901f851125bbe.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_pov_you_miss_me"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_rainbow_spin": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_reaction_stack": {
-      "status": "active",
-      "preview": {
-        "name": "Reaction Stack",
-        "url": "/shop-art/1850e4cae75068f81fc6d00f.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_reaction_stack"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_roll_model": {
-      "status": "active",
-      "preview": {
-        "name": "Roll Model",
-        "url": "/shop-art/5b1d9a173668824724540ff6.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_roll_model"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_santa_side_quest": {
-      "status": "active",
-      "preview": {
-        "name": "Santa Side Quest",
-        "url": "/shop-art/6c7eb4e8b95e4d46e6dcf951.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_santa_side_quest"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_side_quest": {
-      "status": "active",
-      "preview": {
-        "name": "Side Quest",
-        "url": "/shop-art/b63ab98692097d5f38823f21.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_side_quest"
-      }
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_sleigh_mode": {
-      "status": "active",
-      "preview": {
-        "name": "Sleigh Mode",
-        "url": "/shop-art/7def8c9ac1aa13ddea565c04.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_sleigh_mode"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_sorry": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_starfall": {
-      "status": "active",
-      "preview": {
-        "name": "Starfall",
-        "url": "/shop-art/c3548644b81757c0674a29e0.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_starfall"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_stealing_my_heart": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_this_is_fine": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:head_tree_topper": {
-      "status": "active",
-      "preview": {
-        "name": "Tree Topper",
-        "url": "/shop-art/36a4a226f480568dbe6f6e1a.webp",
-        "width": 256,
-        "height": 256,
-        "bounds": [
-          0,
-          0,
-          256,
-          256
-        ],
-        "squareThumbnail": false,
-        "frameId": "head_tree_topper"
-      }
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_under_the_tree": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_win_a_clingy_me": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_you_are_my_universe": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_you_on_every_channel": {
+      "status": "retired",
+      "preview": null
+    },
+    "surprise:head_you_recharge_me": {
+      "status": "retired",
+      "preview": null
     },
     "surprise:heart": {
       "status": "retired",
@@ -16261,707 +15136,823 @@
         "squareThumbnail": false
       }
     },
-    "window_frame_cross_dark_wood": {
+    "window_frame_05f22250-5396-45f9-a274-82f50d072cf1": {
       "status": "active",
       "preview": {
-        "name": "Cross Dark Wood",
-        "url": "/shop-art/32e0fe27e3953cc9bb8ebe2a.webp",
+        "name": "Cloud Peach",
+        "url": "/shop-art/867b6beb2d0d25e5a70b0b18.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          30,
-          64,
-          482,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Dark_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_cross_green": {
-      "status": "active",
-      "preview": {
-        "name": "Cross Green",
-        "url": "/shop-art/8c3f7bb7e1b6315de251f60a.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          29,
-          63,
-          483,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Green",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_cross_light_wood": {
-      "status": "active",
-      "preview": {
-        "name": "Cross Light Wood",
-        "url": "/shop-art/b5e83a446b7de9fef34811a9.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          63,
+          35,
+          65,
           480,
-          511
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Cross_Light_Wood",
+        "windowFrameKey": "Cloud_Peach",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
     },
-    "window_frame_cross_navy": {
+    "window_frame_05fd3250-0fd0-4dc3-ab74-5f324b39a590": {
       "status": "active",
       "preview": {
-        "name": "Cross Navy",
-        "url": "/shop-art/8ba3844bb0b77674d383cbe9.webp",
+        "name": "Metal Brass",
+        "url": "/shop-art/5a8c484e1c422ff4a3818f63.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Metal_Brass",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_13253dee-8990-4728-ae3e-2a5d96d6ea77": {
+      "status": "active",
+      "preview": {
+        "name": "Marble Noir",
+        "url": "/shop-art/c4edcaf95b78ec0e89b93f96.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Marble_Noir",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_1e9edcda-1be5-41ff-a899-cddc2f83c3d7": {
+      "status": "active",
+      "preview": {
+        "name": "Coastal Wave",
+        "url": "/shop-art/2ccab63c9cb6b75846780f2a.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Coastal_Wave",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_28b82b3e-bd4d-45e3-b997-f18f9952d83c": {
+      "status": "active",
+      "preview": {
+        "name": "Neon Star",
+        "url": "/shop-art/a8069058036a126a86bb8f7c.webp",
         "width": 512,
         "height": 512,
         "bounds": [
           33,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Navy",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_cross_orange": {
-      "status": "active",
-      "preview": {
-        "name": "Cross Orange",
-        "url": "/shop-art/ce521b55dcdedf676bdd01ec.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          31,
-          63,
-          481,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Orange",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_cross_pink": {
-      "status": "active",
-      "preview": {
-        "name": "Cross Pink",
-        "url": "/shop-art/4f5962cc94f718a65bccddac.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          63,
-          480,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Pink",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_cross_purple": {
-      "status": "active",
-      "preview": {
-        "name": "Cross Purple",
-        "url": "/shop-art/2da8f559a34b67f89bb29a70.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          31,
-          63,
-          480,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Cross_Purple",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_cross_white": {
-      "status": "active",
-      "preview": {
-        "name": "Cross White",
-        "url": "/shop-art/2260fa11cef7bcdec9177fcf.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          29,
-          63,
+          64,
           482,
-          511
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Cross_White",
+        "windowFrameKey": "Neon_Star",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
     },
-    "window_frame_curtain_dark_wood": {
+    "window_frame_324a3752-4018-4fae-87d8-d8b06e5b7138": {
       "status": "active",
       "preview": {
-        "name": "Curtain Dark Wood",
-        "url": "/shop-art/cd3ffe220c96f4119b89042c.webp",
+        "name": "Gothic Gold",
+        "url": "/shop-art/ef9a526e2b06e4c65de41e5f.webp",
         "width": 512,
         "height": 512,
         "bounds": [
           34,
-          63,
-          478,
-          511
+          44,
+          480,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Dark_Wood",
+        "windowFrameKey": "Gothic_Gold",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
+    },
+    "window_frame_3804ae6c-7d0b-4a43-9594-3ebcae647231": {
+      "status": "active",
+      "preview": {
+        "name": "Mosaic Terracotta",
+        "url": "/shop-art/e3434ce783c5ef4bee688c2b.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          510
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Mosaic_Terracotta",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_3c66541e-1a7e-4cf5-8d1a-d0d917cc71ee": {
+      "status": "active",
+      "preview": {
+        "name": "Terrazzo Rose",
+        "url": "/shop-art/a68a00200afd941377a78c31.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Terrazzo_Rose",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_42ddaaa9-8545-4d33-9811-f77b017ece53": {
+      "status": "active",
+      "preview": {
+        "name": "Pop Cobalt",
+        "url": "/shop-art/fcc931a124cd3477f1383987.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Pop_Cobalt",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_468569a7-c02c-4375-871b-c4c22c6386e8": {
+      "status": "active",
+      "preview": {
+        "name": "Desert Cactus",
+        "url": "/shop-art/6794dc6d1bfb937e81d92cea.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Desert_Cactus",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_51972bd6-22e0-4a26-8eda-b0a8135cdc60": {
+      "status": "active",
+      "preview": {
+        "name": "Desert Canyon",
+        "url": "/shop-art/759058a765766d387e5f6350.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Desert_Canyon",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_5bd95608-9690-40b0-a72c-1e9189908c75": {
+      "status": "active",
+      "preview": {
+        "name": "Patchwork Cottage",
+        "url": "/shop-art/8a8396c99482f621e30aed71.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          64,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Patchwork_Cottage",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_5eda0a7f-7601-443a-961e-91e08569fa7a": {
+      "status": "active",
+      "preview": {
+        "name": "Desert Diamond",
+        "url": "/shop-art/080899d95b2d6fdd72d79fb9.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Desert_Diamond",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_5f45f462-5c58-4aef-b6b8-8d82b498b483": {
+      "status": "active",
+      "preview": {
+        "name": "Cloud Lilac",
+        "url": "/shop-art/1b9dcc6f65bee66085dbc05c.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Cloud_Lilac",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_650b07c2-a4cd-4eb1-bc2f-f3af724f8599": {
+      "status": "active",
+      "preview": {
+        "name": "Retro Tile",
+        "url": "/shop-art/5e4fede49a9bc8f12f0f4f5a.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Retro_Tile",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_66e26d38-406f-44e1-b364-2005a5ee7b03": {
+      "status": "active",
+      "preview": {
+        "name": "Terrazzo Cream",
+        "url": "/shop-art/9839df1cf9c9a418abf2aed5.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Terrazzo_Cream",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_74d3bb1a-0e5c-42c6-a00a-f62f9acbd20a": {
+      "status": "active",
+      "preview": {
+        "name": "Marble Jade",
+        "url": "/shop-art/249a31b6d9886176a139d2d7.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Marble_Jade",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_76b122c1-3bd6-464e-a646-69a62995a4fd": {
+      "status": "active",
+      "preview": {
+        "name": "Metal Pewter",
+        "url": "/shop-art/50ebe88c8a446dab7f6381b8.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Metal_Pewter",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_827224a7-586c-4733-aaab-f5c252f02b2d": {
+      "status": "active",
+      "preview": {
+        "name": "Funky Coral",
+        "url": "/shop-art/1302b0470cec73a0083a8a18.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          47,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Funky_Coral",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_8b947594-b0b3-48fb-8639-1e924ef1843a": {
+      "status": "active",
+      "preview": {
+        "name": "Treehouse Birch",
+        "url": "/shop-art/1ca98f9f03697383e09e8f73.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          61,
+          482,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Treehouse_Birch",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_90f04e9f-3a21-4219-a6a4-498a4a80657c": {
+      "status": "active",
+      "preview": {
+        "name": "Retro Wave",
+        "url": "/shop-art/281d22b434e2370d7774e3ec.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Retro_Wave",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_962968fd-4695-4895-9ba4-1be45383475f": {
+      "status": "active",
+      "preview": {
+        "name": "Plaid Tartan",
+        "url": "/shop-art/ee84a23054fb5a3f0c665379.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Plaid_Tartan",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_96932e15-d5e7-4196-8027-969b21465c55": {
+      "status": "active",
+      "preview": {
+        "name": "Terrazzo Charcoal",
+        "url": "/shop-art/b9cadf5b1133cd9a2b0b0a17.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Terrazzo_Charcoal",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_9bea39ef-375e-4de8-91d9-4ef8324f5197": {
+      "status": "active",
+      "preview": {
+        "name": "Retro Daisy",
+        "url": "/shop-art/fc70e7bf4ce02430901cc01e.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Retro_Daisy",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_a0bf3ac6-fd72-46f8-b8c7-1df39b50ed79": {
+      "status": "active",
+      "preview": {
+        "name": "Christmas Holly",
+        "url": "/shop-art/5bc514cff9d454ed7865c318.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          37,
+          44,
+          479,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Christmas_Holly",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_b010a99e-c4a2-497d-8295-83608e593437": {
+      "status": "active",
+      "preview": {
+        "name": "Deco Burgundy",
+        "url": "/shop-art/257daee0c231f624ef4ee806.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          65,
+          481,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Deco_Burgundy",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_b19ff487-1b7d-451c-a1ff-688c7b8c8ba5": {
+      "status": "active",
+      "preview": {
+        "name": "Retro Amber",
+        "url": "/shop-art/694a07057a10b1e9a73bc59b.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          64,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Retro_Amber",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_bd7ce215-bf9e-4d3a-a8f4-8d012ae9fedf": {
+      "status": "active",
+      "preview": {
+        "name": "Treehouse Oak",
+        "url": "/shop-art/8452b5ca6fc2bcf78dc70b93.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          15,
+          45,
+          496,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Treehouse_Oak",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_c432a663-223e-49ba-a006-353a475df119": {
+      "status": "active",
+      "preview": {
+        "name": "Cloud Blue",
+        "url": "/shop-art/523e165521d15969da470c30.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          32,
+          39,
+          482,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Cloud_Blue",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_cross_dark_wood": {
+      "status": "active",
+      "preview": {
+        "name": "Classic Walnut",
+        "url": "/shop-art/6b75cb7853f73337ed58eead.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          35,
+          65,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Classic_Walnut",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_cross_green": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_cross_light_wood": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_cross_navy": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_cross_orange": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_cross_pink": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_cross_purple": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_cross_white": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_curtain_dark_wood": {
+      "status": "retired",
+      "preview": null
     },
     "window_frame_curtain_green": {
-      "status": "active",
-      "preview": {
-        "name": "Curtain Green",
-        "url": "/shop-art/91167d5024f9cf7beb2ba562.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Green",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_curtain_light_wood": {
-      "status": "active",
-      "preview": {
-        "name": "Curtain Light Wood",
-        "url": "/shop-art/48af7b03d21920e81f95a452.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Light_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_curtain_navy": {
-      "status": "active",
-      "preview": {
-        "name": "Curtain Navy",
-        "url": "/shop-art/22da22e4582345c6c4135e27.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Navy",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_curtain_orange": {
-      "status": "active",
-      "preview": {
-        "name": "Curtain Orange",
-        "url": "/shop-art/dbd49efc7bd8b806322f0873.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          64,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Orange",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_curtain_pink": {
-      "status": "active",
-      "preview": {
-        "name": "Curtain Pink",
-        "url": "/shop-art/a3949cfe8db9a93d1ca6703d.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          33,
-          63,
-          478,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Pink",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_curtain_purple": {
-      "status": "active",
-      "preview": {
-        "name": "Curtain Purple",
-        "url": "/shop-art/61abede32e26b35599483c00.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          63,
-          479,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Curtain_Purple",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_curtain_white": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_def45966-e745-40a2-8072-07538ddcb128": {
       "status": "active",
       "preview": {
-        "name": "Curtain White",
-        "url": "/shop-art/cb7e9551e6afc5f39ed8e981.webp",
+        "name": "Metal Copper",
+        "url": "/shop-art/803486f73e3285ce839d1947.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          32,
-          63,
-          479,
-          511
+          35,
+          65,
+          480,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Curtain_White",
+        "windowFrameKey": "Metal_Copper",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
     },
-    "window_frame_pattern_clouds": {
+    "window_frame_df597e4b-0624-42af-90ef-239818333324": {
       "status": "active",
       "preview": {
-        "name": "Pattern Clouds",
-        "url": "/shop-art/65e3b1ebbdb1c7ab8dcb82c8.webp",
+        "name": "Treehouse Walnut",
+        "url": "/shop-art/0b2ce53caaff0269aaa72221.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          38,
-          63,
-          474,
-          511
+          29,
+          60,
+          480,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Clouds",
+        "windowFrameKey": "Treehouse_Walnut",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
     },
-    "window_frame_pattern_flowers": {
+    "window_frame_df6a8ba1-b457-48be-b16d-3ab70b5f4871": {
       "status": "active",
       "preview": {
-        "name": "Pattern Flowers",
-        "url": "/shop-art/564a17f90281cabbe6e4715c.webp",
+        "name": "Coastal Stripe",
+        "url": "/shop-art/8a123b8058679eed588fa3d2.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          40,
-          64,
-          472,
-          511
+          35,
+          65,
+          480,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Flowers",
+        "windowFrameKey": "Coastal_Stripe",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
     },
-    "window_frame_pattern_gingham": {
+    "window_frame_eac4fabc-1828-446c-9a7e-6ab114772274": {
       "status": "active",
       "preview": {
-        "name": "Pattern Gingham",
-        "url": "/shop-art/57db5bacdb818d462000942c.webp",
+        "name": "Deco Emerald",
+        "url": "/shop-art/0a0e7f85b9a53de7161e0e31.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          37,
-          63,
-          475,
-          511
+          35,
+          65,
+          481,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Gingham",
+        "windowFrameKey": "Deco_Emerald",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
     },
-    "window_frame_pattern_hearts": {
+    "window_frame_f5a02529-c28a-4776-b484-017b2c08b468": {
       "status": "active",
       "preview": {
-        "name": "Pattern Hearts",
-        "url": "/shop-art/1aec4ffae45664c57a915ed5.webp",
+        "name": "Pop Mint",
+        "url": "/shop-art/0e22981ac052f53bbfa706c5.webp",
         "width": 512,
         "height": 512,
         "bounds": [
-          37,
-          63,
-          475,
-          510
+          35,
+          65,
+          481,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Hearts",
+        "windowFrameKey": "Pop_Mint",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
     },
-    "window_frame_pattern_polka_dots": {
+    "window_frame_f735a2c7-e800-4fc9-a2d4-06d8e91cb459": {
       "status": "active",
       "preview": {
-        "name": "Pattern Polka Dots",
-        "url": "/shop-art/b0cd4f305e1eb2849a3b7c12.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          37,
-          64,
-          475,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Polka_Dots",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_pattern_rainbow": {
-      "status": "active",
-      "preview": {
-        "name": "Pattern Rainbow",
-        "url": "/shop-art/4a827b01d41ef4d2c6036af2.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          38,
-          63,
-          473,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Rainbow",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_pattern_stars": {
-      "status": "active",
-      "preview": {
-        "name": "Pattern Stars",
-        "url": "/shop-art/cd026b4db7d524cf6b6c3eb4.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          37,
-          63,
-          475,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Stars",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_pattern_waves": {
-      "status": "active",
-      "preview": {
-        "name": "Pattern Waves",
-        "url": "/shop-art/dc630fa2af5b4299f59ab348.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          40,
-          64,
-          472,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Pattern_Waves",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_theme_christmas": {
-      "status": "active",
-      "preview": {
-        "name": "Theme Christmas",
-        "url": "/shop-art/7f10159f48331a17866c681f.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          28,
-          63,
-          484,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Christmas",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_theme_gingerbread": {
-      "status": "active",
-      "preview": {
-        "name": "Theme Gingerbread",
-        "url": "/shop-art/09f20465ddb9b660277c247f.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          38,
-          63,
-          474,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Gingerbread",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
-    },
-    "window_frame_theme_halloween": {
-      "status": "active",
-      "preview": {
-        "name": "Theme Halloween",
-        "url": "/shop-art/404638adda083024e8c75e08.webp",
+        "name": "Christmas Garland",
+        "url": "/shop-art/360358ee9ef84904b0bb8025.webp",
         "width": 512,
         "height": 512,
         "bounds": [
           35,
           63,
-          475,
-          511
+          481,
+          509
         ],
         "squareThumbnail": false,
-        "windowFrameKey": "Theme_Halloween",
+        "windowFrameKey": "Christmas_Garland",
         "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
       }
+    },
+    "window_frame_fc59fe98-0f97-499c-a86e-29bc5fc9be3f": {
+      "status": "active",
+      "preview": {
+        "name": "Marble Gold",
+        "url": "/shop-art/094d85411ea856c5e5342c6a.webp",
+        "width": 512,
+        "height": 512,
+        "bounds": [
+          34,
+          66,
+          480,
+          509
+        ],
+        "squareThumbnail": false,
+        "windowFrameKey": "Marble_Gold",
+        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
+      }
+    },
+    "window_frame_pattern_clouds": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_pattern_flowers": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_pattern_gingham": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_pattern_hearts": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_pattern_polka_dots": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_pattern_rainbow": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_pattern_stars": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_pattern_waves": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_theme_christmas": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_theme_gingerbread": {
+      "status": "retired",
+      "preview": null
+    },
+    "window_frame_theme_halloween": {
+      "status": "retired",
+      "preview": null
     },
     "window_frame_theme_mushroom": {
-      "status": "active",
-      "preview": {
-        "name": "Theme Mushroom",
-        "url": "/shop-art/e587820fecd837b8ee6011bb.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          21,
-          63,
-          491,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Mushroom",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_theme_snowman": {
-      "status": "active",
-      "preview": {
-        "name": "Theme Snowman",
-        "url": "/shop-art/624033ec8cf30b58807ce2a6.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          32,
-          63,
-          480,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Snowman",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_theme_sunflower": {
-      "status": "active",
-      "preview": {
-        "name": "Theme Sunflower",
-        "url": "/shop-art/41301eabdb90c46193254672.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          36,
-          63,
-          476,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Sunflower",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_theme_sweetheart": {
-      "status": "active",
-      "preview": {
-        "name": "Theme Sweetheart",
-        "url": "/shop-art/2e99c963de577c6ab554dbfa.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          25,
-          63,
-          487,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Theme_Sweetheart",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_valance_dark_wood": {
-      "status": "active",
-      "preview": {
-        "name": "Valance Dark Wood",
-        "url": "/shop-art/ef87651f1fc423e15303b352.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          25,
-          63,
-          487,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Dark_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_valance_green": {
-      "status": "active",
-      "preview": {
-        "name": "Valance Green",
-        "url": "/shop-art/e31ee5260c3985a20510a0a0.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
-          63,
-          488,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Green",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_valance_light_wood": {
-      "status": "active",
-      "preview": {
-        "name": "Valance Light Wood",
-        "url": "/shop-art/382f072c18cf4ddb70aa8a6f.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          25,
-          63,
-          487,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Light_Wood",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_valance_navy": {
-      "status": "active",
-      "preview": {
-        "name": "Valance Navy",
-        "url": "/shop-art/135c5377cf9dc14d2887f3cc.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
-          63,
-          488,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Navy",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_valance_orange": {
-      "status": "active",
-      "preview": {
-        "name": "Valance Orange",
-        "url": "/shop-art/3aae0fe1642af6377f996e0d.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
-          64,
-          488,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Orange",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_valance_pink": {
-      "status": "active",
-      "preview": {
-        "name": "Valance Pink",
-        "url": "/shop-art/db0703bedaf06b80a1064340.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          25,
-          63,
-          487,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Pink",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_valance_purple": {
-      "status": "active",
-      "preview": {
-        "name": "Valance Purple",
-        "url": "/shop-art/cfe18c2a97fea3a2eacbc8ec.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
-          64,
-          488,
-          510
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_Purple",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     },
     "window_frame_valance_white": {
-      "status": "active",
-      "preview": {
-        "name": "Valance White",
-        "url": "/shop-art/c1f7101655f6b3486e0dde96.webp",
-        "width": 512,
-        "height": 512,
-        "bounds": [
-          24,
-          63,
-          489,
-          511
-        ],
-        "squareThumbnail": false,
-        "windowFrameKey": "Valance_White",
-        "landscapeUrl": "/shop-art/1f5072210fdcec8378ce8ad7.webp"
-      }
+      "status": "retired",
+      "preview": null
     }
   }
 }

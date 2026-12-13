@@ -137,7 +137,7 @@ function screenHarness(initialSessionId, options = {}) {
   const local={useLocalGames:()=>draft?[draft]:[],readLocalGame:(id)=>draft&&(draft.session.id===id||draft.sessionId===id)?draft:undefined,
     createLocalGame:(game,existing,settings)=>{if(draft)return draft.session;draft={id:'draft',sessionId:existing?.id,freeUnlock:settings?.freeUnlock,session:existing??content.localGameSession({...progress,id:'local:draft',gameId:game.id})};return draft.session;},
     saveLocalGameAnswer:(id,phase,index,choice)=>{localWrites++;const field=phase==='own'?'ownAnswers':'guesses';draft.session={...draft.session,[field]:[...draft.session[field],choice]};return draft.session;},
-    projectGameOverview:value=>value,reconcileLocalGame:value=>value,resumeLocalGames:async()=>{},retryLocalGame(){},
+    projectGameOverview:value=>value,reconcilePreparedGameInvitations(){},reconcileLocalGame:value=>value,resumeLocalGames:async()=>{},retryLocalGame(){},
     gameResultViewed:id=>viewed.has(id),markGameResultViewed:id=>viewed.add(id)};
   const jsx = (type, props) => ({ type, props });
   const screen = load('apps/mobile/src/components/burrow/game-room-screen.tsx', {
@@ -151,7 +151,7 @@ function screenHarness(initialSessionId, options = {}) {
     '@expo/vector-icons':{Feather:'Icon',MaterialCommunityIcons:'MaterialIcon'},'@/lib/haptics':{haptics:{selection:async()=>{}}},
     '@/components/main/reflect-celebration':{ReflectCelebration:'Confetti'},
     './adventure-stage-transition':{AdventureStageTransition:'Transition'},'./game-round-art':{GameRoundArt:'Art'},
-    '@/lib/burrow-game-local':local,
+    '@/lib/burrow-game-local':options.localStore??local,
     '@/lib/use-page-back-gesture':{usePageBackGesture:enabled=>gestures.push(enabled)},
     './coin-ui': { CoinLabel: 'Text' },
     ...require('./burrow-attention-test-mocks.cjs'),
@@ -166,7 +166,7 @@ function screenHarness(initialSessionId, options = {}) {
     './burrow-image': { Image: 'Image' },
     '@/lib/burrow-store': { useBurrow: () => ({ data: {catalogComplete:!options.priceUnknown,profile:{id:'a'},partner:options.unpaired?null:{id:'b',display_name:'Alex'},pairVersion:'v1',hasPlus:options.hasPlus??false,catalog:options.catalog??content.GAME_ROOM_GAMES.map(g=>({stable_id:'game:'+g.id,item_type:'game',price:options.overview?.products?.[g.id]?.price??150,plus_only:options.overview?.products?.[g.id]?.plus_only??false})),wallet:{balance:options.balance??1000}} }), refreshBurrow: async () => {} },
     '@/lib/burrow-products':load('apps/mobile/src/lib/burrow-products.ts'),
-    '@/lib/notification-settings': {}, '@/lib/burrow-ui-assets': { BURROW_GAME_RULE_ICONS: [1, 2, 3] }, './burrow-back-button': { BurrowBackButton: 'BackButton' },
+    '@/lib/notification-settings': {}, '@/lib/burrow-ui-assets': { BURROW_GAME_RULE_ICONS: [1, 2, 3] }, './burrow-back-button': { BurrowBackButton: 'BackButton' }, './checking-result-overlay': { CheckingResultOverlay: 'CheckingResultOverlay' },
     '@/lib/session-lifecycle': { sessionEpoch: () => 1, subscribeSessionIdentity: () => () => {} },
     '@/lib/burrow-game-room-cache': { subscribeGameRoomChanges: fn => { options.onGameChanged = fn; return () => { options.onGameChanged = null; }; }, getCachedGameOverview: () => cachedOverview, getCachedGameSession: id => options.cachedSessions?.get(id) ?? options.session ?? null,
       gameOverviewNeedsRefresh: () => options.staleOverview??!options.overview, gameSessionNeedsRefresh: () => !options.session,
@@ -201,7 +201,8 @@ test('history results never mount confetti; live results retain celebration and 
  for(const fromHistory of [false,true]){
   const h=screenHarness(result.id,{session:result,fromHistory});const tree=nodes(h.render());assert.equal(tree.some(n=>n.type==='Confetti'),!fromHistory);
   const labels=tree.filter(n=>n.type==='View'&&Array.isArray(n.props?.children)&&n.props.children.some(c=>c?.type==='Text'&&c.props.children==='You guessed'));
-  assert.equal(labels.length,6);assert.ok(labels.every(row=>row.props.style.height===20));
+  assert.equal(labels.length,6);assert.ok(labels.every(row=>row.props.style.minHeight===20 && row.props.style.height===undefined &&
+    row.props.children[0].props.adjustsFontSizeToFit!==true));
   const marks=tree.filter(n=>n.type?.name==='Check'&&n.props.compact);assert.equal(marks.length,6);
   const numbers=tree.filter(n=>n.type?.name==='Avatar'&&n.props.small);assert.equal(numbers.length,6);
   for(const number of numbers){const view=number.type(number.props),style=Object.assign({},...view.props.style.filter(Boolean));assert.equal(style.backgroundColor,'#FFC547');assert.equal(style.width,36);assert.match(number.props.name,/^0[1-6]$/);}
@@ -237,6 +238,28 @@ test('waiting page uses a genuine one-at-a-time Nudge, with no local notificatio
  button.props.onPress();button.props.onPress();await flush();assert.deepEqual(calls,[progress.id]);
  pending.resolve({alreadySent:true});await flush();assert.deepEqual(h.toasts,['You’ve already nudged them today.']);
  assert.equal(h.alerts.length,0);h.unmount();
+});
+test('both question steps center the group inside the safe area and scale headings on smaller phones', () => {
+  for (const guessing of [false, true]) {
+    let previous;
+    for (const [width, height, top, bottom] of [[320,568,20,0], [375,667,20,0], [390,844,47,34], [430,932,59,34]]) {
+      const session = content.localGameSession({ ...progress, ownAnswers: guessing ? Array(6).fill(0) : [], guesses: guessing ? [0] : [] });
+      const h = screenHarness(progress.id, { session, width, height, insets: { top, bottom } });
+      const tree = nodes(h.render());
+      const flatten = style => Object.assign({}, ...[style].flat().filter(Boolean));
+      const scroll = flatten(tree.find(n => n.type === 'ScrollView').props.contentContainerStyle);
+      const header = flatten(tree.find(n => Array.isArray(n.props.children) && n.props.children.some(c => c?.type === 'BackButton')).props.style);
+      assert.equal(scroll.justifyContent, 'center');
+      assert.equal(header.paddingTop - top + 44 + header.paddingBottom + scroll.paddingTop, scroll.paddingBottom - bottom);
+      const heading = tree.find(n => n.props.children === (guessing ? 'Guess their answer' : 'Your answers'));
+      const step = tree.find(n => n.props.children?.[0] === 'Step ');
+      const sizes = [flatten(step.props.style).fontSize, flatten(heading.props.style).fontSize];
+      if (previous) assert.ok(sizes.every((size, i) => size > previous[i]));
+      previous = sizes;
+      assert.equal(tree.filter(n => n.type === 'Pressable' && n.props.accessibilityLabel?.match(/^[A-D]\. /)).length, 4);
+      h.unmount();
+    }
+  }
 });
 test('new rules, phase artwork, flat background and complete result comparison remain consistent on compact and tall screens',()=>{
  for(const [width,height]of [[320,568],[390,844],[430,932]]){
@@ -689,15 +712,40 @@ test('one result has one sound/confetti ceremony, never on revisit, restored vie
   }
 });
 
+test('checking the result is delayed, cancelled on a fast receipt, and leaves navigation touchable', () => {
+  for (const fast of [true, false]) {
+    const time = clock(), view = hooks();
+    const jsx = (type, props) => ({type, props});
+    const { CheckingResultOverlay } = load('apps/mobile/src/components/burrow/checking-result-overlay.tsx', {
+      react: view.react, 'react/jsx-runtime': {jsx, jsxs: jsx},
+      'react-native': {View:'View', Text:'Text', ActivityIndicator:'Spinner', StyleSheet:{create:x=>x}},
+    }, time.globals);
+    assert.equal(view.render(CheckingResultOverlay), null);
+    time.advance(299);
+    assert.equal(view.render(CheckingResultOverlay), null);
+    if (!fast) {
+      time.advance(1);
+      const overlay = view.render(CheckingResultOverlay);
+      assert.equal(overlay.props.pointerEvents, 'none');
+      assert.ok(nodes(overlay).some(n => n.type === 'Spinner'));
+      assert.ok(nodes(overlay).some(n => n.props.children === 'Checking the result'));
+    }
+    view.unmount();
+    assert.equal(time.timers.size, 0);
+  }
+});
+
 test('receiver retains the acknowledged final answer until full real results are ready, with no placeholder scores',()=>{
   const time=clock(),round={...content.localGameSession(progress),ownAnswers:Array(6).fill(0),guesses:Array(5).fill(0),partnerOwnCount:6,partnerGuessCount:6};
   const h=screenHarness(progress.id,{session:round,globals:time.globals});let tree=h.render();
   nodes(tree).find(n=>n.props?.accessibilityLabel?.startsWith('A. ')).props.onPress();time.advance(160);tree=h.render();
   assert.ok(nodes(tree).some(n=>n.props?.accessibilityLabel?.startsWith('A. ')&&n.props.disabled));
+  assert.ok(nodes(tree).some(n=>n.type==='CheckingResultOverlay'));
   assert.ok(!nodes(tree).some(n=>n.props?.children==='You both finished!'||n.props?.children==='RESULTS'));
   assert.equal(nodes(tree).filter(n=>n.type==='Confetti').length,0);
   h.confirm({...round,guesses:Array(6).fill(0),completedAt:'2026-10-12',partnerOwnAnswers:Array(6).fill(0),partnerGuesses:Array(6).fill(0),result:{mine:6,partner:6,outcome:'tie'}});
   tree=h.render();assert.ok(nodes(tree).some(n=>n.props?.children==='It’s a draw!'));
+  assert.ok(!nodes(tree).some(n=>n.type==='CheckingResultOverlay'));
   assert.equal(nodes(tree).filter(n=>n.type==='Confetti').length,1);assert.equal(nodes(tree).filter(n=>n.type==='ActivityIndicator').length,0);h.unmount();
 });
 
@@ -742,4 +790,47 @@ test('native focus loss during selection preserves outgoing drawing and the dura
   assert.equal(h.draft().session.ownAnswers.length,1);
   h.setFocused(true);h.render();assert.notEqual(nodes(h.render()).find(n=>n.type==='Transition').props.stageKey,before);
   h.unmount();
+});
+
+test('the lobby resolves a legacy solo draft and a ready invitation to Play and the same catalogue Start', () => {
+  const scope='a:b:v1', invite=content.localGameSession({...progress,partnerOwnCount:6,partnerGuessCount:6});
+  const options={overview:content.localGameOverview({paired:true,availableIds:[game.id]}),cachedSessions:new Map()};
+  let disk;
+  const store=load('apps/mobile/src/lib/burrow-game-local.ts',{
+    react:{useSyncExternalStore(){}},'react-native':{AppState:{currentState:'active'}},'expo-crypto':{randomUUID:()=>'solo'},
+    './storage':{storage:{getString:()=>disk,set:(_key,value)=>{disk=value;}}},'../shared/storage/keys':{kGameLocal:{name:'local'}},
+    './session-lifecycle':{sessionUserId:()=>'a',subscribeSessionIdentity(){}},
+    './burrow-store':{getBurrowSnapshot:()=>({data:{profile:{id:'a'},partner:{id:'b'},pairVersion:'v1'}})},
+    './burrow-game-room-api':{},'./burrow-game-room-content':content,'./quest-progress-store':{},
+    './burrow-game-room-cache':{getCachedGameOverview:()=>options.overview,getCachedGameSession:id=>options.cachedSessions.get(id),
+      cacheGameSession:s=>options.cachedSessions.set(s.id,s),discardDraftGameSession:id=>options.cachedSessions.delete(id)},
+  });
+  const solo=store.createLocalGame(game);
+  store.saveLocalGameAnswer(solo.id,'own',0,3);
+  options.localStore=store;
+  const setup=screenHarness(undefined,options);
+  assert.ok(nodes(setup.render()).some(n=>n.props.children==='Continue your game'));
+  setup.unmount();
+  options.overview.sessions=[{id:invite.id,gameId:game.id,createdAt:'2026-12-01',completedAt:null,
+    ownCount:0,guessCount:0,partnerOwnCount:6,partnerGuessCount:6}];
+  options.cachedSessions.set(invite.id,invite);
+  for(const viaTile of [false,true]){
+    const h=screenHarness(undefined,options),tree=nodes(h.render());
+    assert.ok(tree.some(n=>n.props.children==='Game from Alex'));
+    assert.ok(!tree.some(n=>n.props.children==='Continue your game'));
+    if(viaTile){
+      const tile=tree.find(n=>n.type?.name==='GameTile'&&n.props.game.id===game.id);
+      tile.props.onSelect(tile.props.game);assert.equal(h.routes[0].params.resumeSessionId,invite.id);
+    }else{
+      tree.find(n=>n.props.accessibilityLabel==='Play '+content.GAME_ROOM_GAMES[0].title).props.onPress();
+      assert.equal(h.routes[0].params.sessionId,invite.id);
+    }
+    h.unmount();
+  }
+  const rules=screenHarness(undefined,{...options,initialGameId:game.id});
+  nodes(rules.render()).find(n=>n.props.label==='Start Game').props.onPress();
+  assert.ok(nodes(rules.render()).some(n=>n.props.children===game.questions[0].self));
+  assert.equal(store.readLocalGame(invite.id,scope).session.ownAnswers.length,0);
+  assert.equal(options.cachedSessions.has(solo.id),false);
+  rules.unmount();
 });

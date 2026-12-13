@@ -1,3 +1,4 @@
+import { useOwnerPlushieAppearance } from '@/lib/plushie-appearance';
 import {plushieArtStyle} from '@/lib/plushie-room-layout';
 import { StyleSheet, View } from 'react-native';
 import type { MajorUpdateBootstrap, MajorUpdateCatalogItem } from '@/lib/app-major-update-api';
@@ -7,13 +8,16 @@ import { Image } from './burrow-image';
 import {PlushieFaceMask} from './plushie-face-mask';
 
 /** Fit the original canvas uniformly; preserve relative sizes across toys. */
-export function ToyPortrait({ item, photo, width, height }: {
+export function ToyPortrait({ ownerId, item, photo, width, height, active = true, thumbnail = false }: {
+  ownerId: string;
   item: MajorUpdateCatalogItem;
   photo?: MajorUpdateBootstrap['roomPhotos'][number];
   width: number;
   height: number;
+  active?: boolean;
+  thumbnail?: boolean;
 }) {
-  const art = burrowArtForItem(item, 'couple_dolls');
+  const art = useOwnerPlushieAppearance(burrowArtForItem(item, 'couple_dolls'), ownerId, item.stable_id, thumbnail, active);
   if (!art) return null;
   const artStyle=plushieArtStyle(art,width,height,true);
   return <View pointerEvents="none" style={{ width, height }}>

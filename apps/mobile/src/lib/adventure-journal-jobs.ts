@@ -1,9 +1,10 @@
+import { archiveMoments } from './moments-archive';
 import { useSyncExternalStore } from 'react';
 import { adventureDurationMs } from './adventure-duration';
-import {BUNDLED_SHOP_RELEASE} from './generated/shop-catalog-version';
+import {SHOP_REQUEST_RELEASE} from './generated/shop-catalog-version';
 import type {AdventureTeam,AdventureTeamState} from './cooperative-adventure';
 import {previewAdventureJoin} from './cooperative-adventure';
-import {preparedAdventureTeam} from './adventure-team-prefetch';
+import {prefetchAdventureTeam,preparedAdventureTeam,type AdventureStartDecision} from './adventure-team-prefetch';
 import { AppState } from 'react-native';
 import { randomUUID } from 'expo-crypto';
 import { storage } from './storage';
@@ -11,8 +12,9 @@ import { kAdventureJournalJobs } from '../shared/storage/keys';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { prepareReflect, finalizeReflect, type PreparedReflect, type ReflectSnapshot } from './reflect-api';
 import { holdReflectSettlement, releaseReflectSettlement } from './reflect-settlement-outbox';
-import { startAdventure, type AdventureDisplay } from './app-major-update-api';
-import { burrowClock, getBurrowSnapshot, refreshBurrowAfterCurrent, projectAdventureJournalLocally, cacheAdventureDisplay } from './burrow-store';
+import { fetchAdventureDisplay, startAdventure, type AdventureDisplay } from './app-major-update-api';
+import { burrowClock, burrowErrorMessage, getBurrowSnapshot, refreshBurrowAfterCurrent, projectAdventureJournalLocally, cacheAdventureDisplay } from './burrow-store';
+import {showBurrowToast} from './burrow-toast';
 import { removeBurrowTextDraft } from './burrow-text-drafts';
 import { stageCoinOperationReward, cancelStagedCoinOperationReward } from './coin-command-outbox';
 import { releaseCoinReward } from './coin-reward-store';
@@ -27,8 +29,10 @@ export type AdventureJournalJob = {
   id: string; owner: string; scope: string; localDate: string; input: Input;
   draftScope?: string; draftTarget?: string; draftKey?: string;
   draft?: PreparedReflect; snapshot?: ReflectSnapshot; confirmedRecordId?: string;
-  startPlan?:{version:5;catalogRelease:string;partnerId:string|null;pairVersion:string|null};
-  startKey: string; startedAt?: string; localStartedAt?: number; previewEndsAt?: string; previewTeam?:AdventureTeam; receipt?: { id: string; endsAt: string; display?: AdventureDisplay;team?:AdventureTeam };
+  startPlan?:{version:5;catalogRelease:string;partnerId:string|null;pairVersion:string|null;joinTarget?:string|null};
+  savedAt?: string; startKey: string; startedAt?: string; localStartedAt?: number; previewEndsAt?: string; previewTeam?:AdventureTeam;
+  waitForConfirmation?: boolean; // Legacy durable v5 intents only.
+  receipt?: { id: string; startedAt?: string; endsAt: string; display?: AdventureDisplay;team?:AdventureTeam };
   error?: string; blocked?: boolean;
   rewardPresented?: boolean;
   quest?: QuestIntent;
@@ -68,15 +72,30 @@ export function readAdventureJournalJob(id?: string) {
   return ctx ? [...jobs].reverse().find(j => j.scope === ctx.scope && (id ? j.id === id
     : !!j.startedAt && (!j.receipt || j.receipt.id === ctx.data.activeAdventure?.id))) : undefined;
 }
-export function useAdventureJournalJob(id?: string) {
-  useSyncExternalStore(fn => { listeners.add(fn); return () => { listeners.delete(fn); }; }, () => version, () => version);
-  return readAdventureJournalJob(id);
+export function useAdventureJournalJob(id?: string, enabled = true) {
+  useSyncExternalStore(fn => {
+    if (!enabled) return () => {};
+    listeners.add(fn); return () => { listeners.delete(fn); };
+  }, () => enabled ? version : 0, () => enabled ? version : 0);
+  return enabled ? readAdventureJournalJob(id) : undefined;
+}
+/** Moments reads the same durable intents as the journal worker. */
+export function useAdventureJournalJobs() {
+  useSyncExternalStore(subscribeJobs, () => version, () => version);
+  load();
+  return jobs;
+}
+function subscribeJobs(listener: () => void) {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }
 function project(job: AdventureJournalJob, coordination?: AdventureTeamState) {
   if(job.quest)questProgress.fact(`journal:${job.id}`,job.quest,
     job.snapshot?.adventureRecordRegistered||job.confirmedRecordId?'confirmed':job.blocked?'rejected':'pending');
   projectAdventureJournalLocally({ owner: job.owner, scope: job.scope, localDate: job.localDate,
-    recordId: job.snapshot?.reflectId ?? job.confirmedRecordId ?? `pending:${job.id}`, startedAt: job.startedAt,
+    recordId: job.snapshot?.reflectId ?? job.confirmedRecordId ?? `pending:${job.id}`,
+    startedAt: job.blocked && !job.receipt ? undefined : job.receipt?.startedAt ?? job.startedAt,
+    localPendingId: `pending:pending:${job.id}`,
     adventureId: job.receipt?.id, endsAt: job.receipt?.endsAt ?? job.previewEndsAt, error: job.error,
     team:job.receipt?job.receipt.team:job.previewTeam, coordination });
   if (job.receipt?.display) cacheAdventureDisplay(job.receipt.display);
@@ -94,9 +113,9 @@ export function queueAdventureJournal(input: Input, draft?: { scope: string; tar
   // Only one unfinished day can own the Adventure entry point.
   const pending = jobs.find(j => j.scope === ctx.scope && j.localDate === localDate && !j.receipt && !j.blocked);
   if (pending) return pending.id;
-  const job: AdventureJournalJob = { id, owner: ctx.owner, scope: ctx.scope, localDate,
+  const job: AdventureJournalJob = { id, savedAt: new Date().toISOString(), owner: ctx.owner, scope: ctx.scope, localDate,
     quest,
-    input: { ...input, idempotencyKey: id, localDate }, startKey: randomUUID(),startPlan:{version:5,catalogRelease:BUNDLED_SHOP_RELEASE,partnerId:ctx.data.partner?.id??null,pairVersion:ctx.data.pairVersion??null},
+    input: { ...input, idempotencyKey: id, localDate }, startKey: randomUUID(),startPlan:{version:5,catalogRelease:SHOP_REQUEST_RELEASE,partnerId:ctx.data.partner?.id??null,pairVersion:ctx.data.pairVersion??null},
     draftScope: draft?.scope, draftTarget: draft?.target, draftKey: draft?.key };
   const next = [...jobs, job].slice(-30);
   storage.set(kAdventureJournalJobs.name, JSON.stringify(next));
@@ -109,30 +128,37 @@ export function presentAdventureJournalReward(id:string){
   try{update(id,{rewardPresented:true});}catch{/* The committed journal and in-memory reward still dedupe this run. */}
   releaseCoinReward(recordRewardId(id));
 }
-export function requestAdventureJournalStart(id: string) {
+export function requestAdventureJournalStart(id: string, decision?: AdventureStartDecision) {
   const job = readAdventureJournalJob(id); if (!job) return false;
   const snap = getBurrowSnapshot();
   const hint=preparedAdventureTeam();
-  const now = hint?.now??(Date.parse(snap.data!.serverNow) + Math.max(0, burrowClock() - snap.receivedAt));
+  const now = decision?.team ? Date.parse(decision.team.progressAt)
+    : hint?.now??(Date.parse(snap.data!.serverNow) + Math.max(0, burrowClock() - snap.receivedAt));
   const startedAt = job.startedAt ?? new Date(now).toISOString();
-  const previewTeam=job.startedAt?job.previewTeam:job.startPlan?.version===5?previewAdventureJoin(hint?.state,{
+  const previewTeam=job.startedAt?job.previewTeam:decision?decision.team:job.startPlan?.version===5?previewAdventureJoin(hint?.state,{
     userId:job.owner,partnerId:job.startPlan.partnerId,pairVersion:job.startPlan.pairVersion},now):undefined;
+  // Previously submitted jobs must replay the original protocol and key.
+  const startPlan=job.startedAt||!decision?job.startPlan:{
+    version:5 as const,catalogRelease:SHOP_REQUEST_RELEASE,partnerId:snap.data!.partner?.id??null,
+    pairVersion:snap.data!.pairVersion??null,...job.startPlan,joinTarget:decision.joinTarget,
+  };
   update(id, { startedAt, localStartedAt: job.localStartedAt ?? Date.now()-Math.max(0,now-Date.parse(startedAt)), previewTeam,previewEndsAt: job.previewEndsAt ?? previewTeam?.endsAt
-    ?? new Date(Date.parse(startedAt) + adventureDurationMs(!!snap.data?.hasPlus)).toISOString(), blocked: false, error: undefined });
+    ?? new Date(Date.parse(startedAt) + adventureDurationMs(!!snap.data?.hasPlus)).toISOString(),
+    startPlan, blocked: false, error: undefined });
   project(readAdventureJournalJob(id)!); void resumeAdventureJournalJobs(); return true;
 }
 /** Saved-day entry can be reopened before its background upload has finished. */
-export function startPendingAdventureJournal(recordId: string) {
+export function startPendingAdventureJournal(recordId: string, decision: AdventureStartDecision) {
   load(); const ctx = context();
   const job = ctx && jobs.find(j => j.scope === ctx.scope && (j.snapshot?.reflectId === recordId || j.confirmedRecordId === recordId || `pending:${j.id}` === recordId));
-  if (job) return requestAdventureJournalStart(job.id);
+  if (job) return requestAdventureJournalStart(job.id, decision);
   if (!ctx || ctx.data.readyRecordId !== recordId || recordId.startsWith('pending:')) return false;
   const id = randomUUID();
   const localDate=adventureDay(ctx.data,Date.parse(ctx.data.serverNow)+Math.max(0,burrowClock()-getBurrowSnapshot().receivedAt));
   const next = [...jobs, { id, owner: ctx.owner, scope: ctx.scope, localDate,
-    input: { promptId: 9, body: '', mode: 'typing' as const }, confirmedRecordId: recordId, startKey: randomUUID(),startPlan:{version:5 as const,catalogRelease:BUNDLED_SHOP_RELEASE,partnerId:ctx.data.partner?.id??null,pairVersion:ctx.data.pairVersion??null} }];
+    input: { promptId: 9, body: '', mode: 'typing' as const }, confirmedRecordId: recordId, startKey: randomUUID(),startPlan:{version:5 as const,catalogRelease:SHOP_REQUEST_RELEASE,partnerId:ctx.data.partner?.id??null,pairVersion:ctx.data.pairVersion??null} }];
   storage.set(kAdventureJournalJobs.name, JSON.stringify(next)); jobs = next;
-  return requestAdventureJournalStart(id);
+  return requestAdventureJournalStart(id, decision);
 }
 export function retryAdventureJournalJob(id: string) {
   if (!readAdventureJournalJob(id)) return;
@@ -182,7 +208,30 @@ async function drain(own: number) {
         const result = await finalizeReflect(latest.draft!, memories, {operationId:recordRewardId(job.id),deferred:true});
         if (!current(job)) return;
         if (!result.ok) throw Error(result.error);
+
+        const recordId=result.snapshot.reflectId;
+        const input=latest.input;
+        archiveMoments(job.scope,[{id:recordId,actor_id:job.owner,event_type:'adventure_record_saved',
+          created_at:job.savedAt??new Date().toISOString(),localDate:job.localDate,reference_type:'reflect',reference_id:recordId,
+          payload:{journalKind:input.mode==='prompt'?'tap_your_day':'write_freely'},
+          record:{id:recordId,body:input.body,shared:!!input.shareToPartner,version:1,mood:input.journalMood,photoId:input.journalPhotoId,
+            items:(input.selectedItems??[]).map(item=>({itemId:item.itemId,label:item.label??item.itemId,memory:null}))}}]);
         update(job.id, { snapshot: result.snapshot, error: undefined });
+        if(input.shareToPartner&&input.journalPair&&input.journalPhotoId){
+          const {journalPair,journalPhotoId}=input;
+          const scope={owner:job.owner,generation:journalPair,epoch:sessionEpoch()};
+          void import('./gallery').then(async m=>{
+            await m.rememberGalleryRecap(job.owner,journalPair,journalPhotoId,
+              job.savedAt??new Date().toISOString(),input.journalCaptureDay??job.localDate);
+            await m.refreshGalleryAfterSource(scope);
+          }).catch(()=>{});
+        }else if(input.journalPhotoId&&job.scope===job.owner+':solo:'&&!input.journalPair){
+          const scope={owner:job.owner,generation:'solo:'+job.owner,epoch:sessionEpoch()};
+          const id=input.journalPhotoId;
+          void import('./gallery').then(m=>m.rememberSoloGalleryRecap(scope,id,
+            job.savedAt??new Date().toISOString(),input.journalCaptureDay??job.localDate)).catch(()=>{});
+        }
+        if (latest.input.journalPhotoId) void import('./journal-photos').then(m=>m.syncJournalPhotos()).catch(()=>{});
         if (latest.draftScope && latest.draftTarget && latest.draftKey)
           removeBurrowTextDraft(latest.draftScope, latest.draftTarget, latest.draftKey);
         project(readAdventureJournalJob(job.id)!);
@@ -190,26 +239,34 @@ async function drain(own: number) {
       }
       latest = readAdventureJournalJob(job.id)!;
       if (latest.startedAt && !latest.receipt) {
-        // An older API interprets unknown encounter versions as v1. Never let
-        // a new durable intent fall through during rollout/rollback: require
-        // the authenticated server's opt-in snapshot before sending it.
+        // Legacy v5 uses the shared action and needs the existing capability
+        // check. Planned v5 has its own action and is rejected by older APIs.
         const latestData=context()?.data,capability=preparedAdventureTeam()?.state??latestData?.adventureTeam;
-        if(latest.startPlan?.version===5&&(!capability||capability.userId!==job.owner
+        if(latest.startPlan?.version===5&&latest.startPlan.joinTarget===undefined&&(!capability||capability.userId!==job.owner
           ||(capability.partnerId??null)!==(latestData?.partner?.id??null)
           ||(capability.pairVersion??null)!==(latestData?.pairVersion??null))){
+          void prefetchAdventureTeam(false,true);
           void refreshBurrowAfterCurrent({silent:true,after:burrowClock()});
           throw Error('adventure_protocol_unavailable');
         }
         if(!await finishAdventureDeliveryBeforeStart())throw Error('adventure_delivery_pending');
         await syncPendingBunnySelection();
         if(!current(job))return;
-        const receipt = await startAdventure(latest.snapshot?.reflectId ?? latest.confirmedRecordId!, latest.startKey,latest.startPlan??{version:4});
+        const receipt = await startAdventure(latest.snapshot?.reflectId ?? latest.confirmedRecordId!, latest.startKey,
+          latest.startPlan??{version:4}, latest.waitForConfirmation===true);
         if (!current(job)) return;
-        if (typeof receipt.adventureId !== 'string' || typeof receipt.endsAt !== 'string') throw Error('network');
+        if (typeof receipt.adventureId !== 'string' || !receipt.adventureId
+          || typeof receipt.endsAt !== 'string' || !Number.isFinite(Date.parse(receipt.endsAt))) throw Error('network');
         // Persist this small frozen plan with the start receipt before painting;
         // a crash needn't wait for the large Home snapshot's idle serialization.
-        update(job.id, { receipt: { id: receipt.adventureId, endsAt: receipt.endsAt, display: receipt.adventureDisplay,team:receipt.team }, error: undefined });
+        update(job.id, { receipt: { id: receipt.adventureId, startedAt:receipt.startedAt,
+          endsAt: receipt.endsAt, display: receipt.adventureDisplay,team:receipt.team }, error: undefined });
         project(readAdventureJournalJob(job.id)!, receipt.adventureCoordination);
+        if (latest.startPlan?.version===5 && !receipt.adventureDisplay) {
+          void fetchAdventureDisplay(receipt.adventureId).then(display => {
+            if (current(job)) cacheAdventureDisplay(display);
+          }).catch(() => { /* Bootstrap and the final window can recover the frozen plan. */ });
+        }
         void refreshBurrowAfterCurrent({ silent: true, after: burrowClock() });
       }
       retries = 0;
@@ -219,10 +276,15 @@ async function drain(own: number) {
       const code = body && typeof body === 'object' && 'error' in body ? String(body.error)
         : error instanceof Error ? error.message : 'network';
       const blocked = ['daily_adventure_used','adventure_pending','record_required','selection_unavailable',
-        'journal_kind_used','daily_limit','plus_required','pair_changed','feature_disabled','local_date_mismatch','day_changed'].includes(code);
+        'journal_kind_used','daily_limit','plus_required','pair_changed','feature_disabled','local_date_mismatch','day_changed',
+        'idempotency_conflict','invalid_request'].includes(code);
       if(blocked&&!readAdventureJournalJob(job.id)?.snapshot)cancelStagedCoinOperationReward(recordRewardId(job.id));
       try { update(job.id, { error: code, blocked }); project(readAdventureJournalJob(job.id)!); } catch { /* Previously committed words remain recoverable. */ }
-      if(blocked)void refreshBurrowAfterCurrent({silent:true,after:burrowClock()});
+      if(blocked){
+        const rejected=readAdventureJournalJob(job.id);
+        if(active()&&rejected?.startedAt&&!rejected.receipt)showBurrowToast(burrowErrorMessage(code));
+        void refreshBurrowAfterCurrent({silent:true,after:burrowClock()});
+      }
       if (!blocked && active()) timer = setTimeout(() => { timer = undefined; void resumeAdventureJournalJobs(); }, Math.min(60_000, 2_000 * 2 ** Math.min(retries++, 5)));
       return;
     } finally { if (held) releaseReflectSettlement(held); }

@@ -103,7 +103,7 @@ export function CoupleFriendVisitCard({data,runtime=friendVisitLocal}:{data:Majo
       </AdventureEncounterLayout>
     </View>
     <View style={[s.header,{top:insets.top+8}]}><BurrowBackButton light onPress={()=>router.back()}/>
-      <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[s.headerTitle,ROOM_TITLE_STYLE]}>Friend's Room</Text></View>
+      <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit style={[s.headerTitle,ROOM_TITLE_STYLE]}>Guest Room</Text></View>
   </View>;
 }
 const s=StyleSheet.create({

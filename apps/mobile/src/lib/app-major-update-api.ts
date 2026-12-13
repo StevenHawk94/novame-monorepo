@@ -12,7 +12,7 @@ import {roomCarePayload} from './room-care-model';
 import type { CoinWalletState } from './coin-reward-ledger';
 import type { DailyPlusBonusState } from './daily-plus-bonus';
 import { trackItemPurchaseForRating } from './official-rating-milestones';
-import {BUNDLED_SHOP_RELEASE} from './generated/shop-catalog-version';
+import {SHOP_REQUEST_RELEASE} from './generated/shop-catalog-version';
 import type {AdventureTeamState,AdventureTeam} from './cooperative-adventure';
 
 export interface MajorUpdateCatalogItem {
@@ -27,7 +27,7 @@ export interface MajorUpdateCatalogItem {
   tradable: boolean;
   tags: string[];
   asset: Record<string, unknown>;
-  metadata: { slot?: string; starter?: boolean; artOrdinal?: number; windowFrameKey?: string; giftCategory?: string; giftCategoryCode?: string; friendId?: string; catalogManaged?: boolean };
+  metadata: { slot?: string; starter?: boolean; artOrdinal?: number; windowFrameKey?: string; giftCategory?: string; giftCategoryCode?: string; friendId?: string; catalogManaged?: boolean; limitedGroup?: string };
   is_placeholder: boolean;
 }
 
@@ -106,6 +106,7 @@ export interface MajorUpdateBootstrap {
   serverNow: string;
   localDate: string;
   /** Server calendar; phone-zone transitions never refill on receipt. */
+  pairEconomyAllowed?: boolean;
   economicTimezone?: string;
   economicCalendar?:import('./burrow-local-day').EconomicCalendar;
   dailyAdventureUsed: boolean;
@@ -184,6 +185,7 @@ export interface MajorUpdateBootstrap {
     quests: MajorUpdateQuest[];
   };
   unread: { affection: number; gifts: number };
+  limitedShopEvents?: {id:string;title:string;startsAt:string;endsAt:string;items:string[]}[];
   catalog: MajorUpdateCatalogItem[];
 }
 
@@ -291,10 +293,10 @@ export async function deleteMemoryPhoto(entryId: string, photoId: string, actorI
   return result;
 }
 
-export async function saveRoomPhoto(ownerId: string, kind: 'frame' | 'doll', base64: string, idempotencyKey: string, actorId: string, partnerId?: string, toyId?: string) {
+export async function saveRoomPhoto(ownerId: string, kind: 'frame' | 'doll', base64: string, idempotencyKey: string, actorId: string, partnerId?: string, toyId?: string,captureDay?:string) {
   const epoch = sessionEpoch();
   if (kind === 'doll' && !toyId) throw new Error('toy_required');
-  const result = await withDeadline(apiClient.post<CommandResponse & { photo?: MajorUpdateBootstrap['roomPhotos'][number];photoUsage?:MajorUpdateBootstrap['photoUsage'] }>('/api/vnext/room-photo', { actorId, ownerId, kind, base64, idempotencyKey, ...(partnerId?{partnerId}:{}), ...(kind === 'doll' ? {toyId} : {}) }), 30_000);
+  const result = await withDeadline(apiClient.post<CommandResponse & { photo?: MajorUpdateBootstrap['roomPhotos'][number];photoUsage?:MajorUpdateBootstrap['photoUsage'] }>('/api/vnext/room-photo', { actorId, ownerId, kind, base64, idempotencyKey, ...(kind==='frame'&&captureDay?{captureDay}:{}), ...(partnerId?{partnerId}:{}), ...(kind === 'doll' ? {toyId} : {}) }), 30_000);
   if (epoch !== sessionEpoch()) throw new Error('session_changed');
   if (result.error) throw new Error(result.error);
   return result;
@@ -396,9 +398,12 @@ export function completeAffection(
   });
 }
 
-export function startAdventure(recordId: string | null, idempotencyKey = randomUUID(),plan?:{version?:number;catalogRelease?:string;partnerId?:string|null;pairVersion?:string|null}) {
-  return command<CommandResponse & { adventureDisplay?: AdventureDisplay;team?:AdventureTeam;adventureCoordination?:AdventureTeamState }>('start_adventure', { recordId, idempotencyKey,
-    encounterVersion:plan?.version??4,catalogRelease:plan?.catalogRelease??BUNDLED_SHOP_RELEASE,
+export function startAdventure(recordId: string | null, idempotencyKey = randomUUID(),plan?:{version?:number;catalogRelease?:string;partnerId?:string|null;pairVersion?:string|null;joinTarget?:string|null}, confirmedStart = false) {
+  const planned = plan?.version === 5 && plan.joinTarget !== undefined;
+  return command<CommandResponse & { startedAt?:string;adventureDisplay?: AdventureDisplay;team?:AdventureTeam;adventureCoordination?:AdventureTeamState }>(planned ? 'start_adventure_planned' : 'start_adventure', { recordId, idempotencyKey,
+    encounterVersion:plan?.version??4,catalogRelease:plan?.catalogRelease??SHOP_REQUEST_RELEASE,
+    ...(confirmedStart && plan?.version === 5 ? {confirmedStart:true} : {}),
+    ...(planned ? {joinTarget:plan.joinTarget} : {}),
     ...(plan?.version===5?{partnerId:plan.partnerId??null,pairVersion:plan.pairVersion??null}:{}) });
 }
 

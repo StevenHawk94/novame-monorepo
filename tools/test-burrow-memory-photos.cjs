@@ -89,7 +89,7 @@ test('daily memory prompt is deterministic, order independent, rotates without m
   assert.equal(dailyMemoryPrompt([],'2026-09-27'),null);assert.equal(prompts[0].id,'b');
 });
 
-function editor({mine=true,cancel=false,waitPick=false}={}) {
+function editor({mine=true,cancel=false,waitPick=false,direct=false,restored=null}={}) {
   const h=hooks(),saves=[],deletes=[],picks=[],transforms=[],waiting=deferred();let epoch=1,identity,closed=0,fail=false;
   const state={memory:{entryId:'entry',slot:1,photo:{id:'opened',updatedAt:'old'},canEdit:mine}};
   const modules={
@@ -102,7 +102,7 @@ function editor({mine=true,cancel=false,waitPick=false}={}) {
     'expo-image-manipulator':{SaveFormat:{JPEG:'jpeg'},manipulateAsync:async(...args)=>{transforms.push(args);return {uri:'crop',base64:'bytes'};}},
     '@/lib/app-major-update-api':{saveMemoryPhoto:async(...args)=>{saves.push(args);if(fail)throw Error('network');},deleteMemoryPhoto:async(...args)=>deletes.push(args)},
     '@/lib/burrow-room-photo-cache':{cachedRoomPhotoUri:()=>null,loadRoomPhoto:async()=>'',keepRoomPhotoPreview:async()=>'',invalidateRoomPhotoCache(){}},
-    '@/lib/burrow-photo-drafts':{readPhotoDraft:()=>null,persistPhotoDraft(){},removePhotoDraft(){}},
+    '@/lib/burrow-photo-drafts':{readPhotoDraft:()=>restored,persistPhotoDraft(){},removePhotoDraft(){}},
     '@/lib/room-photo-errors':load('apps/mobile/src/lib/room-photo-errors.ts'),
     '@/lib/burrow-toy-photos':load('apps/mobile/src/lib/burrow-toy-photos.ts'),
     '@/lib/haptics':{haptics:{medium:async()=>{}}},
@@ -111,7 +111,7 @@ function editor({mine=true,cancel=false,waitPick=false}={}) {
     '@/lib/burrow-store':{refreshBurrow:async()=>{},refreshBurrowAfterCurrent:async()=>{}},'@/lib/session-lifecycle':{sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>{identity=fn;return()=>{};}},
   };
   const {RoomPhotoEditor}=load('apps/mobile/src/components/burrow/room-photo.tsx',modules);
-  const render=()=>h.render(()=>RoomPhotoEditor({data:{profile:{id:'me'},roomPhotos:[]},kind:'frame',ownerId:mine?'me':'partner',memory:state.memory,onClose:()=>closed++}));
+  const render=()=>h.render(()=>RoomPhotoEditor({data:{profile:{id:'me'},roomPhotos:[]},kind:'frame',embedded:direct,initialSource:direct?'library':undefined,ownerId:mine?'me':'partner',memory:state.memory,onClose:()=>closed++}));
   return {state,saves,deletes,picks,transforms,waiting,closed:()=>closed,fail:()=>fail=true,render,
     button:label=>nodes(render()).find(n=>n.props?.label===label),signOut:()=>{epoch++;identity();}};
 }
@@ -161,10 +161,27 @@ test('private memory viewer clears on background and identity change, rejects st
     '@/lib/haptics':{haptics:{medium:async()=>{}}},
     '@/lib/burrow-doll-face':{dollFaceBounds:()=>null,dollFaceRect:()=>null},'./burrow-back-button':{BurrowBackButton:'BurrowBackButton'},
     '@/lib/room-photo-crop':load('apps/mobile/src/lib/room-photo-crop.ts'),'./frame-photo-cropper':{FramePhotoCropper:'FramePhotoCropper'},
-    '@/lib/burrow-store':{},'@/lib/session-lifecycle':{subscribeSessionIdentity:fn=>{identity=fn;return()=>{};}},
+    '@/lib/burrow-store':{},'@/lib/session-lifecycle':{sessionEpoch:()=>1,subscribeSessionIdentity:fn=>{identity=fn;return()=>{};}},
   },{setInterval:()=>1,clearInterval(){}});
   const render=()=>h.render(()=>RoomPhoto({photo:{id:'photo',updatedAt:'now'},memory:true}));
   render();app('background');requests[0].resolve('stale');await flush();assert.notEqual(render().type,'Image');
   app('active');requests[1].resolve('fresh');await flush();let tree=render();assert.equal(tree.type,'Image');assert.equal(tree.props.cachePolicy,'none');
   identity();assert.notEqual(render().type,'Image');h.unmount();
+});
+
+test('album selection presents only the system picker and returns without a draft on cancel',async()=>{
+  const h=editor({direct:true,waitPick:true});
+  assert.equal(h.render(),null);assert.equal(h.render(),null);
+  assert.equal(h.picks.length,1);
+  h.waiting.resolve({canceled:true});await flush();
+  assert.equal(h.closed(),1);assert.equal(h.saves.length,0);
+  const review=editor({direct:true});assert.equal(review.render(),null);await flush();
+  assert.ok(review.button('Save / retry photo'));assert.equal(review.saves.length,0);
+});
+
+test('memory selection respects an unsent draft before launching the library',()=>{
+ const h=editor({direct:true,restored:{base64:'draft',key:'saved',expectedPhotoId:'opened',savedAt:Date.now()}});
+ h.render();assert.ok(h.button('Save / retry photo'));assert.equal(h.picks.length,0);
+ h.button('Discard local photo draft').props.onPress();
+ assert.equal(h.closed(),1);assert.equal(h.picks.length,0);assert.equal(h.saves.length,0);
 });

@@ -68,14 +68,22 @@ test('guide retains the same renderer types, keys, images and geometry; only the
  assert.equal(closed.find(n=>n.type==='Bunny').props.active,true);
  assert.equal(guided.filter(n=>n.type==='Bunny').length,1);assert.equal(guided.filter(n=>n.type==='Plushie').length,1);
  const background=guided.find(n=>n.props?.testID==='home-pull-room'),foreground=guided.find(n=>n.props?.testID==='home-pull-items');
+ const window=normal.find(n=>n.type==='Window');
+ assert.ok(window);
+ const highlighted=nodes(foreground.props.children).filter(n=>n.type==='Window');
+ assert.equal(highlighted.length,1);assert.equal(highlighted[0],window);
+ assert.ok(!nodes(background.props.children).some(n=>n.type==='Window'));
  assert.equal(background.props.style[1].left,foreground.props.style[1].left);assert.equal(background.props.style[1].bottom,foreground.props.style[1].bottom);
  assert.equal(background.props.style[2],foreground.props.style[2],'both use the same existing motion, not a second clock');
  assert.equal(foreground.props.pointerEvents,'none');assert.equal(foreground.props.style.at(-1).zIndex,31);
  assert.equal(closed.find(n=>n.props?.testID==='home-pull-items').props.pointerEvents,'box-none');h.h.unmount();
 });
 test('one tap only dismisses, copy is exactly two blocks, no extra visual effects; preview/partner rooms never show it',()=>{
- const h=sceneHarness(),rows=h.render({roomGuide:true}),cover=rows.find(n=>n.props?.accessibilityLabel?.startsWith('Explore Your Room.'));
+ const h=sceneHarness(),rows=h.render({roomGuide:true,surpriseWindowScope:'A'}),cover=rows.find(n=>n.props?.accessibilityLabel?.startsWith('Explore Your Room.'));
  assert.equal(cover.props.style.backgroundColor,'rgba(0,0,0,0.8)');cover.props.onPress();assert.deepEqual(h.calls,['dismiss']);
+ const room=h.render({roomGuide:false,surpriseWindowScope:'A'});
+ room.find(n=>n.type==='SurpriseWindowHitTarget').props.onPress();
+ assert.deepEqual(h.calls,['dismiss','window']);
  const copy=rows.filter(n=>n.type==='Text'&&n.props.children?.includes?.('your room'));
  assert.equal(copy.length,1);assert.equal(copy[0].props.children,'Tap things around your room to play, care, send love and more.');
  const card=rows.find(n=>n.type==='View'&&Array.isArray(n.props?.style)&&n.props.style[0]?.backgroundColor==='#FFF8EE');

@@ -212,3 +212,186 @@ test('314 guard rejects an unrelated wallet mutation before committing the candi
  const sql=touch314Transaction().replace('begin isolation level repeatable read;','').replace(/commit;$/,'').replace('create temporary table touch314_after','update wallets set carrot_balance=carrot_balance+1;create temporary table touch314_after');
  await assert.rejects(db.exec(sql),/314 protected rows changed/);
 });
+
+async function live331Fixture(){
+ const policy=src('20261029000290_notification_preferences');
+ await db.exec(policy.slice(policy.indexOf('create table public.notification_preferences ('),policy.indexOf('create table public.notification_preference_receipts')));
+ for(const name of ['notification_event_since_v1','notification_category_enabled_v1'])await db.exec(definition(policy,name));
+ await db.exec(`create schema if not exists realtime;
+  create table public.touch_live_test_broadcasts(payload jsonb,event text,topic text,private boolean);
+  create or replace function realtime.send(payload jsonb,event text,topic text,private boolean) returns void language sql as $fixture$
+   insert into public.touch_live_test_broadcasts values($1,$2,$3,$4);
+  $fixture$;`);
+ for(const migration of ['20261106000312_touch_note_v4','20261107000314_touch_note_v5','20261114000331_live_touch_note'])
+  await db.exec(src(migration).replace(/^begin;$/m,'').replace(/^commit;$/m,''));
+}
+
+test('331 dual-capability start, bounded timeline, private resume and first-play receipt',async()=>{
+ await live331Fixture();
+ const id=randomUUID(),first=[[0,0,0,0]],start=[A,pv,id,toy,photoA,first];
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveEnabled,false);
+ assert.equal((await rpc('touch_live_start_v6',start)).error,'live_unavailable');
+ await rpc('touch_live_state_v6',[B,pv]);
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,1);
+ const receipt=await rpc('touch_live_start_v6',start);
+ assert.equal(receipt.id,id,JSON.stringify(receipt));assert.deepEqual(await rpc('touch_live_start_v6',start),receipt);
+ assert.deepEqual(await rpc('touch_live_receipt_v6',[A,pv,id]),receipt);
+ assert.equal(await rpc('touch_live_receipt_v6',[B,pv,id]),null);
+ assert.equal(await rpc('touch_live_receipt_v6',[A,pv,randomUUID()]),null);
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,0);
+ assert.equal((await rpc('touch_live_state_v6',[B,pv])).liveActive.id,id);
+ for(const v of [2,3,4,5])assert.equal((await rpc('read_plushie_touch_v'+v,[B,pv,id,true])).error,'not_found');
+ assert.equal((await rpc('touch_live_read_v6',[A,pv,id,0,false])).error,'not_found');
+ assert.equal((await rpc('touch_live_read_v6',[B,'wrong',id,0,false])).error,'pair_changed');
+ const join=await rpc('touch_live_read_v6',[B,pv,id,0,false]);assert.equal(join.status,'live');assert.equal(join.readAt,null);assert.deepEqual(join.beats,first);
+ const more=[[200,0,1,0],[450,1,0,220],[700,3,0,0]];
+ assert.equal((await rpc('touch_live_append_v6',[A,pv,id,9,more])).error,'touch_sequence_changed');
+ assert.deepEqual(await rpc('touch_live_append_v6',[A,pv,id,1,more]),{next:4});
+ assert.deepEqual(await rpc('touch_live_append_v6',[A,pv,id,1,more]),{next:4});
+ assert.equal((await rpc('touch_live_append_v6',[A,pv,id,1,[[200,3,0,0]]])).error,'idempotency_conflict');
+ assert.deepEqual(await q("select payload,event,topic,private from touch_live_test_broadcasts where payload->>'id'=$1 order by event",[id]),
+  ['plushie_touch_live_batch','plushie_touch_live_started'].map(event=>({payload:{id},event,topic:`burrow:${B}`,private:true})));
+ assert.deepEqual((await rpc('touch_live_read_v6',[B,pv,id,1,false])).beats,more);
+ assert.equal((await rpc('touch_live_read_v6',[B,pv,id,4,false])).readAt,null);
+ assert.ok((await rpc('touch_live_read_v6',[B,pv,id,999,true])).readAt);
+ assert.equal((await q('select count(*)::int n from notification_outbox where event_key=$1',['plushie-touch:'+id]))[0].n,1);
+ await q("update plushie_touch_messages set created_at=clock_timestamp()-interval '61 seconds' where id=$1",[id]);
+ assert.equal((await rpc('touch_live_read_v6',[B,pv,id,0,false])).status,'settling');
+ assert.equal((await rpc('touch_live_state_v6',[B,pv])).liveActive.id,id);
+ await q("update plushie_touch_messages set created_at=clock_timestamp()-interval '69 seconds' where id=$1",[id]);
+ const replay=await rpc('touch_live_read_v6',[B,pv,id,0,false]);assert.equal(replay.status,'complete');assert.deepEqual(replay.beats,[...first,...more]);
+ assert.deepEqual((await rpc('touch_live_state_v6',[B,pv])).items[0].flavor_points,[220,2,0,1]);
+ assert.equal((await rpc('touch_live_append_v6',[A,pv,id,4,[[800,2,0,0]]])).error,'touch_period_expired');
+ const hidden=await q("select has_table_privilege('authenticated','plushie_touch_live_batches','select') allowed");
+ assert.equal(hidden[0].allowed,false);
+});
+test('331 quota uses the economic week and keeps previous clients on the original sender',async()=>{
+ await live331Fixture();
+ await rpc('touch_live_state_v6',[A,pv]);await rpc('touch_live_state_v6',[B,pv]);
+ const now=await rpc('economic_date_at_v2',[A]);
+ const old=await rpc('send_plushie_touch_v1',await args(A,{clip:{version:5,durationMs:30000,touches:1,events:[[0,4,0,0,0]]}}));
+ assert.equal(old.success,true);
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,0);
+ await q("update plushie_touch_sends set local_date=date_trunc('week',$2::date::timestamp)::date-1 where user_id=$1",[A,now]);
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,1);
+ assert.equal((await rpc('plushie_touch_state_v5',[B,pv])).items[0].id,old.messageId);
+ const id=randomUUID();
+ assert.equal((await rpc('touch_live_start_v6',[A,pv,id,toy,photoA,[[0,2,0,0]]])).id,id);
+ assert.equal((await rpc('touch_live_read_v6',[B,pv,id,0,false])).readAt,null);
+ await plus();
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,0);
+ await q('update plushie_touch_sends set local_date=$2::date-1 where user_id=$1',[A,now]);
+ await q("update plushie_touch_messages set created_at=clock_timestamp()-interval '69 seconds' where id=$1",[id]);
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,1);
+ const next=randomUUID();
+ assert.equal((await rpc('touch_live_start_v6',[A,pv,next,toy,photoA,[[0,3,0,0]]])).id,next);
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,0);
+});
+
+async function live333Fixture() {
+ await live331Fixture();
+ await db.exec(src('20261115000333_live_touch_archive').replace(/^begin;$/m,'').replace(/^commit;$/m,''));
+ await rpc('touch_live_state_v6',[A,pv]);await rpc('touch_live_state_v6',[B,pv]);
+}
+
+test('333 keeps the v5 send and historical replay contract',async()=>{
+ await live333Fixture();
+ const clipV5={version:5,durationMs:30000,touches:1,events:[[0,4,0,0,0]]};
+ const input=await args(A,{clip:clipV5}),sent=await rpc('send_plushie_touch_v1',input);
+ assert.equal(sent.success,true);
+ assert.deepEqual(await rpc('send_plushie_touch_v1',input),sent);
+ const replay=await rpc('read_plushie_touch_v5',[B,pv,sent.messageId,false]);
+ assert.deepEqual(replay.message.clip,clipV5);
+ assert.equal(replay.message.read_at,null);
+ assert.ok((await rpc('read_plushie_touch_v5',[B,pv,sent.messageId,true])).message.read_at);
+});
+
+test('333 a late tail stays available after the receiver leaves, including on a fresh history read',async()=>{
+ await live333Fixture();
+ const id=randomUUID(),first=[[0,0,0,0]],tail=[[59870,3,0,0]];
+ const start=[A,pv,id,toy,photoA,first],receipt=await rpc('touch_live_start_sealing_v6',start);
+ assert.equal(receipt.sealsArchive,true);
+ assert.deepEqual(await rpc('touch_live_start_sealing_v6',start),receipt);
+ assert.deepEqual(await rpc('touch_live_receipt_v6',[A,pv,id]),receipt);
+ assert.deepEqual((await rpc('touch_live_read_v6',[B,pv,id,0,true])).beats,first);
+ assert.equal((await rpc('touch_live_append_v6',[A,pv,id,1,tail])).error,'touch_batch_early');
+ await q("update plushie_touch_messages set created_at=clock_timestamp()-interval '61 seconds' where id=$1",[id]);
+ assert.equal((await rpc('touch_live_read_v6',[B,pv,id,1,false])).status,'settling');
+ assert.equal((await rpc('touch_live_seal_v6',[A,pv,id,2])).error,'touch_sequence_changed');
+ assert.deepEqual(await rpc('touch_live_append_v6',[A,pv,id,1,tail]),{next:2});
+ assert.deepEqual(await rpc('touch_live_seal_v6',[A,pv,id,2]),{total:2});
+ assert.equal((await rpc('touch_live_seal_v6',[A,pv,id,1])).error,'idempotency_conflict');
+ assert.equal((await rpc('touch_live_append_v6',[A,pv,id,2,[[59999,2,0,0]]])).error,'touch_period_expired');
+ assert.deepEqual(await rpc('touch_live_append_v6',[A,pv,id,1,tail]),{next:2});
+ const resumed=await rpc('touch_live_read_v6',[B,pv,id,1,false]);
+ assert.equal(resumed.archive,'sealed');assert.equal(resumed.status,'complete');assert.equal(resumed.total,2);
+ assert.deepEqual(resumed.beats,tail);assert.equal(resumed.next,2);
+ await q("update plushie_touch_messages set created_at=clock_timestamp()-interval '69 seconds' where id=$1",[id]);
+ assert.equal((await rpc('touch_live_state_v6',[B,pv])).items[0].id,id);
+ const replay=await rpc('touch_live_read_v6',[B,pv,id,0,false]);
+ assert.deepEqual(replay.beats,[...first,...tail]);assert.equal(replay.total,2);assert.ok(replay.readAt);
+ assert.deepEqual(await rpc('touch_live_seal_v6',[A,pv,id,2]),{total:2});
+ assert.equal((await rpc('touch_live_seal_v6',[B,pv,id,2])).error,'not_found');
+ assert.equal((await rpc('touch_live_read_v6',[B,'wrong',id,0,false])).error,'pair_changed');
+ assert.equal((await q('select count(*)::int n from plushie_touch_sends where command_key=$1',[id]))[0].n,1);
+ assert.equal((await q('select count(*)::int n from notification_outbox where event_key=$1',['plushie-touch:'+id]))[0].n,1);
+});
+
+test('333 expired unsealed notes are explicit partials and original v6 writers still work',async()=>{
+ await live333Fixture();
+ const first=[[0,2,0,0]];
+ for(const [sender,recipient,photo,method,archive] of [
+  [A,B,photoA,'touch_live_start_sealing_v6','partial'],[B,A,photoB,'touch_live_start_v6','legacy'],
+ ]){
+  const id=randomUUID(),receipt=await rpc(method,[sender,pv,id,toy,photo,first]);
+  assert.equal(receipt.sealsArchive,archive==='partial'?true:undefined);
+  await q("update plushie_touch_messages set created_at=clock_timestamp()-interval '69 seconds' where id=$1",[id]);
+  const replay=await rpc('touch_live_read_v6',[recipient,pv,id,0,false]);
+  assert.equal(replay.archive,archive);assert.equal(replay.status,'complete');assert.deepEqual(replay.beats,first);assert.equal(replay.total,undefined);
+  assert.equal((await rpc('touch_live_seal_v6',[sender,pv,id,1])).error,archive==='partial'?'touch_period_expired':'not_found');
+ }
+ for(const fn of ['touch_live_start_sealing_v6(uuid,text,uuid,text,uuid,jsonb)','touch_live_seal_v6(uuid,text,uuid,integer)']){
+  for(const role of ['anon','authenticated','service_role'])assert.equal((await q("select has_function_privilege($1,$2,'execute') allowed",[role,fn]))[0].allowed,role==='service_role');
+ }
+});
+
+test('QA overlay supports repeated live and fallback sends without dropping receipts or production-style guards',async()=>{
+ await live333Fixture();
+ await db.exec('create table if not exists public.app_config(key text primary key,value text not null)');
+ const overlay=fs.readFileSync('supabase/qa/touch-note-unlimited.sql','utf8')
+  .replace(/^begin;$/m,'').replace(/^commit;$/m,'');
+ await db.exec('savepoint quota_overlay_guard');
+ await assert.rejects(db.exec(overlay),/database-level burrow.environment=qa/);
+ await db.exec('rollback to quota_overlay_guard');
+ await db.exec("alter database "+(await q('select quote_ident(current_database()) as name'))[0].name+" set burrow.environment = 'qa'");
+ await db.exec(overlay);
+ await db.exec(overlay);
+
+ const first=[[0,0,0,0]],start=id=>[A,pv,id,toy,photoA,first];
+ const id=randomUUID();
+ const receipt=await rpc('touch_live_start_sealing_v6',start(id));
+ assert.equal(receipt.id,id);
+ assert.equal(receipt.sealsArchive,true);
+ assert.deepEqual(await rpc('touch_live_start_sealing_v6',start(id)),receipt);
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,1);
+ assert.equal((await rpc('touch_live_start_v6',start(randomUUID()))).error,'touch_pending');
+ assert.equal((await rpc('touch_live_start_v6',[A,'wrong',randomUUID(),toy,photoA,first])).error,'pair_changed');
+
+ await db.exec("update plushie_touch_messages set created_at=clock_timestamp()-interval '69 seconds' where clip->>'version'='6'");
+ const next=randomUUID();
+ assert.equal((await rpc('touch_live_start_sealing_v6',start(next))).id,next);
+ assert.equal((await rpc('touch_live_start_sealing_v6',[B,pv,randomUUID(),toy,photoB,first])).recipientId,A);
+ for(const version of [1,2,3,4,5]) assert.equal((await rpc('plushie_touch_state_v'+version,[B,pv])).remaining,1);
+ const clipV5={version:5,durationMs:30000,touches:1,events:[[0,4,0,0,0]]};
+ const legacy=()=>args(B,{clip:clipV5,key:randomUUID()});
+ const input=await legacy(), sent=await rpc('send_plushie_touch_v1',input);
+ assert.equal(sent.success,true);
+ assert.deepEqual(await rpc('send_plushie_touch_v1',input),sent);
+ assert.equal((await rpc('send_plushie_touch_v1',await legacy())).success,true);
+
+ await db.exec("update app_config set value='false' where key='qa_touch_note_unlimited'");
+ assert.equal((await rpc('touch_live_state_v6',[A,pv])).liveRemaining,0);
+ assert.equal((await rpc('touch_live_start_v6',start(randomUUID()))).error,'touch_quota_used');
+ assert.equal((await rpc('plushie_touch_state_v5',[B,pv])).remaining,0);
+ assert.equal((await rpc('send_plushie_touch_v1',await legacy())).error,'touch_quota_used');
+});

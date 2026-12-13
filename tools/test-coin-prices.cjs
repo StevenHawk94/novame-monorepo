@@ -4,12 +4,13 @@ const fs=require('node:fs');
 const {load,clock,deferred}=require('./lifecycle-test-utils.cjs');
 const KEY='burrow_coin_store_prices_v1';
 const PRODUCTS=['burrow.coin.200','burrow.coin.400','burrow.coin.1000'];
-function harness(seed,shared=new Map(),platform='ios') {
+function harness(seed,shared=new Map(),platform='ios',nativeStore=null) {
   if(seed!==undefined)shared.set(KEY,JSON.stringify(seed));
   const time=clock(),gate=deferred(),replies=[],requests=[];let country='USA',queries=0;
   const scope=load('apps/mobile/src/lib/storefront-state.ts',{'expo-iap':{getStorefront:async()=>country},'./async-lifecycle':{withDeadline:p=>p}},time.globals);
   const storeFront=scope.storeFront;
   const m=load('apps/mobile/src/lib/coin-store-prices.ts',{
+    './coin-storekit':{iosCoinStore:nativeStore},
     'react-native':{Platform:{OS:platform}},
     'expo-iap':{getStorefront:async()=>country,fetchProducts:async request=>{
       queries++;requests.push(request);
@@ -89,4 +90,15 @@ test('country switch invalidates cached currency; corrupt, expired, or other-pla
   for(const seed of [{platform:'android',storefront:'USA',savedAt:1,prices:{[PRODUCTS[0]]:'$99'}},
     {platform:'ios',storefront:'USA',savedAt:1,prices:{[PRODUCTS[0]]:99}}])assert.deepEqual({...harness(seed).m.cachedCoinPrices()},{});
   h.time.advance(8*24*60*60_000);assert.deepEqual({...h.m.cachedCoinPrices()},{});
+});
+
+test('a cached iOS quote paints immediately and still warms native StoreKit products',async()=>{
+ const prices=Object.fromEntries(PRODUCTS.map(id=>[id,'$2.99']));
+ const warm=deferred(),calls=[];
+ const h=harness({platform:'ios',storefront:'USA',savedAt:0,prices},new Map(),'ios',{
+  prepare:region=>{calls.push(region);return warm.promise;},
+ });
+ assert.deepEqual({...await h.m.loadCoinPrices()},prices);
+ assert.deepEqual(calls,['USA']);assert.equal(h.queries(),0);
+ warm.resolve(prices);
 });

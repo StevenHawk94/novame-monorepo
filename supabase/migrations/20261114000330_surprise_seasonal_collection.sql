@@ -1,0 +1,64 @@
+-- Add ten Surprise offers and their client capability alongside the active sets.
+begin;
+set local lock_timeout='5s';
+set local statement_timeout='60s';
+select pg_advisory_xact_lock(hashtextextended('burrow-shop-publication',0));
+select pg_advisory_xact_lock(hashtextextended('burrow-shop-prices',0));
+
+alter table public.burrow_surprises drop constraint burrow_surprise_animation_id_check;
+alter table public.burrow_surprises add constraint burrow_surprise_animation_id_check check(animation_id between 0 and 62);
+
+create or replace function public.prepare_burrow_surprise_head_v2(p_user uuid,p_partner uuid,p_version text,p_key uuid,p_frame text,p_duration integer,p_digest text,p_expected_price integer,p_animation_id integer)
+returns jsonb language plpgsql security definer set search_path=public,pg_temp as $$
+declare ticket jsonb;existing burrow_surprises%rowtype;expected integer;
+begin
+ select ('{"head_all_my_love_for_you":52,"head_bedazzled":10,"head_brain_full_of_you":32,"head_cake_jump_scare":31,"head_charm_drop":13,"head_cuteness_overload":19,"head_deeply_in_love_with_you":48,"head_default_setting_is_you":35,"head_disco_bae":12,"head_gem_reveal":15,"head_gloss_pass":16,"head_good_morning":25,"head_goodnight_kiss":51,"head_gratitude_receipt":30,"head_heart_catch":22,"head_holo_crush":11,"head_i_heart_you":42,"head_i_like_you_this_much":47,"head_i_love_you_all_day":39,"head_little_love_delivery":50,"head_looking_for_love":43,"head_love_is_chasing_you":40,"head_love_receipt":46,"head_missing_you_forecast":44,"head_nyan_rainbow_ride":36,"head_open_for_a_kiss":49,"head_peace_offering":24,"head_photo_booth_fail":21,"head_pillow_peek":23,"head_pov_you_miss_me":17,"head_rainbow_spin":37,"head_reaction_stack":18,"head_roll_model":29,"head_santa_side_quest":26,"head_side_quest":20,"head_sleigh_mode":28,"head_starfall":14,"head_stealing_my_heart":41,"head_this_is_fine":38,"head_tree_topper":27,"head_win_a_clingy_me":33,"head_you_on_every_channel":34,"head_you_recharge_me":45,"head_falling_for_you":53,"head_merry_christmas":54,"head_under_the_tree":55,"head_all_i_want_for_christmas":56,"head_most_thankful_for_you":57,"head_all_the_thanks":58,"head_find_my_love":59,"head_inside_and_out":60,"head_you_are_my_universe":61,"head_sorry":62}'::jsonb->>p_frame)::integer into expected;
+ if expected is null or p_animation_id is distinct from expected or p_duration is null or p_duration<10000 or p_duration>60000 then return jsonb_build_object('error','invalid_request');end if;
+ perform pg_advisory_xact_lock_shared(hashtextextended('burrow-shop-prices',0));perform lock_burrow_pair(p_user);
+ select * into existing from burrow_surprises where sender_id=p_user and idempotency_key=p_key for update;
+ if found and existing.animation_id<>p_animation_id then return jsonb_build_object('error','idempotency_conflict');end if;
+ ticket:=prepare_burrow_surprise_v2(p_user,p_partner,p_version,p_key,p_frame,p_duration,p_digest,p_expected_price);
+ if ticket->>'error' is not null then return ticket;end if;
+ update burrow_surprises set animation_id=p_animation_id,photo_path=sender_id::text||'/'||idempotency_key::text||'/face.webp'
+ where id=(ticket->>'id')::uuid and sent_at is null;
+ select photo_path into existing.photo_path from burrow_surprises where id=(ticket->>'id')::uuid;
+ return ticket||jsonb_build_object('photoPath',existing.photo_path);
+end $$;
+
+do $surprise_seasonal$
+declare
+ previous_release constant text := '9dd1e529c91b7dfab2c15436c47e4f81a0a6b669accd31a422cd28a851deca7b';
+ next_release constant text := 'aae1f07fed6add8e412959958fb37fef6ebfe57e07754a2a503a6c25338628ec';
+ additions constant jsonb := $new_products$[{"id":"surprise:head_falling_for_you","type":"surprise","category":"surprises","title":"Falling for You","description":"Send your head cutout and voice with Falling for You.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/44-falling-for-you.webp","ordinal":44,"productId":"surprise:head_falling_for_you","bundledArtHash":"b75b8352c5a76575c87d41509313685b4163f33c44fb69598b544cbadcc75f46"},"metadata":{"artOrdinal":44,"frameId":"head_falling_for_you","animationId":53,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_merry_christmas","type":"surprise","category":"surprises","title":"Merry Christmas","description":"Send your head cutout and voice with Merry Christmas.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/45-merry-christmas.webp","ordinal":45,"productId":"surprise:head_merry_christmas","bundledArtHash":"f6124706ecd579b7176f8b40cea7f9a840c0972657a62188c4931035fd7d3dff"},"metadata":{"artOrdinal":45,"frameId":"head_merry_christmas","animationId":54,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_under_the_tree","type":"surprise","category":"surprises","title":"Under the Tree","description":"Send your head cutout and voice with Under the Tree.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/46-under-the-tree.webp","ordinal":46,"productId":"surprise:head_under_the_tree","bundledArtHash":"3fe7bcd39b43c0ad0ebe061eb5ad94f0930f29f15b98a0045c7df2352132d6d7"},"metadata":{"artOrdinal":46,"frameId":"head_under_the_tree","animationId":55,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_all_i_want_for_christmas","type":"surprise","category":"surprises","title":"All I Want for Christmas","description":"Send your head cutout and voice with All I Want for Christmas.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/47-all-i-want-for-christmas.webp","ordinal":47,"productId":"surprise:head_all_i_want_for_christmas","bundledArtHash":"93a1fd77cd728ce04b1f462674575ad2f6365c9e2775ca6c0208c823978beb04"},"metadata":{"artOrdinal":47,"frameId":"head_all_i_want_for_christmas","animationId":56,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_most_thankful_for_you","type":"surprise","category":"surprises","title":"Most Thankful for You","description":"Send your head cutout and voice with Most Thankful for You.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/48-most-thankful-for-you.webp","ordinal":48,"productId":"surprise:head_most_thankful_for_you","bundledArtHash":"0652ef225aea47a7bd03441c728e899826930a89587d81aa68cfa79f49e42077"},"metadata":{"artOrdinal":48,"frameId":"head_most_thankful_for_you","animationId":57,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_all_the_thanks","type":"surprise","category":"surprises","title":"All the Thanks","description":"Send your head cutout and voice with All the Thanks.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/49-all-the-thanks.webp","ordinal":49,"productId":"surprise:head_all_the_thanks","bundledArtHash":"11c49e528c89c12598cdde9d32fbae946498e1f8a6517b547b7902971d4756fa"},"metadata":{"artOrdinal":49,"frameId":"head_all_the_thanks","animationId":58,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_find_my_love","type":"surprise","category":"surprises","title":"Find My Love!","description":"Send your head cutout and voice with Find My Love!.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/50-find-my-love.webp","ordinal":50,"productId":"surprise:head_find_my_love","bundledArtHash":"c1d4ff0df86171fe0258287ef5eabe05df374b59cac4518e92941d429e29f275"},"metadata":{"artOrdinal":50,"frameId":"head_find_my_love","animationId":59,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_inside_and_out","type":"surprise","category":"surprises","title":"Inside and Out","description":"Send your head cutout and voice with Inside and Out.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/51-inside-and-out.webp","ordinal":51,"productId":"surprise:head_inside_and_out","bundledArtHash":"d9c8bed10194e2b62e3ad02dd2dc0f34fc183f2a535af5c8cd1a52bb5125a0bf"},"metadata":{"artOrdinal":51,"frameId":"head_inside_and_out","animationId":60,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_you_are_my_universe","type":"surprise","category":"surprises","title":"You Are My Universe","description":"Send your head cutout and voice with You Are My Universe.","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/52-you-are-my-universe.webp","ordinal":52,"productId":"surprise:head_you_are_my_universe","bundledArtHash":"557dbbcccb8d5240f07d1b3c047ddd0cf1777f93048f6eb5f4b8f16d8b4e3557"},"metadata":{"artOrdinal":52,"frameId":"head_you_are_my_universe","animationId":61,"headCutout":true,"mediaVersion":2,"catalogManaged":true}},{"id":"surprise:head_sorry","type":"surprise","category":"surprises","title":"Sorry…","description":"Send your head cutout and voice with Sorry….","status":"active","seed":{"price":100,"plusOnly":false,"tradable":false},"tags":["burrow","surprise"],"asset":{"renderer":"bundled","artCategory":"surprises","file":"burrow-webp/surprise-room/animation-images/53-sorry.webp","ordinal":53,"productId":"surprise:head_sorry","bundledArtHash":"acd4a57fa67d3d679f98de95427067f5961bd22d23f03160f221f92fb3c3dffc"},"metadata":{"artOrdinal":53,"frameId":"head_sorry","animationId":62,"headCutout":true,"mediaVersion":2,"catalogManaged":true}}]$new_products$::jsonb;
+ revision text;
+ product jsonb;
+begin
+ if (select count(*) from public.burrow_shop_release_support where release=previous_release)<>601
+ or (select md5(string_agg(product_id,E'\n' order by product_id collate "C")) from public.burrow_shop_release_support where release=previous_release)<>'1b4e65d11b5156d982354c4de4170fe1'
+ then raise exception 'Unexpected original Surprise client capability set';end if;
+
+ select c.value into revision from public.app_config c join public.content_revisions r on r.id=c.value and r.status='published'
+ where c.key='app_major_update_content_revision';
+ if revision is null then raise exception 'Content revision unavailable';end if;
+
+ if jsonb_array_length(additions)<>10 then raise exception 'Expected 10 new Surprise products';end if;
+ for product in select * from jsonb_array_elements(additions) loop
+  if exists(select 1 from public.catalog_items where stable_id=product->>'id')
+  or exists(select 1 from public.burrow_shop_product_identities where product_id=product->>'id')
+  then raise exception 'New Surprise product ID already reserved: %',product->>'id';end if;
+  insert into public.catalog_items(stable_id,revision_id,item_type,category,title,description,price,plus_only,tradable,tags,asset,metadata,is_placeholder,status)
+   values(product->>'id',revision,'surprise','surprises',product->>'title',product->>'description',100,false,false,array['burrow','surprise'],product->'asset',product->'metadata',false,'active');
+  insert into public.burrow_shop_product_identities(product_id,item_type,category,slot)
+   values(product->>'id','surprise','surprises',null);
+ end loop;
+
+ insert into public.burrow_shop_release_support(release,product_id)
+  select next_release,product_id from public.burrow_shop_release_support where release=previous_release
+  union all
+  select next_release,entry->>'id' from jsonb_array_elements(additions) entry
+  on conflict(release,product_id) do nothing;
+ if (select count(*) from public.burrow_shop_release_support where release=next_release)<>611
+ or (select md5(string_agg(product_id,E'\n' order by product_id collate "C")) from public.burrow_shop_release_support where release=next_release)<>'bb9e6f5ce5c1e563781a141a7db0538c'
+ then raise exception 'Unexpected expanded Surprise client capability set';end if;
+end $surprise_seasonal$;
+commit;

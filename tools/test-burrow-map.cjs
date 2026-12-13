@@ -33,7 +33,7 @@ test('fallback uses explicit device region, not the language to guess a hemisphe
 
 test('four paired rows retain all eight destinations and extend with added rooms', () => {
   assert.equal(model.BURROW_SOIL_COLOR, '#572b1a');
-  assert.equal(model.BURROW_MAP_ROOMS.map(room => room.id).join(','), 'my_room,partner_room,surprise_room,game_room,rage_room,friends_room,memories_room,collection_room');
+  assert.equal(model.BURROW_MAP_ROOMS.map(room => room.id).join(','), 'my_room,partner_room,surprise_room,press_pass,game_room,doodle_room,gallery,memories_room,date_ideas,friends_room,rage_room,collection_room');
   const layout = model.burrowMapLayout(8);
   assert.equal(layout.rooms.length, 8);
   assert.equal(layout.lights.length, 4);
@@ -53,6 +53,7 @@ test('four paired rows retain all eight destinations and extend with added rooms
     assert.equal(branch.top + branch.height / 2, left.top + 145);
     assert.ok(layout.height > left.top + left.height);
   }
+  assert.equal(model.burrowMapLayout(9).branches[4].width,121);
   assert.equal(model.burrowMapLayout(10).height - layout.height, 370);
   assert.equal(layout.height - model.burrowMapLayout(6).height, 370);
   assert.equal(model.burrowMapLayout(7).branches[3].width, 121, 'no dangling passage to an absent eighth room');
@@ -126,8 +127,20 @@ test('old-account in-flight result cannot overwrite the new account storefront',
 
 test('map UI places labels inside pills, uses seasonal banner, and every room is tappable', () => {
   const jsx = (type, props) => ({ type, props });
-  const icons = Object.fromEntries(model.BURROW_MAP_ROOMS.map(r => [r.id, r.id]));
+  const uiAssetFile = 'apps/mobile/src/lib/burrow-ui-assets.ts';
+  const bundledAssets = Object.fromEntries(
+    Array.from(fs.readFileSync(uiAssetFile, 'utf8').matchAll(/require\((['"])(.*?)\1\)/g),
+      ([,,asset]) => [asset, path.basename(asset)])
+  );
+  const { BURROW_ROOM_ICONS: icons } = load(uiAssetFile, {
+    './adventure-friend-bounds.json': {}, ...bundledAssets,
+  });
+  assert.equal(icons.doodle_room, 'doodle-room.webp');
   const { BurrowMap } = load('apps/mobile/src/components/burrow/burrow-map.tsx', {
+    '@react-navigation/native': { useIsFocused: () => true },
+    '@/lib/press-pass': {usePressState:()=>null,pressAttention:()=>false},
+    '@/lib/date-ideas': { useDateIdeas: () => null, useDateIdeasPair: () => null, dateIdeasAttention: () => true },
+    '@/lib/doodle-room': { useDoodleHistory: () => null, useDoodleScope: () => null },
     './plushie-touch-badge':{PlushieTouchBadge:'TouchBadge'},
     ...require('./burrow-attention-test-mocks.cjs'),
     'react/jsx-runtime': { jsx, jsxs: jsx }, './burrow-image': { Image: 'Image' },
@@ -144,18 +157,18 @@ test('map UI places labels inside pills, uses seasonal banner, and every room is
   const all = node => !node || typeof node !== 'object' ? [] : [node, ...[node.props?.children].flat(Infinity).flatMap(all)];
   const nodes = all(tree);
   const buttons = nodes.filter(n => n.type === 'Pressable');
-  assert.equal(buttons.length, 8);
+  assert.equal(buttons.length, 12);
   for (const button of buttons) button.props.onPress();
   assert.equal(actions.join(','), model.BURROW_MAP_ROOMS.map(r => r.id).join(','));
   assert.ok(nodes.some(n => n.type === 'Image' && n.props.source === 'spring-day'));
-  assert.equal(nodes.filter(n => n.type === 'Image' && n.props.source === 'light').length, 4);
+  assert.equal(nodes.filter(n => n.type === 'Image' && n.props.source === 'light').length, 6);
   for (const button of buttons) {
     const label = all(button).find(n => n.type === 'Text');
     assert.equal(label.props.style[1].fontSize, 12);
     assert.equal(label.props.children, button.props.accessibilityLabel.replace('Open ', ''));
     assert.ok(button.props.style({ pressed: true })[1].opacity < 1);
     const id = model.BURROW_MAP_ROOMS[buttons.indexOf(button)].id;
-    const icon = all(button).find(n => n.type === 'Image' && n.props.source === (id==='my_room'?'bunny-biscuit':id==='partner_room'?'bunny-pinky':id));
+    const icon = all(button).find(n => n.type === 'Image' && n.props.source === (id==='my_room'?'bunny-biscuit':id==='partner_room'?'bunny-pinky':icons[id]));
     assert.equal(icon.props.contentFit, 'contain');
     assert.equal(icon.props.style.width,'100%');
     assert.equal(icon.props.style.height,'100%');
@@ -164,9 +177,29 @@ test('map UI places labels inside pills, uses seasonal banner, and every room is
     const labelBox=all(button).find(n=>n.type==='View'&&n.props.style?.some?.(s=>s?.backgroundColor==='#FFF2DF'));
     assert.ok(labelBox,'room name is inside a real cream box, not assumed to be baked into the door');
   }
-  assert.equal(buttons[0].props.accessibilityLabel, 'Open My Room');
-  assert.equal(buttons[1].props.accessibilityLabel, 'Open Partner’s Room');
-  assert.equal(buttons[5].props.accessibilityLabel, "Open Friend's Room");
+  const expectedRows = [
+    ['My Room', 'Partner’s Room'],
+    ['Gift Room', 'Press or Pass'],
+    ['Game Room', 'Doodle Room'],
+    ['Our Gallery', 'Our Memories'],
+    ['Date Ideas', 'Guest Room'],
+    ['Monster Room', 'Collection Room'],
+  ];
+  let previousTop = -Infinity;
+  for (const [index, names] of expectedRows.entries()) {
+    const pair = buttons.slice(index * 2, index * 2 + 2);
+    assert.deepEqual(pair.map(b => b.props.accessibilityLabel), names.map(name => 'Open ' + name));
+    const [left, right] = pair.map(b => b.props.style({ pressed: false })[0]);
+    assert.equal(left.top, right.top);
+    assert.ok(left.left < right.left && left.top > previousTop);
+    previousTop = left.top;
+  }
+  const dateRoom=buttons.find(button=>button.props.accessibilityLabel==='Open Date Ideas');
+  const dateBadge=all(dateRoom).find(node=>node.type?.name==='DateIdeasBadge');
+  const badge=dateBadge.type(dateBadge.props);
+  assert.equal(badge.props.count,1);
+  assert.equal(badge.props.dot,undefined);
+  assert.equal(badge.props.size,dateBadge.props.size);
 });
 test('door ratio, label space and shadow share design coordinates without stretching the new asset',()=>{
   const art=model.BURROW_ROOM_ART,label=model.BURROW_ROOM_LABEL,icon=model.BURROW_ROOM_ICON;
@@ -252,6 +285,10 @@ test('map heads follow current account identity, ignore stale partners and prese
  const jsx=(type,props)=>({type,props}),all=t=>Array.isArray(t)?t.flatMap(all):t&&typeof t==='object'?[t,...all(t.props?.children)]:[];
  let mine='biscuit',identity;
  const {BurrowMap}=load('apps/mobile/src/components/burrow/burrow-map.tsx',{
+  '@react-navigation/native': { useIsFocused: () => true },
+  '@/lib/press-pass': {usePressState:()=>null,pressAttention:()=>false},
+    '@/lib/date-ideas': { useDateIdeas: () => null, useDateIdeasPair: () => null, dateIdeasAttention: () => false },
+  '@/lib/doodle-room': { useDoodleHistory: () => null, useDoodleScope: () => null },
   './plushie-touch-badge':{PlushieTouchBadge:'TouchBadge'},
   ...require('./burrow-attention-test-mocks.cjs'),'react/jsx-runtime':{jsx,jsxs:jsx},'./burrow-image':{Image:'Image'},
   'react-native':{View:'View',Text:'Text',Pressable:'Pressable',StyleSheet:{create:v=>v},useWindowDimensions:()=>({width:390})},

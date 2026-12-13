@@ -21,11 +21,12 @@ export function beginCareSubmission(data: MajorUpdateBootstrap, need: 'food' | '
 
 export function careCooldownMessage(need: 'food' | 'water', partnerName?: string) {
   const owner=partnerName?.trim()?`${partnerName.trim()}'s`:'Your';
-  return need === 'food' ? `${owner} bunny is full and happy.` : `${owner} flower is fresh and growing.`;
+  if(need==='food')return `${owner} bunny is full and happy.`;
+  return partnerName?.trim()?`${owner} flower is nourished and growing!`:'Your flower is fresh and growing.';
 }
 
-/** Entry feedback is NOT the success copy. A pending command or missing care
- * metadata cannot assert that the flower is already healthy/completed today. */
+/** A pending command or missing care metadata cannot assert that care was
+ * completed today. */
 export function careEntryMessage(data:MajorUpdateBootstrap,need:'food'|'water',now=Date.now(),ownerId=data.profile.id,partnerName?:string){
   const care=currentRoomCare(data),action=roomCareAction(need,ownerId!==data.profile.id);
   const status=(ownerId===data.profile.id?care?.own:care?.partner)?.[action];

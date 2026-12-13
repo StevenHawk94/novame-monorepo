@@ -3,10 +3,10 @@ import { AppState } from 'react-native';
 import { supabase } from '@/lib/supabase';
 import { useMajorUpdateEnabled } from '@/lib/use-major-update';
 import { createBurrowSync } from '@/lib/burrow-sync-controller';
-import { burrowClock, invalidateBurrowPair, getBurrowSnapshot, refreshBurrowAfterCurrent, useBurrowSnapshot } from '@/lib/burrow-store';
+import { burrowClock,burrowPairGeneration,confirmBurrowPair, invalidateBurrowPair, getBurrowSnapshot, refreshBurrowAfterCurrent, useBurrowSnapshot } from '@/lib/burrow-store';
 import { recoverMemoryJobs, readMemoryLocal, subscribeMemoryLocal, subscribeMemoryRetry } from '@/lib/burrow-memory-local';
-import { sessionEpoch, subscribeSessionIdentity } from '@/lib/session-lifecycle';
-import { fetchFriends, fetchPairing, getCachedFriends, getCachedPairing, invalidatePairingCache, subscribePairingStatus } from '@/lib/friends-api';
+import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from '@/lib/session-lifecycle';
+import { fetchFriends, fetchPairing, getCachedFriends, getCachedPairing, invalidatePairingCache, readConfirmedPair, subscribePairingStatus } from '@/lib/friends-api';
 import { configureAvatarPairRole } from '@/lib/avatar';
 import { releaseRoomScope } from '@/lib/release-room-api';
 import { afterUiSettles } from '@/lib/ui-idle';
@@ -20,8 +20,10 @@ import { notificationReadiness } from '@/lib/notification-readiness';
 import { notificationContentVersion, notificationScope } from '@/lib/notification-content-version';
 import {observeBunnyIdentity,syncBunnyIdentity} from '@/lib/bunny-identity';
 import {pauseAdventureNudges,resumeAdventureNudges} from '@/lib/adventure-nudge';
+import {notifyDoodleInvitation} from '@/lib/doodle-invite-signal';
 import {notifyPlushieTouchSignal} from '@/lib/plushie-touch-signals';
 import {createEconomicDayRefresh} from '@/lib/economic-day-refresh';
+import { enqueueR2Image } from '@/lib/download-queue';
 import {deviceTimezone} from '@/lib/burrow-local-day';
 
 export function BurrowSyncGate() {
@@ -29,6 +31,19 @@ export function BurrowSyncGate() {
   const {data,receivedAt}=useBurrowSnapshot();
   const {pending:entering}=useHomeEntry();
   const scope=data?releaseRoomScope(data):'';
+  const ownedLimitedArt=useMemo(()=>{
+    const ids=new Set(data?.inventory.filter(row=>row.owner_id===data.profile.id && row.item_id.startsWith('limited:')).map(row=>row.item_id));
+    if(!ids.size)return '';
+    const revisions = require('../../lib/limited-shop-art-revisions.json') as Record<string, string>;
+    return data?.catalog.filter(row=>ids.has(row.stable_id)).flatMap(row=>[row.asset?.sha256,row.asset?.skinMaskSha256])
+      .filter((hash): hash is string=>typeof hash==='string' && /^[a-f0-9]{64}$/.test(hash)).map(hash=>revisions[hash] ?? hash).sort().join(',')??'';
+  },[data?.profile.id,data?.inventory,data?.catalog]);
+  useEffect(()=>{
+    if(!enabled||entering||!ownedLimitedArt)return;
+    return afterUiSettles(()=>{
+      for(const hash of ownedLimitedArt.split(','))enqueueR2Image('https://media.novameapp.com/burrow/limited-shop/'+hash+'.webp');
+    });
+  },[enabled,entering,ownedLimitedArt]);
   useEffect(()=>{
     if(!enabled||!data)return;
     const controller=createEconomicDayRefresh({now:burrowClock,read:()=>{
@@ -102,7 +117,7 @@ export function BurrowSyncGate() {
   },[enabled,scope,data?.localDate,data?.hasPlus,data?.catalogComplete]);
   useEffect(()=>{
     if(!enabled)return;
-    let live=true;
+    let live=true,pairLookup=0;
     const controller=createBurrowSync({
       now:burrowClock,
       session:async()=>{const {data}=await supabase.auth.getSession();return data.session?{userId:data.session.user.id,token:data.session.access_token}:null;},
@@ -110,12 +125,39 @@ export function BurrowSyncGate() {
         await supabase.realtime.setAuth(session.token);
         const channel=supabase.channel(`burrow:${session.userId}`,{config:{private:true}})
           .on('broadcast',{event:'burrow_changed'},()=>{notifyGameRoomChanged(session.userId);onChange(false);})
-          .on('broadcast',{event:'pair_changed'},()=>onChange(true))
+          .on('broadcast',{event:'pair_changed'},()=>{
+            const before=getBurrowSnapshot();
+            onChange(true);
+            const stamp=++pairLookup,generation=burrowPairGeneration();
+            if(!before.data||before.data.partner||before.data.profile.id!==session.userId)return;
+            const epoch=sessionEpoch();
+            void readConfirmedPair(session.userId).then(receipt=>{
+              if(!receipt||!live||stamp!==pairLookup||generation!==burrowPairGeneration()||epoch!==sessionEpoch()||AppState.currentState!=='active'||sessionUserId()!==session.userId)return;
+              const current=getBurrowSnapshot().data;
+              if(current?.profile.id!==session.userId||current.partner)return;
+              if(confirmBurrowPair(session.userId,receipt.partner,receipt.pairVersion))
+                void refreshBurrowAfterCurrent({silent:true,after:burrowClock()}).catch(()=>{});
+            });
+          })
           .on('broadcast',{event:'bunny_changed'},()=>onChange(false))
           .on('broadcast',{event:'adventure_changed'},()=>onChange(false))
-          .on('broadcast',{event:'surprise_changed'},()=>notifySurpriseChanged())
+          .on('broadcast',{event:'surprise_changed'},()=>{
+            notifySurpriseChanged();
+            const {data,pairInvalidated}=getBurrowSnapshot();
+            if(!pairInvalidated&&data?.pairAccessVerified&&data.partner&&data.pairVersion&&AppState.currentState==='active'){
+              const scope={owner:data.profile.id,partner:data.partner.id,version:data.pairVersion};
+              void import('@/lib/studio-gifts').then(m=>m.syncStudio(scope)).catch(()=>{});
+            }
+          })
+          .on('broadcast',{event:'press_pass_changed'},()=>{void import('@/lib/press-pass').then(m=>m.notifyPressChanged(session.userId));})
+          .on('broadcast',{event:'date_ideas_changed'},()=>{void import('@/lib/date-ideas').then(m=>m.notifyDateIdeasChanged(session.userId));})
+          .on('broadcast',{event:'doodle_invitation'},()=>notifyDoodleInvitation(session.userId))
           .on('broadcast',{event:'plushie_touch_changed'},()=>notifyPlushieTouchSignal(session.userId))
-          .subscribe(status=>{if(status==='SUBSCRIBED'){onStatus(true);notifyPlushieTouchSignal(session.userId);}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))onStatus(false);});
+          .on('broadcast',{event:'plushie_touch_live_started'},()=>notifyPlushieTouchSignal(session.userId))
+          .on('broadcast',{event:'plushie_touch_live_batch'},({payload})=>{
+            if(typeof payload?.id==='string')notifyPlushieTouchSignal(session.userId,payload.id);
+          })
+          .subscribe(status=>{if(status==='SUBSCRIBED'){onStatus(true);notifyDoodleInvitation(session.userId);notifyPlushieTouchSignal(session.userId);void import('@/lib/press-pass').then(m=>m.notifyPressChanged(session.userId));}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))onStatus(false);});
         return {close:async()=>{await supabase.removeChannel(channel);}};
       },
       invalidatePair:()=>{invalidateBurrowPair({retainSolo:true,revalidate:true});invalidatePairingCache();},

@@ -1,4 +1,6 @@
 import {plushieArtStyle} from '@/lib/plushie-room-layout';
+import { useOwnerPlushieAppearance } from '@/lib/plushie-appearance';
+import { PlushieThumbnail } from './plushie-thumbnail';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { homeDesignKey, markHomeDesignCommitted, retainHomeDesignHost } from '@/lib/home-design-handoff';
 import { roomDesignIds } from '@/lib/room-edit-design';
@@ -11,9 +13,10 @@ import { ActivityIndicator, AppState, RefreshControl, ScrollView, StyleSheet, Te
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import {AppModal as Modal} from '@/components/layout/app-modal';
-import { router, type Href } from 'expo-router';
+import { Redirect, router, type Href } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
 import { dismissToRetainedTab } from '@/lib/retained-tab-navigation';
+import { enterDateIdeas } from '@/lib/date-ideas';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BURROW_PAGE_COLORS, burrowFlatSurface, burrowPageScrollBehavior } from '@/lib/burrow-surface';
 import { Image } from './burrow-image';
@@ -26,9 +29,9 @@ import {
   claimGift,
   deleteMemoryRoomEntry, saveBunnyOutfit, saveMemoryRoomEntry, setRoomSleep,
   markAffectionRead, refillRoomNeed, saveRoomLoadout,
-  startAdventure, visitPartnerRoom, type MajorUpdateBootstrap, type MajorUpdateCatalogItem,
+  visitPartnerRoom, type MajorUpdateBootstrap, type MajorUpdateCatalogItem,
 } from '@/lib/app-major-update-api';
-import { burrowClock, burrowErrorMessage, canPresentRestoredRoomAppearance, enqueueBurrowPurchase, getBurrowSnapshot, refreshBurrow, runBurrowAction, setBurrowLoadoutLocally, startBurrowAdventureLocally, useBurrow } from '@/lib/burrow-store';
+import { burrowClock, burrowErrorMessage, canPresentRestoredRoomAppearance, enqueueBurrowPurchase, getBurrowSnapshot, refreshBurrow, runBurrowAction, setBurrowLoadoutLocally, useBurrow } from '@/lib/burrow-store';
 import { showInsufficientCoins } from '@/lib/insufficient-coins';
 import { useCoinPurchaseConfirmation } from '@/lib/use-coin-purchase-confirmation';
 import { ScreenOverlay } from '@/components/ui/screen-overlay';
@@ -45,6 +48,7 @@ import { useHomeEntry } from '@/lib/use-home-entry';
 import { registerOverlay } from '@/lib/overlay-presence';
 import { RoomSceneArt as RoomScene } from './room-scene-art';
 import { HomeArtScene } from './home-art-scene';
+import { verifiedSurpriseScope } from '@/lib/surprise-inbox';
 import { HomeSyncFeedback } from './home-sync-feedback';
 import {useHomeRoomGuide,dismissHomeRoomGuide} from '@/lib/home-room-guide';
 import { DailyPlusBonus } from './daily-plus-bonus';
@@ -57,7 +61,6 @@ import { FriendVisitCard } from './friend-visit-card';
 import { AdventureCompletionScreen } from './adventure-completion-screen';
 import { AdventureProgressScreen } from './adventure-progress-screen';
 import { CollectionRoomScreen } from './collection-room-screen';
-import { prefetchAdventureRewards } from '@/lib/adventure-prefetch';
 import {useAdventureTeamPrefetch} from '@/lib/use-adventure-team-prefetch';
 import { toyPhotoFor } from '@/lib/burrow-toy-photos';
 import { invalidateRoomPhotoCache } from '@/lib/burrow-room-photo-cache';
@@ -68,7 +71,7 @@ import { BurrowHistory } from './burrow-history';
 import { MomentsTimeline } from './moments-timeline';
 import { AdventureReady } from './adventure-record-completion';
 import { startPendingAdventureJournal } from '@/lib/adventure-journal-jobs';
-import { AdventureEntry } from './adventure-entry';
+import { useAdventureStartPresentation } from '@/lib/use-adventure-start-presentation';
 import { AdventureStageTransition } from './adventure-stage-transition';
 import { burrowEconomicDay } from '@/lib/burrow-local-day';
 import { AffectionHub } from './affection-hub';
@@ -92,8 +95,8 @@ import {readAdventureDeliveryRows,useAdventureDeliveryRevision} from '@/lib/adve
 import {canPresentCachedPartnerRoom} from '@/lib/room-photo-presentation';
 
 export type BurrowSection = 'home'|'burrow'|'quests'|'shop'|'moments'|'collection'|'adventure'|'affection'|'decorate'|'partner_room'|'our_room'|'friends_room'|'game_room'|'memories_room'|'carrot_shop';
-const titles: Record<BurrowSection,string> = {home:'Our Room',burrow:'Our Burrows',quests:'Quests',shop:'Shop',moments:'Our Moments',collection:'Collection',adventure:'Adventure',affection:'Affection',decorate:'Decorate',partner_room:'Partner’s Room',our_room:'Our Room',friends_room:"Friend's Room",game_room:'Game Room',memories_room:'Memories Room',carrot_shop:'Burrow Coins'};
-const questNames:Record<string,string>={write_adventure_record:'Complete today’s Adventure record',send_affection:'Send an Affection',water_partner_flower:'Water a flower',feed_partner_bunny:'Feed your bunny',interact_with_toy:'Play with your plushie',visit_partner_room:'Visit your partner’s room',finish_adventure:'Finish an adventure',play_game:'Play a game with your partner'};
+const titles: Record<BurrowSection,string> = {home:'Our Room',burrow:'Our Burrows',quests:'Quests',shop:'Shop',moments:'Our Moments',collection:'Collection',adventure:'Adventure',affection:'Affection',decorate:'Decorate',partner_room:'Partner’s Room',our_room:'Our Room',friends_room:'Guest Room',game_room:'Game Room',memories_room:'Memories Room',carrot_shop:'Burrow Coins'};
+const questNames:Record<string,string>={write_adventure_record:'Finish today’s recap',send_affection:'Send an Affection',water_partner_flower:'Water a flower',feed_partner_bunny:'Feed your bunny',interact_with_toy:'Play with your plushie',visit_partner_room:'Visit your partner’s room',finish_adventure:'Finish an adventure',play_game:'Play a game with your partner'};
 const decorCategories=BURROW_DECOR_SHOP_CATEGORIES.filter(category=>category!=='shelf_decor');
 const categoryName=(value:string)=>value.replaceAll('_',' ').replace(/\b\w/g,c=>c.toUpperCase());
 export function openBurrow(section:BurrowSection,extra?:Record<string,string>,fromStack=false){
@@ -123,13 +126,12 @@ export function openBurrow(section:BurrowSection,extra?:Record<string,string>,fr
 }
 const navigateToBurrow=openBurrow;
 const iconFor=(item:MajorUpdateCatalogItem)=>({windows:'🪟',lamps:'💡',vases:'🌼',decor:'🪴',cushions:'🛏️',tables:'🪵',rugs:'🧶',cabinets:'🗄️',posters:'🍃',music_players:'📻',frames:'🖼️',couple_dolls:'🧸',outfits:'🧥',our_room:'💕',gifts:'🎁',rooms:'🏡',music:'🎵'}[item.category]??'✨');
-function CatalogArtwork({item,large=false,compact=false,sizePx}:{item:MajorUpdateCatalogItem;large?:boolean;compact?:boolean;sizePx?:number}){
+function CatalogArtwork({ownerId,item,large=false,compact=false,sizePx}:{ownerId:string;item:MajorUpdateCatalogItem;large?:boolean;compact?:boolean;sizePx?:number}){
   const asset=burrowArtForItem(item);
   if(item.category==='outfits')return <OutfitThumbnail outfit={item} size={sizePx??(large?160:compact?74:110)}/>;
   if(!asset)return asset===null||item.status==='retired'?null:<Text style={s.itemIcon}>{iconFor(item)}</Text>;
   const size=sizePx??(large?160:compact?74:110);
-  if(item.category==='couple_dolls')return <View style={{width:size,height:size,overflow:'hidden'}} accessibilityLabel={item.title}>
-    <Image source={asset.source} contentFit="fill" style={plushieArtStyle(asset,size)}/></View>;
+  if(item.category==='couple_dolls')return <PlushieThumbnail ownerId={ownerId} asset={asset} toyId={item.stable_id} size={size} label={item.title}/>;
   if(item.category==='dresser_plants'||item.tags.includes('adventure_v2_gift'))return <Image source={asset.source} contentFit="contain" style={{width:size,height:size}} accessibilityLabel={item.title}/>;
   const [left,top,right,bottom]=item.category==='frames'?FRAME_ART_REFERENCE_BOUNDS:asset.bounds;
   const ratio=Math.min(size/(right-left),size/(bottom-top));
@@ -146,7 +148,7 @@ function Card({title,body,children}:{title:string;body?:string;children?:React.R
   return <View style={s.card}><Text style={s.cardTitle}>{title}</Text>{body&&<Text style={s.body}>{body}</Text>}{children}</View>;
 }
 
-export function BurrowScreen({section,roomType='home',initialCategory='cushions',asTab=false,homeIntent,initialInbox=false,ownedOnly=false,initialItemId,collectionOwnerId,giftRecipientId,giftActorId}:{section:BurrowSection;roomType?:'home'|'our';initialCategory?:string;asTab?:boolean;homeIntent?:string;initialInbox?:boolean;ownedOnly?:boolean;initialItemId?:string;collectionOwnerId?:string;giftRecipientId?:string;giftActorId?:string}){
+export function BurrowScreen({section,roomType='home',initialCategory,asTab=false,homeIntent,initialInbox=false,ownedOnly=false,initialItemId,collectionOwnerId,giftRecipientId,giftActorId}:{section:BurrowSection;roomType?:'home'|'our';initialCategory?:string;asTab?:boolean;homeIntent?:string;initialInbox?:boolean;ownedOnly?:boolean;initialItemId?:string;collectionOwnerId?:string;giftRecipientId?:string;giftActorId?:string}){
   const isTab=asTab||['home','quests','moments'].includes(section);
   const openBurrow=(destination:BurrowSection,extra?:Record<string,string>)=>navigateToBurrow(destination,extra,!isTab);
   const focused = useIsFocused();
@@ -154,7 +156,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   const focusedRef = useRef(focused); focusedRef.current = focused;
   const retainedPage=section==='home'?'home':section==='affection'?'affection':section==='adventure'?'adventure':section==='partner_room'?'partner_room':asTab&&['burrow','quests','shop','moments','collection'].includes(section)
     ? section as 'burrow'|'quests'|'shop'|'moments'|'collection' : undefined;
-  const {data,loading,error,busy,receivedAt}=useBurrow(section==='home',retainedPage);
+  const {data,loading,error,busy,receivedAt,pairInvalidated}=useBurrow(section==='home',retainedPage);
   useAdventureDeliveryRevision(section==='home'||section==='adventure');
   useEffect(()=>{
     if(section!=='home'||!focused)return;
@@ -175,7 +177,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   const {width:screenWidth,height:screenHeight}=useWindowDimensions();
   const [clock,setClock]=useState(burrowClock());
   const [walletAnchor,setWalletAnchor]=useState<HomeWalletAnchor|null>(null);
-  const [category,setCategory]=useState<string>(initialCategory);
+  const [category,setCategory]=useState<string>(initialCategory??'cushions');
   const [selected,setSelected]=useState<MajorUpdateCatalogItem|null>(null);
   const [draft,setDraft]=useState<Record<string,MajorUpdateCatalogItem>|null>(null);
   const [editingMemory,setEditingMemory]=useState<string|null>(null);
@@ -253,7 +255,8 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   },[focused,section,data,loading,busy,clock,now]);
   const adventure=data?.activeAdventure;
   const adventureEntryStatus=adventureEntryState(data,now,readAdventureDeliveryRows());
-  useAdventureTeamPrefetch(section==='adventure'&&!adventure);
+  const adventureStart=useAdventureStartPresentation(focused,section==='adventure'&&adventureEntryStatus.kind==='ready');
+  useAdventureTeamPrefetch(section==='adventure'&&adventureEntryStatus.kind==='ready');
   const completion = useRef<MajorUpdateBootstrap | null>(null);
   // Keep the mounted final conversation/modal through the receipt's immediate
   // cache clear, until its explicit navigation to Home has completed.
@@ -273,6 +276,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   const needsRoomSlots=['home','partner_room','our_room','decorate'].includes(section);
   const sceneSlots=useMemo(()=>data&&needsRoomSlots?roomSlots(data,owner??data.profile.id,section==='our_room'||roomType==='our'):{},
     [needsRoomSlots,data?.catalog,data?.loadouts,data?.adventureCollection?.displays,data?.profile.id,data?.partner?.id,owner,section,roomType]);
+  const toyDialogArt=useOwnerPlushieAppearance(burrowArtForItem(sceneSlots.couple_doll,'couple_dolls'),owner,sceneSlots.couple_doll?.stable_id,false,toyOpen&&focused);
   const preparedDesign=useMemo(()=>homeDesign&&isHomeArtPrepared(homeDesign)?homeDesign:null,[homeDesign,preparedHome,attempt]);
   const homeVisual=section==='home'&&preparedDesign?preparedDesign:preparedHome&&((data&&preparedHome.profile.id===data.profile.id
     &&preparedHome.partner?.id===data.partner?.id&&preparedHome.pairVersion===data.pairVersion)
@@ -299,13 +303,9 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
     // not unexpectedly reopen care after the user dismissed it.
   },[section,homeIntent,data?.profile.id,data?.partner?.id]);
   const act=(name:string,fn:(key:string)=>Promise<unknown>)=>{void runBurrowAction(name,fn,{silent:true});};
-  const beginAdventure=(recordId:string)=>{
-    try { if(startPendingAdventureJournal(recordId))return; }
-    catch { Alert.alert('Your day is safe','Couldn’t save the start on this device. Please try again.'); return; }
-    startBurrowAdventureLocally(recordId);
-    void runBurrowAction(`start:${recordId}`,key=>startAdventure(recordId,key),{silent:true}).then(ok=>{
-      if(!ok)void refreshBurrow({silent:true});
-    });
+  const beginAdventure=()=>{
+    adventureStart.start(decision=>adventureEntryStatus.kind==='ready'&&startPendingAdventureJournal(adventureEntryStatus.recordId,decision),
+      ()=>Alert.alert('Your day is safe','Couldn’t save the start on this device. Please try again.'));
   };
   function recordToyInteraction(){
     if(!data)return;
@@ -328,7 +328,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
     const actor=data.profile.id,pairVersion=data.pairVersion;
     purchaseLock.current=true;
     try {
-        if(!await checkout.confirm({name:item.title,price:item.price??0,artwork:<CatalogArtwork item={item} large/>,
+        if(!await checkout.confirm({name:item.title,price:item.price??0,artwork:<CatalogArtwork ownerId={recipient} item={item} large/>,
           ...(gift?{description:`A gift for ${data.partner?.display_name?.trim()||'your partner'}.`}:{})}))return;
         const current=getBurrowSnapshot().data;
         if(!checkout.isCurrent())return;
@@ -342,6 +342,8 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
   }
   function questGo(id:string){
     if(id==='send_affection')openBurrow('affection');
+    else if(id==='send_meme')openPreparedBurrow('/(main)/surprise-room');
+    else if(id==='send_doodle')router.push('/(main)/doodle-room' as Href);
     else if(id==='play_game')openBurrow('game_room');
     else if(['water_partner_flower','feed_partner_bunny','interact_with_toy'].includes(id))openHomeInteraction(id==='water_partner_flower'?'water':id==='feed_partner_bunny'?'food':'toy');
     else if(id==='visit_partner_room')openBurrow('friends_room');
@@ -357,6 +359,8 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
       openHomeInteraction('water');
     }
     else if(slot==='frame')setFrameSheetOpen(true);
+    else if(slot==='emotion_jar')router.push('/(main)/moods');
+    else if(slot==='window')router.push('/(main)/surprise-window');
     else if(slot==='couple_doll')openHomeInteraction('toy');
     else if(slot==='music_player')router.push('/(main)/music-player');
     else if(slot==='shelf_decor')router.push('/(main)/gift-library');
@@ -373,7 +377,8 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
           busy={busy} canFeed={needs.food<100} away={section!=='our_room'&&adventureIsAway(section==='partner_room'?data.partnerAdventure:adventure,now)} shared={section==='our_room'}
           photos={data.roomPhotos?.filter(photo=>photo.ownerId===owner)}
           sleeping={{mine:data.sharedRoom.mySleeping,partner:data.sharedRoom.partnerSleeping}} onSlot={slot=>{
-          if(slot==='bed')act(`sleep:${!data.sharedRoom.mySleeping}`,key=>setRoomSleep(!data.sharedRoom.mySleeping,key));
+          if(slot==='emotion_jar')router.push('/(main)/moods');
+          else if(slot==='bed')act(`sleep:${!data.sharedRoom.mySleeping}`,key=>setRoomSleep(!data.sharedRoom.mySleeping,key));
           else if(slot==='bunny'&&owner)act(`food:${owner}`,key=>refillRoomNeed(owner,'food',key,now));
           else if(slot==='vase'&&owner)act(`water:${owner}`,key=>refillRoomNeed(owner,'water',key,now));
           else if(slot==='frame')setFrameSheetOpen(true);
@@ -405,6 +410,14 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
     }
     if(section==='burrow')return <BurrowMap now={now} timeZone={data.profile.timezone_name} partnerId={data.partner?.id} pairVersion={data.pairVersion} badges={attention.rooms} onRoom={id=>{
       if(id==='my_room')openBurrow('home');
+      else if(id==='date_ideas'){
+        const entry=enterDateIdeas();
+        if(typeof entry==='string')router.push({pathname:'/(main)/date-ideas',params:{roomResult:entry}});
+        else router.push(entry?'/(main)/date-list':'/(main)/date-ideas');
+      }
+      else if(id==='press_pass')router.push('/(main)/press-pass' as Href);
+      else if(id==='gallery')router.push('/(main)/gallery' as Href);
+      else if(id==='doodle_room')router.push('/(main)/doodle-room' as Href);
       else if(id==='surprise_room')openPreparedBurrow('/(main)/surprise-room');
       else if(id==='partner_room'&&!data.partner)askToPair();
       else if(id==='rage_room')openPreparedBurrow('/(main)/tame-enemy');
@@ -452,7 +465,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
         </Card>}
         <View style={s.grid}>{items.map(item=><Pressable key={item.stable_id} accessibilityRole="button" accessibilityLabel={item.title} style={[s.tile,!decorating&&s.shopTile,!decorating&&shopStyles.productTile,preview[item.metadata.slot??'']?.stable_id===item.stable_id&&decorating&&s.selectedTile]} onPress={()=>{
           if(decorating&&item.metadata.slot){setDraft({...preview,[item.metadata.slot]:item});if(!owned(item))setSelected(item);}else setSelected(item);
-        }}><CatalogArtwork item={item} sizePx={!decorating?Math.max(66,Math.min(110,Math.floor((Math.min(screenWidth,560)-60)/3)-10)):undefined}/><Text numberOfLines={2} style={[s.tileTitle,!decorating&&s.shopTileTitle]}>{item.title}</Text><CoinLabel style={s.price}>{owned(item)?'✓ Owned':item.plus_only&&!data.hasPlus?'✦ PLUS':item.price==null?'Adventure find':`{coin} ${item.price}`}</CoinLabel></Pressable>)}</View>
+        }}><CatalogArtwork ownerId={data.profile.id} item={item} sizePx={!decorating?Math.max(66,Math.min(110,Math.floor((Math.min(screenWidth,560)-60)/3)-10)):undefined}/><Text numberOfLines={2} style={[s.tileTitle,!decorating&&s.shopTileTitle]}>{item.title}</Text><CoinLabel style={s.price}>{owned(item)?'✓ Owned':item.plus_only&&!data.hasPlus?'✦ PLUS':item.price==null?'Adventure find':`{coin} ${item.price}`}</CoinLabel></Pressable>)}</View>
         {!items.length&&<Card title="More little things are on their way" body="This category has no published items yet."/>}
         {!decorating&&<View style={shopStyles.footer}><Action secondary label="My collection" onPress={()=>openBurrow('collection')}/><Action label="Decorate room" onPress={()=>openBurrow('decorate')}/></View>}
         </View>
@@ -467,12 +480,11 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
     if(section==='moments')return null;
     if(section==='affection')return null;
     if(section==='adventure'){
+      if(adventureLogged)return <AdventureReady disabled={busy} waiting={adventureStart.waiting} onStart={beginAdventure}/>;
       return <>
         {adventureEntryStatus.kind==='settlement'?<Card title="Your discovery is safe" body="Refresh to load the end of your adventure.">
           <Action label="Refresh" disabled={busy||loading} onPress={()=>void refreshBurrow()}/>
-        </Card>:adventureEntryStatus.kind==='napping'?<Card title="Your bunny is home for today" body="Another adventure will be ready after your local midnight."/>:adventureEntryStatus.kind==='ready'?<AdventureReady disabled={busy} onStart={()=>beginAdventure(adventureEntryStatus.recordId)}/>:<AdventureEntry
-          timeZone={data.profile.timezone_name} now={now}
-          onWrite={()=>{prefetchAdventureRewards(data.adventureCollection?.enabled);router.push('/(main)/reflect-typing' as Href);}} onTap={()=>{prefetchAdventureRewards(data.adventureCollection?.enabled);router.push('/(main)/reflect-guided' as Href);}}/>}
+        </Card>:adventureEntryStatus.kind==='napping'?<Card title="Your bunny is home for today" body="Another adventure will be ready after your local midnight."/>:null}
       </>;
     }
     if(section==='memories_room')return <BurrowHistory data={data} kind="memories" busy={busy}/>;
@@ -484,24 +496,26 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
     <AdventureCompletionScreen key={completion.current.activeAdventure!.id} data={completion.current}/></AdventureStageTransition>;
   if(section==='adventure'&&data&&adventureEntryStatus.kind==='ongoing'&&adventure?.status==='in_progress')return <AdventureStageTransition stageKey="ongoing">
     <AdventureProgressScreen data={data} now={now} onHome={()=>dismissToRetainedTab('/(main)/(tabs)')}/></AdventureStageTransition>;
+  if(adventureEntry)return <Redirect href="/(main)/reflect-guided"/>;
   if(section==='affection')return <AffectionHub data={data} loading={loading} receivedAt={receivedAt} initialInbox={initialInbox||attention.affection>0}/>;
   if(section==='partner_room')return <PartnerRoomScreen/>;
-  if(section==='moments'&&data)return <MomentsTimeline data={data}/>;
+  if(section==='moments'&&data)return <MomentsTimeline key={data.profile.id} data={data}/>;
   if(section==='collection')return <CollectionRoomScreen data={data} loading={loading} error={error} busy={busy}
     onRefresh={()=>void refreshBurrow({silent:!!data})} onClaimGift={id=>act(`gift:${id}`,()=>claimGift(id))}/>;
   if((section==='shop'||section==='decorate')&&data&&!data.catalogComplete)return <View style={[s.loading,{backgroundColor:'#FFF4E1',paddingTop:insets.top}]}><BurrowBackButton onPress={()=>router.back()}/><View style={{alignItems:'center',gap:18,padding:24}}><ActivityIndicator color="#673019"/><Text style={s.body}>Preparing your shop…</Text><View style={{width:180}}><Action label="Retry" onPress={()=>void refreshBurrow({silent:true})}/></View></View></View>;
   if ((section==='shop'||section==='decorate')&&data) return <BurrowShop data={data} section={section}
     initialCategory={initialCategory} away={adventureIsAway(giftRecipientId?data.partnerAdventure:adventure,now)} ownedOnly={ownedOnly}
     initialItemId={initialItemId} collectionOwnerId={collectionOwnerId} giftRecipientId={giftRecipientId} giftActorId={giftActorId} retainedTab={asTab}/>;
-  const flatSurface=burrowFlatSurface(section,adventureEntry||adventureLogged);
+  const flatSurface=burrowFlatSurface(section,adventureLogged);
   const PageScrollView=section==='burrow'?BurrowMapScrollView:ScrollView;
   const page = <View style={[s.root,{backgroundColor:flatSurface??BURROW_PAGE_COLORS[0],overflow:'hidden'}]}>
-    {section!=='home'&&section!=='burrow'&&section!=='quests'&&!adventureEntry&&!adventureLogged&&!(section==='adventure'&&adventure?.status==='in_progress')&&<Image source={background} contentFit="cover" contentPosition="top" style={StyleSheet.absoluteFillObject} pointerEvents="none"/>}
-    <View style={[s.frame,section==='home'||section==='burrow'||section==='quests'||adventureEntry?s.homeFrame:{paddingTop:insets.top}]}>
+    {section!=='home'&&section!=='burrow'&&section!=='quests'&&!adventureLogged&&!(section==='adventure'&&adventure?.status==='in_progress')&&<Image source={background} contentFit="cover" contentPosition="top" style={StyleSheet.absoluteFillObject} pointerEvents="none"/>}
+    <View style={[s.frame,section==='home'||section==='burrow'||section==='quests'?s.homeFrame:{paddingTop:insets.top}]}>
       {/* Keep the complete cached room under the cover. A first launch waits
           for its own data/art; never invent a wallet or expose partial setup. */}
       {section==='home'?<View style={s.homeCanvas} onLayout={()=>markHomeEntryAsset('burrow-layout',attempt)}><HomeArtScene
         timeZone={data?.profile.timezone_name} now={now}
+        surpriseWindowScope={data?(pairInvalidated?'':verifiedSurpriseScope(data)):undefined}
         balance={data?.wallet.balance??null} slots={homeSlots} photos={homeVisual?.roomPhotos??data?.roomPhotos} ownerId={data?.profile.id??homeVisual?.profile.id??''}
         onWalletAnchor={setWalletAnchor}
         roomGuide={!!roomGuide} onDismissRoomGuide={()=>{if(roomGuide)dismissHomeRoomGuide(roomGuide);}}
@@ -518,11 +532,11 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
         onLetter={()=>openHomeInteraction('letter')}
         onBurrows={()=>openBurrow('partner_room')}
         onSlot={homeSlot}/></View>
-      :<>{section!=='burrow'&&section!=='moments'&&section!=='quests'&&!adventureEntry&&!adventureLogged&&!(section==='adventure'&&adventure?.status==='in_progress')&&<View style={[s.header,{paddingVertical:12},section==='shop'&&shopStyles.topHeader]}>{!isTab&&<BurrowBackButton onPress={()=>router.back()}/>}<Text style={[s.heading,['friends_room','game_room','memories_room','collection'].includes(section)&&ROOM_TITLE_STYLE,section==='shop'&&shopStyles.topTitle]}>{titles[section]}</Text>{data&&section!=='friends_room'&&<CoinWallet balance={data.wallet.balance} disabled={section==='carrot_shop'} onPress={()=>openBurrow('carrot_shop')}/>}</View>}
-      {!data?<View style={s.loading}>{loading?<ActivityIndicator color="#FFF1DB"/>:<Text style={s.creamCopy}>Your burrow needs a connection to load.</Text>}</View>:<PageScrollView key={section} style={{flex:1}} onLayout={()=>markHomeEntryAsset('burrow-layout',attempt)} contentContainerStyle={section==='burrow'?s.mapContent:[adventureEntry?adventureStyles.entryScroll:section==='quests'?s.mapContent:s.content,{paddingBottom:adventureEntry?insets.bottom:isTab?24:insets.bottom+24}]} {...burrowPageScrollBehavior(section)} refreshControl={section==='burrow'||section==='carrot_shop'||section==='quests'?undefined:<RefreshControl refreshing={pullRefreshing} onRefresh={()=>{setPullRefreshing(true);void refreshBurrow().finally(()=>setPullRefreshing(false));}} tintColor="#FFF1DB"/>}>{content()}</PageScrollView>}</>}
+      :<>{section!=='burrow'&&section!=='moments'&&section!=='quests'&&!adventureLogged&&!(section==='adventure'&&adventure?.status==='in_progress')&&<View style={[s.header,{paddingVertical:12},section==='shop'&&shopStyles.topHeader]}>{!isTab&&<BurrowBackButton onPress={()=>router.back()}/>}<Text style={[s.heading,['friends_room','game_room','memories_room','collection'].includes(section)&&ROOM_TITLE_STYLE,section==='shop'&&shopStyles.topTitle]}>{titles[section]}</Text>{data&&section!=='friends_room'&&<CoinWallet balance={data.wallet.balance} disabled={section==='carrot_shop'} onPress={()=>openBurrow('carrot_shop')}/>}</View>}
+      {!data?<View style={s.loading}>{loading?<ActivityIndicator color="#FFF1DB"/>:<Text style={s.creamCopy}>Your burrow needs a connection to load.</Text>}</View>:<PageScrollView key={section} style={{flex:1}} onLayout={()=>markHomeEntryAsset('burrow-layout',attempt)} contentContainerStyle={adventureLogged ? {flexGrow:1,paddingHorizontal:24,paddingTop:12,paddingBottom:Math.max(16,insets.bottom+4)} : section==='burrow'?s.mapContent:[section==='quests'?s.mapContent:s.content,{paddingBottom:isTab?24:insets.bottom+24}]} {...burrowPageScrollBehavior(section)} refreshControl={section==='burrow'||section==='carrot_shop'||section==='quests'?undefined:<RefreshControl refreshing={pullRefreshing} onRefresh={()=>{setPullRefreshing(true);void refreshBurrow().finally(()=>setPullRefreshing(false));}} tintColor="#FFF1DB"/>}>{content()}</PageScrollView>}</>}
       {section==='home'?(!roomGuide&&<HomeSyncFeedback/>):error&&<View style={s.error} accessibilityRole="alert"><Text style={s.body}>{burrowErrorMessage(error)}</Text><Action secondary label="Refresh" disabled={busy||loading} onPress={()=>void refreshBurrow()}/></View>}
       {busy&&<View style={s.busy} pointerEvents="none"><ActivityIndicator color="#FFF"/><Text style={s.creamCopy}>Saving your little moment…</Text></View>}
-      {(section==='burrow'||(adventureEntry&&!isTab))&&<BurrowBackButton retainedTab={asTab} onPress={()=>router.canGoBack()?router.back():openBurrow('home')} style={{position:'absolute',top:insets.top+12,left:18,zIndex:10}}/>}
+      {section==='burrow'&&<BurrowBackButton retainedTab={asTab} onPress={()=>router.canGoBack()?router.back():openBurrow('home')} style={{position:'absolute',top:insets.top+12,left:18,zIndex:10}}/>}
     </View>
     {section==='home'&&data&&<DailyPlusBonus key={`${data.profile.id}:${data.localDate}`} userId={data.profile.id}
       bonus={data.dailyPlusBonus} localDate={data.localDate} balance={data.wallet.balance} anchor={walletAnchor}
@@ -532,7 +546,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
       <View style={[s.scrim,{justifyContent:'center',paddingHorizontal:20}]}><View style={[s.sheet,s.toySheet]} accessibilityViewIsModal>
         <Text accessibilityRole="header" style={s.cardTitle}>A little love for your plushie</Text>
         <Text style={s.body}>Tap, press or gently drag the plushie. It bounces back and sends up little hearts.</Text>
-        {(()=>{const asset=burrowArtForItem(sceneSlots.couple_doll,'couple_dolls');if(!asset)return <Text style={s.itemIcon}>🧸</Text>;
+        {(()=>{const asset=toyDialogArt;if(!asset)return <Text style={s.itemIcon}>🧸</Text>;
           const portraitStyle=plushieArtStyle(asset,214,238);
           return <InteractiveDoll asset={asset} photo={data?toyPhotoFor(data.roomPhotos,data.profile.id,sceneSlots.couple_doll?.stable_id):undefined}
             disabled={busy} onInteract={recordToyInteraction} interactionScope={data?`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}:${sceneSlots.couple_doll?.stable_id}:${toyPhotoFor(data.roomPhotos,data.profile.id,sceneSlots.couple_doll?.stable_id)?.id??'empty'}`:undefined}
@@ -544,7 +558,7 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
     </ScreenOverlay>
     {data&&(section==='home'||frameSheetOpen)&&<FramePhotoFlow key={`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`} data={data} visible={frameSheetOpen} active={focused}
       onClose={()=>setFrameSheetOpen(false)}
-      onHistory={()=>{setFrameSheetOpen(false);requestAnimationFrame(()=>router.push('/(main)/frame-photo-history' as Href));}}/>}
+      onHistory={()=>{setFrameSheetOpen(false);router.push('/(main)/gallery' as Href);}}/>}
     <Modal visible={inboxOpen&&!!data} transparent animationType="slide" onRequestClose={()=>setInboxOpen(false)}>
       <View style={s.scrim}><ScrollView style={s.sheet} contentContainerStyle={{gap:16,paddingBottom:35}}>{data&&<>
         <Text accessibilityRole="header" style={s.cardTitle}>A little love arrived</Text>
@@ -583,16 +597,16 @@ export function BurrowScreen({section,roomType='home',initialCategory='cushions'
     {/* No exiting native Modal may compete with the next checkout overlay. */}
     <ScreenOverlay visible={!!selected} transparent onRequestClose={()=>setSelected(null)}>
       <View style={s.scrim}><ScrollView style={[s.sheet,{maxHeight:'88%'}]} contentContainerStyle={{gap:14,paddingBottom:30}}>{selected&&data&&<>
-        <CatalogArtwork item={selected} large/><Text style={s.cardTitle}>{selected.title}</Text><Text style={s.body}>{selected.description}</Text>
+        <CatalogArtwork ownerId={data.profile.id} item={selected} large/><Text style={s.cardTitle}>{selected.title}</Text><Text style={s.body}>{selected.description}</Text>
         <Text style={s.body}>More {categoryName(selected.category)} choices</Text>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10}}>{data.catalog.filter(item=>item.category===selected.category&&item.stable_id!==selected.stable_id&&!!item.price).slice(0,8).map(item=><Pressable key={item.stable_id} accessibilityRole="button" accessibilityLabel={`Preview ${item.title}`} onPress={()=>setSelected(item)} style={{width:108,padding:8,borderRadius:14,backgroundColor:'#F7E5CC',alignItems:'center'}}><CatalogArtwork item={item}/><Text numberOfLines={2} style={s.tileTitle}>{item.title}</Text></Pressable>)}</ScrollView>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap:10}}>{data.catalog.filter(item=>item.category===selected.category&&item.stable_id!==selected.stable_id&&!!item.price).slice(0,8).map(item=><Pressable key={item.stable_id} accessibilityRole="button" accessibilityLabel={`Preview ${item.title}`} onPress={()=>setSelected(item)} style={{width:108,padding:8,borderRadius:14,backgroundColor:'#F7E5CC',alignItems:'center'}}><CatalogArtwork ownerId={data.profile.id} item={item}/><Text numberOfLines={2} style={s.tileTitle}>{item.title}</Text></Pressable>)}</ScrollView>
         {selected.price!=null&&selected.price>0&&!data.inventory.some(i=>i.owner_id===data.profile.id&&i.item_id===selected.stable_id)&&<Action label={selected.plus_only&&!data.hasPlus?'Plus required':`Buy for {coin} ${selected.price}`} disabled={busy} onPress={()=>buy(selected)}/>}
         {!!selected.price&&selected.tradable&&!!data.partner&&<Action secondary label={`Gift my partner · {coin} ${selected.price}`} disabled={busy||data.inventory.some(i=>i.owner_id===data.partner?.id&&i.item_id===selected.stable_id)} onPress={()=>buy(selected,true)}/>}
         <Action secondary label="Close" disabled={busy} onPress={()=>setSelected(null)}/>
       </>}</ScrollView></View>
     </ScreenOverlay>
   </View>;
-  return section==='adventure' ? <AdventureStageTransition stageKey={data?.readyRecordId?'ready':'entry'}>{page}</AdventureStageTransition> : page;
+  return section==='adventure' ? <AdventureStageTransition stageKey={adventureLogged?'ready':'entry'}>{page}</AdventureStageTransition> : page;
 }
 
 const s=StyleSheet.create({
@@ -623,9 +637,4 @@ const shopStyles=StyleSheet.create({
   lightSubtitle:{color:'#805E4D'},
   productTile:{backgroundColor:'#FFFDF8',borderColor:'#F6E8D6',borderWidth:1,shadowColor:'#542413',shadowOpacity:.17,shadowOffset:{width:0,height:3},shadowRadius:2,elevation:2},
   footer:{flexDirection:'row',gap:10,paddingVertical:16},
-});
-
-
-const adventureStyles=StyleSheet.create({
-  entryScroll:{paddingHorizontal:0,flexGrow:1},
 });

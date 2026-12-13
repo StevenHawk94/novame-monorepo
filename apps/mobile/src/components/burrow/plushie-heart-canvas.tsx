@@ -1,42 +1,73 @@
-import {memo} from 'react';
-import {Canvas,Circle,Group,Path,Skia} from '@shopify/react-native-skia';
+import {memo,useMemo} from 'react';
+import {Canvas,ClipOp,PaintStyle,Picture,Skia,StrokeCap,StrokeJoin,type SkCanvas,type SkPath,type SkPaint} from '@shopify/react-native-skia';
 import {useDerivedValue,type SharedValue} from 'react-native-reanimated';
-import {sameHeartBox} from '@/lib/plushie-heart-pose';
-import {usePlushieParticlePose} from '@/lib/use-plushie-particle-pose';
-import {rubHeartBubble,type PlushieHearts} from '@/lib/plushie-heart-effects';
+import {plushieParticlePose,sameHeartBox,type HeartViewport} from '@/lib/plushie-heart-pose';
+import {PLUSHIE_GEM_FACETS,PLUSHIE_GEM_SHINE,PLUSHIE_PARTICLE_HEART,PLUSHIE_PARTICLE_STAR,PLUSHIE_PINK,PLUSHIE_RAINBOW,PLUSHIE_STICKER,rubHeartBubble,type PlushieHearts} from '@/lib/plushie-heart-effects';
 
-// Immutable geometry is parsed once. Gesture/replay only changes transforms
-// and alpha; no SVG strings, Fabric path commits, timers or per-hit mounting.
-const heart=Skia.Path.MakeFromSVGString('M0 .47C-.16 .34-.53 .08-.53-.18C-.53-.46-.19-.55 0-.28C.19-.55.53-.46.53-.18C.53 .08.16 .34 0 .47Z')!;
-const star=Skia.Path.MakeFromSVGString('M0-.55Q.1-.1.47 0Q.1 .1 0 .55Q-.1 .1-.47 0Q-.1-.1 0-.55Z')!;
-const shine=Skia.Path.MakeFromSVGString('M-.38-.16Q-.37-.32-.21-.33')!;
-type Props={motion:SharedValue<PlushieHearts>;clock:SharedValue<number>;size:number;box:{left:number;top:number;width:number;height:number};width:number;height:number;left:number;top:number;reduced:boolean};
-const Slot=memo(function Slot({index,...p}:Props&{index:number}){
- const pose=usePlushieParticlePose(p.motion,p.clock,index,p);
- const transform=useDerivedValue(()=>[{translateX:pose.value.x},{translateY:pose.value.y},{rotate:pose.value.angle},{scale:pose.value.size}]);
- const alpha=useDerivedValue(()=>pose.value.alpha),fill=useDerivedValue(()=>pose.value.color),stroke=useDerivedValue(()=>2/pose.value.size);
- const heartAlpha=useDerivedValue(()=>pose.value.ring||pose.value.star?0:1),starAlpha=useDerivedValue(()=>!pose.value.ring&&pose.value.star?1:0),ringAlpha=useDerivedValue(()=>pose.value.ring?1:0);
- return <Group transform={transform} opacity={alpha}>
-  <Group opacity={heartAlpha}><Path path={heart} color={fill}/><Path path={heart} color="#FFF7E8" style="stroke" strokeWidth={stroke}/></Group>
-  <Group opacity={starAlpha}><Path path={star} color="#FFE7A8"/></Group>
-  <Group opacity={ringAlpha}><Circle cx={0} cy={0} r={1} color="#FFF0DF" style="stroke" strokeWidth={stroke}/></Group>
- </Group>;
-});
-function Bubble(p:Props){
- const pose=useDerivedValue(()=>rubHeartBubble(p.motion.value,p.reduced?p.motion.value.rubAt:p.clock.value,p.reduced));
- const transform=useDerivedValue(()=>[{translateX:p.box.left-p.left+pose.value.x*p.box.width},{translateY:p.box.top-p.top+pose.value.y*p.box.height},{rotate:pose.value.angle},{scale:pose.value.size*p.size/360}]);
- const alpha=useDerivedValue(()=>p.motion.value.strokes>0?1:0),stroke=useDerivedValue(()=>2/(pose.value.size*p.size/360));
- const sparkle=useDerivedValue(()=>p.motion.value.strokes>=20?1:0);
- const sparkleTransform=useDerivedValue(()=>[{translateX:.53},{translateY:-.30},{scale:21/pose.value.size}]);
- return <Group transform={transform} opacity={alpha}>
-  <Path path={heart} color="#F776A9" opacity={.83}/><Path path={heart} color="#FFF4E3" opacity={.83} style="stroke" strokeWidth={stroke}/>
-  <Path path={shine} color="#FFF8F2" opacity={.87} style="stroke" strokeWidth={stroke}/>
-  <Group opacity={sparkle} transform={sparkleTransform}><Path path={star} color="#FFE7A8"/></Group>
- </Group>;
+const heart=Skia.Path.MakeFromSVGString(PLUSHIE_PARTICLE_HEART)!;
+const star=Skia.Path.MakeFromSVGString(PLUSHIE_PARTICLE_STAR)!;
+const facets=Skia.Path.MakeFromSVGString(PLUSHIE_GEM_FACETS)!;
+const gemShine=Skia.Path.MakeFromSVGString(PLUSHIE_GEM_SHINE)!;
+const bubble=Skia.Path.MakeFromSVGString('M0 .47C-.16 .34-.53 .08-.53-.18C-.53-.46-.19-.55 0-.28C.19-.55.53-.46.53-.18C.53 .08.16 .34 0 .47Z')!;
+const bubbleShine=Skia.Path.MakeFromSVGString('M-.38-.16Q-.37-.32-.21-.33')!;
+const colors=Object.fromEntries([...PLUSHIE_PINK,...PLUSHIE_RAINBOW,PLUSHIE_STICKER,'#ffffff','#f776a9','#fff4e3','#fff8f2','#fff0ab'].map(c=>[c,Skia.Color(c)]));
+
+function draw(canvas:SkCanvas,paint:SkPaint,path:SkPath,color:string,alpha:number,stroke=0){
+ 'worklet';
+ paint.setStyle(stroke?PaintStyle.Stroke:PaintStyle.Fill);
+ if(stroke)paint.setStrokeWidth(stroke);
+ paint.setColor(colors[color]);paint.setAlphaf(alpha);
+ canvas.drawPath(path,paint);
 }
-export const PlushieHeartCanvas=memo(function PlushieHeartCanvas(p:Props){
- return <Canvas pointerEvents="none" style={{width:p.width,height:p.height}}>
-  {Array.from({length:52},(_,index)=><Slot key={index} index={index} {...p}/>)}
-  <Bubble {...p}/>
- </Canvas>;
+
+type Props=HeartViewport&{motion:SharedValue<PlushieHearts>;clock:SharedValue<number>;reduced:boolean};
+export const PlushieHeartCanvas=memo(function PlushieHeartCanvas({motion,clock,reduced,...viewport}:Props){
+ const resources=useMemo(()=>{
+  const recorder=Skia.PictureRecorder(),paint=Skia.Paint();
+  paint.setAntiAlias(true);paint.setStrokeJoin(StrokeJoin.Round);paint.setStrokeCap(StrokeCap.Round);
+  const bounds=Skia.XYWHRect(0,0,viewport.width,viewport.height);
+  recorder.beginRecording(bounds);
+  return {recorder,paint,bounds,empty:recorder.finishRecordingAsPicture()};
+ },[viewport.width,viewport.height]);
+ const picture=useDerivedValue(()=>{
+  const state=motion.value,now=clock.value,{recorder,paint,bounds,empty}=resources;
+  if(!state.strokes&&!state.particles.some(p=>now<p.start+p.life))return empty;
+  const canvas=recorder.beginRecording(bounds);
+  // Rain is behind the individual hit effects, and the charging Rub heart is on top.
+  for(const rain of [true,false])for(const particle of state.particles){
+   if(rain!==(particle.kind===2||particle.kind===5)||now<particle.start||now>=particle.start+particle.life)continue;
+   const p=plushieParticlePose(state,now,particle.slot,viewport);
+   if(p.alpha<=0)continue;
+   canvas.save();canvas.translate(p.x,p.y);canvas.rotate(p.angle*180/Math.PI,0,0);canvas.scale(p.size,p.size);
+   if(p.outline)draw(canvas,paint,heart,PLUSHIE_STICKER,p.alpha,.23);
+   draw(canvas,paint,p.star?star:heart,p.color,p.alpha);
+   if(p.gem){
+    canvas.clipPath(heart,ClipOp.Intersect,true);
+    draw(canvas,paint,facets,p.accent,p.alpha);
+    draw(canvas,paint,gemShine,'#ffffff',p.alpha*.43);
+   }
+   canvas.restore();
+   if(p.trailAlpha>0){
+    const size=p.size*.26;
+    canvas.save();canvas.translate(p.trailX,p.trailY);canvas.scale(size,size);
+    draw(canvas,paint,star,p.accent,p.trailAlpha);canvas.restore();
+   }
+  }
+  if(state.strokes){
+   const b=rubHeartBubble(state,reduced?state.rubAt:now,reduced),scale=viewport.size/360;
+   canvas.save();
+   canvas.translate(viewport.box.left-viewport.left+b.x*viewport.box.width,viewport.box.top-viewport.top+b.y*viewport.box.height);
+   canvas.rotate(b.angle*180/Math.PI,0,0);canvas.scale(b.size*scale,b.size*scale);
+   draw(canvas,paint,bubble,'#f776a9',.66);
+   draw(canvas,paint,bubble,'#fff4e3',1,.033);
+   draw(canvas,paint,bubbleShine,'#fff8f2',.86,.033);
+   if(b.size>=104){
+    canvas.translate(.50,-.28);canvas.scale(10.5/b.size,10.5/b.size);
+    draw(canvas,paint,star,'#fff0ab',1);
+   }
+   canvas.restore();
+  }
+  return recorder.finishRecordingAsPicture();
+ });
+ return <Canvas pointerEvents="none" style={{width:viewport.width,height:viewport.height}}><Picture picture={picture}/></Canvas>;
 },(a,b)=>a.motion===b.motion&&a.clock===b.clock&&a.size===b.size&&a.width===b.width&&a.height===b.height&&a.left===b.left&&a.top===b.top&&a.reduced===b.reduced&&sameHeartBox(a.box,b.box));

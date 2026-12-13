@@ -3,7 +3,7 @@ const base=process.argv[2],version=process.argv[3];assert.ok(base?.startsWith('/
 function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const file=path.join(dir,entry.name);if(entry.isDirectory())walk(file);else{assert.ok(!entry.isSymbolicLink(),'Unexpected symlink: '+file);files.push(path.relative(base,file));}}}walk(base);
 for(const file of files){
  assert.ok(!/^(\.git|\.vercel|\.pnpm-store|\.turbo|tools|docs|outputs|supabase|apps\/admin)\//.test(file),file);
- assert.ok(!/^apps\/mobile\/(ios|android)\//.test(file),file);
+ assert.ok(!/^apps\/mobile\/(ios|android|modules\/adventure-video)\//.test(file),file);
  assert.ok(!file.split('/').some(part=>part==='node_modules'||part==='.next'||part==='.expo'),file);
  assert.ok(!file.split('/').some(part=>part.startsWith('.env')&&part!=='.env.example'),file);
  assert.ok(!/\.(p8|pem|key|p12|mobileprovision|keystore|ipa|apk|aab|log|zip|tsbuildinfo)$/.test(file),file);
@@ -12,18 +12,30 @@ for(const file of files){
  assert.deepEqual(fs.readFileSync(path.join(base,file)),fs.readFileSync(file),'Archive bytes differ from current workspace: '+file);
 }
 for(const required of ['package.json','pnpm-lock.yaml','pnpm-workspace.yaml','apps/mobile/app.json','apps/mobile/eas.json','apps/mobile/metro.config.js','apps/api/src/data/burrow-game-room-v1.json',
+ 'apps/mobile/package.json','apps/mobile/scripts/verify-shop-capability.cjs','apps/mobile/src/lib/generated/shop-catalog-capability.json','apps/mobile/src/lib/generated/shop-catalog-version.ts',
  'apps/mobile/assets/icon.png','apps/mobile/assets/icon-transparent.png','apps/mobile/assets/notification-icon.png','apps/mobile/assets/branding/manifest.json',
  'apps/mobile/plugins/with-mobile-branding.js','apps/mobile/plugins/branding-assets.cjs',
  'apps/mobile/plugins/with-android-card-motion.js','apps/mobile/plugins/with-android-autolink-inputs.js',
  'apps/mobile/modules/android-activity/android/src/main/java/com/burrow/androidactivity/AndroidActivityModule.kt',
  'apps/mobile/modules/android-scene/android/src/main/java/com/burrow/androidscene/AndroidSceneModule.kt',
+ 'patches/react-native-screens@4.16.0.patch',
  'patches/react-native-svg@15.12.1.patch',
+ 'patches/react-native-fbsdk-next@13.4.3.patch',
  'apps/mobile/modules/coin-haptics/ios/CoinHapticsModule.swift','apps/mobile/modules/coin-haptics/android/src/main/java/com/burrow/coinhaptics/CoinHapticsModule.kt',
  'apps/mobile/modules/monster-audio/ios/MonsterAudioModule.swift','apps/mobile/modules/monster-audio/android/src/main/java/com/burrow/monsteraudio/MonsterAudioModule.kt',
- 'apps/mobile/modules/adventure-video/ios/BurrowAdventureVideoModule.swift','apps/mobile/modules/tiktok-events/ios/TikTokEventsModule.swift',
+ 'apps/mobile/modules/tiktok-events/ios/TikTokEventsModule.swift',
  'apps/mobile/modules/widget-sync/ios/WidgetSyncModule.swift'])assert.ok(files.includes(required),'Required archive input missing: '+required);
 assert.equal(JSON.parse(fs.readFileSync(path.join(base,'apps/mobile/app.json'),'utf8')).expo.version,version);
+assert.equal(JSON.parse(fs.readFileSync(path.join(base,'apps/mobile/package.json'),'utf8')).scripts['eas-build-pre-install'],
+ 'node scripts/verify-shop-capability.cjs --eas-hook');
 const archivedPaths=new Set(files);
+const metroResolver=require('../apps/mobile/metro.config.js').resolver.resolveRequest;
+const archiveEntries=new Map();
+for(const file of files){
+ const normalized=file.normalize('NFC');
+ assert.ok(!archiveEntries.has(normalized),'Ambiguous Unicode paths in archive: '+file);
+ archiveEntries.set(normalized,file);
+}
 let resolved=0;
 for(const file of files.filter(f=>f.startsWith('apps/mobile/')&&/\.(tsx?|jsx?|cjs|mjs)$/.test(f))){
  const ast=ts.createSourceFile(file,fs.readFileSync(path.join(base,file),'utf8'),ts.ScriptTarget.Latest,true);
@@ -32,7 +44,16 @@ for(const file of files.filter(f=>f.startsWith('apps/mobile/')&&/\.(tsx?|jsx?|cj
   if(ts.isImportDeclaration(node)&&ts.isStringLiteralLike(node.moduleSpecifier))value=node.moduleSpecifier.text;
   if(value&&/\.(png|jpe?g|gif|webp|avif|heic|svg|wav|mp3|m4a|aac|aiff|mp4|mov|m4v|lottie|ttf|otf|json|dict)$/i.test(value)){
    const target=value.startsWith('@/')?path.join(base,'apps/mobile/src',value.slice(2)):value.startsWith('.')?path.resolve(base,path.dirname(file),value):null;
-   if(target){assert.ok(archivedPaths.has(path.relative(base,target)), 'Archive filename case/Unicode mismatch: '+file+' -> '+value);assert.ok(fs.existsSync(target),'Archived import missing: '+file+' -> '+value);resolved++;}
+   if(target){
+    const expected=path.relative(base,target);
+    if(!archivedPaths.has(expected)){
+     const actual=archiveEntries.get(expected.normalize('NFC'));
+     const resolvedRequest=metroResolver?.({resolveRequest:(_context,request)=>request},value,'android');
+     assert.ok(actual&&resolvedRequest&&path.relative(base,path.resolve(base,path.dirname(file),resolvedRequest))===actual,
+      'Archive filename case/Unicode mismatch: '+file+' -> '+value);
+    }
+    resolved++;
+   }
   }ts.forEachChild(node,visit);
  }visit(ast);
 }

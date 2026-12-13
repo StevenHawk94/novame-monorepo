@@ -330,3 +330,24 @@ test('native handoff skips a second tab animation even if focus arrived before t
   h.go(handed);tree=h.render();
   assert.equal(h.animations.length,2,'an old consumed handoff must not suppress a genuine new visit');h.finish();h.unmount();
 });
+test('a covered tab cannot inherit a native child swipe or replay a stale drag on refocus',()=>{
+ for(const platform of ['ios','android']){
+  const h=harness(state('burrow',['index','burrow']),platform);
+  const tab=()=>h.scene(h.render(),'burrow').props;
+  const old=tab(),offset=old.style[1].transform[0].translateX;
+  const down={nativeEvent:{touches:[{pageX:6}]}},move={dx:100,dy:1,numberActiveTouches:1};
+  old.onStartShouldSetPanResponderCapture(down);
+  old.onPanResponderGrant();old.onPanResponderMove(null,move);assert.equal(offset.value,100);
+  h.focus(false);const hidden=tab();hidden.onStartShouldSetPanResponderCapture(down);
+  assert.equal(hidden.onMoveShouldSetPanResponderCapture(null,move),false);assert.equal(offset.value,0);
+  h.focus(true);const next=tab();
+  old.onStartShouldSetPanResponderCapture(down);
+  assert.equal(next.onMoveShouldSetPanResponderCapture(null,move),false);
+  old.onPanResponderGrant();old.onPanResponderMove(null,move);old.onPanResponderRelease(null,{dx:280,vx:1});
+  assert.equal(offset.value,0);assert.equal(h.animations.length,0);
+  next.onStartShouldSetPanResponderCapture(down);assert.equal(next.onMoveShouldSetPanResponderCapture(null,move),true);
+  next.onPanResponderGrant();next.onPanResponderRelease(null,{dx:280,vx:1});
+  const stale=h.animations.at(-1);h.focus(false);tab();stale.done({finished:true});
+  assert.equal(offset.value,0);assert.equal(h.current().routes[h.current().index].name,'burrow');h.unmount();
+ }
+});

@@ -15,7 +15,8 @@ test('sales filters are bounded, typed and computed on the server in UTC', () =>
   for (const query of ['days=0','days=-1','days=365','kind=reward','kind=','days=7&days=30','kind=self&kind=gift','user_id=private']) {
     assert.equal(helpers.salesQuery(new URLSearchParams(query), now), null, query);
   }
-  assert.equal(Object.keys(helpers.SALES_CATEGORIES).length, 16);
+  assert.equal(Object.keys(helpers.SALES_CATEGORIES).length, 17);
+  assert.equal(helpers.SALES_CATEGORIES.flower_vases, 'Vases');
 });
 
 function route({ denied = null, error = null, data = [] } = {}) {

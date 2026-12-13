@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View } from 
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { router } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import { Feather } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
@@ -47,6 +48,7 @@ export function ToyCollectionScreen({ shop = false }: { shop?: boolean }) {
 }
 
 function Collection({ data, shop }: { data: MajorUpdateBootstrap; shop: boolean }) {
+  const focused = useIsFocused();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const contentWidth = Math.min(width, 540);
@@ -111,7 +113,7 @@ function Collection({ data, shop }: { data: MajorUpdateBootstrap; shop: boolean 
     lock.current = true;
     try {
       if((item.price??0)>0&&!await checkout.confirm({name:item.title,price:item.price!,
-        artwork:<ToyPortrait item={item} width={140} height={175}/>}))return;
+        artwork:<ToyPortrait ownerId={data.profile.id} item={item} width={140} height={175}/>}))return;
       if(!checkout.isCurrent()||!stillSameAccount())return;
       setBusy(true); setMessage('');
       enqueueBurrowPlushie(item.stable_id);
@@ -150,7 +152,7 @@ function Collection({ data, shop }: { data: MajorUpdateBootstrap; shop: boolean 
                 accessibilityRole="button" accessibilityLabel={`Select ${item.title}`} accessibilityState={{ selected: item.stable_id === selected }}
                 onPress={() => { setSelected(item.stable_id); setMessage(''); void haptics.selection(); }}
                 style={[s.toyCell, { width: cellWidth,minHeight:toyHeight+46 }]}>
-                <ToyPortrait item={item} photo={photoFor(item.stable_id)} width={cellWidth - 12} height={toyHeight}/>
+                <ToyPortrait ownerId={data.profile.id} item={item} active={focused} thumbnail photo={photoFor(item.stable_id)} width={cellWidth - 12} height={toyHeight}/>
                 {item.stable_id === selected && <View style={s.check}><Feather name="check" color="#FFF8EC" size={17}/></View>}
                 <Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={.85} style={s.toyName}>{item.title}</Text>
               </Pressable>}/>
@@ -162,7 +164,7 @@ function Collection({ data, shop }: { data: MajorUpdateBootstrap; shop: boolean 
       </> : <>
         <View style={s.shopIntro}><Text style={s.description}>Add a photo of your partner to each plushie.</Text></View>
         {detail ? <ScrollView bounces={false} overScrollMode="never" contentContainerStyle={s.detail} showsVerticalScrollIndicator={false}>
-          <ToyPortrait item={detail} photo={photoFor(detail.stable_id)} width={Math.min(290, contentWidth - 48)} height={Math.min(340, Math.max(160, (height - insets.top - insets.bottom) * .42))}/>
+          <ToyPortrait ownerId={data.profile.id} item={detail} photo={photoFor(detail.stable_id)} width={Math.min(290, contentWidth - 48)} height={Math.min(340, Math.max(160, (height - insets.top - insets.bottom) * .42))}/>
           <Text style={s.detailTitle}>{detail.title}</Text><Text style={s.description}>{detail.description}</Text>
           {!!message && <Text accessibilityRole="alert" style={s.message}>{message}</Text>}
           <View style={[s.detailFooter, { paddingBottom: Math.max(14, insets.bottom) }]}>
@@ -176,9 +178,9 @@ function Collection({ data, shop }: { data: MajorUpdateBootstrap; shop: boolean 
           ListEmptyComponent={<View style={s.empty}><Feather name="heart" size={35} color={brown}/><Text style={s.detailTitle}>Collection complete!</Text><Text style={s.description}>You own every plushie currently available.</Text></View>}
           renderItem={({ item }) => <Pressable accessibilityRole="button" accessibilityLabel={`View ${item.title}, ${item.price} coins`}
             onPress={() => { setDetailId(item.stable_id); setMessage(''); }} style={[s.shopCard, { width: cardWidth }]}>
-            <ToyPortrait item={item} photo={photoFor(item.stable_id)} width={cardWidth - 12} height={cardWidth * 1.35}/>
+            <ToyPortrait ownerId={data.profile.id} item={item} active={focused} thumbnail photo={photoFor(item.stable_id)} width={cardWidth - 12} height={cardWidth * 1.35}/>
             <Text numberOfLines={2} style={s.shopName}>{item.title}</Text>
-            <ShopItemPrice item={item} hasPlus={data.hasPlus} owned={false} fontSize={11}/>
+            <ShopItemPrice item={item} hasPlus={data.hasPlus} owned={false} shopBadge="standard" fontSize={11}/>
           </Pressable>}/>}</>}
     </View>
   </View>;

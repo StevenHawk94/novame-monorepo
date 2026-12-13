@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {pathToFileURL} from 'node:url';
 import {seedLegacyRoomPhotos} from './test-burrow-room-photo-cleanup-database.mjs';
+import {shopCatalogBeforeVases} from './shop-catalog-before-vases.mjs';
 const {PGlite}=await import(pathToFileURL(process.env.BURROW_PGLITE_PATH).href),db=new PGlite();
 const query=async(sql,args=[])=> (await db.query(sql,args)).rows;
 const rpc=async(name,args)=> (await query(`select public.${name}(${args.map((_,i)=>'$'+(i+1)).join(',')}) result`,args))[0].result;
@@ -30,13 +31,18 @@ try{
  await db.exec('alter table pairings add column created_at timestamptz default now()');
  await db.exec(migration('20261014000233_burrow_repair_history_isolation').split('-- Preserve every existing bootstrap feature')[0]+'\ncommit;');
  await db.exec(migration('20261022000262_shop_checkout_repair'));
- const release=JSON.parse(fs.readFileSync('catalog/generated/shop-catalog-release.json'));
+ const release=shopCatalogBeforeVases();
  await rpc('publish_burrow_shop_catalog_v1',[release]);
  await query('insert into profiles(id) values($1),($2)',[A,B]);
  await query('insert into pairings(user_id,partner_user_id) values($1,$2),($2,$1)',[A,B]);
  await query("insert into wallets(user_id,carrot_balance) values($1,5000),($2,5000) on conflict(user_id) do update set carrot_balance=5000",[A,B]);
  const version=await rpc('burrow_pair_version_v1',[A,B]);
- const find=cat=>release.products.find(p=>p.category===cat&&p.status==='active'&&p.seed.price>0&&!p.seed.plusOnly&&!p.metadata.starter);
+ const offers=new Map((await query("select stable_id,price,plus_only from catalog_items where status='active'"))
+  .map(row=>[row.stable_id,row]));
+ const products=cat=>release.products.filter(p=>p.category===cat&&p.status==='active'&&!p.metadata.starter
+   &&offers.get(p.id)?.price>0&&!offers.get(p.id).plus_only)
+  .map(p=>({...p,seed:{...p.seed,price:offers.get(p.id).price}}));
+ const find=cat=>products(cat)[0];
  const wall=find('wallpapers'),lamp=find('lamps'),vase=find('vases'),dress=find('outfits');
  const balance=async()=>Number((await query('select carrot_balance n from wallets where user_id=$1',[A]))[0].n);
  const buy=(changes,prices,total,key,scope=version)=>rpc('purchase_room_changes_v1',[A,B,scope,changes,prices,total,key,release.release]);
@@ -61,8 +67,7 @@ try{
  check((await buy({outfit:dress.id},{[dress.id]:dress.seed.price},dress.seed.price,'old-pair','0'.repeat(32))).error==='pair_changed','pair fence');
  check(await balance()===before,'rejected commands never debit');
  // First sub-purchase succeeds, second fails: whole command must roll back.
- const rollbackItems=release.products.filter(p=>p.status==='active'&&p.seed.price>0&&!p.seed.plusOnly&&!p.metadata.starter&&p.category==='lamps').slice(1,3);
- const lamp2=rollbackItems[0],outfit=release.products.filter(p=>p.category==='outfits'&&p.status==='active'&&p.seed.price>0&&!p.seed.plusOnly&&!p.metadata.starter)[1];
+ const lamp2=products('lamps')[1],outfit=products('outfits')[1];
  await query('update catalog_items set plus_only=true where stable_id=$1',[outfit.id]);
  const failed=await buy({lamp:lamp2.id,outfit:outfit.id},{[lamp2.id]:lamp2.seed.price,[outfit.id]:outfit.seed.price},lamp2.seed.price+outfit.seed.price,'late-failure');
  check(failed.error==='plus_required','late purchase rejection returned as actionable error');
@@ -70,7 +75,7 @@ try{
  check(!(await query('select 1 from user_inventory where owner_id=$1 and item_id=$2',[A,lamp2.id])).length,'late failure rolls back earlier inventory');
  const itemReceipt=await rpc('purchase_catalog_item_scoped_v1',[A,B,version,A,dress.id,dress.seed.price,'self-buy',release.release]);
  check(!itemReceipt.error&&itemReceipt.purchaseId,'scoped self purchase');
- const giftItem=release.products.filter(p=>p.category==='lamps'&&p.status==='active'&&p.seed.price>0&&!p.seed.plusOnly&&!p.metadata.starter&&p.seed.tradable)[3];
+ const giftItem=products('lamps').filter(p=>p.seed.tradable)[3];
  const gift=await rpc('purchase_catalog_item_scoped_v1',[A,B,version,B,giftItem.id,giftItem.seed.price,'gift-buy',release.release]);
  check(!gift.error&&gift.giftId,'scoped partner gift');
  const state=await rpc('burrow_reward_wallet_state_v1',[A]);

@@ -211,7 +211,7 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
   if(failure instanceof ReleaseRoomError&&failure.status)setStatus(failure.status);
   if(failure instanceof ReleaseRoomError&&failure.code==='daily_limit_reached'){setLimit(true);setPhase('prep');return;}
   setError(failure instanceof ReleaseRoomError&&['pair_changed','session_changed'].includes(failure.code)
-   ?'Your connection changed. Reopen Release Room.':"Could not save your progress. Please retry.");
+   ?'Your connection changed. Reopen Monster Room.':"Could not save your progress. Please retry.");
  };
  async function refresh(){
   if(lock.current)return;statusRead.current?.abort();lock.current=true;setChecking(true);const token=++request.current;
@@ -284,7 +284,7 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
   <Image source={BACKGROUND} pointerEvents="none" contentFit="fill" style={{position:'absolute',top:0,left:0,width,height:width*1870/841}}/>
   {!isFight&&<BurrowBackButton light onPress={back} style={[s.back,{top:insets.top+5}]}/>}
   {(phase==='select'||showQuota)&&<>
-   <View style={s.heading}><Text style={[s.title,ROOM_TITLE_STYLE]}>Release Room</Text><Text style={s.subtitle}>Release negative energy by taming a monster.</Text></View>
+   <View style={s.heading}><Text style={[s.title,ROOM_TITLE_STYLE]}>Monster Room</Text><Text style={s.subtitle}>Release negative energy by taming a monster.</Text></View>
    {showQuota?quota:!dailyStatus?<View style={s.loading}><ActivityIndicator color="#FFF8EE"/><Text style={s.subtitle}>Preparing your progress…</Text></View>:<ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[s.grid,{paddingHorizontal:layout.padding}]}>
     {RELEASE_ROOM_MONSTERS.map(m=><Pressable accessibilityRole="button" accessibilityLabel={`View ${m.name}`} key={m.id} onPress={()=>{setSelected(m.id);setPhase('prep');setError('');}}
      style={[s.card,{width:(width-2*layout.padding-14)/2,height:layout.gridHeight}]}>
@@ -335,7 +335,7 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
    </View>}
   </>}
   {!!error&&phase!=='exploding'&&phase!=='result'&&<View style={s.errorBox}><Text accessibilityRole="alert" style={s.error}>{error}</Text><Pressable accessibilityLabel="Retry progress" onPress={()=>void refresh()}><Text style={s.retry}>Retry</Text></Pressable></View>}
-  {phase==='exploding'&&!completion&&!!error&&<View style={s.errorBox}><Text accessibilityRole="alert" style={s.error}>{error}</Text><Action label="Back to Release Room" onPress={back}/></View>}
+  {phase==='exploding'&&!completion&&!!error&&<View style={s.errorBox}><Text accessibilityRole="alert" style={s.error}>{error}</Text><Action label="Back to Monster Room" onPress={back}/></View>}
   {phase==='exploding'&&heartFailed&&<View style={s.errorBox}><Text accessibilityRole="alert" style={s.error}>Couldn’t play the heart animation. Please try again.</Text><Action label="Replay heart animation" onPress={()=>resetHeart()}/></View>}
   {phase==='result'&&completion&&selected&&<>
    <View style={s.scrim}><Animated.View accessibilityLabel="Victory dialog" accessibilityViewIsModal onLayout={()=>setResultMeasured(true)} style={[s.victory,{maxHeight:height-insets.top-insets.bottom-32},victoryStyle]}>

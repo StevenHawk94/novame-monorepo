@@ -79,21 +79,24 @@ test('account switch or external-entry route dismisses without consuming the pri
  const deep=gate();deep.route(['(main)','game-room']);deep.render();assert.deepEqual(deep.calls,[['close']]);
 });
 test('announcement close survives offline/relaunch and retries read acknowledgement using the same user/id',async()=>{
- const disk=new Map(),calls=[];let online=false,owner='A';
+ const disk=new Map(),calls=[];let online=false,owner='A',lastGet;
  function api(){return load(lib+'announcements-api.ts',{
-  './api':{apiClient:{get:async()=>({announcement:{id:'news',image_url:'https://img.invalid/news'}}),post:async(_p,body)=>{calls.push(plain(body));if(!online)throw Error('offline');}}},
+  './api':{apiClient:{get:async path=>{lastGet=path;return {announcement:{id:'news',image_url:'https://img.invalid/news'}};},post:async(_p,body)=>{calls.push(plain(body));if(!online)throw Error('offline');}}},
+  'expo-application':{nativeApplicationVersion:'1.0.35'},
   'expo-image':{Image:{prefetch:async()=>true}},'react-native':{Platform:{OS:'ios'}},
   './download-queue':{enqueueR2Image(){},ensurePriorityR2Image:async()=>true},
   './storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v)}},'../shared/storage/keys':{kAnnouncementReads:{keyFor:id=>'reads:'+id}},
   './session-lifecycle':{sessionUserId:()=>owner},
- });}
+ },{URLSearchParams});}
  await api().markAnnouncementRead('A','news');assert.equal((await api().prepareUnreadAnnouncement('A')),null);
  online=true;await api().fetchUnreadAnnouncement('A');assert.ok(calls.length>=2);assert.ok(calls.every(c=>c.userId==='A'&&c.announcementId==='news'));
+ assert.equal(lastGet,'/api/announcements?userId=A&platform=ios&version=1.0.35');
  assert.deepEqual(JSON.parse(disk.get('reads:A')).pending,[]);owner='B';const before=calls.length;await api().markAnnouncementRead('A','other');assert.equal(calls.length,before);
 });
 test('signal image preparation honors the remaining budget, current owner, local closes and exact metadata revision',async()=>{
  const time=clock(),disk=new Map();let owner='A',next=null,loads=0;
  const api=load(lib+'announcements-api.ts',{
+  'expo-application':{nativeApplicationVersion:'1.0.35'},
   './api':{apiClient:{}},'expo-image':{Image:{prefetch:()=>{loads++;return next?.promise??Promise.resolve(true);}}},
   'react-native':{Platform:{OS:'ios'}},'./download-queue':{enqueueR2Image(){},ensurePriorityR2Image:async()=>true},
   './storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v)}},'../shared/storage/keys':{kAnnouncementReads:{keyFor:id=>'reads:'+id}},

@@ -15,7 +15,8 @@ test('v5 explicit held beats count once each; v4 rejects new kind; no extra rele
 });
 test('Tap particle ramp is 1..5 then 5, resets strictly after 1 second, independent of count and reduced motion',()=>{
  for(const finals of [false,true]){const s=e.createPlushieHearts(true);for(let i=1;i<=8;i++){
- e.plushieHeartEvent(s,6,i*200,finals,false,.2,.4);assert.equal(s.particles.filter(p=>p.start>=i*200).length,Math.min(i,5));assert.equal(s.taps,i);
+ const previous=s.serial;
+ e.plushieHeartEvent(s,6,i*200,finals,false,.2,.4);assert.equal(s.serial-previous,Math.min(i,5));assert.equal(s.taps,i);
  }e.plushieHeartEvent(s,6,2601,finals,false,.2,.4);assert.equal(s.tapCombo,1);assert.equal(s.label,-1);}
 });
 test('ten-action milestone phrases loop at 60 and Rub tiers cycle independently with no ordinary text',()=>{
@@ -39,8 +40,45 @@ test('same immutable v5 events reconstruct receiver counts, particle state and c
 test('expired fixed particle slot fades continuously and never shrinks back to unit size; pool remains bounded',()=>{
  const s=e.createPlushieHearts(true),v={size:360,width:360,height:600,left:0,top:0,box:{left:0,top:0,width:360,height:360}};
  e.plushieHeartEvent(s,6,0,true,false);const p=s.particles[0],near=pose.plushieParticlePose(s,p.life-1,p.slot,v),end=pose.plushieParticlePose(s,p.life,p.slot,v);
- assert.ok(near.alpha<.01&&near.alpha>0);assert.equal(end.alpha,0);assert.ok(Math.abs(near.size-end.size)<.001);e.trimPlushieHearts(s,1000);assert.equal(s.slots[p.slot],p);
- for(let i=0;i<150;i++)e.plushieHeartEvent(s,8,i*200,true,false);assert.equal(s.slots.length,52);assert.ok(s.particles.length<=52);
+ assert.ok(near.alpha<.01&&near.alpha>0);assert.equal(end.alpha,0);assert.ok(Math.abs(near.size-end.size)<.001);e.trimPlushieHearts(s,p.start+p.life);assert.equal(s.slots[p.slot],null);
+ for(let i=0;i<150;i++)e.plushieHeartEvent(s,8,i*200,true,false);assert.equal(s.slots.length,e.MAX_PLUSHIE_PARTICLES);assert.ok(s.particles.length<=e.MAX_PLUSHIE_PARTICLES);
+});
+test('overlapping Tap, Squeeze rain and Bonk keep every admitted particle until its own end, even at capacity',()=>{
+ const s=e.createPlushieHearts(true);
+ e.plushieHeartEvent(s,6,0,true,false,.2,.4);
+ for(let i=1;i<=5;i++){
+  e.plushieHeartEvent(s,4,i*15,true,false);
+  e.plushieHeartEvent(s,5,i*15,true,false);
+ }
+ assert.equal(s.particles.filter(p=>p.kind===2).length,54);
+ assert.equal(s.particles.filter(p=>p.kind===6).length,30);
+ const live=s.particles.slice(),cutoff=100;
+ assert.ok(live.some(p=>p.start>cutoff),'future waves also reserve their slots');
+ for(let i=0;i<60;i++)e.plushieHeartEvent(s,6,cutoff,true,false,.8,.6);
+ assert.equal(s.particles.length,e.MAX_PLUSHIE_PARTICLES);
+ for(const p of live)assert.equal(s.slots[p.slot],p);
+ e.trimPlushieHearts(s,1110);
+ assert.equal(s.slots[live[0].slot],null);
+ e.plushieHeartEvent(s,6,1110,true,false);
+ assert.notEqual(s.slots[live[0].slot]?.id,live[0].id);
+ for(const p of live.filter(p=>p.start+p.life>1110))assert.equal(s.slots[p.slot],p);
+});
+test('preview poses use sticker Tap, gemstone Rub, offset Squeeze fans and the Bonk fountain',()=>{
+ const s=e.createPlushieHearts(true),v={size:360,width:360,height:600,left:0,top:0,box:{left:0,top:0,width:360,height:360}};
+ e.plushieHeartEvent(s,6,0,false,false,.2,.4);
+ const tap=s.particles[0],tapPose=pose.plushieParticlePose(s,700,tap.slot,v);
+ assert.ok(tapPose.outline&&tapPose.trailAlpha>0);assert.equal(tapPose.gem,false);
+ for(let i=0;i<4;i++)e.plushieHeartEvent(s,4,10+i*10,false,false);
+ const wings=s.particles.filter(p=>p.kind===7);
+ assert.equal(wings.length,2*(3+5+6+8));
+ assert.ok(wings.some(p=>p.star&&p.dx<0));assert.ok(wings.some(p=>p.star&&p.dx>0));
+ assert.equal(wings[3].start-wings[0].start,130);
+ e.plushieHeartEvent(s,5,80,false,false);
+ const bonk=s.particles.find(p=>p.kind===8),peak=pose.plushieParticlePose(s,590,bonk.slot,v);
+ assert.equal(peak.y<0,true);assert.equal(peak.outline,false);assert.ok(e.PLUSHIE_PINK.includes(peak.color));
+ e.plushieHeartEvent(s,7,90,false,false);e.plushieHeartEvent(s,2,95,false,false);
+ const rub=s.particles.find(p=>p.kind===1);
+ assert.equal(pose.plushieParticlePose(s,400,rub.slot,v).gem,true);
 });
 for(const mode of ['daily','touch'])test(`${mode}: actual controller produces ${mode==='touch'?'200ms held beats then Rub takeover':'no held beats'} without extra release Tap`,()=>{
  const h=hooks(),g={},batches=[];let frame;for(const n of ['enabled','shouldCancelWhenOutside'])g[n]=()=>g;for(const n of ['onTouchesDown','onTouchesMove','onTouchesUp','onTouchesCancelled','onFinalize'])g[n]=fn=>{g[n+'Callback']=fn;return g;};

@@ -27,6 +27,7 @@ import {
 import { ThemeProvider } from '@/theme';
 import { supabase } from '@/lib/supabase';
 import { getCurrentSession } from '@/lib/auth';
+import { deferAccountRestoreNavigation } from '@/lib/account-restore-handoff';
 import { observeSessionIdentity,sessionUserId } from '@/lib/session-lifecycle';
 import { hasSeenIntro, isAnonymousOnboardingAuthHandoffActive } from '@/lib/onboarding';
 import { initIAP, cleanupIAP, reconcileAvailablePurchases } from '@/lib/iap';
@@ -59,6 +60,7 @@ import { BURROW_LAUNCH_BACKGROUND } from '@/lib/burrow-onboarding-design';
 import { beginHomeEntry, observeHomeEntryAppState,beginColdLaunchBudget,launchBudgetRemainingMs } from '@/lib/home-entry-readiness';
 import { openPreparedBurrow } from '@/lib/burrow-page-entry';
 import { getBurrowSnapshot,observeBurrowAppState,scheduleBurrowRefresh } from '@/lib/burrow-store';
+import {notifyPlushieTouchSignal} from '@/lib/plushie-touch-signals';
 import {systemNotificationDestination} from '@/lib/system-notification-routing';
 import { captureAnalysisLaunchInactivity } from '@/lib/analysis-refresh-policy';
 import { touchActivity } from '@/lib/activity';
@@ -298,6 +300,7 @@ function RootLayout() {
       if(AppState.currentState!=='active'||!sessionUserId()||!Object.hasOwn(NOTIFICATION_EVENT_CATEGORY,String(data?.type))||(data?.recipientUserId&&data.recipientUserId!==sessionUserId()))return;
       // Hint only. Authenticated bootstrap and preparation still own unread /
       // openability. Receipt never navigates, marks read, or plays feedback.
+      if(data.type==='plushie_touch'&&(data.touchLive===true||data.note7===true)){notifyPlushieTouchSignal(sessionUserId()!);return;}
       scheduleBurrowRefresh();
     });
     return () => {
@@ -490,6 +493,7 @@ function RootLayout() {
         return;
       }
       if (event === 'SIGNED_IN') {
+        const previousUserId = sessionUserId();
         const sameIdentity = observeSessionIdentity(session?.user?.id ?? null);
         if (session?.user?.id) setTimeout(() => {
           if (!sameIdentity && sessionUserId() === session.user.id && AppState.currentState === 'active') prewarmCarrotPurchase();
@@ -563,7 +567,10 @@ function RootLayout() {
         // so it can prewarm character-state / subscription / me-stats
         // before home renders. Avoids the "Loading..." speech bubble
         // and missing Me page header on first frame after sign-in.
-        router.replace('/(auth)/signing-in');
+        const continueSignIn = () => router.replace('/(auth)/signing-in');
+        if (!isAnonymous && session?.user?.id &&
+          deferAccountRestoreNavigation(previousUserId, session.user.id, continueSignIn)) return;
+        continueSignIn();
       } else if (event === 'SIGNED_OUT') {
         observeSessionIdentity(null);
         void stopSubscriptionRealtime().catch((error) => {

@@ -5,13 +5,15 @@ import type { TapYourDayChoice } from '@novame/engine';
 import { TapDayIcon } from '@/components/ui/tap-day-icon';
 import { tapDayIconSize } from '@/lib/tap-day-icon-layout';
 
-export const TAP_ITEM_GAP = 8;
+export const TAP_ITEM_GAP = 5;
 export const TAP_GRID_PADDING = 10;
 
 /** Leave room for readable labels, including when the system text size grows. */
 export function tapItemGridMetrics(width: number, fontScale = 1) {
   const available = Math.max(1, width - TAP_GRID_PADDING * 2);
-  const columns = Math.min(6, Math.max(1, Math.floor((available + TAP_ITEM_GAP) / (72 * Math.max(1, fontScale) + TAP_ITEM_GAP))));
+  const scale = Math.max(1, fontScale);
+  const readableColumns = Math.floor((available + TAP_ITEM_GAP) / (44 * scale + TAP_ITEM_GAP));
+  const columns = Math.max(1, Math.min(Math.round(5 / scale), readableColumns));
   return { columns, cellWidth: Math.floor((available - (columns - 1) * TAP_ITEM_GAP) / columns) };
 }
 

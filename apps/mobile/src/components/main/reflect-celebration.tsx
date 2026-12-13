@@ -6,7 +6,7 @@ import LottieView, { type AnimationObject } from 'lottie-react-native';
 // native instance. A hidden/preloaded instance may have finished or detached.
 const SOURCE = require('../../../assets/animations/reflect-dense.json');
 
-// Quests supplies a recolored copy, sharing this exact playback lifecycle.
+// Themed celebrations use the same composition timing and playback lifecycle.
 // Keep source stable for a run; mount with a new key to prepare another run.
 export const ReflectCelebration = memo(function ReflectCelebration({ active, source = SOURCE, onComplete }: {
   active: boolean;

@@ -14,7 +14,7 @@ function harness(platform='ios'){
   'react-native':{Platform:{OS:platform},Modal:'Modal',View:'View',Text:'Text',Pressable:'Button',ScrollView:'Scroll',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844})},
   './coin-ui':{CoinIcon:'Coin'},'./coin-reward-banner':{CoinWalletPortal:'WalletPortal'},
   '@/lib/app-major-update-api':{},'@/lib/burrow-store':{},'@/lib/coin-reward-store':{setNextCoinRewardOrigin:p=>calls.push(p),coinRewardDefinitelyRejected:e=>['session_changed','day_changed','plus_required','intent_not_saved'].includes(e.message)},
-  '@/lib/daily-plus-bonus':model,'@/lib/modal-coordinator':{useActiveModalSlot(){},ownsModalSlot:()=>true,requestModalSlot(){},releaseModalSlot(){}},
+  '@/lib/plus-welcome-flow':{},'@/lib/daily-plus-bonus':model,'@/lib/modal-coordinator':{useActiveModalSlot(){},ownsModalSlot:()=>true,requestModalSlot(){},releaseModalSlot(){}},
   '@/lib/overlay-presence':{registerOverlay:()=>()=>{}},'@/lib/session-lifecycle':{},
  },p.motion.time.globals);
  const render=()=>nodes(h.render(()=>DailyPlusBonusPresentation(props)));
@@ -80,4 +80,59 @@ test('Android Claim removes only the popup by one second, without waiting for re
  const x=harness('android');x.tap();assert.ok(x.render().some(n=>n.type==='WalletPortal'));
  x.time.advance(699);assert.ok(x.render().length);x.time.advance(1);x.render();x.time.advance(299);assert.ok(x.render().length);
  x.time.advance(1);assert.equal(x.render().length,0);assert.equal(x.calls.filter(c=>typeof c==='string').length,1);x.h.unmount();
+});
+
+test('verified handoff is account-bound and ends once, even if the guest buys and changes accounts',()=>{
+ let owner='a',epoch=1,change,grants=[],ends=0;
+ const flow=load('apps/mobile/src/lib/plus-welcome-flow.ts',{
+  './session-lifecycle':{sessionUserId:()=>owner,sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>{change=fn;}},
+  './burrow-store':{applyVerifiedPlus:(...args)=>grants.push(args)},
+ });
+ const welcome=flow.verifiedWelcome();
+ assert.deepEqual(grants,[['a',1]]);assert.equal(flow.plusHandoff(),null);
+ flow.handoffPlusBonus(welcome,()=>ends++);
+ const first=flow.plusHandoff();flow.finishPlusHandoff(first);flow.finishPlusHandoff(first);
+ assert.equal(ends,1);assert.equal(flow.plusHandoff(),null);
+ flow.handoffPlusBonus(welcome,()=>ends++);
+ const second=flow.plusHandoff();owner='b';epoch++;change();flow.finishPlusHandoff(second);
+ assert.equal(ends,1);assert.equal(flow.plusHandoff(),null);
+ flow.handoffPlusBonus(welcome,()=>ends++);assert.equal(flow.plusHandoff(),null);
+});
+test('post-purchase uses the global portal without a Home anchor and ends after the normal claim fade',async()=>{
+ const x=harness();let ends=0;
+ Object.assign(x.props,{anchor:null,onPostPurchaseEnd:()=>ends++});
+ assert.ok(x.render().some(n=>n.type==='WalletPortal'));
+ x.tap();x.render();assert.equal(ends,0);
+ x.time.advance(700);x.render();x.time.advance(300);x.render();
+ assert.equal(ends,1);assert.equal(x.calls.filter(day=>day===bonus().localDate).length,1);x.h.unmount();
+});
+
+test('welcome dismissal waits for an eligible daily read, never overlaps the card transition and leaves offline users free to continue',()=>{
+ const run=(patch={},day='2026-10-12')=>{
+  const {clock}=require('./lifecycle-test-utils.cjs'),time=clock(),h=hooks(),handoff={owner:'A',epoch:2};
+  const state={data:{profile:{id:'A'},serverNow:'2026-10-12T12:00:00Z',localDate:day,hasPlus:true,...patch},receivedAt:0};
+  let completed=0;
+  const api=load('apps/mobile/src/components/paywall/plus-bonus-handoff.tsx',{
+    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'@/lib/daily-plus-bonus':model,
+    '@/lib/plus-welcome-flow':{plusHandoff:()=>handoff,subscribePlusHandoff(){},finishPlusHandoff:ref=>{assert.equal(ref,handoff);completed++;}},
+    '@/lib/burrow-store':{useBurrowSelector:f=>f(state),burrowClock:()=>0},
+    '@/lib/burrow-local-day':load('apps/mobile/src/lib/burrow-local-day.ts'),
+    '../burrow/daily-plus-bonus':{DailyPlusBonus:'Daily'},
+  },time.globals);
+  const view=api.PlusBonusHandoff();
+  const render=()=>h.settle(()=>view.type(view.props));
+  assert.equal(render(),null);time.advance(349);assert.equal(render(),null);time.advance(1);
+  return {state,render,time,completed:()=>completed,unmount:h.unmount};
+ };
+ const delayed=run();assert.equal(delayed.render(),null);
+ delayed.state.data.dailyPlusBonus=bonus();
+ const popup=delayed.render();assert.equal(popup.type,'Daily');assert.equal(popup.props.userId,'A');
+ assert.equal(delayed.completed(),0);popup.props.onPostPurchaseEnd();assert.equal(delayed.completed(),1);delayed.unmount();
+ for(const b of [{...bonus(),claimed:true},{...bonus(),eligible:false}]){
+  const skip=run({dailyPlusBonus:b});assert.equal(skip.render(),null);assert.equal(skip.completed(),1);skip.unmount();
+ }
+ for(const props of [{},{profile:{id:'B'},dailyPlusBonus:bonus()},{dailyPlusBonus:{...bonus(),localDate:'2026-10-11'}},{hasPlus:false,dailyPlusBonus:bonus()}]){
+  const skip=run(props);assert.equal(skip.render(),null);skip.time.advance(8000);
+  assert.equal(skip.render(),null);assert.equal(skip.completed(),1);skip.unmount();
+ }
 });

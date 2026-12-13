@@ -7,8 +7,12 @@ import Svg,{Circle,ClipPath,Defs,Ellipse,G,LinearGradient,Path,RadialGradient,Re
 import type {RoomCareAction} from '@novame/domain';
 import reference from '@/lib/garden-care-art.json';
 import {preparedGardenParticles,gardenFrame,gardenFlowerLayout,gardenToolTransform,gardenFoodClips,GARDEN_DURATION} from '@/lib/garden-care-motion';
-import type {BurrowArtAsset} from '@/lib/burrow-art-assets';
-import {Image} from './burrow-image';
+import type { FlowerArrangement } from '@/lib/flower-arrangement';
+import type { MajorUpdateCatalogItem } from '@/lib/app-major-update-api';
+import { burrowArtForItem } from '@/lib/burrow-art-assets';
+import { homeAnchoredBox } from '@/lib/burrow-home-layout';
+import { FlowerArrangementArtwork } from './flower-arrangement-artwork';
+import { Image } from './burrow-image';
 import {useCareHoldFeedback} from './care-interaction';
 import {CareProgress} from './care-progress';
 const MovingPath=Animated.createAnimatedComponent(Path),MovingG=Animated.createAnimatedComponent(G<{matrix?:number[]}>);
@@ -78,14 +82,43 @@ function ReferenceNode({node,prefix,frame,action,root,size}:{node:Node;prefix:st
 const Artwork=memo(function Artwork({action,frame,size,prefix}:{action:RoomCareAction;frame:SharedValue<Frame>;size:number;prefix:string}){
  return <ReferenceNode node={reference.art[action]} frame={frame} action={action} prefix={prefix} size={size} root/>;
 });
+
+const BASKETS = {
+ carrot: require('../../../assets/burrow-webp/carrot.webp'),
+ leaf: require('../../../assets/burrow-webp/lettuce.webp'),
+};
+
+function CareFurniture({table,rug,action,width,scale,surfaceY}:{
+ table?:MajorUpdateCatalogItem;rug?:MajorUpdateCatalogItem;action:RoomCareAction;width:number;scale:number;surfaceY:number;
+}){
+ const tableArt=burrowArtForItem(table,'tables'),rugArt=burrowArtForItem(rug,'rugs');
+ // Reference coordinates are measured from the tabletop contact point. Home
+ // art placement accounts for the transparent padding in each decor asset.
+ const center=width/(2*scale),surface=surfaceY/scale;
+ return <View pointerEvents="none" style={StyleSheet.absoluteFillObject}>
+  {rugArt&&<Image testID="garden-care-rug" source={rugArt.source} contentFit="fill"
+   style={homeAnchoredBox(rugArt,{category:'rugs',slot:'rug',key:'rug',x:center-301,anchorY:surface+185,visibleWidth:602,anchor:'bottom'},scale)}/>}
+  {tableArt&&<Image testID="garden-care-table" source={tableArt.source} contentFit="fill"
+   style={homeAnchoredBox(tableArt,{category:'tables',slot:'table',key:'table',x:center-148,anchorY:surface-50,visibleWidth:296,anchor:'top'},scale)}/>}
+  {(action==='carrot'||action==='leaf')&&<Image testID={`garden-care-basket-${action}`} source={BASKETS[action]} contentFit="contain"
+   style={{position:'absolute',width:288*scale,height:288*scale,left:(center-144)*scale,top:surfaceY-252*scale}}/>}
+ </View>;
+}
+
 /** Shared four-action hold controller. Release/background/focus loss freeze
  * the SAME elapsed time, mask and particle paths. No WebView/JS frame renders. */
-export function GardenCareInteraction({action,flower,onComplete,complete,availableHeight}:{action:RoomCareAction;flower?:BurrowArtAsset;onComplete:()=>void;complete:boolean;availableHeight?:number}){
+export function GardenCareInteraction({action,arrangement,table,rug,onComplete,complete,availableHeight}:{
+ action:RoomCareAction;arrangement?:FlowerArrangement;table?:MajorUpdateCatalogItem;rug?:MajorUpdateCatalogItem;
+ onComplete:()=>void;complete:boolean;availableHeight?:number;
+}){
  const {width,height}=useAppViewport(),[measured,setMeasured]=useState<number|null>(null),reduced=useReducedMotion();
- const body=measured??availableHeight??height-140;
+ const body=Math.max(1,measured??availableHeight??height-140);
+ const scale=Math.min(width/900,body/1716);
+ const surfaceY=body*.765;
  const pouring=action==='water'||action==='fertilizer',ratio=pouring?480/420:1;
- const size=Math.max(1,Math.min(420,width-32,(body-128)/ratio));
- const flowerLayout=useMemo(()=>gardenFlowerLayout(flower),[flower]),artScale=size/420;
+ const size=(pouring?756:650)*scale;
+ const flower=arrangement?.flower,vase=arrangement?.vase;
+ const flowerLayout=useMemo(()=>gardenFlowerLayout(flower,vase),[flower,vase]),artScale=size/420;
  const prefix=useId().replace(/[^a-z0-9]/gi,'')+'garden';
  const elapsed=useSharedValue(complete?GARDEN_DURATION[action]:0),holding=useSharedValue(false),delivered=useSharedValue(complete);
  const callback=useRef(onComplete);callback.current=onComplete;
@@ -117,22 +150,30 @@ export function GardenCareInteraction({action,flower,onComplete,complete,availab
  }
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;stop();};},[]);
  useEffect(()=>{if(complete){finished.current=true;stop();runOnUI(()=>{'worklet';elapsed.value=GARDEN_DURATION[action];delivered.value=true;})();}},[complete,action]);
- const label={carrot:'Hold to feed your bunny a carrot',water:'Hold to water your flower',leaf:'Hold to feed your partner’s bunny some greens',fertilizer:'Hold to fertilize your partner’s flower'}[action];
+ const label={carrot:'Hold to feed your bunny a carrot',water:'Hold to water your flower',leaf:'Hold to feed your partner’s bunny',fertilizer:'Hold to fertilize your partner’s flower'}[action];
  return <View style={s.root} testID={`garden-care-${action}`} onLayout={event=>{const next=event.nativeEvent.layout.height;
   if(next>0&&Math.abs(next-body)>1)setMeasured(next);}}>
-  <Text style={s.hint}>Press and Hold</Text>
+  <CareFurniture table={table} rug={rug} action={action} width={width} scale={scale} surfaceY={surfaceY}/>
+  <View pointerEvents="none" style={[s.meter,{top:body*.073,gap:Math.max(8,29*scale)}]}>
+   <Text style={[s.hint,{fontSize:Math.max(11,27*scale),paddingHorizontal:22*scale,paddingVertical:Math.max(4,12*scale)}]}>Press and Hold</Text>
+   <CareProgress progress={progress} label={action==='water'?'Watering':action==='fertilizer'?'Fertilizing':'Feeding'} color="#FFBD3D"
+    trackSize={{width:603*scale,height:35*scale}}/>
+  </View>
   <Pressable accessibilityRole="button" accessibilityLabel={label} accessibilityHint="Release to pause. Hold again to continue."
    disabled={complete} onPressIn={start} onPressOut={stop} onAccessibilityTap={start}
-   style={{width:size,height:size*ratio,alignSelf:'center'}}>
+   style={[s.art,{width:size,height:size*ratio,left:(width-size)/2,top:pouring?surfaceY-465*artScale:body*.373-size/2}]}>
    <Artwork action={action} frame={frame} prefix={prefix} size={size}/>
-   {pouring&&flower&&<View pointerEvents="none" testID="garden-care-flower" style={{position:'absolute',overflow:'hidden',
+   {pouring&&arrangement&&<View pointerEvents="none" testID="garden-care-flower" style={{position:'absolute',overflow:'hidden',
     left:flowerLayout.left*artScale,top:flowerLayout.top*artScale,width:flowerLayout.width*artScale,height:flowerLayout.height*artScale}}>
-    <Image source={flower.source} contentFit="contain" style={{position:'absolute',left:flowerLayout.image.left*artScale,top:flowerLayout.image.top*artScale,
+    <FlowerArrangementArtwork arrangement={arrangement} style={{position:'absolute',left:flowerLayout.image.left*artScale,top:flowerLayout.image.top*artScale,
      width:flowerLayout.image.width*artScale,height:flowerLayout.image.height*artScale}}/>
    </View>}
   </Pressable>
-  <View style={s.meter}><CareProgress progress={progress} label={action==='water'?'Watering':action==='fertilizer'?'Fertilizing':'Feeding'} color={action==='water'?'#81C9DB':'#A8C972'}/><Text style={s.resume}>Release to pause · Hold to continue</Text></View>
  </View>;
 }
-const s=StyleSheet.create({root:{flex:1,justifyContent:'center',gap:14},hint:{fontSize:18,fontWeight:'700',color:'#604124',textAlign:'center'},
- meter:{marginHorizontal:28,gap:10},resume:{fontSize:13,color:'#816F5B',textAlign:'center'}});
+const s=StyleSheet.create({
+ root:{flex:1},
+ art:{position:'absolute'},
+ hint:{borderRadius:8,overflow:'hidden',backgroundColor:'#FFBD3D',color:'#21150C',fontWeight:'800',textAlign:'center'},
+ meter:{position:'absolute',left:0,right:0,alignItems:'center'},
+});

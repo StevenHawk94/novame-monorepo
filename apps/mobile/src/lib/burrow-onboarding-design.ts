@@ -4,20 +4,27 @@ export const ONBOARDING_SOIL = '#572B1A';
 export const BURROW_LAUNCH_BACKGROUND = '#3f150b';
 export const BURROW_LAUNCH_LOGO = require('../../assets/branding/splash-logo.png');
 export const ONBOARDING_ART = {
-  welcome: require('../../assets/burrow-webp/onboarding-pages/ob1.webp'),
-  wordmark: require('../../assets/burrow-webp/onboarding-pages/ob1-1.webp'),
+  welcome: require('../../assets/icon.png'),
+  wordmark: require('../../assets/burrow-webp/onboarding-pages/intro-wordmark.webp'),
   landscape: require('../../assets/burrow-webp/burrow-page/autumn-day.webp'),
 };
+export const ONBOARDING_PROGRESS_GAP = 20;
+export const ONBOARDING_PROGRESS_HEIGHT = 9;
 export const ONBOARDING_FEATURES = [
-  { id: 'decorate', image: require('../../assets/burrow-webp/onboarding-pages/ob2.webp'), title: 'Decorate Your Room', description: 'Make a cozy burrow for each of you, your way.' },
-  { id: 'toy', image: require('../../assets/burrow-webp/onboarding-pages/ob3.webp'), title: 'Keep Them Close', description: 'A plush of your partner to squeeze and play with in your room.' },
-  { id: 'surprise', image: require('../../assets/burrow-webp/onboarding-pages/ob4.webp'), title: 'Drop in on their screen', description: 'Send a silly face and a sweet voice message, and make them smile.' },
-  { id: 'affection', image: require('../../assets/burrow-webp/onboarding-pages/ob5.webp'), title: 'Show Your Love', description: 'Send hugs, kisses & more your partner can see.' },
-  { id: 'games', image: require('../../assets/burrow-webp/onboarding-pages/ob6.webp'), title: 'Play and Feel Closer', description: 'Fun couple games to get to know each other better.' },
-  { id: 'explore', image: require('../../assets/burrow-webp/onboarding-pages/ob7.webp'), title: 'Explore The Burrow', description: 'Let your bunny explore the burrow, find gifts and meet new friends!' },
+  { id: 'decorate', image: require('../../assets/burrow-webp/onboarding-pages/intro-decorate.webp'), title: 'Decorate Your Room', description: 'Make a cozy burrow for each of you, your way.' },
+  { id: 'toy', image: require('../../assets/burrow-webp/onboarding-pages/intro-toy.webp'), title: 'Keep Them Close', description: 'Turn you and your babe into plushies to play with in your room.' },
+  { id: 'doodle', image: require('../../assets/burrow-webp/onboarding-pages/intro-doodle.webp'), title: 'Doodle Live Note', description: 'Leave an animated love note on their screen.' },
+  { id: 'surprise', image: require('../../assets/burrow-webp/onboarding-pages/intro-surprise.webp'), title: 'Make Their Day', description: 'Send a silly love meme with a sweet message to make them laugh.' },
+  { id: 'moods', image: require('../../assets/burrow-webp/onboarding-pages/intro-moods.webp'), title: 'Sync Your Mood', description: 'Stay connected by sharing how you both feel right now.' },
+  { id: 'affection', image: require('../../assets/burrow-webp/onboarding-pages/intro-affection.webp'), title: 'Show Your Love', description: 'Send hugs, kisses & more your partner can see.' },
+  { id: 'games', image: require('../../assets/burrow-webp/onboarding-pages/intro-games.webp'), title: 'Play and Feel Closer', description: 'Fun couple games to get to know each other better.' },
 ] as const;
-export type OnboardingStep = 'start' | (typeof ONBOARDING_FEATURES)[number]['id'] | 'self-info' | 'profile-photo' | 'relationship-date' | 'choose-bunny' | 'pairing' | 'pairing-success' | 'paywall' | 'plans' | 'connect';
-export const ONBOARDING_FLOW: OnboardingStep[] = ['start', ...ONBOARDING_FEATURES.map(page => page.id), 'self-info', 'profile-photo', 'relationship-date', 'choose-bunny', 'pairing', 'pairing-success', 'paywall', 'plans'];
+export type OnboardingStep = 'start' | (typeof ONBOARDING_FEATURES)[number]['id'] | 'self-info' | 'profile-photo' | 'starter' | 'intro-surprise' | 'choose-bunny' | 'review' | 'pairing' | 'pairing-success' | 'paywall' | 'plans' | 'connect';
+export const ONBOARDING_FLOW: OnboardingStep[] = ['start', ...ONBOARDING_FEATURES.map(page => page.id), 'starter', 'self-info', 'profile-photo', 'intro-surprise', 'choose-bunny', 'pairing', 'pairing-success', 'review', 'paywall', 'plans'];
+
+export function onboardingBunnyAndReviewTitle(width: number, height: number) {
+  return { top: Math.min(height * .14, 130), fontSize: Math.min(38, width * .074) };
+}
 
 /** Width governs reference proportions; short screens shrink artwork before copy/controls. */
 export function onboardingMetrics(width: number, height: number, top: number, bottom: number) {
@@ -28,12 +35,12 @@ export function onboardingMetrics(width: number, height: number, top: number, bo
     padding: Math.max(20, width * .066), buttonHeight: Math.max(50, 125 * scale) };
 }
 
-/** All six updated illustrations share an 800×800 canvas. Reserve the same
+/** All seven updated illustrations share an 800×800 canvas. Reserve the same
  * art/copy slots on every page; shrink art first on short screens, never crop it. */
 export function onboardingFeatureMetrics(width: number, height: number, top: number, bottom: number) {
   const m = onboardingMetrics(width, height, top, bottom);
   // Include the real button/dots/safe-area stack, not just its minimum height.
-  const footer = Math.max(m.footer, 10 + Math.max(50, width * 125 / 900) + 20 + 9 + Math.max(18, bottom + 12));
+  const footer = Math.max(m.footer, 10 + Math.max(50, width * 125 / 900) + ONBOARDING_PROGRESS_GAP + ONBOARDING_PROGRESS_HEIGHT + Math.max(18, bottom + 12));
   const contentHeight = height - footer;
   // Inter ExtraBold's updated longest title is ~11.20 em. Use one size for all
   // titles rather than letting each page independently shrink its text.
@@ -48,7 +55,24 @@ export function onboardingFeatureMetrics(width: number, height: number, top: num
 }
 
 /** Welcome has its own reference composition; profile forms keep their layout. */
-export function onboardingWelcomeMetrics(width:number,height:number) {
-  return {wordmarkTop:height*.245,wordmarkWidth:width*.74,wordmarkHeight:width*.37,
-    bunnyTop:height*.42,bunnyWidth:width*.38,bunnyHeight:width*.456,copyTop:height*.68};
+export function onboardingWelcomeMetrics(width: number, height: number, top: number, footer: number) {
+  const artWidth = Math.min(width, 600);
+  // The 900×1950 reference places 595px of visible lettering below a 173px icon.
+  const wordmarkWidth = artWidth * (595 / 900) * (2048 / 1895);
+  return {
+    top: Math.max(top, Math.min(height * (688 / 1950), height - footer - artWidth * .54)),
+    logoSize: artWidth * (173 / 900),
+    logoGap: artWidth * (49 / 900),
+    wordmarkWidth,
+    wordmarkHeight: wordmarkWidth * 682 / 2048,
+    wordmarkCropTop: wordmarkWidth * 156 / 2048,
+    wordmarkCropHeight: wordmarkWidth * 258 / 2048,
+    taglineSize: artWidth * (35 / 900),
+    taglineGap: artWidth * (46 / 900),
+  };
+}
+
+export function onboardingProfileHeader(width: number, inset: number) {
+  return { top: inset + width * .22, title: Math.min(31, width * 64 / 900),
+    body: Math.max(16, width * 36 / 900), gap: width * .07 };
 }

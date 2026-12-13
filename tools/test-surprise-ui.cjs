@@ -14,24 +14,25 @@ function harness(options={}){
  const h=hooks(),writes=[],sends=[],alerts=[],listeners=[],opened=[],navigation=[],nativeCalls=[],modes=[],outbox=[],released=[],toasts=[];let keys=0;
  let identity,recordStatus={isRecording:false,durationMillis:0},recordUri='recorded.m4a',recorderReleased=false,playerReleased=false,statusFails=false,stopFails=options.stopReject??false;
  let stoppedGeneration=0;
- let focusStart,focusCleanup,focusReleases=0;
+ let focusStart,focusCleanup,focusReleases=0,hardwareBack;
  const draft={userId:A,partnerId:B,pairVersion:'a'.repeat(32),key:'fixed-key',frame:'head_bedazzled',...options.draft};
- const data={catalogComplete:true,profile:{id:A},partner:{id:B,display_name:'Alex'},pairVersion:'a'.repeat(32),catalog:load('packages/domain/src/surprise-collection.ts').SURPRISE_COLLECTION.map(row=>row.frame).map(id=>({stable_id:'surprise:'+id,item_type:'surprise',price:300,plus_only:false})),wallet:{balance:options.balance??1000}};
+ const data={catalogComplete:options.catalogComplete??true,pairAccessVerified:options.verified??true,profile:{id:A},partner:{id:B,display_name:'Alex'},pairVersion:'a'.repeat(32),catalog:load('packages/domain/src/surprise-collection.ts').SURPRISE_COLLECTION.map(row=>row.frame).map(id=>({stable_id:'surprise:'+id,item_type:'surprise',price:300,plus_only:false})),wallet:{balance:options.balance??1000}};
  const audio={playing:false,isLoaded:true,currentTime:0,duration:12,didJustFinish:false,playbackState:'readyToPlay'};
- const player={play:()=>{if(playerReleased)throw Error('Player shared object released');nativeCalls.push('play');audio.playing=true;},pause:()=>{if(playerReleased)throw Error('Player shared object released');audio.playing=false;},seekTo:async value=>{nativeCalls.push('seek:'+value);if(options.seek)await options.seek();audio.currentTime=value;audio.didJustFinish=false;}};
+ const player={play:()=>{if(playerReleased)throw Error('Player shared object released');nativeCalls.push('play');if(!options.nativeAck)audio.playing=true;},pause:()=>{if(playerReleased)throw Error('Player shared object released');audio.playing=false;},seekTo:async value=>{nativeCalls.push('seek:'+value);if(options.seek)await options.seek();audio.currentTime=value;audio.didJustFinish=false;}};
  const recorder={getStatus:()=>{nativeCalls.push('getStatus');if(recorderReleased||statusFails)throw Error('Recorder shared object released');return recordStatus;},
   prepareToRecordAsync:async()=>{nativeCalls.push('prepare');if(options.prepare)await options.prepare;},record:()=>{nativeCalls.push('record');recordStatus={isRecording:true,durationMillis:0};},
   stop:()=>{nativeCalls.push('stop');if(recorderReleased||options.stopSyncThrow)throw Error('Recorder shared object released');if(stopFails)return Promise.reject(Error('Stop rejected'));recordStatus={...recordStatus,isRecording:false};return Promise.resolve();},get uri(){if(recorderReleased)throw Error('Recorder shared object released');return recordUri;}};
  const app={currentState:'active',addEventListener:(_name,fn)=>{listeners.push(fn);return{remove(){const index=listeners.indexOf(fn);if(index>=0)listeners.splice(index,1);}};}};
  const appState=state=>{app.currentState=state;listeners.slice().forEach(fn=>fn(state));};
- const api={SURPRISE_FRAMES:['head_bedazzled','bunny','flower','heart','birthday','star'],readSurpriseDraft:()=>draft,saveSurpriseDraft:next=>writes.push(next),clearSurpriseDraft:()=>{},keepSurpriseFile:async uri=>options.keepPhoto?options.keepPhoto(uri):'private/'+uri,releaseSurpriseFile:async uri=>released.push(uri),
+ const api={normalizeSurpriseDraftFiles:d=>d,SURPRISE_FRAMES:['head_bedazzled','bunny','flower','heart','birthday','star'],readSurpriseDraft:()=>draft,saveSurpriseDraft:next=>writes.push(next),clearSurpriseDraft:()=>{},keepSurpriseFile:async uri=>options.keepPhoto?options.keepPhoto(uri):'private/'+uri,releaseSurpriseFile:async uri=>released.push(uri),
   sendSurprise:async value=>{sends.push(value);return options.send?options.send(value):{id:'sent-id'};},loadSurpriseMedia:async()=>options.media?options.media():({photoUrl:'private/received.jpg',audioUrl:'private/voice.m4a'}),openSurprise:async id=>{opened.push(id);},surpriseTime:ms=>`0:${Math.floor(ms/1000)}`};
  const queueSend=async job=>{job.state='sending';try{const receipt=await api.sendSurprise(job.draft);job.state='sent';job.sentId=receipt.id;writes.push({...job.draft,sentId:receipt.id});}catch(error){job.state='failed';job.error=error.body?.error??error.message;job.failureStage=error.status===400?'send':'receipt';}};
  const module=load('apps/mobile/src/components/burrow/surprise-room-screen.tsx',{
     "./burrow-back-button":{BackIcon:'BackIcon',BurrowBackButton:'BackButton'},
+  './studio-gift-screen':{StudioGiftScreen:'Studio'},'@/lib/studio-gifts':{useStudioRevision(){},studioRows:()=>[]},
   ...checkout.imports,
   '@/lib/surprise-photo-preparation':load('apps/mobile/src/lib/surprise-photo-preparation.ts',{'expo-image-manipulator':{SaveFormat:{WEBP:'webp'},manipulateAsync:async()=>({uri:'encoded.webp'})},'expo-file-system/legacy':{deleteAsync:async()=>{}},'react-native':{Image:{getSize:async()=>({width:512,height:512})}},'./surprise-api':api}),
-  '@/lib/surprise-history-cache':{configureSurpriseHistory(){},canReadCachedSurprise:()=>true,cachedSurpriseHistory:()=>({items:options.items??[]}),useSurpriseHistoryRevision:()=>0},
+  '@/lib/surprise-history-cache':{configureSurpriseHistory(){},canReadCachedSurprise:()=>true,cachedSurpriseHistory:()=>({items:options.cachedItems??options.items??[]}),useSurpriseHistoryRevision:()=>0},
   '@/lib/async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},options.timers??{}),
   '@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},
   '@/lib/speculative-preload':{stageSpeculativeJobs:jobs=>{const batch={jobs,cancelled:false};options.warm?.push(batch);return()=>{batch.cancelled=true;};}},
@@ -49,8 +50,8 @@ function harness(options={}){
    h.react.useEffect(()=>()=>{playerReleased=true;recorderReleased=true;},[]);
    return{player,audio,recorder,recording:recordStatus,resources:null};
   }},
-  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{ActivityIndicator:'Spinner',Alert:{alert:(...args)=>alerts.push(args)},AppState:app,Linking:{openSettings:async()=>{}},Platform:{OS:options.platform??'ios'},Pressable:'Pressable',ScrollView:'ScrollView',StyleSheet:{create:x=>x},Text:'Text',View:'View'},
-  'expo-router':{router:{back:()=>navigation.push('back'),push:route=>navigation.push(route)},useLocalSearchParams:()=>options.params??{},useFocusEffect:fn=>h.react.useEffect(()=>{focusStart=fn;focusCleanup=fn();return()=>{const cleanup=focusCleanup;focusCleanup=null;cleanup?.();};},[fn])},
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{ActivityIndicator:'Spinner',Alert:{alert:(...args)=>alerts.push(args)},AppState:app,BackHandler:{addEventListener:(_event,callback)=>{hardwareBack=callback;return{remove(){hardwareBack=undefined;}};}},Linking:{openSettings:async()=>{}},Platform:{OS:options.platform??'ios'},Pressable:'Pressable',ScrollView:'ScrollView',StyleSheet:{create:x=>x},Text:'Text',View:'View'},
+  'expo-router':{router:{back:()=>navigation.push('back'),push:route=>navigation.push(route)},useLocalSearchParams:()=>({...options.params,...(options.params?.history==='1'&&{legacy:'1'})}),useFocusEffect:fn=>h.react.useEffect(()=>{focusStart=fn;focusCleanup=fn();return()=>{const cleanup=focusCleanup;focusCleanup=null;cleanup?.();};},[fn])},
   '@react-navigation/native':{usePreventRemove:()=>{}},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0,bottom:0})},'@expo/vector-icons':{Feather:'Icon'},
   '@/lib/android-recording-permission':{recordingPermissionCheckpoint:()=>options.noActivityGuard?null:stoppedGeneration,recordingPermissionCurrent:token=>token===stoppedGeneration},
   'expo-audio':{AudioModule:{getRecordingPermissionsAsync:async()=>{nativeCalls.push('permission-state');return{granted:options.alreadyGranted===true};},requestRecordingPermissionsAsync:async()=>{nativeCalls.push('permission');return options.requestPermission?options.requestPermission(app):{granted:options.permission!==false};}},RecordingPresets:{HIGH_QUALITY:{}},
@@ -58,8 +59,9 @@ function harness(options={}){
    useAudioPlayer:()=>{h.react.useEffect(()=>()=>{playerReleased=true;},[]);return player;},useAudioPlayerStatus:()=>audio,
    useAudioRecorder:()=>{h.react.useEffect(()=>()=>{recorderReleased=true;},[]);return recorder;},useAudioRecorderState:()=>recordStatus},
   'expo-crypto':{randomUUID:()=> 'new-key-'+(++keys)},'@/lib/burrow-store':{useBurrow:()=>({data}),refreshBurrow:async()=>{}},
+  '@/lib/onboarding-gifts':{readStarter:()=>options.intro,writeStarter:(_owner,patch)=>Object.assign(options.intro,patch)},
   '@/lib/session-lifecycle':{sessionEpoch:()=>1,subscribeSessionIdentity:fn=>{identity=fn;return()=>{};}},'@/lib/surprise-api':api,
-  '@/lib/surprise-inbox':{useSurpriseInbox:()=>options.items??[],refreshSurpriseInbox:async()=>{},markSurpriseOpened:()=>{}},
+  '@/lib/surprise-inbox':{useSurpriseInbox:()=>options.items??[],refreshSurpriseInbox:()=>options.refreshInbox?.()??Promise.resolve(),markSurpriseOpened:()=>{}},
   '@/shared/storage/artifacts':{deleteSurpriseDraftFiles:async()=>{}},'./burrow-music':{acquireBurrowAudioFocus:()=>()=>{focusReleases++;}},
   '@/lib/surprise-send-queue':{useSurpriseOutbox:()=>outbox,enqueueSurprise:draft=>{let job=outbox.find(j=>j.draft.key===draft.key);if(!job){job={draft,state:'queued'};outbox.push(job);}void queueSend(job);},retrySurpriseSend:key=>void queueSend(outbox.find(j=>j.draft.key===key)),surpriseSendFailure:job=>job.error,canEditRejectedSurprise:job=>job.state==='failed'&&job.failureStage==='send',reviseRejectedSurprise:key=>{const index=outbox.findIndex(j=>j.draft.key===key);if(index<0)return null;return{...outbox.splice(index,1)[0].draft,key:'revised-key',locked:false};}},
   '@/lib/surprise-preparation':{acquirePreparedSurpriseAudio:()=>options.noLease?undefined:options.lease??(options.prepared?{player,release(){}}:undefined),preparedSurprise:()=>options.prepared,prepareSurprisePlayback:async(_scope,item)=>({prepared:options.prepared??{item,media:await api.loadSurpriseMedia()},audioLease:options.lease??{player,release(){}}}),inspectSurpriseAudio:async()=>options.fileDuration??recordStatus.durationMillis??12000},
@@ -70,7 +72,7 @@ function harness(options={}){
   './surprise-frame-picker':{SurpriseFramePicker:'FramePicker'},
   '@/lib/surprise-frame-assets':{SURPRISE_FRAME_OPTIONS:load('packages/domain/src/surprise-collection.ts').SURPRISE_COLLECTION.map(row=>row.frame).map(id=>({id})),surpriseFrameName:id=>id[0].toUpperCase()+id.slice(1)},
  },{Date,setTimeout:options.timers?.setTimeout??setTimeout,clearTimeout:options.timers?.clearTimeout??clearTimeout});
- const render=()=>h.render(()=>{const root=module.SurpriseRoomScreen(),tree=root.type(root.props);return tree.type===undefined&&Array.isArray(tree.props?.children)?tree.props.children.at(-1):tree;});
+ const render=()=>h.render(()=>{const tree=options.params?.receive==='1'||options.params?.history==='1'?(()=>{const root=module.SurpriseRoomScreen();return typeof root.type==='function'?root.type(root.props):root;})():module.LegacySurpriseRoom({data,...(options.intro&&{intro:{back(){},done(){}}})});return tree.type===undefined&&Array.isArray(tree.props?.children)?tree.props.children.at(-1):tree;});
  const renderWithImage=()=>{let tree=render();if(!options.deferImage){const surfaces=nodes(tree).filter(n=>['PlaybackSurface','PlaybackOverlay'].includes(n.type));surfaces.forEach(n=>n.props.onReady?.());if(surfaces.length)tree=render();}return tree;};
  const find=(tree,predicate)=>nodes(tree).find(predicate);
  const title=(tree,value)=>find(tree,node=>value==='Preview'&&node.props?.accessibilityLabel==='Preview your surprise'||node.props?.title===value||(node.type==='Pressable'&&nodes(node.props?.children).some(child=>child.type==='Text'&&child.props?.children===value)));
@@ -78,6 +80,7 @@ function harness(options={}){
  const recordAction=(tree,label)=>{if(!action(tree,label)&&title(tree,'Retake photo')){title(tree,'Continue').props.onPress();tree=render();}return action(tree,label);};
  const discard=()=>{const count=alerts.length;for(let i=0;i<5&&alerts.length===count;i++){const tree=render(),camera=find(tree,n=>n.type==='Camera');if(camera)camera.props.onBack();else action(tree,'Back').props.onPress();}};
  return {h,render:renderWithImage,find,title,action,recordAction,discard,writes,sends,alerts,opened,navigation,audio,player,recorder,app,nativeCalls,modes,checkout,data,released,toasts,outbox,retry:()=>queueSend(outbox[0]),
+  hardwareBack:()=>hardwareBack?.(),
   statusFailure:value=>{statusFails=value;},stopFailure:value=>{stopFails=value;},focusReleases:()=>focusReleases,
   blur:()=>{const cleanup=focusCleanup;focusCleanup=null;cleanup?.();},focus:()=>{focusCleanup=focusStart();},
   duration:ms=>{recordStatus={...recordStatus,durationMillis:ms};},appState,background:()=>{stoppedGeneration++;appState('background');},signOut:()=>identity()};
@@ -111,8 +114,8 @@ test('Surprise uses the full shared back button and equally-sized header actions
   h.h.unmount();
  }
 });
-test('22 animation choices proceed to frozen photo and voice, then priced preview',async()=>{
- const h=harness();let tree=h.render();assert.equal(nodes(tree).filter(node=>/ frame$/.test(node.props?.accessibilityLabel??'')).length,22);
+test('53 animation choices proceed to frozen photo and voice, then priced preview',async()=>{
+ const h=harness();let tree=h.render();assert.equal(nodes(tree).filter(node=>/ frame$/.test(node.props?.accessibilityLabel??'')).length,53);
  h.title(tree,'Use This Frame').props.onPress();tree=h.render();await h.find(tree,node=>node.type==='Camera').props.onDone('cropped.jpg');
  tree=h.render();assert.ok(h.title(tree,'Retake photo'));h.title(tree,'Continue').props.onPress();tree=h.render();h.recordAction(tree,'Start recording').props.onPress();await flush();tree=h.render();h.duration(12000);tree=h.render();
  h.action(tree,'Stop recording').props.onPress();await flush();tree=h.render();assert.ok(h.title(tree,'Record again'));h.title(tree,'Continue').props.onPress();tree=h.render();assert.ok(h.title(tree,'Send the surprise'));assert.equal(h.sends.length,0);assert.equal(h.writes.at(-1).durationMs,12000);assert.ok(h.writes.at(-1).audioUri.startsWith('private/'));h.h.unmount();
@@ -157,15 +160,43 @@ test('recipient downloads on Receive, acknowledges only after playing, and pause
 });
 test('prepared Home receive paints playback on its first render and starts audio without another Receive tap',async()=>{
  const item={id:'warm-gift',sender_id:B,recipient_id:A,frame:'heart',duration_ms:12000,opened_at:null};
- const h=harness({params:{id:item.id,receive:'1'},prepared:{item,media:{photoUrl:'local-face.jpg',audioUrl:'local-voice.m4a',portraitUri:'local-composite.png'}},media:()=>{throw Error('Must not download again');}});
+ const h=harness({platform:'android',params:{id:item.id,receive:'1'},prepared:{item,media:{photoUrl:'local-face.jpg',audioUrl:'local-voice.m4a',portraitUri:'local-composite.png'}},media:()=>{throw Error('Must not download again');}});
  let tree=h.render();assert.equal(tree.type,'PlaybackSurface');assert.equal(tree.props.showRain,true);assert.equal(tree.props.portraitUri,'local-composite.png');
- await flush();tree=h.render();assert.equal(h.audio.playing,true);assert.deepEqual(h.nativeCalls,['play']);assert.equal(h.opened.length,1);h.h.unmount();
+ await flush();tree=h.render();assert.equal(h.audio.playing,true);assert.deepEqual(h.nativeCalls,['play']);assert.equal(h.opened.length,1);
+ assert.equal(tree.props.allowImplicitDismiss,true);assert.equal(tree.props.hideClose,true);assert.equal(h.audio.playing,true);
+ h.action(tree,'Pause surprise').props.onPress();tree=h.render();assert.equal(h.audio.playing,false);
+ h.action(tree,'Resume surprise').props.onPress();tree=h.render();assert.equal(h.audio.playing,true);
+ h.audio.playing=false;h.audio.didJustFinish=true;h.render();tree=h.render();
+ assert.equal(tree.props.allowImplicitDismiss,true);assert.equal(h.title(tree,'Done'),undefined);tree.props.onClose();assert.deepEqual(h.navigation,['back']);h.h.unmount();
 });
 test('cached media without a live player re-enters preparation and plays without leaving the room',async()=>{
  const item={id:'cached-no-player',sender_id:B,recipient_id:A,frame:'head_bedazzled',duration_ms:12000};
  const h=harness({params:{id:item.id,receive:'1'},noLease:true,prepared:{item,media:{photoUrl:'local-face',audioUrl:'local-voice'}},media:()=>{throw Error('Cached files must not download again');}});
  assert.equal(h.render().props.showRain,false);await flush();h.render();await flush();h.render();
  assert.equal(h.audio.playing,true);assert.equal(h.nativeCalls.filter(x=>x==='play').length,1);assert.deepEqual(h.navigation,[]);h.h.unmount();
+});
+test('a cached Window message waits for both the actual first frame and native audio without showing a loading screen',async()=>{
+ const item={id:'window-receipt',sender_id:B,recipient_id:A,frame:'heart',duration_ms:12000,opened_at:null};
+ const media=deferred();
+ const h=harness({catalogComplete:false,cachedItems:[item],params:{id:item.id,receive:'1',windowPair:'a'.repeat(32)},
+  refreshInbox:async()=>{throw Error('offline');},media:()=>media.promise,nativeAck:true,deferImage:true});
+ assert.equal(h.render().type,'PlaybackSurface');await flush();let tree=h.render();
+ assert.equal(tree.props.concealed,true);assert.ok(h.find(tree.props.pending,node=>node.props.accessibilityLabel==='Back to window'));
+ assert.ok(!h.find(tree.props.pending,node=>node.props.accessibilityRole==='alert'));
+ media.resolve({photoUrl:'local-face.jpg',audioUrl:'local-voice.m4a'});await flush();tree=h.render();
+ assert.equal(tree.props.showRain,true);assert.equal(tree.props.concealed,true);assert.deepEqual(h.nativeCalls,[]);
+ tree.props.onReady();h.render();await flush();tree=h.render();assert.deepEqual(h.nativeCalls,['play']);
+ assert.equal(tree.props.concealed,true);assert.deepEqual(h.opened,[]);
+ h.audio.playing=true;tree=h.render();assert.equal(tree.props.concealed,false);assert.deepEqual(h.opened,[item.id]);
+ h.audio.playing=false;assert.equal(h.render().props.concealed,false,'pause keeps the revealed playback surface');h.h.unmount();
+});
+test('back cancels hidden Window preparation and a late first frame cannot start or mark it read',async()=>{
+ const item={id:'window-preparing',sender_id:B,recipient_id:A,frame:'head_bedazzled',duration_ms:12000};
+ const h=harness({params:{id:item.id,receive:'1',windowPair:'a'.repeat(32)},deferImage:true,
+  prepared:{item,media:{photoUrl:'local-face',audioUrl:'local-voice'}}});
+ const tree=h.render();assert.equal(tree.props.concealed,true);
+ h.action(tree.props.pending,'Back to window').props.onPress();tree.props.onReady();h.render();await flush();
+ assert.deepEqual(h.navigation,['back']);assert.deepEqual(h.nativeCalls,[]);assert.deepEqual(h.opened,[]);h.h.unmount();
 });
 test('leaving while a selected history clip prepares releases its late audio lease and never starts or marks it read',async()=>{
  const pending=deferred(),item={id:'late-history',sender_id:B,recipient_id:A,frame:'head_bedazzled',duration_ms:12000};let releases=0;
@@ -268,12 +299,12 @@ test('late recorder preparation cannot start after blur and refocus',async()=>{
  assert.equal(h.nativeCalls.includes('record'),false);assert.equal(h.writes.length,0);h.h.unmount();await flush();
 });
 
-test('recorded preview plays the full clip; EOF keeps animation visible until Done and Replay restarts explicitly',async()=>{
+test('recorded preview plays the full clip; EOF keeps animation visible until a tap dismisses it and keeps Replay available',async()=>{
  const timer=clock(),h=harness({timers:timer.globals,draft:{photoUri:'face.jpg',audioUri:'voice.m4a',durationMs:12000}});
  let tree=h.render();h.title(tree,'Preview').props.onPress();await flush();h.render();await flush();let tree2=h.render();tree=tree2;
  assert.equal(h.find(tree,node=>node.type==='PlaybackOverlay').props.playing,true);
- timer.advance(3001);tree=h.render();assert.ok(h.action(tree,'Close surprise'));assert.equal(h.audio.playing,true);
- h.audio.playing=false;h.audio.didJustFinish=true;h.render();tree=h.render();assert.ok(h.action(tree,'Close surprise'));assert.ok(h.title(tree,'Replay'));assert.ok(h.title(tree,'Done'));assert.equal(h.find(tree,n=>n.type==='PlaybackOverlay').props.playing,true);h.title(tree,'Done').props.onPress();assert.equal(h.action(h.render(),'Close surprise'),undefined);h.h.unmount();
+ timer.advance(3001);tree=h.render();assert.equal(h.find(tree,n=>n.type==='PlaybackOverlay').props.allowImplicitDismiss,true);assert.equal(h.audio.playing,true);
+ h.audio.playing=false;h.audio.didJustFinish=true;h.render();tree=h.render();assert.ok(h.title(tree,'Replay'));assert.equal(h.title(tree,'Done'),undefined);const overlay=h.find(tree,n=>n.type==='PlaybackOverlay');assert.equal(overlay.props.playing,true);overlay.props.onClose();assert.equal(h.find(h.render(),n=>n.type==='PlaybackOverlay'),undefined);h.h.unmount();
 });
 test('discard confirmation keeps media on No, deletes photo/audio on Yes, and returns to frame selection',async()=>{
  const h=harness({draft:{photoUri:'face.jpg',audioUri:'voice.m4a',durationMs:12000}});
@@ -329,7 +360,7 @@ test('recipient rain is audio-driven, never stopped by the three-second demo tim
 test('recorded preview keeps the original composer under its rain overlay, then closes without changing/charging the draft',async()=>{
   const h=harness({draft:{photoUri:'face.jpg',audioUri:'voice.m4a',durationMs:12000}});
   h.title(h.render(),'Preview').props.onPress();await flush();h.render();let tree=h.render();
-  assert.ok(h.find(tree,n=>n.type==='PlaybackOverlay'));
+  assert.equal(h.find(tree,n=>n.type==='PlaybackOverlay').props.allowImplicitDismiss,true);
   assert.ok(nodes(tree).some(n=>n.type==='View'&&n.props.importantForAccessibility==='no-hide-descendants'));
   assert.ok(h.title(tree,'Send the surprise'),'real original preview remains below');
   h.action(tree,'Close surprise').props.onPress();tree=h.render();
@@ -361,14 +392,15 @@ test('history has its own top-right entry and replay returns to history, not the
  const h=harness({params:{history:'1'}});let tree=h.render();
  const history=h.find(tree,node=>node.type==='History');assert.ok(history);
  history.props.onSelect({id:'surprise-id',sender_id:B,recipient_id:A,frame:'head_bedazzled',duration_ms:12000});await flush();tree=h.render();
- assert.ok(h.title(tree,'Replay'));h.action(tree,'Close surprise').props.onPress();tree=h.render();assert.ok(h.find(tree,node=>node.type==='History'));h.h.unmount();
+ const playback=h.find(tree,n=>n.type==='PlaybackOverlay');assert.equal(playback.props.allowImplicitDismiss,true);
+ assert.ok(h.title(tree,'Replay'));playback.props.onClose();tree=h.render();assert.ok(h.find(tree,node=>node.type==='History'));h.h.unmount();
 });
 test('back during cold history preparation releases its lock so the same row remains playable on a later visit',async()=>{
  const pending=deferred(),item={id:'cold-gift',sender_id:B,recipient_id:A,frame:'head_bedazzled',duration_ms:12000},h=harness({params:{history:'1'},media:()=>pending.promise});
  let tree=h.render();h.find(tree,n=>n.type==='History').props.onSelect(item);h.render();
  h.action(h.render(),'Back').props.onPress();h.blur();h.focus();tree=h.render();
  h.find(tree,n=>n.type==='History').props.onSelect(item);pending.resolve({photoUrl:'face',audioUrl:'voice'});await flush();h.render();await flush();tree=h.render();
- assert.ok(h.action(tree,'Close surprise'));assert.equal(h.audio.playing,true);h.h.unmount();
+ assert.equal(h.find(tree,n=>n.type==='PlaybackOverlay').props.allowImplicitDismiss,true);assert.equal(h.audio.playing,true);h.h.unmount();
 });
 test('empty Surprise history does not navigate and shows the shared toast',async()=>{
  const h=harness();h.action(h.render(),'Surprise history').props.onPress();await flush();
@@ -437,6 +469,29 @@ test('closing a Sent replay preserves the Sent tab instead of remounting Receive
  h.action(h.render(),'Close surprise').props.onPress();list=h.find(h.render(),n=>n.type==='History');assert.equal(list.props.initialTab,'sent');h.h.unmount();
 });
 
+for(const platform of ['ios','android'])test(`${platform} preserves the new scene ID through preview, send, receive and both histories`,async()=>{
+ const item={id:'love-gift',sender_id:B,recipient_id:A,frame:'head_brain_full_of_you',duration_ms:12000,animation_id:32};
+ const sender=harness({platform,draft:{frame:item.frame,photoUri:'face.webp',audioUri:'voice.m4a',durationMs:12000,animationId:32}});
+ sender.title(sender.render(),'Preview').props.onPress();await flush();
+ assert.equal(sender.find(sender.render(),n=>n.type==='PlaybackOverlay').props.animationId,32);
+ sender.action(sender.render(),'Close surprise').props.onPress();
+ sender.title(sender.render(),'Send the surprise').props.onPress();await flush();
+ assert.equal(sender.sends[0].animationId,32);assert.equal(sender.sends[0].frame,item.frame);sender.h.unmount();
+
+ const receiver=harness({platform,items:[item],params:{id:item.id,receive:'1'}});
+ receiver.render();await flush();assert.equal(receiver.find(receiver.render(),n=>n.type==='PlaybackSurface').props.animationId,32);
+ await flush();receiver.render();
+ assert.deepEqual(receiver.opened,[item.id]);receiver.h.unmount();
+
+ for(const direction of ['received','sent']){
+  const history=harness({platform,params:{history:'1'}});
+  let list=history.find(history.render(),n=>n.type==='History');list.props.onTabChange(direction);
+  list=history.find(history.render(),n=>n.type==='History');list.props.onSelect(direction==='received'?item:{...item,sender_id:A,recipient_id:B});
+  await flush();history.render();await flush();
+  assert.equal(history.find(history.render(),n=>n.type==='PlaybackOverlay').props.animationId,32);
+  history.h.unmount();
+ }
+});
 test('first-step animation choice persists its exact product/ID and survives camera, voice, preview and confirmation cancellation',async()=>{
  const h=harness({manual:true});let t=h.render();const picker=h.find(t,n=>n.type==='FramePicker');picker.props.onSelect('head_holo_crush');assert.equal(h.writes.at(-1).animationId,11);
  h.title(h.render(),'Use This Frame').props.onPress();t=h.render();await h.find(t,n=>n.type==='Camera').props.onDone('head.webp');t=h.render();h.title(t,'Continue').props.onPress();h.recordAction(h.render(),'Start recording').props.onPress();await flush();h.duration(12000);h.action(h.render(),'Stop recording').props.onPress();await flush();h.title(h.render(),'Continue').props.onPress();
@@ -475,7 +530,7 @@ for(const id of [1,6])test(`retired animation ${id}: editable draft adopts the f
 
 test('next-step preparation follows the active Surprise flow and cancels on blur/background',async()=>{
  const warm=[],h=harness({warm});let tree=h.render();
- assert.equal(warm.at(-1).jobs.length,1,'picker prepares only its selected preview');
+ assert.equal(warm.at(-1).jobs.length,0,'picker owns selected first-picture preparation without duplicate room jobs');
  const pickerBatch=warm.at(-1);h.title(tree,'Use This Frame').props.onPress();tree=h.render();
  assert.equal(pickerBatch.cancelled,true);assert.equal(warm.at(-1).jobs.length,0,'camera does not warm unrelated pages');
  await h.find(tree,n=>n.type==='Camera').props.onDone('face.jpg');tree=h.render();
@@ -488,4 +543,20 @@ test('next-step preparation follows the active Surprise flow and cancels on blur
  const recordBatch=warm.at(-1);h.blur();h.render();assert.equal(recordBatch.cancelled,true);
  h.focus();h.render();const activeBatch=warm.at(-1);h.background();h.render();assert.equal(activeBatch.cancelled,true);
  h.h.unmount();assert.ok(warm.every(batch=>batch.cancelled));
+});
+
+test('onboarding confirms a local surprise without charging or sending before pairing',async()=>{
+ const intro={surprise:{userId:A,partnerId:'',pairVersion:'',key:'intro-key',frame:'head_pov_you_miss_me',animationId:17,photoUri:'private/photo.webp',audioUri:'private/audio.m4a',durationMs:12000}};
+ const h=harness({intro,balance:0,verified:false});
+ const view=h.render();
+ assert.ok(h.action(view,'Preview surprise'));
+ h.title(view,'Send when paired').props.onPress();
+ await flush();
+ assert.equal(intro.submitted,true);
+ assert.equal(intro.surprise.animationId,17);
+ assert.equal(intro.surprise.key,'intro-key');
+ assert.equal(h.sends.length,0);
+ assert.equal(h.outbox.length,0);
+ assert.ok(h.alerts.some(([title])=>title==='Your surprise is ready!'));
+ h.h.unmount();
 });

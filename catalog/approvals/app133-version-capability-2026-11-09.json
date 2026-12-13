@@ -1,0 +1,8 @@
+{
+  "previousRelease": "ea30da0c0da350d88288130359e1a152bfe2d1ddab91666abe9ca5beb0c22ece",
+  "release": "e1470ef6c98e36ba06ee506fe26b89baafdbaffe716c710fcbbde599fe73c52c",
+  "productionAuthorized": true,
+  "manifestSha256": "85638b1700503c947d71e1448791c25bac82b99e0862e5db8ea1fc62fb86c044",
+  "productIndexSha256": "60c12ae5d5e278b57ce7429abc599f3d73c95fb7143b7523a6187b5d0c9c38ea",
+  "authority": "User explicitly authorized migration 322 via call_b86bb46c9f184018b7313d0e44a237ef"
+}

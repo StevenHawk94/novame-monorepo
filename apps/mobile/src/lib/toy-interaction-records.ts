@@ -6,7 +6,7 @@ import { burrowClock, getBurrowSnapshot, scheduleBurrowRefresh, plushiePhotoSync
 import { interactBurrowToyWindow } from './app-major-update-api';
 import { sessionEpoch,sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { createToyInteractionBatcher, type ToyRecordQueue, type ToyRecordScope } from './toy-interaction-batcher';
-import { toyPhotoFor } from './burrow-toy-photos';
+import { isStarterToyPhoto, toyPhotoFor } from './burrow-toy-photos';
 import { burrowEconomicDay } from './burrow-local-day';
 import { questProgress } from './quest-progress-store';
 import { coinRewardDefinitelyRejected } from './coin-reward-store';
@@ -71,7 +71,7 @@ export function recordToyInteraction(toyId?:string){
   const scope=current(),state=getBurrowSnapshot(),data=state.data;
   if(!scope||!data||!toyId)return;
   const photo=toyPhotoFor(data.roomPhotos,scope.userId,toyId);
-  if(!photo)return;
+  if(!photo||isStarterToyPhoto(photo))return;
   const at=Date.parse(data.serverNow)+Math.max(0,burrowClock()-state.receivedAt);
   if(!Number.isFinite(at))return;
   batcher.enqueue(scope,{toyId,photoId:photo.id,occurredAt:new Date(at).toISOString(),

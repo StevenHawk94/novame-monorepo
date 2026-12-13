@@ -3,6 +3,8 @@ import type { FriendGeometry } from './adventure-encounter-layout';
 
 // Metro requires literal paths. Keep all supplied UI artwork in one registry.
 export const BURROW_ROOM_ICONS = {
+  press_pass: require('../../assets/burrow-webp/burrow-page/burrow page icons/Press or Pass.webp'),
+  gallery: require('../../assets/burrow-webp/burrow-page/burrow page icons/Our Gallery.webp'),
   my_room: require('../../assets/burrow-webp/burrow-page/burrow page icons/my-room.webp'),
   partner_room: require("../../assets/burrow-webp/burrow-page/burrow page icons/partner's-room.webp"),
   surprise_room: require('../../assets/burrow-webp/burrow-page/burrow page icons/surprise-room.webp'),
@@ -11,6 +13,8 @@ export const BURROW_ROOM_ICONS = {
   rage_room: require('../../assets/burrow-webp/burrow-page/burrow page icons/rage-room.webp'),
   memories_room: require('../../assets/burrow-webp/burrow-page/burrow page icons/memory room.webp'),
   collection_room: require('../../assets/burrow-webp/burrow-page/burrow page icons/collection-room.webp'),
+  doodle_room: require('../../assets/burrow-webp/doodle room/doodle-room.webp'),
+  date_ideas: require('../../assets/burrow-webp/date-list.webp'),
 } as const;
 
 export const BURROW_AFFECTION_ICONS = {
@@ -29,12 +33,6 @@ export const BURROW_DAILY_ENTRY_ART = {
 
 export const BURROW_QUEST_BANNER = require('../../assets/burrow-webp/Quest-Page-Banner.webp');
 
-export const BURROW_ADVENTURE_ENTRY_ART = {
-  compass: require('../../assets/burrow-webp/adventure-page/select-page.webp'),
-  write: require('../../assets/burrow-webp/adventure-page/write-freely.webp'),
-  tap: require('../../assets/burrow-webp/adventure-page/tab-your-day.webp'),
-} as const;
-
 export const BURROW_ADVENTURE_BANNERS = {
   'spring-day': require('../../assets/burrow-webp/adventure-page/banner/spring-day.webp'),
   'spring-night': require('../../assets/burrow-webp/adventure-page/banner/spring-night.webp'),
@@ -47,6 +45,10 @@ export const BURROW_ADVENTURE_BANNERS = {
 } as const;
 
 export const BURROW_QUEST_ICONS = {
+  send_meme: BURROW_ROOM_ICONS.surprise_room,
+  send_doodle: BURROW_ROOM_ICONS.doodle_room,
+  memories_pages_written: BURROW_ROOM_ICONS.memories_room,
+  dates_done: BURROW_ROOM_ICONS.date_ideas,
   write_adventure_record: require('../../assets/burrow-webp/quests page icons/daily quests-adventure.webp'),
   send_affection: require('../../assets/burrow-webp/quests page icons/daily quests-affection.webp'),
   feed_partner_bunny: require('../../assets/burrow-webp/quests page icons/daily quests-feed bunny.webp'),

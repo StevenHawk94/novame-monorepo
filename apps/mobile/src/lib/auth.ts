@@ -28,23 +28,6 @@ export type SignOutResult = {
   error: AuthError | null;
 };
 
-/**
- * Confirms an email-change 6-digit code (Connect Account flow: an anonymous
- * user attaches an email via updateUser({email}), Supabase mails the code,
- * this verifies it and completes the binding).
- */
-async function verifyEmailChangeOtp(
-  email: string,
-  token: string,
-): Promise<{ ok: boolean; error?: string }> {
-  const { error } = await supabase.auth.verifyOtp({
-    email,
-    token,
-    type: 'email_change',
-  });
-  return error ? { ok: false, error: error.message } : { ok: true };
-}
-
 // ---- session lifecycle ----
 
 /**
@@ -437,124 +420,73 @@ function isAlreadyBoundError(msg?: string, code?: string): boolean {
 }
 
 export type ConnectResult =
-  | { ok: true; mode: 'linked' | 'signedIn' }
+  | { ok: true; mode: 'linked' | 'signedIn'; user: User }
   | { ok: false; cancelled?: boolean; error?: string };
 
-/**
- * Converts an anonymous Apple user without a second Apple prompt.
- *
- * The same native credential is first offered to linkIdentity, preserving the
- * current guest UUID. Only identity_already_exists means the Apple identity is
- * owned by a previous account; in that case the same token signs into that
- * account, intentionally switching to its UUID without reopening Apple UI.
- */
-async function connectAppleProviderOrSignIn(): Promise<ConnectResult> {
-  const credential = await requestAppleIdToken();
-  if (credential.kind === 'cancelled') return { ok: false, cancelled: true };
-  if (credential.kind === 'unsupported') {
-    return { ok: false, error: 'Sign-in is not available on this device.' };
+type AccountBindingScope = {
+  ownerId: string;
+  isCurrent: () => boolean;
+  confirmExisting: () => Promise<boolean>;
+  beginRestore: () => boolean;
+};
+
+async function connectGuestProvider(
+  provider: 'apple' | 'google',
+  scope?: AccountBindingScope,
+): Promise<ConnectResult> {
+  const credential = provider === 'apple' ? await requestAppleIdToken() : await requestGoogleIdToken();
+  if (credential.kind === 'cancelled' || (scope && !scope.isCurrent())) {
+    return { ok: false, cancelled: true };
   }
-  if (credential.kind === 'error') {
-    return { ok: false, error: credential.message };
+  if (credential.kind !== 'success') {
+    return { ok: false, error: credential.kind === 'error' ? credential.message : 'Sign-in is not available on this device.' };
   }
 
-  const { data: linked, error: linkError } = await supabase.auth.linkIdentity({
-    provider: 'apple',
+  // Reuse the native credential, including its nonce/access token, if the
+  // user explicitly chooses to restore an existing account.
+  const credentials = {
+    provider,
     token: credential.token,
-    nonce: credential.nonce,
-  });
+    ...('nonce' in credential ? { nonce: credential.nonce } : { access_token: credential.accessToken }),
+  };
+  const { data: linked, error: linkError } = await supabase.auth.linkIdentity({ ...credentials, token: credential.token });
   if (!linkError && linked.session && linked.user) {
-    return { ok: true, mode: 'linked' };
+    return { ok: true, mode: 'linked', user: linked.user };
   }
   if (!isAlreadyBoundError(linkError?.message, linkError?.code)) {
-    return { ok: false, error: linkError?.message ?? 'Could not link Apple account.' };
+    return { ok: false, error: linkError?.message ?? 'Could not link this account.' };
+  }
+  if (scope && (!scope.isCurrent() || !(await scope.confirmExisting()) || !scope.beginRestore())) {
+    return { ok: false, cancelled: true };
   }
 
-  const { data, error } = await supabase.auth.signInWithIdToken({
-    provider: 'apple',
-    token: credential.token,
-    nonce: credential.nonce,
-  });
+  const { data, error } = await supabase.auth.signInWithIdToken(credentials);
   if (error) return { ok: false, error: error.message };
   if (!data.session || !data.user) {
-    return { ok: false, error: 'Apple sign-in succeeded but no session returned.' };
+    return { ok: false, error: 'Sign-in succeeded but no session returned.' };
   }
-  return { ok: true, mode: 'signedIn' };
+  return { ok: true, mode: 'signedIn', user: data.user };
 }
 
-/**
- * Converts an anonymous Google user with one native account-picker prompt.
- *
- * This deliberately mirrors the Apple path. Native ID-token linking both
- * preserves the current anonymous UUID and avoids exposing Supabase's hosted
- * OAuth callback domain. If the identity belongs to an older Burrow account,
- * the same credential restores that account without a second Google prompt.
- */
-async function connectGoogleProviderOrSignIn(): Promise<ConnectResult> {
-  const credential = await requestGoogleIdToken();
-  if (credential.kind === 'cancelled') return { ok: false, cancelled: true };
-  if (credential.kind === 'unsupported') {
-    return { ok: false, error: 'Google sign-in is not available on this device.' };
-  }
-  if (credential.kind === 'error') {
-    return { ok: false, error: credential.message };
-  }
-
-  const { data: linked, error: linkError } = await supabase.auth.linkIdentity({
-    provider: 'google',
-    token: credential.token,
-    access_token: credential.accessToken,
-  });
-  if (!linkError && linked.session && linked.user) {
-    return { ok: true, mode: 'linked' };
-  }
-  if (!isAlreadyBoundError(linkError?.message, linkError?.code)) {
-    return { ok: false, error: linkError?.message ?? 'Could not link Google account.' };
-  }
-
-  const { data, error } = await supabase.auth.signInWithIdToken({
-    provider: 'google',
-    token: credential.token,
-    access_token: credential.accessToken,
-  });
-  if (error) return { ok: false, error: error.message };
-  if (!data.session || !data.user) {
-    return { ok: false, error: 'Google sign-in succeeded but no session returned.' };
-  }
-  return { ok: true, mode: 'signedIn' };
-}
-
-/**
- * The one-button "Connect" contract (product call 2026-08-07):
- *   1. try to LINK the provider identity to the current (anonymous) user;
- *   2. if the identity already belongs to another account, this is a
- *      returning user \u2014 SIGN IN natively instead, recovering that account
- *      (the freshly-minted empty guest is abandoned, by design).
- */
+/** Binding is scoped to the originating guest. The explicit Sign In page retains its own behavior. */
 export async function connectProviderOrSignIn(
   provider: 'apple' | 'google',
+  scope?: AccountBindingScope,
 ): Promise<ConnectResult> {
-  const signIn = async (): Promise<ConnectResult> => {
-    const res = provider === 'apple' ? await signInWithApple() : await signInWithGoogle();
-    if (res.kind === 'success') return { ok: true, mode: 'signedIn' };
-    if (res.kind === 'cancelled') return { ok: false, cancelled: true };
-    return {
-      ok: false,
-      error: res.kind === 'error' ? res.message : 'Sign-in is not available on this device.',
-    };
-  };
-
-  // The standalone auth route can be opened without a session. Linking only
-  // applies to the guest flow; without an anonymous user this is a normal
-  // passwordless sign-in/sign-up.
   const session = await getCurrentSession();
-  const isAnonymous = (session?.user as { is_anonymous?: boolean } | undefined)?.is_anonymous ?? false;
-  if (!isAnonymous) return signIn();
+  const isAnonymous = session?.user.is_anonymous === true;
+  if (scope && (!scope.isCurrent() || session?.user.id !== scope.ownerId || !isAnonymous)) {
+    return { ok: false, error: 'Could not reconnect to your guest account. Please try again.' };
+  }
+  if (isAnonymous) return connectGuestProvider(provider, scope);
 
-  // Native ID-token linking lets one credential handle both possible outcomes,
-  // so the user never sees a hosted OAuth callback or a second account prompt.
-  if (provider === 'apple') return connectAppleProviderOrSignIn();
-  return connectGoogleProviderOrSignIn();
+  const res = provider === 'apple' ? await signInWithApple() : await signInWithGoogle();
+  if (res.kind === 'success') return { ok: true, mode: 'signedIn', user: res.user };
+  if (res.kind === 'cancelled') return { ok: false, cancelled: true };
+  return {
+    ok: false,
+    error: res.kind === 'error' ? res.message : 'Sign-in is not available on this device.',
+  };
 }
 
 export type PasswordlessEmailMode = 'change' | 'login';
@@ -568,14 +500,23 @@ export type PasswordlessEmailMode = 'change' | 'login';
  */
 export async function sendPasswordlessEmailOtp(
   email: string,
-): Promise<{ ok: boolean; mode?: PasswordlessEmailMode; error?: string }> {
+  scope?: AccountBindingScope,
+): Promise<{ ok: boolean; mode?: PasswordlessEmailMode; error?: string; cancelled?: boolean }> {
   const session = await getCurrentSession();
-  const isAnonymous = (session?.user as { is_anonymous?: boolean } | undefined)?.is_anonymous ?? false;
+  const isAnonymous = session?.user.is_anonymous === true;
+  if (scope && (!scope.isCurrent() || session?.user.id !== scope.ownerId || !isAnonymous)) {
+    return { ok: false, error: 'Could not reconnect to your guest account. Please try again.' };
+  }
 
   if (isAnonymous) {
     const { error } = await supabase.auth.updateUser({ email });
     if (!error) return { ok: true, mode: 'change' };
-    if (!isAlreadyBoundError(error.message, error.code)) return { ok: false, error: error.message };
+    if (error.code !== 'email_exists' && !isAlreadyBoundError(error.message, error.code)) {
+      return { ok: false, error: error.message };
+    }
+    if (scope && (!scope.isCurrent() || !(await scope.confirmExisting()) || !scope.isCurrent())) {
+      return { ok: false, cancelled: true };
+    }
     const login = await sendLoginEmailOtp(email);
     return login.ok
       ? { ok: true, mode: 'login' }
@@ -595,10 +536,17 @@ export async function verifyPasswordlessEmailOtp(
   email: string,
   token: string,
   mode: PasswordlessEmailMode,
-): Promise<{ ok: boolean; error?: string }> {
-  return mode === 'change'
-    ? verifyEmailChangeOtp(email, token)
-    : verifyLoginEmailOtp(email, token);
+  scope?: AccountBindingScope,
+): Promise<{ ok: boolean; error?: string; user?: User; cancelled?: boolean }> {
+  if (scope && (!scope.isCurrent() || (mode === 'login' && !scope.beginRestore()))) {
+    return { ok: false, cancelled: true };
+  }
+  const { data, error } = await supabase.auth.verifyOtp({
+    email,
+    token,
+    type: mode === 'change' ? 'email_change' : 'email',
+  });
+  return error ? { ok: false, error: error.message } : { ok: true, user: data.user ?? data.session?.user };
 }
 
 export async function resendPasswordlessEmailOtp(
@@ -616,14 +564,5 @@ async function sendLoginEmailOtp(email: string): Promise<{ ok: boolean; error?: 
     email,
     options: { shouldCreateUser: false },
   });
-  return error ? { ok: false, error: error.message } : { ok: true };
-}
-
-/** Confirms a login code (verifyOtp type email) \u2014 restores the old account. */
-async function verifyLoginEmailOtp(
-  email: string,
-  token: string,
-): Promise<{ ok: boolean; error?: string }> {
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: 'email' });
   return error ? { ok: false, error: error.message } : { ok: true };
 }

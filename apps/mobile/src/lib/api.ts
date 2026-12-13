@@ -1,6 +1,6 @@
 import { ApiClient } from '@novame/api-client';
 import { supabase } from './supabase';
-import {BUNDLED_SHOP_RELEASE} from './generated/shop-catalog-version';
+import {SHOP_REQUEST_RELEASE} from './generated/shop-catalog-version';
 import {sessionEpoch,sessionUserId} from './session-lifecycle';
 
 /**
@@ -27,7 +27,7 @@ if (!apiBaseUrl) {
 
 export const apiClient = new ApiClient({
   baseUrl: apiBaseUrl,
-  headers: {'X-Burrow-Catalog':BUNDLED_SHOP_RELEASE,'X-Burrow-Rooms':'personal-v2','X-Burrow-Journal':'2','X-Burrow-Economy':'1','X-Burrow-Bunny':'1','X-Burrow-Adventure':'5','X-Burrow-Care':'2'},
+  headers: {'X-Burrow-Quests':'2','X-Burrow-Limited-Shop':'1','X-Burrow-Limited-Shop-Art':'2','X-Burrow-Catalog':SHOP_REQUEST_RELEASE,'X-Burrow-Rooms':'personal-v2','X-Burrow-Journal':'2','X-Burrow-Economy':'1','X-Burrow-Bunny':'1','X-Burrow-Adventure':'5','X-Burrow-Care':'2'},
   getRequestContext:()=>({key:`${sessionEpoch()}:${sessionUserId()??''}`,actorId:sessionUserId()??undefined}),
   getToken: async () => {
     const owner=sessionUserId(),epoch=sessionEpoch();

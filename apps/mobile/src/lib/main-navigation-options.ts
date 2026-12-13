@@ -9,7 +9,10 @@ type NativeStackNavigationOptions = Exclude<NonNullable<ComponentProps<typeof St
  * stay transparent for every ordinary horizontal route, including dynamic ones. */
 export const mainCardContentStyle=(backgroundColor:string)=>({backgroundColor:Platform.OS==='android'?'transparent':backgroundColor});
 
-/** One transition owner per layer. Never put a native pan around the tab compositor. */
+/** Ordinary horizontal routes inherit this policy, including nested stacks.
+ * The pinned react-native-screens patch gives slide_from_right a stationary
+ * underlay on both platforms. Native edge swipes must use that same animator.
+ * Retained tabs own their own motion and never receive a second native pan. */
 export const MAIN_CARD_OPTIONS: NativeStackNavigationOptions = {
   headerShown: false,
   presentation: Platform.OS==='android'?'transparentModal':'card',

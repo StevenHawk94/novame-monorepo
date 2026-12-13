@@ -42,7 +42,7 @@ test('already-cared status is a cream centered card with exact copy and a brown 
 test('partner care status names the actual room owner instead of saying Your',()=>{
  const model=load('apps/mobile/src/lib/burrow-care-cooldown.ts');
  assert.equal(model.careCooldownMessage('food','  Irina  '),"Irina's bunny is full and happy.");
- assert.equal(model.careCooldownMessage('water','Irina'),"Irina's flower is fresh and growing.");
+ assert.equal(model.careCooldownMessage('water','Irina'),"Irina's flower is nourished and growing!");
 });
 
 function careHarness(kind,options={}) {
@@ -75,7 +75,7 @@ function careHarness(kind,options={}) {
         start(done) { id = timer.globals.setTimeout(done, options.duration); },
         stop() { timer.globals.clearTimeout(id); },
       }; } } },
-    'expo-router': { useFocusEffect(callback) { h.react.useEffect(() => {
+    '@react-navigation/native': { useFocusEffect(callback) { h.react.useEffect(() => {
       const entry = { callback, cleanup: callback() }; focusEffects.add(entry);
       return () => { entry.cleanup?.(); focusEffects.delete(entry); };
     }, [callback]); } },
@@ -244,26 +244,35 @@ test('rendered water clip plane follows actual layout and no fixed floor-height 
   h.unmount();
 });
 
-function screenHarness(kind,{localized=false}={}) {
+function screenHarness(kind,{appearance,localized=false,screen={width:390,height:844},insets={top:0,bottom:0},platform='ios'}={}) {
   const h = hooks(), save = deferred(), marks = [], alerts = [], navigation = [], targets = [], timer = clock(),toyRatings=[];
   let requests = 0, coolingDown = false, epoch = 1, rejectedCode='network_error',reserves=0,diskFails=false,synchronousProjection=()=>{};
+  let focused=true;
   const params = { kind };
   let data = { profile: { id: 'me' },serverNow:new Date(timer.globals.Date.now()).toISOString(), roomPhotos: [], localDate: '2026-10-07', toyId: 'default',vase:{stable_id:'vase-1'} };
   const art = { bounds: [0, 0, 600, 600], width: 600, height: 600, source: 1 };
   const Screen = load('apps/mobile/app/(main)/room-interaction.tsx', {
     ...require('./rating-test-mocks.cjs'),
+    '@react-navigation/native':{useIsFocused:()=>focused},
+    ...(appearance && {'@/lib/plushie-appearance':appearance}),
     '@/lib/use-page-back-gesture':{usePageBackGesture:()=>{}},
     '@/lib/use-page-entry-settled':{usePageEntrySettled:()=>true},
+    '@/lib/burrow-home-layout':load('apps/mobile/src/lib/burrow-home-layout.ts'),
     '@/lib/toy-interaction-records':{recordToyInteraction(){},flushToyInteractions(){}},
     react: h.react, 'react/jsx-runtime': { jsx, jsxs: jsx },
-    'react-native': { ...native, ActivityIndicator: 'ActivityIndicator', KeyboardAvoidingView: 'KeyboardAvoidingView',
+    'react-native': { ...native, useWindowDimensions: () => screen, ActivityIndicator: 'ActivityIndicator', KeyboardAvoidingView: 'KeyboardAvoidingView',
       TextInput: 'TextInput', Modal: 'Modal', Alert: { alert: (...args) => alerts.push(args) },
-      Keyboard: {}, Platform: { OS: 'ios' }, TurboModuleRegistry: { get: () => localized?{}:null } },
+      Keyboard: {}, Platform: { OS: platform }, TurboModuleRegistry: { get: () => localized?{}:null } },
     'expo-router': { Stack:{Screen:'ScreenOptions'},router: { canGoBack:()=>true, back() {navigation.push('back');}, push: path => navigation.push(path) }, useLocalSearchParams: () => params },
     '@expo/vector-icons': { Feather: 'Feather' },
-    'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 0, bottom: 0 }) },
-    '@/lib/burrow-art-assets': { BURROW_ART: { couple_dolls: [art], vases: [art] }, burrowArtForItem: (item,category) => category==='vases'&&item?{...art,source:item.stable_id}:null },
-    '@/lib/burrow-presentation': { roomSlots: () => ({ couple_doll: { stable_id: data.toyId },wallpaper:data.wallpaper,vase:data.vase,dresser_plant:{stable_id:'kettle-not-a-flower'} }) },
+    'react-native-safe-area-context': { useSafeAreaInsets: () => insets },
+    '@/lib/burrow-art-assets': { BURROW_ART: { couple_dolls: [art], vases: [art] }, burrowArtForItem: (item,category) =>
+      ['vases','flower_vases'].includes(category)&&item?{...art,source:item.stable_id}:null },
+    '@/lib/burrow-presentation': { roomSlots: (_snapshot,owner) => ({
+      couple_doll: { stable_id: data.toyId },wallpaper:data.wallpaper??{stable_id:`${owner}-paper`},vase:data.vase,
+      table:{stable_id:`${owner}-table`},rug:{stable_id:`${owner}-rug`},
+      flower_vase:{stable_id:`${owner}-vase`},dresser_plant:{stable_id:'kettle-not-a-flower'},
+    }) },
     '@/lib/app-major-update-api': {enqueueRoomCare:(_data,...args)=>{if(diskFails)throw Error('intent_not_saved');requests++;targets.push(args);synchronousProjection();}},
     '@/lib/room-care-model':{...load('apps/mobile/src/lib/room-care-model.ts'),currentRoomCare:()=>({version:2})},
     ...require('./burrow-attention-test-mocks.cjs'),
@@ -273,7 +282,7 @@ function screenHarness(kind,{localized=false}={}) {
     '@/lib/burrow-care-cooldown': { careCoolingDown: () => coolingDown,
       careEntryMessage:()=> 'Care is syncing. Please try again shortly.',
       beginCareSubmission:()=>{reserves++;return()=>reserves--;},
-      careCooldownMessage: which => which === 'food' ? 'Your bunny is happy now.' : 'Your flower is happy now.',
+      careCooldownMessage: load('apps/mobile/src/lib/burrow-care-cooldown.ts').careCooldownMessage,
       markCareCompleted: (...args) => marks.push(args) },
     '@/lib/room-photo-errors': { TOY_PHOTO_DAILY_LIMIT_TITLE: 'Daily limit', TOY_PHOTO_DAILY_LIMIT_MESSAGE: 'Try tomorrow' },
     '@/lib/burrow-toy-photos': load('apps/mobile/src/lib/burrow-toy-photos.ts'),
@@ -282,9 +291,11 @@ function screenHarness(kind,{localized=false}={}) {
     '@/components/burrow/care-quest-celebration': { CareQuestCelebration: 'CarePopup' },
     '@/components/burrow/care-status-dialog': { CareStatusDialog: 'CareStatus' },
     '@/components/burrow/interactive-doll': { InteractiveDoll: 'Doll' },
-    '@/components/burrow/localized-toy': { LocalizedToy: 'LocalizedToy' },
+    '@/components/burrow/optional-localized-toy': { localizedToyModule:()=>localized?{LocalizedToy:'LocalizedToy'}:undefined },
+    '@/components/main/reflect-celebration': { ReflectCelebration:'Confetti' },
     '@/components/burrow/doll-photo-preview': { DollPhotoPreview: 'PhotoPreview' },
     '@/components/burrow/room-photo': {RoomPhotoEditor:'PhotoEditor'},
+    '@/components/burrow/touch-note-inbox':{MissedNote:'MissedNote'},
     '@/components/burrow/touch-note-entry': {TouchNoteEntry:'TouchNoteEntry'},
     '@/components/burrow/plushie-room-background': {PlushieRoomBackground:'PlushieRoomBackground'},
     '@/lib/burrow-text-drafts': { readBurrowTextDraft: () => null },
@@ -292,7 +303,7 @@ function screenHarness(kind,{localized=false}={}) {
   }, timer.globals);
   const render = () => h.render(Screen.default);
   render(); render();
-  return { render, save, marks, alerts, navigation, targets, timer, params, art,toyRatings, get data(){return data;}, requests: () => requests,
+  return { render, save, marks, alerts, navigation, targets, timer, params, art,toyRatings,setFocused(value){focused=value;}, get data(){return data;}, requests: () => requests,
     replaceVase(id){data={...data,vase:{stable_id:id}};},
     replaceToy(id){data={...data,toyId:id};},
     replaceWallpaper(id){data={...data,wallpaper:{stable_id:id}};},
@@ -354,21 +365,46 @@ test('returning from a hidden purchased-Plushie page cannot retain a zero-height
  let all=nodes(h.render()),stage=all.find(n=>n.props?.testID==='plushie-play-area');
  stage.props.onLayout?.({nativeEvent:{layout:{height:0,y:0}}});
  const page=all.find(n=>Array.isArray(n.props?.children)&&n.props.children.includes(stage));
- page.props.onLayout({nativeEvent:{layout:{height:0}}});
+ assert.equal(page.props.onLayout,undefined,'hidden page measurements are no longer an input');
  h.replaceToy('new-purchased-toy');all=nodes(h.render());
  const preview=all.find(n=>n.type==='PhotoPreview');assert.ok(preview.props.style.width>=270,'zero hidden layout must not size the visible toy');
- const bg=all.find(n=>n.type==='PlushieRoomBackground');assert.ok(bg.props.floorY>200,'floor must not cover the whole wall');
+ const bg=all.find(n=>n.type==='PlushieRoomBackground');assert.equal(bg.props.height,844,'hidden layout cannot shrink the background viewport');
  h.unmount();
 });
 
-test('Plushie backdrop follows the active room wallpaper and preserves the approved play-page floor seam independent of child layout',()=>{
- const h=screenHarness('toy');h.replaceWallpaper('paper-A');h.data.roomPhotos=[{id:'face',ownerId:'me',kind:'doll',toyId:'default'}];
- let all=nodes(h.render());let bg=all.find(n=>n.type==='PlushieRoomBackground');assert.equal(bg.props.wallpaper.stable_id,'paper-A');
- const stage=all.find(n=>n.props?.testID==='plushie-play-area');stage.props.onLayout?.({nativeEvent:{layout:{height:540,y:70}}});
- bg=all.find(n=>n.type==='PlushieRoomBackground');
- assert.ok(Math.abs(bg.props.floorY-(844-68)*.56)<1e-8);
- h.replaceWallpaper('paper-B');all=nodes(h.render());assert.equal(all.find(n=>n.type==='PlushieRoomBackground').props.wallpaper.stable_id,'paper-B');
- h.unmount();
+for(const [label,partner,localized] of [['Own Skia',false,true],['Own native',false,false],['Partner',true,false]])test(`${label} Plushie keeps its background and framing through photo save, confirmation and rollback`,()=>{
+ for(const [screen,insets] of [[{width:320,height:568},{top:20,bottom:0}],[{width:390,height:844},{top:47,bottom:34}]]){
+  const h=screenHarness('toy',{localized,screen,insets});h.replaceWallpaper('paper-A');
+  h.data.partner={id:'partner',display_name:'Alex'};
+  Object.assign(h.art,{width:512,height:768,surfaceAnchor:[256,672],bounds:[40,184,470,738]});
+  const ownerId=partner?'partner':'me';
+  if(partner)Object.assign(h.params,{ownerId,actorId:'me'});
+  h.data.roomPhotos=[{id:'other-face',ownerId,kind:'doll',toyId:'default'}];
+  const background=tree=>tree.find(n=>n.type==='PlushieRoomBackground');
+  const framing=tree=>{
+   const stage=tree.find(n=>n.props?.testID==='plushie-play-area');
+   const toy=tree.find(n=>['PhotoPreview','LocalizedToy','Doll'].includes(n.type));
+   assert.equal(stage.props.pointerEvents,'box-none','the empty stage cannot block the photo button beneath it');
+   return {stage:stage.props.style,art:toy.props.artStyle,size:toy.props.size??toy.props.style.width};
+  };
+  let all=nodes(h.render());const room=background(all).props, before=framing(all);
+  assert.equal(room.wallpaper.stable_id,'paper-A');
+  h.replaceToy('empty');all=nodes(h.render());
+  assert.ok(all.some(n=>n.props?.label==='Add Photo'));
+  assert.deepEqual(background(all).props,room);
+  assert.deepEqual(framing(all),before);
+  for(const id of ['local-plushie-photo','confirmed-photo',null]){
+   h.data.roomPhotos=id?[{id,ownerId,kind:'doll',toyId:'empty'}]:[];
+   all=nodes(h.render());
+   assert.equal(all.some(n=>n.props?.label==='Add Photo'),!id);
+   assert.deepEqual(background(all).props,room);
+   assert.deepEqual(framing(all),before);
+  }
+  h.replaceWallpaper('paper-B');all=nodes(h.render());
+  assert.equal(background(all).props.wallpaper.stable_id,'paper-B');
+  assert.deepEqual(framing(all),before);
+  h.unmount();
+ }
 });
 test('Plushie creation and play use the brown/white header, soft copy, yellow photo action and correct room perspective',()=>{
  for(const partner of [false,true]){
@@ -396,10 +432,14 @@ test('own watering and partner fertilizer use their distinct reference artwork, 
     const h=screenHarness('water');
     if(partner){h.data.partner={id:'partner',display_name:'Irina'};Object.assign(h.params,{ownerId:'partner',actorId:'me'});h.render();h.render();}
     assert.equal(nodes(h.render()).find(node=>node.type==='Garden').props.action,partner?'fertilizer':'water');
-    assert.equal(nodes(h.render()).find(node=>node.type==='Garden').props.flower.source,'vase-1');
+    const initial=nodes(h.render()).find(node=>node.type==='Garden').props.arrangement;
+    assert.equal(initial.flower.source,'vase-1');
+    assert.equal(initial.vase.source,partner?'partner-vase':'me-vase');
     h.replaceVase('replacement-flower');
     assert.equal(nodes(h.render()).find(node=>node.type==='Garden').props.action,partner?'fertilizer':'water');
-    assert.equal(nodes(h.render()).find(node=>node.type==='Garden').props.flower.source,'replacement-flower','equipped flower updates without resetting the action');
+    const updated=nodes(h.render()).find(node=>node.type==='Garden').props.arrangement;
+    assert.equal(updated.flower.source,'replacement-flower','equipped flower updates without resetting the action');
+    assert.equal(updated.vase.source,initial.vase.source);
     assert.ok(nodes(h.render()).some(node=>node.props?.children===(partner?"Fertilize Irina's flower":'Water your flower')));
     h.unmount();
   }
@@ -411,23 +451,29 @@ test('care headings distinguish my room from the partner target and use the part
     h.data.partner={id:'partner',display_name:'  Alex  '};
     if(partner)Object.assign(h.params,{ownerId:'partner',actorId:'me'});
     h.render();h.render();
-    const expected=kind==='food'?(partner?"Feed Alex's bunny some greens":'Feed your bunny'):(partner?"Fertilize Alex's flower":'Water your flower');
+    const expected=kind==='food'?(partner?"Feed Alex's bunny":'Feed your bunny'):(partner?"Fertilize Alex's flower":'Water your flower');
     assert.ok(nodes(h.render()).some(node=>node.props?.children===expected));
     h.unmount();
   }
 });
 
 test('Plushie menu offers Collection separately from Change Photo, including after daily photo quota', () => {
-  const h = screenHarness('toy');
+  const h = screenHarness('toy',{appearance:{
+    plushieSkinEnabled:()=>true,usePlushieSkinTone:()=>null,
+    useLivePlushieCostume:()=>undefined,usePlushieAppearance:asset=>asset,
+  }});
   const press = label => {
     const node = nodes(h.render()).find(node => node.props?.accessibilityLabel === label);
     assert.ok(node, label); node.props.onPress();
   };
-  press('Plushie menu'); press('Plushies Collection');
+  press('Plushie menu');
+  const actions=['Plushies Collection','Change Photo','Skin tone'];
+  assert.deepEqual(nodes(h.render()).map(node=>node.props?.accessibilityLabel).filter(label=>actions.includes(label)),actions);
+  press('Plushies Collection');
   assert.deepEqual(h.navigation, ['/(main)/toy-collection']);
   assert.equal(nodes(h.render()).some(node => node.props?.accessibilityLabel === 'Change Photo'), false);
   press('Plushie menu'); press('Change Photo');
-  assert.equal(nodes(h.render()).find(node => node.type === 'Modal').props.visible, true);
+  assert.equal(nodes(h.render()).find(node => node.type === 'ScreenOverlay').props.visible, true);
   h.data.dollPhotoChangesUsed = ['default'];
   press('Plushie menu'); press('Change Photo');
   assert.deepEqual(h.alerts, [['Daily limit', 'Try tomorrow']]);
@@ -444,34 +490,63 @@ test('Toy interaction keeps one original-canvas scale, without per-costume width
  h.unmount();
 });
 
-test('Plushie stage fills the space between copy and footer, clamps on small screens, and does not set native screen status-bar options',()=>{
+test('Plushie preserves the approved play placement and separates the photo footer from the stage',()=>{
  const h=screenHarness('toy');
- const all=()=>nodes(h.render());
- assert.equal(all().some(n=>n.type==='ScreenOptions'),false);
- const initial=all(),area=initial.find(n=>n.props?.testID==='plushie-play-area');
- const style=Object.assign({},...area.props.style.filter(Boolean));
- assert.equal(style.flexGrow,1);assert.equal(style.minHeight,0);
- const page=initial.find(n=>Array.isArray(n.props?.children)&&n.props.children.includes(area));
- page.props.onLayout({nativeEvent:{layout:{height:530}}});
- let doll=all().find(n=>n.type==='PhotoPreview');assert.ok(doll,'empty toys use a static camera preview');
- assert.ok(doll.props.style.height<=400);
+ let tree=nodes(h.render());
+ const stage=tree.find(n=>n.props?.testID==='plushie-play-area');
+ const style=Object.assign({},...stage.props.style);
+ const body=844-68,size=Math.min(390*.94,body*.43,420);
+ assert.equal(style.position,'absolute');assert.equal(style.top,body*.27);
+ assert.equal(style.left,(390-size)/2);assert.equal(style.width,size);
+ const copy=tree.find(n=>n.props?.children==='Add your babe’s face and give them a squeeze.');
+ assert.equal(copy.props.style.at(-1).marginTop,'auto');
+ assert.equal(tree.some(n=>n.type==='ScreenOptions'),false);
  h.data.roomPhotos=[{id:'face',ownerId:'me',kind:'doll',toyId:'default'}];
- doll=all().find(n=>n.type==='Doll');assert.equal(doll.props.showActions,true);
- assert.equal(doll.props.style.height,Math.min(390*.94,(844-68)*.43,420),'approved play-page size does not inherit the creation stage height');
- assert.equal(doll.props.containerStyle.height,(844-68)*.73);
+ tree=nodes(h.render());
+ const doll=tree.find(n=>n.type==='Doll');
+ assert.equal(doll.props.showActions,true);assert.equal(doll.props.style.height,size);
+ assert.equal(doll.props.containerStyle.height,body*.73);
+ assert.ok(Math.abs(style.top+doll.props.actionsStyle.top-(body-102))<1e-8);
  h.unmount();
 });
 
+for(const localized of [true,false])test(`Android Plushie anchors visible feet to the floor and keeps ${localized?'Skia':'fallback'} controls in the bottom safe area`,()=>{
+ const home=load('apps/mobile/src/lib/burrow-home-layout.ts');
+ for(const [width,height,top,bottom] of [[360,760,24,24],[384,832,28,0],[320,568,24,48]]){
+  const h=screenHarness('toy',{platform:'android',localized,screen:{width,height},insets:{top,bottom}});
+  Object.assign(h.art,{width:512,height:768,surfaceAnchor:[256,672],bounds:[40,280,470,730]});
+  const current=()=>nodes(h.render());
+  const stage=tree=>Object.assign({},...tree.find(n=>n.props?.testID==='plushie-play-area').props.style);
+  const preview=current(),empty=stage(preview);
+  h.data.roomPhotos=[{id:'face',ownerId:'me',kind:'doll',toyId:'default'}];
+  const play=current(),layout=stage(play),toy=play.find(n=>n.type===(localized?'LocalizedToy':'Doll'));
+  assert.deepEqual(layout,empty);assert.equal(layout.top,undefined);assert.equal(layout.bottom,0);
+  assert.equal(layout.width,width);assert.equal(toy.props.actionsStyle.bottom,24);
+  assert.equal(toy.props.actionsStyle.left,28);assert.equal(toy.props.actionsStyle.width,width-56);
+  const art=toy.props.artStyle,feet=art.top+h.art.bounds[3]*art.height/h.art.height;
+  const floorDepth=home.homeBackgroundLayout().floor.height*home.homeArtLayout(width,height,0).scale;
+  assert.ok(bottom+layout.height-feet<=floorDepth*.72,'visible feet sit into the floor area');
+  assert.ok(layout.height-feet>24+54+12,'there is room between the toy and the button row');
+  assert.equal(JSON.stringify(art),JSON.stringify(preview.find(n=>n.type==='PhotoPreview').props.artStyle));
+  h.unmount();
+ }
+});
 
 for (const kind of ['food', 'water']) for (const partner of [false,true]) {
   test(`${kind}: ${partner?'partner':'own'} room Done exits immediately while save continues after unmount`, async () => {
     const h = screenHarness(kind);
     if(partner){h.data.partner={id:'partner',display_name:'Irina'};Object.assign(h.params,{ownerId:'partner',actorId:'me'});h.render();h.render();}
+    const owner=partner?'partner':'me',entry=nodes(h.render()),garden=entry.find(node=>node.type==='Garden');
+    const bg=entry.find(node=>node.type==='PlushieRoomBackground').props;
+    assert.ok(bg.width>0 && bg.height>bg.topInset);
+    assert.equal(bg.wallpaper.stable_id,`${owner}-paper`);
+    assert.equal(garden.props.table.stable_id,`${owner}-table`);
+    assert.equal(garden.props.rug.stable_id,`${owner}-rug`);
     h.finish(); h.finish();
     const popup = nodes(h.render()).find(node => node.type === 'CarePopup' && node.props.visible !== false);
     assert.ok(popup); assert.equal(popup.props.title, kind === 'food' ? 'Yum!' : 'Ahh!');
-    assert.equal(popup.props.message,`${partner?"Irina's":'Your'} ${kind==='food'?'bunny is full and happy.':'flower is fresh and growing.'}`);
-    assert.equal(popup.props.icon,kind==='water'?'heart':undefined,'watering alone switches to a heart; feeding keeps its existing icon');
+    assert.equal(popup.props.message,`${partner?"Irina's":'Your'} ${kind==='food'?'bunny is full and happy.':partner?'flower is nourished and growing!':'flower is fresh and growing.'}`);
+    assert.equal(popup.props.icon,'heart');
     assert.equal(h.requests(), 1); assert.equal(h.marks.length, 0);
     popup.props.onClose();popup.props.onClose();
     assert.deepEqual(h.navigation,['back']);
@@ -492,10 +567,10 @@ test('watering completion shares the feeding card layout, with the requested hea
    'react-native':{...native,...require('./motion-test-utils.cjs').careConfettiHarness(),AppState:{addEventListener:()=>({remove(){}})},BackHandler:{addEventListener:(_name,fn)=>{back.push(fn);return{remove:()=>removed++};}}},
    'react-native-reanimated':{...require('./motion-test-utils.cjs').motionHarness(h).reanimated,withSpring:value=>value},
   });
-  const tree=nodes(h.render(()=>CareQuestCelebration({title,message,icon:kind==='water'?'heart':undefined,onClose:()=>closed++})));
-  assert.equal(tree.find(n=>n.props?.children===(kind==='water'?'❤️':'🎉')).props.style.fontSize,48);
+  const tree=nodes(h.render(()=>CareQuestCelebration({title,message,icon:'heart',onClose:()=>closed++})));
+  assert.equal(tree.find(n=>n.props?.children==='♥︎').props.style.color,'#F18CB1');
   const heading=tree.find(n=>n.props?.children===title),body=tree.find(n=>n.props?.children===message);
-  assert.equal(heading.props.style.fontSize,22);assert.equal(body.props.style.fontSize,15);
+  assert.equal(heading.props.style.fontSize,19);assert.equal(body.props.style.fontSize,14);
   assert.equal(heading.props.style.textAlign,'center');assert.equal(body.props.style.textAlign,'center');
   tree.find(n=>n.type==='Pressable').props.onPress();assert.equal(closed,1);
   assert.equal(back[0](),true);assert.equal(closed,2);h.unmount();assert.equal(removed,1);
@@ -610,9 +685,24 @@ test('partner toy shares camera/upload flow but exposes no play, deformation or 
   preview.props.onEditPhoto();
   const label=source==='camera'?'Take Photo':'Upload Photo';
   const pick=nodes(h.render()).find(n=>n.type==='Pressable'&&nodes(n.props.children).some(child=>child.props?.children===label));assert.ok(pick,label);
-  pick.props.onPress();h.timer.advance(320);
+  pick.props.onPress();
   const editor=nodes(h.render()).find(n=>n.type==='PhotoEditor');assert.equal(editor.props.ownerId,'partner');assert.equal(editor.props.initialSource,source);
   h.params.pairVersion='old';h.render();h.render();assert.equal(nodes(h.render()).some(n=>n.type==='PhotoEditor'),false);
   assert.equal(h.requests(),0);h.unmount();
  }
+});
+
+test('leaving the Plushie route releases its photo surface and returning cannot reopen its camera',()=>{
+  const h=screenHarness('toy');
+  const tapLabel=text=>nodes(h.render()).find(n=>n.props?.accessibilityLabel===text).props.onPress();
+  tapLabel('Plushie menu');tapLabel('Change Photo');
+  const menu=nodes(h.render()).find(n=>n.type==='ScreenOverlay');
+  assert.equal(menu.props.visible,true);assert.equal(menu.props.withinScreen,true);
+  nodes(menu).find(n=>n.type==='Pressable'&&nodes(n.props.children).some(c=>c.props?.children==='Take Photo')).props.onPress();
+  assert.ok(nodes(h.render()).some(n=>n.type==='PhotoEditor'));
+  h.setFocused(false);
+  assert.equal(nodes(h.render()).some(n=>n.type==='PhotoEditor'),false);
+  h.timer.advance(1000);h.setFocused(true);
+  assert.equal(nodes(h.render()).some(n=>n.type==='PhotoEditor'||n.type==='ScreenOverlay'&&n.props.visible),false);
+  h.unmount();
 });

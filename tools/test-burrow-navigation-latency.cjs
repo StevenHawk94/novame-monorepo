@@ -15,17 +15,18 @@ test('native preloading excludes guarded records, reward settlements and command
   for(const source of ['adventure','affection','shop','memories_room','game_room'])assert.equal(model.burrowPreloadDestinations(d,source).length,0);
 });
 test('native route identities cannot merge different rooms, parameters or task navigation',()=>{
-  const ids=['affection','adventure','memories_room'].map(section=>model.burrowDestinationId({params:{section}}));
+  const ids=['affection','adventure','memories_room'].map(section=>model.burrowDestinationId('burrow-detail',{section}));
   assert.equal(new Set(ids).size,3);assert.ok(ids.every(Boolean));
-  for(const params of [{section:'game_room'},{section:'adventure',adventureFade:'1'},
+  for(const params of [{},{section:'game_room'},{section:'adventure',adventureFade:'1'},
     {section:'memories_room',journalPage:'page'},{section:'affection',inbox:'1'}])
-    assert.equal(model.burrowDestinationId({params}),undefined);
+    assert.equal(model.burrowDestinationId('burrow-detail',params),undefined);
 });
 test('real native StackRouter reuses the prepared room and pops to the identical source',()=>{
   const {createRequire}=require('node:module'),path=require('node:path');
   const native=createRequire(require.resolve('@react-navigation/native/package.json',{paths:[path.resolve('apps/mobile')]}));
   const {StackRouter}=native('@react-navigation/routers');
-  const options={routeNames:['tabs','burrow-detail'],routeParamList:{},routeGetIdList:{'burrow-detail':model.burrowDestinationId}};
+  // Expo Router adapts the screen's singular callback to the native router.
+  const options={routeNames:['tabs','burrow-detail'],routeParamList:{},routeGetIdList:{'burrow-detail':({params})=>model.burrowDestinationId('burrow-detail',params??{})}};
   const router=StackRouter({initialRouteName:'tabs'});let state=router.getInitialState(options);const source=state.routes[0];
   for(const section of ['affection','adventure','memories_room'])state=router.getStateForAction(state,{type:'PRELOAD',payload:{name:'burrow-detail',params:{section}}},options);
   assert.equal(state.preloadedRoutes.length,3);const prepared=state.preloadedRoutes.find(r=>r.params.section==='affection');

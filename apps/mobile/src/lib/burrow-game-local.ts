@@ -7,7 +7,7 @@ import { sessionUserId, subscribeSessionIdentity } from './session-lifecycle';
 import { getBurrowSnapshot, refreshBurrow } from './burrow-store';
 import { gameOverview, gameSession, startGame, submitGame, unlockGame, viewGameResult, type GameOverview, type GameSession, type GameSummary } from './burrow-game-room-api';
 import { localGameSession } from './burrow-game-room-content';
-import { cacheGameOverview, cacheGameSession, getCachedGameOverview, getCachedGameSession } from './burrow-game-room-cache';
+import { cacheGameOverview, cacheGameSession, discardDraftGameSession, getCachedGameOverview, getCachedGameSession } from './burrow-game-room-cache';
 import { captureQuestFact, questProgress } from './quest-progress-store';
 import type { QuestIntent } from './quest-progress-model';
 import { burrowEconomicDay } from './burrow-local-day';
@@ -63,8 +63,50 @@ export function readLocalGame(id: string, scope: string) {
   load();return jobs.find(j=>j.scope===scope&&j.owner===sessionUserId()
     &&(j.id===id||j.sessionId===id||j.session.id===id||'local:'+j.id===id));
 }
+function independentDraft(job: LocalGame) {
+  return (!job.sessionId || job.sessionId.startsWith('local:')) && !job.submitted && !job.confirmed &&
+    !job.session.completedAt && job.session.id.startsWith('local:');
+}
+function partnerFinished(session: GameSession) {
+  return !session.completedAt && session.partnerOwnCount === 6 && session.partnerGuessCount === 6;
+}
+function invitationClosed(id: string, gameId: string, overview: GameOverview | null, scope: string) {
+  const last = overview?.lastRounds?.[gameId];
+  return getCachedGameSession(id, scope)?.completedAt || (last?.id === id && last.completedAt) ||
+    overview?.sessions.some(s => s.id === id && s.completedAt);
+}
+function preparedInvitation(gameId: string, overview: GameOverview | null, scope: string) {
+  const bound = jobs.find(j => j.scope === scope && isRoundId(j.session.id) && j.session.gameId === gameId && partnerFinished(j.session));
+  if (bound && !invitationClosed(bound.session.id, gameId, overview, scope)) return bound.session;
+  const row = overview?.sessions.find(s => s.gameId === gameId && !s.completedAt &&
+    s.partnerOwnCount === 6 && s.partnerGuessCount === 6);
+  if (!row || !isRoundId(row.id) || invitationClosed(row.id, gameId, overview, scope)) return;
+  const session = readLocalGame(row.id, scope)?.session ?? getCachedGameSession(row.id, scope);
+  if (session?.id === row.id && session.gameId === gameId && partnerFinished(session)) return session;
+}
+/** Rebind the journal only after the invitation is openable. Preserve the
+ * original zero-price unlock intent and any answers already made in the invitation. */
+function adoptGameInvitation(remote: GameSession, scope: string) {
+  if (!partnerFinished(remote) || !isRoundId(remote.id) || context()?.scope !== scope) return;
+  const drafts = jobs.filter(j => j.scope === scope && j.session.gameId === remote.gameId && independentDraft(j));
+  if (!drafts.length) return;
+  const existing = readLocalGame(remote.id, scope);
+  if (existing?.session.completedAt || invitationClosed(remote.id, remote.gameId, getCachedGameOverview(scope), scope)) return;
+  const target = existing ?? drafts[0];
+  const next = existing ?? { ...target, sessionId: remote.id, session: remote };
+  commit(jobs.filter(j => !drafts.includes(j) || j === target).map(j => j === target
+    ? { ...next, freeUnlock: next.freeUnlock || drafts.some(d => d.freeUnlock) } : j));
+  for (const draft of drafts) discardDraftGameSession(draft.session.id, scope);
+}
 export function createLocalGame(game: GameSummary, existing?: GameSession, options?: { freeUnlock?: boolean }) {
   load();const ctx=context();if(!ctx)throw Error('not_paired');
+  existing ??= preparedInvitation(game.id, getCachedGameOverview(ctx.scope), ctx.scope);
+  if (existing?.id.startsWith('local:')) {
+    const current = readLocalGame(existing.id, ctx.scope);
+    if (!current || current.session.id !== existing.id) throw Error('round_replaced');
+    return current.session;
+  }
+  if (existing) adoptGameInvitation(existing, ctx.scope);
   const prior=jobs.find(j=>j.scope===ctx.scope&&j.session.gameId===game.id
     && (existing ? j.sessionId===existing.id : !j.session.completedAt));
   if(prior)return prior.session;
@@ -83,6 +125,14 @@ export function createLocalGame(game: GameSummary, existing?: GameSession, optio
 export function saveLocalGameAnswer(id:string,phase:'own'|'guess',index:number,choice:number) {
   load();const ctx=context();if(!ctx)throw Error('session_changed');
   const job=readLocalGame(id,ctx.scope);if(!job||job.submitted)throw Error('already_done');
+  if (id.startsWith('local:') && job.session.id !== id) throw Error('round_replaced');
+  if (independentDraft(job)) {
+    const invitation = preparedInvitation(job.session.gameId, getCachedGameOverview(ctx.scope), ctx.scope);
+    if (invitation) {
+      adoptGameInvitation(invitation, ctx.scope);
+      throw Error('round_replaced');
+    }
+  }
   const field=phase==='own'?'ownAnswers':'guesses',answers=job.session[field];
   if(index<answers.length&&answers[index]===choice)return job.session;
   if(index!==answers.length||index>=6||!Number.isInteger(choice)||choice<0
@@ -96,6 +146,8 @@ export function saveLocalGameAnswer(id:string,phase:'own'|'guess',index:number,c
   if(submitted)schedule(0);return session;
 }
 export function reconcileLocalGame(remote:GameSession,scope:string) {
+  load();
+  adoptGameInvitation(remote,scope);
   if(remote.completedAt){const quest=captureQuestFact('play_game'),data=getBurrowSnapshot().data;
     if(quest&&data&&quest.scope===scope&&burrowEconomicDay(data,Date.parse(remote.completedAt))===quest.day)
       questProgress.fact(`game:${remote.id}`,quest,'confirmed');}
@@ -115,7 +167,10 @@ export function reconcileLocalGame(remote:GameSession,scope:string) {
   }
   // A stale poll/partial response can never rewind locally acknowledged answers.
   if(!job.confirmed){
-    const session={...remote,ownAnswers:job.session.ownAnswers,guesses:job.session.guesses};
+    if (job.session === remote) return remote;
+    const session={...remote,ownAnswers:job.session.ownAnswers,guesses:job.session.guesses,
+      partnerOwnCount:Math.max(remote.partnerOwnCount,job.session.partnerOwnCount),
+      partnerGuessCount:Math.max(remote.partnerGuessCount,job.session.partnerGuessCount)};
     commit(jobs.map(j=>j.id===job.id?{...j,session}:j));return session;
   }
   if(remote.ownAnswers.length<job.session.ownAnswers.length||remote.guesses.length<job.session.guesses.length)return job.session;
@@ -125,6 +180,7 @@ export function reconcileLocalGame(remote:GameSession,scope:string) {
 export function projectGameOverview(remote:GameOverview,scope:string) {
   load();const rows=[...remote.sessions];
   for(const job of jobs.filter(j=>j.scope===scope&&j.owner===sessionUserId())) {
+    if (independentDraft(job) && preparedInvitation(job.session.gameId, remote, scope)) continue;
     const s=job.session,id=job.sessionId??s.id,index=rows.findIndex(row=>row.id===id);
     const row={id,gameId:s.gameId,createdAt:job.createdAt,completedAt:s.completedAt,resultViewedAt:s.resultViewedAt,ownCount:s.ownAnswers.length,
       guessCount:s.guesses.length,partnerOwnCount:s.partnerOwnCount,partnerGuessCount:s.partnerGuessCount};
@@ -135,6 +191,15 @@ export function projectGameOverview(remote:GameOverview,scope:string) {
     else rows.unshift(row);
   }
   return {...remote,sessions:rows.sort((a,b)=>b.createdAt.localeCompare(a.createdAt)||b.id.localeCompare(a.id))};
+}
+// Older installs can already have both entries in their caches at first paint.
+export function reconcilePreparedGameInvitations(overview: GameOverview, scope: string) {
+  load();
+  for (const job of jobs) {
+    if (job.scope !== scope || !independentDraft(job)) continue;
+    const invitation = preparedInvitation(job.session.gameId, overview, scope);
+    if (invitation) adoptGameInvitation(invitation, scope);
+  }
 }
 export function gameResultViewed(id:string,scope:string) {
   load();if(scope.split(':')[0]!==sessionUserId())return false;
@@ -178,7 +243,8 @@ async function drain(own:number) {
         await unlockGame(job.session.gameId,0);if(!current(job))return;
         const remote=getCachedGameOverview(job.scope);
         if(remote)cacheGameOverview({...remote,availableIds:[...new Set([...remote.availableIds,job.session.gameId])],ownedIds:[...new Set([...remote.ownedIds,job.session.gameId])]},Date.now(),job.scope);
-        commit(jobs.map(j=>j.id===job.id?{...j,freeUnlock:false,error:undefined}:j));
+        commit(jobs.map(j=>j.scope===job.scope&&j.session.gameId===job.session.gameId&&j.freeUnlock
+          ?{...j,freeUnlock:false,error:undefined}:j));
         // Answers may have advanced while this request was pending. Restart
         // from the latest journal instead of submitting the captured draft.
         continue;

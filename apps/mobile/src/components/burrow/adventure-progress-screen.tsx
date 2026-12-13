@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { useIsFocused } from '@react-navigation/native';
+import { useRef } from 'react';
 import { useSceneSounds } from '@/lib/use-scene-sounds';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -15,12 +14,9 @@ import { adventureIntentRemaining, useAdventureClockCalibration } from '@/lib/ad
 import { burrowClock } from '@/lib/burrow-store';
 import { retryAdventureJournalJob, useAdventureJournalJob } from '@/lib/adventure-journal-jobs';
 import type { MajorUpdateBootstrap } from '@/lib/app-major-update-api';
-import {adventureOngoingPresentation,teamStateFor,type AdventureTeamState} from '@/lib/cooperative-adventure';
-import {readActiveAdventureCoordination} from '@/lib/adventure-team-prefetch';
-import {queueAdventureNudge,useAdventureNudge} from '@/lib/adventure-nudge';
+import {adventureOngoingPresentation,teamStateFor} from '@/lib/cooperative-adventure';
 import {useAdventureBunnyVariant} from '@/lib/bunny-identity';
 import {identityIsCurrent} from '@/lib/bunny-identity-model';
-import {showBurrowToast} from '@/lib/burrow-toast';
 
 export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBootstrap;now:number;onHome:()=>void}) {
   const {width,height}=useWindowDimensions(),insets=useSafeAreaInsets();
@@ -29,28 +25,11 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
   const journey=data.activeAdventure!;
   const pending=journey.id.startsWith('pending:')||journey.localStartPending===true;
   const scope=`${data.profile.id}:${data.partner?.id??'solo'}:${data.pairVersion??''}`;
-  const readKey = `${scope}:${journey.id}`;
-  const focused = useIsFocused();
-  const [recovery, setRecovery] = useState<{key:string; state?:AdventureTeamState; failed?:boolean} | null>(null);
-  const [retry, setRetry] = useState(0);
-  const snapshot = teamStateFor(data);
-  const recovered = recovery?.key === readKey ? recovery.state : undefined;
-  const coordination = !snapshot || snapshot.coordinationPending ? recovered ?? snapshot : snapshot;
-  const team=coordination?.team;
-  const needsCoordination = !!data.partner && !pending && !team?.followerId && (!coordination || !!coordination.coordinationPending);
-  useEffect(() => {
-    if (!focused || !needsCoordination) return;
-    let current = true;
-    void readActiveAdventureCoordination(journey.id).then(state => {
-      if (current) setRecovery({ key: readKey, state });
-    }, () => { if (current) setRecovery({ key: readKey, failed: true }); });
-    return () => { current = false; };
-  }, [focused, needsCoordination, journey.id, readKey, retry]);
+  const team=teamStateFor(data)?.team;
   const identity=data.bunnyIdentity&&identityIsCurrent(data.bunnyIdentity,data.profile.id,data.partner?.id??null,data.pairVersion??null)?data.bunnyIdentity:undefined;
   const leaderId=team?.leaderId??data.profile.id;
   const variant=useAdventureBunnyVariant(leaderId,identity);
   const followerVariant=useAdventureBunnyVariant(team?.followerId??'',identity);
-  const nudge=useAdventureNudge(team?.id);
   const clock=useRef(createAdventurePresentationClock());
   const calibration=useAdventureClockCalibration(data);
   // The queue's receipt is persisted just before the Bootstrap projection.
@@ -58,14 +37,11 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
   // that must not create a new clock/character lifetime.
   const display=clock.current.read({identity:scope,adventureId:journey.id,pending,
     startedAt:journey.started_at,endsAt:journey.ends_at,now,clockNow:burrowClock(),team,
-    optimisticRemaining:pending||journal?.receipt?.endsAt===journey.ends_at?adventureIntentRemaining(journal):undefined,
+    optimisticRemaining:pending?adventureIntentRemaining(journal):undefined,
     calibration:calibration?.endsAt===Date.parse(journey.ends_at)?calibration:undefined});
   const {progress,remaining}=display;
   useSceneSounds(remaining>0);
-  const mode=adventureOngoingPresentation({state:coordination,paired:!!data.partner,name:data.partner?.display_name||'your partner',
-    hasPlus:data.hasPlus,pending,remaining,now,nudge});
-  const {couple}=mode;
-  const retryCheck = mode.checking && recovery?.key === readKey && recovery.failed;
+  const mode=adventureOngoingPresentation(team,data.hasPlus);
   const completed=data.specialQuests.find(quest=>quest.questId==='adventures_completed')?.progress;
   const ordinal=adventureOrdinal(typeof completed==='number'?completed+1:null);
   return <View style={s.root}>
@@ -93,14 +69,7 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
       <Text numberOfLines={2} style={s.syncNote}>Your day is saved on this device. {journal.blocked?'Tap to retry syncing.':'We’ll sync when connected.'}</Text>
     </Pressable>}
     <View style={{position:'absolute',left:28*scale,right:28*scale,bottom:layout.footerBottom,width:undefined}}>
-      {retryCheck?<Pressable accessibilityRole="button" style={[s.mode,{height:layout.buttonHeight}]}
-        onPress={()=>{setRecovery(null);setRetry(value=>value+1);}}><Text style={[s.homeText,{fontSize:Math.max(18,23*scale)}]}>Retry availability check</Text></Pressable>
-       :couple||mode.checking?<View accessibilityRole="text" style={[s.mode,{height:layout.buttonHeight}]}><Text style={[s.homeText,{fontSize:Math.max(18,23*scale)}]}>{mode.label}</Text></View>
-       :<Pressable accessibilityRole="button" disabled={!mode.canNudge}
-        onPress={()=>{try{if(team){queueAdventureNudge(team.id);showBurrowToast('Reminder submitted ✓');}}catch{showBurrowToast('Could not save the invitation. Please try again.');}}}
-        style={({pressed})=>[s.mode,{height:layout.buttonHeight},pressed&&s.pressed]}>
-        <Text style={[s.homeText,{fontSize:Math.max(18,23*scale)}]}>{mode.label}</Text>
-       </Pressable>}
+      <View style={[s.mode,{height:layout.buttonHeight}]}><Text style={[s.homeText,{fontSize:Math.max(18,23*scale)}]}>{mode.label}</Text></View>
       <Text style={[s.modeCopy,{fontSize:Math.max(12,14*scale)}]}>{mode.copy}</Text>
     </View>
   </View>;
@@ -115,8 +84,7 @@ const s=StyleSheet.create({
   digging:{fontFamily:'Inter_800ExtraBold',color:'#FFF9F2',textAlign:'center'},
   time:{fontFamily:'Inter_800ExtraBold',fontVariant:['tabular-nums'],color:'#FFFFFF',textAlign:'center'},
   caption:{fontFamily:'Inter_600SemiBold',color:'#E9D9CD',textAlign:'center'},
-  home:{position:'absolute',overflow:'hidden',alignItems:'center',justifyContent:'center'},
-  homeText:{fontFamily:'Inter_800ExtraBold',color:'#402000'},pressed:{transform:[{translateY:2}],opacity:.9},
+  homeText:{fontFamily:'Inter_800ExtraBold',color:'#402000'},
   sync:{position:'absolute',left:24,right:24},syncNote:{fontSize:11,lineHeight:12,color:'#FFF3E5',textAlign:'center'},
   mode:{backgroundColor:'#FFC13D',borderRadius:24,alignItems:'center',justifyContent:'center',paddingHorizontal:10},
   modeCopy:{color:'#FFF9F2',textAlign:'center',lineHeight:19,marginTop:14},plus:{position:'absolute',backgroundColor:'#FFC13D',paddingHorizontal:15,paddingVertical:6,borderRadius:10},plusText:{fontFamily:'Inter_800ExtraBold',fontSize:17,color:'#49270F'},

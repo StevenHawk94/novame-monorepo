@@ -1,6 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const { load, hooks } = require('./lifecycle-test-utils.cjs');
 const { normalizeMetroAssetUri } = load('apps/mobile/src/lib/metro-asset-uri.ts', {}, { URL, URLSearchParams });
 
@@ -14,10 +15,17 @@ test('Metro nested double-encoded paths resolve with spaces and secondary query 
 });
 
 test('all bundled art paths survive Metro URI normalization without renaming assets', () => {
-  const registry = fs.readFileSync('apps/mobile/src/lib/burrow-art-assets.ts', 'utf8');
-  const games = fs.readFileSync('apps/mobile/src/lib/burrow-game-room-art.ts', 'utf8');
-  for (const [, , relative] of (registry + games).matchAll(/require\((['"])(.*?)\1\)/g)) {
-    const file = relative.replace('../../', '');
+  const registries = ['burrow-art-assets.ts', 'burrow-game-room-art.ts', 'limited-shop-bundles/holiday-2026.ts'];
+  const paths = new Set();
+  for (const registry of registries) {
+    const source = path.join('apps/mobile/src/lib', registry);
+    for (const [, , relative] of fs.readFileSync(source, 'utf8').matchAll(/require\((['"])(.*?)\1\)/g)) {
+      const file = path.relative('apps/mobile', path.resolve(path.dirname(source), relative));
+      if (file.startsWith('assets/')) paths.add(file);
+    }
+  }
+  assert.ok(paths.size > 0);
+  for (const file of paths) {
     const slash = file.lastIndexOf('/');
     const directory = './' + file.slice(0, slash);
     const broken = `http://localhost:8081/assets/?unstable_path=${encodeURIComponent(encodeURIComponent(directory))}/${encodeURIComponent(file.slice(slash + 1))}?platform=ios&hash=test`;

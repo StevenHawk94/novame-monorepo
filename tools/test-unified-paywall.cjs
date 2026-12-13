@@ -26,14 +26,16 @@ test('Android rejects missing/invalid periods, unknown cycle counts and paid int
 
 const iapSource=fs.readFileSync('apps/mobile/src/lib/iap.ts','utf8'),iapAst=ts.createSourceFile('iap.ts',iapSource,99,true);
 const functionNode=name=>iapAst.statements.find(n=>ts.isFunctionDeclaration(n)&&n.name?.text===name);
-test('purchase, restore and offer selection stay frozen except approved coin wording; receipt handler matches the approved IAP isolation revision',()=>{
+test('purchase and receipt handling preserve StoreKit correlation, ownership and offer selection',()=>{
   const before={isIOSIntroTrialEligible:'2f8e8c2dec594884e8ed848023910c156e242e1256288f41233d1c2eff83539d',isAndroidIntroTrialEligible:'c3b64c33721987089381290570017fae7e35f502ffe632cf94a647fb346165de',
     selectAndroidOffer:'3a0fd7e34bfcbc6e7144d238a5397d76dd3cdb9fc8238ccb87b639cfe74d6070',getSubscriptionPlanPricing:'c8fafcce75b1f3abe62239d56d1fb73dfb2f95aa76087fdb875295db4cb08fd4',
-    // User approved only "carrot purchase" -> "coin purchase" on 2026-10-29.
-    purchaseSubscription:'cc711a8bf7f604ad386248f9b4679a9b5369bd455c4c4bc5df76e15d63e4ccb4',restoreSubscriptions:'9f40542adc9cde7dd927aa073de1037c0b6a45f15003df9156a542c831406ac5',
-    // User approved silent recovery isolation on 2026-10-24; executable cases
+    // User approved the fast purchase path and StoreKit result correlation on 2026-11-09.
+    purchaseSubscription:'59e2a4c87d3a63806371023cefa1ebd79b56d1c9230c17c5c03a4b3bd50020dd',
+    // Restore now reads current and unfinished StoreKit receipts within the same account epoch.
+    restoreSubscriptions:'3058cdb504991a30846dc1ed8261cba3ec9fe08cdecf82ac94b9de21b68a5f01',
+    // StoreKit result, cancellation and background recovery executable cases
     // live in test-coin-iap-isolation.cjs rather than hiding this body change.
-    handlePurchaseUpdate:'d0b4668fb33d13a665deb424b75b1063a066c5621e9304285df6235b3aaeecf1'};
+    handlePurchaseUpdate:'b2c1782f72d62af11ea25b86b9a93a90f54b9300e90f9c12e5ab76abfd2de293'};
   for(const [name,hash] of Object.entries(before)){
     // Approved strict display-only probe; reversing exactly this guard must
     // recover the original purchase helper. Default purchase behavior is frozen.
@@ -43,15 +45,71 @@ test('purchase, restore and offer selection stay frozen except approved coin wor
     // restore result. Reversing those two guards preserves receipt handling.
     if(name==='restoreSubscriptions')body=body
       .replace("return { restored: false, error: 'The app store is temporarily unavailable. Please try again.' };",'return { restored: false };')
+      .replace("if (isPurchaseVerificationPending(e)) {\n          sawPending = true;\n          if (Platform.OS === 'ios') firstError = purchaseFailureMessage(e);\n        }",'if (e instanceof PurchasePendingError) sawPending = true;')
       .replace("  // initializeIAP logs a connection failure and returns without installing\n  // listeners. That is unknown store state, not an authoritative empty list.\n  if (!initialized) return { restored: false, error: 'The app store is temporarily unavailable. Please try again.' };\n\n",'');
+    if(name==='handlePurchaseUpdate')body=body.replace('code: isPurchaseVerificationPending(e) ? ErrorCode.Pending : ErrorCode.PurchaseVerificationFailed,','code: ErrorCode.PurchaseVerificationFailed,');
     assert.equal(crypto.createHash('sha256').update(body).digest('hex'),hash,name);
   }
   const purchaseBody=functionNode('purchaseSubscription').body.getText(iapAst);
   assert.equal(purchaseBody.split('Please finish your coin purchase first.').length-1,2);
-  // Preserve the original frozen body too: reversing ONLY the two approved
-  // sentences must recover the old hash, so no payment logic can slip through.
+  // Freeze the approved payment revision while retaining both shared coin guards.
   assert.equal(crypto.createHash('sha256').update(purchaseBody.replaceAll('Please finish your coin purchase first.','Please finish your carrot purchase first.')).digest('hex'),
-    'aec35a7e6a7875b7577b7be1201be14c0c160580ecff2d8c337ad0de1a880aaf');
+    'd5503c266fe51dba0a44689c58d03a9359759516ec38ff0b973082807177a3bb');
+});
+test('only a retryable Apple verification failure after a store result counts as pending',()=>{
+  class ApiError extends Error{constructor(kind,status){super('API request');this.kind=kind;this.status=status;}}
+  class PurchasePendingError extends Error{}
+  const classify=platform=>vm.runInNewContext(`(${ts.transpileModule(functionNode('isPurchaseVerificationPending').getText(iapAst),{compilerOptions:{target:99}}).outputText.trim().replace(/;$/,'')})`,
+    {Platform:{OS:platform},ApiError,PurchasePendingError,Error});
+  for(const error of [new ApiError('http',503),new ApiError('http',429),new ApiError('network'),new Error('auth_refresh_failed'),new Error('Operation timed out')]){
+    assert.equal(classify('ios')(error),true);
+    assert.equal(classify('android')(error),false);
+  }
+  for(const status of [400,401,403,409,422])assert.equal(classify('ios')(new ApiError('http',status)),false);
+  assert.equal(classify('android')(new PurchasePendingError()),true);
+});
+function restoreModel({active=[],unfinished=[],platform='ios',upload=async()=>({tier:'plus'})}={}){
+ const exports={},calls=[];
+ let epoch=0;
+ const run=ts.transpileModule(functionNode('restoreSubscriptions').getText(iapAst),{
+  compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022},
+ }).outputText;
+ const query=value=>value instanceof Error?Promise.reject(value):Promise.resolve(value);
+ vm.runInNewContext(run,{exports,initialized:true,Platform:{OS:platform},sessionEpoch:()=>epoch,sessionUserId:()=> 'original-account',
+  restorePurchases:async()=>{},getAvailablePurchases:()=>query(active),
+  getPendingTransactionsIOS:()=>{calls.push('unfinished');return query(unfinished);},
+  getPurchaseEntitlement:purchase=>purchase.productId==='plus'?{tier:'plus',cycle:'yearly'}:null,
+  isAndroidPurchasePending:()=>false,
+  uploadPurchaseToServer:(purchase,account)=>{calls.push(['verify',purchase.id,account]);return upload(purchase);},
+  purchaseOwnershipConflict:()=>null,isPurchaseVerificationPending:()=>true,purchaseFailureMessage:()=> 'Still confirming',
+  finishTransaction:async ({purchase})=>calls.push(['finish',purchase.id]),
+  pickHigherTier:(a,b)=>b,refreshSubscriptionCache:async()=>{calls.push('refresh');},console:{warn(){}},
+ });
+ return {restore:exports.restoreSubscriptions,calls,changeAccount:()=>{epoch++;}};
+}
+test('Apple Restore retries a verified unfinished subscription, deduplicates it and leaves coins alone',async()=>{
+ const entitlement={id:'one',productId:'plus'};
+ const h=restoreModel({active:[entitlement],unfinished:[entitlement,{id:'two',productId:'coins'},{id:'three',productId:'plus'}]});
+ assert.equal((await h.restore()).restored,true);
+ assert.deepEqual(h.calls,['unfinished',['verify','one','original-account'],['finish','one'],
+  ['verify','three','original-account'],['finish','three'],'refresh']);
+});
+test('Apple Restore distinguishes unavailable and in-flight transactions from empty results, and ignores old accounts',async()=>{
+ const purchase={id:'one',productId:'plus'};
+ assert.equal((await restoreModel({unfinished:Error('offline')}).restore()).error,'The app store is temporarily unavailable. Please try again.');
+ const retry=restoreModel({unfinished:[purchase],upload:async()=>{throw Error('retry');}});
+ assert.equal((await retry.restore()).pending,true);
+ assert.equal(retry.calls.some(call=>Array.isArray(call)&&call[0]==='finish'),false);
+ const wait=deferred(),stale=restoreModel({unfinished:[purchase],upload:()=>wait.promise});
+ const restored=stale.restore();
+ await new Promise(resolve=>setImmediate(resolve));
+ stale.changeAccount();
+ wait.resolve({tier:'plus'});
+ assert.equal((await restored).restored,false);
+ assert.equal(stale.calls.some(call=>Array.isArray(call)&&call[0]==='finish'),false);
+ const android=restoreModel({platform:'android'});
+ await android.restore();
+ assert.deepEqual(android.calls,[]);
 });
 function pricingModel(platform,products,eligible=true){
   const names=['hasFreePhase','isIOSIntroTrialEligible','isAndroidIntroTrialEligible','selectAndroidOffer','getSubscriptionPlanPricing','formatStoreCurrency','fetchStoreSubscriptionPricing'];
@@ -117,18 +175,19 @@ test('Choose Plan shows two-user totals, calculated per-user rows and truthful y
 for(const platform of ['ios','android'])for(const [width,height] of [[320,568],[390,844],[430,932]])test(`${platform} ${width}×${height}: ten benefits and plans scroll independently of a bounded footer`,()=>{
   const h=page(platform,width,height),benefits=h.render(),plans=h.render({phase:'plans'});
   assert.equal(h.api.PAYWALL_BENEFITS.length,10);for(const b of h.api.PAYWALL_BENEFITS)assert.ok(copy(benefits).includes(b.title),b.title);
-  assert.ok(nodes(benefits).some(n=>n.type==='Image'&&n.props.source.endsWith('ob1-1.webp')));assert.ok(nodes(plans).some(n=>n.type==='Image'&&n.props.source.endsWith('ob1.webp')));
-  const icons=nodes(benefits).filter(n=>n.type==='Image'&&n.props.source.includes('/paywall/'));
+  const paywallImages=nodes(benefits).filter(n=>n.type==='Image'&&n.props.source.includes('/paywall/'));
+  const wordmark=nodes(benefits).find(n=>n.type==='Image'&&n.props.source.endsWith('/onboarding-pages/intro-wordmark.webp'));
+  assert.ok(wordmark);assert.ok(nodes(plans).some(n=>n.type==='Image'&&n.props.source.endsWith('ob1.webp')));
+  const icons=paywallImages;
   assert.equal(icons.length,10);
   assert.deepEqual(icons.map(icon=>require('node:path').basename(icon.props.source)),['01_Crown.webp','02_Heart_Coin.webp','03_Heart.webp','04_Kiss.webp','05_Monster.webp','06_Shovel.webp','07_Gift.webp','08_Photo.webp','09_Music.webp','10_Sofa.webp']);
   assert.equal(h.api.PAYWALL_BENEFITS[2].title,'Make them feel your love');
-  assert.equal(h.api.PAYWALL_BENEFITS[2].description,'Send Touch Notes every day.');
+  assert.equal(h.api.PAYWALL_BENEFITS[2].description,'Send 1,000 seconds of Touch Notes each month.');
   for(const icon of icons){
     assert.equal(icon.props.style.width,Math.max(44,110*Math.min(width/900,.6))*.85,'only benefit artwork shrinks by 15%, including the former minimum size');
     assert.equal(icon.props.style.height,icon.props.style.width);
     assert.equal(icon.props.contentFit,'contain');
   }
-  const wordmark=nodes(benefits).find(n=>n.type==='Image'&&n.props.source.endsWith('ob1-1.webp'));
   assert.equal(wordmark.props.style.width,width*.59,'header artwork does not shrink');
   for(const tree of [benefits,plans]){
     const scroll=nodes(tree).find(n=>n.type==='ScrollView');assert.equal(scroll.props.style.flex,1);
@@ -139,13 +198,13 @@ for(const platform of ['ios','android'])for(const [width,height] of [[320,568],[
 test('benefits header removes only transparent pixels, reduces the visual Plus gap 30%, and preserves logo scale',()=>{
   for(const [width,height]of [[320,568],[375,667],[390,844],[430,932],[440,956]]){
     const h=page('ios',width,height),tree=h.render(),metrics=h.api.paywallBenefitsHeader(width,height);
-    const logo=nodes(tree).find(n=>n.type==='Image'&&n.props.source.endsWith('ob1-1.webp'));
-    assert.equal(logo.props.style.width,width*.59);assert.equal(logo.props.style.height,width*.245);
+    const logo=nodes(tree).find(n=>n.type==='Image'&&n.props.source.endsWith('/onboarding-pages/intro-wordmark.webp'));
+    assert.equal(logo.props.style.width,width*.59);assert.equal(logo.props.style.height,width*.59/2048*682);
     const frame=nodes(tree).find(n=>n.type==='View'&&n.props.style?.overflow==='hidden');
     assert.equal(frame.props.style.height,metrics.visibleHeight);
     assert.equal(-logo.props.style.top,metrics.cropTop);
-    assert.ok(Math.abs(metrics.visibleHeight+metrics.cropTop+metrics.artHeight*.25-metrics.artHeight)<1e-9);
-    assert.equal(metrics.plusGap,(metrics.artHeight*.25+8)*.7);
+    assert.ok(Math.abs(metrics.visibleHeight+metrics.cropTop+metrics.artHeight*268/682-metrics.artHeight)<1e-9);
+    assert.equal(metrics.plusGap,(width*.245*.25+8)*.7);
     const tag=nodes(tree).find(n=>n.type==='View'&&nodes(n).some(t=>t.type==='Text'&&t.props.children==='PLUS')&&Array.isArray(n.props.style));
     assert.equal(tag.props.style[1].marginTop,metrics.plusGap);
     assert.equal(tag.props.style[0].marginBottom,22*.7);
@@ -198,28 +257,84 @@ test('restoration and legal controls are available in both platforms; platform-s
 
 function controller(options={}){
   const h=hooks(),time=clock(),calls=[],alerts=[];let completed,failed;
+  const dialogs=load('apps/mobile/src/components/auth/account-connection-dialogs.ts',{
+    '@/components/ui/app-dialog':{appAlert:(...a)=>alerts.push(a)},
+  });
   const module=load('apps/mobile/app/(main)/(modals)/subscription-paywall.tsx',{
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Platform:{OS:options.platform??'ios'},Linking:{openURL:url=>calls.push(url)}},
+    '@react-navigation/native':{useNavigation:()=>({addListener:(_event,fn)=>{options.backGesture=fn;return ()=>{};}})},
+    '@/components/paywall/plus-welcome':{PlusWelcome:'Welcome'},
+    '@/lib/plus-welcome-flow':options.welcomeFlow??{verifiedWelcome:()=>({owner:'owner',epoch:0}),welcomeCurrent:()=>true,handoffPlusBonus:(_,after)=>after()},
+    '@/components/auth/account-connection-dialogs':dialogs,
+    'expo-iap':{showManageSubscriptionsIOS:async()=>{calls.push('native-subscriptions');if(options.manageFails)throw Error('unavailable');}},
+    '@/lib/session-lifecycle':options.session??{sessionUserId:()=> 'owner',sessionEpoch:()=>0},
+    '@/lib/burrow-store':{useBurrowSelector:select=>select(options.room??{data:null})},
     '@/components/ui/app-dialog':{appAlert:(...a)=>alerts.push(a)},'expo-router':{router:{back:()=>calls.push('back'),canGoBack:()=>true,push:path=>calls.push(path)}},
     '@/lib/haptics':{haptics:{light(){},medium(){},pageOpen(){}}},'@/lib/iap':{onPurchaseComplete:fn=>{completed=fn;return()=>calls.push('offComplete');},onPurchaseError:fn=>{failed=fn;return()=>calls.push('offError');},
       purchaseSubscription:async sku=>{calls.push(sku);return options.outcome??{kind:'cancelled'};},restoreSubscriptions:async()=>options.restore??{restored:false}},
-    '@/lib/subscription':{getCachedSubscription:()=>({tier:options.paid?'plus':'free'})},'@/lib/supabase':{supabase:{auth:{getUser:async()=>({data:{user:options.anonymous?{is_anonymous:true}:{email:'safe@example.com'}}})}}},
+    '@/lib/use-subscription-tier':{useSubscriptionTier:()=>options.paid?'plus':'free'},'@/lib/supabase':{supabase:{auth:{getUser:async()=>({data:{user:{id:'owner',is_anonymous:Boolean(options.anonymous)}}})}}},
     '@/lib/home-refresh-signal':{emitHomeRefresh:()=>calls.push('refresh')},'@/lib/notification-settings':{shouldPromptNotifAfterPurchase:()=>true,markNotifPromptedAfterPurchase(){throw Error('Post-purchase notification must not be queued');}},
     '@/components/paywall/burrow-paywall-page':{BurrowPaywallPage:'Page'},'@/hooks/use-store-subscription-pricing':{useStoreSubscriptionPricing:()=>({pricing:options.pricing===null?null:pricing,status:'ready',load:()=>options.load??Promise.resolve(null),retry:async()=>calls.push('retry')})},
   },time.globals);
   const render=()=>h.render(()=>module.default({onContinue:()=>calls.push('analytics'),onClose:()=>calls.push('close')})).props;
-  return {render,calls,alerts,h,time,complete:()=>completed(),fail:()=>failed({code:'pending',message:'Wait for store'})};
+  return {render,calls,alerts,h,time,complete:()=>completed({tier:'plus'}),fail:()=>failed({code:'pending',message:'Wait for store'})};
 }
+test('verified purchase projects Plus before Done, hands off once on back and never prompts another account',async()=>{
+ for(const change of ['same','signOut','newSession']){
+  const session=load('apps/mobile/src/lib/session-lifecycle.ts'),applied=[];
+  session.observeSessionIdentity('owner');
+  const welcomeFlow=load('apps/mobile/src/lib/plus-welcome-flow.ts',{
+   './session-lifecycle':session,'./burrow-store':{applyVerifiedPlus:(...args)=>applied.push(args)},
+  });
+  const options={session,welcomeFlow,anonymous:true,outcome:{kind:'completed'}},buyer=controller(options);
+  buyer.render().onPurchase();await flush();
+  assert.deepEqual(applied,[]);
+  buyer.complete();
+  assert.deepEqual(applied,[['owner',session.sessionEpoch()]]);
+  const done=buyer.render().onDone;
+  assert.equal(welcomeFlow.plusHandoff(),null);
+  options.backGesture();const offer=welcomeFlow.plusHandoff();
+  assert.equal(offer.owner,'owner');
+  done();assert.equal(welcomeFlow.plusHandoff(),offer);
+  assert.equal(buyer.calls.includes('back'),false);
+  await flush();buyer.time.advance(1000);assert.equal(buyer.alerts.length,0);
+  if(change!=='same')session.observeSessionIdentity(null);
+  if(change==='newSession')session.observeSessionIdentity('owner');
+  welcomeFlow.finishPlusHandoff(offer);welcomeFlow.finishPlusHandoff(offer);
+  await flush();buyer.time.advance(1000);
+  assert.equal(welcomeFlow.plusHandoff(),null);
+  assert.equal(buyer.alerts.length,change==='same'?1:0);
+  buyer.h.unmount();
+ }
+});
+test('paid iOS users open the official StoreKit management sheet, with a link fallback',async()=>{
+ const native=controller({paid:true});
+ native.render().onPurchase();await flush();
+ assert.deepEqual(native.calls,['native-subscriptions']);
+ const fallback=controller({paid:true,manageFails:true});
+ fallback.render().onPurchase();await flush();
+ assert.deepEqual(fallback.calls,['native-subscriptions','https://apps.apple.com/account/subscriptions']);
+ const android=controller({paid:true,platform:'android'});
+ android.render().onPurchase();await flush();
+ assert.deepEqual(android.calls,['https://play.google.com/store/account/subscriptions']);
+});
+test('the paid paywall still permits manual Restore and confirms the existing subscription',async()=>{
+ const options={paid:true,restore:{restored:true,tier:'plus'}},h=controller(options);
+ h.render().onRestore();await flush();
+ assert.equal(h.alerts[0][0],'Subscription Verified');
+ assert.equal(h.alerts[0][1],'Your Plus subscription is active.');
+ options.paid=false;
+ assert.equal(h.render().isPaid,false,'the paywall follows the shared entitlement when a period lapses');
+});
 for(const platform of ['ios','android'])test(`${platform}: verified purchase keeps account safety but never opens or queues notification setup`,async()=>{
- const bound=controller({platform});bound.render();bound.complete();await flush();bound.time.advance(1000);
+ const bound=controller({platform});bound.render();bound.complete();assert.deepEqual(bound.calls,['refresh']);assert.ok(bound.render().onDone);bound.render().onDone();bound.render().onDone();await flush();bound.time.advance(1000);
  assert.deepEqual(bound.calls,['refresh','back']);assert.equal(bound.alerts.length,0);bound.h.unmount();
- const guest=controller({platform,anonymous:true});guest.render();guest.complete();await flush();guest.time.advance(450);
- const first=guest.alerts.at(-1);assert.equal(first[0],'Keep your Plus safe');
- first[2].find(x=>x.text==='Later').onPress();guest.time.advance(150);
- const second=guest.alerts.at(-1);assert.equal(second[0],'Keep your account safe');
- const close=second[2].find(x=>x.text==='Close Anyway');close.onPress?.();guest.time.advance(1000);
+ const guest=controller({platform,anonymous:true});guest.render();guest.complete();assert.equal(guest.alerts.length,0);guest.render().onDone();await flush();guest.time.advance(450);
+ const first=guest.alerts.at(-1);assert.equal(first[0],'Keep your account safe');
+ first[2].find(x=>x.text==='Close').onPress?.();guest.time.advance(1000);
+ assert.equal(guest.alerts.length,1);
  assert.deepEqual(guest.calls,['refresh','back']);
- second[2].find(x=>x.text==='Connect Account').onPress();
+ first[2].find(x=>x.text==='Connect').onPress();
  const route=guest.calls.at(-1);assert.equal(route.pathname,'/(main)/(modals)/connect-account');
  assert.deepEqual(JSON.parse(JSON.stringify(route.params)),{source:'post-purchase'});
  assert.equal(guest.calls.some(x=>String(x).includes('notification-settings')),false);guest.h.unmount();
@@ -234,7 +349,7 @@ for(const platform of ['ios','android'])test(`${platform}: every main entry star
 test('unknown store state opens plans immediately without allowing checkout; restore and purchase callbacks retain original routing',async()=>{
   const bad=controller({pricing:null});bad.render().onContinue();assert.equal(bad.render().phase,'plans');assert.equal(bad.render().openingPlans,false);await flush();assert.equal(bad.alerts.length,0);bad.h.unmount();
   const good=controller({restore:{restored:true,tier:'plus'}});good.render().onRestore();await flush();assert.equal(good.alerts[0][0],'Restored');good.alerts[0][2][0].onPress();assert.ok(good.calls.includes('back'));good.h.unmount();
-  const buy=controller({outcome:{kind:'completed'}});buy.render().onPurchase();await flush();assert.equal(buy.render().purchasing,true,'only verified completion may close');buy.complete();assert.equal(buy.render().purchasing,false);assert.ok(buy.calls.includes('refresh'));assert.ok(buy.calls.includes('back'));buy.h.unmount();
+  const buy=controller({outcome:{kind:'completed'}});buy.render().onPurchase();await flush();assert.equal(buy.render().purchasing,true,'only verified completion may close');buy.complete();assert.ok(buy.render().onDone);assert.ok(!buy.calls.includes('back'));buy.render().onDone();assert.ok(buy.calls.includes('refresh'));assert.ok(buy.calls.includes('back'));buy.h.unmount();
   const pending=controller({outcome:{kind:'completed'}});pending.render().onPurchase();await flush();pending.fail();assert.equal(pending.render().purchasing,false);assert.equal(pending.alerts.at(-1)[0],'Payment Pending');pending.h.unmount();
 });
 test('legacy promotional paths retain bookkeeping but neither Admin text nor variant params can produce another UI',()=>{
@@ -250,4 +365,57 @@ test('onboarding uses the same two presentations without another checkout contro
   const s=fs.readFileSync('apps/mobile/src/components/onboarding/burrow-onboarding-pages.tsx','utf8');assert.equal((s.match(/<BurrowPaywallPage/g)||[]).length,2);
   assert.match(s,/<BurrowPaywallPage phase="benefits"/);assert.match(s,/<BurrowPaywallPage phase="plans"/);assert.doesNotMatch(s,/3 Days Free Trial|3-day free trial|const BENEFITS/);
   assert.doesNotMatch(fs.readFileSync('apps/mobile/app/(main)/(modals)/subscription-paywall.tsx','utf8'),/params\.phase|GridBackground|plus-benefits/);
+});
+
+test('plans show the confirmed partner, the solo invitation, or neutral copy while pairing is unknown',()=>{
+ const h=page(),plans=partnerName=>copy(h.render({phase:'plans',partnerName}));
+ assert.match(plans('Sky'),/Share Plus with Sky/);
+ assert.match(plans(null),/Connect with your partner/);
+ assert.doesNotMatch(plans(undefined),/Connect with your partner/);
+});
+
+test('main paywall follows verified current-owner pairing after entry',()=>{
+ const room={data:{profile:{id:'owner'},pairAccessVerified:true,partner:null}};
+ const h=controller({room});assert.equal(h.render().partnerName,null);
+ room.data.partner={id:'peer',display_name:'Sky'};assert.equal(h.render().partnerName,'Sky');
+ room.pairInvalidated=true;assert.equal(h.render().partnerName,undefined);
+ room.pairInvalidated=false;room.data.profile.id='previous';assert.equal(h.render().partnerName,undefined);
+});
+
+test('paired Plus events refresh Menu and quotas from the room, scoped to the current account',async()=>{
+  let event,subscribed,epoch=1,owner='partner',tier='free',pending,reads=0;
+  const state={data:{profile:{id:owner},hasPlus:false},pairInvalidated:false};
+  const channel={
+    on(kind,filter,fn){assert.equal(filter.event,'entitlement_changed');event=fn;return this;},
+    subscribe(fn){subscribed=fn;fn('SUBSCRIBED');return this;},
+  };
+  const api=load('apps/mobile/src/lib/subscription-realtime.ts',{
+    './supabase':{supabase:{auth:{getSession:async()=>({data:{session:{user:{id:owner}}}})},
+      realtime:{setAuth:async()=>{}},channel:()=>channel,removeChannel:async()=>{}}},
+    './session-lifecycle':{sessionUserId:()=>owner,sessionEpoch:()=>epoch},
+    './subscription':{fetchSubscriptionTier:async()=>pending?.promise??{tier}},
+    './burrow-store':{getBurrowSnapshot:()=>state,burrowClock:()=>42,
+      refreshBurrowAfterCurrent:async opts=>{assert.equal(opts.silent,true);assert.equal(opts.after,42);reads++;}},
+  });
+  await api.startSubscriptionRealtime(owner);await flush();assert.equal(reads,0);
+  tier='plus';event();await flush();assert.equal(reads,1);
+  assert.equal(state.data.hasPlus,false,'only bootstrap can grant shared access');
+  state.data.hasPlus=true;subscribed('SUBSCRIBED');await flush();assert.equal(reads,1);
+  tier='free';subscribed('SUBSCRIBED');await flush();assert.equal(reads,2);
+  state.data.hasPlus=false;event();await flush();assert.equal(reads,3);
+  state.pairInvalidated=true;event();await flush();assert.equal(reads,3);
+  state.pairInvalidated=false;pending=deferred();event();epoch++;
+  pending.resolve({tier:'plus'});await flush();assert.equal(reads,3);
+  await api.stopSubscriptionRealtime();event();await flush();assert.equal(reads,3);
+});
+
+test('Plus welcome embeds the original horn composition without a separate asset request',()=>{
+  const dir='apps/mobile/assets/animations/';
+  const original=require('node:child_process').execFileSync('unzip',['-p',dir+'Confetti (2).lottie','animations/12345.json']);
+  const horn=JSON.parse(fs.readFileSync(dir+'plus-welcome-horn.json','utf8'));
+  assert.deepEqual(horn,JSON.parse(original));
+  assert.ok(horn.layers.length>0 && horn.op>horn.ip);
+  const src=fs.readFileSync('apps/mobile/src/components/paywall/plus-welcome.tsx','utf8');
+  assert.match(src,/const horn=require\('[^']*plus-welcome-horn\.json'\)/);
+  assert.match(src,/source=\{horn\}/);
 });

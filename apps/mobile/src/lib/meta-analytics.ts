@@ -45,9 +45,11 @@ export function initializeMetaAnalytics(): void {
   const wasInitialized = initialized;
   try {
     AppEventsLogger.setFlushBehavior('auto');
+    // Android can begin automatic install reporting as soon as auto logging is enabled.
+    if (Platform.OS === 'android') Settings.setAdvertiserIDCollectionEnabled(true);
     Settings.setAutoLogAppEventsEnabled(true);
-    Settings.setAdvertiserIDCollectionEnabled(Platform.OS === 'android');
     if (Platform.OS === 'ios') {
+      Settings.setAdvertiserIDCollectionEnabled(false);
       // Burrow does not request ATT or access IDFA. Make that state explicit
       // to Meta instead of relying on an SDK default.
       void Settings.setAdvertiserTrackingEnabled(false);

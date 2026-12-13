@@ -6,7 +6,7 @@ import { sessionEpoch, subscribeSessionIdentity } from './session-lifecycle';
 import { withDeadline } from './async-lifecycle';
 import { randomUUID } from 'expo-crypto';
 import type { CoinWalletState } from './coin-reward-ledger';
-import { BUNDLED_SHOP_RELEASE } from './generated/shop-catalog-version';
+import { SHOP_REQUEST_RELEASE } from './generated/shop-catalog-version';
 
 /** Native file-body upload continues across navigation and iOS suspension.
  * The JSON format preserves the existing bounded, validated server transaction.
@@ -26,7 +26,7 @@ export async function uploadSurpriseInBackground(body:unknown,key:string) {
     task=FS.createUploadTask(`${process.env.EXPO_PUBLIC_API_URL}/api/vnext/surprise`,uri,{
       httpMethod:'POST',uploadType:FS.FileSystemUploadType.BINARY_CONTENT,
       sessionType:FS.FileSystemSessionType.BACKGROUND,
-      headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`,'X-Burrow-Catalog':BUNDLED_SHOP_RELEASE},
+      headers:{'Content-Type':'application/json',Authorization:`Bearer ${data.session.access_token}`,'X-Burrow-Catalog':SHOP_REQUEST_RELEASE},
     });
     unsubscribe=subscribeSessionIdentity(()=>{void task?.cancelAsync().catch(()=>{});});
     const result=await withDeadline(task.uploadAsync(),90_000);

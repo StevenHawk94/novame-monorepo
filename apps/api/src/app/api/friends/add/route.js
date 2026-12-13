@@ -28,7 +28,7 @@ export async function POST(request) {
     if (!verified) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
-    const { userId, code, preview, relationship, relationshipSince } = await request.json()
+    const { userId, code, preview, relationship, relationshipSince, receiptVersion } = await request.json()
     if (verified.id !== userId) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
@@ -86,12 +86,21 @@ export async function POST(request) {
       ? relationshipSince
       : null
 
-    const { data: result, error: pairingError } = await supabase.rpc('pair_immediately', {
+    const args = {
       p_user_id: userId,
       p_partner_id: target.id,
       p_relationship: rel || 'Partner',
       p_since: since,
-    })
+    }
+    let fast = receiptVersion === 1
+    let { data: result, error: pairingError } = await supabase.rpc(
+      fast ? 'pair_immediately_with_receipt_v1' : 'pair_immediately', args,
+    )
+    // Only retry a write when PostgREST confirms the new RPC doesn't exist.
+    if (fast && pairingError?.code === 'PGRST202') {
+      fast = false
+      ;({ data: result, error: pairingError } = await supabase.rpc('pair_immediately', args))
+    }
     if (pairingError) {
       console.error('[friends/add] instant pairing rpc error:', pairingError.message)
       return NextResponse.json({ error: 'Failed' }, { status: 500 })
@@ -106,6 +115,12 @@ export async function POST(request) {
       try { await autoGrantDuoBothWays(supabase, userId, target.id) }
       catch (error) { console.error('[friends/add] entitlement reconciliation:', error?.message) }
     })
+    if (fast) return NextResponse.json({
+      success: true, pairedWith: target.id, pairedName: result.partner.displayName,
+      pairVersion: result.pairVersion, partner: result.partner,
+    })
+
+    // Preserve the original response for clients that haven't opted in.
     let coordination = null
     try {
       const snapshot = await supabase.rpc('adventure_team_snapshot_v1', { p_user: userId })

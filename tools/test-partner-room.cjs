@@ -15,6 +15,7 @@ function snapshot(){return {profile:{id:'me'},serverNow:new Date().toISOString()
 function partnerHarness(){
   const h=hooks(),paths=[],toasts=[];let data=snapshot(),focus=()=>{};
   const {PartnerRoomScreen}=load('apps/mobile/src/components/burrow/partner-room-screen.tsx',{
+    '@/lib/touch-notes':{noteScope:()=>'',noteSnapshot:()=>({scope:'',rows:[]})},
     '@/lib/burrow-page-entry':{openPreparedBurrow:r=>paths.push(r)},
     '@/lib/partner-pairing':{showPartnerPairing(){}},
     '@/lib/burrow-toast':{showBurrowToast:message=>toasts.push(message)},
@@ -58,14 +59,15 @@ test('already cared-for partner items show a toast without navigating or another
       own:{},partner:{[kind==='food'?'leaf':'fertilizer']:{lastAt,nextAt}}}});
     h.scene().onSlot(slot);
     assert.equal(h.paths.length,0);
-    assert.equal(h.toasts[0],kind==='food'?"Irina's bunny is full and happy.":"Irina's flower is fresh and growing.");
+    assert.equal(h.toasts[0],kind==='food'?"Irina's bunny is full and happy.":"Irina's flower is nourished and growing!");
     assert.equal(nodes(h.render()).some(n=>n.type==='CareStatus'),false);
     h.h.unmount();
   }
 });
-test('Partner art exposes only rabbit, plant, toy and gift shortcuts; Home controls remain separate',()=>{
+test('Partner art exposes rabbit, plant, mood, toy and gift shortcuts; Home controls remain separate',()=>{
   const h=hooks(),layout=load('apps/mobile/src/lib/burrow-home-layout.ts'),calls=[];
   const asset={source:1,width:500,height:500,bounds:[0,0,500,500]};
+  let plushie=asset;
   const {HomeArtScene}=load('apps/mobile/src/components/burrow/home-art-scene.tsx',{
     ...require('./home-pull-test-mocks.cjs'),
     "./burrow-back-button":{BackIcon:'BackIcon',BurrowBackButton:'BackButton'},
@@ -79,7 +81,7 @@ test('Partner art exposes only rabbit, plant, toy and gift shortcuts; Home contr
     './room-photo-placeholder': { RoomPhotoPlaceholder: 'PhotoPlaceholder' },
     '@/lib/burrow-toy-photos':load('apps/mobile/src/lib/burrow-toy-photos.ts'),
     '@/lib/burrow-doll-face':{dollFaceRect:()=>({}),framePhotoRect:()=>({})},
-    '@/lib/burrow-art-assets':{HOME_BACKGROUND_FLOOR:asset,HOME_WINDOW_LANDSCAPES:{autumn:{day:1,night:2}},BURROW_FIXED_ART:{bunny:asset,letter:asset},burrowArtFor:()=>asset,burrowArtForItem:()=>asset},
+    '@/lib/burrow-art-assets':{HOME_BACKGROUND_FLOOR:asset,HOME_WINDOW_LANDSCAPES:{autumn:{day:1,night:2}},BURROW_FIXED_ART:{bunny:asset,letter:asset},burrowArtFor:()=>asset,burrowArtForItem:(_item,category)=>category==='couple_dolls'?plushie:asset},
     '@/lib/burrow-home-layout':layout,
   });
   const props={balance:10,slots:{couple_doll:toy},ownerId:'partner',onSlot:s=>calls.push(s),onToyInteract:()=>calls.push('photo'),
@@ -90,7 +92,8 @@ test('Partner art exposes only rabbit, plant, toy and gift shortcuts; Home contr
     assert.equal(tree.some(n=>n.props?.accessibilityLabel===forbidden),false,forbidden);
   tree.find(n=>n.props?.accessibilityLabel==='Feed bunny').props.onPress();
   tree.find(n=>n.props?.accessibilityLabel==='Fertilize your partner’s flower.').props.onPress();
-  assert.deepEqual(calls,['bunny','vase']);
+  tree.find(n=>n.props?.accessibilityLabel==='Open Moods').props.onPress();
+  assert.deepEqual(calls,['bunny','vase','emotion_jar']);
   assert.equal(tree.some(n=>n.type==='Doll'),false);
   tree.find(n=>n.type==='PhotoPreview').props.onEditPhoto();assert.equal(calls.at(-1),'photo');
   const awayTree=nodes(h.render(()=>HomeArtScene({...props,away:true})));
@@ -126,6 +129,19 @@ test('Partner art exposes only rabbit, plant, toy and gift shortcuts; Home contr
   calls.length=0;fallbackHome.find(n=>n.props?.accessibilityLabel==='Open Plushie').props.onPress();assert.deepEqual(calls,['couple_doll']);
   const preview=nodes(h.render(()=>HomeArtScene({...ownProps,previewOnly:true})));
   assert.equal(preview.some(n=>n.props?.accessibilityLabel==='Open Plushie'),false,'room previews stay non-interactive');
+  const touchIndicator=jsx('TouchBadge',{}),partnerRoom={...props.partnerRoom,touchIndicator};
+  for(const bounds of [[94,242,420,715],[134,272,378,713]]){
+    plushie={source:2,width:512,height:768,surfaceAnchor:[256,672],bounds};
+    const scene=nodes(h.render(()=>HomeArtScene({...props,partnerRoom,slots:{couple_doll:toy}})));
+    const badge=scene.find(n=>n.props.children===touchIndicator);
+    const image=scene.find(n=>n.type==='PhotoPreview').props.style;
+    assert.equal(badge.props.pointerEvents,'none');
+    const right=badge.props.style.left+badge.props.style.width,top=badge.props.style.top;
+    assert.ok(Math.abs((right-image.left)/image.width-bounds[2]/512)<1e-8,'badge right edge follows visible artwork');
+    assert.ok(Math.abs((top-image.top)/image.height-bounds[1]/768)<1e-8,'badge top excludes transparent headroom');
+  }
+  assert.equal(nodes(h.render(()=>HomeArtScene({...props,partnerRoom,previewOnly:true}))).some(n=>n.type==='TouchBadge'),false);
+  plushie=asset;
   // Both Shop product details and Decorate use previewOnly, including while
   // an adventure is ongoing. Outfit swaps must remain visible in that room.
   for(const partnerRoom of [undefined,props.partnerRoom])for(const away of [false,true])for(const previewOnly of [false,true]){
@@ -185,10 +201,20 @@ test('Home menu and coins share a lowered screen header below the safe area on n
     all.find(n=>n.props?.accessibilityLabel==='Open menu').props.onPress();
     all.find(n=>n.type==='CoinWallet'&&n.props.balance===10).props.onPress();
     assert.deepEqual(calls,['menu','coins']);
-    for(const name of ['Affection','Adventure']){
+    for(const [name,icon] of [['Affection','daily quests-affection.webp'],['Recap','daily quests-adventure.webp']]){
       const button=all.find(n=>n.props?.accessibilityLabel===name);
       const released=Object.assign({},...button.props.style({pressed:false}).filter(Boolean));
       const pressed=Object.assign({},...button.props.style({pressed:true}).filter(Boolean));
+      const [image,label]=button.props.children;
+      assert.equal(image.props.source,icon);assert.equal(label.props.children,name);
+      assert.equal(released.flexDirection,'row');assert.equal(released.justifyContent,'center');assert.equal(released.alignItems,'center');
+      const tabHeight=layout.homeTabBarHeight(device.width,device.bottom);
+      const {scale}=layout.homeArtLayout(device.width,device.height-tabHeight,tabHeight);
+      assert.equal(Object.assign({}, ...label.props.style).fontSize, 24 * scale + 1);
+      assert.ok(Math.abs(released.height - 92 * scale * 1.15) < 1e-6);
+      const transparentLeft = name === 'Affection' ? 43 : 44;
+      const visibleLeftInset = image.props.style.marginLeft + image.props.style.width * transparentLeft / 250;
+      assert.ok(Math.abs(visibleLeftInset) < 0.5 * scale, 'center the visible icon and label together');
       assert.deepEqual(plain(pressed.transform),[{translateY:3},{scale:.98}]);
       assert.equal(pressed.shadowOpacity,0);assert.equal(pressed.elevation,0);
       assert.equal(released.shadowOpacity,1);assert.equal(released.elevation,3);

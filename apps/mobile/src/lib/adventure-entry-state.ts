@@ -20,7 +20,7 @@ export function adventureEntryState(data:MajorUpdateBootstrap|null|undefined,now
   const a=data.activeAdventure,job=a?own.find(row=>row.id===a.id):undefined;
   const complete=!!job?.finish&&!job.failed;
   if(a&&!complete){
-    if(['result_ready','interaction_required'].includes(a.status)||a.status==='in_progress'&&Date.parse(a.ends_at)<=now)
+    if(['result_ready','interaction_required'].includes(a.status)||a.status==='in_progress'&&!a.localStartPending&&Date.parse(a.ends_at)<=now)
       return {kind:'settlement' as const,day,adventureId:a.id};
     if(a.status==='in_progress')return {kind:'ongoing' as const,day,adventureId:a.id};
   }

@@ -12,6 +12,7 @@ import { prepareBurrowImages, preparedBurrowImage, preparedImageKey, retainHomeI
 import { loadRoomPhoto } from './burrow-room-photo-cache';
 import { COIN_UI_ASSET } from './coin-ui-asset';
 import {prepareBurrowEnvironment,refreshBurrowEnvironment} from './burrow-environment-state';
+import { flowerArrangementFor } from './flower-arrangement';
 
 function homeBackdropSources(slots: Record<string, MajorUpdateCatalogItem>, season: string) {
   const background=burrowArtFor('backgrounds', { autumn: 1, spring: 2, summer: 3, winter: 4 }[season]);
@@ -20,7 +21,11 @@ function homeBackdropSources(slots: Record<string, MajorUpdateCatalogItem>, seas
 }
 export function homeArtSources(slots: Record<string, MajorUpdateCatalogItem>, season: string) {
   return [...homeBackdropSources(slots,season),
-    ...HOME_ART_PLACEMENTS.map(item => burrowArtForItem(slots[item.slot], item.category)?.source),
+    ...HOME_ART_PLACEMENTS.flatMap(item => {
+      if (item.key !== 'flowers') return [burrowArtForItem(slots[item.slot], item.category)?.source];
+      const arrangement=flowerArrangementFor(slots);
+      return [arrangement.flower.source, arrangement.vase.source];
+    }),
     burrowArtForItem(slots.frame, 'frames')?.source, burrowArtForItem(slots.couple_doll, 'couple_dolls')?.source,
     BURROW_FIXED_ART.letter.source, COIN_UI_ASSET,
   ].filter((source): source is NonNullable<typeof source> => source != null);

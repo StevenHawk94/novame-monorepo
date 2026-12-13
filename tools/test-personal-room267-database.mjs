@@ -8,7 +8,13 @@ try{
  await query('insert into profiles(id) values($1),($2),($3)',[A,B,C]);
  await query('insert into pairings(user_id,partner_user_id) values($1,$2),($2,$1)',[A,B]);
  await query('insert into wallets(user_id,carrot_balance) values($1,50000),($2,50000),($3,0) on conflict(user_id) do update set carrot_balance=excluded.carrot_balance',[A,B,C]);
- const products=cat=>release.products.filter(p=>p.category===cat&&p.status==='active'&&p.seed.price>0&&!p.seed.plusOnly&&!p.metadata.starter);
+ // Publication preserves live Admin offers for existing rows, so exercise
+ // the quoted prices a real client receives, including legacy seed overrides.
+ const offers=new Map((await query("select stable_id,price,plus_only from catalog_items where status='active'"))
+  .map(row=>[row.stable_id,row]));
+ const products=cat=>release.products.filter(p=>p.category===cat&&p.status==='active'&&!p.metadata.starter
+   &&offers.get(p.id)?.price>0&&!offers.get(p.id).plus_only)
+  .map(p=>({...p,seed:{...p.seed,price:offers.get(p.id).price}}));
  const [wall,wall2]=products('wallpapers'),[lamp,lamp2]=products('lamps'),[toy,toy2]=products('couple_dolls');
  const version=await rpc('burrow_pair_version_v1',[A,B]);
  await query('insert into user_inventory(owner_id,item_id,source) values($1,$2,\'purchase\')',[A,wall.id]);

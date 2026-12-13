@@ -17,6 +17,12 @@ function Action({kind,onRecord,handle,gesture,pressed}:{kind:ToyHit;onRecord:(re
     <Text style={styles.text}>{kind==='squeeze'?'Squeeze':'Bonk'}</Text>
   </Animated.View></GestureDetector>;
 }
+export function PendingSquishyToyControls(){
+  return <View style={styles.row}>{(['Squeeze','Bonk'] as const).map(label=>
+    <View key={label} accessible accessibilityRole="button" accessibilityState={{disabled:true}} style={[styles.button,{opacity:0.55}]}>
+      <Text style={styles.text}>{label}</Text>
+    </View>)}</View>;
+}
 export function SquishyToyControls({onHit,onRecord,handle,identity,bodyGesture}:{onHit:(kind:ToyHit)=>void;onRecord:(revision?:number,kind?:ToyHit)=>void;handle:ToyMotionHandle;identity:SharedValue<number>;bodyGesture:GestureType}) {
   const leftRevision=useSharedValue(0),rightRevision=useSharedValue(0);
   const leftPressed=useSharedValue(false),rightPressed=useSharedValue(false);

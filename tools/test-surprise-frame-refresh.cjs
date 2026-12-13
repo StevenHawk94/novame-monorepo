@@ -1,5 +1,23 @@
-const{test}=require('node:test'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path'),crypto=require('crypto');const{load}=require('./lifecycle-test-utils.cjs');
-const file='apps/mobile/src/lib/surprise-frame-assets.ts',frames=load(file,{}, {require:f=>path.resolve(path.dirname(file),f)}).SURPRISE_FRAME_OPTIONS,art=require('../apps/admin/src/generated/shop-art.json'),approval=require('../catalog/approvals/surprise-head-2026-11-06.json');
-test('22 independent animation icons have exact Admin copies, names and immutable head product IDs',()=>{assert.equal(frames.length,22);assert.equal(new Set(frames.map(f=>f.id)).size,22);assert.equal(Object.keys(require('../apps/mobile/src/lib/surprise-frame-geometry.json')).length,0);for(const f of frames){const preview=art.categories.surprises.find(p=>p.frameId===f.id);assert.equal(preview.name,f.name);const bytes=fs.readFileSync(f.source);assert.deepEqual(fs.readFileSync('apps/admin/public'+preview.url),bytes);assert.equal(preview.url,'/shop-art/'+crypto.createHash('sha256').update(bytes).digest('hex').slice(0,24)+'.webp');assert.ok(approval.newIds.includes('surprise:'+f.id));}assert.equal(fs.readdirSync('apps/mobile/assets/burrow-webp/surprise-room').filter(f=>/^\d+_/.test(f)).length,0);});
-test('Admin resolves new product identity exactly; retired frames cannot be substituted by ordinal',()=>{const{shopPreview}=load('apps/admin/src/lib/burrow-shop-pricing.js',{'../generated/shop-art.json':art});assert.equal(shopPreview({category:'surprises',metadata:{frameId:'head_bedazzled',artOrdinal:2}}).name,'Bedazzled');assert.equal(shopPreview({category:'surprises',stable_id:'surprise:head_cake_jump_scare',metadata:{}}).name,'Cake Jump Scare');for(const id of approval.retiredIds)assert.equal(shopPreview({category:'surprises',stable_id:id,metadata:{artOrdinal:1}}),null);});
-test('API current frame set is exactly the mobile set, while old immutable protocol identities are not repurposed',async()=>{const edge=await import('../apps/api/src/lib/burrow-surprise.mjs');assert.deepEqual([...edge.SURPRISE_FRAMES].sort(),Array.from(frames,f=>f.id).sort());assert.equal(edge.SURPRISE_FRAMES.length,22);for(const old of approval.retiredIds)assert.ok(!edge.SURPRISE_FRAMES.includes(old.replace('surprise:','')));});
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const {load} = require('./lifecycle-test-utils.cjs');
+const admin = require('../apps/admin/src/generated/shop-art.json');
+const removed = require('../catalog/approvals/retired-art-2026-12-02.json');
+const ids = Object.keys(removed).filter(id => id.startsWith('surprise:'));
+
+test('retired Surprise frames have no selectable mobile or Admin preview', () => {
+  const file = 'apps/mobile/src/lib/surprise-frame-assets.ts';
+  const {SURPRISE_FRAME_OPTIONS} = load(file, {}, {require: f => path.resolve(path.dirname(file), f)});
+  assert.equal(SURPRISE_FRAME_OPTIONS.length, 0);
+  assert.equal(ids.length, 53);
+  const {shopPreview} = load('apps/admin/src/lib/burrow-shop-pricing.js', {'../generated/shop-art.json': admin});
+  for (const id of ids) {
+    assert.equal(shopPreview({category: 'surprises', stable_id: id, metadata: {artOrdinal: 1}}), null, id);
+  }
+});
+
+test('the API retains immutable frame identities for historical Surprise messages', async () => {
+  const {SURPRISE_FRAMES} = await import('../apps/api/src/lib/burrow-surprise.mjs');
+  assert.deepEqual(SURPRISE_FRAMES.map(frame => 'surprise:' + frame).sort(), ids.sort());
+});

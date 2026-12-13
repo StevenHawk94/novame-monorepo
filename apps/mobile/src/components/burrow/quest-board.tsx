@@ -11,23 +11,26 @@ import { QuestAction } from './quest-action';
 import {dailyQuestPlaceholders} from '@/lib/quest-progress-model';
 import {questProgress} from '@/lib/quest-progress-store';
 
-const dailyOrder = ['write_adventure_record', 'send_affection', 'play_game', 'water_partner_flower', 'feed_partner_bunny', 'interact_with_toy'] as const;
-type DailyId = typeof dailyOrder[number];
+import { questStageTarget, type DailyQuestId as DailyId } from '@novame/domain';
 const dailyCopy: Record<DailyId, string> = {
-  write_adventure_record: 'Finish today’s adventure record',
+  write_adventure_record: 'Finish today’s recap',
   send_affection: 'Send your person affection',
+  send_meme: 'Send your person a meme',
+  send_doodle: 'Send your person a doodle',
   play_game: 'Play a game with your person',
   water_partner_flower: "Water your flower.",
   feed_partner_bunny: 'Feed your bunny',
   interact_with_toy: 'Play with your plushie',
 };
 const specialCopy: Record<string, { title: string; subtitle: string }> = {
-  adventures_completed: { title: "Adventures Completed.", subtitle: 'Keep exploring and make more memories' },
+  adventures_completed: { title: 'Recap Completed', subtitle: 'Keep exploring and make more memories' },
   items_collected: { title: 'Collect Items', subtitle: 'Treasures found or added to your burrow' },
   friends_met: { title: 'Meet New Friends', subtitle: 'Say hello to friends along the trail' },
+  memories_pages_written: { title: 'Memories Pages Written', subtitle: 'Write about your day in Memories Room' },
+  dates_done: { title: 'Date Done', subtitle: 'Mark dates as done in your Date List' },
   games_played: { title: 'Games Played', subtitle: 'Discover how well you know each other' },
 };
-const specialOrder = ['items_collected', 'adventures_completed', 'friends_met', 'games_played'];
+const specialOrder = ['items_collected', 'adventures_completed', 'friends_met', 'games_played', 'memories_pages_written', 'dates_done'];
 
 /** Full-width artwork scrolls together with the quest list. */
 export function QuestBanner() {
@@ -128,11 +131,11 @@ export function QuestBoard({ data, busy, onGo, onClaim, onSpecialClaim }: {
     <Text accessibilityRole="header" style={[styles.heading, styles.specialHeading]}>Special Quests</Text>
     <View style={styles.list}>{specials.map(current => {
       const localClaimed=localClaims.has(`${current.questId}:${current.stage}`);
-      // Targets are cumulative, one equal-sized step per stage. Keep earned
+      // Targets are cumulative. Keep earned
       // progress and raise the goal immediately, so the bar falls back without
       // treating this repeatable quest as a crossed-out completed daily card.
       const quest=localClaimed?{...current,stage:current.stage+1,
-        target:current.target+current.target/Math.max(1,current.stage)}:current;
+        target:questStageTarget(current.questId,current.stage+1,current.target/current.stage)}:current;
       const complete = quest.progress >= quest.target;
       const claimable = !localClaimed && complete && data.specialQuests.some(item => item.questId === quest.questId);
       const copy = specialCopy[quest.questId] ?? { title: quest.questId, subtitle: 'Keep going' };

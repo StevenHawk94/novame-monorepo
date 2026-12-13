@@ -1,4 +1,12 @@
 {
+  "touchV7Followup": {
+    "date": "2026-12-13",
+    "approval": "User requested removal of the Touch Note History footer for both plans. Storage and history access are unchanged.",
+    "removedFooters": {
+      "TXT-0856": "New Touch Notes stay on this device.",
+      "TXT-0857": "New Touch Notes stay on this device. Your latest 10 are also saved in the cloud."
+    }
+  },
   "touchV4Followup": {
     "date": "2026-11-06",
     "approval": "User approved the four new Touch Note interactions, with Tap replacing Pull as a counted action. Only the action list in the prior introduction changes.",

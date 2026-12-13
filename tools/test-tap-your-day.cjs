@@ -108,6 +108,7 @@ function routeImports(db, draft, ai) {
     '@novame/engine': { ...catalog, XP_RULES: { reflect: { award: 30 } } },
     '@/lib/auth-guard': { verifyToken: async () => ({ id: 'writer' }) },
     '@/lib/reflect-draft': { ...draft, serviceClient: () => db },
+    '@/lib/store-entitlement': { effectiveHasPlus: async client => client.fixtureHasPlus },
     '@/lib/reflect-ai': ai,
     '@/lib/ai-usage': { recordAIUsage: async () => {} },
     '@/lib/reflect-analysis-store': {},
@@ -125,6 +126,7 @@ function dbHarness({ tier = 'plus', consent = true, existing = null, storedDraft
   let inserted = null;
   let saved = storedDraft;
   const db = {
+    fixtureHasPlus: tier !== 'free',
     from(table) {
       const query = {
         select() { return this; }, eq() { return this; }, order() { return this; }, is() { return this; },
@@ -152,6 +154,7 @@ function dbHarness({ tier = 'plus', consent = true, existing = null, storedDraft
       return query;
     },
     async rpc(name, args) {
+      if(name==='economic_calendar_v1')return {data:{localDate:'2026-12-07'},error:null};
       rpcCalls.push({ name, args });
       if (name === 'begin_saved_reflect') {
         inserted = { ...args.p_payload, id: 'draft-1', saved_reflect_id: 'reflect-1', ai_memories: {},

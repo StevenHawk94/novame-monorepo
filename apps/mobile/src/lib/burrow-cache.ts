@@ -3,6 +3,8 @@ import { kBurrowSnapshot, kBurrowWallet, kBurrowActionKeys,kBurrowNotificationIn
 import type { MajorUpdateBootstrap } from './app-major-update-api';
 import type { CoinWallet, CoinWalletState } from './coin-reward-ledger';
 import { questProgress } from './quest-progress-store';
+import retiredIds from './generated/retired-shop-ids.json';
+const retiredItems = new Set(retiredIds);
 const noticeScope=(data:MajorUpdateBootstrap)=>`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`;
 let lastIndex:{scope:string;attention:MajorUpdateBootstrap['attention'];affection:number;gifts:number}|undefined;
 /** Tiny metadata journal BEFORE badge publication; no private body or ready /
@@ -72,6 +74,33 @@ export function persistBurrowSnapshot(data: MajorUpdateBootstrap, elapsedMs = 0)
       roomPhotoScope:keepPartner?roomPhotoScope:undefined,data: personal }));
   } catch { /* A full device must not turn a committed command into a failure. */ }
 }
+// Retired-catalog snapshots can contain ownership without the display row.
+// Reuse that ownership on cold start, including before the next refresh.
+function restoreHistoricalPlushie(data: MajorUpdateBootstrap, partnerScopeVerified: boolean) {
+  const bunny = 'placeholder_couple_dolls_01';
+  const owners = new Set(data.inventory.filter(row => row.item_id === bunny &&
+    (row.owner_id === data.profile.id || (partnerScopeVerified && row.owner_id === data.partner?.id)))
+    .map(row => row.owner_id));
+  const index = data.catalog.findIndex(item => item.stable_id === bunny);
+  if (!owners.size) {
+    if (index >= 0) data.catalog.splice(index, 1);
+    return;
+  }
+  const item = data.catalog[index] ?? {
+    stable_id: bunny, item_type: 'decor', category: 'couple_dolls', title: 'Pink Bunny',
+    description: '', plus_only: false, is_placeholder: false, tags: [], asset: {},
+    metadata: { slot: 'couple_doll', artOrdinal: 1, catalogManaged: true },
+  };
+  data.catalog[index >= 0 ? index : data.catalog.length] = {
+    ...item, status: 'active', price: null, tradable: false, metadata: { ...item.metadata, starter: false },
+  };
+  for (const owner of owners) {
+    if (!data.loadouts.some(row => row.room_type === 'home' && row.owner_id === owner && row.slot === 'couple_doll')) {
+      data.loadouts.push({ room_type: 'home', owner_id: owner, slot: 'couple_doll', item_id: bunny });
+    }
+  }
+}
+
 export function readBurrowSnapshot(owner: string) {
   try {
     const raw = storage.getString(kBurrowSnapshot.name);
@@ -86,7 +115,7 @@ export function readBurrowSnapshot(owner: string) {
     const data:MajorUpdateBootstrap={...record.data};
     // The test-stage window catalogue was explicitly replaced, not remapped.
     // Do not briefly resurrect deleted names/ownership/placements on restart.
-    const oldWindows = new Set(data.catalog.filter(item => item.category === 'windows' &&
+    const oldWindows = new Set(data.catalog.filter(item => item.category === 'windows' && !item.stable_id.startsWith('limited:') &&
       (!item.stable_id.startsWith('window_frame_') || !item.metadata?.windowFrameKey)).map(item => item.stable_id));
     if (oldWindows.size) {
       data.catalog = data.catalog.filter(item => !oldWindows.has(item.stable_id));
@@ -94,12 +123,15 @@ export function readBurrowSnapshot(owner: string) {
       data.loadouts = data.loadouts.filter(row => !oldWindows.has(row.item_id));
       data.moments = data.moments.filter(event => ![...oldWindows].some(id => JSON.stringify(event.payload ?? {}).includes(JSON.stringify(id))));
     }
+    data.catalog = data.catalog.filter(item => !retiredItems.has(item.stable_id));
+    data.loadouts = data.loadouts.filter(row => !retiredItems.has(row.item_id));
     restoreWallet(owner, data);
     restoreNotificationIndex(data,record.savedAt);
     delete data.pairAccessVerified;
     delete data.roomPhotoCacheScope;
     if(record.roomPhotoScope===`${owner}:${data.partner?.id??''}:${data.pairVersion??''}`)
       data.roomPhotoCacheScope=record.roomPhotoScope;
+    restoreHistoricalPlushie(data, !!data.roomPhotoCacheScope);
     return {...record,data} as { data: MajorUpdateBootstrap; savedAt: number };
   } catch { return null; }
 }

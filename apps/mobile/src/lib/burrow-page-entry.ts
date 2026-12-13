@@ -16,7 +16,6 @@ import { cachedCoupleJournal, localCoupleJournal, prepareCoupleJournal } from '.
 import { prepareLoveNotes, loveNotesReady } from './use-love-notes';
 import { notificationContentVersion } from './notification-content-version';
 import { unreadBurrowUpdateIds } from './burrow-attention';
-import {prefetchAdventureTeam} from './adventure-team-prefetch';
 
 export type BurrowPageEntry = { kind?: 'page' | 'private' | 'game' | 'release' | 'shop' | 'surprise' | 'visit' | 'journal' | 'letter' | 'affection' | 'adventure'; sessionId?: string; history?: boolean; result?:boolean; intent?:string };
 type Entry = { pending: boolean; error: boolean };
@@ -92,7 +91,6 @@ export function burrowPageIsReady(entry: BurrowPageEntry = {}) {
  * A cancelled request may warm caches, but can never navigate later. */
 export function enterBurrowPage(entry: BurrowPageEntry, open: () => void) {
   uiWorkPriority.action(); beginInteractionTiming(entry.kind??'page');
-  if(entry.kind==='adventure')void prefetchAdventureTeam();
   if (burrowPageIsReady(entry)) {
     // A ready destination must not inherit another read's spinner/error. Fence
     // that old navigation intent; its shared I/O may still finish warming data.

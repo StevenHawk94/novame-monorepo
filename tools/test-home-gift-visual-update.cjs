@@ -45,7 +45,8 @@ for(const paired of [false,true])test(`${paired?'paired':'solo'} shelf selection
 test('Photo Frame hides the daily-remaining caption but keeps daily allowance enforcement and actions',()=>{
   const h=hooks(),jsx=(type,props)=>({type,props});
   const {PhotoFrameSheet}=load('apps/mobile/src/components/burrow/photo-frame-sheet.tsx',{
-    'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Modal:'Modal',Pressable:'Button',Text:'Text',View:'View',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({height:844})},
+    'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Modal:'Modal',Pressable:'Button',Text:'Text',View:'View',ScrollView:'ScrollView',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({height:844})},
+    'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
     '@expo/vector-icons':{Feather:'Icon'},'./room-photo':{RoomPhoto:'Photo'},'@/lib/room-photo-crop':{FRAME_PHOTO_ASPECT:1},
   });
   const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
@@ -53,7 +54,8 @@ test('Photo Frame hides the daily-remaining caption but keeps daily allowance en
     const tree=nodes(PhotoFrameSheet({remaining,limit:remaining===5?5:1,onClose(){},onChoose(){},onHistory(){}}));
     assert.equal(tree.some(n=>n.type==='Text'&&JSON.stringify(n.props.children).includes('updates left today')),false);
     const choose=tree.find(n=>n.type==='Button'&&n.props.disabled!==undefined);assert.equal(choose.props.disabled,remaining===0);
-    assert.ok(tree.some(n=>n.props?.children==='History'));
+    assert.ok(tree.some(n=>n.props?.children==='Gallery'));
+    assert.ok(tree.some(n=>n.props?.accessibilityLabel==='Gallery'&&!n.props.disabled));
   }
   h.unmount();
 });

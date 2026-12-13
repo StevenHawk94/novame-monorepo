@@ -20,11 +20,11 @@ async function expoRequest(url,body){
 
 /** Business transactions already committed their event. Never call this before
  * replying to a paid action; routes schedule it with Next after(), cron retries. */
-export async function drainPushNotificationOutbox(db,limit=50,{newestFirst=false,recipientId}={}){
+export async function drainPushNotificationOutbox(db,limit=50,{newestFirst=false,recipientId,eventTypes=SYSTEM_NOTIFICATION_TYPES}={}){
  const now=new Date().toISOString(),deadline=Date.now()+7000
  await checked(db.from('notification_outbox').update({status:'retry',next_attempt_at:now,locked_at:null,last_error:'stale_delivery_claim_recovered'})
-  .eq('status','sending').lt('locked_at',new Date(Date.now()-10*60_000).toISOString()).in('event_type',SYSTEM_NOTIFICATION_TYPES))
- let pending=db.from('notification_outbox').select('*').in('status',['pending','retry']).lte('next_attempt_at',now).in('event_type',SYSTEM_NOTIFICATION_TYPES)
+  .eq('status','sending').lt('locked_at',new Date(Date.now()-10*60_000).toISOString()).in('event_type',eventTypes))
+ let pending=db.from('notification_outbox').select('*').in('status',['pending','retry']).lte('next_attempt_at',now).in('event_type',eventTypes)
  if(recipientId)pending=pending.eq('recipient_user_id',recipientId)
  const rows=await checked(pending.order('created_at',{ascending:!newestFirst}).limit(limit))
  let sent=0,processed=0
@@ -45,7 +45,14 @@ export async function drainPushNotificationOutbox(db,limit=50,{newestFirst=false
   const finish=patch=>checked(db.from('notification_outbox').update({...patch,locked_at:null}).eq('id',row.id).eq('status','sending').eq('locked_at',now))
   try{
    if(attempts>MAX_PUSH_ATTEMPTS){await finish({status:'failed',last_error:'delivery_attempt_limit'});continue}
-   const context=await db.rpc('system_notification_context_v1',{p_user:row.recipient_user_id,p_type:row.event_type,p_payload:{...row.payload,_queuedAt:row.created_at}})
+   const liveTouch=row.event_type==='plushie_touch'&&row.payload?.live===true
+   const pressPass=row.event_type==='press_pass_nudge'
+   const dateIdeas=['date_ideas_invite','date_ideas_result'].includes(row.event_type)
+   const studio=row.event_type==='surprise_received'&&row.payload?.studio===true
+   const note7=row.event_type==='plushie_touch'&&row.payload?.note7===true
+   const context=note7?await db.rpc('touch7_push',{u:row.recipient_user_id,p:row.payload,q:row.created_at}):pressPass?await db.rpc('press_pass_push_context_v1',{p_user:row.recipient_user_id,p_payload:{...row.payload,_queuedAt:row.created_at}}):studio?await db.rpc('studio_push_context',{p_user:row.recipient_user_id,p_payload:row.payload}):dateIdeas?await db.rpc('date_ideas_push_context_v1',{p_user:row.recipient_user_id,p_type:row.event_type,p_payload:{...row.payload,_queuedAt:row.created_at}}):liveTouch?await db.rpc('touch_live_push_context_v6',{
+    p_user:row.recipient_user_id,p_id:row.payload.messageId,p_pair:row.payload.pairVersion,p_queued:row.created_at,
+   }):await db.rpc('system_notification_context_v1',{p_user:row.recipient_user_id,p_type:row.event_type,p_payload:{...row.payload,_queuedAt:row.created_at}})
    if(context.error)throw context.error
    if(row.event_type==='game_invite'&&row.payload?.nudge===true){
     const eligible=await db.rpc('burrow_game_nudge_eligible_v1',{p_user:row.recipient_user_id,p_session:row.payload.sessionId})
@@ -59,10 +66,12 @@ export async function drainPushNotificationOutbox(db,limit=50,{newestFirst=false
    if(['gift_received','adventure_completed','partner_daily_moment'].includes(row.event_type))query=query.gte('notification_version',3)
    else if(!['game_ready','game_invite'].includes(row.event_type))query=query.gte('notification_version',2)
    if(row.event_type==='adventure_reminder'&&!context.data.preferencesConfigured)query=query.eq('adventure_reminder_enabled',true)
+   if(pressPass)query=query.gte('press_pass_version',1)
+   if(dateIdeas)query=query.gte('date_ideas_version',1)
    if(row.event_type==='adventure_invite')query=query.gte('adventure_version',5)
    if(row.event_type==='plushie_touch'){
     const required=context.data.touchVersion
-    if(![1,2,3,4,5].includes(required))throw Error('unsupported_touch_version')
+    if(note7?required!==7:liveTouch?required!==6:![1,2,3,4,5].includes(required))throw Error('unsupported_touch_version')
     query=query.gte('plushie_touch_version',required)
    }
    const tokens=await checked(query)

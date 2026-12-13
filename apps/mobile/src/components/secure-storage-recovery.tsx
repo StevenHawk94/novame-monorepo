@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { DevSettings, SafeAreaView, StyleSheet, Text, View } from 'react-native';
-import { Pressable } from '@/components/ui/feedback-pressable';
+import { DevSettings, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 import { reloadAppAsync } from 'expo';
 import * as SplashScreen from 'expo-splash-screen';
 

@@ -4,15 +4,17 @@ import { loadSurpriseMedia, type Surprise } from './surprise-api';
 import { sessionEpoch, subscribeSessionIdentity } from './session-lifecycle';
 import { prepareBurrowImages } from './prepared-burrow-images';
 import { SURPRISE_FRAME_OPTIONS } from './surprise-frame-assets';
-import {headSurpriseAnimation} from '@novame/domain';
+import {headSurpriseAnimation, surpriseAnimationId, SURPRISE_SEASONAL_FIRST_ID} from '@novame/domain';
 import { clearSurpriseMediaScope, invalidateSurpriseMedia, pinSurpriseMedia, rememberSurprisePortrait,removeLegacySurpriseMedia, type SurpriseMedia } from './surprise-media-cache';
 import { renderSurprisePortrait } from './surprise-portrait-renderer';
 import { canReadCachedSurprise } from './surprise-history-cache';
+import { prepareSurpriseBitmap } from './prepared-surprise-bitmap';
+import { prepareSurpriseSeasonalArt } from './surprise-seasonal-assets';
 
 export const SURPRISE_STARTUP_WINDOW_MS=5000;
 type NativePlayer=ReturnType<typeof createAudioPlayer>;
 type WarmAudio={player:NativePlayer;users:number;retired:boolean};
-type Prepared={item:Surprise;media:SurpriseMedia;audio?:WarmAudio};
+type Prepared={item:Surprise;media:SurpriseMedia;audio?:WarmAudio;windowAnimation?:number};
 const ready=new Map<string,Prepared>(),flights=new Map<string,Promise<Prepared>>();
 const reservations=new Map<string,number>();
 const listeners=new Set<()=>void>();let scope='',generation=0,revision=0;
@@ -61,6 +63,23 @@ export function setSurprisePreparationScope(next:string){
   if(previous){const [user,,pair]=previous.split(':');void clearSurpriseMediaScope(user,pair).catch(()=>{});}
 }
 export const preparedSurprise=(expected:string,id:string)=>scope===expected?ready.get(id):undefined;
+export function isSurpriseWindowReady(expected:string,id:string){
+ const row=preparedSurprise(expected,id);
+ return !!row&&row.windowAnimation===surpriseAnimationId(row.item.animation_id)&&audioReady(row.audio);
+}
+
+/** Only the latest incoming Window message also warms its actual scene decoder. */
+export async function prepareSurpriseWindowOpening(expected:string,item:Surprise){
+ const prepared=await prepareSurprise(expected,item);
+ const animation=surpriseAnimationId(prepared.item.animation_id);
+ if(prepared.windowAnimation===animation)return;
+ if(animation>=10)await Promise.all([
+  prepareSurpriseBitmap(prepared.media.portraitUri??prepared.media.photoUrl),
+  prepareSurpriseSeasonalArt(animation-SURPRISE_SEASONAL_FIRST_ID),
+ ]);
+ if(preparedSurprise(expected,item.id)!==prepared||surpriseAnimationId(prepared.item.animation_id)!==animation)return;
+ prepared.windowAnimation=animation;emit();
+}
 /** Decode without playing or stealing audio focus. A truncated/unplayable file
  * must never produce a Receive prompt followed by an empty surprise. */
 export async function inspectSurpriseAudio(uri:string):Promise<number>{

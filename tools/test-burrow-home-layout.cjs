@@ -97,6 +97,45 @@ test('flower variants use identical canvas scale and center while staying on the
   }
 });
 
+test('all 240 actual flower/vase combinations meet at the opening and keep the stems inside the vase', async () => {
+  const path = require('node:path');
+  const { createRequire } = require('node:module');
+  const sharp = createRequire(require.resolve('next/package.json',{paths:[path.resolve('apps/api')]}))('sharp');
+  const { products } = require('../catalog/burrow-shop-products.json');
+  const flowers = products.filter(p => p.category === 'vases' && p.status === 'active');
+  const vases = products.filter(p => p.category === 'flower_vases' && p.status === 'active');
+  assert.equal(flowers.length,16);
+  assert.equal(vases.length,15);
+  const alpha = async product => {
+    const { data, info } = await sharp(path.join('apps/mobile/assets',product.art.file)).ensureAlpha()
+      .raw().toBuffer({resolveWithObject:true});
+    assert.deepEqual([info.width,info.height,info.channels],[500,500,4],product.title);
+    return Uint8Array.from({length:500*500},(_,index)=>data[index*4+3]);
+  };
+  const [flowerMasks,vaseMasks] = await Promise.all([Promise.all(flowers.map(alpha)),Promise.all(vases.map(alpha))]);
+  const placement = HOME_ART_PLACEMENTS.find(item => item.key === 'flowers');
+  for (const [vaseIndex,vase] of vases.entries()) {
+    for (const {width,height,tab} of [{width:320,height:478,tab:90},{width:390,height:754,tab:90},{width:768,height:900,tab:136}]) {
+      const {scale} = homeArtLayout(width,height,tab);
+      const box = homeAnchoredBox(vase.art,placement,scale);
+      assert.ok(Math.abs(box.top+box.height-1305*scale)<1e-8);
+      assert.ok(Math.abs(box.left+box.width/2-680*scale)<1e-8);
+    }
+    const foreground = vaseMasks[vaseIndex];
+    for (const [flowerIndex,flower] of flowers.entries()) {
+      const title = flower.title + ' / ' + vase.title;
+      const background = flowerMasks[flowerIndex];
+      const opening = background.subarray(301*500+230,301*500+270);
+      assert.ok(opening.filter((a,x)=>a>=128&&foreground[301*500+230+x]<128).length>=30,title+' visible through mouth');
+      const lip = background.subarray(310*500+230,310*500+270);
+      assert.ok(lip.filter((a,x)=>a>=128&&foreground[310*500+230+x]>=245).length>=30,title+' occluded by lip');
+      for (let i=338*500;i<500*500;i++) {
+        if (background[i]*(255-foreground[i])>8*255) assert.fail(title+' leaks below the leaves');
+      }
+    }
+  }
+});
+
 test('decoration preview uses the same proportions and dims only the exposed margins', () => {
   for (const [width, height] of [[284, 448], [354, 680], [524, 900]]) {
     const preview = decorationPreviewLayout(width, height);
@@ -108,27 +147,16 @@ test('decoration preview uses the same proportions and dims only the exposed mar
   }
 });
 
-test('all supplied kettles keep the same canvas scale, original proportions and toy clearance', () => {
-  const fs = require('node:fs'), path = require('node:path');
-  const registry = 'apps/mobile/src/lib/burrow-art-assets.ts';
-  const imports = Object.fromEntries([...fs.readFileSync(registry, 'utf8').matchAll(/require\((['"])(.*?)\1\)/g)]
-    .map(match => [match[2], path.resolve(path.dirname(registry), match[2])]));
-  const { BURROW_ART } = load(registry, imports);
-  const placement = HOME_ART_PLACEMENTS.find(item => item.slot === 'dresser_plant');
-  assert.equal(BURROW_ART.dresser_plants.length, 43);
-  for (const scale of [.35, .5, 1]) {
-    const boxes = BURROW_ART.dresser_plants.map(asset => homeAnchoredBox(asset, placement, scale));
-    for (const [index, asset] of BURROW_ART.dresser_plants.entries()) {
-      const box = boxes[index];
-      assert.equal(box.width, boxes[0].width);
-      assert.equal(box.height, boxes[0].height);
-      assert.equal(box.left, boxes[0].left);
-      assert.ok(Math.abs(box.width / box.height - asset.width / asset.height) < 1e-8);
-      assert.ok(Math.abs(box.top + asset.bounds[3] * box.height / asset.height - placement.anchorY * scale) < 1e-8);
-      const visibleLeft = box.left + asset.bounds[0] * box.width / asset.width;
-      const toyRight = (HOME_DOLL_PLACEMENT.x + HOME_DOLL_PLACEMENT.visibleWidth) * scale;
-      assert.ok(visibleLeft - toyRight >= 15 * scale, `${asset.name} crowds toy`);
-    }
+test('the fixed emotion jar sits on the dresser beside the toy at every Home scale',()=>{
+  const {HOME_EMOTION_JAR:jar}=load('apps/mobile/src/lib/burrow-home-layout.ts');
+  const dresser=HOME_ART_PLACEMENTS.find(item=>item.slot==='cabinet');
+  assert.ok(!HOME_ART_PLACEMENTS.some(item=>item.slot==='dresser_plant'));
+  const manifest=require('../catalog/burrow-shop-products.json'),kettles=manifest.products.filter(p=>p.id.startsWith('burrow_kettle_'));
+  assert.equal(kettles.length,43);assert.ok(kettles.every(p=>p.status==='retired'));
+  for(const scale of [.35,.5,1]){
+    assert.equal(jar.bottom*scale,(dresser.anchorY+2)*scale);
+    assert.ok((jar.x-HOME_DOLL_PLACEMENT.x-HOME_DOLL_PLACEMENT.visibleWidth)*scale>=15*scale);
+    assert.ok((jar.x+jar.width)*scale <= (dresser.x+dresser.visibleWidth)*scale);
   }
 });
 test('Home Toy placement preserves original canvas margins instead of normalizing narrow/wide/tall silhouettes',()=>{

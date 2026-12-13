@@ -1,9 +1,13 @@
+import {GiftReveal,readGiftOrigin} from './sweet-spot-unboxing';
+import {GIFT_ROOM_BACKGROUND} from '@/lib/burrow-map-model';
+import {readStarter,writeStarter} from '@/lib/onboarding-gifts';
+import {normalizeSurpriseDraftFiles} from '@/lib/surprise-api';
 import {createSurprisePhotoPreparation} from '@/lib/surprise-photo-preparation';
 import { BurrowBackButton } from './burrow-back-button';
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, BackHandler, Linking, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
-import { router, useLocalSearchParams, useFocusEffect } from 'expo-router';
+import { Redirect, router, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Feather } from '@expo/vector-icons';
 import { usePreventRemove } from '@react-navigation/native';
@@ -46,6 +50,9 @@ import {useCoinPurchaseConfirmation} from '@/lib/use-coin-purchase-confirmation'
 import {SurpriseAnimationPicker} from './surprise-animation-picker';
 import {selectableSurpriseAnimationId,headSurpriseAnimation} from '@novame/domain';
 
+import {StudioGiftScreen} from './studio-gift-screen';
+import {studioRows,useStudioRevision} from '@/lib/studio-gifts';
+
 const headerActions=StyleSheet.create({action:{width:44,height:44,alignItems:'center',justifyContent:'center'}});
 
 type Step='choose'|'camera'|'photo-review'|'record'|'record-review'|'preview'|'sent'|'replay'|'play'|'history';
@@ -65,36 +72,60 @@ function Waveform({level=0,progress=0}:{level?:number;progress?:number}){
   return <View style={s.wave}>{Array.from({length:38},(_,i)=><View key={i} style={{flex:1,minWidth:1,maxWidth:4,borderRadius:3,height:5+(Math.sin(i*2.37)**2)*35*(level||1),backgroundColor:level||i/38<=progress?'#C85D3C':'#E0C4A9'}}/>)}</View>;
 }
 export function SurpriseRoomScreen(){
-  const {data}=useBurrow(false,'surprise');
-  const params=useLocalSearchParams<{receive?:string}>();
-  if(!data||!data.catalogComplete)return <View style={[s.root,s.center,params.receive==='1'&&{backgroundColor:SURPRISE_PLAYBACK_BACKGROUND}]}><ActivityIndicator color="#FFF0DA"/><Text style={s.copy}>Preparing your room…</Text><Pressable onPress={()=>void refreshBurrow()}><Text style={s.link}>Retry</Text></Pressable></View>;
-  return <Room key={`${data.profile.id}:${data.partner?.id}:${data.pairVersion}`} data={data}/>;
+  const {data,pairInvalidated}=useBurrow(false,'surprise');
+  const params=useLocalSearchParams<{id?:string;receive?:string;history?:string;windowPair?:string;giftCenter?:string;giftSize?:string;legacy?:string;studio?:string}>();
+  useStudioRevision();
+  const viewingFromWindow=params.windowPair&&(params.receive==='1'||params.history==='1');
+  if(params.windowPair&&data&&(pairInvalidated||!data.partner||data.pairVersion!==params.windowPair))
+    return <View style={[s.root,s.center,{backgroundColor:SURPRISE_PLAYBACK_BACKGROUND,padding:24}]}>
+      <Text style={s.copy}>This surprise is no longer available.</Text>
+      <Button title="Back to window" onPress={()=>router.back()}/>
+    </View>;
+  if(!data||!data.catalogComplete&&!viewingFromWindow||params.windowPair&&!data.pairAccessVerified)return <View style={[s.root,s.center,{backgroundColor:params.receive==='1'?SURPRISE_PLAYBACK_BACKGROUND:GIFT_ROOM_BACKGROUND}]}><ActivityIndicator color={params.receive==='1'?'#FFF0DA':SURPRISE_INK}/><Text style={[s.copy,params.receive!=='1'&&{color:SURPRISE_INK}]}>Preparing your room…</Text><Pressable onPress={()=>void refreshBurrow()}><Text style={[s.link,params.receive!=='1'&&{color:SURPRISE_INK}]}>Retry</Text></Pressable>{params.windowPair&&<Button title="Back to window" onPress={()=>router.back()}/>}</View>;
+  const scope=data.partner&&data.pairVersion&&!pairInvalidated&&data.pairAccessVerified?{owner:data.profile.id,partner:data.partner.id,version:data.pairVersion}:undefined;
+  const oldHistory=params.legacy==='1'&&params.history==='1';
+  const oldReplay=params.receive==='1'&&!params.studio&&!((scope&&studioRows(scope).some(row=>row.id===params.id)));
+  if(!oldReplay&&!oldHistory){
+    return <StudioGiftScreen key={JSON.stringify([data.profile.id,scope,params.id])} owner={data.profile.id} scope={scope} catalog={data.catalog} hasPlus={data.hasPlus} requestPair={()=>requirePartner(data)} name={data.partner?.display_name??undefined}
+      giftOrigin={viewingFromWindow&&params.receive==='1'?readGiftOrigin(params.giftCenter,params.giftSize):undefined} gallery={params.history==='1'} openId={params.receive==='1'?params.id:undefined} onBack={()=>router.back()} onDone={()=>router.back()}/>;
+  }
+  return <LegacySurpriseRoom key={`${data.profile.id}:${data.partner?.id}:${data.pairVersion}`} data={data} archiveOnly/>;
 }
-function Room({data}:{data:MajorUpdateBootstrap}){
-  const insets=useSafeAreaInsets();const params=useLocalSearchParams<{id?:string;receive?:string;history?:string}>();
+type ComposerData = Pick<MajorUpdateBootstrap,'partner'|'pairVersion'|'hasPlus'|'catalog'> & {profile:{id:string};wallet:{balance:number}};
+type IntroControls = {back:()=>void; done:()=>void};
+export function OnboardingSurpriseComposer({owner,back,done}:{owner:string}&IntroControls){
+  return <StudioGiftScreen key={owner} owner={owner} intro onBack={back} onDone={done}/>;
+}
+export function LegacySurpriseRoom({data,intro,archiveOnly=false}:({data:MajorUpdateBootstrap;intro?:undefined}|{data:ComposerData;intro:IntroControls})&{archiveOnly?:boolean}){
+  const insets=useSafeAreaInsets();const params=useLocalSearchParams<{id?:string;receive?:string;history?:string;windowPair?:string;giftCenter?:string;giftSize?:string}>();
   const homeOverlay=params.receive==='1';
+  const fromWindow=!!params.windowPair;
+  const windowReceive=homeOverlay&&fromWindow;
   const scope=`${data.profile.id}:${data.partner?.id??''}:${data.pairVersion??''}`;
   const historyRevision=useSurpriseHistoryRevision();
-  useLayoutEffect(()=>configureSurpriseHistory(scope,data.hasPlus),[scope,data.hasPlus]);
+  useLayoutEffect(()=>{if(!intro)configureSurpriseHistory(scope,data.hasPlus);},[scope,data.hasPlus]);
   const outbox=useSurpriseOutbox();
   const [startup]=useState(()=>{const candidate=params.id?preparedSurprise(scope,params.id):undefined;
-    const lease=candidate&&canReadCachedSurprise(scope,candidate.item.id,data.hasPlus)?acquirePreparedSurpriseAudio(scope,candidate.item.id):undefined;
+    const allowed=candidate&&(!fromWindow||candidate.item.recipient_id===data.profile.id&&candidate.item.sender_id===data.partner?.id);
+    const lease=allowed&&canReadCachedSurprise(scope,candidate.item.id,data.hasPlus)?acquirePreparedSurpriseAudio(scope,candidate.item.id):undefined;
     return candidate&&lease?{prepared:candidate,lease}:undefined;});
   const initial=startup?.prepared;
-  const freshDraft=():SurpriseDraft=>({userId:data.profile.id,partnerId:data.partner?.id??'',pairVersion:data.pairVersion??'',key:randomUUID(),frame:'head_bedazzled',animationId:10});
+  const freshDraft=():SurpriseDraft=>({userId:data.profile.id,partnerId:data.partner?.id??'',pairVersion:data.pairVersion??'',key:randomUUID(),frame:intro?'head_pov_you_miss_me':'head_bedazzled',animationId:intro?17:10});
   const [draft,setDraft]=useState<SurpriseDraft>(()=>{
+    if(intro){const saved=readStarter(data.profile.id)?.surprise;return saved?normalizeSurpriseDraftFiles(saved):freshDraft();}
     const saved=readSurpriseDraft(data.profile.id,data.partner?.id??'',data.pairVersion??'');
     const queued=outbox.find(j=>j.draft.key===saved?.key);
     if(saved?.sentId||queued?.state==='sent')return freshDraft();
     return queued?{...queued.draft}:saved??freshDraft();
   });
-  const [step,setStep]=useState<Step>(()=>params.history==='1'?'history':initial&&homeOverlay?'play':draft.sentId||outbox.some(j=>j.draft.key===draft.key)?'sent':draft.audioUri?'preview':draft.photoUri?'photo-review':'choose');
+  const [step,setStep]=useState<Step>(()=>params.history==='1'?'history':initial&&homeOverlay?'play':draft.sentId||outbox.some(j=>j.draft.key===draft.key)?'sent':draft.audioUri?'preview':draft.photoUri?'photo-review':intro?'camera':'choose');
   const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [received,setReceived]=useState<Surprise|null>(initial?.item??null);
   const [openingId,setOpeningId]=useState<string|null>(null);
   const [media,setMedia]=useState<{photoUrl:string;audioUrl:string;portraitUri?:string}|null>(initial?.media??null);
   const [playbackSession,setPlaybackSession]=useState(0);
   const [voiceFinished,setVoiceFinished]=useState(false);
   const [visualSession,setVisualSession]=useState<number|null>(null);
+  const [windowRevealed,setWindowRevealed]=useState(false);
   const currentVisualSession=useRef(playbackSession);currentVisualSession.current=playbackSession;
   const playbackReady=useCallback(()=>{
     if(currentVisualSession.current===playbackSession)setVisualSession(playbackSession);
@@ -117,6 +148,9 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   const submitted=useRef('');
   const playbackRequest=useRef(0),playbackStarting=useRef(false);
   const playLaunch=useRef(false),openingRef=useRef(''),playbackAllowed=useRef(false);
+  const startedPlaying=playbackAllowed.current&&(audio.playing||audio.didJustFinish&&audio.currentTime>0);
+  const windowWaiting=windowReceive&&!windowRevealed&&!(step==='play'&&visualSession===playbackSession&&startedPlaying);
+  const windowWaitingRef=useRef(windowWaiting);windowWaitingRef.current=windowWaiting;
   const alive=useRef(true);const focused=useRef(true);const epoch=useRef(sessionEpoch());const operation=useRef(0);
   const [focusVersion,setFocusVersion]=useState(0);
   const [photoPreparation]=useState(()=>createSurprisePhotoPreparation());
@@ -128,14 +162,13 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   const recordingForeground=useRef<((active:boolean)=>void)|null>(null);
   const audioCleanup=useRef(Promise.resolve());
   const releaseAudioFocus=useRef<(()=>void)|null>(null);
-  const list=useSurpriseInbox();const duration=received?.duration_ms??draft.durationMs??0;
+  const list=useSurpriseInbox(scope);const duration=received?.duration_ms??draft.durationMs??0;
   const photo=received?media?.photoUrl:draft.photoUri;const frame=received?.frame??draft.frame;
   const portrait=useSurprisePreview(frame,photo,media?.portraitUri,step==='play');
   // Follow the active composer, never Splash or every animation at once.
   useEffect(()=>{
     if(!foreground||!focused.current)return;
     const jobs:Array<{delayMs:number;run:()=>Promise<unknown>}>=[];
-    if(step==='choose')jobs.push({delayMs:32,run:()=>prepareSurprisePreview(draft.frame)});
     if(['photo-review','record','record-review','preview'].includes(step)&&draft.photoUri){
       jobs.push({delayMs:32,run:()=>prepareSurprisePreview(draft.frame,draft.photoUri)});
       jobs.push({delayMs:80,run:()=>prepareBurrowImage(require('../../../assets/burrow-webp/surprise-room/giftbox.webp'),512)});
@@ -168,12 +201,15 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   // native pop there would skip the previous step and exit the whole room.
   usePageBackGesture(params.receive!=='1' && ['choose','sent','history'].includes(step)
     && !busy && !recording.isRecording && !recordLock.current && !sendLock.current);
-  const persist=(next:SurpriseDraft)=>{saveSurpriseDraft(next);setDraft(next);};
+  const persist=(next:SurpriseDraft)=>{if(intro)writeStarter(data.profile.id,{surprise:next});else saveSurpriseDraft(next);setDraft(next);};
   const pause=()=>{playbackAllowed.current=false;playbackRequest.current++;playbackStarting.current=false;playLaunch.current=false;setWantPlay(false);try{playerRef.current?.pause();}catch{}};
   usePreventRemove(sendLock.current||step==='record'&&(recording.isRecording||recordLock.current),()=>exitRef.current());
   useFocusEffect(useCallback(()=>{
     focused.current=true;setFocusVersion(n=>n+1);
-    const back=BackHandler?.addEventListener('hardwareBackPress',()=>{if(['choose','sent'].includes(backStep.current))return false;exitRef.current();return true;});
+    const back=BackHandler?.addEventListener('hardwareBackPress',()=>{
+      if(['choose','sent'].includes(backStep.current))return false;
+      exitRef.current();return true;
+    });
     return()=>{
       focused.current=false;operation.current++;
       cancelFlowPreparation.current?.();cancelFlowPreparation.current=null;
@@ -221,25 +257,32 @@ function Room({data}:{data:MajorUpdateBootstrap}){
         if(recordLock.current&&!systemPrompt)operation.current++;
         if(!systemPrompt)recordingForeground.current?.(false);
       }
-      pause();if(recordingStarted.current)finishRef.current();
+      pause();
+      if(windowWaitingRef.current)setError('Playback was interrupted. Try again.');
+      if(recordingStarted.current)finishRef.current();
     });
     return()=>{alive.current=false;operation.current++;recordingForeground.current?.(false);identity();app.remove();};
   },[]);
-  useEffect(()=>{
-    let active=true;
-    void withDeadline(refreshSurpriseInbox(scope),15000).then(()=>{
-      if(!active||!params.id||initial)return;
-      const found=['received','sent'].some(direction=>cachedSurpriseHistory(scope,direction as 'received'|'sent').items.some(row=>row.id===params.id));
-      if(!found)setError('This surprise is no longer available in your history.');
-    }).catch(()=>{if(active&&params.id&&!initial)setError('Could not check this surprise. Please return to Home and try again.');});
-    return()=>{active=false;};
-  },[scope,params.id]);
   const requested=useRef(initial?.item.id??'');
   useEffect(()=>{
+    let active=true;
+    if(intro)return;
+    void withDeadline(refreshSurpriseInbox(scope),15000).then(()=>{
+      if(!active||!params.id||requested.current===params.id)return;
+      const directions=fromWindow?['received'] as const:['received','sent'] as const;
+      const found=directions.some(direction=>cachedSurpriseHistory(scope,direction).items.some(row=>row.id===params.id));
+      if(!found)setError('This surprise is no longer available in your history.');
+    }).catch(()=>{if(active&&params.id&&requested.current!==params.id)setError('Could not check this surprise. Please return and try again.');});
+    return()=>{active=false;};
+  },[scope,params.id,fromWindow]);
+  useEffect(()=>{
     if(!params.id||requested.current===params.id)return;
-    const item=initial?.item??preparedSurprise(scope,params.id)?.item??list.find(item=>item.id===params.id);
-    if(item){requested.current=item.id;void loadReceived(item,params.receive==='1');}
-  },[params.id,params.receive,list]);
+    const item=initial?.item??preparedSurprise(scope,params.id)?.item??list.find(item=>item.id===params.id)
+      ??(fromWindow?cachedSurpriseHistory(scope,'received').items.find(item=>item.id===params.id):undefined);
+    if(item&&(!fromWindow||item.recipient_id===data.profile.id&&item.sender_id===data.partner?.id)){
+      requested.current=item.id;void loadReceived(item,params.receive==='1');
+    }
+  },[params.id,params.receive,list,historyRevision]);
   useEffect(()=>{
     if(!wantPlay||!player||!audio.isLoaded||(step==='play'&&visualSession!==playbackSession)||playbackStarting.current||AppState.currentState!=='active'||!focused.current)return;
     playbackStarting.current=true;playLaunch.current=false;const request=playbackRequest.current;
@@ -259,9 +302,10 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   },[wantPlay,audio.isLoaded,player,step,visualSession,playbackSession]);
   useEffect(()=>{
     if(wantPlay&&playbackAllowed.current&&(audio.playing||audio.didJustFinish&&audio.currentTime>0)){
+      if(windowReceive)setWindowRevealed(true);
       playbackStarting.current=false;playLaunch.current=false;setWantPlay(false);
     }
-  },[wantPlay,audio.playing,audio.didJustFinish,audio.currentTime]);
+  },[wantPlay,audio.playing,audio.didJustFinish,audio.currentTime,windowReceive]);
   // expo-audio Android may auto-resume on Activity foreground. Only a current
   // explicit play/resume intent is allowed to restart this page's player.
   useEffect(()=>{if(audio.playing&&(!playbackAllowed.current||!focused.current||AppState.currentState!=='active'))try{player?.pause();}catch{}},[audio.playing,foreground,player]);
@@ -349,6 +393,7 @@ function Room({data}:{data:MajorUpdateBootstrap}){
     if(!isCurrent()||AppState.currentState!=='active')return;
     if(!canReadCachedSurprise(scope,item.id,data.hasPlus)){setError('Free keeps the latest 5 surprises in each tab. Get Plus to restore older ones within 30 days.');return;}
     if(openingRef.current===item.id)return;openingRef.current=item.id;
+    if(homeOverlay)setReceived(item); // Retain the target for Retry if media preparation fails.
     pause();playLaunch.current=play;let launched=false;const request=++operation.current;setBusy(true);setOpeningId(item.id);setError('');
     const intent=playbackRequest.current;
     let accepting=true;
@@ -367,9 +412,11 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   useEffect(()=>{if(received&&!canReadCachedSurprise(scope,received.id,data.hasPlus)){
     pause();operation.current++;setReceived(null);setMedia(null);setSource(null);setAudioLease(undefined);setStep('history');setError('Free keeps the latest 5 surprises in each tab. Get Plus to restore older ones within 30 days.');
   }},[data.hasPlus,received?.id,list,historyRevision]);
-  useEffect(()=>{if(!received||!audio.playing||!playbackAllowed.current||AppState.currentState!=='active'||!focused.current||received.recipient_id!==data.profile.id||opened.current.has(received.id))return;
-    const id=received.id;opened.current.add(id);void openSurprise(id).then(()=>{markSurpriseOpened(id);}).catch(()=>{opened.current.delete(id);});
-  },[audio.playing,received?.id]);
+  useEffect(()=>{if(windowWaiting||!received||received.opened_at||!audio.playing||!playbackAllowed.current||AppState.currentState!=='active'||!focused.current||received.recipient_id!==data.profile.id||opened.current.has(received.id))return;
+    const id=received.id;opened.current.add(id);void openSurprise(id).then(()=>{
+      if(epoch.current===sessionEpoch())markSurpriseOpened(scope,id);
+    }).catch(()=>{opened.current.delete(id);});
+  },[audio.playing,received?.id,windowWaiting]);
   async function play(full:boolean){
     if(busy||playLaunch.current||playbackStarting.current||openingRef.current)return;setError('');pause();playLaunch.current=true;let handedOff=false;
     const intent=playbackRequest.current;
@@ -386,6 +433,21 @@ function Room({data}:{data:MajorUpdateBootstrap}){
   }
   async function send(){
     if(sendLock.current||confirmLock.current||busy||submitted.current===draft.key)return;
+    if(intro){
+      if(!draft.photoUri||!draft.audioUri||!draft.durationMs)return;
+      sendLock.current=true;setBusy(true);pause();
+      try{
+        const photoUri=await photoPreparation.prepare(draft.photoUri);
+        if(!isCurrent())return;
+        const intent={...draft,photoUri,deliveryVersion:1 as const};
+        writeStarter(data.profile.id,{surprise:intent,submitted:true});
+        submitted.current=draft.key;photoPreparation.adopt(photoUri);
+        if(photoUri!==draft.photoUri)void releaseSurpriseFile(draft.photoUri);
+        Alert.alert('Your surprise is ready!', 'Pair with your partner and we’ll send it to them.',[{text:'Continue',onPress:intro.done}],{cancelable:false});
+      }catch{setError('Could not save your surprise. Please try again.');}
+      finally{sendLock.current=false;setBusy(false);}
+      return;
+    }
     if(requirePartner(data))return;
     if(!offer){setError('This animation is unavailable. Please choose another animation.');void refreshBurrow({silent:true});return;}
     if(!data.pairVersion){Alert.alert('Connection updating','Your connection is updating. Please try again in a moment. Your draft stays here.');return;}
@@ -482,42 +544,59 @@ function Room({data}:{data:MajorUpdateBootstrap}){
     if(draft.locked&&step!=='sent'){router.back();return;}
     if(step==='preview'){setStep('record-review');return;}
     if(step==='camera'&&(draft.photoUri||draft.audioUri)){confirmDiscard();return;}
+    if(step==='camera'&&intro){intro.back();return;}
     if(step==='camera')setStep('choose');else router.back();}
   exitRef.current=exit;
-  async function newDraft(keepHistory=false){if(!alive.current||epoch.current!==sessionEpoch())return;pause();operation.current++;clearSurpriseDraft();void releaseSurprisePreview(draft.frame,draft.photoUri);if(!draft.locked){void releaseSurpriseFile(draft.photoUri);void releaseSurpriseFile(draft.audioUri);}
-    const next=freshDraft();persist(next);setReceived(null);setMedia(null);setAudioLease(undefined);setSource(null);setBusy(false);setError('');setStep(keepHistory?'history':'choose');}
+  async function newDraft(keepHistory=false){if(!alive.current||epoch.current!==sessionEpoch())return;pause();operation.current++;if(!intro)clearSurpriseDraft();void releaseSurprisePreview(draft.frame,draft.photoUri);if(!draft.locked){void releaseSurpriseFile(draft.photoUri);void releaseSurpriseFile(draft.audioUri);}
+    const next=freshDraft();persist(next);setReceived(null);setMedia(null);setAudioLease(undefined);setSource(null);setBusy(false);setError('');if(intro){intro.back();return;}setStep(keepHistory?'history':'choose');}
   const playing=audio.playing;
   const togglePlayback=()=>{if(!isCurrent()||AppState.currentState!=='active')return;if(playing)pause();else if(player&&source&&audio.isLoaded&&audio.currentTime<audio.duration){try{playbackAllowed.current=true;player.play();}catch{setError('Audio could not start. Please try again.');}}else void play(step==='play');};
   const audioBar=<View style={s.audioBar}><Pressable accessibilityRole="button" accessibilityLabel={playing?'Pause message':'Play message'} disabled={busy||(!received&&!draft.audioUri)||!!received&&!media} onPress={togglePlayback} style={s.play}><Feather name={playing?'pause':'play'} size={24} color="#4A2917"/></Pressable><Waveform progress={audio.duration?audio.currentTime/audio.duration:0}/><Text style={[s.copy,s.ink]}>{surpriseTime((audio.playing?audio.currentTime*1000:duration))}</Text></View>;
   const playbackPanel=<View pointerEvents="box-none" style={[flow.playbackClock,{bottom:insets.bottom+20,left:24,right:24}]}>
-    {voiceFinished?<View style={{flexDirection:'row',gap:16,width:'100%'}}>
-      <View style={{flex:1}}><SurpriseAction title="Replay" onPress={()=>void play(true)}/></View>
-      <View style={{flex:1}}><SurpriseAction dark title="Done" onPress={exit}/></View>
-    </View>:<><Pressable accessibilityRole="button" accessibilityLabel={playing?'Pause surprise':'Resume surprise'} onPress={togglePlayback}><RecordingOrb running={playing} size={60}/></Pressable><Text style={flow.playbackTime}>{surpriseTime(Math.max(0,duration-audio.currentTime*1000))}</Text></>}
+    {voiceFinished?<SurpriseAction title="Replay" onPress={()=>void play(true)}/>:<><Pressable accessibilityRole="button" accessibilityLabel={playing?'Pause surprise':'Resume surprise'} onPress={togglePlayback}><RecordingOrb running={playing} size={60}/></Pressable><Text style={flow.playbackTime}>{surpriseTime(Math.max(0,duration-audio.currentTime*1000))}</Text></>}
     {!!error&&<Text accessibilityRole="alert" style={s.error}>{error}</Text>}
   </View>;
-  const deliveredCard=<SurpriseCard dim={false} title="Surprise delivered" copy="Say thanks with a hug, or send one back" onClose={exit}>
+  const deliveredCard=<SurpriseCard dim={false} title={fromWindow?'Surprise message':'Surprise delivered'}
+    copy={fromWindow?undefined:'Say thanks with a hug, or send one back'} onClose={exit}>
     <View style={s.center}><SurpriseGiftbox size={64}/></View>
     {!!error&&<Text accessibilityRole="alert" style={[s.error,s.ink]}>{error}</Text>}
-    <SurpriseAction title="Replay" disabled={busy||!media} onPress={()=>void play(true)}/>
-    <SurpriseAction dark title="Send back" onPress={()=>{pause();if(homeOverlay)router.replace('/(main)/surprise-room');else void newDraft();}}/>
+    <SurpriseAction title={fromWindow&&error?'Retry':'Replay'} disabled={busy||!media} onPress={()=>void play(true)}/>
+    {fromWindow?<SurpriseAction dark title="Back to window" onPress={exit}/>:
+      <SurpriseAction dark title="Send back" onPress={()=>{pause();if(homeOverlay)router.replace('/(main)/surprise-room');else void newDraft();}}/>}
   </SurpriseCard>;
-  // The native route is a transparent modal above the real retained Home.
-  // Never paint the composer (or its saved draft photo) during media loading.
-  if(homeOverlay)return <>{resources}<SurprisePlaybackSurface frame={frame} uri={received?media?.photoUrl:undefined} animationId={received?.animation_id??selectedAnimation}
+  // Keep the retained Window visible while this same playback canvas prepares its first picture.
+  const windowPending=windowWaiting?<>
+    <Pressable accessibilityRole="button" accessibilityLabel="Back to window" onPress={exit}
+      style={{position:'absolute',left:16,top:insets.top+6,width:44,height:44}}/>
+    {!!error&&<View style={[flow.playbackClock,{left:20,right:20,bottom:insets.bottom+16}]}>
+      <View style={[s.audioBar,{flexDirection:'column',gap:12}]}>
+        <Text accessibilityRole="alert" style={[s.copy,s.ink]}>{error}</Text>
+        <Button title={received?'Retry':'Back to window'} onPress={received?()=>void loadReceived(received,true):exit}/>
+      </View>
+    </View>}
+  </>:undefined;
+  if(homeOverlay){
+    const origin=windowReceive?readGiftOrigin(params.giftCenter,params.giftSize):undefined;
+    const surface=<SurprisePlaybackSurface frame={frame} uri={received?media?.photoUrl:undefined} animationId={received?.animation_id??selectedAnimation}
     portraitUri={media?.portraitUri} session={playbackSession} onReady={playbackReady}
-    playing={step==='play'&&foreground&&(playing||voiceFinished)} showRain={step==='play'&&!!received&&!!media?.photoUrl} hideClose={step!=='play'} onClose={exit}>
+    playing={step==='play'&&foreground&&(playing||voiceFinished)} showRain={step==='play'&&!!received&&!!media?.photoUrl} hideClose allowImplicitDismiss={step==='play'&&!windowWaiting} onClose={exit}
+    concealed={windowReceive?windowWaiting:undefined} pending={origin?undefined:windowPending}>
     {!received||!media?<View style={{flex:1,justifyContent:'center',padding:32}}><View style={[s.audioBar,{flexDirection:'column',gap:20}]}>
       {busy||!received&&!error?<ActivityIndicator color="#4A2917"/>:null}
       <Text style={[s.copy,s.ink]}>{error||'This surprise is not ready on this device yet. Return to Home; we’ll let you know when it is ready.'}</Text>
       {!busy&&received&&<Button title="Retry loading surprise" onPress={()=>void loadReceived(received,true)}/>}
-      <Pressable accessibilityRole="button" onPress={exit}><Text style={[s.link,s.ink]}>Back to Home</Text></Pressable>
+      <Pressable accessibilityRole="button" onPress={exit}><Text style={[s.link,s.ink]}>{fromWindow?'Back to window':'Back to Home'}</Text></Pressable>
     </View></View>:step==='play'?playbackPanel:deliveredCard}
-  </SurprisePlaybackSurface></>;
+  </SurprisePlaybackSurface>;
+    return <>{resources}{origin?<View style={{flex:1}}><GiftReveal origin={origin} ready={!windowWaiting} waitingActive={foreground&&!error}>{surface}</GiftReveal>{windowPending}</View>:surface}</>;
+  }
+  if (archiveOnly && step !== 'history' && step !== 'play' && step !== 'replay') {
+    return <Redirect href="/(main)/surprise-room"/>;
+  }
   if(step==='camera')return <>{resources}<SurpriseCamera frame={draft.frame} onBack={exit} onDone={async uri=>{const request=operation.current;const photoUri=await keepSurpriseFile(uri,'photo');if(!isCurrent()||operation.current!==request){void releaseSurpriseFile(photoUri);return;}persist({...draft,photoUri});void releaseSurprisePreview(draft.frame,draft.photoUri);void releaseSurpriseFile(draft.photoUri);setStep('photo-review');void prepareSurprisePreview(draft.frame,photoUri).catch(()=>{});}}/></>;
   const visibleStep=sentConfirmation?'preview':step==='play'?(received?'replay':'preview'):step;
   const composing=['photo-review','record','record-review','preview'].includes(visibleStep);
-  const titles:Record<Step,string>={choose:'Surprise Your Partner',camera:'Take a photo','photo-review':'',record:'','record-review':'',preview:'',sent:'Surprise Room',replay:'Surprise Room',play:'Surprise',history:'Surprise History'};
+  const titles:Record<Step,string>={choose:'Surprise Your Partner',camera:'Take a photo','photo-review':'',record:'','record-review':'',preview:'',sent:'Gift Room',replay:'Gift Room',play:'Surprise',history:'Surprise History'};
   return <View style={[s.root,composing&&{backgroundColor:SURPRISE_CREAM}]}>
     {resources}
     <View style={{flex:1}} importantForAccessibility={step==='play'||sentConfirmation?'no-hide-descendants':'auto'}>
@@ -526,11 +605,17 @@ function Room({data}:{data:MajorUpdateBootstrap}){
       <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.8} style={[s.title,ROOM_TITLE_STYLE,{flex:1}]}>{titles[visibleStep]}</Text>
       {visibleStep==='choose'||visibleStep==='sent'?<Pressable accessibilityRole="button" accessibilityLabel="Surprise history" style={headerActions.action} hitSlop={4} onPress={()=>void openHistory()}><Feather name="clock" size={26} color="#FFF0DA"/></Pressable>:<View style={headerActions.action}/>}
     </View>
-    {visibleStep==='history'?<SurpriseHistory key={scope} scope={scope} userId={data.profile.id} name={name} hasPlus={data.hasPlus} initialTab={historyTab} onTabChange={setHistoryTab} initial={list} openingId={openingId} error={error} onEditRejected={editRejected} onSelect={item=>void loadReceived(item,true)}/>:
+    {visibleStep==='history'?<SurpriseHistory key={scope} scope={scope} userId={data.profile.id} name={name} hasPlus={data.hasPlus} initialTab={historyTab} onTabChange={setHistoryTab} initial={list} openingId={openingId} error={error} onEditRejected={params.history==='1'?undefined:editRejected} onSelect={item=>void loadReceived(item,true)}/>:
     visibleStep==='choose'?<SurpriseFramePicker userId={data.profile.id} frame={draft.frame} photoUri={draft.photoUri} locked={draft.locked} offers={offers} hasPlus={data.hasPlus}
       continueTitle={draft.sentId?'View sent surprise':draft.locked?'Continue sending':draft.photoUri?'Continue your surprise':'Use This Frame'}
       onSelect={frame=>{if(draft.locked||frame===draft.frame)return;persist({...draft,frame,animationId:headSurpriseAnimation(frame)?.id??10});}}
       onContinue={()=>{if(!draft.sentId&&offer?.plus_only&&!data.hasPlus){router.push('/(main)/(modals)/subscription-paywall');return;}setStep(draft.sentId?'sent':draft.photoUri?(draft.audioUri?'preview':'photo-review'):'camera');}}/>:
+    visibleStep==='preview'&&intro?<View style={[flow.content,{flex:1,padding:24,paddingBottom:insets.bottom+16}]}>
+      <Text style={flow.title}>Preview Your Surprise</Text><Text style={flow.copy}>Tap to see your surprise</Text>
+      <Pressable accessibilityRole="button" accessibilityLabel="Preview surprise" onPress={()=>void play(true)} style={[s.center,{flex:1}]}><SurpriseGiftbox wobble/></Pressable>
+      {!!error&&<Text accessibilityRole="alert" style={flow.copy}>{error}</Text>}
+      <SurpriseAction dark title="Send when paired" disabled={busy} onPress={()=>void send()}/>
+    </View>:
     visibleStep==='preview'?<SurpriseAnimationPicker selected={selectedAnimation} onSelect={animationId=>{
       if(draft.locked||busy||confirmLock.current)return;
       try{persist({...draft,animationId});setError('');}catch{setError('Could not save your selection. Please try again.');}
@@ -571,7 +656,7 @@ function Room({data}:{data:MajorUpdateBootstrap}){
     </View>
     {step==='play'&&!!photo&&<SurprisePlaybackOverlay visible frame={frame} uri={photo} animationId={received?.animation_id??selectedAnimation}
     portraitUri={portrait} session={playbackSession} onReady={playbackReady}
-      playing={foreground&&(playing||voiceFinished)} onClose={exit}>{playbackPanel}</SurprisePlaybackOverlay>}
+      playing={foreground&&(playing||voiceFinished)} hideClose allowImplicitDismiss onClose={exit}>{playbackPanel}</SurprisePlaybackOverlay>}
     {sentConfirmation&&<ScreenOverlay visible transparent onRequestClose={()=>{setSentConfirmation(false);void newDraft();}}>
       <SurpriseCard title="Surprise Sent!" copy={`${name} can view your surprise once it’s ready.`}>
         <View style={s.center}><View style={{padding:8}}><SurprisePortrait frame={draft.frame} uri={draft.photoUri} size={104}/></View></View>

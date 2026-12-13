@@ -1,6 +1,7 @@
 import type {RoomCareAction} from '@novame/domain';
 import type {BurrowArtAsset} from './burrow-art-assets';
-export const GARDEN_DURATION={carrot:5000,leaf:5000,water:4000,fertilizer:4000} as const;
+const HOLD_MS=4000, FOOD_BITES=18;
+export const GARDEN_DURATION={carrot:HOLD_MS,leaf:HOLD_MS,water:HOLD_MS,fertilizer:HOLD_MS} as const;
 const PI=Math.PI;
 // Worklet declarations are lowered to initialized values by the native Babel
 // plugin. Define dependencies BEFORE consumers, not as forward references.
@@ -12,11 +13,15 @@ export function gardenAngle(action:RoomCareAction,ms:number){
  if(action==='water')return 52*smooth(Math.min(1,Math.max(0,ms)/700));
  return 0;
 }
+function foodBiteStep(ms:number){
+ 'worklet';
+ return Math.floor(Math.min(HOLD_MS,Math.max(0,ms))/HOLD_MS*FOOD_BITES);
+}
 export function gardenBitePath(action:RoomCareAction,ms:number){
  'worklet';
- const step=Math.floor(Math.min(5000,Math.max(0,ms))/5000*18);
+ const step=foodBiteStep(ms);
  if(!step)return '';
- const size=action==='leaf'?980:736;if(step===18)return `M0 0H${size}V${size}H0Z`;
+ const size=action==='leaf'?980:736;if(step===FOOD_BITES)return `M0 0H${size}V${size}H0Z`;
  const leaf=action==='leaf',cut=leaf?650-step*65:-550+step*52;
  const point=(s:number,t:number)=>`${(t+s)/2},${(t-s)/2}`;
  let d=leaf?`M${point(cut,-1600)}L${point(2200,-1600)}L${point(2200,3000)}L${point(cut,3000)}Z`
@@ -35,12 +40,16 @@ export function gardenWaterOutlet(angle:number,lane:number){
 }
 /** Shared 420×480 pouring canvas. Visible flower bounds, not transparent
  * image padding, determine the centered bouquet and the landing surface. */
-export function gardenFlowerLayout(flower?:BurrowArtAsset){
- const [left,top,right,bottom]=flower?.bounds??[0,0,180,240];
+export function gardenFlowerLayout(flower?:BurrowArtAsset,vase?:BurrowArtAsset){
+ const [flowerLeft,flowerTop,flowerRight,flowerBottom]=flower?.bounds??[0,0,180,240];
+ const [vaseLeft,vaseTop,vaseRight,vaseBottom]=vase?.bounds??[flowerLeft,flowerTop,flowerRight,flowerBottom];
+ const left=Math.min(flowerLeft,vaseLeft),top=Math.min(flowerTop,vaseTop);
+ const right=Math.max(flowerRight,vaseRight),bottom=Math.max(flowerBottom,vaseBottom);
  const width=Math.max(1,right-left),height=Math.max(1,bottom-top),scale=Math.min(124/width,155/height);
  const w=width*scale,h=height*scale,x=(420-w)/2,y=465-h;
  return {left:x,top:y,width:w,height:h,image:{left:-left*scale,top:-top*scale,width:(flower?.width??180)*scale,height:(flower?.height??240)*scale},
-  landing:{x:210,y:y+Math.min(12,h*.08),halfWidth:Math.min(23,w*.2)}};
+  landing:{x:x+((flowerLeft+flowerRight)/2-left)*scale,y:y+(flowerTop-top)*scale+Math.min(12,h*.08),
+    halfWidth:Math.min(23,(flowerRight-flowerLeft)*scale*.2)}};
 }
 export function gardenToolTransform(action:RoomCareAction){
  'worklet';
@@ -55,7 +64,7 @@ function pourPoint(x:number,y:number,action:RoomCareAction){
  * circles. Adjacent circle arcs meet at their tangent-axis midpoint. Native
  * clipping avoids an expensive offscreen luminance mask on every frame. */
 function visibleFoodPath(action:'carrot'|'leaf',step:number){
- const size=action==='leaf'?980:736;if(!step)return `M0 0H${size}V${size}H0Z`;if(step===18)return 'M0 0Z';
+ const size=action==='leaf'?980:736;if(!step)return `M0 0H${size}V${size}H0Z`;if(step===FOOD_BITES)return 'M0 0Z';
  const leaf=action==='leaf',cut=leaf?650-step*65:-550+step*52,r=leaf?69+step%3*5:51+step%3*3;
  const centers:number[]=[];for(let t=leaf?180:200;t<(leaf?1761:1500);t+=leaf?148:110)centers.push(t);
  const side=leaf?-1:1,range=r*Math.SQRT2,point=(s:number,t:number)=>`${(t+s)/2},${(t-s)/2}`;
@@ -67,11 +76,11 @@ function visibleFoodPath(action:'carrot'|'leaf',step:number){
  }
  return d+`L${point(cut,4000)}L${point(side*4000,4000)}L${point(side*4000,-2000)}Z`;
 }
-const FOOD_CLIPS={carrot:Array.from({length:19},(_,i)=>visibleFoodPath('carrot',i)),leaf:Array.from({length:19},(_,i)=>visibleFoodPath('leaf',i))};
+const FOOD_CLIPS={carrot:Array.from({length:FOOD_BITES+1},(_,i)=>visibleFoodPath('carrot',i)),leaf:Array.from({length:FOOD_BITES+1},(_,i)=>visibleFoodPath('leaf',i))};
 /** Immutable definitions for Android's clip consumer; no live state is shared. */
 export const gardenFoodClips=(action:'carrot'|'leaf'):readonly string[]=>FOOD_CLIPS[action];
 export function gardenClipPath(action:'carrot'|'leaf',ms:number){
- 'worklet';return FOOD_CLIPS[action][Math.floor(Math.min(5000,Math.max(0,ms))/5000*18)];
+ 'worklet';return FOOD_CLIPS[action][foodBiteStep(ms)];
 }
 type Particle={born:number;x:number;y:number;vx:number;vy:number;rx:number;ry:number;life:number;opacity:number;color:number};
 /** Finite reference emissions, generated ONCE, not new views/timers per grain.
@@ -80,21 +89,21 @@ export function createGardenParticles(action:RoomCareAction,seed=321){
  let state=seed>>>0;const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};
  const rows:Particle[]=[];
  if(action==='leaf'||action==='carrot'){
-  for(let step=1;step<=18;step++)for(let i=0;i<5;i++){
+  for(let step=1;step<=FOOD_BITES;step++)for(let i=0;i<5;i++){
    const leaf=action==='leaf',cut=leaf?650-step*65:-550+step*52,t=leaf?960:step<12?780:730;
-   rows.push({born:5000/18*step,x:leaf?18+(t+cut)/2*.392:14+(t+cut)/2*392/736,
+   rows.push({born:HOLD_MS/FOOD_BITES*step,x:leaf?18+(t+cut)/2*.392:14+(t+cut)/2*392/736,
     y:leaf?18+(t-cut)/2*.392:8+(t-cut)/2*392/736,vx:(rand()-.5)*(leaf?55:70),vy:-30-rand()*(leaf?40:30),
     rx:2+rand()*2,ry:0,life:.55,opacity:1,color:leaf?i%2:step<12?0:1});
   }
  }else if(action==='fertilizer'){
-  for(let i=1;i<=Math.floor((4000-650)/28);i++){
+  for(let i=1;i<=Math.floor((HOLD_MS-650)/28);i++){
    const born=650+i*28,a=gardenAngle(action,born)*PI/180,lx=(rand()-.5)*72,ly=-70;
    rows.push({born,x:210+lx*Math.cos(a)-ly*Math.sin(a),y:150+lx*Math.sin(a)+ly*Math.cos(a),
     vx:22+rand()*38,vy:10+rand()*30,rx:2.4+rand()*2.6,ry:0,life:.76,opacity:1,color:0});
   }
  }else{
   let budget=0,emitted=0;
-  for(let ms=1;ms<=4000;ms++){
+  for(let ms=1;ms<=HOLD_MS;ms++){
    const angle=gardenAngle(action,ms),power=Math.sqrt(Math.min(1,Math.max(0,(angle-20)/32)));
    budget+=power/3;
    while(budget>=1){budget--;const lane=(emitted%9-4)/4;emitted++;

@@ -6,6 +6,7 @@ export function userErrorMessage(error: unknown, fallback = 'Couldn’t finish t
   const messages: Record<string, string> = {
     'We couldn’t reconnect to your account. Please try again.': 'We couldn’t reconnect to your account. Please try again.',
     'Coin purchases are temporarily unavailable. Please try again later.': 'Coin purchases are temporarily unavailable. Please try again later.',
+    'The store is still getting ready. Please try again in a moment.': 'The store is still getting ready. Please try again in a moment.',
     'We couldn’t finish syncing your purchase. Try Restore Purchases': 'We couldn’t finish syncing your purchase. Try Restore Purchases',
     not_paired: 'Connect with your partner, then try again.',
     pair_changed: 'Your pairing changed. Reopen this page to continue.',

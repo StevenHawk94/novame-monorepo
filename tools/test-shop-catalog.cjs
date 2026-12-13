@@ -13,10 +13,11 @@ const request=hash=>({headers:new Headers({'x-burrow-catalog':hash})});
 test('all permanent products validate; no asset is served over the network',()=>{
  assert.equal(validate(manifest,ledger),true);assert.equal(manifest.products.length,Object.keys(ledger.identities).length);
  for(const p of manifest.products){
-  if(p.art)assert.equal(art.SHOP_PRODUCT_ART[p.id].source,path.resolve('apps/mobile/assets',p.art.file));
+  if(p.art)assert.equal(art.SHOP_PRODUCT_ART[p.id].source,path.resolve('apps/mobile/assets',p.art.file.normalize('NFC')));
   if(p.status==='active')assert.ok(art.SHOP_PRODUCT_IDS.has(p.id));
  }
- assert.deepEqual(treasureCategories,categories.filter(c=>!['outfits','wallpapers','couple_dolls','games','surprises'].includes(c)));
+ assert.deepEqual(treasureCategories,categories.filter(c=>!['outfits','wallpapers','couple_dolls','vases','games','surprises'].includes(c)));
+ assert.deepEqual(release.treasureCategories,treasureCategories);
 });
 test('catalog descriptions contain no retired development placeholder copy',()=>{
  const placeholderCopy=new Set(['Replaceable artwork. Fixed-slot room decoration.',
@@ -39,7 +40,7 @@ test('validation rejects only the two known development descriptions, preserving
 });
 test('rename/reorder cannot change the ID to artwork association',()=>{
  const m=clone(manifest);m.products.reverse();m.products[0].title='Renamed';assert.ok(validate(m,ledger));
- for(const p of m.products)if(p.art)assert.equal(art.SHOP_PRODUCT_ART[p.id].source,path.resolve('apps/mobile/assets',p.art.file));
+ for(const p of m.products)if(p.art)assert.equal(art.SHOP_PRODUCT_ART[p.id].source,path.resolve('apps/mobile/assets',p.art.file.normalize('NFC')));
 });
 test('unapproved deletion/reused identity/missing art fail; ordinary retirement retains art',()=>{
  const p=manifest.products.find(p=>p.status==='active'&&p.art&&p.category==='lamps');
@@ -51,7 +52,7 @@ test('unapproved deletion/reused identity/missing art fail; ordinary retirement 
 });
 test('only the separately approved retired identities may omit their historical artwork',()=>{
  const removed=manifest.products.filter(p=>ledger.identities[p.id]?.retiredArtRemoved);
- const approved=require('../catalog/approvals/surprise-head-2026-11-06.json');const previousIds=approved.priorRetiredArtIds;assert.deepEqual(removed.map(p=>p.id).sort(),[...new Set([...previousIds,...approved.retiredIds])].sort());assert.equal(art.SHOP_REMOVED_ART_IDS.size,removed.length);
+ const approved=require('../catalog/approvals/surprise-head-2026-11-06.json');const previousIds=approved.priorRetiredArtIds;assert.deepEqual(removed.map(p=>p.id).sort(),[...new Set([...previousIds,...approved.retiredIds,...Object.keys(require('../catalog/approvals/retired-art-2026-12-02.json'))])].sort());assert.equal(art.SHOP_REMOVED_ART_IDS.size,removed.length);
  for(const p of removed){
   assert.equal(p.status,'retired');assert.equal(p.art,null);assert.equal(p.asset.file,undefined);
   assert.ok(art.SHOP_REMOVED_ART_IDS.has(p.id));assert.equal(art.SHOP_PRODUCT_ART[p.id],undefined);
@@ -89,6 +90,28 @@ test('retired supplement reads only authorized references; no extra read in norm
  await api.projectShopCatalog(db,{catalog:[{stable_id:p.id,category:p.category}],inventory:[{item_id:p.id}]},{});
  assert.equal(calls.length,1);
 });
+test('existing flower identities keep their slot and prices; unsupported clients see no new vase records',async()=>{
+ const previous=require('./fixtures/plushie-square-manifest.json');
+ const flowers=catalog=>catalog.products.filter(p=>p.category==='vases').map(p=>{
+  const {art,...record}=p,{file,...asset}=record.asset;
+  return {...record,asset};
+ });
+ assert.deepEqual(flowers(manifest),flowers(previous));
+ const vase=manifest.products.find(p=>p.category==='flower_vases'&&p.metadata.artOrdinal===1);
+ const json=(product)=>({stable_id:product.id,category:product.category,status:'active'});
+ const flower=json(manifest.products.find(p=>p.category==='vases'&&p.metadata.starter));
+ const item=json(vase),vaseRow={item_id:item.stable_id};
+ const snapshot={catalog:[flower,item],loadouts:[{item_id:flower.stable_id,slot:'vase'},{...vaseRow,slot:'flower_vase'}],
+  inventory:[vaseRow],gifts:[vaseRow],giftCatalog:[item],unread:{gifts:1,affection:3}};
+ const noRead={from(){assert.fail('no catalog lookup needed');}};
+ const old=await api.projectShopCatalog(noRead,snapshot,request(release.legacyRelease));
+ assert.deepEqual(clone(old.catalog),[flower]);
+ assert.deepEqual(clone(old.loadouts),[snapshot.loadouts[0]]);
+ for(const field of ['inventory','gifts','giftCatalog'])assert.deepEqual(clone(old[field]),[]);
+ assert.deepEqual(clone(old.unread),{gifts:0,affection:3});
+ const current=await api.projectShopCatalog(noRead,snapshot,request(release.release));
+ assert.deepEqual(clone(current),{...snapshot,shopCatalogRelease:release.release});
+});
 test('retired owned items no longer have a Collection or Shop placement path',()=>{
  const p={stable_id:'owned',category:'lamps',price:100,status:'retired',metadata:{artOrdinal:1}};
  const fn=load('apps/mobile/src/lib/burrow-collection-options.ts').decorationOptions;
@@ -118,4 +141,21 @@ test('managed artwork never maps an unknown ID to a different ordinal',()=>{
  const product=manifest.products.find(p=>p.art&&p.category==='lamps');
  assert.equal(model.burrowArtForItem({stable_id:product.id,category:'lamps',title:'renamed',metadata:{artOrdinal:9999,catalogManaged:true}}).source,path.resolve('apps/mobile/assets',product.art.file));
  assert.equal(model.burrowArtForItem({stable_id:'unknown',category:'lamps',metadata:{artOrdinal:1,catalogManaged:true}}),undefined);
+});
+
+test('Pink Bunny is visible in an existing owner’s room and collection, including when visited, but unavailable to new accounts and Shop',async()=>{
+ const id='placeholder_couple_dolls_01', profile={id:'new'}, partner={id:'owner'};
+ const retired={stable_id:id,item_type:'decor',category:'couple_dolls',title:'Pink Bunny',status:'retired',metadata:{starter:false,slot:'couple_doll'},price:0,tradable:true};
+ const db={from:()=>({select:()=>({in:async()=>({data:[retired]})})})};
+ const visit={profile,partner,inventory:[{owner_id:partner.id,item_id:id}],catalog:[],loadouts:[{room_type:'home',owner_id:partner.id,slot:'couple_doll',item_id:id}]};
+ const data=await api.projectShopCatalog(db,visit,request(release.release));
+ const {roomSlots}=load('apps/mobile/src/lib/burrow-presentation.ts',{'@novame/engine':{}});
+ const {decorationOptions}=load('apps/mobile/src/lib/burrow-collection-options.ts');
+ assert.equal(roomSlots(data,partner.id).couple_doll.stable_id,id);
+ assert.equal(roomSlots(data,profile.id).couple_doll,undefined);
+ for(const [owner,owned,expected] of [['owner',true,1],['new',true,0],['owner',false,0],['new',false,0]]){
+  assert.equal(decorationOptions(data.catalog,'couple_dolls',owned,owner,data.inventory).length,expected);
+ }
+ const solo=await api.projectShopCatalog(db,{...visit,partner:null,inventory:[],loadouts:[],gifts:[{item_id:id}]},request(release.release));
+ assert.equal(solo.catalog.length,0);
 });

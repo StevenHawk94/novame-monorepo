@@ -1,15 +1,26 @@
 import { decode } from 'base64-arraybuffer';
 import * as FileSystem from 'expo-file-system/legacy';
 
-import { ONBOARDING_AVATAR_PATH, deleteOnboardingAvatar } from '../shared/storage/artifacts';
-import { kOnboardingAvatarUpload } from '../shared/storage/keys';
+import { ONBOARDING_AVATAR_PATH, PROFILE_AVATAR_DIRECTORY, waitForProfileAvatarCleanup, deleteOnboardingAvatar } from '../shared/storage/artifacts';
+import { kAvatarPickerOwner, kOnboardingAvatarUpload } from '../shared/storage/keys';
 import { completeProfileAvatarUpload, prepareProfileAvatarUpload } from './account-api';
 import { storage } from './storage';
 import { supabase } from './supabase';
 
+export function avatarPickerPending(owner: string) {
+  return storage.getString(kAvatarPickerOwner.keyFor(owner)) === '1';
+}
+export function markAvatarPicker(owner: string, pending: boolean) {
+  const key = kAvatarPickerOwner.keyFor(owner);
+  if (pending) storage.set(key, '1');
+  else storage.remove(key);
+}
+
 interface AvatarUploadJob {
   localUri: string;
+  requestKey?: string;
   userId?: string;
+  afterPairing?: boolean;
   remotePath?: string;
   uploadToken?: string;
   attempts?: number;
@@ -26,7 +37,17 @@ export const subscribeOnboardingAvatar=(fn:()=>void)=>{previewListeners.add(fn);
 /** Only a job already bound to this account may supply a passive local preview. */
 export function pendingOnboardingAvatarUri(userId:string){
   const job=readJob();
-  return job?.userId===userId&&ONBOARDING_AVATAR_PATH&&job.localUri===ONBOARDING_AVATAR_PATH?job.localUri:null;
+  if(job?.userId!==userId)return null;
+  return ownedFile(job) ?? (job.localUri===ONBOARDING_AVATAR_PATH?job.localUri:null);
+}
+function ownedFile(job:AvatarUploadJob){
+  return PROFILE_AVATAR_DIRECTORY&&job.userId&&job.requestKey&&/^[a-f0-9-]{36}$/.test(job.requestKey)
+    ? PROFILE_AVATAR_DIRECTORY+'intro-'+job.userId+'-'+job.requestKey+'.jpg' : null;
+}
+async function retire(job:AvatarUploadJob){
+  const path=ownedFile(job);
+  if(path)await FileSystem.deleteAsync(path,{idempotent:true}).catch(()=>{});
+  else await deleteOnboardingAvatar();
 }
 let cancelledGeneration = 0;
 /** A later Menu crop supersedes an unfinished onboarding crop. Network work
@@ -37,7 +58,7 @@ export function supersedeOnboardingAvatar(userId:string):Promise<unknown>{
     cancelledGeneration++;
     storage.remove(kOnboardingAvatarUpload.name);
     previewChanged();
-    void deleteOnboardingAvatar();
+    void retire(pending);
   }
   return inFlight.get(userId)??Promise.resolve();
 }
@@ -47,7 +68,8 @@ function readJob(): AvatarUploadJob | null {
   const raw = storage.getString(kOnboardingAvatarUpload.name);
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as AvatarUploadJob;
+    const job=JSON.parse(raw) as AvatarUploadJob;
+    return {...job,localUri:ownedFile(job)??job.localUri};
   } catch {
     return null;
   }
@@ -59,14 +81,30 @@ function writeJob(job: AvatarUploadJob): void {
 }
 
 /** Copy the processed JPEG out of Expo's cache so an OS cleanup cannot lose it. */
-export async function queueProfileAvatar(localUri: string): Promise<string> {
+export async function queueProfileAvatar(localUri: string, owner?: string): Promise<string> {
+  const generation=++cancelledGeneration;
+  if(owner&&PROFILE_AVATAR_DIRECTORY){
+    const {randomUUID}=require('expo-crypto') as typeof import('expo-crypto');
+    const {sessionUserId}=require('./session-lifecycle') as typeof import('./session-lifecycle');
+    const job:AvatarUploadJob={userId:owner,afterPairing:true,requestKey:randomUUID(),localUri:''};
+    const path=ownedFile(job)!;
+    await waitForProfileAvatarCleanup();
+    await FileSystem.makeDirectoryAsync(PROFILE_AVATAR_DIRECTORY,{intermediates:true});
+    await FileSystem.copyAsync({from:localUri,to:path});
+    if(generation!==cancelledGeneration||sessionUserId()!==owner){await retire(job);throw Error('session_changed');}
+    const previous=readJob();
+    writeJob({...job,localUri:path});
+    if(previous)void retire(previous);
+    return path;
+  }
+  const binding = owner ? {userId:owner, afterPairing:true} : {};
   if (!ONBOARDING_AVATAR_PATH) {
-    writeJob({ localUri });
+    writeJob({ ...binding, localUri });
     return localUri;
   }
   await FileSystem.deleteAsync(ONBOARDING_AVATAR_PATH, { idempotent: true });
   await FileSystem.copyAsync({ from: localUri, to: ONBOARDING_AVATAR_PATH });
-  writeJob({ localUri: ONBOARDING_AVATAR_PATH });
+  writeJob({ ...binding, localUri: ONBOARDING_AVATAR_PATH });
   return ONBOARDING_AVATAR_PATH;
 }
 
@@ -100,13 +138,29 @@ export function syncProfileAvatar(
 
   const request = (async () => {
     const generation=cancelledGeneration;
-    const cancelled=()=>generation!==cancelledGeneration;
+    const lifecycle = job.afterPairing ? require('./session-lifecycle') as typeof import('./session-lifecycle') : null;
+    const epoch = lifecycle?.sessionEpoch();
+    const cancelled = () => generation !== cancelledGeneration || (lifecycle !== null &&
+      (lifecycle.sessionUserId() !== userId || lifecycle.sessionEpoch() !== epoch));
     try {
       let current = readJob();
       if (!current || current.userId !== userId) return true;
 
+      if (current.afterPairing) {
+        const { readConfirmedPair } = await import('./friends-api');
+        const receipt = await readConfirmedPair(userId);
+        if (cancelled() || receipt === null) return false;
+        if (receipt === undefined) {
+          // Older deployments expose the authenticated pair view without a receipt projection.
+          const { apiClient } = await import('./api');
+          const pair = await apiClient.get<{success?: boolean; paired?: boolean; partner?: {userId?: string}}>(
+            `/api/friends/pair?userId=${encodeURIComponent(userId)}`,
+          );
+          if (cancelled() || !pair.success || !pair.paired || !pair.partner?.userId) return false;
+        }
+      }
       if (!current.remotePath || !current.uploadToken) {
-        const ticket = await prepareProfileAvatarUpload(userId);
+        const ticket = await prepareProfileAvatarUpload(userId,current.requestKey);
         if(cancelled())return true;
         if (ticket.kind === 'error') throw new Error(ticket.message);
         current = {
@@ -146,6 +200,7 @@ export function syncProfileAvatar(
       }
 
       const completed = await completeProfileAvatarUpload(userId, remotePath);
+      if (cancelled()) return true;
       if (completed.kind === 'error') throw new Error(completed.message);
 
       const latest = readJob();
@@ -156,7 +211,7 @@ export function syncProfileAvatar(
         if(readJob()?.localUri!==current.localUri||readJob()?.userId!==userId)return true;
         storage.remove(kOnboardingAvatarUpload.name);
         previewChanged();
-        await deleteOnboardingAvatar();
+        await retire(current);
       }
       return true;
     } catch (error) {

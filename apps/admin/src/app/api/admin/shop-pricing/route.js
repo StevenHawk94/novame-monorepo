@@ -14,7 +14,7 @@ export async function GET() {
     if (configError || !config?.value) throw Error('No live content revision');
     const { data: rows, error } = await db.from('catalog_items')
       .select('stable_id,category,item_type,title,description,price,plus_only,tradable,metadata,asset,shop_price_version,updated_at')
-      .eq('revision_id', config.value).eq('status', 'active').in('category', SHOP_CATEGORIES)
+      .eq('revision_id', config.value).eq('status', 'active').in('category', SHOP_CATEGORIES).not('stable_id','like','limited:%')
       .order('category').order('stable_id').limit(2000);
     if (error) throw error;
     const { data: history, error: historyError } = await db.from('burrow_shop_price_audit')
@@ -24,7 +24,7 @@ export async function GET() {
     return reply({ appVersion: shopAppVersion, rows: rows.map(row => ({ ...row, preview: shopPreview(row),
       questions: row.item_type==='game' ? gameDetails[row.metadata?.gameId] ?? [] : undefined,
       editable: (row.price > 0 || row.item_type==='game' && row.price===0) && !row.metadata?.starter && ['decor', 'outfit', 'game', 'surprise'].includes(row.item_type) })), history });
-  } catch { return reply({ error: 'shop_pricing_unavailable', message: 'Product settings are unavailable. Check migrations 224, 226 and 227.' }, 503); }
+  } catch { return reply({ error: 'shop_pricing_unavailable', message: 'Product settings are unavailable. Check the active catalog revision and pricing migrations.' }, 503); }
 }
 export async function POST(request) {
   const auth = await requireAdmin(); if (auth.error) return auth.error;

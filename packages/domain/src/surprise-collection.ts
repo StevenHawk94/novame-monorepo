@@ -1,4 +1,6 @@
-// Fixed permanent IDs; supplied HTML order. Never reuse legacy 0–9.
+// Fixed permanent IDs in registration order. Never reuse previous wire IDs.
+export const SURPRISE_LOVE_FIRST_ID = 32;
+export const SURPRISE_SEASONAL_FIRST_ID = 53;
 export const SURPRISE_COLLECTION = [
   {
     "id": 10,
@@ -153,5 +155,222 @@ export const SURPRISE_COLLECTION = [
     "frame": "head_cake_jump_scare",
     "name": "Cake Jump Scare",
     "file": "22-cake-jump-scare.webp"
+  },
+  {
+    "id": 32,
+    "key": "brainFullOfYou",
+    "frame": "head_brain_full_of_you",
+    "name": "Brain Full of You",
+    "file": "23-brain-full-of-you.webp"
+  },
+  {
+    "id": 33,
+    "key": "winAClingyMe",
+    "frame": "head_win_a_clingy_me",
+    "name": "Win a Clingy Me",
+    "file": "24-win-a-clingy-me.webp"
+  },
+  {
+    "id": 34,
+    "key": "youOnEveryChannel",
+    "frame": "head_you_on_every_channel",
+    "name": "You on Every Channel",
+    "file": "25-you-on-every-channel.webp"
+  },
+  {
+    "id": 35,
+    "key": "defaultSettingIsYou",
+    "frame": "head_default_setting_is_you",
+    "name": "Default Setting is You",
+    "file": "26-default-setting-is-you.webp"
+  },
+  {
+    "id": 36,
+    "key": "nyanRainbowRide",
+    "frame": "head_nyan_rainbow_ride",
+    "name": "Nyan Rainbow Ride",
+    "file": "27-nyan-rainbow-ride.webp"
+  },
+  {
+    "id": 37,
+    "key": "rainbowSpin",
+    "frame": "head_rainbow_spin",
+    "name": "Rainbow Spin",
+    "file": "28-rainbow-spin.webp"
+  },
+  {
+    "id": 38,
+    "key": "thisIsFine",
+    "frame": "head_this_is_fine",
+    "name": "This is fine",
+    "file": "29-this-is-fine.webp"
+  },
+  {
+    "id": 39,
+    "key": "iLoveYouAllDay",
+    "frame": "head_i_love_you_all_day",
+    "name": "I Love You All Day",
+    "file": "30-i-love-you-all-day.webp"
+  },
+  {
+    "id": 40,
+    "key": "loveIsChasingYou",
+    "frame": "head_love_is_chasing_you",
+    "name": "Love Is Chasing You",
+    "file": "31-love-is-chasing-you.webp"
+  },
+  {
+    "id": 41,
+    "key": "stealingMyHeart",
+    "frame": "head_stealing_my_heart",
+    "name": "Stealing My Heart",
+    "file": "32-stealing-my-heart.webp"
+  },
+  {
+    "id": 42,
+    "key": "iHeartYou",
+    "frame": "head_i_heart_you",
+    "name": "I Heart You",
+    "file": "33-i-heart-you.webp"
+  },
+  {
+    "id": 43,
+    "key": "lookingForLove",
+    "frame": "head_looking_for_love",
+    "name": "Looking for Love?",
+    "file": "34-looking-for-love.webp"
+  },
+  {
+    "id": 44,
+    "key": "missingYouForecast",
+    "frame": "head_missing_you_forecast",
+    "name": "Missing You Forecast",
+    "file": "35-missing-you-forecast.webp"
+  },
+  {
+    "id": 45,
+    "key": "youRechargeMe",
+    "frame": "head_you_recharge_me",
+    "name": "You Recharge Me",
+    "file": "36-you-recharge-me.webp"
+  },
+  {
+    "id": 46,
+    "key": "loveReceipt",
+    "frame": "head_love_receipt",
+    "name": "Love Receipt",
+    "file": "37-love-receipt.webp"
+  },
+  {
+    "id": 47,
+    "key": "iLikeYouThisMuch",
+    "frame": "head_i_like_you_this_much",
+    "name": "I Like You This Much",
+    "file": "38-i-like-you-this-much.webp"
+  },
+  {
+    "id": 48,
+    "key": "deeplyInLoveWithYou",
+    "frame": "head_deeply_in_love_with_you",
+    "name": "Deeply in Love with You",
+    "file": "39-deeply-in-love-with-you.webp"
+  },
+  {
+    "id": 49,
+    "key": "openForAKiss",
+    "frame": "head_open_for_a_kiss",
+    "name": "Open for a Kiss",
+    "file": "40-open-for-a-kiss.webp"
+  },
+  {
+    "id": 50,
+    "key": "littleLoveDelivery",
+    "frame": "head_little_love_delivery",
+    "name": "Little Love Delivery",
+    "file": "41-little-love-delivery.webp"
+  },
+  {
+    "id": 51,
+    "key": "goodnightKiss",
+    "frame": "head_goodnight_kiss",
+    "name": "Goodnight Kiss",
+    "file": "42-goodnight-kiss.webp"
+  },
+  {
+    "id": 52,
+    "key": "allMyLoveForYou",
+    "frame": "head_all_my_love_for_you",
+    "name": "All My Love for You",
+    "file": "43-all-my-love-for-you.webp"
+  },
+  {
+    "id": 53,
+    "key": "fallingForYou",
+    "frame": "head_falling_for_you",
+    "name": "Falling for You",
+    "file": "44-falling-for-you.webp"
+  },
+  {
+    "id": 54,
+    "key": "merryChristmas",
+    "frame": "head_merry_christmas",
+    "name": "Merry Christmas",
+    "file": "45-merry-christmas.webp"
+  },
+  {
+    "id": 55,
+    "key": "underTheTree",
+    "frame": "head_under_the_tree",
+    "name": "Under the Tree",
+    "file": "46-under-the-tree.webp"
+  },
+  {
+    "id": 56,
+    "key": "allIWantForChristmas",
+    "frame": "head_all_i_want_for_christmas",
+    "name": "All I Want for Christmas",
+    "file": "47-all-i-want-for-christmas.webp"
+  },
+  {
+    "id": 57,
+    "key": "mostThankfulForYou",
+    "frame": "head_most_thankful_for_you",
+    "name": "Most Thankful for You",
+    "file": "48-most-thankful-for-you.webp"
+  },
+  {
+    "id": 58,
+    "key": "allTheThanks",
+    "frame": "head_all_the_thanks",
+    "name": "All the Thanks",
+    "file": "49-all-the-thanks.webp"
+  },
+  {
+    "id": 59,
+    "key": "findMyLove",
+    "frame": "head_find_my_love",
+    "name": "Find My Love!",
+    "file": "50-find-my-love.webp"
+  },
+  {
+    "id": 60,
+    "key": "insideAndOut",
+    "frame": "head_inside_and_out",
+    "name": "Inside and Out",
+    "file": "51-inside-and-out.webp"
+  },
+  {
+    "id": 61,
+    "key": "youAreMyUniverse",
+    "frame": "head_you_are_my_universe",
+    "name": "You Are My Universe",
+    "file": "52-you-are-my-universe.webp"
+  },
+  {
+    "id": 62,
+    "key": "sorry",
+    "frame": "head_sorry",
+    "name": "Sorry…",
+    "file": "53-sorry.webp"
   }
 ] as const;

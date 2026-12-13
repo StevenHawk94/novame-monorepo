@@ -2,11 +2,12 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load}=require('./lifecycle-test-utils.cjs');
 const copy=load('apps/api/src/lib/system-notification-copy.mjs');
 function fixture({type='plushie_touch',attempts=0,devices=1,answer,prepareFailure}={}){
- const now=new Date().toISOString(),tables={notification_outbox:[{id:'event',recipient_user_id:'A',event_type:type,payload:{messageId:'message'},status:'pending',attempts,created_at:now,next_attempt_at:now}],
-  device_push_tokens:Array.from({length:devices},(_,i)=>({id:'d'+i,user_id:'A',expo_push_token:'ExpoPushToken[device'+i+']',enabled:true,notification_version:3,plushie_touch_version:3,adventure_version:5})),notification_push_deliveries:[]};
+ const now=new Date().toISOString(),tables={notification_outbox:[{id:'event',recipient_user_id:'A',event_type:type,payload:{messageId:'message',roundId:'round',pairVersion:'pair'},status:'pending',attempts,created_at:now,next_attempt_at:now}],
+  device_push_tokens:Array.from({length:devices},(_,i)=>({id:'d'+i,user_id:'A',expo_push_token:'ExpoPushToken[device'+i+']',enabled:true,notification_version:3,date_ideas_version:1,press_pass_version:1,plushie_touch_version:3,adventure_version:5})),notification_push_deliveries:[]};
  const sends=[],calls=[];
  const db={rpc:async(name,args)=>{calls.push([name,args]);
   if(name==='prepare_system_notification_batch_v2'&&args.p_kind===prepareFailure)return{error:Error('statement timeout')};
+  if(name==='date_ideas_push_context_v1'||name==='press_pass_push_context_v1')return{data:{allowed:true,partnerName:'Partner'}};
   if(name==='system_notification_context_v1')return{data:{allowed:true,touchVersion:3,partnerName:'Partner',preferencesConfigured:true}};
   if(name==='apply_notification_push_receipt_v1'){
    const q=tables.notification_outbox.find(x=>x.id===args.p_outbox),d=tables.notification_push_deliveries.find(x=>x.outbox_id===args.p_outbox&&x.device_id===args.p_device&&x.ticket_id===args.p_ticket&&x.status==='accepted');
@@ -28,7 +29,7 @@ function fixture({type='plushie_touch',attempts=0,devices=1,answer,prepareFailur
  }});
  return{...api,db,tables,sends,calls,row:tables.notification_outbox[0],due(){tables.notification_outbox[0].next_attempt_at='2000-01-01';},receiptsDue(){tables.notification_push_deliveries.forEach(d=>d.next_receipt_at='2000-01-01');}};
 }
-test('all nine switches / ten event types use one immediate durable delivery path',async()=>{
+test('all event types use one immediate durable delivery path',async()=>{
  for(const type of copy.SYSTEM_NOTIFICATION_TYPES){const h=fixture({type});await h.drainPushNotificationOutbox(h.db);assert.equal(h.row.status,'sent',type);assert.equal(h.sends.length,1,type);assert.equal(h.tables.notification_push_deliveries[0].status,'accepted');}
 });
 test('one device failing never resends a ticket accepted by another device',async()=>{
@@ -69,4 +70,24 @@ test('overlapping workers atomically claim one attempt and cannot ignore a retry
  const h=fixture({answer:async()=>{throw Error('temporary transport');}});await Promise.all([h.drainPushNotificationOutbox(h.db),h.drainPushNotificationOutbox(h.db)]);
  assert.equal(h.sends.length,1);assert.equal(h.row.attempts,1);assert.equal(h.row.status,'retry');
  h.row.attempts=8;h.due();await h.drainPushNotificationOutbox(h.db);assert.equal(h.row.status,'failed');assert.equal(h.row.attempts,8);assert.equal(h.sends.length,1);
+});
+
+test('Date Ideas uses its own eligibility and sends only to clients with the Date Ideas route',async()=>{
+ const h=fixture({type:'date_ideas_result',devices:2});h.tables.device_push_tokens[0].date_ideas_version=0;
+ await h.drainPushNotificationOutbox(h.db);
+ assert.equal(h.row.status,'sent');
+ assert.equal(h.sends[0].body.length,1);
+ assert.equal(h.sends[0].body[0].to,'ExpoPushToken[device1]');
+ assert.equal(h.sends[0].body[0].data.roundId,'round');
+ assert.equal(h.sends[0].body[0].data.route,'date_ideas');
+ assert.ok(h.calls.some(([name])=>name==='date_ideas_push_context_v1'));
+ assert.ok(h.calls.every(([name])=>name!=='system_notification_context_v1'));
+});
+test('Press or Pass nudges use current-room eligibility and only a route-capable device',async()=>{
+ const h=fixture({type:'press_pass_nudge',devices:2});h.tables.device_push_tokens[0].press_pass_version=0;
+ await h.drainPushNotificationOutbox(h.db);assert.equal(h.sends[0].body.length,1);assert.equal(h.sends[0].body[0].to,'ExpoPushToken[device1]');
+ const message=h.sends[0].body[0];
+ assert.equal(message.title,'Press or Pass');assert.equal(message.body,'Partner made a choice. Will you press the button?');
+ assert.deepEqual(message.data,{type:'press_pass_nudge',roundId:'round',pairVersion:'pair',recipientUserId:'A'});
+ assert.ok(h.calls.some(([n])=>n==='press_pass_push_context_v1'));assert.ok(h.calls.every(([n])=>n!=='system_notification_context_v1'));
 });

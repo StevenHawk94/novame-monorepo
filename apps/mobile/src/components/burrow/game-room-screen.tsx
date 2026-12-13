@@ -16,7 +16,7 @@ import { ROOM_TITLE_STYLE } from '@/lib/room-header-typography';
 import { showBurrowToast } from '@/lib/burrow-toast';
 import { cacheGameOverview, cacheGameSession, getCachedGameOverview, getCachedGameSession, gameOverviewNeedsRefresh, subscribeGameRoomChanges } from '@/lib/burrow-game-room-cache';
 import { createLocalGame, gameResultViewed, markGameResultViewed, projectGameOverview, readLocalGame,
-  reconcileLocalGame, resumeLocalGames, retryLocalGame, saveLocalGameAnswer, useLocalGames } from '@/lib/burrow-game-local';
+  reconcileLocalGame, reconcilePreparedGameInvitations, resumeLocalGames, retryLocalGame, saveLocalGameAnswer, useLocalGames } from '@/lib/burrow-game-local';
 import { gameRailItems, localGameOverview } from '@/lib/burrow-game-room-content';
 import { burrowProducts } from '@/lib/burrow-products';
 import { gameCardState, type GameCardState } from '@/lib/burrow-game-card-state';
@@ -33,6 +33,7 @@ import { useSceneSounds } from '@/lib/use-scene-sounds';
 import { Image } from './burrow-image';
 import { CoinLabel } from './coin-ui';
 import { BurrowBackButton } from './burrow-back-button';
+import { CheckingResultOverlay } from './checking-result-overlay';
 import { AdventureStageTransition } from './adventure-stage-transition';
 import { openPreparedBurrow } from '@/lib/burrow-page-entry';
 import { afterUiSettles, yieldToUi } from '@/lib/ui-idle';
@@ -43,9 +44,11 @@ const waitingArt=require('../../../assets/burrow-webp/game room/waiting-page.web
 const ink='#3C1D12', muted='#80604F', cream='#FFF9EF', orange='#CD5932';
 const labels=['A','B','C','D'];
 function Button({label,onPress,secondary=false,disabled=false}:{label:string;onPress:()=>void;secondary?:boolean;disabled?:boolean}){
+  const {width,height}=useWindowDimensions();
+  const compact=width<=390||height<=740;
   return <Pressable accessibilityRole="button" accessibilityState={{disabled}} disabled={disabled} onPress={onPress}
-    style={({pressed})=>[st.button,secondary&&st.secondaryButton,(pressed||disabled)&&{opacity:.65}]}>
-    <CoinLabel iconSize={32} style={[st.buttonText,secondary&&st.secondaryText]}>{label}</CoinLabel>
+    style={({pressed})=>[st.button,compact&&st.compactButton,secondary&&st.secondaryButton,(pressed||disabled)&&{opacity:.65}]}>
+    <CoinLabel iconSize={compact?24:32} style={[st.buttonText,compact&&{fontSize:16},secondary&&st.secondaryText]}>{label}</CoinLabel>
   </Pressable>;
 }
 function Panel({children,style}:{children:React.ReactNode;style?:object}){return <View style={[st.panel,style]}>{children}</View>;}
@@ -77,7 +80,7 @@ const GameTile=memo(function GameTile({game,width,state,onSelect}:{game:GameSumm
 
 export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false}:{initialGameId?:string;initialSessionId?:string;fromHistory?:boolean}){
   const sounds=useSceneSounds(),resultVisit=useRef<{key:string;active:boolean;sounded:boolean}|null>(null);
-  const focused=useIsFocused(),insets=useSafeAreaInsets(),{width,height}=useWindowDimensions(),{data:burrow}=useBurrow(false,'game');
+  const focused=useIsFocused(),insets=useSafeAreaInsets(),{width,height,fontScale}=useWindowDimensions(),{data:burrow}=useBurrow(false,'game');
   const scope=burrow?burrow.profile.id+':'+(burrow.partner?.id??'')+':'+(burrow.pairVersion??''):'';
   const checkout=useCoinPurchaseConfirmation(scope);
   const scopeRef=useRef(scope);scopeRef.current=scope;
@@ -93,7 +96,10 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
   const closing=useRef(false);
   const requestedRound=useRef<string|undefined>(storedSession?undefined:initialSessionId);
   const live=screenScope.current===scope;
-  const session=live&&storedSession?(local.find(j=>j.session.id===storedSession.id||j.sessionId===storedSession.id||'local:'+j.id===storedSession.id)?.session??storedSession):null;
+  const localRound=storedSession&&local.find(j=>j.session.id===storedSession.id||j.sessionId===storedSession.id||'local:'+j.id===storedSession.id);
+  const replacement=!localRound&&storedSession?.id.startsWith('local:')?local.find(j=>j.session.gameId===storedSession.gameId
+    &&j.sessionId&&!j.session.completedAt&&j.session.partnerOwnCount===6&&j.session.partnerGuessCount===6):undefined;
+  const session=live&&storedSession?(localRound?.session??replacement?.session??storedSession):null;
   const job=session?readLocalGame(session.id,scope):undefined;
   const products=useMemo(()=>burrowProducts(burrow?.catalog??[],'game'),[burrow?.catalog]);
   const pricesReady=burrow?.catalogComplete===true;
@@ -101,6 +107,17 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
   // Paint that scoped receipt on its very first focus frame, not after a poll.
   const cachedRemote=live?getCachedGameOverview(scope):null;
   const overview=useMemo(()=>projectGameOverview(localGameOverview({... (cachedRemote??(live?remote:localGameOverview(null))),products}),scope),[remote,cachedRemote,scope,local,live,products]);
+  useEffect(()=>{
+    if(live&&focused&&local.some(j=>!j.submitted&&j.session.id.startsWith('local:'))){
+      try { reconcilePreparedGameInvitations(overview,scope); }
+      catch { setError('Couldn’t save the game invitation on this device.'); }
+    }
+  },[focused,live,local,overview,scope]);
+  useEffect(()=>{
+    if(!storedSession?.id.startsWith('local:')||!session||session.id===storedSession.id||session.completedAt||session.guesses.length===6)return;
+    clearTimeout(choiceTimer.current);operation.current++;locked.current=false;
+    setHold(null);setTransition(false);setSession(session);setError(null);
+  },[storedSession?.id,session]);
   const game=overview.games.find(item=>item.id===(selected?.id??session?.gameId))??selected??null;
   const partnerName=burrow?.partner?.display_name?.trim()||'your person';
   const historyOpening=useRef(false);
@@ -329,7 +346,7 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
         setSession(next);setHold(null);locked.current=false;
         if(phase==='own'&&next.ownAnswers.length===6)setTransition(true);
       },160); // Selection acknowledgement, not a server wait.
-    }catch{locked.current=false;setError('Your answer could not be saved on this device. Please try again.');}
+    }catch(e){locked.current=false;if(!(e instanceof Error&&e.message==='round_replaced'))setError('Your answer could not be saved on this device. Please try again.');}
   };
   const notify=()=>{
     if(!session||busy||locked.current)return;
@@ -361,21 +378,35 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
     renderItem={({item})=><GameTile game={item} width={tileWidth} state={gameCardState(item,overview,!!burrow?.hasPlus)} onSelect={begin}/>}/>;
   const ready=overview.sessions.filter(row=>row.completedAt&&!row.resultViewedAt&&!gameResultViewed(row.id,scope)
     &&!!(getCachedGameSession(row.id,scope)?.result||readLocalGame(row.id,scope)?.session.result));
-  const active=overview.sessions.filter(row=>!row.completedAt),incoming=active.filter(row=>row.ownCount===0&&row.guessCount===0
-    &&row.partnerOwnCount===6&&row.partnerGuessCount===6
-    &&!!(getCachedGameSession(row.id,scope)||readLocalGame(row.id,scope)));
-  const continuing=active.filter(row=>(row.ownCount<6||row.guessCount<6)&&!incoming.some(invite=>invite.id===row.id));
+  const active=overview.sessions.filter(row=>!row.completedAt);
+  const isInvite=(row:GameSessionSummary)=>row.ownCount===0&&row.guessCount===0&&row.partnerOwnCount===6&&row.partnerGuessCount===6;
+  const incoming=active.filter(row=>{
+    if(!isInvite(row))return false;
+    const detail=readLocalGame(row.id,scope)?.session??getCachedGameSession(row.id,scope);
+    return detail&&!detail.completedAt&&detail.partnerOwnCount===6&&detail.partnerGuessCount===6;
+  });
+  const continuing=active.filter(row=>(row.ownCount<6||row.guessCount<6)&&!isInvite(row));
   const pendingPartner=active.filter(row=>row.ownCount===6&&row.guessCount===6);
   const personAvatar=(mine:boolean,size=52)=>{
     const person=mine?burrow?.profile:burrow?.partner,other=mine?burrow?.partner:burrow?.profile;
     return <UserAvatar userId={person?.id} otherUserId={other?.id} name={person?.display_name}
       avatarUrl={person?.avatar_url} isDefaultAvatar={person?.is_default_avatar} size={size}/>;
   };
-  const flowTop=mode==='results'?49:mode==='question'?Math.max(20,height*.145-insets.top):0;
+  const compact=width<=390||height<=740;
+  const answering=mode==='question';
+  const centerFlow=answering||(compact&&mode!=='results');
+  const headingScale=Math.max(.70,Math.min(1,width/430,height/844));
+  const shortQuestion=answering&&height<=600;
+  const headerTop=shortQuestion?2:8;
+  const headerBottom=mode==='results'?0:shortQuestion?2:16;
+  const stackAnswers=width<360||fontScale>1.3;
+  const flowTop=mode==='results'?49:shortQuestion?2:centerFlow?8:0;
+  // Mirror the back button and its padding below the questions.
+  const flowBottom=answering?insets.bottom+headerTop+44+headerBottom+flowTop:fixedFooter?24:insets.bottom+(compact?8:24);
   return <View style={st.root}>
     <AdventureStageTransition stageKey={stageKey} nativePage={catalogue}>
     <View style={st.root}>
-    <View style={[st.top,{paddingTop:insets.top+8,paddingBottom:mode==='results'?0:16}]}>
+    <View style={[st.top,{paddingTop:insets.top+headerTop,paddingBottom:headerBottom}]}>
       <BurrowBackButton light onPress={back}/>
       {catalogue?<Text accessibilityRole="header" style={[st.topTitle,ROOM_TITLE_STYLE,{textAlign:'center'}]}>Game Room</Text>:<View style={{flex:1}}/>}
       {catalogue&&<Pressable accessibilityRole="button" accessibilityLabel="Game History" style={st.historyButton}
@@ -395,7 +426,7 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
       </>}
       renderItem={({item:category})=><View style={st.category}><Text style={[st.sectionTitle,st.railHeading]}>{category}</Text>{rails(overview.games.filter(g=>g.category===category))}</View>}/>
     :<><ScrollView bounces={false} showsVerticalScrollIndicator={false} style={{flex:1}}
-      contentContainerStyle={[st.flow,{minHeight:fixedFooter?0:minBody,paddingTop:flowTop,paddingBottom:fixedFooter?24:insets.bottom+24}]}>
+      contentContainerStyle={[st.flow,{minHeight:fixedFooter||centerFlow?0:minBody,paddingTop:flowTop,paddingBottom:flowBottom},centerFlow&&st.centerFlow]}>
       {error&&<Text style={st.errorLight}>{error}</Text>}
       {job?.supersededDraft&&<Text style={st.hintLight}>This game finished on another device. Showing your confirmed result.</Text>}
       {job?.error&&<Pressable accessibilityRole="button" onPress={()=>retryLocalGame(session!.id,scope)}>
@@ -405,33 +436,33 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
         <Text style={st.body}>Your saved round will appear here.</Text>
         {error&&<Button label="Try again" onPress={()=>{if(requestedRound.current)void readRound(requestedRound.current,true).catch(()=>{});}}/>}</Panel>}
       {mode==='intro'&&game&&<>
-        <View style={st.introHero}><View style={st.categoryPill}><Text style={st.categoryText}>{game.category}</Text></View>
+        <View style={[st.introHero,compact&&{paddingTop:4,paddingBottom:4,gap:8}]}><View style={st.categoryPill}><Text style={st.categoryText}>{game.category}</Text></View>
           <Text style={st.heroTitle}>{game.title}</Text><Text style={st.heroSub}>{game.hook}</Text></View>
         <Panel style={{paddingVertical:8}}>{['Answer all 6 questions about yourself','Guess your partner’s answers','Compare answers and see who won!'].map((text,i)=>
-          <View key={i}><View style={st.rule}><Avatar name={String(i+1).padStart(2,'0')}/>
+          <View key={i}><View style={[st.rule,compact&&{minHeight:64,paddingVertical:6,gap:10}]}><Avatar name={String(i+1).padStart(2,'0')}/>
             <Image source={BURROW_GAME_RULE_ICONS[i]} contentFit="contain" style={{width:55,height:55}}/><Text style={st.ruleText}>{text}</Text></View>{i<2&&<View style={st.divider}/>}</View>)}</Panel>
-        <View style={st.footer}><Button disabled={busy||game.active===false} label={busy?'Opening…':'Start Game'} onPress={()=>start(game)}/></View>
+        <View style={[st.footer,centerFlow&&st.centerFooter]}><Button disabled={busy||game.active===false} label={busy?'Opening…':'Start Game'} onPress={()=>start(game)}/></View>
       </>}
       {mode==='question'&&session&&question&&<>
-        <View style={st.questionHero}><Text style={st.eyebrow}>Step {phase==='own'?'1':'2'} of 2</Text>
-          <Text style={st.heroTitle}>{phase==='own'?'Your answers':'Guess their answer'}</Text>
-          <View style={st.progressRow}><Text style={st.progressLabel}>{index+1} of 6</Text>{Array.from({length:6},(_,i)=><View key={i} style={[st.dot,i<index&&st.dotDone,i===index&&st.dotCurrent]}/>)}</View>
+        <View style={st.questionHero}><Text style={[st.eyebrow,{fontSize:Math.round(17*headingScale),lineHeight:Math.round(24*headingScale)}]}>Step {phase==='own'?'1':'2'} of 2</Text>
+          <Text style={[st.heroTitle,{fontSize:Math.round(34*headingScale),lineHeight:Math.round(42*headingScale)}]}>{phase==='own'?'Your answers':'Guess their answer'}</Text>
+          <View style={[st.progressRow,compact&&{marginTop:8}]}><Text style={st.progressLabel}>{index+1} of 6</Text>{Array.from({length:6},(_,i)=><View key={i} style={[st.dot,i<index&&st.dotDone,i===index&&st.dotCurrent]}/>)}</View>
         </View>
-        <Panel><Text style={st.question}>{phase==='own'?question.self:question.partner.replaceAll('[Name]',partnerName)}</Text>
+        <Panel style={compact?st.compactPanel:undefined}><Text style={st.question}>{phase==='own'?question.self:question.partner.replaceAll('[Name]',partnerName)}</Text>
           {question.options.map((option,i)=><Pressable key={i} accessibilityRole="button" accessibilityLabel={labels[i]+'. '+option}
             accessibilityState={{selected:selection?.choice===i,disabled:!!selection}} disabled={!!selection} onPress={()=>answer(i)}
-            style={({pressed})=>[st.option,(pressed||selection?.choice===i)&&st.optionSelected]}>
-            <View style={st.optionLetter}><Text style={st.optionLetterText}>{labels[i]}</Text></View><Text style={st.optionText}>{option}</Text>
+            style={({pressed})=>[st.option,compact&&st.compactOption,(pressed||selection?.choice===i)&&st.optionSelected]}>
+            <View style={st.optionLetter}><Text style={st.optionLetterText}>{labels[i]}</Text></View><Text style={[st.optionText,compact&&{fontSize:15,lineHeight:20}]}>{option}</Text>
             {phase==='own'&&(selection?.choice===i?<Check/>:<View style={st.radio}/>)}
           </Pressable>)}</Panel>
       </>}
-      {mode==='transition'&&<><View style={st.completeHeading}><View style={st.completeCheck}><Feather name="check" size={24} color={cream}/></View>
+      {mode==='transition'&&<><View style={[st.completeHeading,compact&&{marginBottom:8}]}><View style={st.completeCheck}><Feather name="check" size={24} color={cream}/></View>
         <Text style={st.eyebrow}>Step 1 Complete</Text></View>
         <Panel style={st.transitionPanel}><Image source={BURROW_GAME_RULE_ICONS[1]} contentFit="contain" style={st.transitionArt}/>
           <Text style={st.panelHero}>Now, think like {partnerName}</Text><Text style={[st.body,{textAlign:'center',color:ink}]}>Choose the answer you think they would pick</Text></Panel>
-        <View style={st.footer}><Button label="Continue" onPress={()=>setTransition(false)}/></View></>}
+        <View style={[st.footer,centerFlow&&st.centerFooter]}><Button label="Continue" onPress={()=>setTransition(false)}/></View></>}
       {mode==='waiting'&&session&&<>
-        <View style={[st.statusHero,{paddingTop:Math.max(20,height*.055)}]}><Image source={waitingArt} contentFit="contain" style={st.waitingArt}/>
+        <View style={[st.statusHero,{paddingTop:compact?0:Math.max(20,height*.055)}]}><Image source={waitingArt} contentFit="contain" style={st.waitingArt}/>
           <Text style={st.statusTitle}>You finished your round</Text></View>
         <Panel style={{marginTop:12}}><View style={st.waitRow}>{personAvatar(true)}<Text style={st.waitTitle}>12/12 completed</Text><Check/></View>
           <View style={st.divider}/><View style={st.waitRow}>{personAvatar(false)}<Text style={st.waitTitle}>Not finished yet</Text>
@@ -449,8 +480,8 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
           {session.questions.map((q,i)=>{
             const actual=session.partnerOwnAnswers?.[i]??-1,guess=session.guesses[i],correct=actual===guess;
             return <View key={i} style={st.matchRow}><Avatar small name={String(i+1).padStart(2,'0')}/><View style={{flex:1,gap:8}}>
-              <Text style={st.matchTitle}>{questionHeading(q.self)}</Text><View style={st.answerColumns}><View style={st.answerColumn}><View style={st.answerLabelRow}><Text numberOfLines={1} adjustsFontSizeToFit style={[st.answerLabel,{flex:1}]}>{partnerName} chose</Text></View><Text style={st.answerValue}>{q.options[actual]}</Text></View>
-                <View style={[st.answerColumn,{borderLeftWidth:1,borderColor:'#E9DECF',paddingLeft:10}]}><View style={st.answerLabelRow}><Text numberOfLines={1} adjustsFontSizeToFit style={[st.answerLabel,{flexShrink:1}]}>You guessed</Text><Check compact correct={correct}/></View><Text style={st.answerValue}>{q.options[guess]}</Text></View></View></View></View>;
+              <Text style={st.matchTitle}>{questionHeading(q.self)}</Text><View style={[st.answerColumns,stackAnswers&&{flexDirection:"column"}]}><View style={st.answerColumn}><View style={st.answerLabelRow}><Text style={[st.answerLabel,{flex:1}]}>{partnerName} chose</Text></View><Text style={st.answerValue}>{q.options[actual]}</Text></View>
+                <View style={[st.answerColumn,!stackAnswers&&{borderLeftWidth:1,borderColor:'#E9DECF',paddingLeft:10}]}><View style={st.answerLabelRow}><Text style={[st.answerLabel,{flexShrink:1}]}>You guessed</Text><Check compact correct={correct}/></View><Text style={st.answerValue}>{q.options[guess]}</Text></View></View></View></View>;
           })}
           </Panel>}
       </>}
@@ -461,12 +492,15 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
     </View>}</>}
     </View>
     </AdventureStageTransition>
+    {focused&&resultPending&&!session.result&&!job?.blocked&&<CheckingResultOverlay key={scope+':'+session.id}/>}
     {mode==='results'&&session?.result&&celebration===scope+':'+session.id&&<ReflectCelebration key={celebration} active={focused}/>}
   </View>;
 }
 const st=StyleSheet.create({
   root:{flex:1,backgroundColor:'#492817'},top:{flexDirection:'row',alignItems:'center',paddingHorizontal:18,gap:12,paddingBottom:16},
   topTitle:{flex:1,color:cream,fontSize:23,fontWeight:'800'},historyButton:{width:44,height:44,borderRadius:22,backgroundColor:'#FFFFFF30',alignItems:'center',justifyContent:'center'},
+  centerFlow:{justifyContent:"center",gap:12},centerFooter:{marginTop:0,paddingTop:4},
+  compactPanel:{padding:14,gap:10},compactOption:{minHeight:46,paddingVertical:6,gap:8},compactButton:{minHeight:44,paddingVertical:8},
   flow:{paddingHorizontal:16,paddingTop:8,flexGrow:1,gap:20},panel:{backgroundColor:cream,borderRadius:25,padding:18,gap:16,shadowColor:'#BD8963',shadowOpacity:.4,shadowOffset:{width:0,height:4},shadowRadius:0,elevation:4},
   heroTitle:{color:cream,fontSize:34,lineHeight:42,fontWeight:'900'},heroSub:{color:cream,fontSize:18,lineHeight:25},eyebrow:{color:cream,fontSize:17,lineHeight:24,fontWeight:'400'},
   panelTitle:{color:ink,fontSize:25,fontWeight:'800'},panelHero:{color:ink,fontSize:27,lineHeight:34,fontWeight:'900',textAlign:'center'},body:{color:muted,fontSize:17,lineHeight:24},
@@ -484,7 +518,7 @@ const st=StyleSheet.create({
   introHero:{paddingTop:34,paddingBottom:22,paddingHorizontal:6,gap:16},categoryPill:{alignSelf:'flex-start',backgroundColor:'#FFDA4F',borderRadius:8,paddingHorizontal:8,paddingVertical:5},categoryText:{color:ink,fontSize:14,fontWeight:'800'},
   rule:{minHeight:88,paddingVertical:14,flexDirection:'row',alignItems:'center',gap:16},ruleText:{flex:1,color:ink,fontSize:17,lineHeight:23,fontWeight:'700'},divider:{height:1,backgroundColor:'#E9DECF'},
   avatar:{width:48,height:48,borderRadius:24,backgroundColor:'#F4E8D9',alignItems:'center',justifyContent:'center'},avatarText:{color:ink,fontWeight:'800',fontSize:19,paddingHorizontal:5},
-  questionHero:{paddingTop:12,paddingHorizontal:18,gap:4},progressRow:{flexDirection:'row',alignItems:'center',gap:10,marginTop:20,paddingBottom:4},progressLabel:{color:'#F5D4BE',fontWeight:'700',fontSize:16,marginRight:6},
+  questionHero:{paddingHorizontal:18,gap:4},progressRow:{flexDirection:'row',alignItems:'center',gap:10,marginTop:20,paddingBottom:4},progressLabel:{color:'#F5D4BE',fontWeight:'700',fontSize:16,marginRight:6},
   dot:{width:16,height:16,borderRadius:8,borderColor:'#BA9073',borderWidth:1.5},dotDone:{backgroundColor:orange,borderColor:orange},dotCurrent:{backgroundColor:'#F8A62A',borderColor:cream},
   question:{color:ink,fontSize:23,lineHeight:30,fontWeight:'900',marginBottom:2},option:{minHeight:58,borderWidth:1.5,borderColor:'#EEE4D9',borderRadius:15,paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:12},
   optionSelected:{borderColor:orange,backgroundColor:'#FFF3E9'},optionLetter:{width:34,height:34,borderRadius:17,backgroundColor:'#F4E8D9',alignItems:'center',justifyContent:'center'},optionLetterText:{color:ink,fontSize:18,fontWeight:'800'},
@@ -496,7 +530,7 @@ const st=StyleSheet.create({
   transitionPanel:{marginHorizontal:7,alignItems:'center',paddingVertical:38,paddingHorizontal:32,gap:25},transitionArt:{width:76,height:76},
   statusHero:{paddingTop:32,paddingHorizontal:6,gap:24,alignItems:'center'},waitingArt:{width:64,height:64},heroRow:{flexDirection:'row',alignItems:'center',gap:8},statusTitle:{color:cream,fontSize:25,lineHeight:32,fontWeight:'900',textAlign:'center'},
   resultPanel:{paddingTop:29,gap:18},resultArt:{width:90,height:76,position:'absolute',alignSelf:'center',top:-49},resultTitle:{color:ink,fontSize:30,lineHeight:38,fontWeight:'900',textAlign:'center'},
-  matchHeading:{alignSelf:'center',backgroundColor:'#915B39',borderRadius:7,paddingHorizontal:12,paddingVertical:7,marginBottom:12},matchHeadingText:{color:cream,fontSize:17,fontWeight:'800'},answerLabelRow:{height:20,flexDirection:'row',alignItems:'center',gap:5},
+  matchHeading:{alignSelf:'center',backgroundColor:'#915B39',borderRadius:7,paddingHorizontal:12,paddingVertical:7,marginBottom:12},matchHeadingText:{color:cream,fontSize:17,fontWeight:'800'},answerLabelRow:{minHeight:20,flexDirection:'row',alignItems:'center',gap:5},
   waitRow:{flexDirection:'row',alignItems:'center',gap:14,paddingVertical:8},waitTitle:{flex:1,color:ink,fontSize:19,lineHeight:25,fontWeight:'800'},waitDots:{flexDirection:'row',gap:7},lockNotice:{flexDirection:'row',gap:14,alignItems:'center',padding:14,backgroundColor:'#F5EDE1',borderRadius:16},
   scoreRow:{flexDirection:'row'},scoreCell:{flex:1,alignItems:'center',gap:7},score:{color:ink,fontSize:26,lineHeight:31,fontWeight:'900'},scoreDots:{flexDirection:'row',gap:7},scoreDot:{width:13,height:13,borderRadius:7},
   matchRow:{flexDirection:'row',alignItems:'flex-start',gap:12,paddingVertical:12,borderBottomWidth:1,borderColor:'#E9DECF'},matchTitle:{color:ink,fontSize:16,lineHeight:22,fontWeight:'800'},answerColumns:{flexDirection:'row',gap:10},answerColumn:{flex:1,gap:4},

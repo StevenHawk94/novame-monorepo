@@ -28,7 +28,7 @@ export function validNotificationPreferences(value: unknown): value is Notificat
 }
 export const NOTIFICATION_EVENT_CATEGORY: Record<string, NotificationCategory | 'dailyReminder'> = {
   affection_received: 'affection', surprise_received: 'surprises', plushie_touch: 'touchNotes', gift_received: 'gifts',
-  game_invite: 'games', game_ready: 'games', adventure_completed: 'adventureCompleted', partner_daily_moment: 'partnerMoments',
+  game_invite: 'games', press_pass_nudge: 'games', game_ready: 'games', date_ideas_invite: 'games', date_ideas_result: 'games', adventure_completed: 'adventureCompleted', partner_daily_moment: 'partnerMoments',
   adventure_invite: 'adventureInvites', adventure_reminder: 'dailyReminder',
 };
 export function notificationTimeLabel(hour: number, min: number) {

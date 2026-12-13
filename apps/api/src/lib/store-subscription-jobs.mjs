@@ -1,30 +1,52 @@
-import {appleClient,verifyAppleTransaction,currentAppleSubscription} from './apple-store-state.mjs'
+import {readAppleSubscription} from './apple-store-state.mjs'
 import {applyStoreSnapshot} from './store-subscription-state.mjs'
 import {reconcileGoogleSubscription} from './google-store-state.mjs'
 
-/** Missing store notifications are retried independently of UI entry/coins. */
-export async function drainSubscriptionChecks(db,limit=1){
- const jobs=await db.rpc('claim_subscription_checks_v1',{p_limit:limit})
- if(jobs.error)throw Error('subscription_queue_unavailable')
- let processed=0
- for(const job of jobs.data??[]){
-  let done=false
-  try{
-   if(job.store==='google'){
-    const result=await reconcileGoogleSubscription(db,job.credential,job.user_id,{acknowledge:true})
-    done=!result.acknowledgementPending
-   }else{
-    const client=appleClient(job.environment==='sandbox'?'Sandbox':'Production')
-    // Only a lookup; the returned JWS is verified before use.
-    const info=await client.getTransactionInfo(job.snapshot.transactionId||job.credential)
-    const tx=await verifyAppleTransaction(info.signedTransactionInfo)
-    await applyStoreSnapshot(db,job.user_id,await currentAppleSubscription(tx,job.user_id,client));done=true
-   }
-  }catch{/* Keep the lease-bound job; never guess a paid state on outage. */}
-  const saved=await db.rpc('complete_subscription_check_v1',{p_store:job.store,p_env:job.environment,
-   p_credential:job.credential,p_lease:job.lease_id,p_success:done})
-  if(saved.error)throw Error('subscription_queue_unavailable')
-  if(done)processed++
+async function reconcileJob(db,job){
+ let done=false
+ try{
+  if(job.store==='google'){
+   const result=await reconcileGoogleSubscription(db,job.credential,job.user_id,{acknowledge:true})
+   done=!result.acknowledgementPending
+  }else{
+   const snapshot=await readAppleSubscription({
+    credential:job.credential,transactionId:job.snapshot.transactionId,
+    environment:job.environment==='sandbox'?'Sandbox':'Production',expectedUser:job.user_id,
+   })
+   await applyStoreSnapshot(db,job.user_id,snapshot)
+   done=true
+  }
+ }catch(error){
+  const known=['subscription_state_unavailable','incomplete_store_response','store_app_mismatch',
+   'purchase_account_conflict','subscription_commit_pending']
+  console.warn('[store-subscription] reconciliation deferred',{
+   store:job.store,environment:job.environment,
+   reason:known.includes(error?.message)?error.message:'store_check_failed',
+   appleError:Number.isInteger(error?.apiError)?error.apiError:undefined,
+  })
  }
- return{checked:processed}
+ const saved=await db.rpc('complete_subscription_check_v2',{p_store:job.store,p_env:job.environment,
+  p_credential:job.credential,p_lease:job.lease_id,p_observed_at:job.observed_at,p_success:done})
+ if(saved.error)throw Error('subscription_queue_unavailable')
+ return done
+}
+
+async function claimChecks(db,environment,limit){
+ const jobs=await db.rpc('claim_subscription_checks_v2',{p_environment:environment,p_limit:limit})
+ if(jobs.error)throw Error('subscription_queue_unavailable')
+ const results=await Promise.allSettled((jobs.data??[]).map(job=>reconcileJob(db,job)))
+ if(results.some(result=>result.status==='rejected'))throw Error('subscription_queue_unavailable')
+ return {checked:results.filter(result=>result.value).length,deferred:results.filter(result=>!result.value).length}
+}
+
+/** Reserve capacity for paid users even when old Sandbox receipts keep retrying. */
+export async function drainSubscriptionChecks(db){
+ const lanes=[claimChecks(db,'sandbox',1)]
+ if(process.env.BURROW_STORE_SANDBOX_ONLY!=='true')lanes.push(claimChecks(db,'production',3))
+ const results=await Promise.allSettled(lanes)
+ if(results.some(result=>result.status==='rejected'))throw Error('subscription_queue_unavailable')
+ return {
+  checked:results.reduce((count,result)=>count+result.value.checked,0),
+  deferred:results.reduce((count,result)=>count+result.value.deferred,0),
+ }
 }

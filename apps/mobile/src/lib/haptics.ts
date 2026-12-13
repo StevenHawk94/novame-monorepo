@@ -32,6 +32,11 @@ export const haptics = {
     lastTouchImpact=now;
     return Haptics.impactAsync(style==='medium'?Haptics.ImpactFeedbackStyle.Medium:style==='light'?Haptics.ImpactFeedbackStyle.Light:Haptics.ImpactFeedbackStyle.Soft);
   }),
+  /** A scheduled Touch Note beat. Its player drops overdue beats by source time. */
+  touchTimeline: (style:'medium'|'light'|'soft') => perform(() => Haptics.impactAsync(
+    style==='medium'?Haptics.ImpactFeedbackStyle.Medium:style==='light'?Haptics.ImpactFeedbackStyle.Light:Haptics.ImpactFeedbackStyle.Soft,
+  )),
+
   /** Page open — user-initiated navigation, matching the bottom tabs. */
   pageOpen: () => perform(() => Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft), true),
 

@@ -21,9 +21,9 @@ function board(progress){const h=hooks(),go=[],claims=[],jsx=(type,props,key)=>(
 }
 function progress(disk){return model.createQuestProgress({load:()=>disk,save(){},changed(){}});}
 test('fallback rotation matches SQL date origin for every day in a leap/non-leap year, without granting IDs',()=>{
- const ids=['play_game','water_partner_flower','feed_partner_bunny','interact_with_toy'];
+ const ids=['play_game','water_partner_flower','feed_partner_bunny','interact_with_toy','send_meme','send_doodle'];
  for(let day=0;day<800;day++){const date=new Date(Date.parse('2026-01-01T12:00:00Z')+day*86400000).toISOString().slice(0,10);
-  const rows=model.dailyQuestPlaceholders(date);assert.equal(rows[2].questId,ids[day%4]);assert.ok(rows.every(r=>r.assignmentId.startsWith('pending:')));}
+  const rows=model.dailyQuestPlaceholders(date);assert.equal(rows[2].questId,ids[day%6]);assert.ok(rows.every(r=>r.assignmentId.startsWith('pending:')));}
 });
 test('same-day confirmed water plus temporarily missing assignments shows syncing, never another water shortcut or fake claim',()=>{
  const data=state(),p=progress(),ui=board(p),card=ui.render(data);

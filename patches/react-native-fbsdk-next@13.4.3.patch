@@ -1,0 +1,26 @@
+diff --git a/android/src/main/java/com/facebook/reactnative/androidsdk/FBSettingsModule.java b/android/src/main/java/com/facebook/reactnative/androidsdk/FBSettingsModule.java
+--- a/android/src/main/java/com/facebook/reactnative/androidsdk/FBSettingsModule.java
++++ b/android/src/main/java/com/facebook/reactnative/androidsdk/FBSettingsModule.java
+@@ -8,9 +8,11 @@
+ 
+ package com.facebook.reactnative.androidsdk;
+ 
++import android.app.Application;
+ import androidx.annotation.Nullable;
+ 
+ import com.facebook.FacebookSdk;
++import com.facebook.appevents.AppEventsLogger;
+ import com.facebook.react.bridge.BaseJavaModule;
+ import com.facebook.react.bridge.ReactMethod;
+ import com.facebook.react.bridge.ReadableArray;
+@@ -53,6 +55,10 @@ public class FBSettingsModule extends BaseJavaModule {
+     @ReactMethod
+     public void initializeSDK() {
+         FacebookSdk.fullyInitialize();
++        if (FacebookSdk.getAutoLogAppEventsEnabled()) {
++            // The SDK's startup hook may have already run before consent enabled auto logging.
++            AppEventsLogger.activateApp((Application) FacebookSdk.getApplicationContext());
++        }
+     }
+ 
+     /**

@@ -1,3 +1,4 @@
+export const GIFT_ROOM_BACKGROUND = '#EEB1CF';
 export const BURROW_SOIL_COLOR = '#572b1a';
 // Sampled from the supplied room border; tunnels are behind its artwork.
 export const BURROW_TUNNEL_COLOR = '#dd7940';
@@ -24,11 +25,15 @@ export function burrowRoomIconShadow(scale:number){
 export const BURROW_MAP_ROOMS = [
   { id: 'my_room', title: 'My Room' },
   { id: 'partner_room', title: 'Partner’s Room' },
-  { id: 'surprise_room', title: 'Surprise Room' },
+  { id: 'surprise_room', title: 'Gift Room' },
+  { id: 'press_pass', title: 'Press or Pass' },
   { id: 'game_room', title: 'Game Room' },
-  { id: 'rage_room', title: 'Release Room' },
-  { id: 'friends_room', title: "Friend's Room" },
-  { id: 'memories_room', title: 'Memories Room' },
+  { id: 'doodle_room', title: 'Doodle Room' },
+  { id: 'gallery', title: 'Our Gallery' },
+  { id: 'memories_room', title: 'Our Memories' },
+  { id: 'date_ideas', title: 'Date Ideas' },
+  { id: 'friends_room', title: 'Guest Room' },
+  { id: 'rage_room', title: 'Monster Room' },
   { id: 'collection_room', title: 'Collection Room' },
 ] as const;
 export type BurrowMapRoom = typeof BURROW_MAP_ROOMS[number]['id'];

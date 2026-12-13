@@ -1,11 +1,12 @@
 // One authoring manifest -> Metro literals, Admin previews, release capabilities
 // and a transactional SQL publication artifact. No remote image delivery.
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),crypto=require('node:crypto'),assert=require('node:assert/strict');
+const {shopCapability}=require('./shop-capability.cjs');
 const ROOT=path.resolve(__dirname,'..'),SOURCE='catalog/burrow-shop-products.json',LEDGER='catalog/burrow-shop-identities.json';
 const hash=x=>crypto.createHash('sha256').update(x).digest('hex');
 const json=x=>JSON.stringify(x,null,2)+'\n';
-const categories=['outfits','wallpapers','couple_dolls','cushions','tables','rugs','vases','lamps','windows','cabinets','music_players','frames','dresser_plants','light_strings','ladders','shelves','games','surprises'];
-const treasureCategories=categories.filter(c=>!['outfits','wallpapers','couple_dolls','games','surprises'].includes(c));
+const categories=['outfits','wallpapers','couple_dolls','cushions','tables','rugs','vases','flower_vases','lamps','windows','cabinets','music_players','frames','dresser_plants','light_strings','ladders','shelves','games','surprises'];
+const treasureCategories=categories.filter(c=>!['outfits','wallpapers','couple_dolls','vases','games','surprises'].includes(c));
 function read(file){return JSON.parse(fs.readFileSync(path.join(ROOT,file),'utf8'));}
 function emit(file,bytes,check=false){const target=path.join(ROOT,file),body=Buffer.isBuffer(bytes)?bytes:Buffer.from(bytes);if(check){assert.ok(fs.existsSync(target),'Missing generated file: '+file);assert.ok(fs.readFileSync(target).equals(body),'Stale generated file: '+file+'; run pnpm catalog:sync');}else{fs.mkdirSync(path.dirname(target),{recursive:true});if(!fs.existsSync(target)||!fs.readFileSync(target).equals(body))fs.writeFileSync(target,body);}}
 function moduleAt(file){const ts=require('typescript'),m={exports:{}};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(ROOT,file),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{module:m,exports:m.exports,require:request=>{assert.ok(request.includes('assets/'),'Bootstrap only supports asset imports');return path.relative(path.join(ROOT,'apps/mobile/assets'),path.resolve(ROOT,path.dirname(file),request)).replaceAll(path.sep,'/');}});return m.exports;}
@@ -37,7 +38,14 @@ function validate(manifest,ledger){
   if(p.status==='active'){const key=p.category+':'+p.metadata.artOrdinal;assert.ok(Number.isSafeInteger(p.metadata.artOrdinal)&&(p.metadata.artOrdinal>0||p.type==='outfit'&&p.metadata.starter)&&!ordinals.has(key),'Duplicate active display order: '+p.id);ordinals.add(key);}
  }
  for(const id of Object.keys(ledger.identities))assert.ok(ids.has(id),'Do not delete a product identity: set status=retired; art removal requires explicit ledger approval: '+id);
- for(const category of categories.filter(c=>!['games','surprises'].includes(c)))assert.equal(manifest.products.filter(p=>p.category===category&&p.status==='active'&&p.metadata.starter).length,1,'Keep exactly one active room default: '+category);
+ for(const category of categories.filter(c=>!['games','surprises','dresser_plants'].includes(c)))assert.equal(manifest.products.filter(p=>p.category===category&&p.status==='active'&&p.metadata.starter).length,category==='couple_dolls'?0:1,'Unexpected active starter count: '+category);
+ assert.ok(manifest.products.filter(p=>p.category==='dresser_plants').every(p=>p.status==='retired'),'Kettles are retired');
+ const vases=manifest.products.filter(p=>p.category==='flower_vases');
+ const defaultVase=vases.find(p=>p.id==='shop:flower_vases:c3ccfe58-bb63-4800-a0db-2031f2c1a0eb');
+ assert.ok(defaultVase?.metadata.starter && defaultVase.status==='active' && defaultVase.metadata.artOrdinal===1);
+ assert.deepEqual(defaultVase.seed,{price:0,plusOnly:false,tradable:false},'Default Vase is included with every account');
+ assert.ok(vases.every(p=>p.metadata.slot==='flower_vase' && (p===defaultVase || !p.metadata.starter)));
+ assert.equal(vases.filter(p=>p.status==='active'&&p.metadata.artOrdinal===1).length,1,'Keep the default vase appearance at ordinal 1');
  const games=require('../apps/api/src/data/burrow-game-room-v1.json').games;
  for(const p of manifest.products.filter(p=>p.type==='game'))assert.ok(games.some(g=>g.id===p.metadata.gameId),'Game content missing: '+p.id);
  return true;
@@ -95,29 +103,35 @@ function sync({check=false}={}){
  emit('apps/mobile/src/lib/surprise-frame-geometry.json',json(geometry),check);
  for(const [file,ts]of [['apps/mobile/src/lib/surprise-api.ts',true],['apps/api/src/lib/burrow-surprise.mjs',false]]){
   const source=fs.readFileSync(path.join(ROOT,file),'utf8');
-  emit(file,source.replace(/export const SURPRISE_FRAMES = \[[^\n]+/,'export const SURPRISE_FRAMES = ['+frames.map(p=>JSON.stringify(p.metadata.frameId)).join(',')+']'+(ts?' as const;':'')),check);
+  emit(file,source.replace(/export const SURPRISE_FRAMES = \[[^\n]+/,'export const SURPRISE_FRAMES = ['+products.filter(p=>p.type==='surprise'&&p.metadata.headCutout).sort((a,b)=>a.metadata.animationId-b.metadata.animationId).map(p=>JSON.stringify(p.metadata.frameId)).join(',')+']'+(ts?' as const;':'')),check);
  }
- const release=hash(JSON.stringify({manifest:m,assets:fingerprints,appVersion:read('apps/mobile/app.json').expo.version}));
+ const artRevision=hash(JSON.stringify(fingerprints));
  const supported=products.filter(p=>p.art||p.layers).map(p=>p.id);
  const serverFile='packages/domain/src/generated/shop-catalog-release.json';
  const previous=fs.existsSync(path.join(ROOT,serverFile))?read(serverFile):null;
+ const metroRelease=read('catalog/shop-metro-release.json').release;
+ const {release,digest}=shopCapability(supported,previous?.clients);
  const clients={...(previous?.clients??{}),[release]:supported};
+ assert.ok(clients[metroRelease]?.length,'Metro requires a known published Shop capability');
  const baseline=previous?.legacyRelease??release;
  const index=Object.fromEntries(products.map(p=>[p.id,{category:p.category,type:p.type,status:p.status,artHash:fingerprints[p.id],title:p.title}]));
  emit(serverFile,json({schema:1,release,legacyRelease:baseline,categories,treasureCategories,products:index,clients}),check);
- emit('apps/mobile/src/lib/generated/shop-catalog-version.ts',`// Generated; capabilities alone must not eagerly register/decode Shop artwork.\nexport const BUNDLED_SHOP_RELEASE=${JSON.stringify(release)};\n`,check);
+ emit('apps/mobile/src/lib/generated/shop-catalog-capability.json',json({release,digest,products:supported.length,metroRelease}),check);
+ emit('apps/mobile/src/lib/generated/shop-catalog-version.ts',`// Generated; capabilities alone must not eagerly register/decode Shop artwork.\nexport const BUNDLED_SHOP_RELEASE=${JSON.stringify(release)};\nconst METRO_SHOP_RELEASE=${JSON.stringify(metroRelease)};\nexport const SHOP_REQUEST_RELEASE=typeof __DEV__!=='undefined'&&__DEV__&&process.env.EXPO_PUBLIC_BURROW_SHOP_USE_CANDIDATE!=='1'\n  ? METRO_SHOP_RELEASE : BUNDLED_SHOP_RELEASE;\n`,check);
  const req=file=>'require('+JSON.stringify('../../../assets/'+file.normalize('NFC'))+')';
  // Preserve the non-Shop floor/season/fixed artwork and rendering code, while
  // regenerating every Shop category's compatibility array from the same IDs.
  const registryFile='apps/mobile/src/lib/burrow-art-assets.ts';let registry=fs.readFileSync(path.join(ROOT,registryFile),'utf8');
  for(const category of categories.filter(c=>!['games','surprises'].includes(c))){
-  const entries=products.filter(p=>p.category===category&&p.art&&p.status==='active').sort((a,b)=>a.metadata.artOrdinal-b.metadata.artOrdinal);
+  // Keep the retired Pink Bunny's legacy art ordinal for historical photos and masks.
+  const entries=products.filter(p=>p.category===category&&p.art&&(p.status==='active'||p.id==='placeholder_couple_dolls_01')).sort((a,b)=>a.metadata.artOrdinal-b.metadata.artOrdinal);
   const rows=entries.map(p=>'    { source: '+req(p.art.file).replace('../../../assets/','../../assets/')+', name: '+JSON.stringify(p.title)+', width: '+p.art.width+', height: '+p.art.height+', bounds: '+JSON.stringify(p.art.bounds)+
    (p.art.thumbnail?', thumbnail: '+req(p.art.thumbnail).replace('../../../assets/','../../assets/'):'')+(p.art.photoBounds?', photoBounds: '+JSON.stringify(p.art.photoBounds):'')+(p.art.surfaceAnchor?', surfaceAnchor: '+JSON.stringify(p.art.surfaceAnchor):'')+(p.art.windowFrameKey?', windowFrameKey: '+JSON.stringify(p.art.windowFrameKey):'')+' },');
   const block=new RegExp('  '+category+': \\[[\\s\\S]*?\\n  \\],');assert.ok(block.test(registry),'Missing compatibility group '+category);
   registry=registry.replace(block,'  '+category+': [\n'+rows.join('\n')+'\n  ],');
  }
  emit(registryFile,registry,check);
+ emit('apps/mobile/src/lib/generated/retired-shop-ids.json',json(products.filter(p=>ledger.identities[p.id]?.retiredArtRemoved).map(p=>p.id)),check);
  const artRows=products.filter(p=>p.art).map(p=>'  '+JSON.stringify(p.id)+': {source:'+req(p.art.file)+', name:'+JSON.stringify(p.title)+', width:'+p.art.width+', height:'+p.art.height+', bounds:'+JSON.stringify(p.art.bounds)+
    (p.art.thumbnail?',thumbnail:'+req(p.art.thumbnail):'')+(p.art.photoBounds?',photoBounds:'+JSON.stringify(p.art.photoBounds):'')+(p.art.surfaceAnchor?', surfaceAnchor: '+JSON.stringify(p.art.surfaceAnchor):'')+(p.art.windowFrameKey?',windowFrameKey:'+JSON.stringify(p.art.windowFrameKey):'')+'},');
  const removedArt=products.filter(p=>ledger.identities[p.id]?.retiredArtRemoved).map(p=>p.id);
@@ -130,20 +144,25 @@ function sync({check=false}={}){
  const thumbRows=products.filter(p=>p.bunnyThumbnails).map(p=>JSON.stringify(p.asset.outfitKey)+':{'+Object.entries(p.bunnyThumbnails).map(([k,v])=>k+':'+req(v).replace('../../../assets/','../../assets/')).join(',')+'},');
  emit('apps/mobile/src/lib/bunny-variant-assets.ts',`// Generated from the same product manifest; no new products or entitlements.\nimport {OUTFIT_LAYERS,type OutfitKey} from './burrow-outfit-assets';\nexport type BunnyVariant='biscuit'|'pinky';\nexport const PINKY_LAYERS={\n${pinkRows.join('\n')}\n} as const;\nexport const BUNNY_THUMBNAILS={\n${thumbRows.join('\n')}\n} as const;\nexport function bunnyLayers(key:OutfitKey,variant:BunnyVariant='biscuit'){return variant==='pinky'?PINKY_LAYERS[key]:OUTFIT_LAYERS[key];}\nexport const BUNNY_ICONS={biscuit:require('../../assets/burrow-webp/adventure-page/process-icon-biscuit.webp'),pinky:require('../../assets/burrow-webp/adventure-page/process-icon-pinky.webp')} as const;\n`,check);
  emit('apps/mobile/src/lib/burrow-game-room-art.ts',`// Generated by pnpm catalog:sync.\nimport type {ImageSourcePropType} from 'react-native';\nexport const gameRoomBackground=require('../../assets/burrow-webp/basic-bg.webp') as ImageSourcePropType;\nexport const gameRoomIcons:Record<string,ImageSourcePropType>={\n${products.filter(p=>p.type==='game'&&p.art).map(p=>JSON.stringify(p.metadata.gameId)+':'+req(p.art.file).replace('../../../assets/','../../assets/')+',').join('\n')}\n};\n`,check);
- emit('apps/mobile/src/lib/surprise-frame-assets.ts',`// Generated by pnpm catalog:sync; current head collection only; retired identities retain no artwork.\nimport type {SurpriseFrame} from '@/lib/surprise-api';\nexport const SURPRISE_DEFAULT_FACE=require('../../assets/burrow-webp/surprise-room/default-face.webp');\nexport const SURPRISE_FRAME_OPTIONS=[\n${products.filter(p=>p.type==='surprise'&&p.art).sort((a,b)=>a.metadata.artOrdinal-b.metadata.artOrdinal).map(p=>'{id:'+JSON.stringify(p.metadata.frameId)+' as SurpriseFrame,name:'+JSON.stringify(p.title)+',source:'+req(p.art.file).replace('../../../assets/','../../assets/')+'},').join('\n')}\n];\nexport const surpriseFrameName=(id:string)=>SURPRISE_FRAME_OPTIONS.find(frame=>frame.id===id)?.name??id.replace(/_/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase());\n`,check);
+ emit('apps/mobile/src/lib/surprise-frame-assets.ts',`// Generated by pnpm catalog:sync; current head collection only; retired identities retain no artwork.\nimport type {SurpriseFrame} from '@/lib/surprise-api';\nexport const SURPRISE_DEFAULT_FACE=require('../../assets/burrow-webp/surprise-room/default-face.webp');\nexport const SURPRISE_FRAME_OPTIONS:{id:SurpriseFrame;name:string;source:number}[]=[\n${products.filter(p=>p.type==='surprise'&&p.art).sort((a,b)=>a.metadata.artOrdinal-b.metadata.artOrdinal).map(p=>'{id:'+JSON.stringify(p.metadata.frameId)+' as SurpriseFrame,name:'+JSON.stringify(p.title)+',source:'+req(p.art.file).replace('../../../assets/','../../assets/')+'},').join('\n')}\n];\nexport const surpriseFrameName=(id:string)=>SURPRISE_FRAME_OPTIONS.find(frame=>frame.id===id)?.name??id.replace(/_/g,' ').replace(/\\b\\w/g,c=>c.toUpperCase());\n`,check);
  const adminCategories=Object.fromEntries(categories.map(c=>[c,[]])),adminProducts={};
  const copy=file=>{const b=asset(file),url='/shop-art/'+hash(b).slice(0,24)+'.webp';emit('apps/admin/public'+url,b,check);return url;};
  for(const p of products){let preview=null;if(p.art){preview={name:p.title,url:copy(p.art.thumbnail??p.art.file),width:p.art.width,height:p.art.height,bounds:p.art.bounds,squareThumbnail:!!p.art.thumbnail,
    ...(p.metadata.frameId?{frameId:p.metadata.frameId}:{}),...(p.art.windowFrameKey?{windowFrameKey:p.art.windowFrameKey,landscapeUrl:copy('burrow-webp/room decoration/windows/Autumn_Day.webp')}:{})};}
   adminProducts[p.id]={status:p.status,preview};if(p.status==='active'&&preview)adminCategories[p.category][p.metadata.artOrdinal-1]=preview;
  }
- emit('apps/admin/src/generated/shop-art.json',json({appVersion:read('apps/mobile/app.json').expo.version,catalogRelease:release,categories:adminCategories,products:adminProducts}),check);
+ emit('apps/admin/src/generated/shop-art.json',json({appVersion:read('apps/mobile/app.json').expo.version,catalogRelease:release,artRevision,categories:adminCategories,products:adminProducts}),check);
  const games=require('../apps/api/src/data/burrow-game-room-v1.json').games;
  emit('apps/admin/src/generated/game-details.json',json(Object.fromEntries(games.map(g=>[g.id,g.questions]))),check);
  const identityNext={...ledger,identities:{...ledger.identities}};
  for(const p of products)identityNext.identities[p.id]??={category:p.category,type:p.type,slot:p.metadata.slot??null};
  emit(LEDGER,json(identityNext),check);
- const publication={schema:1,release,appVersion:read('apps/mobile/app.json').expo.version,legacyRelease:baseline,categories,treasureCategories,clients,
+ // The legacy full-publication RPC stores immutable snapshots under its own
+ // release key. That key is not advertised by mobile or required by EAS.
+ const appVersion=read('apps/mobile/app.json').expo.version;
+ const publicationRelease=hash(JSON.stringify({manifest:m,assets:fingerprints,appVersion,treasureCategories}));
+ const publication={schema:1,release:publicationRelease,appVersion,legacyRelease:baseline,categories,treasureCategories,
+   clients:{...clients,[publicationRelease]:supported},
    products:products.map(p=>({id:p.id,type:p.type,category:p.category,title:p.title,description:p.description,status:p.status,seed:p.seed,tags:p.tags,
     asset:{...p.asset,productId:p.id,bundledArtHash:fingerprints[p.id]},metadata:{...p.metadata,catalogManaged:true}}))};
  const encoded=JSON.stringify(publication);assert.ok(!encoded.includes('$shop_release$'));

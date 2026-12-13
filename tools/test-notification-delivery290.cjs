@@ -1,8 +1,8 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load}=require('./lifecycle-test-utils.cjs');
 const copy=load('apps/api/src/lib/system-notification-copy.mjs');
-function fixture({type='gift_received',version=3,touchVersion=3,deviceTouchVersion=3,allowed=true,configured=true,deviceReminder=false,failed=false}={}){
- const sends=[],writes=[],filters=[],row={id:'event',recipient_user_id:'recipient',event_type:type,payload:{},attempts:0};
+function fixture({type='gift_received',version=3,touchVersion=3,deviceTouchVersion=3,allowed=true,configured=true,deviceReminder=false,failed=false,live=false}={}){
+ const sends=[],writes=[],filters=[],row={id:'event',recipient_user_id:'recipient',event_type:type,payload:live?{live:true,messageId:'note',pairVersion:'pair'}:{},attempts:0};
  const db={rpc:async()=>({data:{allowed,preferencesConfigured:configured,partnerName:'Alex',touchVersion}}),from:table=>{
   let patch;const f=[];const chain={upsert:()=>Promise.resolve({data:null,error:null}),update:p=>{patch=p;writes.push({table,patch:p});return chain;},select:()=>chain,eq:(k,v)=>{f.push([k,'eq',v]);return chain;},
     in:()=>chain,lt:()=>chain,lte:()=>chain,gte:(k,v)=>{f.push([k,'gte',v]);return chain;},order:()=>chain,limit:()=>chain,maybeSingle:async()=>({data:{id:'event'}}),
@@ -27,6 +27,12 @@ test('Touch Note delivery uses authoritative message protocol, never sends a new
  }
  const h=fixture({type:'plushie_touch',touchVersion:6});await h.run();assert.equal(h.sends.length,0);
  assert.ok(h.writes.some(w=>w.patch.last_error==='unsupported_touch_version'));
+});
+test('live Touch Note dispatch targets only v6 devices and carries the exact message link',async()=>{
+ const old=fixture({type:'plushie_touch',touchVersion:6,deviceTouchVersion:5,live:true});await old.run();assert.equal(old.sends.length,0);
+ const current=fixture({type:'plushie_touch',touchVersion:6,deviceTouchVersion:6,live:true});await current.run();
+ assert.equal(current.sends[0][0].title,'Alex is sending you some touches💗💗💗');
+ assert.equal(current.sends[0][0].data.touchLive,true);assert.equal(current.sends[0][0].data.messageId,'note');
 });
 test('delivery-time disabled category is final and never reaches Expo; transport failure remains retryable',async()=>{
  const off=fixture({allowed:false});await off.run();assert.equal(off.sends.length,0);assert.ok(off.writes.some(w=>w.patch.status==='failed'));

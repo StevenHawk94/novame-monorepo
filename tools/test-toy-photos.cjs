@@ -130,20 +130,23 @@ test('collection portrait uses each costume’s actual face bounds, not the prev
   }
 });
 
-function routeHarness({committed=false,mismatch=false,allowed=true}={}){
+function routeHarness({committed=false,mismatch=false,allowed=true,toyId='toy-B',personal=false,owned=true}={}){
   const user='11111111-1111-4111-8111-111111111111',calls=[],uploads=[];
+  const prepare=personal?'prepare_personal_toy_photo_v1':'prepare_toy_photo_v1';
   const db={rpc:async(name,args)=>{
     calls.push([name,args]);
-    return {data:name==='check_rate_limit'?{allowed}:name==='prepare_toy_photo_v1'
-      ?{path:'immutable-toy.jpg',ticketId:user,toyId:args.p_toy_id,committed}:{applied:true}};
-  },from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{id:user,owner_id:user,kind:'doll',toy_id:mismatch?'toy-A':'toy-B',updated_at:'now'}})}),
+    return {data:name==='check_rate_limit'?{allowed}:name===prepare
+      ?owned?{path:'immutable-toy.jpg',ticketId:user,toyId:args.p_toy_id,committed}:{error:'item_not_owned'}:{applied:true}};
+  },from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{id:user,owner_id:user,kind:'doll',toy_id:mismatch?'toy-A':toyId,updated_at:'now'}})}),
     storage:{from:()=>({upload:async(...args)=>{uploads.push(args);return {};}})}};
   const route=load('apps/api/src/app/api/vnext/room-photo/route.js',{
     'next/server':{NextResponse:{json:(body,options)=>({body,...options})}},
     '@/lib/app-major-update':{authenticatedUserId:async()=>user,appMajorUpdateServiceClient:()=>db,majorUpdateEnabled:async()=>true,commandStatus:()=>409},
-    '@/lib/burrow-photo.mjs':{PHOTO_BUCKET:'photos',photoUUID:value=>value===user,readPhotoRequest:req=>req.body,decodeRoomPhoto:()=>new Uint8Array([1,2,3])},
+    '@/lib/burrow-photo.mjs':{...load('apps/api/src/lib/burrow-photo.mjs'),readPhotoRequest:req=>req.body,decodeRoomPhoto:()=>new Uint8Array([1,2,3])},
+    '@/lib/personal-room-contract.mjs':load('apps/api/src/lib/personal-room-contract.mjs'),
   },{crypto:webcrypto});
-  const post=overrides=>route.POST({body:{actorId:user,ownerId:user,kind:'doll',toyId:'toy-B',idempotencyKey:user,base64:'jpeg',...overrides}});
+  const post=overrides=>route.POST({headers:{get:name=>personal&&name==='x-burrow-rooms'?'personal-v2':null},
+    body:{actorId:user,ownerId:user,kind:'doll',toyId,idempotencyKey:user,base64:'jpeg',...overrides}});
   return {post,calls,uploads,user};
 }
 test('photo API passes the exact toy to the ticket and returns that toy in its verified receipt',async()=>{
@@ -164,8 +167,28 @@ test('Plushie API hourly upload guard is 10 per actor across toys; frame guard s
 });
 test('photo API rejects mismatched toy receipts and malformed toy IDs; frame endpoint cannot carry a toy',async()=>{
   assert.equal((await routeHarness({mismatch:true}).post()).status,409);
-  for(const toyId of [23,'','../toy-B','x'.repeat(161)]){
+  for(const toyId of [23,'','../toy-B','shop:couple_dolls:not-a-uuid','shop:other:11111111-1111-4111-8111-111111111111','x'.repeat(161)]){
     const h=routeHarness();assert.equal((await h.post({toyId})).status,400);assert.equal(h.calls.length,0);
   }
   assert.equal((await routeHarness().post({kind:'frame'})).status,400);
+});
+test('every active Plushie catalog ID passes upload validation unchanged and still requires ownership',async()=>{
+  const toys=require('../catalog/burrow-shop-products.json').products
+    .filter(item=>item.category==='couple_dolls'&&item.status==='active');
+  const purchased=toys.find(item=>item.id.startsWith('shop:couple_dolls:'));
+  assert.ok(purchased);
+  assert.ok(toys.length>0 && toys.every(item=>!item.metadata.starter));
+  for(const personal of [false,true]){
+    const prepare=personal?'prepare_personal_toy_photo_v1':'prepare_toy_photo_v1';
+    for(const {id:toyId,title} of toys){
+      const h=routeHarness({toyId,personal});
+      const result=await h.post();
+      assert.equal(result.status,200,title);
+      assert.equal(h.calls.find(([name])=>name===prepare)[1].p_toy_id,toyId,title);
+      assert.equal(result.body.photo.toyId,toyId,title);
+    }
+    const h=routeHarness({toyId:purchased.id,personal,owned:false});
+    assert.equal((await h.post()).body.error,'item_not_owned');
+    assert.equal(h.uploads.length,0);
+  }
 });

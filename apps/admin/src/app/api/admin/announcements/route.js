@@ -40,7 +40,7 @@ export async function POST(request) {
   try {
     const body = await request.json()
     let fields;
-    try { fields=announcementFields(body); } catch { return Response.json({error:'标题、图片、描述、按钮文字或链接无效（链接仅支持 HTTPS）'},{status:400}); }
+    try { fields=announcementFields(body); } catch { return Response.json({error:'请检查公告内容、投放条件及 HTTPS 链接'},{status:400}); }
 
     const supabase = getSupabase()
 

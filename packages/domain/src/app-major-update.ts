@@ -33,6 +33,7 @@ export const HOME_DECOR_SLOTS = [
   'table',
   'rug',
   'vase',
+  'flower_vase',
   'lamp',
   'window',
   'cabinet',
@@ -56,6 +57,7 @@ export const SHOP_CATEGORIES = [
   'windows',
   'lamps',
   'vases',
+  'flower_vases',
   'decor',
   'cushions',
   'tables',
@@ -76,9 +78,9 @@ export const SHOP_CATEGORIES = [
 ] as const;
 export type ShopCategory = (typeof SHOP_CATEGORIES)[number];
 
-/** The sixteen replaceable Home decorations, excluding legacy shop sections. */
+/** Replaceable Home decorations, excluding legacy shop sections. */
 export const BURROW_DECOR_SHOP_CATEGORIES = [
-  'cushions','tables','rugs','vases','lamps','windows','cabinets','shelves',
+  'cushions','tables','rugs','vases','flower_vases','lamps','windows','cabinets','shelves',
   'shelf_decor','music_players','frames','posters','couple_dolls',
   'light_strings','ladders','dresser_plants',
 ] as const satisfies readonly ShopCategory[];
@@ -146,6 +148,8 @@ export const DAILY_QUEST_IDS = [
   'feed_partner_bunny',
   'play_game',
   'interact_with_toy',
+  'send_meme',
+  'send_doodle',
 ] as const;
 export type DailyQuestId = (typeof DAILY_QUEST_IDS)[number];
 
@@ -155,7 +159,17 @@ export const SPECIAL_QUEST_STEPS = {
   items_collected: 10,
   friends_met: 2,
   games_played: 5,
+  memories_pages_written: 5,
+  dates_done: 5,
 } as const;
+
+/** The two writing/date milestones switch from five to ten after stage six. */
+export function questStageTarget(id: string, stage: number, step: number): number {
+  if ((id === 'memories_pages_written' || id === 'dates_done') && stage > 6) {
+    return 30 + (stage - 6) * 10;
+  }
+  return stage * step;
+}
 
 export const CURRENCY_REWARDS = {
   dailyQuest: 10,

@@ -16,7 +16,7 @@ export function createAdventurePresentationClock() {
   let state: { identity: string; realId?: string; duration: number; pending: boolean;
     authoritative: string; serverDeadlineClock?: number; countdownAt:number; countdownRemaining:number;
     phase: Phase; revision: number; lastClock: number;teamTiming?:string;teamEnd?:number;lastProgress?:number;
-    calibrationRevision?:number } | undefined;
+    calibrationRevision?:number; predictedPartyId?:string } | undefined;
   let lifetime = 0;
   function remainingAt(phase: Phase, now: number) {
     const elapsed = Math.max(0, now - phase.at);
@@ -52,7 +52,8 @@ export function createAdventurePresentationClock() {
           serverDeadlineClock: input.pending ? undefined : deadlineClock,
           countdownAt:input.clockNow,countdownRemaining:initialRemaining,
           phase: { at: input.clockNow, from: initialRemaining, to: initialRemaining, correctionMs: 0 },
-          revision: 0, lastClock: input.clockNow, teamEnd:end };
+          revision: 0, lastClock: input.clockNow, teamEnd:end,
+          predictedPartyId: input.pending && team?.followerId ? team.id : undefined };
       }
       const clock = Math.max(state.lastClock, input.clockNow);
       state.lastClock = clock;
@@ -64,7 +65,17 @@ export function createAdventurePresentationClock() {
         && (timing!==state.teamTiming || authoritative!==state.authoritative);
       const sample=input.calibration;
       const calibrated=!!sample&&!input.pending&&sample.revision!==state.calibrationRevision;
-      if(calibrated){
+      const rejectedJoin=state.pending&&!input.pending&&!!state.predictedPartyId&&state.predictedPartyId!==team?.id;
+      if(rejectedJoin){
+        state.countdownAt=clock;
+        state.countdownRemaining=rawRemaining;
+        state.duration=duration;
+        state.phase={at:clock,from:rawRemaining,to:rawRemaining,correctionMs:0};
+        state.authoritative=authoritative;
+        state.serverDeadlineClock=deadlineClock;
+        state.pending=false;
+        state.revision++;
+      }else if(calibrated){
         state.countdownAt=clock;
         state.countdownRemaining=Math.min(maximum,Math.max(0,sample.endsAt-sample.serverNow-Math.max(0,clock-sample.receivedAt)));
         state.calibrationRevision=sample.revision;
@@ -74,7 +85,7 @@ export function createAdventurePresentationClock() {
         state.countdownRemaining=Math.min(rawRemaining,Math.max(0,state.countdownRemaining-(clock-state.countdownAt)));
         state.countdownAt=clock;
       }
-      if(accelerated){
+      if(!rejectedJoin&&accelerated){
         // A join or verified Plus upgrade shortens the remaining segment. Its
         // progress anchor, not (now-start)/(new end-start), preserves position.
         state.phase={at:clock,from:rawRemaining,to:rawRemaining,correctionMs:0};

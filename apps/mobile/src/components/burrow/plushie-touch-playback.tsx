@@ -1,3 +1,4 @@
+import type { BurrowArtAsset } from '@/lib/burrow-art-assets';
 import {useCallback,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react';
 import {AppState,Text,View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
@@ -15,8 +16,8 @@ import {PlushieHeartEffects} from './plushie-heart-effects';
 import {PlushieTouchToy} from './plushie-touch-toy';
 import {TouchFlyingHearts,TouchHeartMeter} from './plushie-touch-heart';
 import type {TouchImpact} from '@/lib/touch-note-haptics';
-export function PlushieTouchPlayback({message,size,width=size,height=size+290,paused=false,initialQuality='full',adaptive=true,progress,onFinish,onPause,onQuality,onSample}:{
- message:TouchMessage;size:number;width?:number;height?:number;paused?:boolean;initialQuality?:TouchQuality;adaptive?:boolean;
+export function PlushieTouchPlayback({message,artwork,size,width=size,height=size+290,paused=false,initialQuality='full',adaptive=true,progress,onFinish,onPause,onQuality,onSample}:{
+ message:TouchMessage;artwork?:BurrowArtAsset;size:number;width?:number;height?:number;paused?:boolean;initialQuality?:TouchQuality;adaptive?:boolean;
  progress?:SharedValue<number>;onFinish:()=>void;onPause?:(reason?:string)=>void;onQuality?:(q:TouchQuality)=>void;onSample?:(sample:{ms:number[];quality:TouchQuality})=>void}){
  const reduced=useReducedMotion(),focused=useIsFocused(),mounted=useRef(true),active=useRef(!paused);
  const initial=reduced||initialQuality==='light'?'standard':initialQuality;
@@ -24,7 +25,7 @@ export function PlushieTouchPlayback({message,size,width=size,height=size+290,pa
  const cursor=useSharedValue(createTouchPlayback(initial)),ownClock=useSharedValue(0),clock=progress??ownClock,bursts=useSharedValue<number[]>([-1e6,-1e6,-1e6,-1e6,-1e6,-1e6]);
  const hapticGeneration=useSharedValue(0),acceptedHapticGeneration=useRef(0);
  const samples=useSharedValue<number[]>([]),lastSample=useSharedValue(0),enabled=useSharedValue(!paused);
- const art=useMemo(()=>burrowArtForItem(message.toy,'couple_dolls'),[message.toy]);
+ const art=useMemo(()=>artwork??burrowArtForItem(message.toy,'couple_dolls'),[artwork,message.toy]);
  const handlers=useRef({onFinish,onPause,onQuality,onSample});handlers.current={onFinish,onPause,onQuality,onSample};
  active.current=!paused&&focused;
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;active.current=false;};},[]);

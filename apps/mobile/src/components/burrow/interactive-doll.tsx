@@ -16,9 +16,9 @@ type DollPhoto=MajorUpdateBootstrap['roomPhotos'][number]|undefined;
 export type DollAction={kind:'squeeze'|'punch';token:number};
 
 /** Same controller on binaries without Skia; only local warping is degraded. */
-export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmptyPhotoDecoration=false,anchorPulls=false}:{
+export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmptyPhotoDecoration=false,anchorPulls=false,costumeLayer}:{
   asset:BurrowArtAsset;photo?:DollPhoto;artStyle:StyleProp<ViewStyle>;state:SharedValue<ToyMotion>;
-  padding?:number;showEmptyPhotoDecoration?:boolean;anchorPulls?:boolean;
+  costumeLayer?:import('react').ReactNode;padding?:number;showEmptyPhotoDecoration?:boolean;anchorPulls?:boolean;
 }) {
   const flat=StyleSheet.flatten(artStyle),width=typeof flat?.width==='number'?flat.width:300;
   const height=typeof flat?.height==='number'?flat.height:width*asset.height/asset.width,scale=width/asset.width;
@@ -32,7 +32,7 @@ export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmpt
   });
   return <Animated.View pointerEvents="none" style={[artStyle,motion]}>
     <View style={[styles.photo,dollFaceRect(asset)]}><PlushieFaceMask asset={asset} photo={photo} placeholder={showEmptyPhotoDecoration}/></View>
-    <Image source={asset.source} contentFit="fill" style={styles.fill}/>
+    {costumeLayer??<Image source={asset.source} contentFit="fill" style={styles.fill}/>}
     {photo&&<View style={[styles.photo,dollFaceRect(asset)]}><PlushieFaceMask asset={asset} photo={photo} edgeOnly/></View>}
   </Animated.View>;
 }

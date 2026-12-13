@@ -17,3 +17,7 @@ export * from './plushie-touch';
 export * from './room-care';
 export * from './notification-preferences';
 export * from './profile-name';
+
+export * from './live-touch-note';
+export * from './doodle';
+export * from './doodle-live';

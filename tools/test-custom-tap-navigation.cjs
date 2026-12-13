@@ -82,6 +82,7 @@ function sheetHarness(question = activity, addedItems = []) {
   const components = Object.fromEntries(['FlatList', 'KeyboardAvoidingView', 'Pressable', 'ScrollView', 'Text', 'TextInput', 'View'].map(name => [name, name]));
   const { CustomTapItemSheet } = load('apps/mobile/src/components/main/custom-tap-item-sheet.tsx', {
     "@/components/burrow/burrow-back-button":{BackIcon:'BackIcon',BurrowBackButton:'BackButton'},
+    '@/components/ui/feedback-pressable':{Pressable:'Pressable'},
     react: hooks.react, '@/components/ui/screen-overlay': { ScreenOverlay: 'Modal' },
     'react-native': { ...components, Keyboard: { dismiss() {} }, Platform: { OS: 'ios' }, StyleSheet: { create: s => s } },
     '@expo/vector-icons': { MaterialIcons: 'MaterialIcons' },
@@ -107,6 +108,15 @@ test('offline Add browses approved activities, filters labels and saves the cano
   sheet.button('Add activity').props.onPress(); assert.deepEqual(plain(sheet.saved), [plain(selected)]); assert.equal(sheet.closed(), 1);
   sheet.find(n => n.type === 'TextInput').props.onChangeText('charger'); sheet.render();
   assert.equal(sheet.find(n => n.type === 'FlatList').props.data.length, 0);
+});
+test('the single global Add shows activities and food and retains the selected destination',()=>{
+  const sheet=sheetHarness(null);
+  assert.ok(sheet.button('HOME & CARE') && sheet.button('CUISINE'));
+  const list=sheet.find(n=>n.type==='FlatList');
+  assert.equal(list.props.data.length,engine.TAP_YOUR_DAY_OPTIONAL_CHOICES.length);
+  const item=list.props.data.find(row=>row.kind==='food');
+  list.props.renderItem({item}).props.onPress();sheet.render();sheet.button('Add activity').props.onPress();
+  assert.deepEqual(plain(sheet.saved),[plain(item)]);
 });
 test('food Add only has takeout and cuisine options, and already-added icons cannot be duplicated', () => {
   const cuisine = engine.TAP_YOUR_DAY_OPTIONAL_CHOICES.find(x => x.group === 'CUISINE');
@@ -181,8 +191,17 @@ test('entry scroll gate, sideways gestures and native closing cannot accidentall
 });
 test('Menu/settings and current Adventure inputs retain edge back; old aliases have no transition', () => {
   const edge=load('apps/mobile/src/lib/page-edge-gesture.ts');
-  const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},'./page-edge-gesture':edge});
+  const policy=load('apps/mobile/src/lib/main-navigation-options.ts',{'react-native':{Platform:{OS:'ios'}},'./burrow-surface':load('apps/mobile/src/lib/burrow-surface.ts'),'./page-edge-gesture':edge});
   const { default: MainLayout } = load('apps/mobile/app/(main)/_layout.tsx', {
+    '@/components/paywall/plus-bonus-handoff':{PlusBonusHandoff:'PlusBonusHandoff'},
+    '@/components/burrow/doodle-invitation-banner':{DoodleInvitationBanner:'DoodleInvitationBanner'},
+    '@/components/burrow/press-pass-gate':{PressPassGate:'PressPassGate'},
+    '@/components/burrow/gallery-receive-gate':{GalleryReceiveGate:'GalleryReceiveGate'},
+    '@/lib/burrow-map-model':load('apps/mobile/src/lib/burrow-map-model.ts'),
+    '@/lib/onboarding-gift-delivery':{startStarterDelivery:()=>()=>{}},
+    '@/components/main/android-interactive-card':{},'@/components/main/android-page-back-boundary':{},
+    '@/lib/burrow-attention':{},'@/lib/use-scene-sounds':{useSceneSoundPreparation(){}},
+    '@/components/burrow/burrow-notification-launch-gate':{},'@/components/burrow/plushie-touch-sync-gate':{},
     '@/components/burrow/burrow-toast-host':{BurrowToastHost:'BurrowToastHost'},
     '@/lib/profile-avatar-local':{syncLocalProfileAvatar(){},onProfileAvatarCommitted:()=>()=>{}},
     '@/lib/session-lifecycle':{sessionUserId:()=>null},

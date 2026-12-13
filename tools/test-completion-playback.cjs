@@ -204,6 +204,30 @@ test('custom celebration source uses the same full playback and completes exactl
     h.unmount();
   }
 });
+test('room celebrations select the requested Recap palette and finish without a native layer for reduced motion', () => {
+  const { hooks, load } = require('./lifecycle-test-utils.cjs');
+  for (const theme of ['gift-sent', 'date-result']) {
+    const host = hooks();
+    let reduced = false, completed = 0;
+    const { RoomCelebration } = load('apps/mobile/src/components/burrow/room-celebration.tsx', {
+      react: host.react, 'react/jsx-runtime': { jsx: (type, props) => ({ type, props }) },
+      'react-native-reanimated': { useReducedMotion: () => reduced },
+      '../main/reflect-celebration': { ReflectCelebration: 'Recap' },
+      '../../../assets/animations/gift-sent-confetti.json': 'gift-sent',
+      '../../../assets/animations/date-result-confetti.json': 'date-result',
+    });
+    const render = () => host.render(() => RoomCelebration({ theme, onComplete: () => completed++ }));
+    const full = render();
+    assert.equal(full.type, 'Recap');
+    assert.equal(full.props.active, true);
+    assert.equal(full.props.source, theme);
+    reduced = true;
+    assert.equal(render(), null);
+    assert.equal(render(), null);
+    assert.equal(completed, 1);
+    host.unmount();
+  }
+});
 test('a failed preload cannot suppress the active run; active failure retries once and ignores stale native events', () => {
   for (const platform of ['ios', 'android']) {
     const h = animationHarness(platform);

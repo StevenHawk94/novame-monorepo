@@ -3,16 +3,18 @@ import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {Image} from 'expo-image';
 import {useAppViewport} from '@/lib/app-viewport';
+import {onboardingBunnyAndReviewTitle} from '@/lib/burrow-onboarding-design';
 import {BUNNY_ICONS,type BunnyVariant} from '@/lib/bunny-variant-assets';
 import {useBunnyIdentity} from '@/lib/bunny-identity';
 export function ChooseBunnyPage({value,onChange}:{value:BunnyVariant;onChange:(value:BunnyVariant)=>void}){
  const {width,height}=useAppViewport(),identity=useBunnyIdentity();
+ const title=onboardingBunnyAndReviewTitle(width,height);
  const available:BunnyVariant[]=identity?.finalized&&identity.variant?[identity.variant]
   :identity?.partnerId&&identity.partnerVariant?[identity.partnerVariant==='pinky'?'biscuit':'pinky']:['biscuit','pinky'];
  const forced=available.length===1?available[0]:null;
  useEffect(()=>{if(forced&&value!==forced)onChange(forced);},[forced,value,onChange]);
- return <View style={{flex:1,paddingHorizontal:width*.07,paddingTop:Math.min(height*.14,130)}}>
-  <Text style={[s.title,{fontSize:Math.min(38,width*.074)}]}>Choose Your Bunny</Text>
+ return <View style={{flex:1,paddingHorizontal:width*.07,paddingTop:title.top}}>
+  <Text style={[s.title,{fontSize:title.fontSize}]}>Choose Your Bunny</Text>
   <Text style={[s.description,{fontSize:Math.min(21,width*.039),marginTop:28}]}>If you both pick the same one, whoever enters the invite code keeps it.</Text>
   <View style={[s.choices,{marginTop:Math.min(56,height*.065)}]}>
    {available.map(variant=><Pressable key={variant} accessibilityRole="radio" accessibilityState={{selected:value===variant}}

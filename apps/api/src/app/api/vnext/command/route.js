@@ -2,6 +2,7 @@ import { after,NextResponse } from 'next/server'
 import {drainPushNotificationOutbox} from '@/lib/push-notifications'
 import { readAdventureDisplay } from '@/lib/adventure-bootstrap.mjs'
 import { withRewardWallet } from '@/lib/burrow-reward-wallet.mjs'
+import { limitedShopClient, limitedShopItem, limitedShopItemSupported } from '@/lib/limited-shop.mjs'
 import { shopClientRelease, shopItemSupported, shopClientCanUseLegacy } from '@/lib/shop-catalog-release.mjs'
 import {personalRooms,roomMutationNeedsUpgrade} from '@/lib/personal-room-contract.mjs'
 import {securityRateLimit,securityFailure} from '@/lib/security-boundary'
@@ -33,7 +34,9 @@ export async function POST(request) {
     let body
     try { body = JSON.parse(raw) } catch { return NextResponse.json({ error: 'invalid_request' }, { status: 400 }) }
     if (!body || Array.isArray(body) || typeof body !== 'object') return NextResponse.json({ error: 'invalid_request' }, { status: 400 })
-    const action = requiredText(body?.action, 80)
+    const requestedAction = requiredText(body?.action, 80)
+    const plannedStart = requestedAction === 'start_adventure_planned'
+    const action = plannedStart ? 'start_adventure' : requestedAction
     if(roomMutationNeedsUpgrade(request,body)) return NextResponse.json({error:'client_upgrade_required'},{status:426})
     // Old bundles keep their legacy protocol; they can never write the v2
     // personal model. New bundles cannot call retired shared/full writers.
@@ -190,6 +193,9 @@ export async function POST(request) {
       rpc='nudge_adventure_v1'
       args={p_user:userId,p_party:body.partyId,p_key:body.idempotencyKey}
     } else if (action === 'start_adventure') {
+      if (plannedStart && (body.encounterVersion !== 5
+        || (body.joinTarget !== null && (!uuid(body.joinTarget) || !uuid(body.partnerId)))))
+        return NextResponse.json({ error: 'invalid_request' }, { status: 400 })
       const idempotencyKey = requiredText(body.idempotencyKey)
       if (!idempotencyKey) {
         return NextResponse.json({ error: 'invalid_request' }, { status: 400 })
@@ -198,13 +204,14 @@ export async function POST(request) {
         ||(body.partnerId!=null&&!uuid(body.partnerId))||(body.partnerId!=null&&!/^[a-f0-9]{32}$/.test(body.pairVersion??''))
         ||(body.partnerId==null&&body.pairVersion!=null)))
         return NextResponse.json({error:'invalid_request'},{status:400})
-      rpc = body.encounterVersion === 5 ? 'start_adventure_v5' : body.encounterVersion === 4 ? 'start_adventure_v4' : body.encounterVersion === 3 ? 'start_adventure_v3'
+      rpc = plannedStart ? 'start_adventure_planned_v1' : body.encounterVersion === 5 ? 'start_adventure_v5' : body.encounterVersion === 4 ? 'start_adventure_v4' : body.encounterVersion === 3 ? 'start_adventure_v3'
         : body.encounterVersion === 2 ? 'start_adventure_v2' : 'start_adventure_v1'
       args = {
         p_user_id: userId,
         p_record_id: body.recordId || null,
         p_idempotency_key: idempotencyKey,
         ...(body.encounterVersion===5?{p_catalog_release:body.catalogRelease,p_partner_id:body.partnerId??null,p_pair_version:body.pairVersion??null}:{}),
+        ...(plannedStart ? { p_join_target: body.joinTarget } : {}),
       }
     } else if (action === 'accelerate_adventure') {
       const adventureId = requiredText(body.adventureId, 80)
@@ -242,19 +249,21 @@ export async function POST(request) {
     } else if (action === 'purchase_room_changes') {
       const slots = body.slots
       const changes = {...slots, ...(body.outfitItemId ? {outfit:body.outfitItemId} : {})}
+      const personal = personalRooms(request)
+      const limit = personal ? 17 : 16
       if (!slots || Array.isArray(slots) || typeof slots !== 'object' || !requiredText(body.idempotencyKey,120)
-        || Object.keys(changes).length<1 || Object.keys(changes).length>16
+        || Object.keys(changes).length<1 || Object.keys(changes).length>limit
         || Object.entries(changes).some(([slot,id])=>!requiredText(slot,60)||!requiredText(id,160))
-        || !Number.isSafeInteger(body.expectedTotal) || body.expectedTotal<0 || body.expectedTotal>16000000
+        || !Number.isSafeInteger(body.expectedTotal) || body.expectedTotal<0 || body.expectedTotal>limit*1000000
         || (body.partnerId!=null&&!uuid(body.partnerId))
         || (body.partnerId ? !/^[a-f0-9]{32}$/.test(body.pairVersion??'') : body.pairVersion!=null)
         || !body.expectedPrices || typeof body.expectedPrices!=='object' || Array.isArray(body.expectedPrices)
-        || Object.keys(body.expectedPrices).length>16 || Object.entries(body.expectedPrices).some(([id,price])=>
+        || Object.keys(body.expectedPrices).length>limit || Object.entries(body.expectedPrices).some(([id,price])=>
           !requiredText(id,160)||!Number.isSafeInteger(price)||price<0||price>1000000)
         || Object.values(changes).some(id=>!Object.hasOwn(body.expectedPrices,id)))
         return NextResponse.json({error:'invalid_request'},{status:400})
-      rpc=personalRooms(request)?'purchase_personal_room_changes_v1':'purchase_room_changes_v1'
-      args={p_user_id:userId,...(personalRooms(request)?{}:{p_partner_id:body.partnerId??null,p_pair_version:body.pairVersion??null}),
+      rpc=personal?'purchase_personal_room_changes_v1':'purchase_room_changes_v1'
+      args={p_user_id:userId,...(personal?{}:{p_partner_id:body.partnerId??null,p_pair_version:body.pairVersion??null}),
         p_changes:changes,p_expected_prices:body.expectedPrices,p_expected_total:body.expectedTotal,
         p_key:body.idempotencyKey,p_catalog_release:shopClientRelease(request)}
     } else if (action === 'purchase_catalog_item') {
@@ -350,10 +359,17 @@ export async function POST(request) {
       return NextResponse.json({ error: 'invalid_action' }, { status: 400 })
     }
 
+    const limitedTargets = (rpc==='purchase_personal_room_changes_v1' ? Object.values(args.p_changes)
+      : rpc==='purchase_catalog_item_scoped_v1' ? [args.p_item_id] : []).filter(limitedShopItem)
+    if (limitedTargets.some(id=>!limitedShopItemSupported(id,request)))
+      return NextResponse.json({error:'client_upgrade_required'}, {status:409})
+    if (limitedTargets.length) {
+      args.p_catalog_release += ':limited1'
+    }
     if (['purchase_catalog_item','purchase_room_loadout'].includes(action)) {
       const ids = action === 'purchase_catalog_item' ? [body.itemId]
         : [...Object.values(args.p_slots), ...(body.outfitItemId ? [body.outfitItemId] : [])]
-      if (ids.some(id => !shopItemSupported(id, request)))
+      if (ids.some(id => limitedShopItem(id) ? !limitedShopClient(request) || rpc!=='purchase_catalog_item_scoped_v1' : !shopItemSupported(id, request)))
         return NextResponse.json({error:'client_upgrade_required'}, {status:409})
     }
     if (action === 'start_adventure' && rpc === 'start_adventure_v4' && request.headers?.get?.('x-burrow-catalog')) {
@@ -361,6 +377,8 @@ export async function POST(request) {
       args = {...args, p_catalog_release: shopClientRelease(request)}
     }
     let { data, error } = await supabase.rpc(rpc, args)
+    if (plannedStart && error?.code === 'PGRST202')
+      return NextResponse.json({error:'adventure_protocol_unavailable'},{status:503})
     if (['purchase_personal_room_changes_v1','purchase_room_changes_v1','purchase_catalog_item_scoped_v1'].includes(rpc) && error?.code==='PGRST202')
       return NextResponse.json({error:'checkout_unavailable'},{status:503})
     if (rpc === 'start_burrow_adventure_catalog_v1' && error?.code === 'PGRST202') {
@@ -434,9 +452,9 @@ export async function POST(request) {
       }
     }
     // Accepted database dates/duration are authoritative, never test overrides.
-    if (action === 'start_adventure' && !data?.error && data?.adventureId && [3,4,5].includes(body.encounterVersion)) {
-      // A committed start must remain a success even if this supplementary read
-      // fails. Bootstrap retries it during the countdown, never rerolls it.
+    const confirmedStart = plannedStart || action === 'start_adventure' && body.encounterVersion === 5 && body.confirmedStart === true
+    if (action === 'start_adventure' && !confirmedStart && !data?.error && data?.adventureId && [3,4,5].includes(body.encounterVersion)) {
+      // Older clients still consume these optional fields in their Start response.
       const adventureId = data.adventureId
       const [display, coordination] = await Promise.allSettled([
         readAdventureDisplay(supabase, userId, adventureId),
@@ -454,9 +472,11 @@ export async function POST(request) {
       data = await withRewardWallet(supabase, userId, data, { ...body, action })
     }
     const status = commandStatus(data?.error)
-    if(!data?.error&&(['complete_affection','nudge_adventure','set_record_sharing'].includes(action)
+    const adventureInvite = action === 'start_adventure' && body.encounterVersion === 5
+      && data?.adventureId && data.team?.partnerId && !data.team.followerId
+    if(!data?.error&&(adventureInvite||['complete_affection','nudge_adventure','set_record_sharing'].includes(action)
       ||action==='purchase_catalog_item'&&body.recipientId&&body.recipientId!==userId))after(async()=>{
-      try{await drainPushNotificationOutbox(supabase,10,{newestFirst:true})}catch{console.warn('[notification] affection delivery pending')}
+      try{await drainPushNotificationOutbox(supabase,10,{newestFirst:true,recipientId:adventureInvite?data.team.partnerId:undefined})}catch{console.warn('[notification] command delivery pending')}
     })
     return NextResponse.json(
       data?.error ? data : { success: true, ...data },

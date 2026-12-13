@@ -14,7 +14,9 @@ function harness(){let user='A',epoch=1,identity,refresh=0,reads=[],published=[]
 }
 test('notification destinations match specified pages and keep immutable content IDs',()=>{
  const route=load('apps/mobile/src/lib/system-notification-routing.ts').systemNotificationDestination,id='11111111-1111-4111-8111-111111111111';
- for(const type of ['affection_received','surprise_received','adventure_completed','adventure_invite','adventure_reminder'])assert.equal(route({type,surpriseId:id}).params.screen,'index');
+ for(const type of ['affection_received','adventure_completed','adventure_invite','adventure_reminder'])assert.equal(route({type,surpriseId:id}).params.screen,'index');
+ assert.equal(route({type:'surprise_received',surpriseId:id}).pathname,'/(main)/surprise-window');
+ assert.equal(route({type:'surprise_received',surpriseId:id}).params.id,id);
  assert.equal(route({type:'game_invite',sessionId:id}).pathname,'/(main)/game-room');assert.equal(route({type:'game_ready',sessionId:id}).params.result,'1');assert.equal(route({type:'plushie_touch',messageId:id}).params.section,'partner_room');assert.equal(route({type:'plushie_touch',messageId:id}).params.messageId,id);
 });
 test('direct content starts immediately, deduplicates and cannot publish across identity changes',async()=>{

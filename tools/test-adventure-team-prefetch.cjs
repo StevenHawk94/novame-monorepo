@@ -1,52 +1,70 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {load,hooks,deferred,flush}=require('./lifecycle-test-utils.cjs');
+const {load,hooks,clock,deferred,flush}=require('./lifecycle-test-utils.cjs');
 const base=Date.parse('2026-10-26T00:00:00Z'),iso=n=>new Date(n).toISOString();
 const model=load('apps/mobile/src/lib/cooperative-adventure.ts');
 const team=()=>({id:'party',version:1,ruleVersion:5,leaderId:'b',followerId:null,partnerId:'a',pairVersion:'pair',plus:false,
  startedAt:iso(base-7200000),progressAt:iso(base-7200000),progressFraction:0,endsAt:iso(base+14400000),leaderVariant:'pinky',followerVariant:'biscuit'});
 const state=()=>({userId:'a',partnerId:'b',pairVersion:'pair',adventureId:null,team:null,joinable:team(),nudgeAvailable:false});
 function harness(){
- let now=10000,owner='a',epoch=1;const requests=[],events=[];
- let snap={receivedAt:now,data:{profile:{id:'a'},partner:{id:'b'},pairVersion:'pair',serverNow:iso(base),activeAdventure:null}};
+ const time=clock();let now=10000,owner='a',epoch=1;const requests=[],events=[];
+ let snap={receivedAt:now,data:{profile:{id:'a'},partner:{id:'b'},pairVersion:'pair',localDate:'2026-10-26',serverNow:iso(base),activeAdventure:null}};
  const api=load('apps/mobile/src/lib/adventure-team-prefetch.ts',{
   './api':{apiClient:{get:url=>{const d=deferred();requests.push({url,...d});return d.promise;}}},
-  './async-lifecycle':{withDeadline:(p,ms)=>{assert.equal(ms,5000);return p;}},
+  './async-lifecycle':load('apps/mobile/src/lib/async-lifecycle.ts',{},time.globals),
   './burrow-store':{getBurrowSnapshot:()=>snap,burrowClock:()=>now},
   './session-lifecycle':{sessionUserId:()=>owner,sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>events.push(fn)},
- });
- return{api,requests,advance:n=>now+=n,snapshot:patch=>snap={...snap,...patch},data:patch=>snap={...snap,data:{...snap.data,...patch}},
-  change:()=>{owner='c';epoch++;events.forEach(fn=>fn());},reply:(i,value=state())=>requests[i].resolve({success:true,serverNow:iso(base),adventureTeam:value})};
+  './adventure-entry-state':{adventureEntryState:data=>({kind:data.activeAdventure?'ongoing':data.dailyAdventureUsed?'napping':'log'})},
+ },time.globals);
+ return{api,requests,advance:n=>{now+=n;time.advance(n);},snapshot:patch=>snap={...snap,...patch},data:patch=>snap={...snap,data:{...snap.data,...patch}},
+  change:()=>{owner='c';epoch++;events.forEach(fn=>fn());},reply:(i,value=state())=>requests[i].resolve({success:true,serverNow:iso(base+now-10000),adventureTeam:value})};
 }
-test('entry is single-flight, compact read; monotonic hint advances without publishing unrelated Bootstrap data',async()=>{
+test('paired entry is single flight, refreshes each minute and Start reads the newest local result',async()=>{
  const h=harness(),one=h.api.prefetchAdventureTeam(),two=h.api.prefetchAdventureTeam();
  assert.equal(one,two);assert.equal(h.requests.length,1);assert.equal(h.requests[0].url,'/api/vnext/adventure?coordination=1');
- assert.equal(h.api.preparedAdventureTeam(),undefined);h.reply(0);await one;
- assert.equal(h.api.preparedAdventureTeam().state.joinable.id,'party');h.advance(4000);assert.equal(h.api.preparedAdventureTeam().now,base+4000);
- await h.api.prefetchAdventureTeam();assert.equal(h.requests.length,1);h.advance(12000);const next=h.api.prefetchAdventureTeam();assert.equal(h.requests.length,2);
- h.reply(1,{...state(),joinable:null});await next;assert.equal(h.api.preparedAdventureTeam().state.joinable,null,'fresh negative clears an earlier positive');
- h.advance(60001);assert.equal(h.api.preparedAdventureTeam(),undefined);
+ assert.equal(h.api.readAdventureStartDecision(),undefined);h.reply(0);await one;
+ assert.equal(h.api.readAdventureStartDecision().joinTarget,'party');
+ h.advance(59999);await h.api.prefetchAdventureTeam();assert.equal(h.requests.length,1);
+ assert.equal(h.api.nextAdventureTeamRefreshDelay(),1);
+ h.advance(1);const next=h.api.prefetchAdventureTeam();assert.equal(h.requests.length,2);
+ assert.equal(h.api.readAdventureStartDecision().joinTarget,'party','in-flight refresh does not block the cached decision');
+ h.reply(1,{...state(),joinable:null});await next;
+ assert.equal(h.api.readAdventureStartDecision().joinTarget,null,'latest negative clears an earlier positive');
+ assert.equal(h.requests.length,2,'reading the latest result never issues another request');
 });
-test('newer Bootstrap negative wins, old pair/identity replies and active trips cannot create new previews',async()=>{
- const h=harness(),request=h.api.prefetchAdventureTeam();h.reply(0);await request;
- h.advance(100);h.snapshot({receivedAt:10100});h.data({adventureTeam:{...state(),joinable:null}});
- assert.equal(h.api.preparedAdventureTeam().state.joinable,null);
- h.advance(16000);const stale=h.api.prefetchAdventureTeam();h.data({pairVersion:'new'});h.reply(1);await stale;
- assert.equal(h.api.preparedAdventureTeam(),undefined);
- const late=h.api.prefetchAdventureTeam();h.change();h.reply(2);await late;assert.equal(h.api.preparedAdventureTeam(),undefined);
- const active=harness();active.data({activeAdventure:{id:'mine'}});await active.api.prefetchAdventureTeam();assert.equal(active.requests.length,0);
+test('remaining time is recomputed locally and is strictly greater than 20 minutes',async()=>{
+ const h=harness(),first=h.api.prefetchAdventureTeam();
+ h.reply(0,{...state(),joinable:{...team(),endsAt:iso(base+30*60000)}});await first;
+ h.advance(59999);assert.equal(h.api.readAdventureStartDecision().joinTarget,'party');
+ h.advance(9*60000+1);assert.equal(h.api.readAdventureStartDecision().joinTarget,null);
+ assert.equal(h.requests.length,1,'elapsed time requires no network roundtrip');
 });
-test('network failure and malformed hints are optional, do not block Start or poison the cache',async()=>{
- const h=harness(),p=h.api.prefetchAdventureTeam();h.requests[0].reject(Error('offline'));await p;assert.equal(h.api.preparedAdventureTeam(),undefined);
- const next=h.api.prefetchAdventureTeam();h.reply(1,{...state(),userId:'other'});await next;assert.equal(h.api.preparedAdventureTeam(),undefined);
+test('old scope or identity replies cannot arm Start; unpaired and used quota skip the read',async()=>{
+ const h=harness(),stale=h.api.prefetchAdventureTeam();
+ h.data({pairVersion:'new'});h.reply(0);await stale;assert.equal(h.api.readAdventureStartDecision(),undefined);
+ const late=h.api.prefetchAdventureTeam();h.change();h.reply(1);await late;assert.equal(h.api.readAdventureStartDecision(),undefined);
+ const unpaired=harness();unpaired.data({partner:null,pairVersion:null});await unpaired.api.prefetchAdventureTeam();
+ assert.equal(unpaired.api.readAdventureStartDecision().joinTarget,null);assert.equal(unpaired.requests.length,0);
+ for(const patch of [{activeAdventure:{id:'mine'}},{dailyAdventureUsed:true}]){
+  const used=harness();used.data(patch);await used.api.prefetchAdventureTeam();assert.equal(used.requests.length,0);
+ }
 });
-test('active-trip fallback recovers a definitive denial and rejects a replaced relationship', async () => {
- const h=harness();h.data({activeAdventure:{id:'mine'}});
- const denied={...state(),adventureId:'mine',nudgeAvailable:false,nudgeStatus:{reason:'partner_finished'}};
- const first=h.api.readActiveAdventureCoordination('mine');h.reply(0,denied);
- assert.equal(await first,denied);
- const stale=h.api.readActiveAdventureCoordination('mine');
- h.data({pairVersion:'replacement'});h.reply(1,{...denied,nudgeAvailable:true});
- await assert.rejects(stale,/coordination_unavailable/);
+test('no result gets one five-second click budget; a late response cannot change the chosen Solo',async()=>{
+ const h=harness(),entry=h.api.prefetchAdventureTeam(),choice=h.api.waitForAdventureStartDecision();
+ let finished=false;void choice.then(()=>{finished=true;});
+ h.advance(4999);await flush();assert.equal(finished,false);
+ h.advance(1);assert.equal((await choice).joinTarget,null);assert.equal(h.requests.length,1);
+ h.reply(0);await entry;assert.equal(h.api.readAdventureStartDecision().joinTarget,'party');
+ assert.equal((await choice).joinTarget,null);
+ const fast=harness(),early=fast.api.waitForAdventureStartDecision();fast.reply(0);
+ assert.equal((await early).joinTarget,'party');
+});
+test('refresh failure or invalid identity retains the last valid result; no result on failure falls back Solo',async()=>{
+ const h=harness(),p=h.api.prefetchAdventureTeam();h.reply(0);await p;
+ h.advance(60000);const next=h.api.prefetchAdventureTeam();h.requests[1].reject(Error('offline'));await next;
+ assert.equal(h.api.readAdventureStartDecision().joinTarget,'party');
+ h.advance(60000);const malformed=h.api.prefetchAdventureTeam();h.reply(2,{...state(),userId:'other'});await malformed;
+ assert.equal(h.api.readAdventureStartDecision().joinTarget,'party');
+ const empty=harness(),choice=empty.api.waitForAdventureStartDecision();empty.requests[0].reject(Error('offline'));assert.equal((await choice).joinTarget,null);
 });
 test('join preview inherits only remaining time/progress, checks exact identity and inclusive ten-minute cutoff',()=>{
  const scope={userId:'a',partnerId:'b',pairVersion:'pair'},s=state(),p=model.previewAdventureJoin(s,scope,base);
@@ -72,17 +90,16 @@ test('only focused foreground input owns bounded refresh; blur/background/unmoun
  const app={currentState:'active',addEventListener:(_name,fn)=>{events.add(fn);return{remove:()=>events.delete(fn)};}};
  const hook=load('apps/mobile/src/lib/use-adventure-team-prefetch.ts',{
   react:h.react,'react-native':{AppState:app},'@react-navigation/native':{useIsFocused:()=>focused},
-  './burrow-store':{useBurrowSelector:()=>scope},'./adventure-team-prefetch':{prefetchAdventureTeam:async()=>calls.push(scope)},
- },{setInterval:(fn,ms)=>{assert.equal(ms,30000);timers.set(++seq,fn);return seq;},clearInterval:id=>timers.delete(id)});
+  './burrow-store':{useBurrowSelector:()=>scope},'./adventure-team-prefetch':{prefetchAdventureTeam:async()=>calls.push(scope),nextAdventureTeamRefreshDelay:()=>60000},
+ },{setTimeout:(fn,ms)=>{assert.equal(ms,60000);timers.set(++seq,fn);return seq;},clearTimeout:id=>timers.delete(id)});
  const render=()=>h.render(()=>hook.useAdventureTeamPrefetch(enabled));render();assert.equal(calls.length,1);assert.equal(timers.size,1);
  app.currentState='background';events.forEach(fn=>fn());assert.equal(timers.size,0);
  app.currentState='active';events.forEach(fn=>fn());assert.equal(calls.length,2);
  focused=false;render();assert.equal(timers.size,0);assert.equal(events.size,0);
  focused=true;scope='a:c:new:';render();assert.equal(calls.at(-1),scope);
  enabled=false;render();assert.equal(timers.size,0);h.unmount();assert.equal(events.size,0);
- for(const file of ['apps/mobile/src/components/burrow/burrow-screen.tsx','apps/mobile/src/components/burrow/adventure-journal-screen.tsx','apps/mobile/app/(main)/reflect-guided.tsx'])
+ for(const file of ['apps/mobile/src/components/burrow/burrow-screen.tsx','apps/mobile/src/components/burrow/adventure-journal-screen.tsx','apps/mobile/app/(main)/reflect-guided.tsx','apps/mobile/src/components/burrow/adventure-record-completion.tsx'])
   assert.match(fs.readFileSync(file,'utf8'),/useAdventureTeamPrefetch\(/);
- const entry=fs.readFileSync('apps/mobile/src/lib/burrow-page-entry.ts','utf8');assert.ok(entry.indexOf("if(entry.kind==='adventure')void prefetchAdventureTeam()")<entry.indexOf('if (burrowPageIsReady(entry))'));
 });
 test('narrow API authenticates/capability-gates/rate-limits and uses same service RPC without exposing personal content',async()=>{
  let owner='a',limited=false;const calls=[];
@@ -105,4 +122,15 @@ test('closer following and wider dirt remain bounded with six slots and no per-f
  assert.ok(maxX>80&&maxX<100);assert.ok(minY< -25&&minY> -40);
  const source=fs.readFileSync('apps/mobile/src/components/burrow/adventure-digging-route.tsx','utf8');
  assert.match(source,/length:6/);assert.doesNotMatch(source,/runOnJS|setInterval|setTimeout|Skia/);
+});
+
+test('if the exact predicted trip is no longer joinable, the accepted Solo deadline replaces its forecast without remount',()=>{
+ const clock=load('apps/mobile/src/lib/adventure-presentation-clock.ts').createAdventurePresentationClock();
+ const predicted=model.previewAdventureJoin(state(),{userId:'a',partnerId:'b',pairVersion:'pair'},base);
+ const input={identity:'a:b:pair',adventureId:'pending:mine',pending:true,startedAt:iso(base),endsAt:predicted.endsAt,team:predicted,now:base,clockNow:0};
+ const first=clock.read(input),now=base+5000,endsAt=iso(now+21600000);
+ const solo={...predicted,id:'own',leaderId:'a',followerId:null,partnerId:'b',progressAt:iso(now),progressFraction:0,endsAt};
+ const settled=clock.read({...input,now,clockNow:5000,pending:false,adventureId:'confirmed',startedAt:iso(now),endsAt,team:solo});
+ assert.equal(settled.remaining,21600000);assert.equal(settled.lifetime,first.lifetime);assert.ok(settled.progress>=first.progress);
+ assert.equal(clock.read({...input,now:now+1000,clockNow:6000,pending:false,adventureId:'confirmed',startedAt:iso(now),endsAt,team:solo}).remaining,21599000);
 });

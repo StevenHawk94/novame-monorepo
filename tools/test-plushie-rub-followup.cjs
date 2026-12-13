@@ -29,17 +29,37 @@ test('recorder bounds a locally generated Rub to its real interval without chang
  const clip=r.finishElapsed(30000);assert.ok(domain.validateTouchClip(clip));assert.equal(clip.events.filter(e=>e[1]===7).length,1);assert.equal(clip.events[1][3],100);
  const invalid={...clip,events:clip.events.map(e=>e[1]===7?[...e.slice(0,3),101,0]:e)};assert.equal(domain.validateTouchClip(invalid),false,'the transport validator remains strict');
 });
-test('fixed native heart pool hides Rub and exposes the burst in the same state change without remount or path parsing',()=>{
- const jsx=(type,props)=>({type,props}),nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];let parsed=0,compareCanvas;
+test('native picture swaps Rub bubble to a gem firework with reusable paths and an idle picture',()=>{
+ const jsx=(type,props)=>({type,props});
+ let parsed=0,compareCanvas,recordings=0;
+ const recorder={
+  beginRecording(){
+   recordings++;this.commands=[];
+   const noop=()=>{};
+   return {save:noop,restore:noop,translate:noop,rotate:noop,scale:noop,clipPath:noop,drawPath:path=>this.commands.push(path)};
+  },
+  finishRecordingAsPicture(){return this.commands;},
+ };
+ const paint=Object.fromEntries(['setAntiAlias','setStrokeJoin','setStrokeCap','setStyle','setStrokeWidth','setColor','setAlphaf'].map(k=>[k,()=>{}]));
  const {PlushieHeartCanvas}=load('apps/mobile/src/components/burrow/plushie-heart-canvas.tsx',{
-  react:{memo:(x,compare)=>{if(x.name==='PlushieHeartCanvas')compareCanvas=compare;return x;}},'react/jsx-runtime':{jsx,jsxs:jsx},'@shopify/react-native-skia':{Canvas:'Canvas',Group:'Group',Path:'Path',Circle:'Circle',Skia:{Path:{MakeFromSVGString:s=>{parsed++;return s;}}}},
-  'react-native-reanimated':{useDerivedValue:fn=>({get value(){return fn();}})},'@/lib/plushie-heart-effects':effects,'@/lib/plushie-heart-pose':poseModel,'@/lib/use-plushie-particle-pose':{usePlushieParticlePose:(motion,clock,index,p)=>({get value(){return poseModel.plushieParticlePose(motion.value,clock.value,index,p);}})},
+  react:{memo:(x,compare)=>{compareCanvas=compare;return x;},useMemo:fn=>fn()},
+  'react/jsx-runtime':{jsx,jsxs:jsx},
+  '@shopify/react-native-skia':{Canvas:'Canvas',Picture:'Picture',PaintStyle:{},StrokeCap:{},StrokeJoin:{},ClipOp:{},
+   Skia:{Path:{MakeFromSVGString:s=>{parsed++;return s;}},Paint:()=>paint,PictureRecorder:()=>recorder,XYWHRect:()=>[],Color:c=>c}},
+  'react-native-reanimated':{useDerivedValue:fn=>({get value(){return fn();}})},
+  '@/lib/plushie-heart-effects':effects,'@/lib/plushie-heart-pose':poseModel,
  });
  const state=effects.createPlushieHearts(),p={motion:{value:state},clock:{value:100},size:360,box:{left:0,top:0,width:360,height:360},width:360,height:520,left:0,top:0,reduced:false};
- effects.plushieHeartEvent(state,7,0,true,false);const tree=PlushieHeartCanvas(p),children=nodes(tree),bubble=children.find(n=>typeof n.type==='function'&&n.type.name==='Bubble'),slots=children.filter(n=>typeof n.type==='function'&&n.type.name==='Slot');
- assert.equal(slots.length,52);assert.equal(compareCanvas(p,{...p,box:{...p.box}}),true);assert.equal(compareCanvas(p,{...p,box:{...p.box,width:361}}),false);const live=bubble.type(bubble.props);assert.equal(live.props.opacity.value,1);assert.equal(parsed,3);
- effects.plushieHeartEvent(state,2,100,true,false);assert.equal(live.props.opacity.value,0,'no JS render/frame/timer is needed to hide the large heart');
- assert.ok(slots.some(n=>n.type(n.props).props.opacity.value>0));
- for(let t=100;t<1200;t+=1000/120){p.clock.value=t;for(const n of slots){const draw=n.type(n.props);assert.ok(Number.isFinite(draw.props.transform.value[0].translateX));}}
- assert.equal(parsed,3,'all animation frames reuse the three original paths');
+ const tree=PlushieHeartCanvas(p),picture=tree.props.children.props.picture,idle=picture.value;
+ assert.equal(tree.type,'Canvas');assert.equal(compareCanvas(p,{...p,box:{...p.box}}),true);
+ assert.equal(compareCanvas(p,{...p,box:{...p.box,width:361}}),false);
+ effects.plushieHeartEvent(state,7,0,true,false);assert.ok(picture.value.includes('M-.38-.16Q-.37-.32-.21-.33'));
+ effects.plushieHeartEvent(state,2,100,true,false);p.clock.value=300;
+ const drawn=picture.value;
+ assert.ok(!drawn.includes('M-.38-.16Q-.37-.32-.21-.33'),'the charging bubble is gone without a React render');
+ assert.ok(drawn.includes(effects.PLUSHIE_GEM_FACETS));assert.ok(drawn.includes(effects.PLUSHIE_PARTICLE_HEART));
+ for(let t=300;t<1300;t+=1000/120){p.clock.value=t;assert.ok(picture.value.length);}
+ assert.equal(parsed,6,'all frames reuse the same parsed geometry');
+ p.clock.value=1600;const activeRecordings=recordings;
+ assert.equal(picture.value,idle);p.clock.value=1800;assert.equal(picture.value,idle);assert.equal(recordings,activeRecordings);
 });

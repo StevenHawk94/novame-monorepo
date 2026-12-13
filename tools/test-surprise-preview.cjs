@@ -10,6 +10,7 @@ function harness({renderPending,decodePending}={}){
   './surprise-portrait-renderer':{renderSurprisePortrait:async(...args)=>{renders.push(args);if(renderPending)await renderPending.promise;if(!args[2]())throw Error('session_changed');return args[3];}},
   './prepared-surprise-bitmap':{prepareSurpriseBitmap:async uri=>{decoded.push([{uri}]);if(decodePending)await decodePending.promise;}},
   './prepared-burrow-images':{prepareBurrowImages:async sources=>{decoded.push(sources);if(decodePending)await decodePending.promise;}},
+  './surprise-seasonal-assets':{prepareSurpriseSeasonalArt:async()=>[]},
   './session-lifecycle':{sessionEpoch:()=>epoch,subscribeSessionIdentity:fn=>{identity=fn;}},
  });
  return{...api,h,renders,decoded,deleted,signOut(){epoch++;identity();}};

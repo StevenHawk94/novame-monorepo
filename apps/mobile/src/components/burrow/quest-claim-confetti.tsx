@@ -18,7 +18,7 @@ const Piece = memo(function Piece({ index, progress }: { index: number; progress
 });
 
 /** A short card-local flourish. One UI-thread clock; never owns input or money. */
-export function QuestClaimConfetti({ onComplete }: { onComplete: () => void }) {
+export function QuestClaimConfetti({ onComplete, centered = false }: { onComplete: () => void; centered?: boolean }) {
   const progress = useSharedValue(0), reduced = useReducedMotion();
   const complete = useRef(onComplete); complete.current = onComplete;
   useEffect(() => {
@@ -31,12 +31,13 @@ export function QuestClaimConfetti({ onComplete }: { onComplete: () => void }) {
     return () => { active = false; cancelAnimation(progress); };
   }, [progress, reduced]);
   if (reduced) return null;
-  return <View pointerEvents="none" accessible={false} style={styles.burst}>
+  return <View pointerEvents="none" accessible={false} style={[styles.burst, centered && styles.centered]}>
     {Array.from({ length: 12 }, (_, index) => <Piece key={index} index={index} progress={progress} />)}
   </View>;
 }
 
 const styles = StyleSheet.create({
   burst: { position: 'absolute', right: 48, top: '50%', width: 0, height: 0, zIndex: 2 },
+  centered: { left: '50%', right: undefined },
   piece: { position: 'absolute', left: -2, top: -4, borderRadius: 1.5 },
 });

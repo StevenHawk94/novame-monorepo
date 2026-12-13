@@ -2,13 +2,16 @@ import { deleteBurrowRoomPhotos, deleteOnboardingAvatar, deleteRecordDraftAudio,
 import { defineKey, definePrefixKey } from './registry';
 /** Confirmed visual identity + immutable onboarding selection intent; no economy. */
 export const kBunnyIdentity=defineKey('burrow_bunny_identity_v1','user');
+export const kAdventureRulesSeen = defineKey('burrow_adventure_rules_seen_v1', 'user');
 export const kAdventureNudges=defineKey('burrow_adventure_nudges_v1','user');
+export const kTouchNotes=definePrefixKey('burrow_touch7:v1:','user');
 export const kPlushieTouch=defineKey('burrow_plushie_touch_v1','user');
 /** First vibration confirmation on this installation, isolated by account. */
 export const kTouchVibrationVerified=defineKey('burrow_touch_vibration_verified_v1','user');
 /** Account-owned preferences, prompt receipt and immutable pending saves. OS permission remains per device. */
 export const kNotificationPreferences=defineKey('burrow_notification_preferences_v1','user');
 /** Bounded encrypted pending-content acceleration only; never authorization. */
+export const kMomentsArchive=definePrefixKey('burrow_moments_archive:v1:','user');
 export const kNotificationContent=definePrefixKey('burrow_notification_content:v1:','user');
 /** Small unread index survives a kill before the deferred full room snapshot. */
 export const kBurrowNotificationIndex=defineKey('burrow_notification_index_v1','user');
@@ -588,10 +591,46 @@ export const kEquippedOutfit = defineKey('novame_equipped_outfit', 'user');
 export const kPlushieTouchDraft = defineKey('burrow_plushie_touch_draft_v1', 'user');
 /** Active-time recording, bound to actor/partner/pair/toy/photo. */
 export const kPlushieTouchRecording = defineKey('burrow_plushie_touch_recording_v1', 'user');
+export const kLiveTouchSender = defineKey('burrow_touch_live_sender_v6', 'user');
 export const kPlushieTouchGuide = defineKey('burrow_plushie_touch_guide_v1', 'user');
+/** Gym Bro appearance selection, cleared with the owning session. */
+export const kGymBroSkinTone = defineKey('burrow_gym_bro_skin_tone_v1', 'user');
+export const kPlushieSkinTones = defineKey('burrow_plushie_skin_tones_v1', 'user');
+export const kPlushieOwnerSkinTone = definePrefixKey('burrow_plushie_skin_tone_v3:', 'user');
+export const kPlushieSkinTone = defineKey('burrow_plushie_skin_tone_v2', 'user');
 
 /** scenes.ts: cached scene catalog from the R2 video-manifest (user-agnostic). */
 export const kSceneCatalog = defineKey('novame_scene_catalog', 'device');
 
 /** tame-enemy-api.ts: cached tame status (monsters + points), cache-first open. */
 export const kTameStatus = defineKey('novame_tame_status', 'user');
+
+export const kDoodleHistory = defineKey('burrow_doodle_history:v1', 'user');
+export const kDoodleWork = definePrefixKey('burrow_doodle_work:v1:', 'user');
+export const kDoodleArchiveIndex = definePrefixKey('burrow_doodle_archive_index:v3:', 'user');
+export const kDoodleArchiveWork = definePrefixKey('burrow_doodle_archive_work:v3:', 'user');
+export const kDoodleSaved = defineKey('burrow_doodle_saved:v2', 'user');
+export const kDoodleOutbox = defineKey('burrow_doodle_outbox:v1', 'user');
+export const kDoodlePen = definePrefixKey('burrow_doodle_pen:v1:', 'user');
+export const kDoodleDraft = definePrefixKey('burrow_doodle_draft:v1:', 'user');
+export const kDoodleFinished = definePrefixKey('burrow_doodle_finished:v1:', 'user');
+export const kDoodleDraftPhoto = definePrefixKey('burrow_doodle_draft_photo:v1:', 'user');
+
+export const kDateIdeas = defineKey('burrow_date_ideas:v1', 'user');
+
+export const kJournalPhotoDevice = defineKey('burrow_journal_photo_device:v1', 'device');
+export const kMomentsVisibility = definePrefixKey('burrow_moments_visibility:v1:', 'user');
+export const kEmotionJar = definePrefixKey('burrow_emotion_jar:v1:', 'user');
+
+export const kAvatarPickerOwner = definePrefixKey('burrow_intro_avatar_picker_v1:', 'user');
+export const kOnboardingGifts = definePrefixKey('burrow_onboarding_gifts_v1:', 'user');
+export const kRelationshipAnniversary = definePrefixKey('burrow_anniversary_pending_v1:', 'user');
+
+export const kStudioGiftArchive=definePrefixKey('studio_gift_archive_v1:', 'user');
+export const kStudioGiftDevice=defineKey('studio_gift_device_v1','device');
+
+/** Private Gallery manifests and recoverable batch intents, keyed by the signed-in account. */
+export const kGallery = definePrefixKey('burrow_gallery:v1:', 'user');
+
+export const kPressPass = defineKey('burrow_press_pass:v1', 'user');
+export const kPressPassHistory = defineKey('burrow_press_pass_history:v1', 'user');

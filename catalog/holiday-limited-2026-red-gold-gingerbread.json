@@ -1,0 +1,622 @@
+[
+  {
+    "id": "limited:holiday26-red-gold:wallpaper",
+    "title": "Evergreen Starlight",
+    "category": "wallpapers",
+    "slot": "wallpaper",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Wallpaper.webp",
+    "sha256": "dc575db360332c8611e25540426e9bd7b7194e137746ebfe480f7dac02095b1b",
+    "width": 900,
+    "height": 1200,
+    "bounds": [
+      0,
+      0,
+      900,
+      1200
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:window",
+    "title": "Velvet Curtain",
+    "category": "windows",
+    "slot": "window",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Window-Frame.webp",
+    "sha256": "c21ea5336988083c93161987b046b7f8455eacb7b74cce5b64b853c53492e40b",
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      35,
+      65,
+      481,
+      509
+    ],
+    "windowFrameKey": "Holiday_Candy_Stripe"
+  },
+  {
+    "id": "limited:holiday26-red-gold:cabinet",
+    "title": "Gilt-Edge",
+    "category": "cabinets",
+    "slot": "cabinet",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Cabinet.webp",
+    "sha256": "6d2a32ed5168680a00a468e577a7c0b7a871866874dad2e9d4cbf48885a1f6b5",
+    "width": 500,
+    "height": 330,
+    "bounds": [
+      9,
+      0,
+      491,
+      326
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:shelf",
+    "title": "Berry Sprig",
+    "category": "shelves",
+    "slot": "shelf",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Book Shelves.webp",
+    "sha256": "9364114e6487d4e4520cb6757279567ede6c963d879b26d74b4217a122b2e1a8",
+    "width": 625,
+    "height": 187,
+    "bounds": [
+      40,
+      43,
+      583,
+      164
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:light_string",
+    "title": "Little Wreath",
+    "category": "light_strings",
+    "slot": "light_string",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/String Light.webp",
+    "sha256": "fed712d9819d9fd5539aea25c48fa6fc5255326a1c226c4cd03fa68746a2373e",
+    "width": 625,
+    "height": 187,
+    "bounds": [
+      0,
+      26,
+      625,
+      172
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:lamp",
+    "title": "Crimson Petal",
+    "category": "lamps",
+    "slot": "lamp",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Floor Lamp.webp",
+    "sha256": "799322c4ac62fbd4a912e2c57b1f4ef8fd3281c548f5dc6d4fdf2ecb66ff00bf",
+    "width": 300,
+    "height": 600,
+    "bounds": [
+      25,
+      74,
+      282,
+      569
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:ladder",
+    "title": "Golden Rung",
+    "category": "ladders",
+    "slot": "ladder",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Ladder.webp",
+    "sha256": "adb7e8198460da78efee718900498df604eeecdc57ef6d69cb1866f0b490783f",
+    "width": 600,
+    "height": 600,
+    "bounds": [
+      121,
+      12,
+      499,
+      600
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:rug",
+    "title": "Golden Rosette",
+    "category": "rugs",
+    "slot": "rug",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Rug.webp",
+    "sha256": "90a93addc1013397da3293abeab884740ccd221944be822e99d1cfb380114486",
+    "width": 800,
+    "height": 150,
+    "bounds": [
+      43,
+      14,
+      763,
+      139
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:cushion",
+    "title": "Laurel Leaf",
+    "category": "cushions",
+    "slot": "cushion",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Cushion.webp",
+    "sha256": "0a378128d2208add34a7f8314e464405c7a8903612d20aa5ff8d2f2d94deb701",
+    "width": 800,
+    "height": 400,
+    "bounds": [
+      58,
+      15,
+      746,
+      399
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:table",
+    "title": "Golden Blossom",
+    "category": "tables",
+    "slot": "table",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Table.webp",
+    "sha256": "5a4cb5a11f19db94d2b86140c5b7579e657c147116875f68f03cffedc170cb4b",
+    "width": 500,
+    "height": 300,
+    "bounds": [
+      41,
+      2,
+      449,
+      288
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:music_player",
+    "title": "Scarlet Rewind",
+    "category": "music_players",
+    "slot": "music_player",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Music Player.webp",
+    "sha256": "86bc657f4609d3a186b81dba633067914c9169fb32c02ed334d13fcef91e0e62",
+    "width": 600,
+    "height": 600,
+    "bounds": [
+      20,
+      180,
+      580,
+      600
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:frame",
+    "title": "Gilt-Trim",
+    "category": "frames",
+    "slot": "frame",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Photo Frame.webp",
+    "sha256": "f7a080ce92a417a667ba2801a0cec1a173f6832d728b77dc61624489bdd7482b",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      88,
+      0,
+      411,
+      474
+    ],
+    "photoBounds": [
+      150,
+      128,
+      350,
+      416
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:vase",
+    "title": "Winterberry",
+    "category": "vases",
+    "slot": "vase",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Flower.webp",
+    "sha256": "821007888376495bfaf14ec4f7b3d9a6c4545a4c41003be57d2b2fbd0919608a",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      72,
+      35,
+      417,
+      435
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:flower_vase",
+    "title": "Amber Bud",
+    "category": "flower_vases",
+    "slot": "flower_vase",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Vase.webp",
+    "sha256": "522d09fbe5192abb511022beb3cc0926aaefce5609e2db188e62cc9bd916dbe2",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      156,
+      289,
+      343,
+      500
+    ]
+  },
+  {
+    "id": "limited:holiday26-red-gold:couple_doll",
+    "title": "Red Gold Santa Plushie",
+    "category": "couple_dolls",
+    "slot": "couple_doll",
+    "group": "Red Gold",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Red-Gold-Christmas/Plushie.webp",
+    "sha256": "f447ec15a8a8e15cc32de2e067830bc616fc283749ea798d1a80b5d777cd6cb6",
+    "width": 512,
+    "height": 768,
+    "bounds": [
+      121,
+      224,
+      420,
+      703
+    ],
+    "photoBounds": [
+      163,
+      333,
+      341,
+      450
+    ],
+    "surfaceAnchor": [
+      256,
+      672
+    ],
+    "skinMask": {
+      "file": "Red-Gold-Christmas/Plushie-Skin-Mask.webp",
+      "sha256": "b6240a6df801a5b88e242445281eb163db5c06656c820993c094eefaeed43172",
+      "origin": [
+        141,
+        559
+      ]
+    }
+  },
+  {
+    "id": "limited:holiday26-gingerbread:wallpaper",
+    "title": "Frosted Fir",
+    "category": "wallpapers",
+    "slot": "wallpaper",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Wallpaper.webp",
+    "sha256": "c0d80019b7383e86c13a3bbe4630fd0508d6e00bcbe344719d8167737ded77f3",
+    "width": 543,
+    "height": 724,
+    "bounds": [
+      0,
+      0,
+      543,
+      724
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:window",
+    "title": "Cookie Star",
+    "category": "windows",
+    "slot": "window",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": false,
+    "file": "Gingerbread-Christmas/Window-Frame.webp",
+    "sha256": "d55ab55edffb71ac687f4fd23056b2a937381fbada3fa2d9cd62337e9fe356ba",
+    "width": 512,
+    "height": 512,
+    "bounds": [
+      35,
+      65,
+      480,
+      509
+    ],
+    "windowFrameKey": "Holiday_Iced_Gingerbread"
+  },
+  {
+    "id": "limited:holiday26-gingerbread:cabinet",
+    "title": "Candy Button",
+    "category": "cabinets",
+    "slot": "cabinet",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Cabinet.webp",
+    "sha256": "228d2fe50e6ef5f31680ed49d2824c628d53d13450f169c2868d1c92472e502b",
+    "width": 500,
+    "height": 330,
+    "bounds": [
+      9,
+      0,
+      491,
+      326
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:shelf",
+    "title": "Sugar Icing",
+    "category": "shelves",
+    "slot": "shelf",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Book Shelves.webp",
+    "sha256": "024c92caaf832be2aea2493958db66851dfe86d6b23a581dcf8ae8323043fe8e",
+    "width": 625,
+    "height": 187,
+    "bounds": [
+      40,
+      43,
+      583,
+      164
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:light_string",
+    "title": "Peppermint Star",
+    "category": "light_strings",
+    "slot": "light_string",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/String Light.webp",
+    "sha256": "c84739112694a8fc69f111f459c0b73286ff245e5a094272c420bfa4aad8016e",
+    "width": 625,
+    "height": 187,
+    "bounds": [
+      0,
+      26,
+      625,
+      175
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:lamp",
+    "title": "Cherry Check",
+    "category": "lamps",
+    "slot": "lamp",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Floor Lamp.webp",
+    "sha256": "6b44c8e6961ad0cb87396a137000d1b0d37c5143fbc5fa7c7d135b956b8c0528",
+    "width": 300,
+    "height": 600,
+    "bounds": [
+      15,
+      37,
+      294,
+      581
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:ladder",
+    "title": "Iced Biscuit",
+    "category": "ladders",
+    "slot": "ladder",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Ladder.webp",
+    "sha256": "f26864b7e0a0ebccfcd79334ed4cd03e5c1c40ff29359ffc0d3122ed4c9fd97d",
+    "width": 600,
+    "height": 600,
+    "bounds": [
+      121,
+      9,
+      501,
+      600
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:rug",
+    "title": "Peppermint Vine",
+    "category": "rugs",
+    "slot": "rug",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Rug.webp",
+    "sha256": "1325d02510d741493124ff5e8a8340f3800c482317baf88ee40a3505b2b47b16",
+    "width": 800,
+    "height": 150,
+    "bounds": [
+      43,
+      14,
+      763,
+      139
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:cushion",
+    "title": "Strawberry Check",
+    "category": "cushions",
+    "slot": "cushion",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Cushion.webp",
+    "sha256": "944bed6491a4a663e56f35de890a31ed45d645d7c8502537460e33cafb816cac",
+    "width": 800,
+    "height": 400,
+    "bounds": [
+      58,
+      15,
+      746,
+      399
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:table",
+    "title": "Shortbread",
+    "category": "tables",
+    "slot": "table",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Table.webp",
+    "sha256": "ef66930ce5afb961278a1d212e9bc739fef96d3718cf856b2706dba0c7e3c3e9",
+    "width": 500,
+    "height": 300,
+    "bounds": [
+      41,
+      0,
+      458,
+      288
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:music_player",
+    "title": "Peppermint Swirl",
+    "category": "music_players",
+    "slot": "music_player",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Gingerbread.webp",
+    "sha256": "ef4b12efb9d0cc39355959d16c7412ce4db90f9a88f902e519baf1ff85554f92",
+    "width": 600,
+    "height": 600,
+    "bounds": [
+      14,
+      129,
+      584,
+      600
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:frame",
+    "title": "Piped Icing",
+    "category": "frames",
+    "slot": "frame",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Photo Frame.webp",
+    "sha256": "df82682f220251a5d8b9fdd360e978494f05c58ac5ffcdc9f529b018e81b4ae9",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      85,
+      0,
+      415,
+      487
+    ],
+    "photoBounds": [
+      150,
+      128,
+      350,
+      417
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:vase",
+    "title": "Scarlet Poinsettias",
+    "category": "vases",
+    "slot": "vase",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Flower.webp",
+    "sha256": "447599103b3908017a3598cff7a1bf6a76ba5946d2ba1ace98bf369b55bbec2f",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      72,
+      35,
+      417,
+      435
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:flower_vase",
+    "title": "Pink Frosting",
+    "category": "flower_vases",
+    "slot": "flower_vase",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Vase.webp",
+    "sha256": "1c27742669972d202646510e748e56de8339a490aaf610e75f11c26b6f6704dc",
+    "width": 500,
+    "height": 500,
+    "bounds": [
+      156,
+      289,
+      343,
+      500
+    ]
+  },
+  {
+    "id": "limited:holiday26-gingerbread:couple_doll",
+    "title": "Gingerbread Reindeer Plushie",
+    "category": "couple_dolls",
+    "slot": "couple_doll",
+    "group": "Gingerbread",
+    "price": 100,
+    "plusOnly": true,
+    "file": "Gingerbread-Christmas/Plushie.webp",
+    "sha256": "79bc7f130ad66ecca18b6d672b04d4ae096f5c8d36e7cd85c03ec741b2e4ec1a",
+    "width": 512,
+    "height": 768,
+    "bounds": [
+      76,
+      232,
+      427,
+      705
+    ],
+    "photoBounds": [
+      162,
+      331,
+      336,
+      494
+    ],
+    "surfaceAnchor": [
+      256,
+      672
+    ],
+    "skinMask": {
+      "file": "Gingerbread-Christmas/Plushie-Skin-Mask.webp",
+      "sha256": "c8d5c63ddc260ceed47dced6dcb8c027c98ca08f58ac9a5548b2749e5754813a",
+      "origin": [
+        141,
+        570
+      ]
+    }
+  }
+]

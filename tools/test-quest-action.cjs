@@ -68,7 +68,7 @@ const action=tree=>nodes(tree).find(n=>n.type==='QuestAction');
 test('every incomplete or unassigned Special Quest is a disabled gray Claim and never navigates, even if its handler is invoked',()=>{
  const h=boardHarness(),tree=h.render();
  const cards=nodes(tree).filter(n=>n.type==='Pressable'&&n.props.accessibilityLabel.includes('reward not ready'));
- assert.equal(cards.length,4);
+ assert.equal(cards.length,6);
  for(const c of cards){assert.equal(c.props.disabled,true);assert.equal(c.props.accessibilityState.disabled,true);assert.equal(action(c).props.ready,false);assert.equal(action(c).props.arrow,undefined);c.props.onPress();}
  assert.equal(h.requests.length,0);assert.equal(h.go.length,0);
  const daily=card(tree,'Send your person affection');assert.equal(action(daily).props.arrow,true);daily.props.onPress();assert.deepEqual(h.go,['send_affection']);

@@ -1,27 +1,22 @@
 import type { MajorUpdateBootstrap } from './app-major-update-api';
 import type { GameSummary } from './burrow-game-room-api';
 import type { ImageProps } from 'expo-image';
-import { burrowArtForItem, BURROW_BACKGROUNDS } from './burrow-art-assets';
+import { burrowArtForItem, BURROW_FIXED_ART, BURROW_BACKGROUNDS } from './burrow-art-assets';
 import { prepareBurrowImages, preparedImageKey, preparedBurrowImage, retainPageImages } from './prepared-burrow-images';
 import { decorationOptions } from './burrow-collection-options';
 import { BURROW_SHOP_CATEGORIES } from './burrow-shop-categories';
 import {getAppViewport} from './app-viewport';
 import { gameRoomInitialRows } from './game-room-layout';
-import { getBurrowEnvironment } from './burrow-environment-state';
-import { burrowMapEnvironment } from './burrow-map-model';
 export type PreparedPage = 'shop' | 'game' | 'surprise' | 'release' | 'affection' | 'adventure' | 'journal';
 const ready = new Set<string>();
 const pending = new Map<string, Promise<void>>();
 function sources(kind: PreparedPage, data: MajorUpdateBootstrap) {
-  if(kind==='journal')return [require('../../assets/burrow-webp/memories-room.webp')];
+  if(kind==='journal')return [];
   if(kind==='affection')return [BURROW_BACKGROUNDS.affectionSend,
     ...Object.values(require('./burrow-ui-assets').BURROW_AFFECTION_ICONS)] as ImageProps['source'][];
   if(kind==='adventure'){
-    const {BURROW_ADVENTURE_ENTRY_ART:entry,BURROW_ADVENTURE_BANNERS:banners}=require('./burrow-ui-assets');
-    const shared=getBurrowEnvironment();
-    const environment=shared.environment??burrowMapEnvironment(Date.now(),data.profile?.timezone_name??undefined,shared.context?.country);
     const {start,current,end}=require('./adventure-progress-assets').ADVENTURE_PROGRESS_ART;
-    return [banners[`${environment.season}-day`],banners[`${environment.season}-night`],...Object.values(entry),start,current,end] as ImageProps['source'][];
+    return [BURROW_FIXED_ART.treasureClosed,start,current,end];
   }
   if(kind==='surprise')return [...require('./surprise-frame-assets').SURPRISE_FRAME_OPTIONS.slice(0,9).map((frame:{source:number})=>frame.source),
     require('../../assets/burrow-webp/surprise-room/how.webp')];

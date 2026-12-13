@@ -28,6 +28,7 @@ test('contract has exactly eight categories, all default on, independent 20:00 r
  for(const [hour,min]of[[0,0],[23,59],[8,1]])assert.ok(domain.validNotificationPreferences({...p,dailyReminder:{enabled:true,hour,min}}));
  for(const [hour,min]of[[24,0],[-1,0],[20,60],[2.5,0]])assert.equal(domain.validNotificationPreferences({...p,dailyReminder:{enabled:true,hour,min}}),false);
  assert.equal(domain.notificationTimeLabel(0,1),'12:01 AM');assert.equal(domain.notificationTimeLabel(20,30),'8:30 PM');
+ assert.equal(domain.NOTIFICATION_EVENT_CATEGORY.press_pass_nudge,'games');
  assert.equal(domain.NOTIFICATION_EVENT_CATEGORY.game_ready,domain.NOTIFICATION_EVENT_CATEGORY.game_invite);
 });
 test('Save durably publishes immediately without waiting for network; draft is frozen',async()=>{

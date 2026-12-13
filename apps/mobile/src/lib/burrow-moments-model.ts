@@ -1,3 +1,5 @@
+import { burrowLocalDay } from './burrow-local-day';
+import type { AdventureJournalJob } from './adventure-journal-jobs';
 import type { HistoryRow } from './burrow-history';
 import type { MajorUpdateCatalogItem } from './app-major-update-api';
 import names from './burrow-moment-names.json';
@@ -24,7 +26,7 @@ const affectionNames: Record<string, string> = {
   hug: 'hug', kiss: 'kiss', cuddle: 'cuddle', gratitude: 'thank you', miss_you: '“miss you”',
 };
 const productTypes:Record<string,string>={outfits:'Outfit',wallpapers:'Wallpaper',couple_dolls:'Plushie',
-  cushions:'Cushion',tables:'Table',rugs:'Rug',vases:'Flower',lamps:'Floor Lamp',windows:'Window',
+  cushions:'Cushion',tables:'Table',rugs:'Rug',vases:'Flower',flower_vases:'Vase',lamps:'Floor Lamp',windows:'Window',
   cabinets:'Cabinet',music_players:'Music Player',frames:'Photo Frame',dresser_plants:'Kettle',
   light_strings:'String Lights',ladders:'Ladder',shelves:'Floating Shelf',shelf_decor:'Decoration',our_room:'Room'};
 const gameNames:Record<string,string>=names.games,monsterNames:Record<string,string>=names.monsters;
@@ -52,7 +54,7 @@ export function momentDescription(row: HistoryRow, selfId: string, partnerName: 
       ? `${actor} sent ${self ? partnerName : 'you'} some heat 🔥`
       : `${actor} sent ${self ? partnerName : 'you'} a ${affectionNames[row.payload.affectionType] ?? 'little love'}`;
     case 'game': return `You and ${partnerName} played ${gameName(row.payload.gameId)}`;
-    case 'log-day': return self ? 'You logged your day' : `${actor} logged their day`;
+    case 'log-day': return self ? 'You recapped your day' : `${actor} recapped their day`;
     case 'letter': return self ? `You sent ${partnerName} a love note` : `${actor} sent you a love note`;
     case 'toy': {
       const count = Math.max(1, Number(row.payload.count) || 1);
@@ -73,8 +75,37 @@ export function momentDescription(row: HistoryRow, selfId: string, partnerName: 
 
 export function momentLocalDate(value: string, timezone: string): string {
   try {
-    const parts = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone: timezone }).formatToParts(new Date(value));
-    const date = Object.fromEntries(parts.map(part => [part.type, part.value]));
-    return `${date.year}-${date.month}-${date.day}`;
+    return burrowLocalDay(Date.parse(value), timezone);
   } catch { return value.slice(0, 10); }
+}
+
+/** An author's saved input bridges local commit, event summary and history.
+ * Explicit history visibility and subsequent server edits always win. */
+export function projectOwnRecaps(rows: HistoryRow[], jobs: readonly AdventureJournalJob[],
+  owner: string, scope: string, timezone: string, today: string): HistoryRow[] {
+  const references = new Map<string, number>();
+  rows.forEach((row, i) => {
+    if ('event_type' in row && row.event_type === 'adventure_record_saved' && row.actor_id === owner && row.reference_id)
+      references.set(row.reference_id, i);
+  });
+  let result = rows;
+  for (const job of jobs) {
+    if (job.owner !== owner || job.scope !== scope || job.confirmedRecordId || (job.blocked && !job.snapshot)) continue;
+    const recordId = job.snapshot?.reflectId ?? job.draft?.reflectId;
+    const index = recordId ? references.get(recordId) : undefined;
+    const existing = index === undefined ? undefined : rows[index];
+    if (existing && existing.record !== undefined) continue;
+    const stamp = existing?.created_at ?? job.savedAt;
+    if (!stamp || (!existing && job.snapshot && momentLocalDate(stamp, timezone) !== today)) continue;
+    const input = job.input;
+    const record = { id: recordId ?? job.id, body: input.body, shared: !!input.shareToPartner, version: 1,
+      mood: input.journalMood, photoId: input.journalPhotoId,
+      items: (input.selectedItems ?? []).map(item => ({ itemId: item.itemId, label: item.label ?? item.itemId, memory: null })) };
+    if (result === rows) result = rows.slice();
+    if (index !== undefined) result[index] = { ...rows[index], record };
+    else result.push({ id: 'local-recap:' + job.id, actor_id: owner, event_type: 'adventure_record_saved',
+      reference_id: record.id, created_at: stamp, localDate: momentLocalDate(stamp, timezone),
+      payload: { journalKind: input.mode === 'prompt' ? 'tap_your_day' : 'write_freely' }, record });
+  }
+  return result === rows ? rows : result.sort((a,b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
 }

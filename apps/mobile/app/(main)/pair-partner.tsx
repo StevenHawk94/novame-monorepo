@@ -7,8 +7,8 @@ import {MaterialIcons} from '@expo/vector-icons';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import {PairingCodeSheet,PairingInviteCard,type PairingPerson} from '@/components/onboarding/partner-pairing-ui';
-import {addFriend,fetchFriends,getCachedFriends} from '@/lib/friends-api';
-import {burrowClock,refreshBurrowAfterCurrent,useBurrowSnapshot} from '@/lib/burrow-store';
+import {addFriend,fetchFriends,getCachedFriends,readConfirmedPair} from '@/lib/friends-api';
+import {burrowClock,burrowPairGeneration,refreshBurrowAfterCurrent,useBurrowSnapshot} from '@/lib/burrow-store';
 import {rememberPartnerConnection} from '@/lib/partner-pairing';
 import {sessionEpoch,sessionUserId} from '@/lib/session-lifecycle';
 import {withDeadline} from '@/lib/async-lifecycle';
@@ -57,8 +57,22 @@ export default function PairPartnerModal(){
   useEffect(()=>{
     if(!focused)return;
     void prepareInvite();
-    // Fresh bootstrap, not an old friends cache, confirms incoming pairing.
-    const check=()=>{if(valid()&&AppState.currentState==='active'&&!locked.current)void refreshBurrowAfterCurrent({silent:true}).catch(()=>{});};
+    // The narrow authenticated receipt confirms incoming pairing. Old APIs
+    // still use the existing bootstrap fallback.
+    let checking=false;
+    const check=async()=>{
+      if(!valid()||AppState.currentState!=='active'||locked.current||checking||!profile.current)return;
+      checking=true;const generation=burrowPairGeneration();
+      try {
+        const receipt=await readConfirmedPair(owner.current!);
+        if(!valid()||AppState.currentState!=='active'||locked.current||generation!==burrowPairGeneration())return;
+        if(receipt){
+          const {partner,pairVersion}=receipt;
+          void refreshBurrowAfterCurrent({silent:true}).catch(()=>{});
+          connected({userId:partner.userId,name:partner.displayName,avatarUrl:partner.avatarUrl,isDefaultAvatar:partner.isDefaultAvatar},pairVersion);
+        }else if(receipt===undefined)void refreshBurrowAfterCurrent({silent:true}).catch(()=>{});
+      }finally{checking=false;}
+    };
     check();const timer=setInterval(check,5_000),app=AppState.addEventListener('change',state=>{if(state==='active')check();});
     return()=>{inviteOperation.current++;clearInterval(timer);app.remove();};
   },[focused]);
@@ -89,7 +103,7 @@ export default function PairPartnerModal(){
     try{
       const result=await addFriend(normalized,{relationship:'Partner',deferRefresh:true});
       if(requestEpoch!==sessionEpoch()||owner.current!==sessionUserId())return;
-      if(!result.ok){if(valid())setError(result.error==='network'?'Couldn’t connect. Check your connection and try again.':'Double-check your partner’s Burrow code and try again.');return;}
+      if(!result.ok){if(valid())setError((result.error==='network'||result.error==='unconfirmed')?'Couldn’t confirm the connection yet. Check your connection and try again.':'Double-check your partner’s Burrow code and try again.');return;}
       // A late confirmed mutation still refreshes the account even if X was
       // tapped, but it never navigates an already-closed screen.
       void refreshBurrowAfterCurrent({silent:true,after:burrowClock()}).catch(()=>{});

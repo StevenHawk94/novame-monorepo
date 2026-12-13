@@ -30,6 +30,7 @@ type PageProps = {
   requested?: boolean;
   interactive?: boolean;
   foreground?: boolean;
+  onStagedLayout?: () => void;
   onReady?: (id: string) => void;
 };
 
@@ -42,7 +43,11 @@ export function OnboardingPager({
   const [showWaiting, setShowWaiting] = useState(false);
   const latestRequest = useRef(requestedPage);
   latestRequest.current = requestedPage;
-  const pending = displayed !== requestedPage;
+  // A fresh marker for each displayed page prevents reusing a layout from an old mount.
+  const stagedLayout = useMemo(() => ({ surprise: false }), [displayed]);
+  const revealSurprise = displayed === 'profile-photo' && requestedPage === 'intro-surprise' && stagedLayout.surprise;
+  const visiblePage = revealSurprise ? requestedPage : displayed;
+  const pending = visiblePage !== requestedPage;
   const mounted = onboardingMountedPages(displayed, requestedPage, nextPage);
   const onReady = useCallback((id: string) => {
     if (id === latestRequest.current) setDisplayed(id);
@@ -77,9 +82,11 @@ export function OnboardingPager({
         if (!isValidElement<PageProps>(child) || !mounted.includes(child.props.id)) return null;
         return cloneElement(child as ReactElement<PageProps>, {
           key: child.props.id,
-          visible: child.props.id === displayed,
+          onStagedLayout: displayed === 'profile-photo' && child.props.id === 'intro-surprise' && !child.props.imageCount
+            ? () => { stagedLayout.surprise = true; } : undefined,
+          visible: child.props.id === visiblePage,
           requested: child.props.id === requestedPage,
-          interactive: !pending && child.props.id === displayed,
+          interactive: !pending && child.props.id === visiblePage,
           foreground,
           onReady,
         });
@@ -95,7 +102,7 @@ export function OnboardingPager({
 
 export function OnboardingPage({
   id, imageCount = 0, visible = false, requested = false,
-  interactive = false, foreground = true, onReady, children,
+  interactive = false, foreground = true, onStagedLayout, onReady, children,
 }: PageProps) {
   const [laidOut, setLaidOut] = useState(false);
   const [images, setImages] = useState<Set<string>>(() => new Set());
@@ -127,7 +134,7 @@ export function OnboardingPage({
     <PageContext.Provider value={context}>
       <View
         collapsable={false}
-        onLayout={() => setLaidOut(true)}
+        onLayout={() => { setLaidOut(true); onStagedLayout?.(); }}
         pointerEvents={interactive ? 'auto' : 'none'}
         accessibilityElementsHidden={!visible}
         importantForAccessibility={visible ? 'auto' : 'no-hide-descendants'}
@@ -137,6 +144,10 @@ export function OnboardingPage({
       </View>
     </PageContext.Provider>
   );
+}
+
+export function useOnboardingPageVisibleInForeground() {
+  return useContext(PageContext)?.playing === true;
 }
 
 /** Onboarding-only wrapper: no global image-cache or ItemSprite changes. */

@@ -12,7 +12,7 @@ import { BackIcon } from '../burrow/burrow-back-button';
 export const PAYWALL_BENEFITS = [
   { title: 'Free Plus for your partner', description: 'One subscription unlocks Plus for both of you!', icon: require('../../../assets/burrow-webp/paywall/01_Crown.webp') },
   { title: 'Daily coin rewards', description: 'Earn 50 coins every day you log in', icon: require('../../../assets/burrow-webp/paywall/02_Heart_Coin.webp') },
-  { title: 'Make them feel your love', description: 'Send Touch Notes every day.', icon: require('../../../assets/burrow-webp/paywall/03_Heart.webp') },
+  { title: 'Make them feel your love', description: 'Send 1,000 seconds of Touch Notes each month.', icon: require('../../../assets/burrow-webp/paywall/03_Heart.webp') },
   { title: 'Share more love', description: 'Send 6x more affection every day.', icon: require('../../../assets/burrow-webp/paywall/04_Kiss.webp') },
   { title: 'Tame more monsters', description: "Tame more monsters each day.", icon: require('../../../assets/burrow-webp/paywall/05_Monster.webp') },
   { title: 'Shorter adventures', description: 'Get back from the burrow faster', icon: require('../../../assets/burrow-webp/paywall/06_Shovel.webp') },
@@ -21,16 +21,14 @@ export const PAYWALL_BENEFITS = [
   { title: 'More background music', description: 'Unlock extra tunes to set the mood at home', icon: require('../../../assets/burrow-webp/paywall/09_Music.webp') },
   { title: 'Shape your home', description: 'Join the queue and help us bring your favorite furniture into the app', icon: require('../../../assets/burrow-webp/paywall/10_Sofa.webp') },
 ] as const;
-const WORDMARK = require('../../../assets/burrow-webp/onboarding-pages/ob1-1.webp');
+const WORDMARK = require('../../../assets/burrow-webp/onboarding-pages/intro-wordmark.webp');
 const BUNNY = require('../../../assets/burrow-webp/onboarding-pages/ob1.webp');
-/** The 800×400 wordmark's visible rows are [101, 300). Clip transparent
- * padding, not the artwork, so its scale stays unchanged while freeing space. */
+/** Crop the transparent margins of the shared 2048×682 lettering. */
 export function paywallBenefitsHeader(width: number, height: number) {
-  const artHeight = width * .245;
-  return { width: width * .59, artHeight, cropTop: artHeight * 101 / 400,
-    visibleHeight: artHeight * 199 / 400, marginTop: Math.min(height * .017, 20),
-    // Previously the visible gap included 100 transparent rows plus 8pt.
-    plusGap: (artHeight * 100 / 400 + 8) * .7 };
+  const artWidth = width * .59, scale = artWidth / 2048;
+  return { width: artWidth, artHeight: 682 * scale, cropTop: 156 * scale,
+    visibleHeight: 258 * scale, marginTop: Math.min(height * .017, 20),
+    plusGap: (width * .245 * .25 + 8) * .7 };
 }
 export const PAYWALL_BACKGROUND = '#FFF5E9';
 const ink = '#492B16';
@@ -40,6 +38,7 @@ export type PaywallPageProps = {
   onClose: () => void; onBack: () => void; onContinue: () => void; onPurchase: () => void;
   onRestore: () => void; onRetry: () => void;
   openingPlans?: boolean; purchasing?: boolean; restoring?: boolean; closing?: boolean; isPaid?: boolean;
+  partnerName?: string | null; // null is known solo; undefined means the relationship is still loading.
   imageComponent?: ComponentType<ImageProps>;
 };
 function Button({ label, onPress, disabled, busy, color = ink, planStyle=false }: { label: string; onPress: () => void; disabled?: boolean; busy?: boolean; color?: string; planStyle?:boolean }) {
@@ -82,7 +81,9 @@ export function BurrowPaywallPage(p: PaywallPageProps) {
       <ScrollView style={s.scroll} removeClippedSubviews={false} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[s.plans, { paddingTop: compact ? 6 : Math.max(0, height * .12 - insets.top - 54), paddingHorizontal: 20 }]}>
         <Art accessibilityLabel="Burrow bunny" source={BUNNY} contentFit="contain" style={{ width: compact ? 66 : Math.min(112, width * .27), height: compact ? 76 : Math.min(132, height * .145), alignSelf: 'center' }}/>
         <Text maxFontSizeMultiplier={1.35} style={[s.title, { fontSize: titleSize, marginTop: compact ? 10 : 12 }]}>Choose your plan</Text>
-        <Text maxFontSizeMultiplier={1.35} style={[s.subtitle,compact&&{marginTop:12,fontSize:13,lineHeight:18}]}>Connect with your partner to share your Plus benefits.</Text>
+        <Text maxFontSizeMultiplier={1.35} style={[s.subtitle,compact&&{marginTop:12,fontSize:13,lineHeight:18}]}>{p.partnerName
+          ? `Share Plus with ${p.partnerName}.`
+          : p.partnerName === null ? 'Connect with your partner to share your Plus benefits.' : 'One subscription covers both of you.'}</Text>
         <View style={[s.offers,compact&&{marginTop:20,gap:12}]}>
           {(['yearly', 'monthly'] as const).map(plan => <Pressable key={plan} accessibilityRole="radio" accessibilityLabel={plan === 'yearly' ? 'Yearly' : 'Monthly'}
             accessibilityState={{ selected: p.plan === plan, disabled }} disabled={disabled} onPress={() => p.onSelectPlan(plan)}
@@ -115,7 +116,7 @@ export function BurrowPaywallPage(p: PaywallPageProps) {
       <ScrollView style={s.scroll} removeClippedSubviews={false} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 12 }}>
         <View style={{ width: benefitHeader.width, height: benefitHeader.visibleHeight, alignSelf: 'center',
           overflow: 'hidden', marginTop: benefitHeader.marginTop }}>
-          <Art accessibilityLabel="Burrow Couple Adventure" source={WORDMARK} contentFit="contain"
+          <Art accessibilityLabel="Burrow Couples" source={WORDMARK} contentFit="contain"
             style={{ width: benefitHeader.width, height: benefitHeader.artHeight, position: 'absolute', left: 0, top: -benefitHeader.cropTop }}/>
         </View>
         <View style={[s.plus, { marginTop: benefitHeader.plusGap }]}><Text maxFontSizeMultiplier={1.2} style={s.plusText}>PLUS</Text></View>

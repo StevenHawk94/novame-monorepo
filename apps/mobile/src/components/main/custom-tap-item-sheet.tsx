@@ -11,7 +11,7 @@ import { haptics } from '@/lib/haptics';
 
 /** Only the approved optional activities. Search filters labels; it never matches a journal to icons. */
 export function CustomTapItemSheet({ question, addedItems = [], onClose, onSave }: {
-  question: TapYourDayQuestion; addedItems?: CustomTapItem[]; onClose: () => void; onSave: (item: CustomTapItem) => void;
+  question?: TapYourDayQuestion; addedItems?: CustomTapItem[]; onClose: () => void; onSave: (item: CustomTapItem) => void;
 }) {
   const insets = useSafeAreaInsets();
   const [search, setSearch] = useState('');
@@ -19,9 +19,9 @@ export function CustomTapItemSheet({ question, addedItems = [], onClose, onSave 
   const [selected, setSelected] = useState<CustomTapItem | null>(null);
   const [error, setError] = useState('');
   const added = new Set(addedItems.map(item => item.itemId));
-  const categories = CUSTOM_TAP_GROUPS.filter(option => option.kind === question.kind);
-  const choices = useMemo(() => TAP_YOUR_DAY_OPTIONAL_CHOICES.filter(item => item.kind === question.kind
-    && (!group || item.group === group) && item.label.toLowerCase().includes(search.trim().toLowerCase())), [question.kind, group, search]);
+  const categories = CUSTOM_TAP_GROUPS.filter(option => !question || option.kind === question.kind);
+  const choices = useMemo(() => TAP_YOUR_DAY_OPTIONAL_CHOICES.filter(item => (!question || item.kind === question.kind)
+    && (!group || item.group === group) && item.label.toLowerCase().includes(search.trim().toLowerCase())), [question, group, search]);
   function save() {
     if (!selected || added.has(selected.itemId)) return;
     try { onSave(selected); void haptics.light(); Keyboard.dismiss(); onClose(); }

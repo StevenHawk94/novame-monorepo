@@ -1,22 +1,24 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
 const {load,hooks,deferred,flush}=require('./lifecycle-test-utils.cjs');
 const jsx=(type,props)=>({type,props}),nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
-function harness({password=false,failSave=false,guest=false}={}){
+function harness({password=false,failSave=false,guest=false,withoutCache=false,readProfile,platform='ios'}={}){
  const h=hooks(),calls=[],alerts=[],profile={id:'me',display_name:'Sam',birthday:'1995-05-12',gender:null,has_password:password};let epoch=1,owner='me';
  const api=load('apps/mobile/src/components/me/account-management-screen.tsx',{
- react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{ActivityIndicator:'Spinner',KeyboardAvoidingView:'Keyboard',Platform:{OS:'ios'},Pressable:'Button',ScrollView:'Scroll',StyleSheet:{create:v=>v},Text:'Text',TextInput:'Input',View:'View'},
+ react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{ActivityIndicator:'Spinner',KeyboardAvoidingView:'Keyboard',Platform:{OS:platform},Pressable:'Button',ScrollView:'Scroll',StyleSheet:{create:v=>v},Text:'Text',TextInput:'Input',View:'View'},
+ '@/components/ui/screen-overlay':{ScreenOverlay:'ProfileOverlay'},
  '@react-native-community/datetimepicker':{default:'DatePicker',__esModule:true},'@expo/vector-icons':{MaterialIcons:'Icon'},'expo-router':{router:{push:p=>calls.push(['push',p]),replace:p=>calls.push(['replace',p]),back:()=>calls.push(['back'])}},
  'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},'@/components/ui/app-dialog':{appAlert:(...args)=>alerts.push(args)},'@/lib/haptics':{haptics:{success(){}}},
  '@/lib/supabase':{supabase:{auth:{getSession:async()=>({data:{session:{user:{email:'sam@example.test'}}}})}}},'@/lib/auth':{signOut:async()=>calls.push(['signout'])},
  '@/lib/session-lifecycle':{sessionEpoch:()=>epoch,sessionUserId:()=>owner},
- '@/lib/account-api':{fetchAccountProfile:async()=>profile,requestAccountReauthentication:async()=>({kind:'success'}),
+ '@/lib/account-api':{fetchAccountProfile:async()=>{await readProfile?.();return profile;},requestAccountReauthentication:async()=>({kind:'success'}),
  updateAccountDetail:async(...args)=>{calls.push(['detail',...args]);return{kind:failSave?'error':'success',message:'failed'};},updateDisplayName:async(...args)=>{calls.push(['name',...args]);return{kind:'success'};},
  updateEmail:async(...args)=>{calls.push(['email',...args]);return{kind:'success'};},updateOwnPassword:async(...args)=>{calls.push(['password',...args]);return{kind:'success'};},
  prepareAccountDeletion:async id=>{calls.push(['prepare-delete',id]);return{kind:'success',challengeId:'session-bound',requiresCode:!guest};},
  deleteAccount:async(...args)=>{calls.push(['delete',...args]);return{kind:'success'};}},
  '@/lib/me-stats':{getCachedMeStats:()=>({displayName:'Sam'}),clearCachedMeStats(){},setCachedMeStats(){},invalidateMeStats(){},fetchMeStats:async()=>{}},
  '@/lib/subscription':{clearCachedSubscription(){}},'@/lib/storage':{storage:{getString:()=>JSON.stringify(profile),set(){}}},'@/shared/storage/keys':{kAccountProfile:{name:'account'}},
- '@/lib/account-profile-local':{cachedAccountProfile:()=>profile,subscribeAccountProfile:()=>()=>{},accountProfileSyncError:()=>'',saveAccountProfile:(fields,base)=>{if(failSave)throw Error('disk failed');calls.push(['local',fields]);return{...base,...fields};}},
+ '@/lib/account-profile-local':{cachedAccountProfile:()=>withoutCache?null:profile,subscribeAccountProfile:()=>()=>{},accountProfileSyncError:()=>'',saveAccountProfile:(fields,base)=>{if(failSave)throw Error('disk failed');calls.push(['local',fields]);return{...base,...fields};}},
  '@/lib/burrow-store':{scheduleBurrowRefresh(){}},'@/lib/onboarding':{getBunnyName:()=>''},
  './account-match-code-card':{AccountMatchCodeCard:'MatchCodeCard'},
  });
@@ -40,6 +42,44 @@ test('local disk failure retains editor and previous details',async()=>{
 test('profile changes close editor immediately without calling server wrappers',async()=>{
  const h=harness();h.render();await flush();h.button('Your name').props.onPress();h.input('Your name','New name');h.button('Save').props.onPress();
  assert.equal(h.button('Save'),undefined);assert.equal(h.calls[0][0],'local');assert.equal(h.calls[0][1].display_name,'New name');h.h.unmount();
+});
+test('profile loads silently and all three personal detail fields open in an overlay',async()=>{
+ const pending=deferred(),h=harness({withoutCache:true,readProfile:()=>pending.promise});
+ const overlay=()=>nodes(h.render()).find(n=>n.type==='ProfileOverlay');
+ assert.equal(h.button('Retry loading details'),undefined);
+ assert.equal(h.button('Your date of birth').props.disabled,true);
+ pending.resolve();await flush();
+ for(const [label,control] of [['Your name','Input'],['Your date of birth','DatePicker'],['Your gender','Button']]){
+  h.button(label).props.onPress();
+  const popup=overlay();
+  assert.ok(popup);
+  assert.ok(nodes(popup).some(n=>n.type===control&&(control!=='Button'||n.props.accessibilityRole==='radio')));
+  assert.equal(nodes(h.render().props.children[0]).some(n=>n.type==='Input'||n.type==='DatePicker'||n.props.accessibilityRole==='radio'),false);
+  h.button('Cancel').props.onPress();
+  assert.equal(overlay(),undefined);
+ }
+ assert.deepEqual(h.calls,[]);h.h.unmount();
+});
+test('Android opens the native date picker once the edit overlay is shown',async()=>{
+ const h=harness({platform:'android'});h.render();await flush();
+ h.button('Your date of birth').props.onPress();
+ const overlay=()=>nodes(h.render()).find(n=>n.type==='ProfileOverlay');
+ assert.equal(nodes(overlay()).some(n=>n.type==='DatePicker'),false);
+ overlay().props.onShow();
+ const picker=nodes(overlay()).find(n=>n.type==='DatePicker');
+ picker.props.onChange({type:'set'},new Date(1999,9,17,12));
+ h.button('Save').props.onPress();
+ assert.equal(overlay(),undefined);
+ assert.equal(h.calls.length,1);
+ assert.equal(h.calls[0][0],'local');
+ assert.equal(h.calls[0][1].birthday,'1999-10-17');
+ h.h.unmount();
+});
+test('Menu keeps Help Center as its single support route',()=>{
+ const source=readFileSync('apps/mobile/app/(main)/(modals)/me.tsx','utf8');
+ assert.match(source,/label="Help Center" onPress=\{\(\) => goTo\('\/\(main\)\/\(modals\)\/support'\)\}/);
+ assert.equal(source.split("'/(main)/(modals)/support'").length-1,1);
+ assert.doesNotMatch(source,/label="Report Bugs"/);
 });
 test('deletion retains two explicit confirmations; old-account confirmation cannot delete a new account',async()=>{
  const h=harness();h.render();await flush();h.button('Delete account').props.onPress();assert.equal(h.calls.length,0);

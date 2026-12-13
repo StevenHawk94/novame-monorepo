@@ -26,6 +26,7 @@ supabase/
 tools/
 /catalog/
 outputs/
+/output/
 .agents/
 .codex/
 

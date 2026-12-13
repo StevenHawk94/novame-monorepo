@@ -52,11 +52,16 @@ test('reference SVG geometry is local, complete, and contains no HTML, external 
  }
  assert.match(JSON.stringify(r.art.leaf),/#77c40c/);assert.match(JSON.stringify(r.art.fertilizer),/#9fb27a/);
 });
-test('5-second foods retain 18 reference bite steps; the final mask hides the whole original canvas',()=>{
+test('both foods match watering at four seconds and retain 18 synchronized bites and particle emissions',()=>{
  for(const kind of ['leaf','carrot']){
-  assert.equal(motion.GARDEN_DURATION[kind],5000);assert.equal(motion.gardenBitePath(kind,0),'');
-  const masks=new Set(Array.from({length:18},(_,i)=>motion.gardenBitePath(kind,(i+1)*5000/18+.01)));assert.equal(masks.size,18);
-  assert.match(motion.gardenBitePath(kind,5000),kind==='leaf'?/H980V980/:/H736V736/);
+  const duration=motion.GARDEN_DURATION[kind];
+  assert.equal(duration,4000);assert.equal(duration,motion.GARDEN_DURATION.water);
+  assert.equal(motion.gardenBitePath(kind,0),'');
+  const masks=new Set(Array.from({length:18},(_,i)=>motion.gardenBitePath(kind,(i+1)*duration/18+.01)));assert.equal(masks.size,18);
+  assert.match(motion.gardenBitePath(kind,duration),kind==='leaf'?/H980V980/:/H736V736/);
+  assert.notEqual(motion.gardenClipPath(kind,duration-1),'M0 0Z');
+  assert.equal(motion.gardenClipPath(kind,duration),'M0 0Z');
+  assert.ok(Math.abs(motion.createGardenParticles(kind).at(-1).born-duration)<.01);
  }
 });
 test('fertilizer and watering retain 150/52 degree pouring poses through 100%, with four-second completion',()=>{
@@ -71,18 +76,28 @@ test('fertilizer and watering retain 150/52 degree pouring poses through 100%, w
  }
  const water=motion.gardenFrame('water',1800,motion.createGardenParticles('water'));assert.ok(water.jets.every(Boolean));assert.ok(water.jetOpacity>0);
 });
-function controller(action,flower){
+function controller(action,arrangement,viewport={width:390,height:844}){
  const h=hooks(),m=motionHarness(h),jsx=(type,props)=>({type,props});let foreground=true,interrupt,finished=0,stops=0;
- const Component=load('apps/mobile/src/components/burrow/garden-care-interaction.tsx',{
+ const {GardenCareInteraction:Component}=load('apps/mobile/src/components/burrow/garden-care-interaction.tsx',{
   react:{...h.react,useId:()=>':test:'},'react/jsx-runtime':{jsx,jsxs:jsx},
   'react-native':{Text:'Text',View:'View',StyleSheet:{create:v=>v}},
-  '@/components/ui/feedback-pressable':{Pressable:'Button'},'@/lib/app-viewport':{useAppViewport:()=>({width:390,height:844})},
+  '@/components/ui/feedback-pressable':{Pressable:'Button'},'@/lib/app-viewport':{useAppViewport:()=>viewport},
+  '@/lib/burrow-art-assets':{burrowArtForItem:item=>item,burrowArtFor:()=>({source:'default-wallpaper'}),HOME_BACKGROUND_FLOOR:{source:'home-floor'}},
+  '@/lib/burrow-home-layout':load('apps/mobile/src/lib/burrow-home-layout.ts'),
+  '../../../assets/burrow-webp/carrot.webp':'carrot-basket',
+  '../../../assets/burrow-webp/lettuce.webp':'lettuce-basket',
+  './burrow-image':{Image:'Image'},
   'react-native-reanimated':{...m.reanimated,useAnimatedReaction:(prepare,react)=>{const previous=h.react.useRef();m.reanimated.useFrameCallback(()=>{const next=prepare();if(next!==previous.current){react(next,previous.current);previous.current=next;}},true);}},'react-native-svg':{__esModule:true,default:'Svg'},
   '@/lib/garden-care-art.json':require('../apps/mobile/src/lib/garden-care-art.json'),'@/lib/garden-care-motion':motion,
   './care-interaction':{useCareHoldFeedback:fn=>{interrupt=fn;return{start(){},stop(){stops++;},canStart:()=>foreground};}},'./care-progress':{CareProgress:'Progress'},
-  './burrow-image':{Image:'Image'},
- }).GardenCareInteraction;
- const render=()=>h.render(()=>Component({action,flower,complete:false,onComplete:()=>finished++}));render();
+  './flower-arrangement-artwork':load('apps/mobile/src/components/burrow/flower-arrangement-artwork.tsx',{
+   'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',StyleSheet:{absoluteFillObject:{}}},
+   './burrow-image':{Image:'Image'},
+  }),
+ });
+ const table={source:'owner-table',width:500,height:300,bounds:[44,0,456,279]};
+ const rug={source:'owner-rug',width:800,height:150,bounds:[43,14,763,139]};
+ const render=()=>h.render(()=>Component({action,arrangement,table,rug,complete:false,onComplete:()=>finished++}));render();
  const button=()=>nodes(render()).find(n=>n.type==='Button');
  return{h,m,render,start:()=>button().props.onPressIn(),stop:()=>button().props.onPressOut(),background:()=>{foreground=false;interrupt();},foreground:()=>{foreground=true;},finished:()=>finished,stops:()=>stops};
 }
@@ -122,12 +137,44 @@ test('approved tool reductions retain the final outlet so all existing landing t
   assert.ok(Math.abs(t.x+o.x*t.scale-190)<1e-10);assert.ok(Math.abs(t.y+o.y*t.scale-205)<1e-10);
  }
 });
-test('watering/fertilizing render the supplied real flower below their tools without changing the food layouts',()=>{
- const flower={source:'current-owner-flower',width:500,height:500,bounds:[74,38,427,500]};
- for(const action of domain.ROOM_CARE_ACTIONS){const c=controller(action,flower),tree=nodes(c.render()),image=tree.find(n=>n.type==='Image');
-  assert.equal(!!image,action==='water'||action==='fertilizer');
-  if(image){assert.equal(image.props.source,flower.source);const f=tree.find(n=>n.props?.testID==='garden-care-flower');assert.ok(f.props.style.top>0);}
+test('watering and fertilizing place the owner’s flower behind the vase below their tools; foods render neither layer',()=>{
+ const flower={source:'current-owner-flower',width:500,height:500,bounds:[72,35,416,434]};
+ const vase={source:'current-owner-vase',width:500,height:500,bounds:[156,289,343,500]};
+ for(const action of domain.ROOM_CARE_ACTIONS){
+  const c=controller(action,{flower,vase}),tree=nodes(c.render());
+  const layer=tree.find(n=>n.type.name==='FlowerArrangementArtwork');
+  const pouring=action==='water'||action==='fertilizer';
+  assert.equal(!!layer,pouring);
+  if(layer){
+   const images=nodes(layer.type(layer.props)).filter(n=>n.type==='Image');
+   assert.deepEqual(images.map(n=>n.props.source),[flower.source,vase.source]);
+   assert.deepEqual(images[0].props.style,images[1].props.style);
+   const f=tree.find(n=>n.props?.testID==='garden-care-flower');
+   assert.ok(f.props.style.top>0);
+  }
   c.h.unmount();
+ }
+});
+test('care uses selected room decor and the action basket at phone and compact sizes',()=>{
+ for(const viewport of [{width:390,height:844},{width:320,height:568},{width:768,height:620}]){
+  for(const action of domain.ROOM_CARE_ACTIONS){
+   const c=controller(action,undefined,viewport),tree=nodes(c.render()),body=viewport.height-140;
+   const byID=(tree,id)=>tree.find(n=>n.props?.testID===id);
+   const furniture=tree.find(n=>n.type.name==='CareFurniture');
+   const scene=nodes(furniture.type(furniture.props));
+   const rug=byID(scene,'garden-care-rug'),table=byID(scene,'garden-care-table');
+   assert.equal(rug.props.source,'owner-rug');
+   assert.equal(table.props.source,'owner-table');
+   assert.ok(scene.indexOf(rug)<scene.indexOf(table));
+   assert.ok(rug.props.style.top+rug.props.style.height<body);
+   const basket=byID(scene,`garden-care-basket-${action}`);
+   assert.equal(basket?.props.source,{carrot:'carrot-basket',leaf:'lettuce-basket'}[action]);
+   if(basket)assert.ok(scene.indexOf(table)<scene.indexOf(basket));
+   const stage=tree.find(n=>n.type==='Button').props.style[1];
+   assert.ok(stage.top>tree.find(n=>n.type==='Progress').props.trackSize.height);
+   assert.ok(stage.left>=0&&stage.left+stage.width<=viewport.width&&stage.top+stage.height<body);
+   c.h.unmount();
+  }
  }
 });
 test('render loop is native, bounded and has no WebView, JS frame timers or unsafe SVG child snapshot path',()=>{

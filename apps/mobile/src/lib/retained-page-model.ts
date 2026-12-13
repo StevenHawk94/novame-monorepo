@@ -6,7 +6,7 @@ const fields: Record<RetainedPage, readonly (keyof MajorUpdateBootstrap)[]> = {
     'dailyPlusBonus','affectionInbox','affectionInboxGroups','affectionUsage','memoryEntries','gifts','giftCatalog','partnerGiftItemIds','pendingGiftItemIds','musicTrackId','roomCare'],
   burrow: ['friendVisit','friendVisitsVersion','friends','discoveries','friendContent','adventureCollection','unread','activeAdventure','moments','roomPhotos','catalog','pairAccessVerified'],
   quests: ['quests','specialQuests','activeAdventure','dailyAdventureUsed','readyRecordId','inventory','catalog','wallet','roomCare','economicTimezone'],
-  shop: ['catalog','catalogComplete','inventory','loadouts','roomPhotos','adventureCollection','wallet','activeAdventure','partnerAdventure','gifts','giftCatalog','partnerGiftItemIds','pendingGiftItemIds','photoUsage','dollChangeUsed','dollPhotoChangesUsed','dollPhotoChangeTargetsUsed'],
+  shop: ['catalog','catalogComplete','limitedShopEvents','inventory','loadouts','roomPhotos','adventureCollection','wallet','activeAdventure','partnerAdventure','gifts','giftCatalog','partnerGiftItemIds','pendingGiftItemIds','photoUsage','dollChangeUsed','dollPhotoChangesUsed','dollPhotoChangeTargetsUsed'],
   moments: ['moments','catalog','pairAccessVerified'],
   collection: ['catalog','catalogComplete','inventory','gifts','giftCatalog','partnerGiftItemIds','pendingGiftItemIds','loadouts','roomPhotos','adventureCollection','wallet','activeAdventure','partnerAdventure','photoUsage','dollChangeUsed','dollPhotoChangesUsed','dollPhotoChangeTargetsUsed'],
   affection: ['affectionInbox','affectionInboxGroups','affectionUsage','lastAffectionAt','unread'],

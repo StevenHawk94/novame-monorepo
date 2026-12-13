@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { verifyAppleTransaction,currentAppleTransaction } from './apple-store-state.mjs'
+import { verifyAppleTransaction,currentAppleTransaction,requireSandboxStoreEnvironment } from './apple-store-state.mjs'
 import { GoogleAuth } from 'google-auth-library'
 
 export const COIN_PRODUCTS = Object.freeze({'burrow.coin.200':200,'burrow.coin.400':400,'burrow.coin.1000':1000})
@@ -39,6 +39,7 @@ export function googleCoin(data, token, expectedUser, productId) {
     p_refunded:state === 'CANCELLED' ? quantity : quantity-refundable,p_signed_at:new Date().toISOString()}
 }
 export async function applyCoin(supabase, args, webhook = false, googleFinish = null) {
+  requireSandboxStoreEnvironment(args.p_environment)
   const allowSandboxRoom = args.p_environment === 'sandbox'
   const fields={...args,p_allow_sandbox_room:allowSandboxRoom}
   const {data,error} = googleFinish ? await supabase.rpc('credit_google_coin_v3',{

@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { ScreenOverlay } from '@/components/ui/screen-overlay';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { usePreventRemove } from '@react-navigation/native';
@@ -18,12 +20,13 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
 }){
  const {width}=useWindowDimensions(),insets=useSafeAreaInsets();
  const [chosen,setChosen]=useState<string|null>(null);
+ const [helpOpen,setHelpOpen]=useState(false);
  const [saving,setSaving]=useState(false),[confirmed,setConfirmed]=useState(false),[error,setError]=useState('');
  const alive=useRef(true),locked=useRef(false);
  const scope=`${ownerId}:${data.partner?.id??''}:${data.pairVersion??''}`,scopeRef=useRef(scope);scopeRef.current=scope;
  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
  useEffect(()=>{setChosen(null);setConfirmed(false);setError('');locked.current=false;setSaving(false);},[scope]);
- usePageBackGesture(!saving);
+ usePageBackGesture(!saving&&!helpOpen);
  usePreventRemove(saving,()=>{});
  const model=useMemo(()=>giftCollectionModel(data,ownerId),[data.catalog,data.inventory,data.friends,ownerId]);
  const group=model.categories.find(row=>row.name===category);
@@ -44,6 +47,9 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
  }
  return <View style={[s.root,embedded&&{backgroundColor:'transparent'}]}>
    {!embedded&&<BurrowBackButton accessibilityLabel={group?'Back to gift categories':'Back to Home'} disabled={saving} onPress={back} style={[s.back,{top:insets.top+8}]}/>}
+   {!embedded&&!category&&<Pressable accessibilityRole="button" accessibilityLabel="How to collect gifts" onPress={()=>setHelpOpen(true)} style={[s.helpButton,{top:insets.top+8}]}>
+     <Feather name="help-circle" size={21} color="#FFF4E3"/>
+   </Pressable>}
    <View style={[s.paper,{width:cardWidth,marginTop:embedded?0:insets.top+64,marginBottom:embedded?0:Math.max(insets.bottom,16)},embedded&&{paddingTop:4,backgroundColor:'transparent'}]}>
     {!embedded&&<View pointerEvents="none" style={s.tape}><Svg width="100%" height="100%" viewBox="0 0 130 52"><Path d="M7 0H123L130 5V8L125 13L130 18L125 23L130 28L125 33L130 38L125 43L130 48L125 52H5L0 47L5 42L0 37L5 32L0 27L5 22L0 17L5 12L0 7Z" fill="#CD805D"/></Svg></View>}
     {(!embedded||group)&&<View style={s.heading}><Text accessibilityRole="header" maxFontSizeMultiplier={1.25} style={s.title}>{group?.name??'Gifts from Burrow Friends'}</Text>
@@ -68,6 +74,16 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
       <Pressable accessibilityRole="button" accessibilityLabel="Replace" disabled={saving||confirmed} onPress={()=>void place()} style={[s.place,{flex:1,backgroundColor:'#FFC547'},saving&&{opacity:.7}]}>{saving?<ActivityIndicator color="#653721"/>:<Text maxFontSizeMultiplier={1.2} style={[s.placeText,{color:'#251307'}]}>Replace</Text>}</Pressable>
     </View>}
    </View>
+   {helpOpen&&<ScreenOverlay visible transparent onRequestClose={()=>setHelpOpen(false)}>
+     <View style={s.helpScrim}>
+       <ScrollView style={s.helpCard} bounces={false} contentContainerStyle={s.helpContent}>
+         <Image source={require('../../../assets/burrow-webp/surprise-room/how.webp')} contentFit="contain" style={s.helpIcon}/>
+         <Text accessibilityRole="header" style={s.helpTitle}>How to collect gifts from burrow friends?</Text>
+         <Text style={s.helpBody}>Recap your day and send your bunny on a treasure hunt. When your bunny returns, you’ll meet friends in the burrow and receive gifts from them.</Text>
+         <Pressable accessibilityRole="button" accessibilityLabel="OK" style={s.done} onPress={()=>setHelpOpen(false)}><Text style={s.placeText}>OK</Text></Pressable>
+       </ScrollView>
+     </View>
+   </ScreenOverlay>}
    {confirmed&&<View style={s.scrim} accessibilityViewIsModal><View style={s.dialog}>
     <Text accessibilityRole="alert" style={s.message}>You’ve updated the gift on display{`\n`}in your room.</Text>
     <Pressable accessibilityRole="button" accessibilityLabel="Done" onPress={onClose} style={s.done}><Text style={s.placeText}>Done</Text></Pressable>
@@ -75,6 +91,12 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
   </View>;
 }
 const s=StyleSheet.create({
+ helpButton:{position:'absolute',right:18,zIndex:2,width:44,height:44,alignItems:'center',justifyContent:'center'},
+ helpScrim:{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(0,0,0,0.72)',padding:16},
+ helpCard:{width:'100%',maxWidth:380,maxHeight:'85%',flexGrow:0,borderRadius:18,backgroundColor:'#FFF8EE'},
+ helpContent:{padding:20,paddingTop:30},helpIcon:{alignSelf:'center',width:40,height:40},
+ helpTitle:{marginTop:12,fontSize:20,lineHeight:26,fontWeight:'800',textAlign:'center',color:'#17110D'},
+ helpBody:{marginTop:22,marginBottom:40,fontSize:17,lineHeight:22,textAlign:'center',color:'#17110D'},
  root:{flex:1,backgroundColor:'#874727',alignItems:'center'},back:{position:'absolute',left:18,zIndex:2},
  paper:{flex:1,backgroundColor:'#FFF4DA',borderRadius:24,paddingHorizontal:14,paddingTop:43,paddingBottom:16},tape:{position:'absolute',width:130,height:51,top:-28,alignSelf:'center',zIndex:1},heading:{alignItems:'center',paddingBottom:22,paddingHorizontal:4,minHeight:48},title:{fontSize:18,lineHeight:25,fontWeight:'800',color:'#110F0C',textAlign:'center'},subtitle:{fontSize:16,lineHeight:23,color:'#110F0C',textAlign:'center',marginTop:2},
  grid:{paddingBottom:12,rowGap:18},row:{gap:12},tile:{backgroundColor:'#EFDCC6',borderRadius:16,alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'transparent',overflow:'hidden'},selected:{borderColor:'#613B27',backgroundColor:'#FFF0C9'},question:{color:'#CEB69D',fontWeight:'700',textAlign:'center'},label:{fontSize:12,lineHeight:17,textAlign:'center',color:'#352112',marginTop:3,minHeight:17},foundLabel:{fontWeight:'700'},count:{fontSize:11,lineHeight:16,textAlign:'center',color:'#9B8267'},check:{position:'absolute',right:5,top:5,width:23,height:23,borderRadius:12,backgroundColor:'#603A25',alignItems:'center',justifyContent:'center'},checkText:{fontSize:16,color:'#FFFFFF',fontWeight:'800'},

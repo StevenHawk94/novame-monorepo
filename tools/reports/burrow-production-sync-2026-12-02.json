@@ -1,0 +1,176 @@
+{
+  "date": "2026-12-02",
+  "scope": "Current mobile release dependencies, production Vercel API/Admin and Supabase. No App Store binary or OTA.",
+  "environments": {
+    "production": "qleeohkhbrdvznbwgqad",
+    "qa": "gutuvsmuyxspgeaqgajh"
+  },
+  "deployment": {
+    "api": {
+      "project": "novame-monorepo-api",
+      "domain": "api.soulsayit.com",
+      "previous": "dpl_9AqoTxdR2UzGZv16aEHbCymeLS73",
+      "deployed": "dpl_6Z6rgYmhLPjZd9Xc3KBKE4w1RqLu",
+      "verified_source_files": 324,
+      "new_files": 8,
+      "modified_files": 27,
+      "source_manifest_sha256": "c70689dd18f4e1d9cbb25c4dc0d93f975ce4366794134af615fa59fc9201b6db",
+      "verified_crons": 12
+    },
+    "admin": {
+      "project": "novame-monorepo-admin",
+      "domain": "novame-monorepo-admin.vercel.app",
+      "previous": "dpl_Ef9bX5riqLvzGBgzedziQF6pdqKT",
+      "deployed": "dpl_8SVWtMgGGA6Bo1zDfdPgodgNAe2N",
+      "verified_source_files": 1299,
+      "new_files": 129,
+      "modified_files": 13,
+      "source_manifest_sha256": "faafc075f57ba53674e85758c77b8196eabbccfdcd51d8de7d4e028e849e0739"
+    }
+  },
+  "registered_migrations": [
+    {
+      "name": "subscription_recovery_lanes",
+      "sha": "62c0888f46b16d99a1509a854412f3ebdca2925d6adffdfa809b9392cdc9e9f2",
+      "version": "20261119000338"
+    },
+    {
+      "name": "flower_vase_shop_contract",
+      "sha": "4ea5e21aec16d301ee7b5f6e3d6f8639c576e7b5822478efeb138df435e4f7cc",
+      "version": "20261123000345"
+    },
+    {
+      "name": "flower_vase_shop_catalog",
+      "sha": "01f9623f68d55343f93badfa9672ccb052827cb0780c123231c7e73daef6c9d4",
+      "version": "20261123000346"
+    },
+    {
+      "name": "activate_flower_vase_shop",
+      "sha": "e915b82727d1e8b9af113241994d6b72aab18e085d67aefcc18765307deea68a",
+      "version": "20261123000347"
+    },
+    {
+      "name": "adventure_vase_treasure",
+      "sha": "931c46dc26619db4f22bc88e0ae63867a2fef8fd26c0206d09ffd6954a75d322",
+      "version": "20261123000348"
+    },
+    {
+      "name": "emotion_jar",
+      "sha": "dac71ee7a0313fae3538c22ce73ffb14e057cffc38c7c8648d18a55134bdaa58",
+      "version": "20261124000349"
+    },
+    {
+      "name": "limited_shop",
+      "sha": "d7d13868ba691989eedbcceda1c26f3fecea31593f0b861a3dfe7715211dd0a7",
+      "version": "20261124000350"
+    },
+    {
+      "name": "holiday_limited_two_collections",
+      "sha": "79e1cb86403d7dbb66ab0674d111c118ae393a94d4aa12b6effe5bc6a77421b6",
+      "version": "20261124000351"
+    },
+    {
+      "name": "holiday_furniture_titles",
+      "sha": "7b6e751fdcdd5c454c6cd707d5363c6d1a897919d679a03555e804d5f4986e2e",
+      "version": "20261125000352"
+    },
+    {
+      "name": "holiday_furniture_short_titles",
+      "sha": "ccb2bd6654683cc19d21d3f7c960b7a698ba9e21b1600fce403fddfbb8441673",
+      "version": "20261125000353"
+    },
+    {
+      "name": "window_frame_refresh",
+      "sha": "60984081e216122bb7ee7ee566d4f51923d1a56e4643bfdfe337b6867fd3b9ee",
+      "version": "20261125000354"
+    },
+    {
+      "name": "holiday_art_and_light_strings",
+      "sha": "67a1375838a576423d5d0a45aee0eb2d4f46b741927a2eabb757a22b2278134a",
+      "version": "20261125000355"
+    },
+    {
+      "name": "adventure_journal_photos",
+      "sha": "daca246dad03ae6d0ce53b680ea9b94d0efc5ef9d174c535fa843c883e3214f7",
+      "version": "20261126000356"
+    },
+    {
+      "name": "emotion_jar_styles",
+      "sha": "132110319ec007d1cb087980eaa48b566cab496de28883369d1cc86093d6a13d",
+      "version": "20261126000357"
+    },
+    {
+      "name": "date_ideas_tracks",
+      "sha": "5473e3d8baedf0fe2e3f9ed65f2bce7a8a5577a6c8e74ae9b6e4241c4c2fe386",
+      "version": "20261126000358"
+    },
+    {
+      "name": "restore_recap_items",
+      "sha": "9a62e0d0d295daf2b82565cfc8464258868401caabfdb7f78da810aa4912fdbb",
+      "version": "20261201000362"
+    },
+    {
+      "name": "cocoa_starter_radio",
+      "sha": "daf78ca9b783575d4fd301f556ef04d2746a5888cb98694aa7eb7ea8696e6ac1",
+      "version": "20261201000363"
+    },
+    {
+      "name": "doodle_invitations",
+      "sha": "85638fd08399587f2b8424a0cf2fa9836e302bc74b456c01f60088c658538130",
+      "version": "20261201000366"
+    }
+  ],
+  "product_checks": {
+    "active_standard_vases": 15,
+    "avatar_bucket": true,
+    "product_checks": {
+      "active_vases": 18,
+      "backgrounds": 66,
+      "cross_page_join": true,
+      "db": "postgres",
+      "frames": 31,
+      "journal_photo_objects": true,
+      "moods": true,
+      "radio": [
+        {
+          "id": "burrow_art_music_players_03",
+          "plus": false,
+          "price": 0,
+          "starter": "true"
+        },
+        {
+          "id": "placeholder_music_players_01",
+          "plus": true,
+          "price": 120,
+          "starter": "false"
+        }
+      ],
+      "recap_expected": 386,
+      "recap_present": 386,
+      "shop_events": true,
+      "store_recovery_v2": true
+    },
+    "qa_touch_override": false,
+    "shop_event_count": 1,
+    "touch_qa_override_code": false
+  },
+  "verification": {
+    "rollback_rehearsal": [
+      "All 18 source migrations and all 25 Shop capability sets",
+      "Existing Gift classifications, prices and Plus settings preserved across migrations. Admin edits and paired bootstrap exercised inside rollback.",
+      "Exact list of 15 standard vase offers staged until both production domains were verified, then activated."
+    ],
+    "live": [
+      "Production API custom domain and Vercel alias point to the same verified deployment",
+      "Production Admin login redirect, production Supabase public client origin, and frame/background/template asset bytes",
+      "Protected Doodle invitation, Mood, Journal photo, Studio, Admin event and Admin pricing endpoints reject anonymous requests",
+      "Verified 4 required Apple production configuration keys are present. No charge or real subscription transaction initiated.",
+      "Latest repository hashes match every file in the two deployed source manifests."
+    ],
+    "historical_ledger": {
+      "older_local_files_without_a_production_history_row": 100,
+      "note": "Historic ledger gaps were not replayed or marked as applied based only on filenames."
+    },
+    "preexisting_admin_exception": "The legacy Admin /api/admin/questions handler references a missing public.questions table. The handler matches the prior production version and no current mobile or Admin caller was found. No schema was invented for it."
+  }
+}

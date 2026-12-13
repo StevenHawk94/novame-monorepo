@@ -4,12 +4,13 @@ const jsx=(type,props)=>({type,props});
 const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
 const draft={draftId:'draft',reflectId:'record',userId:'me',matchedItems:[{itemId:'laundry',label:'Doing Laundry'}]};
 function jobsHarness({stored=new Map(),failStorage=false,hint,bunnySync=async()=>{}}={}) {
-  const time=clock(),requests={prepare:[],finish:[],start:[]},calls=[],projections=[],holds=[],clears=[],staged=[],released=[],cancelled=[],questFacts=[];
+  const time=clock(),requests={prepare:[],finish:[],start:[]},calls=[],plans=[],projections=[],holds=[],clears=[],staged=[],released=[],cancelled=[],questFacts=[];
   let owner='me',epoch=1,identity,active=true,count=0;
   let snap={receivedAt:10000,data:{profile:{id:'me'},partner:{id:'partner'},pairVersion:'p1',localDate:'2026-10-12',serverNow:'2026-10-12T00:00:00Z',
     adventureTeam:{userId:'me',partnerId:'partner',pairVersion:'p1',adventureId:null,team:null,joinable:null,nudgeAvailable:false}}};
   const api=load('apps/mobile/src/lib/adventure-journal-jobs.ts',{
-    './adventure-team-prefetch':{preparedAdventureTeam:()=>hint},
+    './moments-archive':{archiveMoments:(scope,rows)=>stored.set('archive:'+scope,JSON.stringify(rows))},
+    './adventure-team-prefetch':{preparedAdventureTeam:()=>hint,prefetchAdventureTeam:async refresh=>calls.push(['prefetch',refresh])},
     './bunny-identity':{syncPendingBunnySelection:bunnySync},
     './quest-progress-store':{captureQuestFact:questId=>({questId,scope:'me:partner:p1',day:'2026-10-12'}),
       questProgress:{fact:(id,intent,status)=>questFacts.push({id,intent,status})}},
@@ -22,13 +23,14 @@ function jobsHarness({stored=new Map(),failStorage=false,hint,bunnySync=async()=
     './reflect-api':{prepareReflect:input=>{calls.push(['prepare',input]);const d=deferred();requests.prepare.push(d);return d.promise;},
       finalizeReflect:(d,memories,presentation)=>{calls.push(['finish',d,memories,presentation]);const p=deferred();requests.finish.push(p);return p.promise;}},
     './reflect-settlement-outbox':{holdReflectSettlement:id=>holds.push(['hold',id]),releaseReflectSettlement:id=>holds.push(['release',id])},
-    './app-major-update-api':{startAdventure:(id,key)=>{calls.push(['start',id,key]);const d=deferred();requests.start.push(d);return d.promise;}},
-    './burrow-store':{burrowClock:()=>time.globals.Date.now(),getBurrowSnapshot:()=>snap,cacheAdventureDisplay:display=>calls.push(['display',display]),
+    './app-major-update-api':{startAdventure:(id,key,plan,confirmed)=>{calls.push(['start',id,key]);plans.push({plan,confirmed});const d=deferred();requests.start.push(d);return d.promise;},
+      fetchAdventureDisplay:async id=>{calls.push(['fetch-display',id]);return {adventurePlan:{version:'frozen'}};}},
+    './burrow-store':{burrowClock:()=>time.globals.Date.now(),burrowErrorMessage:code=>code,getBurrowSnapshot:()=>snap,cacheAdventureDisplay:display=>calls.push(['display',display]),
       projectAdventureJournalLocally:p=>projections.push(p),refreshBurrowAfterCurrent:async()=>calls.push(['refresh'])},
     './burrow-text-drafts':{removeBurrowTextDraft:(...args)=>clears.push(args)},
   },time.globals);
   const queue=()=>api.queueAdventureJournal({promptId:9,mode:'typing',body:'Kept day',idempotencyKey:'save-key',shareToPartner:false},{scope:'me:journal',target:'today',key:'draft-key'});
-  return {api,time,requests,calls,stored,projections,holds,clears,staged,released,cancelled,questFacts,queue,
+  return {api,time,requests,calls,plans,stored,projections,holds,clears,staged,released,cancelled,questFacts,queue,
     background:()=>{active=false;api.pauseAdventureJournalJobs();},
     foreground:()=>{active=true;return api.resumeAdventureJournalJobs();},
     account:()=>{owner='other';epoch++;snap={...snap,data:{...snap.data,profile:{id:owner}}};identity();},
@@ -55,6 +57,34 @@ test('prefetched partner trip paints Couple before prepare/finalize/Start replie
  assert.equal(h.projections.at(-1).adventureId,'mine');
  assert.equal(h.projections.at(-1).coordination,coordination);
  assert.equal(h.api.readAdventureJournalJob(id).receipt.adventureCoordination,undefined,'live eligibility is not persisted as part of the Start intent');
+ h.background();
+});
+test('the fallback Solo intent projects immediately and preserves the same key and clock on retry',()=>{
+ const now=Date.parse('2026-10-12T02:00:00Z');
+ const h=jobsHarness({hint:{now,state:{userId:'me',partnerId:'partner',pairVersion:'p1'}}});
+ const id=h.queue();h.api.requestAdventureJournalStart(id,{joinTarget:null});
+ const first=h.api.readAdventureJournalJob(id);
+ assert.equal(first.startPlan.joinTarget,null);assert.equal(h.projections.at(-1).team,undefined);
+ assert.equal(h.projections.at(-1).startedAt,first.startedAt);
+ assert.equal(Date.parse(first.previewEndsAt)-now,6*3600000);
+ h.time.advance(5000);h.api.requestAdventureJournalStart(id,{joinTarget:null});
+ const retry=h.api.readAdventureJournalJob(id);
+ assert.equal(retry.startKey,first.startKey);assert.equal(retry.localStartedAt,first.localStartedAt);
+ assert.equal(retry.previewEndsAt,first.previewEndsAt);h.background();
+});
+test('confirmed Start projects its deadline and team before fetching the frozen reward display',async()=>{
+ const h=jobsHarness(),id=h.queue();h.api.requestAdventureJournalStart(id,{joinTarget:null});
+ assert.ok(!h.calls.some(c=>c[0]==='prefetch'),'Start never refreshes a cached decision');
+ h.requests.prepare[0].resolve({ok:true,draft});await flush();
+ h.requests.finish[0].resolve({ok:true,snapshot:{reflectId:'record'}});await flush();
+ const startedAt='2026-10-12T00:00:10Z',endsAt='2026-10-12T06:00:10Z',team={id:'party'};
+ h.requests.start[0].resolve({adventureId:'trip',startedAt,endsAt,team});await flush();
+ assert.equal(h.projections.at(-1).startedAt,startedAt);
+ assert.equal(h.projections.at(-1).endsAt,endsAt);
+ assert.equal(h.projections.at(-1).team,team);
+ assert.equal(h.projections.at(-1).coordination,undefined);
+ assert.equal(JSON.parse(h.stored.get('jobs'))[0].receipt.team.id,'party');
+ assert.ok(h.calls.some(c=>c[0]==='fetch-display'&&c[1]==='trip'));
  h.background();
 });
 test('Save acknowledges durable local input instantly; early Start is ordered prepare→finalize→start, not a UI wait',async()=>{
@@ -164,15 +194,15 @@ test('semantic failures retain a retryable local receipt without an unbounded re
 });
 test('returning to a server-confirmed saved day also starts locally and uses the durable worker',async()=>{
   const h=jobsHarness();h.snapshot({readyRecordId:'server-record'});
-  assert.equal(h.api.startPendingAdventureJournal('server-record'),true);
+  assert.equal(h.api.startPendingAdventureJournal('server-record',{joinTarget:null}),true);
   assert.ok(h.projections.at(-1).startedAt);assert.equal(h.requests.prepare.length,0);
   await flush();
   assert.deepEqual(h.calls.find(c=>c[0]==='start').slice(1),['server-record','key-2']);h.background();
 });
-test('logged screen/confetti paint before any network receipt; Start synchronously routes with one native fade',()=>{
+test('logged screen/confetti paint before any network receipt; Start waits for the shared presentation gate',()=>{
   const h=hooks(),starts=[],routes=[],rewards=[];
   const {AdventureRecordCompletion,AdventureReady}=load('apps/mobile/src/components/burrow/adventure-record-completion.tsx',{
-    '@react-navigation/native':{usePreventRemove(){},useFocusEffect(){}},
+    '@react-navigation/native':{usePreventRemove(){},useFocusEffect(){},useIsFocused:()=>true},
     '@/lib/page-edge-gesture':load('apps/mobile/src/lib/page-edge-gesture.ts'),
     './adventure-reveal':{AdventureReveal:'Reveal'},
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Button',ScrollView:'Scroll',StyleSheet:{create:x=>x,absoluteFill:{}}},
@@ -180,6 +210,7 @@ test('logged screen/confetti paint before any network receipt; Start synchronous
     '@/lib/adventure-navigation':load('apps/mobile/src/lib/adventure-navigation.ts'),
     'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},
     '@/lib/adventure-journal-jobs':{useAdventureJournalJob:()=>({id:'job'}),presentAdventureJournalReward:id=>rewards.push(id),requestAdventureJournalStart:id=>{starts.push(id);return true;},retryAdventureJournalJob(){}},
+    '@/lib/use-adventure-start-presentation':{useAdventureStartPresentation:()=>({enter:false,start:commit=>commit()})},
     '@/lib/burrow-onboarding-design':{ONBOARDING_ART:{}},'@/lib/burrow-art-assets':{BURROW_BACKGROUNDS:{}},
     '@/components/main/reflect-celebration':{ReflectCelebration:'Confetti'},'./burrow-back-button':{BurrowBackButton:'Back'},
   });
@@ -188,9 +219,9 @@ test('logged screen/confetti paint before any network receipt; Start synchronous
   const ready=nodes(tree).find(n=>n.type===AdventureReady);assert.ok(ready);
   assert.deepEqual(rewards,[]);ready.props.onLoggedVisible();assert.deepEqual(rewards,['job']);
   assert.equal(nodes(tree).find(n=>n.type==='Confetti').props.onComplete,undefined,'confetti never owns reward release');
-  ready.props.onStart();ready.props.onStart();
+  ready.props.onStart();
   h.render(()=>AdventureRecordCompletion({jobId:'job'}));
-  assert.deepEqual(starts,['job']);assert.equal(routes.length,1);assert.equal(routes[0].params.adventureFade,'1');
+  assert.deepEqual(starts,['job']);assert.equal(routes.length,0);
   assert.ok(!nodes(tree).some(n=>n.type==='Spinner'));h.unmount();
 });
 test('Save UI has no network gate for Adventure; deprecated Save Journal/Saving screens are absent',()=>{
@@ -198,7 +229,9 @@ test('Save UI has no network gate for Adventure; deprecated Save Journal/Saving 
   const write=fs.readFileSync('apps/mobile/src/components/burrow/adventure-journal-screen.tsx','utf8');
   assert.doesNotMatch(tap,/Save Journal/);assert.match(tap,/queueAdventureJournal/);assert.match(tap,/<AdventureRecordCompletion jobId=\{journalJobId\}/);
   assert.doesNotMatch(write,/ActivityIndicator|await prepareReflect|Saving your day/);assert.match(write,/<AdventureRecordCompletion jobId=\{jobId\}/);
-  assert.doesNotMatch(fs.readFileSync('apps/mobile/src/components/burrow/adventure-record-completion.tsx','utf8'),/ActivityIndicator|Saving your day/);
+  const ready=fs.readFileSync('apps/mobile/src/components/burrow/adventure-record-completion.tsx','utf8');
+  assert.doesNotMatch(ready,/Saving your day|Preparing your adventure|Retry Start/);
+  assert.match(ready,/waiting&&<ActivityIndicator/);
 });
 test('due arrival continues its silent settlement after switching from ongoing to its frozen treasure, never navigates offscreen',async()=>{
   const h=hooks(),time=clock(),work=deferred(),calls=[];
@@ -224,4 +257,18 @@ test('an outstanding character selection synchronizes in the durable worker with
  h.requests.prepare[0].resolve({ok:true,draft});await flush();h.requests.finish[0].resolve({ok:true,snapshot:{reflectId:'record'}});await flush();
  assert.equal(h.requests.start.length,0);assert.ok(h.projections.at(-1).startedAt);
  pending.resolve();await flush();assert.equal(h.requests.start.length,1);h.background();
+});
+
+test('a planned request replays the same target after an older API rejects the unknown action',async()=>{
+ const h=jobsHarness(),id=h.queue();h.api.requestAdventureJournalStart(id,{joinTarget:null});
+ h.requests.prepare[0].resolve({ok:true,draft});await flush();
+ h.requests.finish[0].resolve({ok:true,snapshot:{reflectId:'record'}});await flush();
+ const first=h.api.readAdventureJournalJob(id);
+ assert.equal(h.plans[0].plan.joinTarget,null);
+ h.requests.start[0].reject({body:{error:'invalid_action'}});await flush();
+ assert.equal(h.api.readAdventureJournalJob(id).blocked,false);
+ h.time.advance(2000);await flush();
+ assert.equal(h.requests.start.length,2);assert.equal(h.plans[1].plan.joinTarget,null);
+ assert.equal(h.api.readAdventureJournalJob(id).startKey,first.startKey);
+ h.background();
 });

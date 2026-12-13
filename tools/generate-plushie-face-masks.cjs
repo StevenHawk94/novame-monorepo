@@ -5,6 +5,44 @@ const {load}=require('./lifecycle-test-utils.cjs');
 const root=path.resolve(__dirname,'..'),source=path.join(root,'apps/mobile/src/lib/burrow-art-assets.ts');
 const sharp=createRequire(createRequire(path.join(root,'apps/api/package.json')).resolve('next/package.json'))('sharp');
 const target=path.join(root,'apps/mobile/src/lib/generated/plushie-face-masks.json');
+/** Trace the actual exterior of the opening; stroking the existing compact
+ * rectangle fill would draw seams through the middle of the portrait. */
+function featherPath(face,width,height,[left,top,right,bottom]){
+ const stride=width+1, edges=new Map();
+ const add=(a,b)=>{const next=edges.get(a)??[];next.push(b);edges.set(a,next);};
+ for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+  const p=y*width+x;if(!face[p])continue;
+  const v=y*stride+x;
+  if(!y||!face[p-width])add(v,v+1);
+  if(x===width-1||!face[p+1])add(v+1,v+stride+1);
+  if(y===height-1||!face[p+width])add(v+stride+1,v+stride);
+  if(!x||!face[p-1])add(v+stride,v);
+ }
+ let outline='',largest=0;
+ while(edges.size){
+  const start=edges.keys().next().value,points=[start];
+  let at=start;
+  do{
+   const next=edges.get(at);if(!next?.length)throw Error('Plushie face outline is open');
+   const to=next.pop();if(!next.length)edges.delete(at);
+   points.push(to);at=to;
+  }while(at!==start);
+  let area=0;
+  for(let i=1;i<points.length;i++){
+   const a=points[i-1],b=points[i];
+   area+=(a%stride)*Math.floor(b/stride)-(b%stride)*Math.floor(a/stride);
+  }
+  if(Math.abs(area)<=largest)continue;
+  largest=Math.abs(area);
+  const move=v=>`${v%stride-left} ${Math.floor(v/stride)-top}`;
+  let path=`M${move(start)}`;
+  for(let i=1;i<points.length-1;i++){
+   if(points[i]-points[i-1]!==points[i+1]-points[i])path+=`L${move(points[i])}`;
+  }
+  outline=path+'z';
+ }
+ return outline;
+}
 function faceMask(data,width,height,bounds){
  const [l,t,r,b]=bounds,seed=Math.floor((t+b)/2)*width+Math.floor((l+r)/2),face=new Uint8Array(width*height),queue=[seed];
  if(data[seed*4+3]>=16)throw Error('Face center is not transparent');face[seed]=1;
@@ -50,7 +88,8 @@ async function generate(){
   }
   const shape=faceMask(data,info.width,info.height,paintBounds);
   result[toy.name]={sourceSha256:crypto.createHash('sha256').update(bytes).digest('hex'),canvas:[toy.width,toy.height],bounds:toy.photoBounds,
-   ...(paintBounds.some((v,i)=>v!==toy.photoBounds[i])?{paintBounds}:{}),width:shape.width,height:shape.height,path:shape.path,edgePath:shape.edgePath};
+   ...(paintBounds.some((v,i)=>v!==toy.photoBounds[i])?{paintBounds}:{}),width:shape.width,height:shape.height,path:shape.path,edgePath:shape.edgePath,
+   featherPath:featherPath(shape.face,info.width,info.height,paintBounds)};
  }
  return JSON.stringify(result,null,2)+'\n';
 }

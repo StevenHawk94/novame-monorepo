@@ -1,14 +1,26 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import { supabase } from './supabase';
 import { fetchSubscriptionTier } from './subscription';
+import { sessionEpoch, sessionUserId } from './session-lifecycle';
 
 let channel: RealtimeChannel | null = null;
 let activeUserId: string | null = null;
 let generation = 0;
 
-async function reconcile(userId: string): Promise<void> {
+async function reconcile(userId: string, changed = false): Promise<void> {
+  const epoch = sessionEpoch();
   try {
-    await fetchSubscriptionTier(userId, { force: true });
+    const confirmed = await fetchSubscriptionTier(userId, { force: true });
+    if (epoch !== sessionEpoch() || sessionUserId() !== userId) return;
+    // Menu and feature quotas use the paired bootstrap. A broadcast is only
+    // a hint to re-read it, never a grant. Even a same-tier event can race
+    // a user-sync request that started before the partner's purchase.
+    const room = require('./burrow-store') as typeof import('./burrow-store');
+    const { data, pairInvalidated } = room.getBurrowSnapshot();
+    if (pairInvalidated || data?.profile.id !== userId) return;
+    if (changed || data.hasPlus !== (confirmed.tier === 'plus')) {
+      await room.refreshBurrowAfterCurrent({ silent: true, after: room.burrowClock() });
+    }
   } catch (error) {
     // Never downgrade on transport failure. The last confirmed cache remains
     // active and the next foreground/realtime event retries reconciliation.
@@ -41,7 +53,7 @@ export async function startSubscriptionRealtime(userId: string): Promise<void> {
     channel = supabase
       .channel(`entitlement:${userId}`, { config: { private: true } })
       .on('broadcast', { event: 'entitlement_changed' }, () => {
-        void reconcile(userId);
+        if (myGeneration === generation) void reconcile(userId, true);
       })
       .subscribe((status) => {
         if (status === 'SUBSCRIBED') void reconcile(userId);

@@ -1,12 +1,14 @@
+import { questStageTarget } from '@novame/domain';
 import type { MajorUpdateBootstrap, MajorUpdateQuest } from './app-major-update-api';
 import {currentRoomCare} from './room-care-model';
 import {burrowEconomicDay} from './burrow-local-day';
 
-const rotatingDailyQuests = ['play_game','water_partner_flower','feed_partner_bunny','interact_with_toy'] as const;
+const rotatingDailyQuests = ['play_game','water_partner_flower','feed_partner_bunny','interact_with_toy','send_meme','send_doodle'] as const;
 /** Same date origin as assign_daily_quests_v1; placeholders never authorize a claim. */
 export function dailyQuestPlaceholders(day:string):MajorUpdateQuest[]{
   const offset=Math.floor((Date.parse(`${day}T12:00:00Z`)-Date.parse('2026-01-01T12:00:00Z'))/86_400_000);
-  const rotation=rotatingDailyQuests[((offset%4)+4)%4];
+  const count = rotatingDailyQuests.length;
+  const rotation=rotatingDailyQuests[((offset%count)+count)%count];
   return (['write_adventure_record','send_affection',rotation] as const).map(questId=>({
     assignmentId:`pending:${questId}`,questId,target:1,progress:0,completedAt:null,claimedAt:null,
   }));
@@ -154,7 +156,7 @@ export function createQuestProgress(deps: { load: () => unknown; save: (value: u
       const stages = [...claims.values()].filter(r => r.scope === ctx.scope && r.questId === base.questId
         && r.stage !== undefined && r.status !== 'rejected').map(r => r.stage!);
       const stage = Math.max(base.stage, ...stages.map(n => n + 1));
-      const next = stage > base.stage ? { ...base, stage, target: base.target / base.stage * stage } : base;
+      const next = stage > base.stage ? { ...base, stage, target: questStageTarget(base.questId, stage, base.target / base.stage) } : base;
       if(next.stage===shown.stage&&next.target===shown.target)return shown;
       if (next !== base) specialOriginals.set(next,base);
       if (next !== shown) changed = true;

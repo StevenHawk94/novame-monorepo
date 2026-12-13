@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, AppState, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
-import { useFocusEffect } from 'expo-router';
+import { useFocusEffect } from '@react-navigation/native';
 import UIAnimated, { cancelAnimation, Easing, ReduceMotion, withTiming, runOnJS, runOnUI, useAnimatedProps, useDerivedValue, useFrameCallback, useSharedValue, useReducedMotion, type SharedValue, type FrameInfo } from 'react-native-reanimated';
 import { advanceWaterMotion, createWaterMotion, WATER_HOLES } from '@/lib/care-water-motion';
 import { CareProgress } from './care-progress';

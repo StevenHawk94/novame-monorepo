@@ -70,6 +70,7 @@ async function photoApi(options={}) {
     if(name==='check_rate_limit')return options.limiterFailure?{error:Error('offline')}:{data:{allowed:options.allowed!==false}};
     if(name==='prepare_room_photo_v1'||name==='solo_burrow_prepare_photo_v1')return {data:options.denied?{error:'not_paired'}:{ticketId:'ticket',path:'server/path.jpg',committed:!!options.committed}};
     if(name==='read_room_photo_v1'||name==='solo_burrow_read_photo_v1')return {data:options.denied?{error:'not_found'}:{path:'server/path.jpg'}};
+    if(name==='read_plushie_touch_photo_v1')return {data:{error:'not_found'}};
     if(name==='burrow_photo_usage_v1')return options.usageError?{error:Error('usage unavailable')}:{data:photoUsage};
     return {data:{applied:true}};
   },from:()=>({select(){return this;},eq(){return this;},maybeSingle:async()=>({data:{id:'photo-id',owner_id:id,kind:'frame',updated_at:'2026-10-14T12:00:00Z'}})}),storage:{from:bucket=>{

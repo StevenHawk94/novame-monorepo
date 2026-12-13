@@ -1,11 +1,12 @@
 import { createClient } from '@supabase/supabase-js'
 import { verifyToken } from '@/lib/auth-guard'
 
-export function appMajorUpdateServiceClient() {
+export function appMajorUpdateServiceClient({ expandedQuests = false } = {}) {
   return createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL,
     process.env.SUPABASE_SERVICE_ROLE_KEY,
-    { auth: { autoRefreshToken: false, persistSession: false } },
+    { auth: { autoRefreshToken: false, persistSession: false },
+      ...(expandedQuests ? { global: { headers: { 'x-burrow-quests': '2' } } } : {}) },
   )
 }
 

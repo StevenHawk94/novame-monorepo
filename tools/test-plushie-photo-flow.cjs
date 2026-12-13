@@ -26,9 +26,9 @@ function harness({source='library',owner='me',restored=null,denied=false,width=3
     '@/lib/burrow-store':{enqueueFramePhoto:async(_data,owner,bytes,key)=>{
       if(state.localFailure)throw state.localFailure;
       state.photos.push({id:'local-frame-'+key,owner,bytes});
-    },enqueuePlushiePhoto:async(_data,owner,toy,bytes,key)=>{
+    },enqueuePlushiePhoto:async(_data,owner,toy,bytes,key,file)=>{
       if(state.localFailure){if(state.failRecovery)state.diskFailure=true;throw state.localFailure;}
-      state.requests.push([owner,'doll',bytes,key,'me','partner',toy]);state.photos.push({id:'local-plushie-'+key});
+      state.requests.push([owner,'doll',bytes,key,'me','partner',toy]);state.photos.push({id:'local-plushie-'+key,file});
     },setBurrowPhotoLocally:(...a)=>state.photos.push(a),scheduleBurrowRefresh(){},refreshBurrowAfterCurrent:async()=>{},burrowClock:()=>0,getBurrowSnapshot:()=>({data})},
     '@/lib/burrow-photo-drafts':{readPhotoDraft:()=>{if(state.diskFailure)throw Error('photo_draft_unavailable');return state.draft;},persistPhotoDraft:(_scope,_target,draft)=>{state.draft=draft;},removePhotoDraft:(_scope,_target,key)=>{if(state.draft?.key===key)state.draft=null;}},
     '@/lib/burrow-doll-face':{dollFaceBounds:()=>[100,100,300,300],dollFaceRect:()=>({})},
@@ -75,7 +75,7 @@ for(const owner of ['me','partner'])test(`Plushie ${owner}: library opens direct
   assert.equal(nodes(q.render()).some(n=>n.type==='Modal'||n.props?.children==='A familiar little face'),false);
   q.picker.resolve({canceled:false,assets:[{uri:'file:///native-crop.jpg',width:800,height:800}]});await flush();await flush();
   assert.equal(q.state.requests.length,0,'selection alone does not submit an unaligned photo');
-  const cropper=nodes(q.render()).find(n=>n.type==='PlushiePhotoCropper');assert.ok(cropper);assert.equal(cropper.props.toy.source,1);
+  const cropper=nodes(q.render()).find(n=>n.type==='PlushiePhotoCropper');assert.ok(cropper);assert.equal(cropper.props.toy.source,1);assert.equal(cropper.props.inRoom,true);
   void cropper.props.onConfirm({originX:100,originY:100,width:600,height:600});void cropper.props.onConfirm({originX:100,originY:100,width:600,height:600});await flush();await flush();
   assert.equal(q.state.requests.length,1);assert.equal(q.state.requests[0][0],owner);assert.equal(q.state.requests[0][6],'toy-A');
   assert.equal(q.state.transforms[0][0],'file:///native-crop.jpg');assert.equal(q.state.draft,null);
@@ -172,4 +172,12 @@ test('cancel custom costume crop never uploads or consumes quota',async()=>{
  const q=harness();q.render();q.timer.advance(0);await flush();q.picker.resolve({canceled:false,assets:[{uri:'original',width:1200,height:800}]});await flush();
  const cropper=nodes(q.render()).find(n=>n.type==='PlushiePhotoCropper');assert.ok(cropper);cropper.props.onCancel();
  assert.equal(q.state.closed,1);assert.equal(q.state.requests.length,0);assert.equal(q.state.photos.length,0);assert.equal(q.state.quota,0);q.h.unmount();
+});
+
+test('direct Plushie save copies the encoder output and releases the local editor before remote delivery',async()=>{
+  const q=harness();await q.pick();
+  assert.equal(q.state.photos[0].file,'file:///cropped.jpg');
+  assert.equal(q.state.saved,1);assert.equal(q.state.closed,1);
+  assert.equal(nodes(q.render()).some(n=>n.type==='ScreenOverlay'||n.props?.accessibilityLabel==='Saving photo'),false);
+  q.h.unmount();
 });

@@ -1,3 +1,4 @@
+import {projectStarter,subscribeStarterAppearance} from './onboarding-gifts';
 import { useCallback, useRef, useSyncExternalStore } from 'react';
 import { coinPresentationTiming } from './burrow-motion';
 import {mergeRoomCare} from './room-care-model';
@@ -120,7 +121,11 @@ const publish = (patch: Partial<State>, restoringRoomAppearance=false) => {
   if ('syncError' in patch&&patch.syncError===null) patch.syncFailures=0;
   if(patch.data){
     patch.data = { ...patch.data, profile: projectAccountProfile(patch.data.profile) };
-    patch.data = questProgress.project(patch.data);
+    // Drop stale upload previews before adding the independently saved starter face.
+    try{photoOutbox.receive({userId:patch.data.profile.id,partnerId:patch.data.partner?.id??'',pairVersion:patch.data.pairVersion??''});
+      patch.data=photoOutbox.project(patch.data);
+    }catch{console.warn('[plushie-photo/local]','outbox_unavailable');}
+    patch.data = questProgress.project(projectStarter(patch.data));
     patch.data = projectPendingShopPurchases(patch.data);
     const receivedData=patch.data,receivedScope=notificationScope(receivedData);
     const hidden=new Set([...receivedAffections].filter(([,row])=>row.scope===receivedScope).map(([id])=>id));
@@ -140,9 +145,6 @@ const publish = (patch: Partial<State>, restoringRoomAppearance=false) => {
     const affectionUsage=affectionData.affectionUsage?.localDate===affectionDay?affectionData.affectionUsage:pendingAffection>0
       ?{localDate:affectionDay,used:0,limit:affectionData.hasPlus?6:1,remaining:affectionData.hasPlus?6:1}:affectionData.affectionUsage;
     if(affectionUsage)patch.data={...affectionData,affectionUsage:{...affectionUsage,pending:pendingAffection}};
-    try{photoOutbox.receive({userId:patch.data.profile.id,partnerId:patch.data.partner?.id??'',pairVersion:patch.data.pairVersion??''});
-      patch={...patch,data:photoOutbox.project(patch.data)};
-    }catch{console.warn('[plushie-photo/local]','outbox_unavailable');}
     try{framePhotoOutbox.receive({userId:patch.data!.profile.id,partnerId:patch.data!.partner?.id??'',pairVersion:patch.data!.pairVersion??''});
       patch={...patch,data:framePhotoOutbox.project(patch.data!)};
     }catch{console.warn('[frame-photo/local]','outbox_unavailable');}
@@ -169,6 +171,9 @@ configureQuestProgress(() => {
   return Number.isFinite(now)&&burrowEconomicDay(data,now)===data.localDate?data:null;
 }, () => {
   if (state.data) publish({ data: questProgress.project(state.data) });
+}, scheduleBurrowRefresh);
+subscribeStarterAppearance(owner => {
+  if (state.data?.profile.id === owner && owner === sessionUserId()) publish({data:state.data});
 });
 subscribeAccountProfile(() => {
   if (state.data && state.data.profile.id === sessionUserId()) {
@@ -256,7 +261,8 @@ const framePhotoOutbox=createPlushiePhotoOutbox({
   load:owner=>JSON.parse(storage.getString(kFramePhotoOutbox.keyFor(owner))??'null'),
   save:(owner,jobs)=>storage.set(kFramePhotoOutbox.keyFor(owner),JSON.stringify(jobs)),
   send:async job=>{
-    const saved=await saveRoomPhoto(job.ownerId,'frame',job.base64,job.key,job.userId,job.partnerId);
+    const galleryDateArgs: [] | [undefined, string] = job.captureDay ? [undefined, job.captureDay] : [];
+    const saved=await saveRoomPhoto(job.ownerId,'frame',job.base64,job.key,job.userId,job.partnerId,...galleryDateArgs);
     let photo=saved.photo;
     if(!photo){
       await refreshBurrowAfterCurrent({after:burrowClock()});
@@ -270,6 +276,8 @@ const framePhotoOutbox=createPlushiePhotoOutbox({
   confirmed:(job,receipt)=>{
     try{adoptRoomPhotoPreview(receipt.photo,job.preview);}catch{console.warn('[frame-photo/cache]','adoption_failed');}
     setBurrowPhotoLocally(receipt.photo,receipt.photoUsage);scheduleBurrowRefresh();
+    const scope={owner:job.userId,generation:job.pairVersion||'solo:'+job.userId,epoch:sessionEpoch()};
+    void import('./gallery').then(m=>m.adoptGalleryFrame(scope,job.preview.updatedAt,receipt.photo.updatedAt)).catch(()=>{});
   },
   rejected:(_job,code)=>{
     showBurrowToast(code==='daily_limit_reached'?'Today’s photo limit reached. Your previous photo has been restored.'
@@ -279,7 +287,7 @@ const framePhotoOutbox=createPlushiePhotoOutbox({
   retire:invalidateRoomPhotoCache,code:errorCode,schedule:(fn,ms)=>setTimeout(fn,ms),cancel:timer=>clearTimeout(timer as ReturnType<typeof setTimeout>),
 });
 /** Close the cropper after durable local acceptance, never after a network call. */
-export async function enqueueFramePhoto(data:MajorUpdateBootstrap,ownerId:string,base64:string,key:string){
+export async function enqueueFramePhoto(data:MajorUpdateBootstrap,ownerId:string,base64:string,key:string,localFile?:string,captureDay?:string){
   const epoch=sessionEpoch();
   const matches=()=>!!state.data&&epoch===sessionEpoch()&&data.profile.id===sessionUserId()
     &&state.data.profile.id===data.profile.id&&(state.data.partner?.id??'')===(data.partner?.id??'')&&state.data.pairVersion===data.pairVersion;
@@ -290,18 +298,18 @@ export async function enqueueFramePhoto(data:MajorUpdateBootstrap,ownerId:string
   const pending=framePhotoOutbox.pending();
   const replay=pending.find(job=>job.key===key);
   if(replay){if(replay.base64!==base64)throw Error('idempotency_conflict');return;}
-  const preview={id:`local-frame-${key}`,ownerId,kind:'frame' as const,updatedAt:new Date().toISOString()};
-  await keepRoomPhotoPreview(preview,`data:image/jpeg;base64,${base64}`);
+  const preview={id:`local-frame-${key}`,ownerId,kind:'frame' as const,updatedAt:new Date().toISOString(),...(captureDay?{captureDay}:{})};
+  await keepRoomPhotoPreview(preview,localFile??`data:image/jpeg;base64,${base64}`);
   if(!matches()){invalidateRoomPhotoCache(preview);throw Error('photo_session_changed');}
   const current=currentFramePhotoFor(state.data!.roomPhotos,ownerId);
   const previous=current&&!current.id.startsWith('local-frame-')?current:
     pending.map(job=>framePhotoOutbox.serverPhoto(job)??job.previous).find(Boolean);
-  try{framePhotoOutbox.enqueue({...scope,key,ownerId,toyId:'',base64,preview,previous});}
+  try{framePhotoOutbox.enqueue({...scope,key,ownerId,toyId:'',base64,preview,previous,...(captureDay?{captureDay}:{})});}
   catch(error){invalidateRoomPhotoCache(preview);throw error;}
 }
 /** Only app-private disk work is on the capture/crop critical path. A pending
  * target is locked until acknowledgement; its server ticket survives relaunch. */
-export async function enqueuePlushiePhoto(data:MajorUpdateBootstrap,ownerId:string,toyId:string,base64:string,key:string) {
+export async function enqueuePlushiePhoto(data:MajorUpdateBootstrap,ownerId:string,toyId:string,base64:string,key:string,localFile?:string) {
   const epoch=sessionEpoch();
   const matches=()=>!!state.data&&epoch===sessionEpoch()&&data.profile.id===sessionUserId()
     &&state.data.profile.id===data.profile.id&&(state.data.partner?.id??'')===(data.partner?.id??'')&&state.data.pairVersion===data.pairVersion;
@@ -310,8 +318,8 @@ export async function enqueuePlushiePhoto(data:MajorUpdateBootstrap,ownerId:stri
   const pending=photoOutbox.pending().find(j=>j.ownerId===ownerId&&j.toyId===toyId);
   if(pending){if(pending.key===key)return;throw Error('photo_sync_pending');}
   const preview={id:`local-plushie-${key}`,ownerId,kind:'doll' as const,toyId,updatedAt:new Date().toISOString()};
-  // Write from immutable encoded bytes, never Expo's disposable picker URI.
-  await keepRoomPhotoPreview(preview,`data:image/jpeg;base64,${base64}`);
+  // Copy the exact encoder output into private storage before releasing the editor.
+  await keepRoomPhotoPreview(preview,localFile??`data:image/jpeg;base64,${base64}`);
   if(!matches()){invalidateRoomPhotoCache(preview);throw Error('photo_session_changed');}
   const job:PlushiePhotoJob={userId:data.profile.id,partnerId:data.partner?.id??'',pairVersion:data.pairVersion??'',
     key,ownerId,toyId,base64,preview,previous:state.data!.roomPhotos.find(p=>p.ownerId===ownerId&&p.kind==='doll'&&p.toyId===toyId)};
@@ -557,6 +565,7 @@ export function projectFriendVisitAnswerLocally(id:string,status:'pending'|'conf
 }
 type JournalProjection = { owner: string; scope: string; localDate: string; recordId: string;
   startedAt?: string; adventureId?: string; endsAt?: string; error?: string; after?: number;
+  localPendingId?: string;
   team?:import('./cooperative-adventure').AdventureTeam; coordination?: AdventureTeamState };
 let journalProjection: JournalProjection | null = null;
 function mergeJournalProjection(data: MajorUpdateBootstrap, readStartedAt?: number,serverTime?:number) {
@@ -581,10 +590,22 @@ function mergeJournalProjection(data: MajorUpdateBootstrap, readStartedAt?: numb
   } : undefined);
   const completed=readAdventureDeliveryRows().some(j=>j.owner===data.profile.id&&j.scope===scope&&j.id===data.activeAdventure?.id&&j.finish&&!j.failed);
   if(completed)data={...data,activeAdventure:null,adventureResult:null};
+  if (!p.startedAt && data.activeAdventure?.localStartPending
+    && [p.localPendingId, `pending:${p.recordId}`].includes(data.activeAdventure.id)) {
+    data = {...data, activeAdventure:null, dailyAdventureUsed:false};
+  }
   if (data.activeAdventure && !data.activeAdventure.id.startsWith('pending:')) {
-    if (accepted && data.activeAdventure.localStartPending && data.activeAdventure.id === p.adventureId) {
-      const { localStartPending: _pending, ...journey } = data.activeAdventure;
-      return { ...data, activeAdventure: { ...journey, ends_at: p.endsAt! }, ...(adventureTeam ? { adventureTeam } : {}) };
+    if (accepted && data.activeAdventure.id === p.adventureId && data.activeAdventure.status === 'in_progress') {
+      const existingTeam = teamStateFor(data)?.team;
+      const receiptTeamIsNewer = adventureTeam && (!existingTeam ||
+        (adventureTeam.team?.id === existingTeam.id && (adventureTeam.team?.version ?? 0) > existingTeam.version));
+      if (data.activeAdventure.localStartPending || receiptTeamIsNewer) {
+        const { localStartPending: _pending, ...journey } = data.activeAdventure;
+        const endsAt = Date.parse(journey.ends_at) < Date.parse(p.endsAt!) && !data.activeAdventure.localStartPending
+          ? journey.ends_at : p.endsAt!;
+        return { ...data, activeAdventure: { ...journey, ends_at: endsAt },
+          ...(receiptTeamIsNewer ? { adventureTeam } : {}) };
+      }
     }
     if (readStartedAt !== undefined && readStartedAt >= (p.after ?? 0)
       && (!p.adventureId || data.activeAdventure.id === p.adventureId)) journalProjection = null;
@@ -898,6 +919,23 @@ function invalidateReads() {
   flight = null; followup = null; latestRefreshAfter = 0;
   lastConfirmedReadStartedAt = -Infinity;
   clearReadRetry(); retryDelay = 2_000;
+}
+/** Only called for a Plus entitlement confirmed by the purchase/restore API.
+ * A stale pre-checkout bootstrap must not overwrite it. Quotas and daily
+ * rewards still come from the normal authenticated bootstrap. */
+export function applyVerifiedPlus(owner:string,epoch:number) {
+  if (!owner || owner!==sessionUserId() || epoch!==sessionEpoch()) return;
+  invalidateReads();
+  const data=state.data;
+  if (data?.profile.id===owner) {
+    publish({loading:false,data:{
+      ...data,hasPlus:true,
+      // Drop Free-only limits while the new server snapshot is in flight.
+      ...(!data.hasPlus?{photoUsage:undefined,dailyPlusBonus:undefined}:{}),
+    }});
+    persistWhenIdle();
+  }
+  void refreshBurrow({silent:true});
 }
 function retryRead() {
   if (backgrounded || retryTimer || !sessionUserId()) return;
@@ -1367,4 +1405,10 @@ function walletSnapshot(snapshot: State, balance: number | null): State {
   walletSource = snapshot; walletBalance = balance;
   walletResult = {...snapshot,data:{...snapshot.data,wallet:{...snapshot.data.wallet,balance}}};
   return walletResult;
+}
+
+/** Display hint only. Writes always recheck the current reciprocal relationship. */
+export function usePairEconomyAllowed(pair?:string|null) {
+  return useBurrowSelector(({data,pairInvalidated})=>pair && !pairInvalidated && data?.pairAccessVerified
+    && data.pairVersion===pair && data.profile.id===sessionUserId() ? data.pairEconomyAllowed : undefined);
 }

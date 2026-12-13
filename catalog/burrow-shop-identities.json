@@ -9,7 +9,8 @@
     "burrow_art_cabinets_04": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_05": {
       "category": "cabinets",
@@ -20,22 +21,26 @@
     "burrow_art_cabinets_06": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_07": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_08": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_09": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_10": {
       "category": "cabinets",
@@ -45,27 +50,32 @@
     "burrow_art_cabinets_11": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_12": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_13": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_14": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_15": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_16": {
       "category": "cabinets",
@@ -87,27 +97,32 @@
     "burrow_art_cabinets_19": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_20": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_21": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_22": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "burrow_art_cabinets_23": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "placeholder_storage_02": {
       "category": "cabinets",
@@ -127,7 +142,8 @@
     "burrow_art_couple_dolls_04": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_05": {
       "category": "couple_dolls",
@@ -172,7 +188,8 @@
     "burrow_art_couple_dolls_13": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_14": {
       "category": "couple_dolls",
@@ -207,12 +224,14 @@
     "burrow_art_couple_dolls_20": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_21": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_22": {
       "category": "couple_dolls",
@@ -222,7 +241,8 @@
     "burrow_art_couple_dolls_23": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_24": {
       "category": "couple_dolls",
@@ -232,7 +252,8 @@
     "burrow_art_couple_dolls_25": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_26": {
       "category": "couple_dolls",
@@ -252,12 +273,14 @@
     "burrow_art_couple_dolls_29": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_30": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_31": {
       "category": "couple_dolls",
@@ -267,12 +290,14 @@
     "burrow_art_couple_dolls_32": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_couple_dolls_33": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "placeholder_couple_dolls_01": {
       "category": "couple_dolls",
@@ -282,7 +307,8 @@
     "placeholder_couple_dolls_02": {
       "category": "couple_dolls",
       "type": "decor",
-      "slot": "couple_doll"
+      "slot": "couple_doll",
+      "retiredArtRemoved": true
     },
     "burrow_art_cushions_03": {
       "category": "cushions",
@@ -1324,7 +1350,8 @@
     "burrow_art_light_strings_02": {
       "category": "light_strings",
       "type": "decor",
-      "slot": "light_string"
+      "slot": "light_string",
+      "retiredArtRemoved": true
     },
     "burrow_art_light_strings_03": {
       "category": "light_strings",
@@ -1339,7 +1366,8 @@
     "burrow_art_light_strings_05": {
       "category": "light_strings",
       "type": "decor",
-      "slot": "light_string"
+      "slot": "light_string",
+      "retiredArtRemoved": true
     },
     "burrow_art_light_strings_06": {
       "category": "light_strings",
@@ -1349,12 +1377,14 @@
     "burrow_art_light_strings_07": {
       "category": "light_strings",
       "type": "decor",
-      "slot": "light_string"
+      "slot": "light_string",
+      "retiredArtRemoved": true
     },
     "burrow_art_light_strings_08": {
       "category": "light_strings",
       "type": "decor",
-      "slot": "light_string"
+      "slot": "light_string",
+      "retiredArtRemoved": true
     },
     "burrow_art_music_players_03": {
       "category": "music_players",
@@ -2537,242 +2567,290 @@
     "window_frame_cross_green": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_cross_light_wood": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_cross_navy": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_cross_orange": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_cross_pink": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_cross_purple": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_cross_white": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_curtain_dark_wood": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_curtain_green": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_curtain_light_wood": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_curtain_navy": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_curtain_orange": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_curtain_pink": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_curtain_purple": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_curtain_white": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_pattern_clouds": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_pattern_flowers": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_pattern_gingham": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_pattern_hearts": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_pattern_polka_dots": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_pattern_rainbow": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_pattern_stars": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_pattern_waves": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_theme_christmas": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_theme_gingerbread": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_theme_halloween": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_theme_mushroom": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_theme_snowman": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_theme_sunflower": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_theme_sweetheart": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_valance_dark_wood": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_valance_green": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_valance_light_wood": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_valance_navy": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_valance_orange": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_valance_pink": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_valance_purple": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "window_frame_valance_white": {
       "category": "windows",
       "type": "decor",
-      "slot": "window"
+      "slot": "window",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:094231da-7fba-44cc-9bf0-5747c6668a66": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:1f5120fa-05ea-404c-9206-d4deb16d9cd3": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:1f5be4aa-50f7-4ab8-8f22-ba68736e0905": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:33e03146-0450-4904-a6b1-76db0f19c069": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:3a3157eb-d439-4ee8-9eeb-5627d7e17da0": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:793367e5-49e9-4812-b7ac-bd664373124f": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:82ede10b-ecd5-475b-9e5c-c881a1f95b91": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:94ff0cb9-413e-41f6-8396-c51ee276916e": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:b642741b-0a26-4b58-b54b-8abcd53105a1": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:cabinets:fb2ef8b4-49ec-4ad1-b43c-efecdcee26d1": {
       "category": "cabinets",
       "type": "decor",
-      "slot": "cabinet"
+      "slot": "cabinet",
+      "retiredArtRemoved": true
     },
     "shop:wallpapers:011a2d4e-53fe-496b-8796-f43933f91378": {
       "category": "wallpapers",
@@ -3217,7 +3295,8 @@
     "shop:light_strings:0cff1a91-f39d-48bc-a957-79024f98b81f": {
       "category": "light_strings",
       "type": "decor",
-      "slot": "light_string"
+      "slot": "light_string",
+      "retiredArtRemoved": true
     },
     "shop:light_strings:2ae2f563-0652-4db0-a749-b83d5d0af9fc": {
       "category": "light_strings",
@@ -3242,7 +3321,8 @@
     "shop:light_strings:680b459f-0135-4fdc-adfc-4623ec3af952": {
       "category": "light_strings",
       "type": "decor",
-      "slot": "light_string"
+      "slot": "light_string",
+      "retiredArtRemoved": true
     },
     "shop:light_strings:6ce4f4b9-a735-45cd-b9bd-87d1672c94ed": {
       "category": "light_strings",
@@ -3317,112 +3397,134 @@
     "surprise:head_bedazzled": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_cake_jump_scare": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_charm_drop": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_cuteness_overload": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_disco_bae": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_gem_reveal": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_gloss_pass": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_good_morning": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_gratitude_receipt": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_heart_catch": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_holo_crush": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_peace_offering": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_photo_booth_fail": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_pillow_peek": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_pov_you_miss_me": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_reaction_stack": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_roll_model": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_santa_side_quest": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_side_quest": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_sleigh_mode": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_starfall": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "surprise:head_tree_topper": {
       "category": "surprises",
       "type": "surprise",
-      "slot": null
+      "slot": null,
+      "retiredArtRemoved": true
     },
     "shop:couple_dolls:285fb8e3-b74e-42e0-97b9-400c822d0093": {
       "category": "couple_dolls",
@@ -3538,6 +3640,447 @@
       "category": "couple_dolls",
       "type": "decor",
       "slot": "couple_doll"
+    },
+    "surprise:head_all_my_love_for_you": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_brain_full_of_you": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_deeply_in_love_with_you": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_default_setting_is_you": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_goodnight_kiss": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_i_heart_you": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_i_like_you_this_much": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_i_love_you_all_day": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_little_love_delivery": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_looking_for_love": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_love_is_chasing_you": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_love_receipt": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_missing_you_forecast": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_nyan_rainbow_ride": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_open_for_a_kiss": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_rainbow_spin": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_stealing_my_heart": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_this_is_fine": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_win_a_clingy_me": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_you_on_every_channel": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_you_recharge_me": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_all_i_want_for_christmas": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_all_the_thanks": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_falling_for_you": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_find_my_love": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_inside_and_out": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_merry_christmas": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_most_thankful_for_you": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_sorry": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_under_the_tree": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "surprise:head_you_are_my_universe": {
+      "category": "surprises",
+      "type": "surprise",
+      "slot": null,
+      "retiredArtRemoved": true
+    },
+    "shop:flower_vases:0ecaf82a-e422-49ed-8d21-d58437486a58": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:14dfa7d6-4e5c-4a18-93c1-364d4e17b863": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:2e0458f4-bdec-4b27-9f10-3a33ab5e0500": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:3b714c99-911b-4549-926e-2305fd0829ed": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:59e8662c-aef8-4134-9699-baa2a3b2f6dc": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:722cfeba-683f-4025-a00b-057144c5e19c": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:76471c9b-5117-4f92-9456-8f57d5e9e219": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:7ce62bed-7b46-4779-835f-4d7a4ced10f0": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:7ee9df13-3f78-49e3-8f47-5dde5fc5560a": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:84c90a21-3002-42e2-8d91-96c0123116ea": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:9dda4a22-170c-45f6-940a-455190baa24a": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:a3909c96-430b-454e-8fad-cee9874914b3": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:b17f251b-95b5-40e6-91e0-4ec07afe6953": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:c3ccfe58-bb63-4800-a0db-2031f2c1a0eb": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "shop:flower_vases:f095f106-8e7e-43c3-942b-9f19abca272f": {
+      "category": "flower_vases",
+      "type": "decor",
+      "slot": "flower_vase"
+    },
+    "window_frame_05f22250-5396-45f9-a274-82f50d072cf1": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_05fd3250-0fd0-4dc3-ab74-5f324b39a590": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_13253dee-8990-4728-ae3e-2a5d96d6ea77": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_1e9edcda-1be5-41ff-a899-cddc2f83c3d7": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_28b82b3e-bd4d-45e3-b997-f18f9952d83c": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_324a3752-4018-4fae-87d8-d8b06e5b7138": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_3804ae6c-7d0b-4a43-9594-3ebcae647231": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_3c66541e-1a7e-4cf5-8d1a-d0d917cc71ee": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_42ddaaa9-8545-4d33-9811-f77b017ece53": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_468569a7-c02c-4375-871b-c4c22c6386e8": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_51972bd6-22e0-4a26-8eda-b0a8135cdc60": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_5bd95608-9690-40b0-a72c-1e9189908c75": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_5eda0a7f-7601-443a-961e-91e08569fa7a": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_5f45f462-5c58-4aef-b6b8-8d82b498b483": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_650b07c2-a4cd-4eb1-bc2f-f3af724f8599": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_66e26d38-406f-44e1-b364-2005a5ee7b03": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_74d3bb1a-0e5c-42c6-a00a-f62f9acbd20a": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_76b122c1-3bd6-464e-a646-69a62995a4fd": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_827224a7-586c-4733-aaab-f5c252f02b2d": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_8b947594-b0b3-48fb-8639-1e924ef1843a": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_90f04e9f-3a21-4219-a6a4-498a4a80657c": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_962968fd-4695-4895-9ba4-1be45383475f": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_96932e15-d5e7-4196-8027-969b21465c55": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_9bea39ef-375e-4de8-91d9-4ef8324f5197": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_a0bf3ac6-fd72-46f8-b8c7-1df39b50ed79": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_b010a99e-c4a2-497d-8295-83608e593437": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_b19ff487-1b7d-451c-a1ff-688c7b8c8ba5": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_bd7ce215-bf9e-4d3a-a8f4-8d012ae9fedf": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_c432a663-223e-49ba-a006-353a475df119": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_def45966-e745-40a2-8072-07538ddcb128": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_df597e4b-0624-42af-90ef-239818333324": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_df6a8ba1-b457-48be-b16d-3ab70b5f4871": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_eac4fabc-1828-446c-9a7e-6ab114772274": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_f5a02529-c28a-4776-b484-017b2c08b468": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_f735a2c7-e800-4fc9-a2d4-06d8e91cb459": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
+    },
+    "window_frame_fc59fe98-0f97-499c-a86e-29bc5fc9be3f": {
+      "category": "windows",
+      "type": "decor",
+      "slot": "window"
     }
   }
 }

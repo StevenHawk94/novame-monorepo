@@ -40,7 +40,7 @@ function harness(options={}){
       viewGameResult:async id=>{calls.push({viewed:id});return options.view?options.view(id):{viewedAt:'2026-10-13T12:00:00Z'};},
       submitGame:async(id,own,guesses)=>{calls.push({id,own,guesses});return options.submit?options.submit(id,own,guesses):{session:content.localGameSession(response)};},
       gameOverview:async()=>({paired:true,availableIds:[game.id],sessions:[]})},
-    './burrow-game-room-content':content,'./burrow-game-room-cache':{cacheGameOverview(){},cacheGameSession:session=>options.onCacheSession?.(session),getCachedGameOverview:s=>s===scope?options.overview??null:null,getCachedGameSession:(_id,s)=>s===scope?options.cached??null:null},
+    './burrow-game-room-content':content,'./burrow-game-room-cache':{discardDraftGameSession:(id,scope)=>options.onDiscard?.(id,scope),cacheGameOverview(){},cacheGameSession:session=>options.onCacheSession?.(session),getCachedGameOverview:s=>s===scope?options.overview??null:null,getCachedGameSession:(_id,s)=>s===scope?options.cached??null:null},
   },{...time.globals,Error});
   const fill=(session,phase='own')=>{let next=session;for(let i=0;i<6;i++)next=api.saveLocalGameAnswer(next.id,phase,i,0);return next;};
   return {api,time,disk,calls,fill,response,questFacts,changePair(){partner='c';version='v2';},signout(){user=null;identity.forEach(fn=>fn());}};
@@ -166,4 +166,80 @@ test('an already-completed server round recovers the authoritative result after 
     partnerOwnCount:6,partnerGuessCount:6,partnerOwnAnswers:Array(6).fill(0),partnerGuesses:Array(6).fill(0),notifyReady:false,result:{mine:0,partner:0,outcome:'tie'}};
   const h=harness({remote,submit:()=>{throw Error('already_done');}});let s=h.fill(h.api.createLocalGame(game));h.fill(s,'guess');await h.api.resumeLocalGames();
   const job=h.api.readLocalGame(s.id,scope);assert.equal(job.confirmed,true);assert.equal(job.session.result.outcome,'tie');assert.equal(job.supersededDraft.guesses[0],0);
+});
+
+test('an openable partner invite replaces only the independent same-game draft and survives restart', async () => {
+  const discarded=[], options = {onDiscard:(id,scope)=>discarded.push([id,scope])}, h = harness(options);
+  const solo = h.api.createLocalGame(game);
+  h.api.saveLocalGameAnswer(solo.id, 'own', 0, 3);
+  const other = h.api.createLocalGame(content.GAME_ROOM_GAMES[1]);
+  const invite = content.localGameSession({...h.response, ownAnswers:[], guesses:[], partnerOwnCount:6, partnerGuessCount:6});
+  options.overview = {sessions:[{id,gameId:game.id,createdAt:'2026-12-01',completedAt:null,ownCount:0,guessCount:0,partnerOwnCount:6,partnerGuessCount:6}]};
+  const rows = () => h.api.projectGameOverview(options.overview, scope).sessions.filter(r=>r.gameId===game.id);
+  h.api.reconcilePreparedGameInvitations(options.overview, scope);
+  assert.equal(h.api.readLocalGame(solo.id,scope).session.ownAnswers.length,1,'summary alone cannot discard progress');
+  options.cached = invite;
+  assert.deepEqual(Array.from(rows(),r=>r.id),[id],'first paint already prefers the openable invitation');
+  h.api.reconcilePreparedGameInvitations(options.overview, scope);
+  assert.equal(h.api.readLocalGame(other.id,scope).session.id,other.id);
+  assert.deepEqual(discarded,[[solo.id,scope]]);
+  assert.throws(()=>h.api.saveLocalGameAnswer(solo.id,'own',0,3),/round_replaced/);
+  const restored = harness({disk:h.disk});
+  assert.equal(restored.api.createLocalGame(game).id,id);
+  assert.equal(restored.api.readLocalGame(id,scope).session.ownAnswers.length,0);
+  let session=restored.api.saveLocalGameAnswer(id,'own',0,1);
+  restored.api.reconcileLocalGame(invite,scope);
+  assert.equal(restored.api.readLocalGame(id,scope).session.ownAnswers[0],1,'duplicate invite preserves answers to the invite');
+  for(let i=1;i<6;i++)session=restored.api.saveLocalGameAnswer(id,'own',i,0);
+  restored.fill(session,'guess');await restored.api.resumeLocalGames();
+  assert.deepEqual(restored.calls.map(call=>call.id),[id],'submit once to the invitation without starting another round');
+});
+
+test('late invitations cannot erase a completed submission or a different relationship’s draft', () => {
+  const h=harness(), solo=h.api.createLocalGame(game);
+  const invite=content.localGameSession({...h.response,ownAnswers:[],guesses:[],partnerOwnCount:6,partnerGuessCount:6});
+  h.api.reconcileLocalGame(invite,'a:c:v2');
+  assert.equal(h.api.readLocalGame(solo.id,scope).session.id,solo.id);
+  h.fill(h.fill(solo),'guess');
+  h.api.reconcileLocalGame(invite,scope);
+  assert.equal(h.api.readLocalGame(solo.id,scope).submitted,true);
+  assert.equal(h.api.readLocalGame(solo.id,scope).session.guesses.length,6);
+  h.api.pauseLocalGames();
+});
+
+test('an invitation received during a free unlock keeps the grant and discards only the old answers',async()=>{
+  const pending=deferred(),h=harness({unlock:()=>pending.promise});
+  const solo=h.api.createLocalGame({...game,price:0},undefined,{freeUnlock:true});
+  h.api.saveLocalGameAnswer(solo.id,'own',0,2);
+  const flight=h.api.resumeLocalGames();
+  const invite=content.localGameSession({...h.response,ownAnswers:[],guesses:[],partnerOwnCount:6,partnerGuessCount:6});
+  h.api.reconcileLocalGame(invite,scope);
+  pending.resolve({unlocked:true});await flight;
+  const adopted=h.api.readLocalGame(id,scope);
+  assert.equal(adopted.session.ownAnswers.length,0);assert.equal(adopted.freeUnlock,false);
+  assert.equal(h.calls.length,1);assert.equal(h.calls[0].price,0);
+});
+
+test('a legacy journal with both entries keeps progress in the invitation after cold launch',()=>{
+  const h=harness(),solo=h.api.createLocalGame(game);
+  h.api.saveLocalGameAnswer(solo.id,'own',0,3);
+  const saved=JSON.parse(h.disk.get('local'));
+  const invitation=content.localGameSession({...h.response,ownAnswers:[1],guesses:[],partnerOwnCount:6,partnerGuessCount:6});
+  saved.jobs.push({...saved.jobs[0],id:'original-invite-job',sessionId:id,session:invitation});
+  h.disk.set('local',JSON.stringify(saved));
+  const restored=harness({disk:h.disk}),empty={sessions:[]};
+  assert.deepEqual(Array.from(restored.api.projectGameOverview(empty,scope).sessions,s=>s.id),[id]);
+  restored.api.reconcilePreparedGameInvitations(empty,scope);
+  assert.equal(restored.api.useLocalGames(scope).length,1);
+  assert.deepEqual(Array.from(restored.api.readLocalGame(id,scope).session.ownAnswers),[1]);
+  assert.throws(()=>restored.api.createLocalGame(game,solo),/round_replaced/);
+});
+
+test('a replay draft survives a late copy of an invitation whose result was already cached',()=>{
+  const options={},h=harness(options),solo=h.api.createLocalGame(game);
+  h.api.saveLocalGameAnswer(solo.id,'own',0,2);
+  const old=content.localGameSession({...h.response,ownAnswers:[],guesses:[],partnerOwnCount:6,partnerGuessCount:6});
+  options.overview={sessions:[],lastRounds:{[game.id]:{id,completedAt:'2026-12-01'}}};
+  h.api.reconcileLocalGame(old,scope);
+  assert.equal(h.api.readLocalGame(solo.id,scope).session.id,solo.id);
 });

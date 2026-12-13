@@ -320,6 +320,7 @@ function toSnapshot(w: WireSnapshot): ReflectSnapshot {
 }
 
 export async function prepareReflect(params: {
+  journalMood?: string; journalPhotoId?: string; journalCaptureDay?: string; journalPair?: string | null;
   localDate?: string;
   shareToPartner?: boolean;
   promptId: number;
@@ -335,7 +336,7 @@ export async function prepareReflect(params: {
   const mode = params.mode ?? 'typing';
   const body = params.body.trim();
   if (mode === 'typing' && !body) return { ok: false, error: 'empty' };
-  if (mode !== 'typing' && (params.selectedItems?.length ?? 0) === 0) {
+  if (mode !== 'typing' && (params.selectedItems?.length ?? 0) === 0 && !(mode==='prompt' && params.journalMood)) {
     return { ok: false, error: 'empty' };
   }
   if (body.length > 5000) return { ok: false, error: 'too_long' };
@@ -373,6 +374,7 @@ export async function prepareReflect(params: {
       friendUserId: params.friendUserId,
       mode,
       selectionVersion: params.selectionVersion,
+      journalMood:params.journalMood, journalPhotoId:params.journalPhotoId, ...(params.journalCaptureDay?{journalCaptureDay:params.journalCaptureDay}:{}), journalPair:params.journalPair,
       selectedItems: params.selectedItems,
       removedItemIds: params.removedItemIds,
       idempotencyKey: params.idempotencyKey ?? randomUUID(),

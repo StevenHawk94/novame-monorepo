@@ -124,6 +124,13 @@ function announce(amount: number, from: number | null, origin?: CoinRewardPoint,
     :{id:++serial,earned:amount,from,revision:1,celebration,origin,flight,pendingFlightCount:0});
   if(!reducedMotion&&!flightTimer)scheduleFlight();
 }
+/** Plays an already-applied credit without projecting a second wallet change. */
+export function presentConfirmedCoinReward(key: string, amount: number, origin: CoinRewardPoint) {
+  const balance = visibleBalance();
+  if (!foreground || balance === null || !Number.isSafeInteger(amount) || amount <= 0 || ledger.presented.has(key)) return;
+  ledger.presented.add(key);
+  announce(amount, Math.max(0, balance - amount), origin);
+}
 /** Accessibility changes discard only queued decoration, never wallet intents. */
 export function setCoinRewardReducedMotion(value:boolean) {
   reducedMotion=value;

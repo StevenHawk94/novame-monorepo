@@ -137,13 +137,13 @@ test('fifth close Bonk and fifth Squeeze have distinct final visuals; distant Bo
  for(let i=0;i<4;i++)effects.plushieHeartEvent(s,5,i*200,true,false);
  assert.equal(s.label,-1);
  effects.plushieHeartEvent(s,5,801,true,false);assert.equal(effects.RUB_LABELS[s.label],'I FEEL YOU!');
- assert.equal(s.particles.filter(p=>p.kind===1).length,40);
+ assert.equal(s.particles.filter(p=>p.kind===6&&p.start===801).length,30);
  for(let i=0;i<4;i++)effects.plushieHeartEvent(s,5,1500+i*200,true,false);
  effects.plushieHeartEvent(s,5,3000,true,false);assert.equal(s.bonks,1);
  for(let i=0;i<5;i++)effects.plushieHeartEvent(s,4,3400+i*200,true,false);
  assert.equal(effects.RUB_LABELS[s.label],"IT'S RAINING LOVE!");
- assert.equal(s.particles.filter(p=>p.kind===2).length,36);
- assert.ok(s.particles.length<=52);
+ assert.equal(s.particles.filter(p=>p.kind===2).length,54);
+ assert.ok(s.particles.length<=effects.MAX_PLUSHIE_PARTICLES);
  assert.equal(effects.trimPlushieHearts(s,9000).particles.length,0);
  const seq=effects.restoreHeartSequence([[0,4,0,0,0],[50,4,0,0,0],[300,5,0,0,0],[800,5,0,0,0]]);
  assert.equal(seq.squeezes,2);assert.equal(seq.bonks,2);assert.equal(seq.bonkAt,800);
@@ -169,7 +169,7 @@ test('same v4 action payload drives the receiver effects; semantic markers never
  assert.equal(domain.validateTouchClip(clip),true);
  const player=playback.createTouchPlayback(),s=effects.createPlushieHearts(),m=motion.createToyMotion({baseX:200,baseY:400,headWidth:160,scale:1,bounds:[0,0,400,400]});
  for(let t=0;t<=1000;t+=20)playback.advanceTouchPlayback(player,m,clip,t,16,false,s);
- assert.ok(s.particles.some(p=>p.kind===3));
+ assert.ok(s.particles.some(p=>p.kind===1));
  for(let t=1020;t<=1200;t+=20)playback.advanceTouchPlayback(player,m,clip,t,16,false,s);
  assert.equal(s.label,0);assert.equal(s.strokes,0);assert.equal(s.bonks,0);assert.equal(s.squeezes,1);assert.equal(player.count,3);
  assert.ok(s.particles.some(p=>p.x===.4&&p.y===.45));

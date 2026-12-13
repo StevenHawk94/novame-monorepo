@@ -1,3 +1,7 @@
+import {usePressState,pressAttention} from '@/lib/press-pass';
+import { useIsFocused } from '@react-navigation/native';
+import { dateIdeasAttention, useDateIdeas, useDateIdeasPair } from '@/lib/date-ideas';
+import { useDoodleHistory, useDoodleScope } from '@/lib/doodle-room';
 import { Image } from './burrow-image';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
@@ -17,6 +21,22 @@ import { UpdateBadge } from './update-badge';
 import {PlushieTouchBadge} from './plushie-touch-badge';
 
 export type { BurrowMapRoom } from '@/lib/burrow-map-model';
+
+function DoodleRoomBadge({size,scale}:{size:number;scale:number}){
+  const focused=useIsFocused();
+  const scope=useDoodleScope();
+  const history=useDoodleHistory(scope,focused);
+  const count=history?.items.filter(item=>item.direction==='received'&&item.unread&&history.ready.includes(item.id)).length??0;
+  return <UpdateBadge count={count} size={size} style={{right:20*scale,top:24*scale}}/>;
+}
+
+function PressPassBadge({size,scale}:{size:number;scale:number}){const state=usePressState();return <UpdateBadge count={pressAttention(state)?1:0} size={size} style={{right:20*scale,top:24*scale}}/>;}
+
+function DateIdeasBadge({ size, scale }: { size: number; scale: number }) {
+  const focused = useIsFocused();
+  const state = useDateIdeas(useDateIdeasPair(), focused);
+  return <UpdateBadge count={dateIdeasAttention(state) ? 1 : 0} size={size} style={{ right: 20 * scale, top: 24 * scale }}/>;
+}
 
 export function BurrowMap({ onRoom, visiting, badges, now, timeZone, roomIds,partnerId=null,pairVersion=null }: {
   onRoom: (room: BurrowMapRoom) => void;
@@ -61,14 +81,14 @@ export function BurrowMap({ onRoom, visiting, badges, now, timeZone, roomIds,par
       style={({ pressed }) => [box(layout.rooms[index]), { opacity: pressed ? .75 : 1, transform: [{ scale: pressed ? .97 : 1 }] }]}>
       <Image source={BURROW_MAP_ART.room} contentFit="contain" style={box(BURROW_ROOM_ART)} pointerEvents="none" />
       <View pointerEvents="none" style={[box(BURROW_ROOM_ICON), styles.center,burrowRoomIconShadow(scale)]}>
-        <Image source={room.id==='my_room'?BUNNY_ICONS[mine]:room.id==='partner_room'?BUNNY_ICONS[partner]:BURROW_ROOM_ICONS[room.id]} contentFit="contain"
-          style={{ width:'100%',height:'100%' }} />
+        <Image source={room.id==='my_room'?BUNNY_ICONS[mine]:room.id==='partner_room'?BUNNY_ICONS[partner]:BURROW_ROOM_ICONS[room.id]}
+          contentFit="contain" style={{ width:'100%',height:'100%' }} />
       </View>
       <View pointerEvents="none" style={[box(BURROW_ROOM_LABEL), styles.center,{backgroundColor:'#FFF2DF',borderRadius:14*scale}]}>
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.75} maxFontSizeMultiplier={1.15}
           style={[styles.title, { fontSize: 24 * scale, lineHeight: 31 * scale }]}>{room.title}</Text>
       </View>
-      {room.id==='partner_room'&&partnerId?<PlushieTouchBadge base={badges?.[room.id]??0} size={Math.max(22,48*scale)} style={{right:20*scale,top:24*scale}}/>:
+      {room.id==='press_pass'?<PressPassBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='date_ideas'?<DateIdeasBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='doodle_room'?<DoodleRoomBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='partner_room'&&partnerId?<PlushieTouchBadge base={badges?.[room.id]??0} size={Math.max(22,48*scale)} style={{right:20*scale,top:24*scale}}/>:
        <UpdateBadge count={badges?.[room.id] ?? (room.id === 'friends_room' && visiting ? 1 : 0)} size={Math.max(22, 48 * scale)} style={{right:20*scale,top:24*scale}} />}
     </Pressable>)}
     {layout.lights.map((light, index) => <Image key={`light-${index}`} source={BURROW_MAP_ART.light}

@@ -23,7 +23,7 @@ export function toyCollectionItems(data: MajorUpdateBootstrap) {
 
 export function toyShopItems(data: MajorUpdateBootstrap) {
   const owned = new Set(toyCollectionItems(data).map(item => item.stable_id));
-  return toyCatalog(data).filter(item => (item.status==null||item.status==='active')&&!owned.has(item.stable_id) && item.price != null && item.price > 0)
+  return toyCatalog(data).filter(item => !item.stable_id.startsWith('limited:') && !owned.has(item.stable_id) && item.price != null && item.price > 0)
     .sort(compareShopOffers);
 }
 

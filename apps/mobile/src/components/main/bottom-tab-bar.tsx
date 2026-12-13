@@ -11,6 +11,7 @@ import { HomeEntryImage } from './home-entry-gate';
 import { useHomeEntry } from '@/lib/use-home-entry';
 import { markHomeEntryAsset } from '@/lib/home-entry-readiness';
 import { yieldDownloadQueueForInteraction } from '@/lib/download-queue';
+import { dateIdeasAttention, useDateIdeas, useDateIdeasPair } from '@/lib/date-ideas';
 import { useBurrowTabAttention } from '@/lib/burrow-tab-attention';
 import { UpdateBadge, tabUpdateBadgeSize } from '../burrow/update-badge';
 import { homeTabBarHeight, HOME_TAB_BAR_TOP_SPACE } from '@/lib/burrow-home-layout';
@@ -129,7 +130,7 @@ export function BottomTabBar({ state, navigation, retainedHome = false }: Bottom
           const isFocused = retainedHome && ['burrow','shop','friends','collection'].includes(activeRouteName)
             ? tab.name === underlayRootName
             : routeIsFocused;
-          return <BurrowTabButton key={route.key} name={tab.name} count={attention.tabs[tab.name] ?? 0} label={tab.label} isFocused={isFocused} attempt={attempt} onPress={() => handleTabPress(tab.name, routeIsFocused)} />;
+          return <BurrowTabButton key={route.key} name={tab.name} count={attention.tabs[tab.name] ?? 0} dateIdeasActive={!homeEntryPending && appIsActive && activeRouteName !== 'burrow'} label={tab.label} isFocused={isFocused} attempt={attempt} onPress={() => handleTabPress(tab.name, routeIsFocused)} />;
         })}
       </View>
       {roomGuide&&<Pressable accessibilityRole="button" accessibilityLabel="Dismiss room introduction" onPress={()=>dismissHomeRoomGuide(roomGuide)}
@@ -148,15 +149,21 @@ const burrowIcons = {
   shop: { inactive: require('../../../assets/burrow-webp/home tab icons/shop.webp'), active: require('../../../assets/burrow-webp/home tab icons/shop-selected.webp') },
   friends: { inactive: require('../../../assets/burrow-webp/home tab icons/moments.webp'), active: require('../../../assets/burrow-webp/home tab icons/moments-selected.webp') },
 } as const;
-function BurrowTabButton({ name, label, isFocused, attempt, onPress, count }: { name: keyof typeof burrowIcons; label: string; isFocused: boolean; attempt: number; onPress: () => void; count: number }) {
+function BurrowTabButton({ name, label, isFocused, attempt, onPress, count, dateIdeasActive }: { name: keyof typeof burrowIcons; label: string; isFocused: boolean; attempt: number; onPress: () => void; count: number; dateIdeasActive: boolean }) {
   const { width } = useWindowDimensions();
   const scale = width / 900;
   return <Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: isFocused }} onPress={onPress} onLayout={() => markHomeEntryAsset(`tab:${name}`, attempt)} style={styles.burrowTab}>
     {({ pressed }) => <>
-      <View><HomeEntryImage asset={`tab:${name}`} source={isFocused || pressed ? burrowIcons[name].active : burrowIcons[name].inactive} style={[styles.burrowIcon, { width: 64 * scale, height: 64 * scale }]} contentFit="contain" /><UpdateBadge count={count} exact={name==='shop'} size={tabUpdateBadgeSize(width)} /></View>
+      <View><HomeEntryImage asset={`tab:${name}`} source={isFocused || pressed ? burrowIcons[name].active : burrowIcons[name].inactive} style={[styles.burrowIcon, { width: 64 * scale, height: 64 * scale }]} contentFit="contain" />{name === 'burrow' ? <BurrowTabUpdates count={count} active={dateIdeasActive} size={tabUpdateBadgeSize(width)}/> :
+        <UpdateBadge count={count} exact={name==='shop'} size={tabUpdateBadgeSize(width)} />}</View>
       <Text style={[styles.burrowLabel, { fontSize: 23 * scale, lineHeight: 28 * scale }, (isFocused || pressed) && styles.burrowLabelActive]}>{label}</Text>
     </>}
   </Pressable>;
+}
+
+function BurrowTabUpdates({ count, active, size }: { count: number; active: boolean; size: number }) {
+  const ideas = useDateIdeas(useDateIdeasPair(), active, 45_000);
+  return <UpdateBadge count={count + Number(dateIdeasAttention(ideas))} size={size}/>;
 }
 
 const styles = StyleSheet.create({

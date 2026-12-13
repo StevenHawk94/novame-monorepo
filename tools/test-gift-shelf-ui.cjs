@@ -31,6 +31,8 @@ test('generic item previews preserve gift canvases before any silhouette fitting
 function harness(options={}){
  const h=hooks(),resolved=[],calls=[],previewed=[],gestures=[],post=deferred(),jsx=(type,props)=>({type,props});let closed=0,data=base(),category;
  const m=load('apps/mobile/src/components/burrow/adventure-gift-collection.tsx',{
+    '@expo/vector-icons':{Feather:'Feather'},'@/components/ui/screen-overlay':{ScreenOverlay:'Modal'},
+    '../../../assets/burrow-webp/surprise-room/how.webp':'how.webp',
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{...Object.fromEntries(['View','Text','FlatList','Modal','Pressable','ActivityIndicator'].map(x=>[x,x])),StyleSheet:{create:x=>x},useWindowDimensions:()=>({width:390})},
   'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},
   '@react-navigation/native':{usePreventRemove(){}},'@/lib/use-page-back-gesture':{usePageBackGesture:enabled=>gestures.push(enabled)},
@@ -109,4 +111,17 @@ test('late save cannot show success after unmount or overwrite the next account 
   if(change==='unmount')h.h.unmount();else h.setData({...base(),profile:{id:'other'},inventory:[]});
   h.post.resolve(true);await flush();if(change==='scope'){h.render();assert.equal(h.find('Done'),undefined);assert.equal(h.list().props.data.length,32);assert.equal(h.find('Replace'),undefined);h.h.unmount();}assert.equal(h.closed(),0);
  }
+});
+
+test('Home book help opens above the overview and OK restores the category list',()=>{
+ const h=harness();
+ h.press('How to collect gifts');
+ assert.ok(nodes(h.render()).some(n=>n.props?.children==='How to collect gifts from burrow friends?'));
+ assert.ok(nodes(h.render()).some(n=>n.props?.source==='how.webp'));
+ h.press('OK');
+ assert.equal(h.find('OK'),undefined);
+ assert.equal(h.list().props.data.length,15);
+ h.tile(0).props.onPress();h.render();
+ assert.equal(h.find('How to collect gifts'),undefined);
+ h.h.unmount();
 });

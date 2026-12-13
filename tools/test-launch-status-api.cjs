@@ -44,3 +44,35 @@ test('semantic versions compare numerically and only an applicable current minim
  assert.equal(contract.requiresLaunchUpdate({platform:'all',min_version:' 1.0.27 '},'1.0.26','ios'),true);
  assert.equal(contract.requiresLaunchUpdate({platform:'all',min_version:'1.0.'+'9'.repeat(400)},'1.0.26','ios'),false);
 });
+test('optional update uses independent platform versions and the built-in store links',async()=>{
+ const h=harness({notices:[notice('upgrade',{button_text:'custom',action_url:'https://example.com',targeting:{
+  mode:'optional_update',targetVersions:{ios:'1.0.35',android:'1.0.36'},
+ }}),notice('news')]});
+ const read=async(platform,version)=>(await(await h.post({platform,version})).json()).announcement;
+ const ios=await read('ios','1.0.9');
+ assert.equal(ios.button_text,'Update now');
+ assert.equal(ios.action_url,'https://apps.apple.com/app/id6763723281');
+ assert.equal(ios.targeting,undefined);
+ assert.equal((await read('ios','1.0.35')).id,'news');
+ assert.equal((await read('android','1.0.35')).action_url,'https://play.google.com/store/apps/details?id=com.burrow.app');
+ assert.equal((await read('android','1.0.36')).id,'news');
+ assert.equal((await read('web','1.0.12')).id,'news');
+ assert.equal((await read('android',null)).id,'news');
+});
+test('ordinary announcements combine platform, tier and numeric version bounds',async()=>{
+ for (const [operator,available] of Object.entries({lt:[true,false,false],lte:[true,true,false],gt:[false,false,true],gte:[false,true,true]})) {
+  const h=harness({plus:true,notices:[notice('targeted',{target_users:'paid',action_url:'https://example.com/general',targeting:{
+   mode:'announcement',platform:'android',version:{operator,value:'1.0.10'},urls:{android:'https://example.com/android'},
+  }}),notice('news')]});
+  for (const [index,version] of ['1.0.9','1.0.10','1.0.100'].entries()) {
+   const result=(await(await h.post({platform:'android',version})).json()).announcement;
+   assert.equal(result.id,available[index]?'targeted':'news');
+   if (available[index]) assert.equal(result.action_url,'https://example.com/android');
+  }
+  h.calls.length=0;
+  assert.equal((await(await h.post({platform:'ios'})).json()).announcement.id,'news');
+  assert.ok(!h.calls.includes('plus:A'));
+ }
+ const h=harness({notices:[notice('targeted',{target_users:'paid',targeting:{mode:'announcement',platform:'all'}}),notice('news')]});
+ assert.equal((await(await h.post()).json()).announcement.id,'news');
+});

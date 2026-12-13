@@ -51,12 +51,12 @@ test('Nudge durable worker retries the original intent, isolates relationship an
 const team=patch=>({id:'party',version:1,ruleVersion:5,leaderId:'a',followerId:null,partnerId:'b',pairVersion:'pair',plus:false,
  startedAt:stamp(start),progressAt:stamp(start),progressFraction:0,endsAt:stamp(start+6*H),nudged:false,leaderVariant:'biscuit',followerVariant:'pinky',...patch});
 test('four states have truthful multipliers, status-only couple labels, Plus solo 2x not 1.5x',()=>{
- const expected=[[false,false,'Nudge Sam','1.5x'],[true,false,'Nudge Sam','2x'],[false,true,'You’re in Couple Mode','1.5x'],[true,true,'You’re in Plus+Couple Mode','3x']];
- for(const [plus,couple,label,copy]of expected){const v=model.adventureModeCopy(plus,couple,'Sam');assert.equal(v.label,label);assert.ok(v.copy.includes(copy));}
+ const expected=[[false,false,'Solo Adventure','2x'],[true,false,'Solo Adventure','2x'],[false,true,'You’re in Couple Mode','1.5x'],[true,true,'You’re in Plus+Couple Mode','3x']];
+ for(const [plus,couple,label,copy]of expected){const v=model.adventureOngoingPresentation(team({plus,followerId:couple?'b':null}),plus);assert.equal(v.label,label);assert.ok(v.copy.includes(copy));}
  assert.equal(load('apps/mobile/src/lib/adventure-duration.ts').adventureDurationMs(true),3*H);
  const ui=fs.readFileSync('apps/mobile/src/components/burrow/adventure-progress-screen.tsx','utf8');
  assert.match(ui,/plus:\{position:'absolute'/,'Plus badge cannot stretch across and cover the title');
- assert.match(ui,/couple\|\|mode\.checking\?<View[^]*?fontSize:Math.max\(18,23\*scale\)/,'status label keeps the button typography');
+ assert.match(ui,/<View style=\{\[s.mode,[^]*?fontSize:Math.max\(18,23\*scale\)/,'status label keeps the button typography');
 });
 test('remaining-only acceleration preserves progress and clock/animation lifetime, immediate truthful shorter countdown',()=>{
  const clock=load('apps/mobile/src/lib/adventure-presentation-clock.ts').createAdventurePresentationClock();
@@ -132,14 +132,15 @@ test('all 19 outfits share original ears/tail and permanent IDs; exactly static 
  const source=fs.readFileSync('apps/mobile/src/components/burrow/outfit-thumbnail.tsx','utf8');assert.doesNotMatch(source,/prepareBunny\(|from ['"]@shopify|useFrameCallback\(/);
  const cache=fs.readFileSync('apps/mobile/src/lib/prepared-bunny.ts','utf8');assert.match(cache,/\$\{key\}:\$\{variant\}:ef9ba3-v2/);assert.match(cache,/ready.size > 2/);
 });
-test('new role page appears after date and before pairing; code-enterer copy, only remaining choice when partner known',()=>{
+test('new role page appears after Surprise and before pairing; code-enterer copy, only remaining choice when partner known',()=>{
  const design=load('apps/mobile/src/lib/burrow-onboarding-design.ts',Object.fromEntries([...fs.readFileSync('apps/mobile/src/lib/burrow-onboarding-design.ts','utf8').matchAll(/require\('([^']+)'\)/g)].map(([,p])=>[p,p])));
- const i=design.ONBOARDING_FLOW.indexOf('choose-bunny');assert.equal(design.ONBOARDING_FLOW[i-1],'relationship-date');assert.equal(design.ONBOARDING_FLOW[i+1],'pairing');
+ const i=design.ONBOARDING_FLOW.indexOf('choose-bunny');assert.equal(design.ONBOARDING_FLOW[i-1],'intro-surprise');assert.equal(design.ONBOARDING_FLOW[i+1],'pairing');assert.equal(design.ONBOARDING_FLOW[i+2],'pairing-success');
  const h=hooks(),jsx=(type,props)=>({type,props}),nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
  let identity;const changes=[];
  const {ChooseBunnyPage}=load('apps/mobile/src/components/onboarding/choose-bunny-page.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Pressable:'Choice',View:'View',Text:'Text',StyleSheet:{create:s=>s}},'expo-image':{Image:'Image'},
   '@/lib/app-viewport':{useAppViewport:()=>({width:390,height:844})},'@/lib/bunny-variant-assets':{BUNNY_ICONS:{biscuit:1,pinky:2}},'@/lib/bunny-identity':{useBunnyIdentity:()=>identity},
+  '@/lib/burrow-onboarding-design':design,
  });
  const render=()=>nodes(h.render(()=>ChooseBunnyPage({value:'biscuit',onChange:value=>changes.push(value)})));
  assert.equal(render().filter(n=>n.type==='Choice').length,2);

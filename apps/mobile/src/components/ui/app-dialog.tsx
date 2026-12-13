@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { ScreenOverlay as Modal } from './screen-overlay';
 
+import { useAppViewport } from '@/lib/app-viewport';
 import { haptics } from '@/lib/haptics';
 
 /**
@@ -30,10 +31,12 @@ interface DialogState {
   title: string;
   message?: string;
   buttons: AppAlertButton[];
+  dismissOnBackdrop?: boolean;
+  fitButtonLabels?: boolean;
 }
 
 let present: ((d: DialogState) => void) | null = null;
-let pendingWhileUnmounted: DialogState | null = null;
+let activeDialog: DialogState | null = null;
 let dialogVisible = false;
 const dialogListeners = new Set<() => void>();
 function markVisible(value: boolean) { dialogVisible = value; dialogListeners.forEach(fn => fn()); }
@@ -41,28 +44,29 @@ export function useAppDialogVisible() {
   return useSyncExternalStore(fn => { dialogListeners.add(fn); return () => { dialogListeners.delete(fn); }; }, () => dialogVisible, () => false);
 }
 
-export function appAlert(title: string, message?: string, buttons?: AppAlertButton[]): void {
+export function appAlert(title: string, message?: string, buttons?: AppAlertButton[], options?: Pick<DialogState, 'dismissOnBackdrop' | 'fitButtonLabels'>): void {
   markVisible(true);
   const dialog: DialogState = {
     title,
     message,
+    ...options,
     buttons: buttons && buttons.length > 0 ? buttons : [{ text: 'OK' }],
   };
-  if (present) present(dialog);
-  else pendingWhileUnmounted = dialog;
+  activeDialog = dialog;
+  present?.(dialog);
 }
 
 export function AppDialogHost() {
+  const { width, fontScale } = useAppViewport();
+  const compact = width <= 390;
   const [dialog, setDialog] = useState<DialogState | null>(null);
 
   useEffect(() => {
     present = setDialog;
-    if (pendingWhileUnmounted) {
-      setDialog(pendingWhileUnmounted);
-      pendingWhileUnmounted = null;
-    }
+    if (activeDialog) setDialog(activeDialog);
     return () => {
       present = null;
+      activeDialog = null;
       markVisible(false);
     };
   }, []);
@@ -72,22 +76,27 @@ export function AppDialogHost() {
   const isCancel = (b: AppAlertButton) => b.style === 'cancel';
   // Row layout for 1–2 buttons (cancel on the left, per the mock); a stack
   // when a flow offers three or more choices.
-  const row = dialog.buttons.length <= 2;
+  const row = dialog.buttons.length <= 2 && fontScale <= 1.3;
   const ordered = row ? [...dialog.buttons].sort((a, b) => Number(isCancel(b)) - Number(isCancel(a))) : dialog.buttons;
 
-  const press = (b: AppAlertButton) => {
-    if (/^(ok|done|close|cancel|not now)$/i.test(b.text.trim())) {
+  const press = (b?: AppAlertButton) => {
+    if (activeDialog !== dialog) return;
+    activeDialog = null;
+    if (!b || /^(ok|done|close|cancel|not now)$/i.test(b.text.trim())) {
       void haptics.pageClose();
     }
     setDialog(null);
     markVisible(false);
-    b.onPress?.();
+    b?.onPress?.();
   };
 
   const cancelBtn = dialog.buttons.find(isCancel);
 
   const content = (
     <View style={s.overlay}>
+      {dialog.dismissOnBackdrop && (
+        <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Dismiss dialog" onPress={() => press()} />
+      )}
       <View style={s.card}>
         {/* Long titles/messages scroll; the buttons stay pinned below. */}
         <ScrollView style={s.body} showsVerticalScrollIndicator={false}>
@@ -101,12 +110,14 @@ export function AppDialogHost() {
               onPress={() => press(b)}
               style={({ pressed }) => [
                 s.btn,
+                compact && s.compactButton,
                 isCancel(b) ? s.btnCancel : s.btnConfirm,
                 row && s.btnRowItem,
                 pressed && { opacity: 0.85 },
               ]}
             >
-              <Text style={[s.btnText, isCancel(b) ? s.btnTextCancel : s.btnTextConfirm]} numberOfLines={row ? 2 : 1}>
+              <Text {...(dialog.fitButtonLabels && {numberOfLines: 1, adjustsFontSizeToFit: true})}
+                style={[s.btnText, compact && s.compactButtonText, dialog.fitButtonLabels && s.fittedButtonText, isCancel(b) ? s.btnTextCancel : s.btnTextConfirm]}>
                 {b.text}
               </Text>
             </Pressable>
@@ -118,7 +129,7 @@ export function AppDialogHost() {
 
   // The shared host registers this surface so automatic prompts cannot race it.
   return (
-    <Modal visible transparent animationType="fade" onRequestClose={() => press(cancelBtn ?? dialog.buttons[0])}>
+    <Modal visible transparent animationType="fade" onRequestClose={() => press(dialog.dismissOnBackdrop ? undefined : cancelBtn ?? dialog.buttons[0])}>
       {content}
     </Modal>
   );
@@ -172,6 +183,9 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  compactButton: { minHeight: 44, paddingHorizontal: 8, paddingVertical: 8 },
+  compactButtonText: { fontSize: 15 },
+  fittedButtonText: { fontSize: 14, width: '100%' },
   btnRowItem: { flex: 1 },
   btnConfirm: {
     backgroundColor: '#4A2F1B',

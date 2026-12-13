@@ -692,3 +692,36 @@ test('solo history omits partner but binds reads to the active auth epoch', asyn
   assert.equal(url, '/api/vnext/history?kind=moments');
   session.change('B'); pending.resolve({ success: true, rows: [] }); await assert.rejects(read, /session_changed/);
 });
+
+test('verified Plus publishes before welcome, fences pre-payment Free room and loads authoritative daily state',async()=>{
+ const h=storeHarness(),initial={...snapshot(),localDate:'2026-10-11',hasPlus:false,photoUsage:{frame:{remaining:0}}};
+ const read=h.api.refreshBurrow();h.requests[0].resolve(initial);await read;
+ const stale=h.api.refreshBurrow();
+ h.api.applyVerifiedPlus('other',1);h.api.applyVerifiedPlus('A',0);
+ assert.equal(h.api.getBurrowSnapshot().data.hasPlus,false);
+ h.api.applyVerifiedPlus('A',1);
+ const room=h.api.getBurrowSnapshot().data;
+ assert.equal(room.hasPlus,true);assert.equal(room.photoUsage,undefined);
+ assert.equal(room.dailyPlusBonus,undefined,'no fabricated reward');
+ assert.equal(h.requests[1].options.signal.aborted,true);
+ h.requests[1].resolve(initial);await stale;
+ assert.equal(h.api.getBurrowSnapshot().data.hasPlus,true);
+ const fresh=h.api.refreshBurrow(),bonus={eligible:true,claimed:false,key:'plus-login:2026-10-11',amount:50,localDate:'2026-10-11'};
+ h.requests[2].resolve({...initial,hasPlus:true,dailyPlusBonus:bonus,photoUsage:{frame:{remaining:4}}});
+ await fresh;
+ assert.equal(h.api.getBurrowSnapshot().data.photoUsage.frame.remaining,4);
+ assert.deepEqual(plain(h.api.getBurrowSnapshot().data.dailyPlusBonus),bonus);
+});
+test('user-sync begun before verification cannot demote Plus or absorb the post-payment reconciliation',async()=>{
+ const session=identity(),store=disk(),requests=[];
+ const api=load(lib+'subscription.ts',{'./session-lifecycle':session,'./storage':store,'./supabase':{},
+  './async-lifecycle':{withDeadline:r=>r},'./api':{apiClient:{get:()=>{const r=deferred();requests.push(r);return r.promise;}}}});
+ const stale=api.fetchSubscriptionTier('A').catch(e=>e.message);
+ api.setCachedSubscription({tier:'plus',lastFetchedAtMs:Date.now(),serverConfirmed:true});
+ const fresh=api.fetchSubscriptionTier('A',{force:true});
+ assert.equal(requests.length,2);
+ requests[0].resolve({success:true,data:{subscriptionTier:'free'}});
+ assert.equal(await stale,'session_changed');assert.equal(api.getCachedSubscriptionTier(),'plus');
+ requests[1].resolve({success:true,data:{subscriptionTier:'plus'}});
+ assert.equal((await fresh).tier,'plus');
+});

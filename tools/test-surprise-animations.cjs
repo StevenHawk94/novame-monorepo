@@ -3,11 +3,11 @@ const {load}=require('./lifecycle-test-utils.cjs');
 const contract=load('packages/domain/src/surprise-animation.ts');
 test('permanent ten animation IDs and safe legacy/future read fallback',()=>{
  assert.deepEqual(Array.from(contract.SURPRISE_ANIMATIONS.slice(0,10),x=>x.name),['Rainstorm','Peekaboo','Squad Rush','Orbit Mode','Jelly Bounce','Fully Unhinged','Snek Train','Vibe Wave','Infinite Me','Heart Parade']);
- for(const bad of [undefined,null,'1',-1,32,1.2,NaN,Infinity]){assert.equal(contract.isSurpriseAnimationId(bad),false);assert.equal(contract.surpriseAnimationId(bad),0);}
+ for(const bad of [undefined,null,'1',-1,63,1.2,NaN,Infinity]){assert.equal(contract.isSurpriseAnimationId(bad),false);assert.equal(contract.surpriseAnimationId(bad),0);}
  for(let i=0;i<10;i++)assert.equal(contract.surpriseAnimationId(i),i);
 });
-test('22 independent current product IDs follow the ten immutable legacy IDs without reusing them',()=>{
- assert.deepEqual(Array.from(contract.SURPRISE_ANIMATION_OPTIONS,x=>x.id),Array.from({length:22},(_,i)=>i+10));
+test('53 independent current product IDs follow the ten immutable legacy IDs without reusing them',()=>{
+ assert.deepEqual(Array.from(contract.SURPRISE_ANIMATION_OPTIONS,x=>x.id),Array.from({length:53},(_,i)=>i+10));
  assert.deepEqual(Array.from(contract.SURPRISE_ANIMATION_OPTIONS,x=>x.name),Array.from(contract.SURPRISE_COLLECTION,x=>x.name));
  for(let id=0;id<10;id++){assert.equal(contract.selectableSurpriseAnimationId(id),10);assert.equal(contract.isSurpriseAnimationId(id),true);assert.equal(contract.surpriseAnimationId(id),id);}
 });
@@ -39,6 +39,6 @@ test('both live and history playback receive the immutable selected ID; history 
 
 test('edge codec and mobile domain use identical validation and exact legacy/new digest serialization',async()=>{
  const edge=await import('../apps/api/src/lib/burrow-surprise.mjs');
- for(const id of [undefined,null,'1',-1,32,1.2,...Array.from({length:10},(_,i)=>i)])assert.equal(edge.isSurpriseAnimationId(id),contract.isSurpriseAnimationId(id));
+ for(const id of [undefined,null,'1',-1,63,1.2,...Array.from({length:63},(_,i)=>i)])assert.equal(edge.isSurpriseAnimationId(id),contract.isSurpriseAnimationId(id));
  for(const id of [undefined,...Array.from({length:10},(_,i)=>i)])assert.equal(edge.surpriseDigestInput('heart',12000,'PHOTO','AUDIO',id),contract.surpriseDigestInput('heart',12000,'PHOTO','AUDIO',id));
 });

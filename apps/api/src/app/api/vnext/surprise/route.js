@@ -9,6 +9,13 @@ export const runtime = 'edge'
 export const maxDuration = 60
 const reply = (body, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
 const failure = (error,reason) => reply({ error,...(reason?{reason}:{} ) }, error === 'plus_required' ? 403 : error === 'not_found' ? 404 : ['insufficient_balance','pair_changed','idempotency_conflict','price_changed','price_confirmation_required'].includes(error) ? 409 : 400)
+// Compatibility is a read-only projection. The receipt, media ID and stored
+// frame stay canonical even when an older player has no copy of the scene.
+function playbackForClient(data, request) {
+  return {...data, items:data.items.map(item=>item.animation_id>=32&&!shopItemSupported('surprise:'+item.frame,request)
+    ? {...item, frame:'head_bedazzled', animation_id:10}
+    : item)}
+}
 export async function GET(request) {
   try {
     const user = await authenticatedUserId(request); if (!user) return reply({error:'Unauthorized'},401)
@@ -32,12 +39,13 @@ export async function GET(request) {
         || (before && (before.length>40 || !/^\d{4}-\d{2}-\d{2}T/.test(before) || !Number.isFinite(Date.parse(before)) || !photoUUID(beforeId)))) return failure('invalid_request')
       const {data,error}=await db.rpc('burrow_surprise_history_v1',{p_user:user,p_direction:history,p_before:before||null,p_before_id:beforeId||null})
       if(error)throw error
-      return data.error?failure(data.error):reply(data)
+      return data.error?failure(data.error):reply(playbackForClient(data,request))
     }
     const {data,error} = await db.rpc('read_burrow_surprises_v1',{p_user:user,p_id:id||null,p_open:false})
     if (error) throw error
     if (data.error) return failure(data.error)
-    if (!id) return reply(data)
+    if (!id) return reply(playbackForClient(data,request))
+    if (!data.photoPath || !data.audioPath) return failure('not_found')
     const photoOnly=params.get('photoOnly')==='1'
     const links = await Promise.all((photoOnly?[data.photoPath]:[data.photoPath,data.audioPath]).map(path=>db.storage.from(SURPRISE_BUCKET).createSignedUrl(path,300)))
     if (links.some(link=>link.error)) throw Error('media_unavailable')
@@ -51,7 +59,9 @@ export async function POST(request) {
     stage='read_body'
     const wire = await readSurpriseBody(request)
     if(!wire||typeof wire!=='object'||Array.isArray(wire))return failure('invalid_request')
-    const headAction=wire.action==='pay_head'||wire.action==='deliver_paid_head'
+    const onboarding=wire.action==='send_onboarding_head'
+    if(onboarding&&(wire.frame!=='head_pov_you_miss_me'||wire.animationId!==17))return failure('invalid_request')
+    const headAction=onboarding||wire.action==='pay_head'||wire.action==='deliver_paid_head'
     const animationAction=headAction||wire.action==='pay_animation'||wire.action==='deliver_paid_animation'
     if(animationAction&&!Object.prototype.hasOwnProperty.call(wire,'animationId'))return failure('invalid_request')
     // Old APIs reject these action names BEFORE payment. A rolling API rollback
@@ -66,7 +76,9 @@ export async function POST(request) {
       if (!photoUUID(body.id)) return failure('invalid_request')
       const result = await db.rpc('read_burrow_surprises_v1',{p_user:user,p_id:body.id,p_open:true})
       if (result.error) throw result.error
-      return result.data.error ? failure(result.data.error) : reply({success:true})
+      if (result.data.error) return failure(result.data.error)
+      if (!result.data.photoPath || !result.data.audioPath) return failure('not_found')
+      return reply({success:true})
     }
     if(body.action==='cancel_paid'){
       if(!photoUUID(body.key))return failure('invalid_request')
@@ -105,13 +117,13 @@ export async function POST(request) {
     const digestBytes = new TextEncoder().encode(surpriseDigestInput(body.frame,body.durationMs,body.photo,body.audio,hasAnimation?body.animationId:undefined))
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',digestBytes)),b=>b.toString(16).padStart(2,'0')).join('')
     stage='prepare_ticket'
-    if(body.action==='deliver_paid'){
+    if(body.action==='deliver_paid'&&!onboarding){
       const status=await db.rpc('burrow_surprise_send_status_v1',{p_user:user,p_key:body.key,p_partner:body.partnerId,p_version:body.pairVersion})
       if(status.error)throw status.error
       if(status.data.error)return failure(status.data.error)
       if(!status.data.paid)return failure('payment_required')
     }
-    const prepared = await db.rpc(headAction?'prepare_burrow_surprise_head_v2':hasAnimation?'prepare_burrow_surprise_animation_v1':'prepare_burrow_surprise_v2',{p_user:user,p_partner:body.partnerId,p_version:body.pairVersion,
+    const prepared = await db.rpc(onboarding?'prepare_onboarding_surprise':headAction?'prepare_burrow_surprise_head_v2':hasAnimation?'prepare_burrow_surprise_animation_v1':'prepare_burrow_surprise_v2',{p_user:user,p_partner:body.partnerId,p_version:body.pairVersion,
       p_key:body.key,p_frame:body.frame,p_duration:durationMs,p_digest:digest,p_expected_price:body.expectedPrice??null,...(hasAnimation?{p_animation_id:body.animationId}:{})})
     if (prepared.error) throw prepared.error
     if (prepared.data.error) {console.warn('[surprise/send]',JSON.stringify({stage,code:prepared.data.error,ms:Date.now()-started}));return failure(prepared.data.error)}

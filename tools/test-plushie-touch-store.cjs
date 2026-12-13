@@ -2,6 +2,8 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,flush,clock,deferred,hooks}=require('./lifecycle-test-utils.cjs');
 const contract=load('packages/domain/src/plushie-touch.ts');
 const recorder=load('apps/mobile/src/lib/plushie-touch-recorder.ts',{'@novame/domain':contract});
+const liveDomain=load('packages/domain/src/live-touch-note.ts');
+const liveArchive=load('apps/mobile/src/lib/live-touch-note-api.ts',{'@novame/domain':liveDomain,'./api':{apiClient:{}}});
 const clip=()=>({version:1,durationMs:60000,touches:1,events:[[0,4,0,0,0]]});
 function harness(options={}){
  const time=clock(),disk=options.disk??new Map(),calls=[],prepared=[];let failSave=false,post=async()=>({success:true,version:1}),identity='A',observer;
@@ -10,6 +12,8 @@ function harness(options={}){
  let meta={version:1,userId:'A',partnerId:'B',pairVersion:pair,localDate:'2026-10-25',serverNow:'2026-10-25T00:00Z',hasPlus:false,remaining:1,sameDomain:true,items:[]};
  const message=id=>({...meta.items.find(m=>m.id===id),clip:clip(),toy:{stable_id:'toy'},photo});
  const mod=load('apps/mobile/src/lib/plushie-touch-store.ts',{
+  './live-touch-note-api':{...liveArchive,liveTouchState:async()=>{if(options.liveRead)return meta;throw {status:404};},
+   readLiveTouch:options.liveRead},
   './notification-content-cache':options.contentCache??{readNotificationContent:()=>null,saveNotificationContent(){}},
   react:{useSyncExternalStore:(_sub,get)=>get()},'react-native':{AppState:{currentState:'active'}},'expo-crypto':{randomUUID:()=> 'key-'+calls.length},'@novame/domain':contract,
   './plushie-touch-recorder':recorder,
@@ -88,6 +92,40 @@ test('process restart restores Touch badge immediately, but cached clip only aft
  assert.ok(second.touchMessage('pending'));assert.ok(second.prepared.includes('photo'),'cached private media is still verified/prepared');
  assert.equal(second.plushieTouchLaunchReady(`A:B:${second.pair}`),true);assert.equal(second.calls.filter(c=>c.post).length,0);second.pausePlushieTouch();
 });
+test('live history refreshes an old cached prefix and reuses a verified sealed archive',async()=>{
+ const first=[0,0,0,0],tail=[59800,3,0,0],previous={id:'note',status:'complete',beats:[first],next:1};
+ const latest={...previous,archive:'sealed',total:2,beats:[first,tail],next:2};
+ let stored=[previous],pulls=0;
+ const cache={readNotificationContent:()=>null,readHistoryDisplayContent:(_scope,kind)=>kind==='touch-live'?stored:null,
+  saveNotificationContent:(_scope,kind,_version,values)=>{if(kind==='touch-live')stored=values;}};
+ const open=async()=>{
+  const q=harness({contentCache:cache,liveRead:async()=>{pulls++;return latest;}});
+  q.meta={...q.meta,items:[{...q.row('note'),clip_version:6}]};
+  assert.equal(q.preparedLiveTouch('note'),undefined);
+  await q.refreshPlushieTouch();
+  assert.equal(q.preparedLiveTouch('note').beats.length,2);
+  assert.ok(q.touchSnapshot().ready.includes('note'));
+  q.switch();assert.equal(q.preparedLiveTouch('note'),undefined);
+ };
+ await open();assert.equal(pulls,1);
+ await open();assert.equal(pulls,1);
+});
+test('a settled live receive can replay without a detail fetch even when it arrives before the History listing refresh',async()=>{
+ const archive={id:'note',status:'complete',archive:'sealed',total:2,beats:[[0,0,0,0],[59800,3,0,0]],next:2};
+ let saved=null;
+ const cache={readNotificationContent:()=>null,readHistoryDisplayContent:()=>saved,
+  saveNotificationContent:(_scope,_kind,_version,values)=>{saved=values;}};
+ const q=harness({contentCache:cache,liveRead:async()=>{throw Error('should use local archive');}});
+ await q.refreshPlushieTouch();
+ q.rememberLiveTouchArchive('A',q.pair,archive);
+ assert.equal(saved[0],archive);
+ assert.equal(q.preparedLiveTouch('note'),undefined);
+ const restarted=harness({contentCache:cache,liveRead:async()=>{throw Error('should use local archive');}});
+ restarted.meta={...restarted.meta,items:[{...restarted.row('note'),clip_version:6}]};
+ assert.equal(restarted.preparedLiveTouch('note'),undefined);
+ await restarted.refreshPlushieTouch();
+ assert.equal(restarted.preparedLiveTouch('note'),archive);
+});
 test('Free latest replacement removes old prepared payload; new identity discards late incoming bytes and send callbacks',async()=>{
  const q=harness();q.meta={...q.meta,items:[q.row('old')]};await q.refreshPlushieTouch();assert.ok(q.touchMessage('old'));
  q.meta={...q.meta,items:[q.row('new')]};await q.refreshPlushieTouch();assert.equal(q.touchMessage('old'),undefined);assert.ok(q.touchMessage('new'));
@@ -130,9 +168,13 @@ test('discarding a recovered rejected intent really removes its retained content
 test('touch gate coalesces only its own signal; feature cleanup never shuts down the shared Burrow transport',()=>{
  const h=hooks(),time=clock(),signals=load('apps/mobile/src/lib/plushie-touch-signals.ts');let refreshed=0,resumed=0,removed=0,scopes=[];
  const {PlushieTouchSyncGate}=load('apps/mobile/src/components/burrow/plushie-touch-sync-gate.tsx',{
+  '@/lib/touch-notes':{noteScope:()=>'',noteSnapshot:()=>({scope:'',rows:[]}),subscribeNotes:()=>()=>{},syncNotes:async()=>{}},
+
   react:h.react,'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){removed++;}})}},
-  '@/lib/burrow-store':{useBurrowSelector:select=>select({data:{profile:{id:'A'},partner:{id:'B'},pairVersion:'pair'}})},
-  '@/lib/plushie-touch-signals':signals,'@/lib/plushie-touch-store':{refreshPlushieTouch:()=>refreshed++,resumePlushieTouch:()=>resumed++,pausePlushieTouch(){},setPlushieTouchScope:s=>scopes.push(s)},
+  '@/lib/burrow-store':{useBurrowSelector:select=>select({data:{pairAccessVerified:true,profile:{id:'A'},partner:{id:'B'},pairVersion:'pair'}})},
+  'react/jsx-runtime':{jsx:(type,props)=>({type,props})},'./live-touch-banner':{LiveTouchBanner:'Banner'},'./touch-note-banner':{TouchNoteBanner:'NoteBanner'},
+  '@/lib/live-touch-note-sender':{setLiveTouchSenderScope(){},flushLiveTouchSender(){}},
+  '@/lib/plushie-touch-signals':signals,'@/lib/plushie-touch-store':{refreshPlushieTouch:()=>refreshed++,resumePlushieTouch:()=>resumed++,pausePlushieTouch(){},setNoteBadge(){},setPlushieTouchScope:s=>scopes.push(s)},
  },time.globals);
  h.render(PlushieTouchSyncGate);assert.equal(refreshed,1);assert.equal(resumed,1);assert.equal(scopes[0].user,'A');
  signals.notifyPlushieTouchSignal('B');time.advance(200);assert.equal(refreshed,1);

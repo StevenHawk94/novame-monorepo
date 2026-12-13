@@ -54,9 +54,13 @@ function initializeStorage() {
     if (id === 'novame-storage') processState.__burrowLegacyMmkvOpened = true;
     return createMMKV({ id, ...(encryptionKey ? { encryptionKey, encryptionType: 'AES-256' as const } : {}) });
   },
-  }); } catch {
+  }); } catch (error) {
     // Fail closed, but let the entry point show a recoverable screen. Never
     // create a new key, discard a journal or silently fall back to plaintext.
+    const known = ['secure_storage_key_invalid', 'secure_storage_key_unavailable', 'secure_storage_key_not_saved',
+      'legacy_storage_value_unavailable', 'secure_storage_migration_failed'];
+    const reason = error instanceof Error && known.includes(error.message) ? error.message : 'native_storage_unavailable';
+    console.warn('[secure-storage] startup blocked:', reason);
     throw Error('secure_storage_startup_failed');
   }
 }

@@ -29,7 +29,7 @@ test('cold URI and warm decoded ref use the same explicit image rectangle with n
  const frame=image.props.style[1];
  let decoded;
  const wrapper=load('apps/mobile/src/components/burrow/burrow-image.tsx',{
-  react:{useEffect(){}},'react/jsx-runtime':{jsx,jsxs:jsx},'expo-image':{Image:'ExpoImage'},
+  react:{useEffect(){},useMemo:calculate=>calculate()},'react/jsx-runtime':{jsx,jsxs:jsx},'expo-image':{Image:'ExpoImage'},
   'react-native':{Image:{resolveAssetSource:()=>({uri:'file:///hearts.webp',width:841,height:1870})}},
   '@/lib/use-r2-asset-revision':{useR2AssetRevision(){}},'@/lib/android-r2-file-cache':{},'@/lib/download-queue':{},
   '@/lib/metro-asset-uri':{normalizeMetroAssetUri:v=>v},'@/lib/prepared-burrow-images':{preparedBurrowImage:()=>decoded},

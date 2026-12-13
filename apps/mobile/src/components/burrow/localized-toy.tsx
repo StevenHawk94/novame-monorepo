@@ -2,7 +2,7 @@ import {PlushieHeartEffects} from './plushie-heart-effects';
 import type {HeartSequence} from '@/lib/plushie-heart-effects';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AppState, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Canvas, ClipOp, Fill, Group, ImageShader, Path, Shader, Skia, useImage, useCanvasRef, type SkImage } from '@shopify/react-native-skia';
+import { Canvas, Image as CanvasImage, ClipOp, Fill, Group, ImageShader, PaintStyle, Path, Shader, Skia, StrokeJoin, useImage, useCanvasRef, type SkImage } from '@shopify/react-native-skia';
 import { useIsFocused } from '@react-navigation/native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useDerivedValue, type SharedValue,type FrameInfo } from 'react-native-reanimated';
@@ -18,7 +18,7 @@ import { useSquishyToy, type ToyMotionHandle } from '@/lib/use-squishy-toy';
 import { useRoomPhotoUri } from '@/lib/use-room-photo-uri';
 import { NativeDollSurface, type DollAction } from './interactive-doll';
 import { SquishyToyControls } from './squishy-toy-controls';
-import {plushieFaceMask} from '@/lib/plushie-face-mask';
+import {PLUSHIE_FACE_EDGE_COLOR,PLUSHIE_FACE_FEATHER,plushieFaceMask} from '@/lib/plushie-face-mask';
 
 type DollPhoto=MajorUpdateBootstrap['roomPhotos'][number]|undefined;
 type Texture={key:string;target:string;image:SkImage};
@@ -55,7 +55,8 @@ function composeTexture(costume:SkImage,face:SkImage|null,asset:BurrowArtAsset,p
       canvas.restore();
     }
     canvas.drawImage(costume,padding,padding);
-    const edge=plushieFaceMask(asset)?.edgePath;
+    const faceMask=plushieFaceMask(asset);
+    const edge=faceMask?.edgePath;
     if(face&&edge){
       const [left,top,right,bottom]=dollFaceBounds(asset),aspect=(right-left)/(bottom-top);
       const clip=Skia.Path.MakeFromSVGString(edge);
@@ -63,6 +64,27 @@ function composeTexture(costume:SkImage,face:SkImage|null,asset:BurrowArtAsset,p
         const sw=Math.min(face.width(),face.height()*aspect),sh=sw/aspect;
         canvas.drawImageRect(face,{x:(face.width()-sw)/2,y:(face.height()-sh)/2,width:sw,height:sh},
           {x:padding+left,y:padding+top,width:right-left,height:bottom-top},Skia.Paint());canvas.restore();}
+    }
+    if(face&&asset.softFaceEdge&&faceMask?.featherPath){
+      const path=Skia.Path.MakeFromSVGString(faceMask.featherPath);
+      if(path){
+        const [left,top]=dollFaceBounds(asset);
+        path.offset(padding+left,padding+top);
+        const stroke=Skia.Paint();
+        stroke.setColor(Skia.Color(PLUSHIE_FACE_EDGE_COLOR));
+        stroke.setStyle(PaintStyle.Stroke);
+        stroke.setStrokeJoin(StrokeJoin.Round);
+        stroke.setAntiAlias(true);
+        canvas.save();
+        canvas.clipPath(path,ClipOp.Intersect,true);
+        for(const {width,opacity} of PLUSHIE_FACE_FEATHER){
+          stroke.setAlphaf(opacity); stroke.setStrokeWidth(width);
+          canvas.drawPath(path,stroke);
+        }
+        canvas.restore();
+        stroke.dispose();
+        path.dispose();
+      }
     }
     surface.flush();
     // One composition per photo revision, not per touch / React render.
@@ -134,37 +156,42 @@ function ToyHeartLayer({state,left,top,width,height,scale}:{
   </View>;
 }
 
-export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,textureScope,fillStage=false,onStageLayout,
- quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,retainTexture=true,actionsStyle,containerStyle,heartMode,heartViewport,heartResume,inputVersion,anchorPulls=true}:{
-  asset:BurrowArtAsset;photo?:DollPhoto;size:number;artStyle:StyleProp<ViewStyle>;action?:DollAction;
+export function CostumeLayer({costume,width,height}:{costume:import('@/lib/plushie-appearance').LivePlushieCostume;width:number;height:number}) {
+  return <Canvas pointerEvents="none" style={{width,height}}><CanvasImage image={costume.image} x={0} y={0} width={width} height={height} fit="fill"/></Canvas>;
+}
+
+export function LocalizedToy({asset,liveCostume,photo,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,textureScope,costumeIdentity,fillStage=false,onStageLayout,
+ quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,suppressTouchParticles=false,retainTexture=true,actionsStyle,containerStyle,heartMode,heartViewport,heartResume,inputVersion,customTouchHaptics,anchorPulls=true}:{
+  asset:BurrowArtAsset;liveCostume?:import('@/lib/plushie-appearance').LivePlushieCostume;photo?:DollPhoto;size:number;artStyle:StyleProp<ViewStyle>;action?:DollAction;
   onInteract:()=>void;onControllerReady?:(handle:ToyMotionHandle|null)=>void;
   showActions?:boolean;
   fillStage?:boolean;
   onStageLayout?:(height:number)=>void;
   interactionScope?:string;
   textureScope?:string;
-  anchorPulls?:boolean;inputVersion?:TouchVersion;quality?:TouchQuality;onInput?:(batch:TouchEvent[])=>void;inputStart?:SharedValue<number>;inputDuration?:number;
+  costumeIdentity?:string;
+  anchorPulls?:boolean;inputVersion?:TouchVersion;customTouchHaptics?:boolean;quality?:TouchQuality;onInput?:(batch:TouchEvent[],requestedAt?:number)=>void;inputStart?:SharedValue<number>;inputDuration?:number;
   inputOffset?:SharedValue<number>;actionsStyle?:StyleProp<ViewStyle>;containerStyle?:StyleProp<ViewStyle>;
   onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;readOnly?:boolean;hideHearts?:boolean;retainTexture?:boolean;
-  frameEnabled?:SharedValue<boolean>;heartMode?:'daily'|'touch';heartViewport?:{width:number;height:number;toyTop:number};heartResume?:SharedValue<(HeartSequence&{revision:number})|null>;
+  frameEnabled?:SharedValue<boolean>;suppressTouchParticles?:boolean;heartMode?:'daily'|'touch';heartViewport?:{width:number;height:number;toyTop:number};heartResume?:SharedValue<(HeartSequence&{revision:number})|null>;
 }) {
   const photoUri=useRoomPhotoUri(photo),costumeSource=resolveBurrowImageSource(asset.source);
   const source=typeof costumeSource==='number'?costumeSource:
     costumeSource&&typeof costumeSource==='object'&&'uri' in costumeSource?costumeSource.uri:undefined;
   const faceBounds=dollFaceBounds(asset);
   const padding=Math.max(TOY_TEXTURE_PADDING,Math.ceil(Math.min(asset.width,asset.height)*.18+(faceBounds[2]-faceBounds[0])*.18));
-  const target=`${sessionEpoch()}:${JSON.stringify(asset.source)}:${photo?.ownerId??''}:${photo?.toyId??''}:${textureScope??interactionScope??''}`;
+  const target=`${sessionEpoch()}:${costumeIdentity??JSON.stringify(asset.source)}:${photo?.ownerId??''}:${photo?.toyId??''}:${textureScope??interactionScope??''}`;
   // A confirmed upload adopts the exact immutable private file. Its new row
   // ID must not decode that same file again or replace an already painted toy.
-  const costumeToken=JSON.stringify(source),faceToken=JSON.stringify(photoUri?[photo?.ownerId,photo?.toyId,photoUri]:[photo?.id,photo?.updatedAt,null]);
+  const costumeToken=liveCostume?.revision??JSON.stringify(source),faceToken=JSON.stringify(photoUri?[photo?.ownerId,photo?.toyId,photoUri]:[photo?.id,photo?.updatedAt,null]);
   const tokens=useRef({costume:costumeToken,face:faceToken});tokens.current={costume:costumeToken,face:faceToken};
   const [decoded,setDecoded]=useState<Partial<Record<'costume'|'face',{token:string;image:SkImage}>>>({});
   const acceptImage=useCallback((kind:'costume'|'face',token:string,image:SkImage)=>{
     if(tokens.current[kind]===token)setDecoded(value=>value[kind]?.token===token&&value[kind]?.image===image?value:{...value,[kind]:{token,image}});
   },[]);
-  const costume=decoded.costume?.token===costumeToken?decoded.costume.image:null;
+  const costume=liveCostume?.image??(decoded.costume?.token===costumeToken?decoded.costume.image:null);
   const face=decoded.face?.token===faceToken?decoded.face.image:null;
-  const key=`squishy-v5-face-mask:${target}:${asset.width}:${asset.height}:${faceBounds.join(',')}:${padding}:${faceToken}`;
+  const key=`squishy-v5-face-mask:${target}:${asset.width}:${asset.height}:${faceBounds.join(',')}:${padding}:${faceToken}${costumeIdentity?`:${costumeToken}`:''}`;
   const [texture,setTexture]=useState<Texture|null>(()=>{
     const image=retainTexture?textureCache.get(key):null;return image?{key,target,image}:null;
   });
@@ -187,7 +214,7 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
     headWidth:faceBounds[2]-faceBounds[0],scale,bounds:asset.bounds.map(n=>n+padding)}),
     [asset.bounds[0],asset.bounds[1],asset.bounds[2],asset.bounds[3],padding,scale,faceBounds[0],faceBounds[2]]);
   const mode=heartMode;
-  const {state,gesture,handle,performHit,record,identity,hearts,heartClock,reduced}=useSquishyToy({geometry,left:canvasLeft,top:canvasTop,onInteract,onControllerReady,action,interactionScope,onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly,heartMode:mode,heartResume,inputVersion});
+  const {state,gesture,handle,performHit,record,identity,hearts,heartClock,reduced}=useSquishyToy({geometry,left:canvasLeft,top:canvasTop,onInteract,onControllerReady,action,interactionScope,onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly,heartMode:mode,heartResume,inputVersion,customTouchHaptics});
 
   useEffect(()=>{
     if(quality!=='full'){setTexture(null);return;}
@@ -201,20 +228,20 @@ export function LocalizedToy({asset,photo,size,artStyle,action,onInteract,onCont
   },[key,target,costume,face,photoUri,asset,padding,!!photo,quality,retainTexture]);
 
   const stage=<GestureDetector gesture={gesture}><View collapsable={false} style={{width:size,height:size,alignSelf:'center',overflow:'visible'}}>
-    {quality==='full'&&source!=null&&<ToyImageResource key={`costume:${costumeToken}`} source={source} token={costumeToken} kind="costume" onReady={acceptImage}/>}
+    {quality==='full'&&!liveCostume&&source!=null&&<ToyImageResource key={`costume:${costumeToken}`} source={source} token={costumeToken} kind="costume" onReady={acceptImage}/>}
     {quality==='full'&&photoUri&&<ToyImageResource key={`face:${faceToken}`} source={photoUri} token={faceToken} kind="face" onReady={acceptImage}/>}
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{opacity:warpUnavailable||!renderTexture||paintedKey!==paintKey?1:0}]}>
       {/* Cold ordinary play uses the same fixed anchor as the local shader.
           A whole-body pull here would snap back when the canvas is painted. */}
-      <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} padding={padding} anchorPulls={anchorPulls}/>
+      <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} costumeLayer={liveCostume&&<CostumeLayer costume={liveCostume} width={artWidth} height={asset.height*scale}/>} padding={padding} anchorPulls={anchorPulls}/>
     </View>
     {!warpUnavailable&&renderTexture&&<ToyCanvas state={state} texture={renderTexture}
       left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale} onPainted={onPainted} painted={paintedKey===paintKey}/>}
-    {mode&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={size} reduced={reduced} full={mode==='touch'} viewport={heartViewport}
+    {mode&&!suppressTouchParticles&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={size} reduced={reduced} full={mode==='touch'} viewport={heartViewport}
       box={{left:artLeft+asset.bounds[0]*scale,top:artTop+asset.bounds[1]*scale,width:(asset.bounds[2]-asset.bounds[0])*scale,height:(asset.bounds[3]-asset.bounds[1])*scale}}/>}
     {!hideHearts&&!mode&&<ToyHeartLayer state={state} left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale}/>}
   </View></GestureDetector>;
-  return <View style={containerStyle?[fillStage?{flex:1,overflow:'visible' as const}:undefined,containerStyle]:fillStage?{flex:1,overflow:'visible'}:undefined}>{fillStage?<View testID="plushie-centered-stage" onLayout={event=>onStageLayout?.(event.nativeEvent.layout.height)} style={{flex:1,justifyContent:'center',overflow:'visible'}}>{stage}</View>:stage}
+  return <View pointerEvents={suppressTouchParticles?'box-none':'auto'} style={containerStyle?[fillStage?{flex:1,overflow:'visible' as const}:undefined,containerStyle]:fillStage?{flex:1,overflow:'visible'}:undefined}>{fillStage?<View testID="plushie-centered-stage" onLayout={event=>onStageLayout?.(event.nativeEvent.layout.height)} style={{flex:1,justifyContent:'center',overflow:'visible'}}>{stage}</View>:stage}
     {showActions&&(actionsStyle?<View style={actionsStyle}><SquishyToyControls onHit={performHit} onRecord={record} handle={handle} identity={identity} bodyGesture={gesture}/></View>:
      <SquishyToyControls onHit={performHit} onRecord={record} handle={handle} identity={identity} bodyGesture={gesture}/>)}</View>;
 }

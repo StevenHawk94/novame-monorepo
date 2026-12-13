@@ -1,7 +1,11 @@
+import {PlusWelcome} from '@/components/paywall/plus-welcome';
+import {verifiedWelcome,welcomeCurrent} from '@/lib/plus-welcome-flow';
 import { userErrorMessage } from '@/lib/user-error-message';
 import {armHomeRoomGuide,clearHomeRoomGuide} from '@/lib/home-room-guide';
-import {queueBunnySelection,syncBunnyIdentity,bunnyVariant,type BunnyVariant} from '@/lib/bunny-identity';
+import {queueBunnySelection,syncBunnyIdentity,syncPendingBunnySelection,bunnyVariant,type BunnyVariant} from '@/lib/bunny-identity';
 import { BurrowLaunchScreen } from '@/components/main/burrow-launch-screen';
+import { showAccountSafety } from '@/components/auth/account-connection-dialogs';
+import { useAccountConnection } from '@/hooks/use-account-connection';
 import { ConnectAccountView } from '@/components/auth/connect-account-view';
 import { useEffect, useRef, useState } from 'react';
 import { PROFILE_NAME_MAX_LENGTH } from '@novame/domain';
@@ -16,25 +20,20 @@ import { useRouter } from 'expo-router';
 import { MaterialIcons } from '@expo/vector-icons';
 import { appAlert } from '@/components/ui/app-dialog';
 import { BurrowOnboardingPages, OnboardingButton } from '@/components/onboarding/burrow-onboarding-pages';
-import { OnboardingDateWheel } from '@/components/onboarding/onboarding-date-wheel';
-import { formatRelationshipDate, localRelationshipDate, parseRelationshipDate as parseDisplayDate } from '@/lib/onboarding-relationship-date';
 import { ONBOARDING_FLOW as FLOW, ONBOARDING_INK, type OnboardingStep as Step } from '@/lib/burrow-onboarding-design';
 import { haptics } from '../../src/lib/haptics';
 import { beginHomeEntry, homeEntryRemainingMs } from '../../src/lib/home-entry-readiness';
 import {
   beginAnonymousOnboardingAuthHandoff, markIntroSeen, endAnonymousOnboardingAuthHandoff,
-  setBunnyName, setChosenCompanion, queueOnboardingProfile, syncOnboardingCompanion, syncOnboardingProfile,
+  bindGuestSelections, queueGuestBunny, setBunnyName, setChosenCompanion, queueOnboardingProfile, syncOnboardingCompanion, syncOnboardingProfile,
 } from '../../src/lib/onboarding';
-import { logOnboardingCompleted, logRegistration } from '../../src/lib/ad-measurement';
+import { logOnboardingCompleted } from '../../src/lib/ad-measurement';
 import { useMetaPrivacy } from '../../src/components/privacy/meta-privacy-provider';
-import {
-  connectProviderOrSignIn, ensureSession, sendPasswordlessEmailOtp, verifyPasswordlessEmailOtp,
-  type PasswordlessEmailMode,
-} from '../../src/lib/auth';
+import { ensureSession } from '../../src/lib/auth';
 import { supabase } from '../../src/lib/supabase';
 import { updateDisplayName } from '../../src/lib/account-api';
-import { queueProfileAvatar, syncProfileAvatar } from '../../src/lib/avatar-upload-queue';
-import { addFriend, fetchFriends, getCachedFriends, type FriendsStatus } from '../../src/lib/friends-api';
+import { queueProfileAvatar, avatarPickerPending, markAvatarPicker } from '../../src/lib/avatar-upload-queue';
+import { addFriend, fetchFriends, fetchPairing, getCachedFriends, readConfirmedPair, type FriendsStatus } from '../../src/lib/friends-api';
 import { withDeadline } from '../../src/lib/async-lifecycle';
 import { initIAP, onPurchaseComplete, onPurchaseError, purchaseSubscription, restoreSubscriptions } from '../../src/lib/iap';
 import { useStoreSubscriptionPricing } from '../../src/hooks/use-store-subscription-pricing';
@@ -50,7 +49,6 @@ export default function OnboardingScreen() {
   const [idx, setIdx] = useState(0);
   const [bunny,setBunny]=useState<BunnyVariant>(()=>bunnyVariant());
   const [firstName, setFirstName] = useState('');
-  const [relationshipSinceInput, setRelationshipSinceInput] = useState(() => formatRelationshipDate(localRelationshipDate()));
   const [pickedPhoto, setPickedPhoto] = useState<{ uri: string } | null>(null);
   const photoProcessingVersion = useRef(0);
   const [avatarUserId,setAvatarUserId]=useState<string|null>(null);
@@ -58,6 +56,7 @@ export default function OnboardingScreen() {
   const invitePreparation = useRef<Promise<FriendsStatus> | null>(null);
   const onboardingMounted = useRef(true);
   const openingPairingLock = useRef(false);
+  const inviteDeferred=useRef(false);
   const [openingPairing, setOpeningPairing] = useState(false);
   const [pairingStatus, setPairingStatus] = useState<FriendsStatus>({ inviteCode: null, friends: [], pending: [], sent: [] });
   const [pairCodeOpen, setPairCodeOpen] = useState(false);
@@ -73,16 +72,28 @@ export default function OnboardingScreen() {
   const [restoring, setRestoring] = useState(false);
   const [finishing, setFinishing] = useState(false);
   const finishingRef = useRef(false);
+  const [welcome,setWelcome]=useState<ReturnType<typeof verifiedWelcome>>(null);
   const finishRef = useRef<(verified?: boolean) => Promise<void>>(async () => {});
   const purchasedConnectShown=useRef(false);
   const restoredExistingAccount=useRef(false);
   const purchaseExpected = useRef(false);
-  const [linkEmail, setLinkEmail] = useState('');
-  const [linking, setLinking] = useState(false);
-  const [linkCode, setLinkCode] = useState('');
-  const [linkPhase, setLinkPhase] = useState<'enter' | 'verify'>('enter');
-  const [linkMode, setLinkMode] = useState<PasswordlessEmailMode>('change');
+  const restoreNavigation = useRef<(() => void) | null>(null);
+  const connection = useAccountConnection((result, continueRestore) => {
+    if (result.mode === 'signedIn') {
+      restoredExistingAccount.current = true;
+      restoreNavigation.current = continueRestore;
+    }
+    finishPurchasedOnboarding();
+  });
+  const { email: linkEmail, setEmail: setLinkEmail, code: linkCode, setCode: setLinkCode,
+    challenge, busy: linking, completed, onProvider, onEmail, onVerifyCode } = connection;
+  const linkPhase = challenge ? 'verify' : 'enter';
   const step: Step = idx >= FLOW.length ? 'connect' : FLOW[idx];
+  useEffect(()=>{
+    if(step!=='pairing-success')return;
+    const {startStarterDelivery}=require('@/lib/onboarding-gift-delivery') as typeof import('@/lib/onboarding-gift-delivery');
+    return startStarterDelivery();
+  },[step]);
   useEffect(()=>{
     if(step==='choose-bunny')void ensureOnboardingIdentity().then(()=>syncBunnyIdentity()).catch(()=>{});
   },[step]);
@@ -100,11 +111,11 @@ export default function OnboardingScreen() {
     useStoreSubscriptionPricing(step === 'paywall' || step === 'plans');
 
   useEffect(() => {
-    const offComplete = onPurchaseComplete(() => {
+    const offComplete = onPurchaseComplete(({tier}) => {
       if (!purchaseExpected.current) return;
       purchaseExpected.current = false;
       setPurchasing(false);
-      void finishRef.current(true);
+      if(tier==='plus')setWelcome(verifiedWelcome());
     });
     const offError = onPurchaseError((error) => {
       if (!purchaseExpected.current) return;
@@ -117,15 +128,17 @@ export default function OnboardingScreen() {
   }, []);
 
   useEffect(() => {
-    if (Platform.OS !== 'android') return;
+    if (Platform.OS !== 'android' || step !== 'profile-photo' || !avatarUserId || !avatarPickerPending(avatarUserId)) return;
     let active = true;
     void ImagePicker.getPendingResultAsync().then((pending) => {
-      if (!active || !pending || 'code' in pending || pending.canceled) return;
+      if (!active || !pending || sessionUserId() !== avatarUserId) return;
+      markAvatarPicker(avatarUserId, false);
+      if ('code' in pending || pending.canceled) return;
       const uri = pending.assets[0]?.uri;
-      if (uri) void processPickedPhoto(uri).catch(() => appAlert('Could not use photo', 'Choose another photo and try again.'));
+      if (uri) void processPickedPhoto(uri, avatarUserId).catch(() => appAlert('Could not use photo', 'Choose another photo and try again.'));
     }).catch(error => console.warn('[onboarding] picker recovery failed:', error));
     return () => { active = false; };
-  }, []);
+  }, [step, avatarUserId]);
 
   useEffect(() => {
     onboardingMounted.current = true;
@@ -143,31 +156,35 @@ export default function OnboardingScreen() {
     if (step !== 'pairing') return;
     let active = true, checking = false, generation = 0;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    let channel: ReturnType<typeof supabase.channel> | undefined, again = false;
     const foreground = () => AppState.currentState === 'active';
     // The inviter also reaches Connected when their partner enters the code.
     // No polling survives Skip, a hidden app, or an unmounted onboarding flow.
     async function checkPartner() {
-      if (!active || checking || !foreground()) return;
+      if (!active || !foreground()) return;
+      if (checking) { again = true; return; }
+      clearTimeout(timer);
       checking = true;
       const requestGeneration = generation;
       try {
         const userId = await ensureOnboardingIdentity();
         if (!userId || !active || requestGeneration !== generation) return;
         const requestEpoch=sessionEpoch();
-        const status = await withDeadline(fetchFriends({ force: true }), 12_000);
-        const { data } = await supabase.auth.getSession();
-        if (!active || requestGeneration !== generation || requestEpoch!==sessionEpoch() || !foreground() || data.session?.user?.id !== userId || pairingLock.current) return;
-        const partner = status.friends[0];
+        const receipt = await readConfirmedPair(userId);
+        const legacyStarted=Date.now();
+        const legacy = receipt === undefined ? await withDeadline(fetchPairing({force:true}), 12_000) : null;
+        if (!active || requestGeneration !== generation || requestEpoch!==sessionEpoch() || !foreground() || sessionUserId() !== userId || pairingLock.current) return;
+        const partner = receipt?.partner ?? (legacy?.paired&&(legacy.fetchedAt??0)>=legacyStarted ? legacy.partner : null);
         if (!partner) return;
-        setPairingPresentation(capturePairingPresentationScope(userId,partner.userId));
+        setPairingPresentation(capturePairingPresentationScope(userId,partner.userId,receipt?.pairVersion));
         setResolvedPartner({ userId: partner.userId, name: partner.displayName || 'Partner', avatarUrl: partner.avatarUrl, isDefaultAvatar: partner.isDefaultAvatar });
-        partnerConnectionPresented.mark(userId,partner.userId);
+        partnerConnectionPresented.mark(userId,partner.userId,receipt?.pairVersion);
         Keyboard.dismiss(); setPairCodeOpen(false); void haptics.success(); go('pairing-success');
       } catch {
         // Offline invitations remain shareable; only Pair Now shows errors.
       } finally {
         checking = false;
-        if (active && foreground()) timer = setTimeout(() => void checkPartner(), 5_000);
+        if (active && foreground()) { const delay = again ? 0 : 5_000; again = false; timer = setTimeout(() => void checkPartner(), delay); }
       }
     }
     const subscription = AppState.addEventListener('change', () => {
@@ -175,7 +192,18 @@ export default function OnboardingScreen() {
       if (foreground()) void checkPartner();
     });
     void checkPartner();
-    return () => { active = false; generation++; clearTimeout(timer); subscription.remove(); };
+    void ensureOnboardingIdentity().then(async owner => {
+      const {data} = await supabase.auth.getSession();
+      if (!active || !owner || data.session?.user.id !== owner) return;
+      await supabase.realtime.setAuth(data.session.access_token);
+      if (!active || sessionUserId() !== owner) return;
+      channel = supabase.channel(`burrow:${owner}`, {config:{private:true}})
+        .on('broadcast',{event:'pair_changed'},()=>{
+          if (sessionUserId()===owner) { generation++; void checkPartner(); }
+        })
+        .subscribe();
+    }).catch(()=>{});
+    return () => { active = false; generation++; clearTimeout(timer); subscription.remove(); if (channel) void supabase.removeChannel(channel); };
   }, [step]);
 
   function prepareInvite(): Promise<FriendsStatus> {
@@ -199,7 +227,7 @@ export default function OnboardingScreen() {
     return request;
   }
 
-  function next() { void haptics.light(); setIdx(i => Math.min(FLOW.length - 1, i + 1)); }
+  function next() { void haptics.light(); setIdx(current => current === idx ? Math.min(FLOW.length - 1, idx + 1) : current); }
   function go(target: Step) {
     const targetIndex = FLOW.indexOf(target);
     if (targetIndex >= 0) { void haptics.light(); setIdx(targetIndex); }
@@ -211,7 +239,9 @@ export default function OnboardingScreen() {
       try {
         const ok = await ensureSession();
         const { data } = await supabase.auth.getSession();
-        return ok ? data.session?.user?.id ?? null : null;
+        const user=data.session?.user;
+        if(ok && user && user.id===sessionUserId())bindGuestSelections(user.id,user.is_anonymous===true);
+        return ok ? user?.id ?? null : null;
       } finally { setTimeout(endAnonymousOnboardingAuthHandoff, 2_000); }
     })();
     identity.current = request;
@@ -238,40 +268,38 @@ export default function OnboardingScreen() {
       queueOnboardingProfile({ displayName: firstName });
       startPendingProfileSync();
     }
-    go('relationship-date');
-  }
-  function saveRelationshipDate(){
-    const relationshipSince=parseDisplayDate(relationshipSinceInput);if(!relationshipSince)return;
-    queueOnboardingProfile({relationshipSince});startPendingProfileSync();go('choose-bunny');
+    go('intro-surprise');
   }
   async function continueBunny() {
     if (openingPairingLock.current) return;
-    const relationshipSince = parseDisplayDate(relationshipSinceInput);
-    if (!relationshipSince) return;
+    inviteDeferred.current=false;
     openingPairingLock.current = true;
     setOpeningPairing(true);
-    queueOnboardingProfile({ relationshipSince });
     startPendingProfileSync();
     try {
-      if(!await ensureOnboardingIdentity())throw Error('session_changed');
-      queueBunnySelection(bunny);
+      const localOwner=sessionUserId();
+      if(localOwner)queueBunnySelection(bunny);
+      else queueGuestBunny(bunny);
+      const preparedOwner=await ensureOnboardingIdentity();
+      if(!preparedOwner || preparedOwner!==sessionUserId() || (localOwner && preparedOwner!==localOwner))throw Error('session_changed');
       void syncBunnyIdentity().catch(()=>{});
       await prepareInvite();
       // Never reveal an empty code card; the previous page stays usable-looking
       // with explicit preparation feedback in the exceptional slow-network case.
-      if (onboardingMounted.current) go('pairing');
+      if (onboardingMounted.current && !inviteDeferred.current) go('pairing');
     } catch {
-      if (onboardingMounted.current) appAlert('Could not prepare invite',
+      if (onboardingMounted.current && !inviteDeferred.current) appAlert('Could not prepare invite',
         'Check your connection and try again. You can also invite your partner later.', [
           { text: 'Try again', onPress: () => { void continueBunny(); } },
-          { text: 'Invite later', onPress: () => go('paywall') },
+          { text: 'Invite later', onPress: () => go('review') },
         ]);
     } finally {
       openingPairingLock.current = false;
       if (onboardingMounted.current) setOpeningPairing(false);
     }
   }
-  async function processPickedPhoto(uri: string) {
+  async function processPickedPhoto(uri: string, userId: string) {
+    if (sessionUserId() !== userId) throw Error('session_changed');
     const version = ++photoProcessingVersion.current;
     // Paint the user's crop immediately; compression and upload continue in
     // the background and never hold the Next button.
@@ -283,15 +311,18 @@ export default function OnboardingScreen() {
       { compress: 0.72, format: SaveFormat.JPEG },
     );
     if (version !== photoProcessingVersion.current) return;
-    const durableUri = await queueProfileAvatar(processed.uri);
+    if (userId !== sessionUserId() || version !== photoProcessingVersion.current) throw Error('session_changed');
+    const durableUri = await queueProfileAvatar(processed.uri, userId);
     if (version !== photoProcessingVersion.current) return;
     setPickedPhoto({ uri: durableUri });
-    const userId = await ensureOnboardingIdentity();
-    if (userId) void syncProfileAvatar(userId, { force: true });
+
   }
 
   async function chooseProfilePhoto() {
+    const owner = avatarUserId ?? await ensureOnboardingIdentity();
+    if (!owner || owner !== sessionUserId()) return;
     try {
+      if (Platform.OS === 'android') markAvatarPicker(owner, true);
       // The system image-only picker handles access itself on both iOS and
       // Android. An eager permission request is unnecessary and could crash an
       // older native build that did not yet contain expo-image-picker.
@@ -306,10 +337,12 @@ export default function OnboardingScreen() {
       if (result.canceled) return;
       const asset = result.assets[0];
       if (!asset?.uri) throw new Error('The picker returned no image');
-      await processPickedPhoto(asset.uri);
+      await processPickedPhoto(asset.uri, owner);
     } catch (error) {
       console.warn('[onboarding] photo selection failed:', error);
       appAlert('Could not use photo', 'Choose another photo and try again.');
+    } finally {
+      if (Platform.OS === 'android') markAvatarPicker(owner, false);
     }
   }
 
@@ -323,12 +356,16 @@ export default function OnboardingScreen() {
       const owner=await ensureOnboardingIdentity();
       if (!owner) throw new Error('Could not prepare your account.');
       const requestEpoch=sessionEpoch();
-      await syncBunnyIdentity();
+      await syncPendingBunnySelection();
       if(owner!==sessionUserId()||requestEpoch!==sessionEpoch()||!onboardingMounted.current)return;
       const result = await addFriend(normalized, {
-        relationship: 'Partner', relationshipSince: parseDisplayDate(relationshipSinceInput) || undefined,deferRefresh:true,
+        relationship: 'Partner', deferRefresh:true,
       });
-      if (!result.ok) { appAlert('Wrong code', 'Double-check your partner’s Burrow code and try again.'); return; }
+      if (!result.ok) {
+        if (result.error === 'unconfirmed' || result.error === 'network') appAlert('Could not confirm yet', 'Check your connection and try again.');
+        else appAlert('Could not connect', 'Double-check your partner’s Burrow code and try again.');
+        return;
+      }
       if(owner!==sessionUserId()||requestEpoch!==sessionEpoch()||!onboardingMounted.current)return;
       setPairingPresentation(capturePairingPresentationScope(owner,result.partner?.userId,result.pairVersion));
       setResolvedPartner({ userId: result.partner?.userId,
@@ -387,7 +424,10 @@ export default function OnboardingScreen() {
     try {
       if (!await ensureOnboardingIdentity()) throw new Error('Could not prepare your account.');
       const result = await restoreSubscriptions();
-      if (result.restored) await finishRef.current(true);
+      if (result.restored) {
+        if(result.tier==='plus')verifiedWelcome();
+        await finishRef.current(true);
+      }
       else appAlert(result.pending ? 'Payment Pending' : 'Restore purchases',
         result.ownershipConflict ? 'This purchase belongs to another Burrow account. Sign in to that account to restore it.'
           : result.error || 'No active purchases were found for this store account.');
@@ -398,9 +438,8 @@ export default function OnboardingScreen() {
     void finishRef.current();
   }
   function confirmSkipPurchasedAccountConnection() {
-    appAlert('Keep your account safe',
-      'Connecting an account keeps your memories recoverable if you change phones or reinstall Burrow.',
-      [{ text: 'Close Anyway', style: 'cancel', onPress: finishPurchasedOnboarding }, { text: 'Keep Connecting' }]);
+    if (completed) finishPurchasedOnboarding();
+    else if (!linking) showAccountSafety(undefined, finishPurchasedOnboarding);
   }
   async function finish(verifiedPurchase = false) {
     // Store verification owns the entitlement. Optional account connection is
@@ -419,7 +458,7 @@ export default function OnboardingScreen() {
         // Signing into an existing account must never apply the guest's name,
         // companion or relationship setup to that recovered account.
         clearHomeRoomGuide();logOnboardingCompleted();markIntroSeen();
-        leaving=true;router.replace('/(auth)/signing-in');return;
+        leaving=true;restoreNavigation.current?.();return;
       }
       armHomeRoomGuide();setChosenCompanion('pet1'); setBunnyName(firstName.trim());
       beginAnonymousOnboardingAuthHandoff();
@@ -459,101 +498,34 @@ export default function OnboardingScreen() {
     } finally { if(!leaving)setFinishing(false); }
   }
   finishRef.current = finish;
-  async function onLinkProvider(provider: 'apple' | 'google') {
-    if (linking) return;
-    void haptics.pageOpen();
-    setLinking(true);
-    const res = await connectProviderOrSignIn(provider);
-    setLinking(false);
-    if (res.ok) {
-      if(res.mode!=='linked'){
-        restoredExistingAccount.current=true;
-        // The global auth listener may already be routing this new identity.
-        // Arm first-Home announcements before that route completes.
-        markIntroSeen();
-      }
-      if (res.mode === 'linked') {
-        void supabase.auth.getSession().then(({ data }) => {
-          logRegistration(data.session?.user?.id);
-        });
-      }
-      appAlert(
-        res.mode === 'linked' ? 'Account connected' : 'Welcome back!',
-        res.mode === 'linked'
-          ? 'Your memories are now safe on this account.'
-          : 'Your account and memories have been restored.',
-        [{ text: 'OK', onPress: () => { void haptics.pageOpen(); finishPurchasedOnboarding(); } }],
-      );
-    } else if (!res.cancelled) {
-      appAlert(
-        'Could not connect',
-        res.error ?? 'You can connect your account anytime from settings.',
-      );
-    }
-  }
-
-  async function onLinkEmail() {
-    const email = linkEmail.trim();
-    if (!email.includes('@') || linking) return;
-    Keyboard.dismiss();
-    setLinking(true);
-    const result = await sendPasswordlessEmailOtp(email);
-    setLinking(false);
-    if (!result.ok || !result.mode) {
-      appAlert('Could not connect', result.error ?? 'You can connect your account anytime from settings.');
-      return;
-    }
-    setLinkMode(result.mode);
-    setLinkPhase('verify');
-  }
-
-  async function onVerifyLinkCode() {
-    const token = linkCode.trim();
-    if (token.length !== 6 || linking) return;
-    Keyboard.dismiss();
-    setLinking(true);
-    const res = await verifyPasswordlessEmailOtp(linkEmail.trim(), token, linkMode);
-    setLinking(false);
-    if (!res.ok) {
-      appAlert('Wrong code', res.error ?? 'Double-check the 6-digit code and try again.');
-      return;
-    }
-    if(linkMode!=='change'){restoredExistingAccount.current=true;markIntroSeen();}
-    if (linkMode === 'change') {
-      void supabase.auth.getSession().then(({ data }) => {
-        logRegistration(data.session?.user?.id);
-      });
-    }
-    appAlert(
-      linkMode === 'change' ? 'Account connected' : 'Welcome back!',
-      linkMode === 'change'
-        ? 'Your memories are now safe.'
-        : 'Your account and memories have been restored.',
-      [{ text: 'OK', onPress: () => { void haptics.pageOpen(); finishPurchasedOnboarding(); } }],
-    );
-  }
-
-
-  const connectAccount = <ConnectAccountView onClose={confirmSkipPurchasedAccountConnection} busy={linking}
-    onProvider={provider => { void onLinkProvider(provider); }}>
+  const connectAccount = <ConnectAccountView onClose={confirmSkipPurchasedAccountConnection} busy={linking && !completed} connectedAs={completed ? completed.user.email ?? 'your account' : null}
+    onProvider={provider => { void onProvider(provider); }}>
     <TextInput accessibilityLabel={linkPhase === 'enter' ? 'Email address' : 'Email verification code'} style={styles.accountInput}
       value={linkPhase === 'enter' ? linkEmail : linkCode} placeholder={linkPhase === 'enter' ? 'you@example.com' : '6-digit code'}
       onChangeText={linkPhase === 'enter' ? setLinkEmail : value => setLinkCode(value.replace(/[^0-9]/g, '').slice(0, 6))}
       keyboardType={linkPhase === 'enter' ? 'email-address' : 'number-pad'} autoCapitalize="none" returnKeyType="done"
-      onSubmitEditing={() => void (linkPhase === 'enter' ? onLinkEmail() : onVerifyLinkCode())}/>
-    {linkPhase === 'verify' && <Text style={styles.accountBody}>We sent a code to {linkEmail.trim()}.</Text>}
+      onSubmitEditing={() => void (linkPhase === 'enter' ? onEmail() : onVerifyCode())}/>
+    {linkPhase === 'verify' && <Text style={styles.accountBody}>We sent a code to {challenge?.address}.</Text>}
     <OnboardingButton label={linkPhase === 'enter' ? 'Connect with Email' : 'Verify & Continue'}
-      onPress={() => void (linkPhase === 'enter' ? onLinkEmail() : onVerifyLinkCode())} busy={linking}
+      onPress={() => void (linkPhase === 'enter' ? onEmail() : onVerifyCode())} busy={linking}
       disabled={linkPhase === 'enter' ? !linkEmail.includes('@') : linkCode.length !== 6}/>
   </ConnectAccountView>;
 
+  const prepareSurprise=step==='profile-photo'||step==='intro-surprise';
+  const experience=step==='starter'||prepareSurprise
+    ? require('@/components/onboarding/starter-experience') as typeof import('@/components/onboarding/starter-experience') : null;
+  if(welcome&&welcomeCurrent(welcome))return <PlusWelcome onDone={()=>{
+    if(!welcomeCurrent(welcome))return;
+    setWelcome(null);
+    void finishRef.current(true);
+  }}/>;
   if(finishing)return <BurrowLaunchScreen />;
   return <BurrowOnboardingPages step={step} next={next} go={go}
-    bunny={bunny} setBunny={setBunny} continueBunny={()=>void continueBunny()}
+    bunny={bunny} setBunny={setBunny} continueBunny={continueBunny} deferInvite={()=>{inviteDeferred.current=true;setOpeningPairing(false);go('review');}} continueReview={()=>go('paywall')}
+    starter={experience && step==='starter' && <experience.StarterExperience owner={avatarUserId} identity={ensureOnboardingIdentity} done={()=>go('self-info')}/>}
+    surprise={experience && prepareSurprise && <experience.IntroSurprise active={step==='intro-surprise'} owner={avatarUserId} done={()=>go('choose-bunny')}/>}
     firstName={firstName} setFirstName={setFirstName}
-    dateInput={<OnboardingDateWheel value={relationshipSinceInput} onChange={setRelationshipSinceInput}/>}
     validInfo={Boolean(firstName.trim())} saveInfo={saveSelfInfo}
-    saveDate={() => void saveRelationshipDate()} validDate={Boolean(parseDisplayDate(relationshipSinceInput))}
     photoUri={pickedPhoto?.uri} selfUserId={avatarUserId} choosePhoto={() => void chooseProfilePhoto()} savePhoto={saveProfilePhoto} openingPairing={openingPairing}
     inviteCode={pairingStatus.inviteCode} copied={copiedPairCode} copyCode={() => void copyCode()} shareCode={() => void shareCode()}
     pairCodeOpen={pairCodeOpen} openCode={() => setPairCodeOpen(true)} closeCode={() => { Keyboard.dismiss(); setPairCodeOpen(false); }}

@@ -1,5 +1,7 @@
 export const HOME_ART_WIDTH = 900;
 export const HOME_ART_HEIGHT = 1950;
+export const WINDOW_MULLION_CENTER = {x:256,y:292}; // Coordinates on the 512-square window artwork.
+export const HOME_WALLPAPER_LAYOUT = {x:0,y:HOME_ART_HEIGHT-700-1200,width:HOME_ART_WIDTH,height:1200};
 export const HOME_BACKGROUND_HEIGHT = 2000;
 // Reconstruct the old sheet FROM THE FLOOR, never from the viewport top.
 // Source canvases are 800x680 (floor) and 800x560 (rim), with their padding.
@@ -35,17 +37,15 @@ const SHELF_TOP = 708;
 const DRESSER_TOP = 1039;
 const TABLE_TOP = 1263;
 const TABLE_SURFACE = TABLE_TOP + 42;
+export const HOME_EMOTION_JAR = {x:465, bottom:DRESSER_TOP+2, width:113};
 export const HOME_ART_PLACEMENTS: HomeArtPlacement[] = [
-  { key: 'light-string', category: 'light_strings', slot: 'light_string', x: 146, anchorY: 416, visibleWidth: 563, anchor: 'top' },
+  { key: 'light-string', category: 'light_strings', slot: 'light_string', x: 185, anchorY: 416, visibleWidth: 508, anchor: 'top' },
   { key: 'window', category: 'windows', slot: 'window', x: 121, anchorY: 836, visibleWidth: 252, anchor: 'bottom' },
   { key: 'shelf', category: 'shelves', slot: 'shelf', x: 555, anchorY: SHELF_TOP, visibleWidth: 261, anchor: 'top' },
   // Gift canvases share one placement; never enlarge narrow silhouettes.
   { key: 'shelf-decor', category: 'shelf_decor', slot: 'shelf_decor', x: 572 - 89 * .2 / 2, anchorY: SHELF_TOP + 5, visibleWidth: 89 * 1.2, canvasWidth: 89 * 1.2, anchor: 'bottom' },
   { key: 'radio', category: 'music_players', slot: 'music_player', x: 682, anchorY: SHELF_TOP + 1, visibleWidth: 117, anchor: 'bottom' },
   { key: 'dresser', category: 'cabinets', slot: 'cabinet', x: 277, anchorY: DRESSER_TOP, visibleWidth: 329, anchor: 'top' },
-  // Kettles share the supplied 500px canvas. Use one canvas size (calibrated
-  // to Diamond Band), not a separate silhouette fit for each design.
-  { key: 'dresser-plant', category: 'dresser_plants', slot: 'dresser_plant', x: 465, anchorY: DRESSER_TOP + 2, visibleWidth: 119, canvasWidth: 500 * 119 / 410, anchor: 'bottom' },
   { key: 'lamp', category: 'lamps', slot: 'lamp', x: 17, anchorY: 1271, visibleWidth: 177, anchor: 'bottom' },
   // Floor layers precede everything resting on them.
   { key: 'rug', category: 'rugs', slot: 'rug', x: 389, anchorY: 1457, visibleWidth: 499, anchor: 'bottom' },
@@ -69,8 +69,8 @@ export const HOME_LETTER_PLACEMENT: HomeArtPlacement = { key: 'letter', category
 // [source canvas width, default visible left, default visible right]. Explicit
 // canvas placements (Toy/frame/kettle/flower/gift +20%) keep their existing rules.
 const DECOR_REFERENCE_CANVASES: Record<string, readonly [number, number, number]> = {
-  light_strings: [625, 0, 625], windows: [512, 30, 482], shelves: [625, 40, 584],
-  music_players: [600, 25, 577], cabinets: [500, 8, 492], lamps: [300, 32, 272],
+  light_strings: [625, 0, 625], windows: [512, 35, 480], shelves: [625, 40, 584],
+  music_players: [600, 20, 580], cabinets: [500, 8, 492], lamps: [300, 32, 272],
   rugs: [800, 43, 763], cushions: [800, 58, 746], ladders: [600, 120, 499],
   tables: [500, 44, 456], vases: [500, 74, 427],
 };

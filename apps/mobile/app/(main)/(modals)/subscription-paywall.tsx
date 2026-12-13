@@ -1,8 +1,14 @@
-import { useEffect, useState } from 'react';
+import {PlusWelcome} from '@/components/paywall/plus-welcome';
+import {verifiedWelcome,welcomeCurrent,handoffPlusBonus} from '@/lib/plus-welcome-flow';
+import { useEffect, useState, useRef } from 'react';
 import { userErrorMessage } from '@/lib/user-error-message';
 import { Platform, Linking } from 'react-native';
+import { showAccountSafety } from '@/components/auth/account-connection-dialogs';
+import { sessionEpoch, sessionUserId } from '@/lib/session-lifecycle';
 import { appAlert } from '@/components/ui/app-dialog';
+import {useNavigation} from '@react-navigation/native';
 import { router } from 'expo-router';
+import { showManageSubscriptionsIOS } from 'expo-iap';
 
 import { haptics } from '@/lib/haptics';
 import {
@@ -11,7 +17,8 @@ import {
   onPurchaseComplete,
   onPurchaseError,
 } from '@/lib/iap';
-import { getCachedSubscription } from '@/lib/subscription';
+import { useBurrowSelector } from '@/lib/burrow-store';
+import { useSubscriptionTier } from '@/lib/use-subscription-tier';
 import { supabase } from '@/lib/supabase';
 import { emitHomeRefresh } from '@/lib/home-refresh-signal';
 import { BurrowPaywallPage } from '@/components/paywall/burrow-paywall-page';
@@ -22,7 +29,7 @@ import { useStoreSubscriptionPricing } from '@/hooks/use-store-subscription-pric
  * and historical promotion routes. Monthly/yearly store products unchanged.
  *
  * Behaviors preserved from the previous paywall: global purchase listeners
- * (complete → home refresh + account safety + dismiss;
+ * (complete → welcome → bonus → account safety;
  * error → alert), restore purchases (App Store requirement), dismiss →
  * home refresh, already-subscribed → Apple's manage-subscriptions page,
  * 'scheduled' outcomes explained (the one alert that must stay).
@@ -30,7 +37,11 @@ import { useStoreSubscriptionPricing } from '@/hooks/use-store-subscription-pric
 type Phase = 'benefits' | 'plans';
 
 export default function SubscriptionPaywallModal({ onContinue, onClose }: { onContinue?: () => void; onClose?: () => void } = {}) {
-  const isPaid = (getCachedSubscription()?.tier ?? 'free') !== 'free';
+  const partnerName = useBurrowSelector(({data, pairInvalidated}) => {
+    if (pairInvalidated || !data?.pairAccessVerified || data.profile.id !== sessionUserId()) return undefined;
+    return data.partner ? data.partner.display_name?.trim() || 'your partner' : null;
+  });
+  const isPaid = useSubscriptionTier() !== 'free';
 
   const [phase, setPhase] = useState<Phase>('benefits');
   const [plan, setPlan] = useState<'yearly' | 'monthly'>('yearly');
@@ -44,70 +55,44 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
     isCurrent: pricingIsCurrent,
   } = useStoreSubscriptionPricing(true);
 
-  // Global IAP listeners: close on success (no redundant alert — StoreKit
-  // already confirmed), then offer account safety without notification setup.
-  useEffect(() => {
-    const offComplete = onPurchaseComplete(() => {
-      setBusy('idle');
-      emitHomeRefresh();
-      // Returning closes only the paywall; an underlying Reflect settlement
-      // stays mounted and reacts to the refreshed tier. Keep the established
-      // account-safety prompts, but never chain notification setup.
-      if (router.canGoBack()) router.back();
-      const openAccountConnection = () => {
-        void haptics.pageOpen();
-        router.push({
-          pathname: '/(main)/(modals)/connect-account',
-          params: {
-            source: 'post-purchase',
-          },
-        } as never);
-      };
-      const confirmSkipAccountConnection = () => {
-        // Let the first AppDialog fully release its overlay before presenting
-        // the second confirmation. This avoids a one-frame invisible touch
-        // blocker on Android while keeping the warning effectively immediate.
+  const [welcome,setWelcome]=useState<ReturnType<typeof verifiedWelcome>>(null);
+  const leaving=useRef(false);
+  const navigation=useNavigation();
+  function finishWelcome(popping=false){
+    if(!welcome||!welcomeCurrent(welcome)||leaving.current)return;
+    leaving.current=true;
+    const {owner,epoch}=welcome;
+    handoffPlusBonus(welcome,()=>{
+      const isCurrent = () => sessionUserId() === owner && sessionEpoch() === epoch;
+      void supabase.auth.getUser().then(({ data }) => {
+        const user = data.user;
+        if (!isCurrent() || user?.id !== owner || user.is_anonymous !== true) return;
         setTimeout(() => {
-          appAlert(
-            'Keep your account safe',
-            'We strongly recommend connecting an account. This helps keep your data and memories safe and recoverable if you change phones, reinstall the app, or clear app data.',
-            [
-              { text: 'Close Anyway', style: 'cancel' },
-              { text: 'Connect Account', onPress: openAccountConnection },
-            ],
-          );
-        }, 150);
-      };
-
-      // Resolve account state after dismissing the paywall, then present only
-      // one surface at a time. Connected users need no additional setup.
-      void (async () => {
-        let needsAccountSafety = false;
-        try {
-          const { data } = await supabase.auth.getUser();
-          const user = data.user;
-          const anonymous = (user as { is_anonymous?: boolean } | null)?.is_anonymous ?? false;
-          needsAccountSafety = !user || anonymous || !user.email;
-        } catch (error) {
-          console.warn('[paywall] account safety check failed:', error);
-        }
-
-        setTimeout(() => {
-          if (!needsAccountSafety) return;
-
-          appAlert(
-            'Keep your Plus safe',
-            "Connect an account so your data can be safe.",
-            [
-              { text: 'Later', style: 'cancel', onPress: confirmSkipAccountConnection },
-              {
-                text: 'Connect Now',
-                onPress: openAccountConnection,
-              },
-            ],
-          );
+          if (!isCurrent()) return;
+          showAccountSafety(() => {
+            if (!isCurrent()) return;
+            void haptics.pageOpen();
+            router.push({
+              pathname: '/(main)/(modals)/connect-account',
+              params: { source: 'post-purchase' },
+            } as never);
+          });
         }, 450);
-      })();
+      }).catch(() => {
+        console.warn('[paywall] account safety check failed');
+      });
+    });
+    if(!popping&&router.canGoBack())router.back();
+  }
+  useEffect(()=>{
+    if(welcome)return navigation.addListener('beforeRemove',()=>finishWelcome(true));
+  },[navigation,welcome]);
+  useEffect(() => {
+    const offComplete = onPurchaseComplete(({tier}) => {
+      setBusy('idle');
+      if(tier!=='plus')return;
+      setWelcome(verifiedWelcome());
+      emitHomeRefresh();
     });
     const offError = onPurchaseError((err) => {
       setBusy('idle');
@@ -145,21 +130,28 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
       void retryPrices();
       setBusy('idle');
       if (result.restored && result.tier) {
-        appAlert('Restored', 'Your Plus subscription is now active.', [
-          {
-            text: 'OK',
-            onPress: () => {
-              emitHomeRefresh();
-              if (router.canGoBack()) router.back();
+        if(result.tier==='plus')verifiedWelcome();
+        appAlert(
+          isPaid ? 'Subscription Verified' : 'Restored',
+          isPaid ? 'Your Plus subscription is active.' : 'Your Plus subscription is now active.',
+          [
+            {
+              text: 'OK',
+              onPress: () => {
+                emitHomeRefresh();
+                if (router.canGoBack()) router.back();
+              },
             },
-          },
-        ]);
+          ],
+        );
       } else if (result.ownershipConflict) {
         appAlert('Purchase Linked to Another Account', result.ownershipConflict.message);
       } else if (result.pending) {
         appAlert(
           'Payment Pending',
-          'Google Play is still processing your payment. Plus will activate automatically after Google confirms it.',
+          Platform.OS === 'ios'
+            ? result.error ?? 'Burrow is still confirming your Apple purchase.'
+            : 'Google Play is still processing your payment. Plus will activate automatically after Google confirms it.',
         );
       } else if (result.error) {
         appAlert('Restore Not Finished', result.error);
@@ -168,7 +160,7 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
           'Nothing to Restore',
           Platform.OS === 'android'
             ? 'We did not find any prior subscription on this Google Play account.'
-            : 'We did not find any prior subscription on this Apple ID.',
+            : 'Apple did not return an active subscription or an unfinished purchase to restore.',
         );
       }
     } catch (e) {
@@ -180,13 +172,16 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
   const handleSubscribe = async () => {
     if (busy !== 'idle') return;
     if (isPaid) {
-      // Already subscribed: Apple rules forbid in-app cancel/manage.
       void haptics.pageOpen();
-      void Linking.openURL(
-        Platform.OS === 'android'
-          ? 'https://play.google.com/store/account/subscriptions'
-          : 'https://apps.apple.com/account/subscriptions',
-      );
+      if (Platform.OS === 'android') {
+        void Linking.openURL('https://play.google.com/store/account/subscriptions');
+      } else {
+        try {
+          await showManageSubscriptionsIOS();
+        } catch {
+          await Linking.openURL('https://apps.apple.com/account/subscriptions');
+        }
+      }
       return;
     }
     if (!pricing || pricingIsCurrent && !pricingIsCurrent()) {
@@ -223,7 +218,8 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
     }
   };
 
-  return <BurrowPaywallPage phase={phase} pricing={pricing} priceError={priceStatus === 'error'}
+  if(welcome&&welcomeCurrent(welcome))return <PlusWelcome onDone={finishWelcome}/>;
+  return <BurrowPaywallPage phase={phase} partnerName={partnerName} pricing={pricing} priceError={priceStatus === 'error'}
     plan={plan} onSelectPlan={value => { void haptics.light(); setPlan(value); }}
     onClose={handleClose} onBack={() => setPhase('benefits')}
     onContinue={() => void handleOpenPlans()} onPurchase={() => void handleSubscribe()}

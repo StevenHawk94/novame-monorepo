@@ -2,7 +2,7 @@
   "expo": {
     "name": "Burrow",
     "slug": "novame-mobile",
-    "version": "1.0.31",
+    "version": "1.0.37",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "scheme": "novame",
@@ -18,8 +18,9 @@
       "bundleIdentifier": "com.novame.app",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSPhotoLibraryUsageDescription": "Burrow uses only the photos you select for your room frame, plushie, and profile.",
-        "NSCameraUsageDescription": "Burrow uses the camera only when you choose to take a room, plushie, or profile photo."
+        "NSMotionUsageDescription": "Your Mood Jar responds when you tilt or shake your phone.",
+        "NSPhotoLibraryUsageDescription": "Choose photos for your Adventure journal, room frame, plushie, or profile.",
+        "NSCameraUsageDescription": "Use the camera to add a photo to your Adventure journal, room, plushie, or profile."
       },
       "usesAppleSignIn": true,
       "entitlements": {
@@ -63,18 +64,17 @@
           ]
         }
       ],
-      "expo-video",
       [
         "expo-camera",
         {
-          "cameraPermission": "Burrow uses the camera only when you choose to align your face inside an interactive plushie."
+          "cameraPermission": "Use the camera to add a photo to your Adventure journal, room, plushie, or profile."
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Burrow uses photos you choose for your profile, room frame, and plushie, visible to your paired partner.",
-          "cameraPermission": "Burrow uses the camera only when you choose to take a photo for your room or plushie."
+          "photosPermission": "Choose photos for your Adventure journal, room frame, plushie, or profile.",
+          "cameraPermission": "Use the camera to add a photo to your Adventure journal, room, plushie, or profile."
         }
       ],
       [

@@ -11,6 +11,7 @@ import { careCoolingDown, careEntryMessage } from '@/lib/burrow-care-cooldown';
 import { showBurrowToast } from '@/lib/burrow-toast';
 import { showPartnerPairing } from '@/lib/partner-pairing';
 import { openPreparedBurrow } from '@/lib/burrow-page-entry';
+import {noteSnapshot,noteScope} from '@/lib/touch-notes';
 import {touchSnapshot} from '@/lib/plushie-touch-store';
 import {PlushieTouchBadge} from './plushie-touch-badge';
 
@@ -41,9 +42,11 @@ export function PartnerRoomScreen() {
   const showPhoto = () => {
     if(!toyId||opening.current)return;
     opening.current=true;
+    const notes=noteSnapshot(),next=notes.scope===noteScope()&&notes.scope===`${data.profile.id}:${partner.id}:${data.pairVersion}`?notes.rows.find(r=>!r.seen):undefined;
+    if(next){router.push({pathname:'/(main)/plushie-touch',params:{mode:'note7',pairVersion:data.pairVersion,messageId:next.id}});return;}
     const touches=touchSnapshot();
     const unread=touches.scope===`${data.profile.id}:${partner.id}:${data.pairVersion}`?touches.meta?.items.find(m=>m.recipient_id===data.profile.id&&m.sender_id===partner.id&&m.pair_version===data.pairVersion&&!m.read_at&&!touches.seen.includes(m.id)):undefined;
-    if(unread){router.push({pathname:'/(main)/plushie-touch',params:{mode:'inbox',pairVersion:data.pairVersion,messageId:unread.id}});return;}
+    if(unread&&unread.clip_version!==6){router.push({pathname:'/(main)/plushie-touch',params:{mode:'inbox',pairVersion:data.pairVersion,messageId:unread.id}});return;}
     router.push({pathname:'/(main)/room-interaction',params:{kind:'toy',ownerId:partner.id,actorId:data.profile.id,pairVersion:data.pairVersion}} as Href);
   };
   const noop = () => {};
@@ -51,11 +54,12 @@ export function PartnerRoomScreen() {
     <HomeArtScene timeZone={data.profile.timezone_name} balance={data.wallet.balance} slots={slots} photos={data.roomPhotos} ownerId={partner.id}
       away={adventureIsAway(data.partnerAdventure,Date.now())} busy={busy}
       partnerRoom={{name:partner.display_name?.trim()||'Your person',onBack:()=>router.back(),
-        touchIndicator:<PlushieTouchBadge/>,
+        touchIndicator:<PlushieTouchBadge style={{right:-6,top:-6}}/>,
         onGift:()=>openPreparedBurrow({pathname:'/(main)/burrow-detail',params:{section:'shop',giftTo:partner.id,giftFrom:data.profile.id}} as Href),
         onSurprise:()=>openPreparedBurrow('/(main)/surprise-room')}}
       onToyInteract={showPhoto} onToyPhoto={showPhoto} onSlot={slot=>{
-        if(slot==='bunny')openCare('food');
+        if(slot==='emotion_jar')router.push('/(main)/moods');
+        else if(slot==='bunny')openCare('food');
         else if(slot==='vase')openCare('water');
       }}
       onMenu={noop} onCarrots={noop} onAffection={noop} onAdventure={noop} onLetter={noop} onBurrows={noop} onDecorate={noop}/>

@@ -6,6 +6,11 @@ import {personalRooms} from '@/lib/personal-room-contract.mjs'
 export const runtime = 'edge'
 export const maxDuration = 60
 const reply = (body, status = 200) => NextResponse.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
+const catalogToyPrefix = 'shop:couple_dolls:'
+const validToyId = value => typeof value === 'string' && (
+  /^[a-zA-Z0-9_-]{1,160}$/.test(value)
+  || (value.startsWith(catalogToyPrefix) && photoUUID(value.slice(catalogToyPrefix.length)))
+)
 
 export async function GET(request) {
   try {
@@ -78,7 +83,7 @@ export async function POST(request) {
     // Reject a draft from an earlier account if token refresh raced sign-out.
     // actorId never grants authority: it must equal the verified JWT subject.
     if (!body || body.actorId !== userId || !photoUUID(body.ownerId) || !photoUUID(body.idempotencyKey) || !['frame','doll'].includes(body.kind)) return reply({ error: 'invalid_request' }, 400)
-    if (body.toyId != null && (body.kind !== 'doll' || typeof body.toyId !== 'string' || !/^[a-zA-Z0-9_-]{1,160}$/.test(body.toyId))) return reply({ error: 'invalid_request' }, 400)
+    if (body.toyId != null && (body.kind !== 'doll' || !validToyId(body.toyId))) return reply({ error: 'invalid_request' }, 400)
     const bytes = decodeRoomPhoto(body.base64, body.kind === 'frame' ? 'frame' : 'square')
     const db = appMajorUpdateServiceClient()
     if (!await majorUpdateEnabled(db)) return reply({ error: 'feature_disabled' }, 403)
@@ -119,7 +124,8 @@ export async function POST(request) {
     // Immutable path + digest-bound ticket: retries cannot overwrite a committed photo.
     const uploaded = await db.storage.from(PHOTO_BUCKET).upload(prepared.data.path, bytes, { contentType: 'image/jpeg', upsert: false, cacheControl: '0' })
     if (uploaded.error && !['409','Duplicate'].includes(String(uploaded.error.statusCode ?? uploaded.error.code))) throw uploaded.error
-    let complete = await db.rpc(body.kind === 'doll' ? personalRooms(request)?'complete_personal_toy_photo_v1':'complete_toy_photo_v1' : 'complete_room_photo_v1', { p_user_id: userId, p_ticket_id: prepared.data.ticketId })
+    const datedFrame = body.kind==='frame' && /^\d{4}-\d{2}-\d{2}$/.test(body.captureDay || '')
+    let complete = datedFrame ? await db.rpc('gallery_save_frame',{p_user_id:userId,p_ticket_id:prepared.data.ticketId,p_taken:body.captureDay}) : await db.rpc(body.kind === 'doll' ? personalRooms(request)?'complete_personal_toy_photo_v1':'complete_toy_photo_v1' : 'complete_room_photo_v1', { p_user_id: userId, p_ticket_id: prepared.data.ticketId })
     if (complete.error) throw complete.error
     if (body.kind !== 'doll' && (complete.data.error === 'not_paired' || complete.data.error === 'not_found')) {
       complete = await db.rpc('solo_burrow_complete_photo_v1', { p_user_id: userId, p_ticket_id: prepared.data.ticketId })

@@ -47,9 +47,32 @@ function buildDenseConfetti(source) {
   return result;
 }
 
+// Key by original RGB so streamers (strokes) and solid pieces use the same palette.
+const palettes = {
+  'gift-sent': { 'ff4333': 'ef464b', 'ff1f90': 'ffcb38', '1fd7ff': '368af4', '008545': '995be5' },
+  'date-result': { 'ff4333': 'ff842e', 'ff1f90': 'ffcf38', '1fd7ff': '438fea', '008545': '39ac68' },
+};
+
+function recolor(dense, palette) {
+  const copy = structuredClone(dense);
+  function visit(shape) {
+    if (shape.it) shape.it.forEach(visit);
+    if (shape.ty !== 'fl' && shape.ty !== 'st') return;
+    const color = shape.c.k;
+    const rgb = color.slice(0, 3).map(channel => Math.round(channel * 255).toString(16).padStart(2, '0')).join('');
+    const hex = palette[rgb];
+    if (!hex) throw new Error('Missing confetti color for ' + rgb);
+    for (let i = 0; i < 3; i++) color[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16) / 255;
+  }
+  for (const asset of copy.assets) for (const layer of asset.layers) layer.shapes?.forEach(visit);
+  return copy;
+}
+
 if (require.main === module) {
   const dense = buildDenseConfetti(JSON.parse(fs.readFileSync(sourcePath, 'utf8')));
-  for (const [file, composition] of [[outputPath, dense]]) {
+  const themes = Object.entries(palettes).map(([name, palette]) =>
+    [path.join(path.dirname(outputPath), name + '-confetti.json'), recolor(dense, palette)]);
+  for (const [file, composition] of [[outputPath, dense], ...themes]) {
     const generated = JSON.stringify(composition);
     if (process.argv.includes('--check')) {
       if (fs.readFileSync(file, 'utf8').trim() !== generated) throw new Error(`Rebuild ${path.basename(file)}`);

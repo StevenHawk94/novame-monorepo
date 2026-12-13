@@ -1,4 +1,4 @@
-import {TOUCH_RULES} from '@novame/domain';
+
 import * as Notifications from 'expo-notifications';
 import { AppState,Platform } from 'react-native';
 import Constants from 'expo-constants';
@@ -163,7 +163,9 @@ async function registerRemoteNotification(
       platform: Platform.OS,
       notificationVersion:3,
       adventureVersion:5,
-      plushieTouchVersion:TOUCH_RULES.version,
+      dateIdeasVersion:1,
+      pressPassVersion:1,
+      plushieTouchVersion:7,
       dailyReminderEnabled:preference.enabled,
     });
     if(epoch!==sessionEpoch()||userId!==sessionUserId())return false;

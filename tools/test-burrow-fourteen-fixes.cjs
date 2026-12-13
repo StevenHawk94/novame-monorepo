@@ -32,6 +32,8 @@ function entryHarness({seen=false,remaining=1,meta=true,version=TOUCH_VERSION,sa
  const h=hooks(),time=clock(),routes=[];let focused=true,scope='A:B:pair';
  const state={scope,meta:meta?{version,sameDomain,remaining,hasPlus:false,sendAllowed,sendHasPlus}:null};
  const {TouchNoteEntry}=load('apps/mobile/src/components/burrow/touch-note-entry.tsx',{
+  './touch-note-art':{HeartPicker:'Picker'},'@/lib/touch-note-presentation':load('apps/mobile/src/lib/touch-note-presentation.ts'),
+  '@/lib/touch-notes':{useNotes:()=>({scope:state.scope,delta:0,failed:[],meta:state.meta&&{period:'2026-12-01',reset:'2099-01-01',enabled:state.meta.version===TOUCH_VERSION&&(state.meta.sendAllowed??state.meta.sameDomain),plus:state.meta.sendHasPlus??state.meta.hasPlus,left:state.meta.remaining}}),noteScope:()=>scope,syncNotes:async()=>{},noteLeft:n=>n.meta.left},
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Text:'Text',Pressable:'Pressable'},
   '@novame/domain':load('packages/domain/src/plushie-touch.ts'),
   'expo-router':{router:{push:path=>routes.push(path)}},'@react-navigation/native':{useIsFocused:()=>focused},
@@ -43,7 +45,7 @@ function entryHarness({seen=false,remaining=1,meta=true,version=TOUCH_VERSION,sa
  },time.globals);
  const render=()=>h.render(()=>TouchNoteEntry({scope,pairVersion:'pair'}));
  const press=label=>{const t=render(),b=nodes(t).find(n=>n.props.label===label||n.props.accessibilityLabel===label);assert.ok(b,label);b.props.onPress();return render();};
- render();return {h,time,routes,state,render,press,focus:v=>{focused=v;render();}};
+ render();return {h,time,routes,state,render,press,pick:()=>nodes(render()).find(n=>n.type==='Picker').props.pick(1),focus:v=>{focused=v;render();}};
 }
 test('solo photo entry routes only to the common pairing controller before quota or recording checks',()=>{
  const q=entryHarness({paired:false,seen:true});q.press('Touch Note');assert.deepEqual(q.routes,['pairing']);
@@ -52,36 +54,36 @@ test('solo photo entry routes only to the common pairing controller before quota
 test('first-use/quota dialogs remain on original Plushie; only explicit Start or returning valid quota navigates to recorder',()=>{
  const q=entryHarness();q.press('Touch Note');assert.equal(q.routes.length,0);assert.equal(nodes(q.render()).find(n=>n.type==='Dialog').props.visible,true);
  nodes(q.render()).find(n=>n.type==='Dialog').props.onClose();q.render();assert.equal(q.routes.length,0);
- q.press('Touch Note');q.press('Start');assert.equal(q.routes.length,1);assert.equal(q.routes[0].params.mode,'record');q.h.unmount();
- const returning=entryHarness({seen:true});returning.press('Touch Note');assert.equal(returning.routes.length,1);returning.h.unmount();
+ q.press('Touch Note');q.press('Start');assert.equal(q.routes.length,0);q.pick();assert.equal(q.routes.length,1);assert.equal(q.routes[0].params.mode,'record7');q.h.unmount();
+ const returning=entryHarness({seen:true});returning.press('Touch Note');returning.pick();assert.equal(returning.routes.length,1);returning.h.unmount();
 });
 test('quota upgrade returns to original Plushie without auto-recording, and dismissing a pending allowance never navigates late',()=>{
  const q=entryHarness({seen:true,remaining:0});q.press('Touch Note');q.press('Get Plus');assert.equal(q.routes.length,0);q.time.advance(300);
  assert.equal(q.routes[0],'/(main)/(modals)/subscription-paywall');q.focus(false);q.state.meta={...q.state.meta,remaining:1,hasPlus:true};q.focus(true);
- assert.equal(q.routes.length,1);q.press('Touch Note');assert.equal(q.routes.length,2);q.h.unmount();
+ assert.equal(q.routes.length,1);q.press('Touch Note');q.pick();assert.equal(q.routes.length,2);q.h.unmount();
  const slow=entryHarness({seen:true,meta:false});slow.press('Touch Note');nodes(slow.render()).find(n=>n.type==='Dialog').props.onClose();slow.render();
  slow.state.meta={version:2,sameDomain:true,remaining:1};slow.render();assert.equal(slow.routes.length,0);slow.h.unmount();
 });
 test('not-ready copy is protocol/domain readiness, distinct from loading and exhausted quota',()=>{
  for(const settings of [{version:1},{version:2},{version:TOUCH_VERSION-1},{version:TOUCH_VERSION+1},{sameDomain:false},{sameDomain:true,sendAllowed:false}]){
   const q=entryHarness(settings);q.press('Touch Note');
-  assert.ok(nodes(q.render()).some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));
+  assert.ok(nodes(q.render()).some(n=>n.props.children==='Your partner needs to open the latest version of Burrow first.'));
   assert.equal(q.routes.length,0);q.press('Retry');assert.equal(q.routes.length,0);q.h.unmount();
  }
  const loading=entryHarness({meta:false});loading.press('Touch Note');
  assert.ok(nodes(loading.render()).some(n=>n.props.children==='Checking your allowance…'));loading.h.unmount();
  const quota=entryHarness({remaining:0});quota.press('Touch Note');
  assert.ok(nodes(quota.render()).some(n=>n.props.label==='Get Plus'));
- assert.ok(!nodes(quota.render()).some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));quota.h.unmount();
+ assert.ok(!nodes(quota.render()).some(n=>n.props.children==='Your partner needs to open the latest version of Burrow first.'));quota.h.unmount();
 });
 test('current protocol refresh replaces an obsolete not-ready error without resetting quota or bypassing the intro',()=>{
  const q=entryHarness({version:TOUCH_VERSION-1,sameDomain:false,sendAllowed:true});q.press('Touch Note');
- assert.ok(nodes(q.render()).some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));
+ assert.ok(nodes(q.render()).some(n=>n.props.children==='Your partner needs to open the latest version of Burrow first.'));
  q.state.meta={...q.state.meta,version:TOUCH_VERSION};q.render();
  const tree=nodes(q.render());assert.ok(tree.some(n=>n.props.label==='Start'));
- assert.ok(!tree.some(n=>n.props.children==='Touch Note is not ready. Please try again shortly.'));
+ assert.ok(!tree.some(n=>n.props.children==='Your partner needs to open the latest version of Burrow first.'));
  assert.equal(q.state.meta.remaining,1);assert.equal(q.routes.length,0);
- q.press('Start');assert.equal(q.routes.length,1);q.h.unmount();
+ q.press('Start');assert.equal(q.routes.length,0);q.pick();assert.equal(q.routes.length,1);q.h.unmount();
 });
 test('metadata from another identity/relationship cannot authorize the current entry',()=>{
  const q=entryHarness({seen:true,sameDomain:false,sendAllowed:true});q.state.scope='other:pair';q.press('Touch Note');
@@ -90,12 +92,12 @@ test('metadata from another identity/relationship cannot authorize the current e
 test('server-approved transport opens only the normal intro/recorder; cross-domain quota and own-Plus copy remain authoritative',()=>{
  const q=entryHarness({sameDomain:false,sendAllowed:true});q.press('Touch Note');
  assert.ok(nodes(q.render()).some(n=>n.props.label==='Start'));assert.equal(q.routes.length,0);
- q.press('Start');assert.equal(q.routes.length,1);q.h.unmount();
+ q.press('Start');assert.equal(q.routes.length,0);q.pick();assert.equal(q.routes.length,1);q.h.unmount();
  const used=entryHarness({sameDomain:false,sendAllowed:true,remaining:0});used.press('Touch Note');
  assert.ok(nodes(used.render()).some(n=>n.props.label==='Get Plus'));assert.equal(used.routes.length,0);used.h.unmount();
  const own=entryHarness({sameDomain:false,sendAllowed:true,sendHasPlus:true,remaining:0});own.press('Touch Note');
  assert.ok(nodes(own.render()).some(n=>n.props.label==='OK'));
- assert.ok(nodes(own.render()).some(n=>n.props.children==='You’ve already sent a Touch Note today. Your next one unlocks tomorrow.'));own.h.unmount();
+ assert.ok(nodes(own.render()).some(n=>n.props.children==='You’ve used all 1,000 seconds this month. Your Touch Note time resets on January 1.'));own.h.unmount();
 });
 test('entry label has a bold white outline with one semantic label and non-interactive decorative copies',()=>{
  const {TouchNoteEntryLabel}=load('apps/mobile/src/components/burrow/touch-note-entry-label.tsx',{

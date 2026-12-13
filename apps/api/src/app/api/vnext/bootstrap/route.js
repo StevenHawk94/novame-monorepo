@@ -6,6 +6,7 @@ import { readBurrowAttention } from '@/lib/burrow-attention.mjs'
 import { settleBootstrapAdventure } from '@/lib/adventure-bootstrap.mjs'
 import { projectFriendVisitBootstrap } from '@/lib/burrow-friend-visits.mjs'
 import { readShopGiftCatalog, readPartnerShopGiftItems } from '@/lib/burrow-shop-gifts.mjs'
+import { limitedShopClient, projectLimitedShop } from '@/lib/limited-shop.mjs'
 import { projectShopCatalog } from '@/lib/shop-catalog-release.mjs'
 import {personalRooms} from '@/lib/personal-room-contract.mjs'
 import {projectEconomicCalendar} from '@/lib/economic-calendar-contract.mjs'
@@ -67,7 +68,8 @@ export async function GET(request) {
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: timing.headers() })
     // The core RPC owns the reciprocal pairing lock and authorization. Optional
     // reads must not substitute for that core or grant transaction permissions.
-    const db = appMajorUpdateServiceClient()
+    const expandedQuests = request.headers?.get?.('x-burrow-quests') === '2'
+    const db = appMajorUpdateServiceClient({ expandedQuests })
     const deviceZone=request.headers?.get?.('x-burrow-timezone')
     if(deviceZone)await timing.read('calendar',()=>syncDeviceEconomicCalendar(db,userId,deviceZone))
     const { data, error } = await timing.read('core', () => db
@@ -75,6 +77,14 @@ export async function GET(request) {
     if (error) throw error
     let snapshot = data?.error === 'not_paired' ? await timing.read('solo', () => unpairedBurrowBootstrap(db, userId)) : data
     if(snapshot&&!snapshot.error&&personalRooms(request))snapshot={...snapshot,roomModel:'personal-v2'}
+    // A second, older device on an upgraded account cannot open the new daily
+    // cards. Keep the account's actual assignment and its receipt intact.
+    if (!expandedQuests && snapshot?.quests?.quests) {
+      snapshot.quests = { ...snapshot.quests, quests: snapshot.quests.quests.filter(q => q.questId !== 'send_meme' && q.questId !== 'send_doodle') }
+    }
+    if (!expandedQuests && Array.isArray(snapshot?.specialQuests)) {
+      snapshot.specialQuests = snapshot.specialQuests.filter(q => q.questId !== 'memories_pages_written' && q.questId !== 'dates_done')
+    }
     snapshot = projectFriendVisitBootstrap(snapshot, request.nextUrl?.searchParams?.get('friendVisits') === '2')
     // A personal adventure can still be running when someone connects. Keep
     // that journey visible and claimable; a new pair does not transfer it to
@@ -97,11 +107,14 @@ export async function GET(request) {
     snapshot = await timing.read('settlement', () => settleBootstrapAdventure(db, userId, snapshot))
     // Run optional counters alongside the existing supplementary reads, not
     // after them. Keep one bounded supplementary window after the core read.
+    const limitedSchedule = snapshot && !snapshot.error && limitedShopClient(request)
+      ? supplement(signal => boundedQuery(db.rpc('limited_shop_schedule_v1',{p_user:userId}),signal))
+      : Promise.resolve(null)
     const attentionRead = snapshot && !snapshot.error ? supplement(signal => readBurrowAttention(db, userId, snapshot, signal,request.headers?.get?.('x-burrow-journal')==='2')) : Promise.resolve(null)
     if (snapshot && !snapshot.error) {
       // Independent supplementary reads share ONE round trip window. Care
       // used to block bonus/collection/wallet/photo reads from even starting.
-      const [bonus, collection, coinState, photoUsage, care, giftCatalog, character, roomCare, partnerGiftItems] = await timing.read('supplements', () => Promise.all([
+      const [bonus, collection, coinState, photoUsage, care, giftCatalog, character, roomCare, partnerGiftItems, pairEconomy] = await timing.read('supplements', () => Promise.all([
         supplement(signal => boundedQuery(db.rpc('daily_plus_bonus_state_v1', { p_user_id: userId }), signal)),
         supplement(signal => boundedQuery(db.rpc('adventure_collection_v2', { p_user_id: userId }), signal)),
         supplement(signal => readRewardWallet(db, userId, signal)),
@@ -116,6 +129,8 @@ export async function GET(request) {
         supplement(() => readCharacterState(db,userId,snapshot,request)),
         careV2Capable(request)?supplement(signal=>readRoomCare(db,userId,snapshot,signal)):Promise.resolve(null),
         supplement(signal=>readPartnerShopGiftItems(db,snapshot,userId,signal)),
+        snapshot.partner?.id ? supplement(signal => boundedQuery(db.rpc('burrow_pair_economy_allowed_v1',
+          { p_a: userId, p_b: snapshot.partner.id }), signal)) : null,
       ]))
       if (care) snapshot = { ...snapshot, lastCareAt: { food: care[0].data?.[0]?.created_at || null,
         water: care[1].data?.[0]?.created_at || null } }
@@ -128,6 +143,7 @@ export async function GET(request) {
       if (photoUsage?.data && !photoUsage.data.error) snapshot = { ...snapshot, photoUsage: photoUsage.data,
         ...(photoUsage.data.doll?.unlimited === true ? { dollChangeUsed: false, dollPhotoChangesUsed: [], dollPhotoChangeTargetsUsed: [] } : {}) }
       if (giftCatalog) snapshot = { ...snapshot, giftCatalog }
+      if (typeof pairEconomy?.data === 'boolean') snapshot = { ...snapshot, pairEconomyAllowed: pairEconomy.data }
       if (partnerGiftItems) snapshot = { ...snapshot, partnerGiftItemIds: partnerGiftItems }
       if(character){
         snapshot={...snapshot,...character}
@@ -141,7 +157,9 @@ export async function GET(request) {
       const attention = await attentionRead
       if (attention) snapshot = { ...snapshot, attention }
     }
+    const rawCatalog = snapshot?.catalog ?? []
     snapshot = await timing.read('shop_catalog', () => projectShopCatalog(db, snapshot, request))
+    snapshot = await projectLimitedShop(db,snapshot,request,(await limitedSchedule)?.data ?? [],rawCatalog)
     snapshot = projectEconomicCalendar(snapshot, request)
     return NextResponse.json(snapshot?.error ? snapshot : { success: true, ...snapshot }, {
       status: commandStatus(snapshot?.error), headers: timing.headers(),

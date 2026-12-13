@@ -26,6 +26,9 @@ export async function POST(request) {
     const supabase = serviceClient()
     const majorUpdate = await majorUpdateEnabled(supabase)
     const recordOnly = majorUpdate && !input.friendUserId
+    if (input.journalMood != null && (!recordOnly || input.mode !== 'prompt' || typeof input.journalMood !== 'string'
+      || input.journalMood.length > 20 || (input.journalPhotoId != null && !/^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(input.journalPhotoId))
+      || (input.journalPair != null && !/^[0-9a-f]{32}$/.test(input.journalPair)))) return NextResponse.json({error:'invalid_journal'},{status:400})
     // Manual validation, local date and entitlement reads are independent.
     const [resolved, localDate, profileResult] = await Promise.all([
       resolveDraftInput(supabase, input, { recordOnly }),
@@ -52,6 +55,7 @@ export async function POST(request) {
       source_kit: input.sourceKit === 'new_lens' ? 'new_lens' : null,
       friend_user_id: input.friendUserId || null, matches: resolved.matches,
       journal_kind: journalKind,
+      ...(input.journalMood ? {journal_mood:input.journalMood, journal_photo:input.journalPhotoId, journal_pair:input.journalPair} : {}),
       ...(majorUpdate ? { share_to_partner: input.shareToPartner !== false } : {}),
     }
     // Permanent record, daily quota and reward commit BEFORE spending tokens.
@@ -63,7 +67,10 @@ export async function POST(request) {
       // atomic allowance claim; record-only entries must remain manual-only.
       p_memories: {},
     }
-    let { data: reserved, error: reserveError } = await supabase.rpc('begin_saved_reflect', reserveArgs)
+    const withGalleryDay = input.journalPhotoId && input.shareToPartner !== false && /^\d{4}-\d{2}-\d{2}$/.test(input.journalCaptureDay || '')
+    const beginRecord = () => withGalleryDay ? supabase.rpc('gallery_save_recap',{...reserveArgs,p_taken:input.journalCaptureDay}) :
+      supabase.rpc('begin_saved_reflect', reserveArgs)
+    let { data: reserved, error: reserveError } = await beginRecord()
     if (reserveError) {
       if (['daily_adventure_used', 'journal_kind_disabled', 'not_paired'].includes(reserveError.message)) {
         return NextResponse.json({ error: reserveError.message }, { status: 409 })
@@ -84,7 +91,7 @@ export async function POST(request) {
       }
       // Reuse the exact idempotency key. The first attempt may already have
       // created the draft row, and begin_saved_reflect safely resumes it.
-      const retry = await supabase.rpc('begin_saved_reflect', reserveArgs)
+      const retry = await beginRecord()
       if (retry.error) throw retry.error
       reserved = retry.data
     }

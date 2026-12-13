@@ -29,14 +29,12 @@ test('server-time countdown and ordinal suffixes; reward preserves the full sour
 });
 // Shared treasure/gift motion coverage: test-adventure-reward-motion.cjs.
 function progressHarness({width=390,height=844}={}) {
-  const h=hooks(),calls=[],events={},status={};let focused=true;
-  const player={play:()=>calls.push('play'),pause:()=>calls.push('pause'),addListener:(name,fn)=>{status[name]=fn;return {remove(){}};}};
+  const h=hooks();
   const {AdventureProgressScreen}=load('apps/mobile/src/components/burrow/adventure-progress-screen.tsx',{
-    ...presentationImports(h),react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:(name,fn)=>{events[name]=fn;return {remove(){}};}},
-      View:'View',Text:'Text',Pressable:'Button',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width,height})},
-    '@react-navigation/native':{useIsFocused:()=>focused},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
-    'expo-video':{VideoView:'Video',useVideoPlayer:(source,setup)=>{setup(player);return player;}},'./burrow-image':{Image:'Image'},'./burrow-back-button':{BurrowBackButton:'Back'},
-    '@/lib/adventure-progress-assets':{ADVENTURE_PROGRESS_ART:{video:'local-mp4',poster:'first-frame',start:'start',current:'current',end:'end'}},
+    ...presentationImports(h),react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Button',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width,height})},
+    'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
+    './burrow-image':{Image:'Image'},'./burrow-back-button':{BurrowBackButton:'Back'},
+    '@/lib/adventure-progress-assets':{ADVENTURE_PROGRESS_ART:{start:'start',current:'current',end:'end'}},
     '@/lib/adventure-screen-layout':model,'@/lib/adventure-trail':load('apps/mobile/src/lib/adventure-trail.ts'),
     './adventure-digging-route':{AdventureDiggingRoute:'DiggingRoute'},'expo-linear-gradient':{LinearGradient:'Gradient'},
     '@/lib/adventure-journal-jobs':{useAdventureJournalJob:()=>undefined,retryAdventureJournalJob(){}},

@@ -214,3 +214,38 @@ test('Affection cannot pretend to be queued if the local durable commit fails',(
  assert.equal(h.api.coinOperations.pending().length,0);assert.equal(h.calls.length,0);
  assert.equal(h.data.quests.quests[0].progress,0);
 });
+
+test('room quest receipts update only the sender’s assigned day and relationship', () => {
+  const data = bootstrap();
+  data.quests.quests[0].questId = 'send_meme';
+  data.economicTimezone = 'UTC';
+  const store = load('apps/mobile/src/lib/quest-progress-store.ts', {
+    './session-lifecycle': { sessionUserId: () => 'a', subscribeSessionIdentity() {} },
+    './storage': { storage: { set() {}, getString() {} } },
+    '../shared/storage/keys': { kQuestProgress: { name: 'quests' } },
+  });
+  let refreshed = 0;
+  store.configureQuestProgress(() => data, () => {}, () => refreshed++);
+  const confirm = (...args) => store.confirmSentRoomQuest('send_meme', ...args);
+  const shown = () => store.questProgress.project(data).quests.quests[0].progress;
+  confirm('a','v1','old','2026-10-21T12:00:00Z');
+  confirm('b','v1','other','2026-10-22T12:00:00Z');
+  confirm('a','old','other-pair','2026-10-22T12:00:00Z');
+  assert.equal(shown(),0);
+  confirm('a','v1','receipt','2026-10-22T12:00:00Z');
+  confirm('a','v1','receipt','2026-10-22T12:00:00Z');
+  assert.equal(shown(),1);
+  assert.ok(refreshed > 0);
+});
+
+test('new milestone cards advance from 30 to 40 to 50 and roll back on rejection', () => {
+  for (const questId of ['dates_done','memories_pages_written']) {
+    const h = harness();
+    h.data.specialQuests = [{questId,stage:6,target:30,progress:40,reward:15}];
+    const claim = (stage,status) => h.progress.claim('stage:'+stage,{...model().questScope(h.data),questId,stage},status);
+    const target = () => h.progress.project(h.data).specialQuests[0].target;
+    claim(6,'pending'); assert.equal(target(),40);
+    claim(6,'rejected'); assert.equal(target(),30);
+    claim(6,'confirmed'); claim(7,'pending'); assert.equal(target(),50);
+  }
+});

@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef } from 'react';
-import { Animated as NativeAnimated, Easing as NativeEasing, AppState, BackHandler, StyleSheet, Text, View } from 'react-native';
+import { Animated as NativeAnimated, Easing as NativeEasing, AppState, Image, BackHandler, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { useReducedMotion } from 'react-native-reanimated';
 import {CARE_CONFETTI,CARE_CONFETTI_DURATION,CARE_COMPLETION_INPUT,CARE_COMPLETION_SCALE} from '@/lib/care-confetti-motion';
@@ -18,8 +18,8 @@ const ConfettiPiece = memo(function ConfettiPiece({ index, elapsed }: { index: n
 
 /** Care's status message stays separate from the global currency presentation.
  * Use an in-screen layer, not a native Modal that would cover the banner. */
-export function CareQuestCelebration({ title, message, reward, icon='celebration', onClose, visible=true }: {
-  title: string; message?: string; reward?: number; icon?: 'celebration'|'heart'; onClose: () => void; visible?: boolean;
+export function CareQuestCelebration({ title, message, reward, icon='celebration', roundedHeart=false, onClose, visible=true }: {
+  title: string; message?: string; reward?: number; icon?: 'celebration'|'heart'; roundedHeart?: boolean; onClose: () => void; visible?: boolean;
 }) {
   const close = useRef(onClose);
   close.current = onClose;
@@ -52,7 +52,8 @@ export function CareQuestCelebration({ title, message, reward, icon='celebration
       pointerEvents={visible?'auto':'none'} style={[StyleSheet.absoluteFillObject, styles.scrim, { zIndex: 100, opacity: visible ? 1 : 0 }]}>
       {!reward && <View pointerEvents="none" style={[styles.burst,reduced&&{opacity:0}]}>{Array.from({ length: 36 }, (_, index) => <ConfettiPiece key={index} index={index} elapsed={elapsed} />)}</View>}
       <NativeAnimated.View shouldRasterizeIOS renderToHardwareTextureAndroid style={[styles.card, entrance]}>
-        <Text style={styles.emoji}>{icon==='heart'?'❤️':'🎉'}</Text>
+        {roundedHeart ? <Image accessible={false} resizeMode="contain" style={styles.roundedHeart}
+          source={require('../../../assets/burrow-webp/paywall/03_Heart.webp')}/> : <Text accessible={false} style={icon==='heart'?styles.heart:styles.emoji}>{icon==='heart'?'♥︎':'🎉'}</Text>}
         <Text style={styles.title}>{title}</Text>
         {!!message&&<Text style={styles.message}>{message}</Text>}
         <Pressable accessibilityRole="button" disabled={!visible} onPress={onClose} style={styles.button}><Text style={styles.buttonText}>Done</Text></Pressable>
@@ -61,13 +62,15 @@ export function CareQuestCelebration({ title, message, reward, icon='celebration
 }
 
 const styles = StyleSheet.create({
-  scrim: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#2A160E99', padding: 24 },
+  scrim: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: 'rgba(22, 14, 9, 0.64)' },
   burst: { position: 'absolute', top: '50%', left: '50%', zIndex: 2, alignItems: 'center', justifyContent: 'center' },
   piece: { position: 'absolute', borderRadius: 2 },
-  card: { width: '100%', maxWidth: 350, borderRadius: 28, backgroundColor: '#FFF8EE', padding: 26, alignItems: 'center', gap: 12, shadowColor: '#321A0F', shadowOpacity: .25, shadowRadius: 18, elevation: 10 },
+  card: { width: '76%', maxWidth: 410, borderRadius: 26, backgroundColor: '#FFF7EF', padding: 22, alignItems: 'center', gap: 10, shadowColor: '#321A0F', shadowOpacity: .25, shadowRadius: 12, elevation: 10 },
+  roundedHeart: { width: 46, height: 46, tintColor: '#F18CB1' },
+  heart: { color: '#F18CB1', fontSize: 42, lineHeight: 46, fontWeight: '800', includeFontPadding: false },
   emoji: { fontSize: 48 },
-  title: { color: '#4C2B22', fontSize: 22, lineHeight: 28, fontWeight: '800', textAlign: 'center' },
-  message: { color: '#69483A', fontSize: 15, textAlign: 'center', lineHeight: 22 },
-  button: { marginTop: 10, minHeight: 48, width: '100%', borderRadius: 25, backgroundColor: '#4C2B22', alignItems: 'center', justifyContent: 'center' },
-  buttonText: { color: '#FFF', fontSize: 17, fontWeight: '800' },
+  title: { color: '#4C2B22', fontSize: 19, lineHeight: 24, fontWeight: '800', textAlign: 'center' },
+  message: { color: '#69483A', fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  button: { marginTop: 8, minHeight: 44, width: '100%', borderRadius: 25, backgroundColor: '#4C2B22', alignItems: 'center', justifyContent: 'center' },
+  buttonText: { color: '#FFF', fontSize: 15, fontWeight: '800' },
 });

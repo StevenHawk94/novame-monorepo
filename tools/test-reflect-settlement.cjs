@@ -56,6 +56,7 @@ function nodes(tree) {
 function tapItemHarness() {
   return harness().load('apps/mobile/src/components/main/tap-your-day-item.tsx', {
     '@expo/vector-icons': { MaterialIcons: 'MaterialIcons' },
+    '@/components/ui/feedback-pressable':{Pressable:'Pressable'},
     '@/components/ui/tap-day-icon': { TapDayIcon: 'TapDayIcon' },
     '@/lib/tap-day-icon-layout': harness().load('apps/mobile/src/lib/tap-day-icon-layout.ts'),
   });
@@ -79,7 +80,7 @@ test('Tap Your Day labels wrap below the icon; the entire choice remains selecta
     assert.equal(nodes(preview).find((node) => node.type === 'Text').props.children, choice.label);
   }
 });
-test('final-note preview hides names but retains new artwork and accessible item labels', () => {
+test('compact thumbnails retain artwork and accessibility; the final note has no event preview', () => {
   const { TapYourDayItem } = tapItemHarness();
   const choice = { itemId: 'tap.person.just_me', label: 'Just Me' };
   const preview = TapYourDayItem({ choice, width: 50, iconSize: 44, showLabel: false });
@@ -91,18 +92,17 @@ test('final-note preview hides names but retains new artwork and accessible item
   assert.equal(sprite.props.tapYourDay, undefined);
   assert.equal(sprite.props.size, 44);
   const source = fs.readFileSync(path.join(root, 'apps/mobile/app/(main)/reflect-guided.tsx'), 'utf8');
-  assert.match(source, /iconSize=\{44\} showLabel=\{false\}/);
-  assert.equal((source.match(/showLabel=\{false\}/g) || []).length, 1);
+  assert.doesNotMatch(source, /Items You Selected|showLabel=\{false\}/);
 });
 test('Tap item columns adapt to narrow screens and large text without overflowing', () => {
   const { tapItemGridMetrics: metrics, TAP_GRID_PADDING, TAP_ITEM_GAP } = tapItemHarness();
-  assert.equal(metrics(284).columns, 3);
-  assert.equal(metrics(354).columns, 4);
+  assert.equal(metrics(284).columns, 5);
+  assert.equal(metrics(354).columns, 5);
   assert.ok(metrics(354, 1.5).columns < metrics(354).columns);
   for (const width of [220, 284, 324, 354, 394, 720, 1000]) for (const scale of [1, 1.5, 2]) {
     const { columns, cellWidth } = metrics(width, scale);
     assert.ok(columns * cellWidth + (columns - 1) * TAP_ITEM_GAP + TAP_GRID_PADDING * 2 <= width);
-    assert.ok(cellWidth >= 72);
-    assert.ok(columns <= 6);
+    assert.ok(cellWidth >= 44);
+    assert.ok(columns <= 5);
   }
 });

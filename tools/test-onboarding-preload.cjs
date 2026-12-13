@@ -68,7 +68,7 @@ function harness() {
       '@/lib/session-lifecycle':{sessionUserId:()=> 'onboarding-test',sessionEpoch:()=>0},
       '@/lib/notification-invitation':{inviteNotificationsAfterPairing(){}},
       './choose-bunny-page':{ChooseBunnyPage:'ChooseBunnyPage'},
-      '@/lib/bunny-identity':{bunnyVariant:()=> 'biscuit',queueBunnySelection(){},syncBunnyIdentity:async()=>{}},
+      '@/lib/bunny-identity':{bunnyVariant:()=> 'biscuit',queueBunnySelection(){},syncBunnyIdentity:async()=>{},syncPendingBunnySelection:async()=>{}},
       '@/components/main/burrow-launch-screen': { BurrowLaunchScreen: 'BurrowLaunchScreen' },
       react, 'react/jsx-runtime': { jsx, jsxs: jsx }, 'react-native': native,
       '@/components/ui/feedback-pressable':native,
@@ -205,6 +205,27 @@ test('cancelled navigation removes queued frame callbacks and does not reveal an
   page.render({ ...props, requested: false });
   h.frame(); assert.deepEqual(calls, []);
   page.unmount();
+});
+
+test('profile Continue immediately hands touches to the staged Surprise, with a cold-layout fallback', () => {
+  for (const laidOut of [false, true]) {
+    const h = harness();
+    const children = ['profile-photo', 'intro-surprise', 'choose-bunny'].map(id => h.jsx(h.OnboardingPage, { id }));
+    const pages = tree => nodes(tree).filter(node => node.type === h.OnboardingPage);
+    const pager = h.component(h.OnboardingPager, {requestedPage:'profile-photo', nextPage:'intro-surprise', children});
+    pages(pager.render())[0].props.onReady('profile-photo');
+    const staged = pages(pager.render())[1];
+    if (laidOut) h.component(h.OnboardingPage, staged.props).render().props.children.props.onLayout();
+    const [photo, surprise] = pages(pager.render({requestedPage:'intro-surprise', nextPage:'choose-bunny', children}));
+    assert.equal(surprise.key, staged.key);
+    assert.equal(photo.props.visible, !laidOut);
+    assert.equal(photo.props.interactive, false);
+    assert.equal(surprise.props.visible, laidOut);
+    assert.equal(surprise.props.interactive, laidOut);
+    surprise.props.onReady('intro-surprise');
+    assert.deepEqual(pages(pager.render()).map(page=>page.props.id), ['intro-surprise','choose-bunny']);
+    pager.unmount();
+  }
 });
 
 test('pager preserves keys/native views at hand-off, rejects late signals, and cleans up', () => {
@@ -347,6 +368,17 @@ test('static onboarding images never start animation on either platform', () => 
 
 // Render real presentation separately from its controller: no payments, auth
 // mutations or remote avatars can run merely because the next page is staged.
+function loadReview(h, store = {}, isVisible = () => false, isFocused = () => true) {
+  return h.load('apps/mobile/src/components/onboarding/onboarding-review.tsx', {
+    '@react-navigation/native': { useIsFocused: isFocused },
+    '@/lib/burrow-onboarding-design': h.load('apps/mobile/src/lib/burrow-onboarding-design.ts'),
+    '@expo/vector-icons': { MaterialIcons: 'Icon' },
+    'expo-store-review': store,
+    './onboarding-pager': { ...h, useOnboardingPageVisibleInForeground: isVisible },
+    '@/lib/async-lifecycle': h.load('apps/mobile/src/lib/async-lifecycle.ts'),
+  });
+}
+
 function screenHarness(h, options = {}) {
   const identity=options.identity??{owner:'owner',epoch:0},life={sessionUserId:()=>identity.owner,sessionEpoch:()=>identity.epoch};
   const design = h.load('apps/mobile/src/lib/burrow-onboarding-design.ts');
@@ -369,24 +401,47 @@ function screenHarness(h, options = {}) {
     '@/components/ui/user-avatar': { UserAvatar: 'UserAvatar' },
     '@/components/ui/grid-background': { GridBackground: 'Grid' },
     '@/lib/burrow-onboarding-design': design, './onboarding-pager': h,
+    './onboarding-review': loadReview(h),
     './plus-benefit-icon': { PlusBenefitIcon: 'PlusBenefitIcon' },
     './partner-pairing-ui':pairingUi,
     './pairing-completion-page':{PairingCompletionPage:pairingUi.PairingConnectedPage},
   });
   let completed, failed, purchases = 0, sessions = 0, inviteRequests = 0,companionWrites=0;
   const queued = [], alerts = [], routes = [], pairCalls = [], names = [], completions = [],guide=[];
+  const appDialog={appAlert:(...args)=>alerts.push(args)};
+  const dialogs=h.load('apps/mobile/src/components/auth/account-connection-dialogs.ts',{'@/components/ui/app-dialog':appDialog});
+  const restore=h.load('apps/mobile/src/lib/account-restore-handoff.ts',{'./session-lifecycle':life});
+  const accountConnection=h.load('apps/mobile/src/hooks/use-account-connection.ts',{
+    '@/components/ui/app-dialog':appDialog,'@/components/auth/account-connection-dialogs':dialogs,
+    '@/lib/onboarding':{retainPendingOnboardingOwner(){}}, '@/lib/account-restore-handoff':restore,'@/lib/session-lifecycle':life,'@/lib/ad-measurement':{logRegistration(){}},
+    '@/lib/haptics':{haptics:{pageOpen(){},success(){},light(){}}},
+    '@/lib/auth':{
+      connectProviderOrSignIn:async(_provider,scope)=>{
+        if(!options.restoreAccount)return {ok:true,mode:'linked',user:{id:'owner',is_anonymous:false}};
+        assert.equal(scope.beginRestore(),true);
+        identity.owner='restored';identity.epoch++;
+        assert.equal(restore.deferAccountRestoreNavigation('owner','restored',()=>routes.push('/(auth)/signing-in')),true);
+        return {ok:true,mode:'signedIn',user:{id:'restored',is_anonymous:false}};
+      },
+    },
+  });
   const screen = h.load(screenFile, {
+    '@/lib/onboarding-gift-delivery':{startStarterDelivery:()=>()=>{}},
+    '@/components/onboarding/starter-experience':{StarterExperience:'StarterExperience',IntroSurprise:'IntroSurprise'},
     '@/lib/home-room-guide':{armHomeRoomGuide:()=>guide.push({kind:'arm',routes:routes.length}),clearHomeRoomGuide:()=>guide.push({kind:'clear',routes:routes.length})},
     '@/lib/session-lifecycle':life,
-    '@/lib/bunny-identity':{bunnyVariant:()=> 'biscuit',queueBunnySelection(){},syncBunnyIdentity:async()=>{if(options.syncBunny)await options.syncBunny();}},
+    '@/lib/bunny-identity':{bunnyVariant:()=> 'biscuit',queueBunnySelection(){},syncBunnyIdentity:async()=>{if(options.syncBunny)await options.syncBunny();},syncPendingBunnySelection:async()=>{if(options.syncBunny)await options.syncBunny();}},
     '@/lib/pairing-presentation-scope':require('./lifecycle-test-utils.cjs').load('apps/mobile/src/lib/pairing-presentation-scope.ts',{
       './session-lifecycle':life,'./burrow-store':{burrowPairGeneration:()=>0,getBurrowSnapshot:()=>({receivedAt:0})},
     }),
     '@/lib/home-art-preparation':{prepareHomeArt:async()=>{}},
+    '@/components/paywall/plus-welcome':{PlusWelcome:'Welcome'},
+    '@/lib/plus-welcome-flow':{verifiedWelcome:()=>({owner:life.sessionUserId(),epoch:life.sessionEpoch()}),welcomeCurrent:w=>life.sessionUserId()===w.owner&&life.sessionEpoch()===w.epoch},
     '@/lib/burrow-store':{burrowClock:()=>0,getBurrowSnapshot:()=>({data:{profile:{id:'owner'}}}),refreshBurrow:async()=>{},refreshBurrowAfterCurrent:async()=>{}},
     '@/lib/ui-idle':{afterUiSettles:()=>()=>{}},
     '@/components/auth/connect-account-view': { ConnectAccountView: 'ConnectAccountView' },
-    '@/components/ui/app-dialog': { appAlert: (...args) => alerts.push(args) },
+    '@/components/auth/account-connection-dialogs':dialogs,'@/hooks/use-account-connection':accountConnection,
+    '@/components/ui/app-dialog':appDialog,
     '@/components/onboarding/burrow-onboarding-pages': ui,
     '@/components/onboarding/onboarding-date-wheel': { OnboardingDateWheel: 'DateWheel' },
     '@/lib/onboarding-relationship-date': h.load('apps/mobile/src/lib/onboarding-relationship-date.ts'),
@@ -401,6 +456,7 @@ function screenHarness(h, options = {}) {
     '../../src/lib/haptics': { haptics: { light() {}, medium() {}, success() {}, pageOpen() {} } },
     '../../src/lib/home-entry-readiness': { beginHomeEntry() {}, homeEntryRemainingMs:()=>5000, deferHomeEntryNotification() {} },
     '../../src/lib/onboarding': {
+      bindGuestSelections(){},queueGuestBunny(){},
       beginAnonymousOnboardingAuthHandoff() {}, endAnonymousOnboardingAuthHandoff() {},
       markIntroSeen: () => completions.push(true), setBunnyName: name => names.push(name), setChosenCompanion() {},
       queueOnboardingProfile: value => queued.push(value), syncOnboardingProfile: async () => true,
@@ -408,13 +464,14 @@ function screenHarness(h, options = {}) {
     },
     '../../src/lib/ad-measurement': { logOnboardingCompleted() {}, logRegistration() {} },
     '../../src/components/privacy/meta-privacy-provider': { useMetaPrivacy: () => ({ ensureConsentBeforeHome: async () => {} }) },
-    '../../src/lib/auth': { async ensureSession() { sessions++; return true; },connectProviderOrSignIn:async()=>options.providerResult??{ok:true,mode:'linked'} },
+    '../../src/lib/auth': { async ensureSession() { sessions++; return true; }, },
     '../../src/lib/supabase': { supabase: { auth: { getSession: async () => ({ data: { session: { user: { id: 'owner' } } } }) } } },
     '../../src/lib/account-api': { updateDisplayName: async () => {} },
     '../../src/lib/avatar-upload-queue': { queueProfileAvatar: async uri => uri, syncProfileAvatar: async () => true },
     '../../src/lib/avatar': { DEFAULT_AVATAR_OPTIONS: [{ id: 'default-1', source: 1 }] },
     '../../src/lib/friends-api': {
       getCachedFriends: () => options.cachedFriends ?? { inviteCode: null, friends: [], pending: [], sent: [] },
+      readConfirmedPair:async()=>options.readPartnerReceipt?.()??null,
       fetchFriends: async request => {
         if(request?.force)return options.fetchPartner ? options.fetchPartner() : { inviteCode: 'ABC123', friends: [], pending: [], sent: [] };
         inviteRequests++; return options.fetchInvite ? options.fetchInvite() : { inviteCode: 'ABC123', friends: [], pending: [], sent: [] };
@@ -443,7 +500,7 @@ function screenHarness(h, options = {}) {
     controller, ui, design, queued, alerts, routes, pairCalls, names, completions,guide,
     props: () => controller.render().props,
     render: () => h.component(ui.BurrowOnboardingPages, controller.render().props).render(),
-    completed: () => completed(), failed: error => failed(error), purchases: () => purchases, sessions: () => sessions,
+    completed: () => completed({tier:'plus'}), failed: error => failed(error), purchases: () => purchases, sessions: () => sessions,
     inviteRequests: () => inviteRequests,
     companionWrites:()=>companionWrites,
   };
@@ -521,26 +578,118 @@ test('Share invite only loads Share, preserves the real code, and handles dismis
   assert.equal(f.props().step, 'pairing');
   f.controller.unmount();
 });
-test('all 16 pages declare pager-managed art accurately; bunny choice icons and avatars do not block navigation', () => {
+test('all 19 pages declare pager-managed art accurately; bunny choice icons and pairing avatars do not block navigation', () => {
   const h = harness(), f = screenHarness(h), tree = f.render();
   const pages = nodes(tree).filter(node => node.type === h.OnboardingPage);
-  assert.equal(pages.length, 16);
+  assert.equal(pages.length, 19);
   let images = 0;
   for (const page of pages) {
-    const imgs = nodes(page).filter(node => node.type === h.OnboardingImage);
+    const content = page.props.id === 'review'
+      ? h.component(page.props.children.type, page.props.children.props).render()
+      : page;
+    const imgs = nodes(content).filter(node => node.type === h.OnboardingImage);
     assert.equal(imgs.length, page.props.imageCount, page.props.id);
     for (const img of imgs) { assert.ok(fs.existsSync(img.props.source), img.props.source); images++; }
     for (const scroll of nodes(page).filter(node => node.type === 'ScrollView')) assert.equal(scroll.props.removeClippedSubviews, false);
   }
-  assert.equal(images, 20);
+  assert.equal(images, 26);
   assert.equal(f.purchases(), 0); assert.equal(f.sessions(), 1, 'welcome starts account-owned code preparation, never payments');
   f.controller.unmount();
 });
-test('six feature pages precede name → optional photo → relationship date; partner nickname is not required', async () => {
+test('review uses both wheat assets, local portraits and a Continue footer outside the scroll view', () => {
+  const h = harness(), f = screenHarness(h);
+  f.props().go('choose-bunny');
+  const choose = nodes(f.render()).find(node => node.type === h.OnboardingPager);
+  assert.equal(choose.props.nextPage, 'pairing');
+  f.props().go('review');
+  const pager = nodes(f.render()).find(node => node.type === h.OnboardingPager);
+  assert.equal(pager.props.nextPage, 'paywall');
+  const review = nodes(pager).find(node => node.type === h.OnboardingPage && node.props.id === 'review');
+  const tree = h.component(review.props.children.type, review.props.children.props).render();
+  const [body, footer] = tree.props.children;
+  assert.equal(body.type, 'ScrollView');
+  for (const copy of ['Laugh, Play, Love', 'Your support means a lot to us', 'Charlotte', 'Amelia', 'Eliana']) {
+    assert.ok(nodes(body).some(node => node.type === 'Text' && node.props.children === copy), copy);
+  }
+  assert.deepEqual(nodes(body).filter(node => node.type === h.OnboardingImage).map(node => path.basename(node.props.source)), ['4.webp', '5.webp', '1.webp', '2.webp', '3.webp']);
+  assert.equal(footer.props.children.props.label, 'Continue');
+  assert.equal(footer.props.children.props.busy, false);
+  f.controller.unmount();
+});
+
+test('review and bunny choice titles align on short and tall viewports', () => {
+  const h = harness();
+  const { ChooseBunnyPage } = h.load('apps/mobile/src/components/onboarding/choose-bunny-page.tsx', {
+    '@/lib/burrow-onboarding-design': h.load('apps/mobile/src/lib/burrow-onboarding-design.ts'),
+    '@/lib/bunny-identity': { useBunnyIdentity: () => null },
+    '@/lib/bunny-variant-assets': { BUNNY_ICONS: { biscuit: 1, pinky: 2 } },
+  });
+  const { OnboardingReview } = loadReview(h);
+  const bunny = h.component(ChooseBunnyPage, { value: 'biscuit', onChange() {} });
+  const review = h.component(OnboardingReview, { active: false });
+  for (const [width, height] of [[320, 568], [390, 844], [430, 932]]) {
+    h.native.useWindowDimensions = () => ({ width, height });
+    const choice = bunny.render();
+    const [body] = review.render().props.children;
+    const [reviewTitle] = body.props.children;
+    const [bunnyTitle] = choice.props.children;
+    assert.equal(body.props.contentContainerStyle[1].paddingTop, choice.props.style.paddingTop);
+    assert.equal(reviewTitle.props.style[1].fontSize, bunnyTitle.props.style[1].fontSize);
+    assert.equal(body.props.contentInsetAdjustmentBehavior, 'never');
+  }
+  bunny.unmount();
+  review.unmount();
+});
+
+for (const platform of ['ios', 'android']) {
+  test(`${platform}: review requests the official sheet once after its visible frame`, async () => {
+    const h = harness();
+    h.native.Platform.OS = platform;
+    let visible = false, focused = true, requests = 0;
+    const { OnboardingReview } = loadReview(h, {
+      isAvailableAsync: async () => true,
+      requestReview: async () => { requests++; },
+    }, () => visible, () => focused);
+    const page = h.component(OnboardingReview, { active: true });
+    page.render(); h.frame(); await flush();
+    assert.equal(requests, 0, 'prewarmed page does not request');
+    visible = true; page.render();
+    assert.equal(requests, 0, 'request waits until the visible frame');
+    h.frame(); await flush();
+    focused = false; page.render();
+    focused = true; page.render(); h.frame(); await flush();
+    assert.equal(requests, 1, 'returning from the system sheet must not request again');
+    page.unmount();
+  });
+}
+
+test('platform availability resolving after Continue or backgrounding cannot open a late sheet', async () => {
+  for (const reason of ['continue', 'background', 'unavailable', 'rejected']) {
+    const h = harness();
+    let resolve, reject, requests = 0;
+    const availability = new Promise((done, fail) => { resolve = done; reject = fail; });
+    const { OnboardingReview } = loadReview(h, {
+      isAvailableAsync: () => availability,
+      requestReview: async () => { requests++; },
+    }, () => true);
+    const page = h.component(OnboardingReview, { active: true });
+    page.render(); h.frame();
+    if (reason === 'continue') page.render({ active: false });
+    if (reason === 'background') h.appState('background');
+    if (reason === 'rejected') reject(Error('Store unavailable'));
+    else resolve(reason !== 'unavailable');
+    await flush();
+    assert.equal(requests, 0, reason);
+    page.unmount();
+  }
+});
+
+test('seven feature pages precede starter → name → optional photo → Surprise; partner nickname is not required', async () => {
   const h = harness(), f = screenHarness(h);
   const actual = [];
-  for (let i = 0; i < 8; i++) { actual.push(f.props().step); if (i < 7) f.props().next(); }
-  assert.deepEqual(actual, ['start', 'decorate', 'toy', 'surprise', 'affection', 'games', 'explore', 'self-info']);
+  for (let i = 0; i < 9; i++) { actual.push(f.props().step); if (i < 8) f.props().next(); }
+  assert.deepEqual(actual, ['start', 'decorate', 'toy', 'doodle', 'surprise', 'moods', 'affection', 'games', 'starter']);
+  f.props().starter.props.done();
   f.props().saveInfo(); assert.equal(f.props().step, 'self-info');
   f.props().setFirstName(' Sam ');
   assert.equal(f.props().validInfo, true);
@@ -550,13 +699,13 @@ test('six feature pages precede name → optional photo → relationship date; p
   assert.equal(f.queued[0].partnerNickname, undefined);
   assert.equal(f.queued[0].relationshipSince, undefined);
   assert.equal(f.queued[0].birthday, undefined);
-  f.props().savePhoto(); assert.equal(f.props().step, 'relationship-date');
-  f.props().dateInput.props.onChange('21/12/2023'); f.props().saveDate(); f.props(); await flush();
+  f.props().savePhoto(); assert.equal(f.props().step, 'intro-surprise');
+  f.props().surprise.props.done(); f.props(); await flush();
   assert.equal(f.props().step,'choose-bunny');f.props().continueBunny();await flush();
   assert.equal(f.props().step, 'pairing');
   assert.equal(f.props().inviteCode, 'ABC123');
   assert.equal(f.queued.some(job=>job.defaultAvatarId!==undefined),false,'skipping photo retains name-initial avatar');
-  assert.equal(f.queued.at(-1).relationshipSince, '2023-12-21');
+  assert.equal(f.queued.at(-1).relationshipSince, undefined);
   assert.equal(f.sessions(), 1, 'concurrent background setup shares one identity');
   f.controller.unmount();
 });
@@ -569,7 +718,7 @@ test('the six revised pages have the reference fields/actions and no old nicknam
   assert.ok(nodes(page('self-info')).some(node=>node.type==='Text'&&flat(node.props.children).join('')==='4/11'));
   assert.equal(nodes(page('self-info')).filter(node=>node.type==='TextInput').length,1);
   assert.ok(text('profile-photo').includes('Add a profile photo'));assert.ok(nodes(page('profile-photo')).some(node=>node.props?.accessibilityLabel==='Skip'));
-  assert.ok(text('relationship-date').includes('When did your story begin?'));assert.ok(text('relationship-date').includes('An approximate date is okay.'));
+  assert.equal(page('relationship-date'),undefined); assert.ok(page('intro-surprise'));
   assert.ok(text('pairing').includes('Your invite code'));assert.ok(text('pairing').includes('Have their code?'));
   assert.ok(nodes(page('pairing')).some(node=>node.props?.accessibilityLabel==='Share Invite'));
   assert.ok(nodes(page('pairing')).some(node=>node.props?.accessibilityLabel==='Enter partner’s code'));
@@ -583,29 +732,29 @@ test('name requires only a nonblank name, caps at eleven, and repeated Continue 
   const f=screenHarness(harness());f.props().go('self-info');f.props().setFirstName('   ');f.props().saveInfo();assert.equal(f.props().step,'self-info');
   f.props().setFirstName('ABCDEFGHIJKLMNOPQRSTmore');const submit=f.props().saveInfo;submit();submit();
   assert.equal(f.props().step,'profile-photo');assert.equal(f.props().firstName,'ABCDEFGHIJK');assert.equal(f.queued.at(-1).displayName,'ABCDEFGHIJK');
-  f.props().savePhoto();assert.equal(f.props().step,'relationship-date');f.controller.unmount();
+  f.props().savePhoto();assert.equal(f.props().step,'intro-surprise');f.controller.unmount();
 });
-test('invalid or future relationship dates cannot advance; selected date reaches the pairing request',async()=>{
-  const f=screenHarness(harness());f.props().go('relationship-date');
-  for(const value of ['31/02/2024','01/01/2999','invalid']){f.props().dateInput.props.onChange(value);assert.equal(f.props().validDate,false);f.props().saveDate();assert.equal(f.props().step,'relationship-date');}
-  f.props().dateInput.props.onChange('29/02/2024');f.props().saveDate();assert.equal(f.props().step,'choose-bunny');f.props().continueBunny();await flush();assert.equal(f.props().step,'pairing');
-  f.props().setPairCode('abc123');f.props().pair();await flush();assert.equal(f.pairCalls[0][1].relationshipSince,'2024-02-29');f.controller.unmount();
+test('a new pair can connect without supplying an anniversary',async()=>{
+ const f=screenHarness(harness()); f.props().go('choose-bunny');f.props().continueBunny();await flush();
+ assert.equal(f.props().step,'pairing');f.props().setPairCode('abc123');f.props().pair();await flush();
+ assert.equal(f.pairCalls[0][1].relationshipSince,undefined);f.controller.unmount();
 });
 test('inviter reaches Connected using real partner profile after the other device pairs, then continues to Plus',async()=>{
-  let paired=false,calls=0;const h=harness(),f=screenHarness(h,{fetchPartner:async()=>{calls++;return {inviteCode:'ABC123',friends:paired?[{userId:'their-id',displayName:'Taylor',avatarUrl:'https://example.test/avatar.jpg',isDefaultAvatar:false}]:[],pending:[],sent:[]};}});
+  const pairVersion='a'.repeat(32);
+  let paired=false,calls=0;const h=harness(),f=screenHarness(h,{readPartnerReceipt:async()=>{calls++;return paired?{partner:{userId:'their-id',displayName:'Taylor',avatarUrl:'https://example.test/avatar.jpg',isDefaultAvatar:false},pairVersion}:null;}});
   f.props().go('pairing');f.props();await flush();assert.equal(f.props().step,'pairing');assert.equal(calls,1);
   paired=true;h.expire(5_000);await flush();assert.equal(f.props().step,'pairing-success');assert.equal(f.props().partner.name,'Taylor');assert.equal(f.props().partner.userId,'their-id');
-  assert.equal(f.props().pairingPresentation.owner,'owner');assert.equal(f.props().pairingPresentation.partner,'their-id');
+  assert.equal(f.props().pairingPresentation.owner,'owner');assert.equal(f.props().pairingPresentation.partner,'their-id');assert.equal(f.props().pairingPresentation.pairVersion,pairVersion);
   const page=nodes(f.render()).find(node=>node.type===h.OnboardingPage&&node.props.id==='pairing-success');
-  const continueButton=nodes(page).find(node=>node.props?.accessibilityLabel==='Continue');continueButton.props.onPress();assert.equal(f.props().step,'paywall');
+  const continueButton=nodes(page).find(node=>node.props?.accessibilityLabel==='Continue');continueButton.props.onPress();assert.equal(f.props().step,'review');f.props().continueReview();assert.equal(f.props().step,'paywall');
   h.expire(5_000);await flush();assert.equal(calls,2,'leaving Invite stops rechecks');f.controller.unmount();
 });
 test('Skip and backgrounding reject late partner checks without taking over the next page',async()=>{
   for(const reason of ['skip','background','unmount']){
-    let resolve,calls=0;const h=harness(),f=screenHarness(h,{fetchPartner:()=>{calls++;return new Promise(done=>{resolve=done;});}});
+    let resolve,calls=0;const h=harness(),f=screenHarness(h,{readPartnerReceipt:()=>{calls++;return new Promise(done=>{resolve=done;});}});
     f.props().go('pairing');f.props();await flush();assert.equal(calls,1);
     if(reason==='skip'){f.props().go('paywall');f.props();}else if(reason==='background')h.appState('background');else f.controller.unmount();
-    resolve({inviteCode:'ABC123',friends:[{userId:'other',displayName:'Late'}],pending:[],sent:[]});await flush();
+    resolve({partner:{userId:'other',displayName:'Late'},pairVersion:'a'.repeat(32)});await flush();
     assert.equal(f.props().partner,null);assert.equal(f.props().step,reason==='skip'?'paywall':'pairing');
     h.expire(5_000);await flush();assert.equal(calls,1);f.controller.unmount();
   }
@@ -617,7 +766,7 @@ test('welcome preallocates the invite; opening Pairing reuses it without another
   assert.equal(f.props().inviteCode, 'ABC123');
   assert.equal(f.inviteRequests(), 1);
   f.props().go('profile-photo');
-  f.props().savePhoto(); assert.equal(f.props().step, 'relationship-date'); f.props().saveDate(); await flush();
+  f.props().savePhoto(); assert.equal(f.props().step, 'intro-surprise'); f.props().surprise.props.done(); await flush();
   assert.equal(f.props().step,'choose-bunny');f.props().continueBunny();await flush();
   assert.equal(f.props().step, 'pairing');
   assert.equal(f.props().inviteCode, 'ABC123');
@@ -629,7 +778,7 @@ test('stable cached invite is immediately reused after identity hydration', asyn
   f.props(); await flush();
   assert.equal(f.props().inviteCode, 'CACHED');
   assert.equal(f.inviteRequests(), 0);
-  f.props().go('relationship-date'); f.props().saveDate(); await flush();
+  f.props().go('choose-bunny'); await flush();
   assert.equal(f.props().step,'choose-bunny');f.props().continueBunny();await flush();
   assert.equal(f.props().step, 'pairing');
   assert.equal(f.props().inviteCode, 'CACHED');
@@ -662,8 +811,8 @@ test('slow invite prepares on the previous page and never reveals an empty Pairi
   const request = new Promise(done => { resolve = done; });
   const f = screenHarness(harness(), { fetchInvite: () => request });
   f.props(); await flush();
-  f.props().go('relationship-date'); f.props().saveDate();f.props().continueBunny();f.props().continueBunny();
-  assert.equal(f.props().step, 'choose-bunny');
+  f.props().go('choose-bunny');f.props().continueBunny();f.props().continueBunny();
+  assert.equal(f.props().step,'choose-bunny');
   assert.equal(f.props().openingPairing, true);
   assert.equal(f.inviteRequests(), 1, 'double tap and background preparation share the request');
   resolve({ inviteCode: 'READY6', friends: [], pending: [], sent: [] }); await flush();
@@ -672,7 +821,7 @@ test('slow invite prepares on the previous page and never reveals an empty Pairi
   assert.equal(f.props().openingPairing, false);
   f.controller.unmount();
 });
-test('offline invite can retry successfully without losing the relationship date step', async () => {
+test('offline invite can retry successfully without losing the bunny selection', async () => {
   let offline = true;
   const f = screenHarness(harness(), { fetchInvite: async () => {
     if (offline) throw Error('offline');
@@ -680,7 +829,7 @@ test('offline invite can retry successfully without losing the relationship date
   } });
   f.props(); await flush();
   assert.equal(f.alerts.length, 0, 'background prefetch errors never interrupt the welcome');
-  f.props().go('relationship-date'); f.props().saveDate();f.props().continueBunny(); await flush();
+  f.props().go('choose-bunny');f.props().continueBunny(); await flush();
   assert.equal(f.props().step, 'choose-bunny');
   assert.equal(f.props().openingPairing, false);
   assert.equal(f.alerts.at(-1)[0], 'Could not prepare invite');
@@ -690,18 +839,27 @@ test('offline invite can retry successfully without losing the relationship date
   assert.equal(f.props().inviteCode, 'BACK12');
   f.controller.unmount();
 });
+test('Invite later opens the enabled review immediately and a late code cannot take it away', async () => {
+ let resolve;const request=new Promise(done=>{resolve=done;});
+ const f=screenHarness(harness(),{fetchInvite:()=>request});
+ f.props();await flush();f.props().go('choose-bunny');f.props().continueBunny();
+ f.props().deferInvite();assert.equal(f.props().step,'review');assert.equal(f.props().openingPairing,false);
+ resolve({inviteCode:'ABC123',friends:[],pending:[],sent:[]});await flush();
+ assert.equal(f.props().step,'review');f.controller.unmount();
+});
+
 test('invite preparation has a bounded wait and Invite later cannot be undone by a late response', async () => {
   let resolve;
   const request = new Promise(done => { resolve = done; });
   const h = harness(), f = screenHarness(h, { fetchInvite: () => request });
-  f.props(); await flush(); f.props().go('relationship-date'); f.props().saveDate();f.props().continueBunny();await flush();
+  f.props(); await flush(); f.props().go('choose-bunny');f.props().continueBunny();await flush();
   h.expire(12_000); await flush();
   assert.equal(f.props().step, 'choose-bunny');
   assert.equal(f.props().openingPairing, false);
   f.alerts.at(-1)[2].find(button => button.text === 'Invite later').onPress();
-  assert.equal(f.props().step, 'paywall');
+  assert.equal(f.props().step, 'review');
   resolve({ inviteCode: 'LATE12', friends: [], pending: [], sent: [] }); await flush();
-  assert.equal(f.props().step, 'paywall');
+  assert.equal(f.props().step, 'review');
   assert.equal(f.props().inviteCode, null);
   f.controller.unmount();
 });
@@ -728,11 +886,11 @@ test('identity change while bunny sync is pending cannot send the old pairing in
  assert.equal(f.pairCalls.length,0);assert.equal(f.props().step,'pairing');assert.equal(f.props().pairingPresentation,null);f.controller.unmount();
 });
 test('invalid code never renders connected state or advances onboarding', async () => {
-  const f = screenHarness(harness(), { pairResult: { ok: false } });
+  const f = screenHarness(harness(), { pairResult: { ok: false,error:'code_not_found' } });
   f.props().go('pairing'); f.props().setPairCode('BAD123'); f.props().pair();
   await flush();
   assert.equal(f.props().step, 'pairing'); assert.equal(f.props().partner, null);
-  assert.equal(f.alerts[0][0], 'Wrong code'); assert.equal(f.props().pairing, false);
+  assert.equal(f.alerts[0][0], 'Could not connect'); assert.match(f.alerts[0][1], /Double-check/); assert.equal(f.props().pairing, false);
   f.controller.unmount();
 });
 test('cancelled purchases do not finish; unrelated store events are ignored', async () => {
@@ -747,12 +905,12 @@ test('verified purchase uses latest entered name and proceeds to optional accoun
   const f = screenHarness(harness(), { purchaseOutcome: { kind: 'completed' } });
   f.props().setFirstName('Sam'); f.props().purchase(); await flush(); f.props();
   assert.equal(f.completions.length, 0, 'store sheet alone does not grant access');
-  f.completed(); f.completed(); await flush();
+  f.completed(); f.completed(); assert.equal(f.controller.render().type,"Welcome"); f.props().onDone(); await flush();
   assert.equal(f.props().step, 'connect');
   assert.equal(f.completions.length, 0,'no setup Splash/completion before account connection');
   assert.equal(f.companionWrites(),0);assert.notEqual(f.controller.render().type,'BurrowLaunchScreen');
   f.props().connectAccount.props.onClose();
-  f.alerts.at(-1)[2].find(button=>button.text==='Close Anyway').onPress();
+  f.alerts.at(-1)[2].find(button=>button.text==='Close').onPress();
   assert.equal(f.controller.render().type,'BurrowLaunchScreen','only exiting Connect starts Splash');
   await flush();await flush();
   assert.equal(f.completions.length,1);assert.equal(f.companionWrites(),1);
@@ -762,7 +920,7 @@ test('verified purchase uses latest entered name and proceeds to optional accoun
 });
 test('paid Connect is immediately interactive; linking same guest finishes setup after connection, not before',async()=>{
  const f=screenHarness(harness(),{purchaseOutcome:{kind:'completed'}});
- f.props().purchase();await flush();f.completed();
+ f.props().purchase();await flush();f.completed();f.props().onDone();
  assert.equal(f.props().step,'connect');assert.equal(f.props().connectAccount.props.busy,false);
  f.props().connectAccount.props.onProvider('apple');await flush();
   assert.equal(f.companionWrites(),0);assert.notEqual(f.controller.render().type,'BurrowLaunchScreen');
@@ -770,16 +928,19 @@ test('paid Connect is immediately interactive; linking same guest finishes setup
  await flush();await flush();assert.equal(f.companionWrites(),1);assert.equal(f.completions.length,1);f.controller.unmount();
 });
 test('signing into an existing account after paid onboarding never applies guest setup to the recovered profile',async()=>{
- const f=screenHarness(harness(),{purchaseOutcome:{kind:'completed'},providerResult:{ok:true,mode:'signed-in'}});
- f.props().purchase();await flush();f.completed();f.props().connectAccount.props.onProvider('google');await flush();
- assert.ok(f.completions.length>0,'first-Home announcement is armed before auth navigation settles');
+ const f=screenHarness(harness(),{purchaseOutcome:{kind:'completed'},restoreAccount:true});
+ f.props().purchase();await flush();f.completed();f.props().onDone();f.props().connectAccount.props.onProvider('google');await flush();
+ assert.equal(f.alerts.at(-1)[0],'Welcome back！');
+ assert.equal(f.completions.length,0,'onboarding waits for OK');
+ assert.deepEqual(f.routes,[],'root does not navigate before OK');
  f.alerts.at(-1)[2][0].onPress();await flush();await flush();
- assert.equal(f.companionWrites(),0);assert.equal(f.names.length,0);assert.equal(f.routes.at(-1),'/(auth)/signing-in');f.controller.unmount();
+ assert.equal(f.companionWrites(),0);assert.equal(f.names.length,0);
+ assert.deepEqual(f.routes,['/(auth)/signing-in']);assert.equal(f.completions.length,1);f.controller.unmount();
 });
 test('verified paid completion keeps success and enters Home handoff despite setup network failure',async()=>{
  const f=screenHarness(harness(),{purchaseOutcome:{kind:'completed'},syncCompanion:async()=>false});
- f.props().purchase();await flush();f.completed();
- const close=()=>{f.props().connectAccount.props.onClose();f.alerts.at(-1)[2].find(button=>button.text==='Close Anyway').onPress();};
+ f.props().purchase();await flush();f.completed();f.props().onDone();
+ const close=()=>{f.props().connectAccount.props.onClose();f.alerts.at(-1)[2].find(button=>button.text==='Close').onPress();};
  close();assert.equal(f.controller.render().type,'BurrowLaunchScreen');await flush();await flush();
  assert.equal(f.routes.at(-1),'/(auth)/signing-in');assert.equal(f.alerts.length,1,'only the explicit account-safety confirmation, no network failure modal');
  assert.equal(f.completions.length,1);f.controller.unmount();

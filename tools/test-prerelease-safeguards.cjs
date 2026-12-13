@@ -1,6 +1,20 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {load,deferred,flush,hooks}=require('./lifecycle-test-utils.cjs');
 const migration=load('apps/mobile/src/shared/storage/encrypted-migration.ts');
+test('unavailable encrypted storage registers independent recovery before normal app initialization',()=>{
+ const calls=[];
+ const recovery=()=>{};
+ require('node:vm').runInNewContext(fs.readFileSync('apps/mobile/index.js','utf8'),{require(name){
+  calls.push(name);
+  if(name==='./src/shared/storage/mmkv')throw Error('secure_storage_startup_failed');
+  if(name==='expo')return {registerRootComponent:component=>assert.equal(component,recovery)};
+  if(name==='./src/components/secure-storage-recovery')return {SecureStorageRecovery:recovery};
+  throw Error('Unexpected import '+name);
+ }});
+ assert.deepEqual(calls,['./src/shared/storage/mmkv','expo','./src/components/secure-storage-recovery']);
+ const source=fs.readFileSync('apps/mobile/src/components/secure-storage-recovery.tsx','utf8');
+ assert.deepEqual([...source.matchAll(/from '([^']+)'/g)].map(match=>match[1]),['react','react-native','expo','expo-splash-screen']);
+});
 const encryptedId=migration.ENCRYPTED_STORAGE_ID,marker=migration.STORAGE_MIGRATED;
 function vaultFixture(initial={}){
  const stores=new Map(),events=[];let key=null,failAt=null;

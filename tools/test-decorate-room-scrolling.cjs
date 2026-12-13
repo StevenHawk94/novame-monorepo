@@ -11,12 +11,12 @@ const catalog=categories.flatMap((category,index)=>Array.from({length:index===2?
 function harness(options={}){
  const h=hooks(),saved={cushion:catalog[0],table:catalog[32]},warmups=[],cancelled=[];
  const imports={...require('./coin-purchase-test-mock.cjs')().imports,react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-  'react-native':{Platform:{OS:options.platform??'ios'},FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
+  'react-native':{AppState:{addEventListener:()=>({remove(){}})},Platform:{OS:options.platform??'ios'},FlatList:'List',ScrollView:'Rail',Image:'NativeImage',Pressable:'Button',Text:'Text',View:'View',
    StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:options.height??844})},
   './burrow-image':{Image:'Image'},'./coin-ui':{CoinLabel:'CoinLabel'},'expo-router':{router:{}},
   '@/lib/retained-tab-navigation':{},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:44,bottom:34})},
   '@/lib/burrow-shop-categories':{BURROW_SHOP_CATEGORIES:categories,burrowShopCategoryName:x=>x},
-  '@/lib/app-major-update-api':{},'@/lib/burrow-store':{},'@/lib/burrow-presentation':{roomSlots:()=>saved},
+  '@/lib/app-major-update-api':{},'@/lib/burrow-store':{getBurrowSnapshot:()=>({})},'@/lib/burrow-presentation':{roomSlots:()=>saved},
   '@/lib/burrow-collection-options':{decorationOptions:(data,category)=>data.filter(i=>i.category===category)},
   '@/lib/burrow-art-assets':{burrowArtForItem:()=>({source:1,width:500,height:300,bounds:[50,10,450,290]})},
   '@/lib/room-photo-crop':{},'@/lib/burrow-shop-icons':{},'./burrow-back-button':{},'./outfit-bunny':{},
@@ -28,7 +28,7 @@ function harness(options={}){
  imports['@/lib/page-edge-gesture']=load('apps/mobile/src/lib/page-edge-gesture.ts');
  const components=load('apps/mobile/src/components/burrow/burrow-shop.tsx',imports);
  const data={catalog,profile:{id:'me'},inventory:[],loadouts:[],hasPlus:false,wallet:{balance:1000}};
- return {h,components,warmups,cancelled,data,saved,render:()=>h.render(()=>components.BurrowShop({data,section:options.detail?'shop':'decorate',initialCategory:'cushions',away:false,ownedOnly:options.ownedOnly,initialDetail:options.detail?{itemId:catalog[0].stable_id}:undefined}))};
+ return {h,components,warmups,cancelled,data,saved,render:()=>h.render(()=>components.BurrowShop({data,section:options.detail?'shop':'decorate',initialCategory:options.initialCategory,away:false,ownedOnly:options.ownedOnly,initialDetail:options.detail?{itemId:catalog[0].stable_id}:undefined}))};
 }
 test('Android content-sized sheets give unused height back to the same room; short windows scroll controls without changing their actions',()=>{
  const style=value=>Object.assign({},...([value].flat().filter(Boolean)));
@@ -73,6 +73,7 @@ test('iOS item purchase detail retains its original sizing and sheet presentatio
  const qa=harness({detail:true}),tree=nodes(qa.render());
  assert.equal(tree.some(n=>n.props?.onLayout),false);
  assert.equal(tree.find(n=>n.type==='Preview').props.availableHeight,525);
+ assert.equal(tree.find(n=>n.type==='Preview').props.availableWidth,390);
  const sheet=tree.find(n=>n.props?.maxHeight);assert.notEqual(sheet.type(sheet.props).type,'Rail');qa.h.unmount();
 });
 test('decorator keeps the exact card geometry, with explicit separator and fixed offsets at every index',()=>{
@@ -162,4 +163,51 @@ test('Shop opts into physical-size thumbnails on iOS without replacing the room-
  });
  const worker=api.createShopThumbnailWarmer(true);worker.warm([{stable_id:'plushie',category:'couple_dolls',tags:[]}],100);
  await flush();assert.deepEqual(calls,[{source:12,size:300,thumbnail:true}]);worker.cancel();
+});
+
+test('Decorate opens the live event first and composes both 15-piece collections by room slot',()=>{
+ const qa=harness(), {data,components}=qa;
+ const holiday=require('../catalog/holiday-limited-2026-red-gold-gingerbread.json').map(row=>({
+   stable_id:row.id,title:row.title,category:row.category,item_type:'decor',price:row.price,plus_only:row.plusOnly,
+   metadata:{slot:row.slot,limitedGroup:row.group},tags:[],
+ }));
+ data.catalog=[...data.catalog,...holiday];
+ data.serverNow='2026-11-28T13:00:00Z';
+ data.limitedShopEvents=[{id:'holiday-2026',title:'Holiday Limited',startsAt:'2026-11-28T12:00:00Z',
+   endsAt:'2026-12-28T12:00:00Z',items:holiday.map(item=>item.stable_id)}];
+ const page=()=>nodes(qa.render());
+ const options=()=>page().find(n=>n.type===components.DecorationOptions).props;
+ const tabs=()=>page().find(n=>n.type===components.CategoryRail).props;
+ const slots=()=>page().find(n=>n.type==='Preview').props.slots;
+ assert.equal(tabs().categoryList[0],'limited');assert.equal(tabs().selected,'limited');
+ const assertRailAlignment=()=>{
+   const tree=page(),tabIndex=tree.findIndex(n=>n.type===components.CategoryRail);
+   assert.equal(tree[tabIndex+1]?.type,components.DecorationOptions,'products follow category tabs directly');
+ };
+ assertRailAlignment();
+ // Cookie Star is the sole Free offer in the Gingerbread collection.
+ assert.deepEqual(Array.from(options().items),[...holiday.filter(p=>!p.plus_only),...holiday.filter(p=>p.plus_only)]);
+ assert.equal(holiday.filter(p=>!p.plus_only).at(-1).stable_id,'limited:holiday26-gingerbread:window');
+ for(const item of holiday){
+   options().onSelect(item);
+   assert.equal(slots()[item.metadata.slot],item);
+ }
+ const second=holiday.slice(15);assert.ok(second.every(i=>slots()[i.metadata.slot]===i));
+ const props=options(), optionHooks=hooks();
+ const list=optionHooks.render(()=>components.DecorationOptions(props));
+ for(const item of holiday)assert.equal(list.props.renderItem({item}).props.selected,second.includes(item));
+ optionHooks.unmount();
+ tabs().onChange('tables');assert.ok(second.every(i=>slots()[i.metadata.slot]===i));
+ assertRailAlignment();
+ tabs().onChange('limited');assertRailAlignment();
+ data.inventory=[{owner_id:'me',item_id:second[0].stable_id}];
+ data.serverNow='2026-12-28T12:00:00Z';
+ assert.ok(!tabs().categoryList.includes('limited'));assert.equal(slots()[second[0].metadata.slot],second[0]);
+ assert.ok(second.slice(1).every(i=>slots()[i.metadata.slot]!==i));
+ qa.h.unmount();
+ for(const props of [{initialCategory:'tables'},{initialCategory:'tables',ownedOnly:true}]){
+   const other=harness(props);Object.assign(other.data,{serverNow:'2026-12-01T12:00:00Z',limitedShopEvents:data.limitedShopEvents});
+   const rail=nodes(other.render()).find(n=>n.type===other.components.CategoryRail).props;
+   assert.equal(rail.categoryList.includes('limited'),!props.ownedOnly);assert.equal(rail.selected,'tables');other.h.unmount();
+ }
 });

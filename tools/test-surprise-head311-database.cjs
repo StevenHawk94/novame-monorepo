@@ -65,7 +65,7 @@ before(async()=>{
 
 
 after(async()=>db?.close());beforeEach(async()=>db.exec('begin'));afterEach(async()=>db.exec('rollback'));
-const collection=JSON.parse(fs.readFileSync('catalog/burrow-shop-products.json')).products.filter(p=>p.type==='surprise'&&p.status==='active');
+const collection=JSON.parse(fs.readFileSync('catalog/burrow-shop-products.json')).products.filter(p=>p.type==='surprise'&&p.status==='active'&&p.metadata.animationId<32);
 const headPay=(p,patch={})=>rpc('pay_burrow_surprise_head_v2',[...args({frame:p.metadata.frameId,price:200,...patch}),p.metadata.animationId]);
 test('22 real catalog products pay once, require both media, publish correct animation and recover status',async()=>{
  await db.exec("update wallets set carrot_balance=10000;insert into store_subscription_states(store,environment,credential,user_id,snapshot,observed_at,event_at) values('apple','production','qa-heads','"+A+"',jsonb_build_object('state','active','periodEnd',(now()+interval '1 day')::text),now(),now())");
@@ -119,4 +119,112 @@ test('catalog transition changes only Surprise products; all old functions, sett
  const products=await q("select * from catalog_items where item_type='surprise' and status='active'");assert.equal(products.length,22);assert.ok(products.every(p=>p.price===200&&!p.plus_only));
  for(const fn of ['pay_burrow_surprise_head_v2','prepare_burrow_surprise_head_v2'])for(const role of['anon','authenticated'])assert.equal((await q("select has_function_privilege($1,$2,'execute') allowed",[role,fn+'(uuid,uuid,text,uuid,text,integer,text,integer,integer)']))[0].allowed,false);
  assert.deepEqual((await q("select allowed_mime_types from storage.buckets where id='burrow-surprises'"))[0].allowed_mime_types.sort(),['audio/mp4','image/jpeg','image/webp'].sort());
+});
+
+test('328 adds only the 21 offers, preserves prior prices and supports payment, delivery and both histories',async()=>{
+ const source='37abfee93811fd89671a3c890ea78878799b1cde7660d210e5a9f4af61fed622';
+ const release=require('../packages/domain/src/generated/shop-catalog-release.json');
+ await q('insert into burrow_shop_release_support select $1,unnest($2::text[])',[source,release.clients[source]]);
+ const source328='9dd1e529c91b7dfab2c15436c47e4f81a0a6b669accd31a422cd28a851deca7b';
+ const before=await q('select * from catalog_items order by stable_id');
+ await db.exec(fs.readFileSync('supabase/migrations/20261113000328_surprise_love_collection.sql','utf8').replace(/^begin;$/m,'').replace(/^commit;$/m,''));
+ const after=await q('select * from catalog_items order by stable_id');
+ const newRows=after.filter(p=>p.metadata?.animationId>=32);
+ assert.equal(newRows.length,21);
+ assert.deepEqual(after.filter(p=>!(p.metadata?.animationId>=32)),before);
+ assert.deepEqual((await q('select product_id from burrow_shop_release_support where release=$1 order by product_id collate "C"',[source328])).map(r=>r.product_id),[...release.clients[source328]].sort());
+ await db.exec('update wallets set carrot_balance=3000');
+ for(const p of newRows){
+  assert.equal(p.price,100);assert.equal(p.plus_only,false);
+  const key=require('node:crypto').randomUUID();
+  const parameters=[...args({key,frame:p.metadata.frameId,price:100}),p.metadata.animationId];
+  const before=await balance(),ticket=await rpc('pay_burrow_surprise_head_v2',parameters);
+  assert.equal(ticket.paid,true,p.title);
+  await rpc('pay_burrow_surprise_head_v2',parameters);
+  assert.equal(await balance(),before-100);
+  await upload(ticket);
+  await rpc('complete_burrow_surprise_v1',[A,ticket.id]);
+  assert.equal((await rpc('read_burrow_surprises_v1',[B,null,false])).items.find(x=>x.id===ticket.id)?.animation_id,p.metadata.animationId);
+  for(const [user,direction] of [[A,'sent'],[B,'received']])
+   assert.equal((await rpc('burrow_surprise_history_v1',[user,direction,null,null])).items.find(x=>x.id===ticket.id)?.frame,p.metadata.frameId);
+  await q("update burrow_surprises set sent_at=now()-$2::integer*interval '1 second' where id=$1",[ticket.id,53-p.metadata.animationId]);
+ }
+});
+
+test('330 keeps all existing rows and capability sets, charges once and delivers all ten new offers into both histories',async()=>{
+ const release=require('../packages/domain/src/generated/shop-catalog-release.json');
+ const seasonalRelease='aae1f07fed6add8e412959958fb37fef6ebfe57e07754a2a503a6c25338628ec';
+ const source328='37abfee93811fd89671a3c890ea78878799b1cde7660d210e5a9f4af61fed622';
+ const previous='9dd1e529c91b7dfab2c15436c47e4f81a0a6b669accd31a422cd28a851deca7b';
+ await q('insert into burrow_shop_release_support select $1,unnest($2::text[])',[source328,release.clients[source328]]);
+ const apply=name=>db.exec(fs.readFileSync('supabase/migrations/'+name+'.sql','utf8').replace(/^begin;$/m,'').replace(/^commit;$/m,''));
+ await apply('20261113000328_surprise_love_collection');
+ const before=await q('select * from catalog_items order by stable_id');
+ const originalSupport=await q('select * from burrow_shop_release_support order by release,product_id');
+ await apply('20261114000330_surprise_seasonal_collection');
+ const after=await q('select * from catalog_items order by stable_id');
+ assert.deepEqual(after.filter(p=>!(p.metadata?.animationId>=53)),before);
+ assert.deepEqual(await q('select * from burrow_shop_release_support where release<>$1 order by release,product_id',[seasonalRelease]),originalSupport);
+ const ids=(await q('select product_id from burrow_shop_release_support where release=$1 order by product_id collate "C"',[seasonalRelease])).map(r=>r.product_id);
+ assert.deepEqual(ids,[...release.clients[seasonalRelease]].sort()); assert.equal(ids.length,611);assert.equal(release.clients[previous].length,601);
+ const added=after.filter(p=>p.metadata?.animationId>=53).sort((a,b)=>a.metadata.animationId-b.metadata.animationId);
+ assert.equal(added.length,10);
+ for(const role of ['anon','authenticated'])assert.equal((await q("select has_function_privilege($1,'public.prepare_burrow_surprise_head_v2(uuid,uuid,text,uuid,text,integer,text,integer,integer)','execute') allowed",[role]))[0].allowed,false);
+ for(const [i,p] of added.entries()){
+  assert.equal(p.metadata.animationId,53+i);assert.equal(p.price,100);assert.equal(p.plus_only,false);
+  const key=require('node:crypto').randomUUID(),input=args({key,frame:p.metadata.frameId,price:100});
+  const before=await balance();
+  assert.equal((await rpc('pay_burrow_surprise_head_v2',[...input,52])).error,'invalid_request');
+  const ticket=await rpc('pay_burrow_surprise_head_v2',[...input,p.metadata.animationId]);
+  assert.equal(ticket.paid,true,p.title);
+  await rpc('pay_burrow_surprise_head_v2',[...input,p.metadata.animationId]);
+  assert.equal(await balance(),before-100);
+  await upload(ticket);await rpc('complete_burrow_surprise_v1',[A,ticket.id]);
+  assert.equal((await rpc('read_burrow_surprises_v1',[B,null,false])).items.find(x=>x.id===ticket.id)?.animation_id,p.metadata.animationId);
+  for(const [user,direction] of [[A,'sent'],[B,'received']])
+   assert.equal((await rpc('burrow_surprise_history_v1',[user,direction,null,null])).items.find(x=>x.id===ticket.id)?.frame,p.metadata.frameId);
+  await q("update burrow_surprises set sent_at=now()-$2::integer*interval '1 second' where id=$1",[ticket.id,10-i]);
+ }
+});
+
+test('migration 359 grants one starter, never bills the introductory Surprise, and guards the anniversary by relationship version',async()=>{
+ const old=A, owner='44444444-4444-4444-8444-444444444444', partner='55555555-5555-4555-8555-555555555555';
+ const toy='burrow_art_couple_dolls_22', other='burrow_art_couple_dolls_11';
+ await db.exec(`
+ alter table pairings add column relationship_since date;
+ alter table burrow_surprises add constraint burrow_surprises_price_paid_check check(price_paid between 1 and 1000000);
+ create table user_inventory(owner_id uuid,item_id text,source text,unique(owner_id,item_id));
+ create table room_loadouts(room_type text,owner_id uuid,slot text,item_id text,updated_by uuid,updated_at timestamptz default now());
+ create unique index home_slots on room_loadouts(owner_id,slot) where room_type='home';
+ create function activate_personal_room_v1(uuid) returns void language sql as $$ select $$;
+ create function lock_burrow_inventory(uuid,uuid) returns void language sql as $$ select $$;
+ create function burrow_pair_economy_allowed_v1(uuid,uuid) returns boolean language sql as $$select same_economic_domain_v1($1,$2)$$;
+ `);
+ const sql=fs.readFileSync('supabase/migrations/20261127000359_onboarding_gifts.sql','utf8');
+ await db.exec(sql.replace(/^begin;/,'').replace(/commit;\s*$/,''));
+ await q('insert into profiles(id) values($1),($2)',[owner,partner]);
+ const claim=(id,item)=>rpc('claim_burrow_starter_plushie',[id,item]);
+ assert.equal((await claim(old,toy)).error,'ineligible');
+ assert.equal((await claim(owner,'other')).error,'invalid_request');
+ assert.equal((await claim(owner,toy)).toyId,toy);
+ assert.equal((await claim(owner,other)).toyId,toy);
+ assert.equal((await q('select item_id from user_inventory where owner_id=$1',[owner])).length,1);
+ assert.equal((await q('select item_id from room_loadouts where owner_id=$1',[owner]))[0].item_id,toy);
+ const prepare=(patch={})=>rpc('prepare_onboarding_surprise',Object.values({owner,partner,version:VERSION,key:KEY,frame:'head_pov_you_miss_me',duration:12000,digest:'b'.repeat(64),price:null,animation:17,...patch}));
+ assert.equal((await prepare()).error,'pair_changed');
+ assert.equal((await q('select id from burrow_surprises where sender_id=$1',[owner])).length,0);
+ await q('insert into pairings(user_id,partner_user_id) values($1,$2),($2,$1)',[owner,partner]);
+ assert.equal((await prepare({animation:16})).error,'invalid_request');
+ const ticket=await prepare();assert.ok(ticket.id);assert.equal((await prepare()).id,ticket.id);
+ assert.equal((await prepare({digest:'c'.repeat(64)})).error,'idempotency_conflict');
+ assert.equal((await prepare({key:require('node:crypto').randomUUID()})).error,'already_claimed');
+ assert.equal((await rpc('complete_burrow_surprise_v1',[owner,ticket.id])).error,'media_incomplete');
+ await upload(ticket);
+ assert.equal((await rpc('complete_burrow_surprise_v1',[owner,ticket.id])).spent,0);
+ assert.equal((await rpc('complete_burrow_surprise_v1',[owner,ticket.id])).applied,false);
+ assert.equal((await q('select 1 from currency_ledger where user_id=$1',[owner])).length,0);
+ assert.equal((await rpc('read_burrow_surprises_v1',[partner,null,false])).items.filter(i=>i.id===ticket.id).length,1);
+ assert.equal((await rpc('set_burrow_anniversary',[owner,partner,'old','2024-02-29'])).error,'pair_changed');
+ assert.equal((await rpc('set_burrow_anniversary',[owner,partner,VERSION,'2024-02-29'])).relationshipSince,'2024-02-29');
+ assert.equal((await q("select count(*)::integer n from pairings where relationship_since='2024-02-29'"))[0].n,2);
 });

@@ -1,8 +1,8 @@
 // Current release contracts, not the retired NovaMe/Reflect feature suite.
 const fs=require('node:fs'),{spawnSync}=require('node:child_process');
 // Cross-platform production/device follow-up regressions.
-const pattern=/^test-(burrow-fourteen-fixes|dual-bunny|metro-react-resolution|security-|couple-journal|journal-outbox|memories-|domain-isolation|item-storage-scopes|room-edit-|room-photo-resource|room-photo-placeholder|plushie-|toy-collection|toy-photos|shop-gift-|shop-checkout262-api|entry-performance-contracts|app-lifecycle|app-viewport|notification-|widget-retirement|coin-|burrow-coins\.|insufficient-coins|love-notes|love-note-outbox|burrow-navigation-latency|burrow-page-entry|burrow-preparation|burrow-toy-warp|burrow-room-photo-cache|tab-cache-performance|burrow-bootstrap-parallel|burrow-reliability|burrow-character-navigation|quest-action|unified-paywall|onboarding-preload)/;
-const files=fs.readdirSync(__dirname).filter(f=>(pattern.test(f)||/^test-decorate-/.test(f)||f.startsWith('test-garden-care')||['test-shop-support-preflight.cjs','test-r2-retirement.cjs','test-friend-text-layout.cjs','test-adventure-encounter-layout.cjs','test-friend-visits-ui.cjs','test-burrow-map.cjs','test-home-entry-readiness.cjs','test-burrow-environment-gate.cjs','test-onboarding-announcement-entry.cjs','test-launch-notices.cjs','test-adventure-record-ui.cjs','test-adventure-logged-navigation.cjs','test-adventure-presentation-clock.cjs','test-adventure-team-prefetch.cjs','test-adventure-instant-flow.cjs','test-adventure-digging-route.cjs'].includes(f))&&f.endsWith('.cjs')&&!/database/.test(f)).map(f=>'tools/'+f);
+const pattern=/^test-(burrow-fourteen-fixes|dual-bunny|metro-react-resolution|security-|couple-journal|journal-outbox|memories-|domain-isolation|item-storage-scopes|room-edit-|room-photo-resource|room-photo-placeholder|plushie-|toy-collection|toy-photos|shop-gift-|shop-checkout262-api|entry-performance-contracts|app-lifecycle|app-viewport|notification-|widget-retirement|coin-|burrow-coins\.|insufficient-coins|love-notes|love-note-outbox|burrow-navigation-latency|burrow-page-entry|burrow-preparation|burrow-toy-warp|burrow-room-photo-cache|tab-cache-performance|burrow-bootstrap-parallel|burrow-reliability|burrow-character-navigation|quest-action|unified-paywall|onboarding-preload|connect-account-ui|account-email-flow)/;
+const files=fs.readdirSync(__dirname).filter(f=>(pattern.test(f)||/^test-decorate-/.test(f)||f.startsWith('test-garden-care')||['test-shop-support-preflight.cjs','test-r2-retirement.cjs','test-friend-text-layout.cjs','test-adventure-encounter-layout.cjs','test-friend-visits-ui.cjs','test-burrow-map.cjs','test-gallery-mobile.cjs','test-gallery-floor.cjs','test-home-entry-readiness.cjs','test-burrow-environment-gate.cjs','test-onboarding-announcement-entry.cjs','test-launch-notices.cjs','test-adventure-record-ui.cjs','test-adventure-logged-navigation.cjs','test-adventure-display-api.cjs','test-adventure-presentation-clock.cjs','test-adventure-team-prefetch.cjs','test-adventure-instant-flow.cjs','test-adventure-digging-route.cjs'].includes(f))&&f.endsWith('.cjs')&&!/database/.test(f)).map(f=>'tools/'+f);
 if(!files.includes('tools/test-shop-category-paging.cjs'))files.push('tools/test-shop-category-paging.cjs');
 for(const name of ['test-account-match-code.cjs','test-account-management-profile.cjs','test-partner-connection-gate.cjs','test-partner-pairing.cjs','test-burrow-home-layout.cjs','test-burrow-care-interaction.cjs','test-garden-care.cjs','test-touch-heart.cjs','test-toy-interaction-records.cjs','test-toy-moment-windows.cjs','test-interaction-feedback.cjs','test-burrow-music-ui.cjs','test-shop-offer-order.cjs','test-burrow-collection-options.cjs','test-surprise-picker.cjs','test-burrow-game-room-local-content.cjs','test-burrow-environment-state.cjs','test-adventure-screen-polish.cjs']){
  const path='tools/'+name;if(!files.includes(path))files.push(path);
@@ -13,9 +13,10 @@ for(const name of ['test-daily-plus-bonus.cjs','test-daily-plus-bonus-api.cjs'])
 if(!files.includes('tools/test-care-completion-spring.cjs'))files.push('tools/test-care-completion-spring.cjs');
 if(!files.includes('tools/test-photo-retention286.cjs'))files.push('tools/test-photo-retention286.cjs');
 for(const name of ['test-adventure-entry-lifecycle.cjs','test-adventure-delivery.cjs','test-adventure-completion-flow.cjs','test-adventure-encounters-ui.cjs','test-adventure-friend-presentation.cjs','test-burrow-attention.cjs','test-burrow-daily-entry.cjs'])if(!files.includes('tools/'+name))files.push('tools/'+name);
-files.push('tools/test-surprise-photo-preparation.cjs');
+files.push('tools/test-adventure-journal-photos.cjs','tools/test-seasonal-windows-cache.cjs','tools/test-limited-shop.cjs','tools/test-emotion-jar.cjs','tools/test-surprise-photo-preparation.cjs','tools/test-doodle-room.cjs','tools/test-date-ideas.cjs');
 const gate=spawnSync(process.execPath,['tools/check-domain-boundaries.cjs'],{stdio:'inherit'});if(gate.status)process.exit(gate.status);
 files.push('tools/test-adventure-clock-calibration.cjs','tools/test-burrow-motion.cjs','tools/test-surprise-camera.cjs','tools/test-toy-camera-feedback.cjs','tools/test-profile-avatar-local.cjs');
+if (!files.includes('tools/test-onboarding-gift-delivery.cjs')) files.push('tools/test-onboarding-gift-delivery.cjs');
 files.push('tools/test-release-ui-readiness.cjs','tools/test-initial-avatars.cjs');
 files.push('tools/test-pairing-permission-flow.cjs');
 files.push('tools/test-room-photo-display.cjs','tools/test-release-device-followup.cjs');
@@ -23,9 +24,10 @@ files.push('tools/test-storefront-pricing.cjs');
 files.push('tools/test-home-sync-feedback.cjs');
 files.push('tools/test-home-room-guide.cjs','tools/test-home-pull-preview.cjs');
 files.push('tools/test-startup-budget.cjs','tools/test-launch-status-api.cjs','tools/test-launch-signal-client.cjs','tools/test-retrigger-sound.cjs','tools/test-force-update-launch.cjs','tools/test-launch-privacy-boundary.cjs');
+files.push('tools/test-meta-install-activation.cjs');
 files.push('tools/test-monster-swipe.cjs');
 files.push('tools/test-affection-touch-art.cjs','tools/test-burrow-affection.cjs','tools/test-affection-inbox.cjs','tools/test-affection-sent-visual.cjs','tools/test-affection-heart-motion.cjs','tools/test-affection-background.cjs');
-files.push('tools/test-coin-sequence.cjs','tools/test-announcement-image.cjs');
+files.push('tools/test-coin-sequence.cjs','tools/test-announcement-image.cjs','tools/test-announcement265-api.cjs');
 for(const name of ['test-frame-photo-flow.cjs','test-frame-photo-geometry.cjs'])if(!files.includes('tools/'+name))files.push('tools/'+name);
 for(const name of ['test-frame-history-cache.cjs','test-retained-tab-transitions.cjs','test-main-navigation-policy.cjs'])if(!files.includes('tools/'+name))files.push('tools/'+name);
 for(const name of ['test-plus288.cjs','test-burrow-game-card-state.cjs'])if(!files.includes('tools/'+name))files.push('tools/'+name);
@@ -48,6 +50,7 @@ for(const name of ['test-onboarding-name-api.cjs','test-account-profile-local.cj
 if(!files.includes('tools/test-partner-connection-presented.cjs'))files.push('tools/test-partner-connection-presented.cjs');
 files.push('tools/test-android-audit-fixes.cjs');
 files.push('tools/test-photo-adjuster.cjs','tools/test-android-interactive-card.cjs','tools/test-system-notification-open.cjs','tools/test-surprise-history.cjs','tools/test-surprise-default-face.cjs');
-for(const name of ['test-surprise-preview.cjs','test-surprise-audio-resources.cjs','test-surprise-ui.cjs','test-surprise-ready-delivery.cjs','test-surprise-playback-overlay.cjs','test-surprise-retention.cjs'])if(!files.includes('tools/'+name))files.push('tools/'+name);
-files.push('tools/test-surprise-bitmap.cjs','tools/test-surprise-animations.cjs','tools/test-surprise-head-collection.cjs');
+for(const name of ['test-surprise-preview.cjs','test-surprise-audio-resources.cjs','test-surprise-studio-ui.cjs','test-surprise-ui.cjs','test-surprise-ready-delivery.cjs','test-surprise-playback-overlay.cjs','test-surprise-retention.cjs'])if(!files.includes('tools/'+name))files.push('tools/'+name);
+files.push('tools/test-surprise-window.cjs','tools/test-seasonal-windows.cjs','tools/test-surprise-bitmap.cjs','tools/test-surprise-animations.cjs','tools/test-surprise-head-collection.cjs');
+files.push('tools/test-plushie-skin-tones.cjs','tools/test-press-pass.cjs','tools/test-press-pass-api.cjs','tools/test-press-pass-motion.cjs');
 const result=spawnSync(process.execPath,['--test','--test-concurrency=2',...files],{stdio:'inherit'});process.exit(result.status??1);

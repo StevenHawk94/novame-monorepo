@@ -1,11 +1,11 @@
 // Executes the real default migration locally; never connects to Supabase.
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {PGlite}=require(process.env.PGLITE_MODULE||'@electric-sql/pglite');
 const {load,hooks}=require('./lifecycle-test-utils.cjs');
 const sql=name=>fs.readFileSync('supabase/migrations/'+name,'utf8');
 const migration=sql('20261018000247_burrow_initial_care_needs.sql');
 const A='11111111-1111-4111-8111-111111111111',B='22222222-2222-4222-8222-222222222222',C='33333333-3333-4333-8333-333333333333';
 test('migration 247 starts new solo and paired rooms at zero, without resetting any existing needs or timestamps',async()=>{
+  const {PGlite}=require(process.env.PGLITE_MODULE||'@electric-sql/pglite');
   const db=new PGlite();
   try{
     await db.exec(`create table profiles(id uuid primary key,subscription_tier text default 'free',timezone_name text default 'UTC');
@@ -57,15 +57,17 @@ test('fresh zero-percent rooms permit both interactions for either owner; succes
 
 test('watering completion uses the approved copy and heart, keeping the shared title/body typography and Done exit',()=>{
   const h=hooks(),jsx=(type,props)=>({type,props}),nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
+  const {careConfettiHarness,motionHarness}=require('./motion-test-utils.cjs');
   const {CareQuestCelebration}=load('apps/mobile/src/components/burrow/care-quest-celebration.tsx',{
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-    'react-native':{AppState:{addEventListener:()=>({remove(){}})},BackHandler:{addEventListener:()=>({remove(){}})},Pressable:'Pressable',Text:'Text',View:'View',StyleSheet:{create:x=>x,absoluteFillObject:{}}},
-    'react-native-reanimated':{...require('./motion-test-utils.cjs').motionHarness(h).reanimated,withSpring:value=>value},
+    '@/lib/care-confetti-motion':load('apps/mobile/src/lib/care-confetti-motion.ts'),
+    'react-native':{...careConfettiHarness(),AppState:{addEventListener:()=>({remove(){}})},BackHandler:{addEventListener:()=>({remove(){}})},Pressable:'Pressable',Text:'Text',View:'View',StyleSheet:{create:x=>x,absoluteFillObject:{}}},
+    'react-native-reanimated':motionHarness(h).reanimated,
   });
   let closed=0;
   const tree=nodes(h.render(()=>CareQuestCelebration({title:'Ahh!',message:'Your flower is fresh and growing.',icon:'heart',onClose:()=>closed++})));
-  assert.equal(tree.find(n=>n.props?.children==='Ahh!').props.style.fontSize,22);
-  assert.equal(tree.find(n=>n.props?.children==='Your flower is fresh and growing.').props.style.fontSize,15);
-  assert.equal(tree.find(n=>n.props?.children==='❤️').props.style.fontSize,48);
+  assert.equal(tree.find(n=>n.props?.children==='Ahh!').props.style.fontSize,19);
+  assert.equal(tree.find(n=>n.props?.children==='Your flower is fresh and growing.').props.style.fontSize,14);
+  assert.equal(tree.find(n=>n.props?.children==='♥︎').props.style.color,'#F18CB1');
   tree.find(n=>n.type==='Pressable').props.onPress();assert.equal(closed,1);h.unmount();
 });

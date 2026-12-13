@@ -21,7 +21,7 @@ subscribeSessionIdentity(() => { memory.clear(); inflight.clear(); verified.clea
 // here once per URI/session so SVG, Skia and ordinary images share recovery.
 // This runs only in the background resource read, never in page navigation or
 // optimistic photo acceptance. No second photo cache or retained bitmap.
-function verifyPhotoFile(uri: string, epoch: number): Promise<void> {
+export function verifyPhotoFile(uri: string, epoch: number): Promise<void> {
   if (verified.has(uri)) return Promise.resolve();
   const active = validating.get(uri); if (active) return active;
   const task = NativeImage.getSize(uri).then(({width,height}) => {
@@ -69,6 +69,9 @@ function persist(key: string, uri: string) {
   // delete validated app-private files which no retained/in-flight key uses.
   const removed: string[] = [];
   for (const old of Object.keys(next)) {
+    // This single onboarding face is a durable, unsent original. Its owner
+    // releases it after the paired photo queue has accepted the bytes.
+    if (old.startsWith('local-plushie-starter-')) continue;
     if (old !== key && !inflight.has(old) && !pins.has(old) && (old.startsWith(`${key.split(':')[0]}:`) || Object.keys(next).length > 40)) {
       removed.push(next[old]); delete next[old]; memory.delete(old);
     }

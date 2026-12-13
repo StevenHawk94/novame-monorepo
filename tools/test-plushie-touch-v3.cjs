@@ -1,5 +1,5 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
-const {load}=require('./lifecycle-test-utils.cjs');
+const {load,hooks}=require('./lifecycle-test-utils.cjs');
 const domain=load('packages/domain/src/plushie-touch.ts'),rec=load('apps/mobile/src/lib/plushie-touch-recorder.ts',{'@novame/domain':domain});
 const tactile=load('apps/mobile/src/lib/touch-note-haptics.ts'),copy=load('apps/mobile/src/lib/touch-note-presentation.ts');
 const warp=load('apps/mobile/src/lib/burrow-toy-warp.ts'),motion=load('apps/mobile/src/lib/squishy-toy-motion.ts',{'./burrow-toy-warp':warp});
@@ -59,4 +59,32 @@ test('v3 API negotiates read/seen independently, rejects protocol spoofing and k
  await post({action:'seen',protocol:3,pairVersion:pair,messageId:id});assert.equal(calls.at(-1).name,'read_plushie_touch_v3');
  const body={action:'send',partnerId:id,key:id,photoId:id,toyId:'toy',pairVersion:pair,localDate:'2026-10-29',clip:clip3()};
  assert.equal((await post({...body,protocol:2})).status,400);assert.equal((await post({...body,protocol:3})).status,200);assert.equal(calls.at(-1).name,'send_plushie_touch_v1');assert.equal(calls.at(-1).args.p_user,'A');
+});
+
+test('closing Plus quota keeps the same dialog content through the native fade',()=>{
+ const h=hooks(),jsx=(type,props)=>({type,props}),routes=[];
+ const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props.children)]:[];
+ let meta={version:domain.TOUCH_RULES.version,hasPlus:true,sameDomain:true,remaining:0};
+ const {TouchNoteEntry}=load('apps/mobile/src/components/burrow/touch-note-entry.tsx',{
+  './touch-note-art':{HeartPicker:'Picker'},
+  '@/lib/touch-notes':{useNotes:()=>({scope:'scope',failed:[],delta:0,meta:{period:'2026-12-01',reset:'2099-01-01',enabled:true,plus:meta.hasPlus,left:meta.remaining}}),noteScope:()=> 'scope',syncNotes:async()=>{},noteLeft:n=>n.meta.left},
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Text:'Text'},'@novame/domain':domain,
+  'expo-router':{router:{push:route=>routes.push(route)}},'@react-navigation/native':{useIsFocused:()=>true},
+  '@/components/ui/feedback-pressable':{Pressable:'Pressable'},
+  '@/lib/partner-pairing':{requirePartner:()=>false},'@/lib/touch-note-presentation':copy,
+  '@/lib/plushie-touch-store':{usePlushieTouches:()=>({scope:'scope',meta}),touchDraft:()=>null,touchRecording:()=>null,refreshPlushieTouch:async()=>{}},
+  './touch-note-ui':{TouchNoteButton:'Button',TouchNoteDialog:'Dialog',TouchNoteIcon:'Icon',touchNoteStyles:{}},
+  './touch-note-entry-label':{TouchNoteEntryLabel:'Label'},
+ });
+ const render=()=>nodes(h.render(()=>TouchNoteEntry({scope:'scope'})));
+ render().find(n=>n.type==='Pressable').props.onPress();
+ let tree=render();
+ assert.equal(tree.find(n=>n.type==='Dialog').props.visible,true);
+ tree.find(n=>n.type==='Button'&&n.props.label==='OK').props.onPress();
+ meta={...meta,hasPlus:false,remaining:1};
+ tree=render();
+ assert.equal(tree.find(n=>n.type==='Dialog').props.visible,false);
+ assert.ok(tree.some(n=>n.props.children===copy.touchNoteEntryCopyV7(true,true,false,'January 1').body));
+ assert.ok(tree.some(n=>n.props.label==='OK'));
+ assert.deepEqual(routes,[]);h.unmount();
 });

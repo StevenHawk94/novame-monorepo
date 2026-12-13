@@ -25,6 +25,11 @@ test('Moments delegates both people’s initial and uploaded avatars to the shar
  const parent=hooks();let active=parent;
  const model=load('apps/mobile/src/lib/burrow-moments-model.ts');
  const module=load('apps/mobile/src/components/burrow/moments-timeline.tsx',{
+  '@/lib/storage':{storage:{getString(){}}},'@/shared/storage/keys':{kMomentsVisibility:{keyFor:id=>id}},
+  '@/lib/adventure-journal-jobs':{useAdventureJournalJobs:()=>[]},
+  '@/lib/moments-cache-state':{momentsScope:d=>d.profile.id},
+  './mood-picker':{MoodFace:'MoodFace'},'@/lib/emotion-palettes':{emotionFor:()=>null},
+  './journal-photo':{JournalPhoto:'JournalPhoto',useMomentPhotos:()=>()=>undefined},
   '@/lib/moments-cache':{momentsCache:{subscribe(){return()=>{};},read(){return{page:null,loading:false,refreshing:false,error:false};}}},
     "./burrow-back-button":{BackIcon:'BackIcon',BurrowBackButton:'BackButton'},
   react:Object.fromEntries(Object.keys(parent.react).map(key=>[key,(...args)=>active.react[key](...args)])),

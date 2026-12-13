@@ -15,10 +15,10 @@ function harness(reduced=false){
  });
  return{h,props,confetti,listeners,backs,render:()=>nodes(h.render(()=>CareQuestCelebration(props))),closed:()=>closed};
 }
-for(const partner of [false,true])for(const flower of [false,true])test(`${partner?'partner':'own'} ${flower?'flower':'bunny'} preserves original spring, card geometry and immediate Done without replay on receipts`,()=>{
- const x=harness();Object.assign(x.props,{title:flower?'Ahh!':'Yum!',message:`${partner?"Irina's":'Your'} ${flower?'flower is fresh and growing.':'bunny is full and happy.'}`,icon:flower?'heart':undefined});
- const tree=x.render(),card=tree.find(n=>n.props?.style?.[0]?.maxWidth===350);
- assert.ok(card);assert.equal(card.props.style[0].padding,26);assert.equal(card.props.shouldRasterizeIOS,true);
+for(const partner of [false,true])for(const flower of [false,true])test(`${partner?'partner':'own'} ${flower?'flower':'bunny'} preserves original spring and immediate Done with the updated card geometry`,()=>{
+ const x=harness();Object.assign(x.props,{title:flower?'Ahh!':'Yum!',message:`${partner?"Irina's":'Your'} ${flower?(partner?'flower is nourished and growing!':'flower is fresh and growing.'):'bunny is full and happy.'}`,icon:'heart'});
+ const tree=x.render(),card=tree.find(n=>n.props?.shouldRasterizeIOS);
+ assert.ok(card);assert.equal(card.props.style[0].padding,22);assert.equal(card.props.style[0].width,'76%');
  const curve=card.props.style[1].transform[0].scale.config;assert.equal(curve.outputRange[0],.84);assert.equal(curve.outputRange.at(-1),1);
  assert.deepEqual(curve.outputRange,model.CARE_COMPLETION_SCALE);assert.ok(Math.max(...curve.outputRange)>1.05);assert.ok(Math.min(...curve.outputRange.slice(35,65))<.99);assert.ok(Math.max(...curve.outputRange.slice(65,100))>1.002);
  assert.equal(x.confetti.clocks.length,1);assert.equal(x.confetti.clocks[0].config.useNativeDriver,true);
@@ -28,7 +28,7 @@ for(const partner of [false,true])for(const flower of [false,true])test(`${partn
  x.h.unmount();assert.equal(x.listeners.size,0);assert.equal(x.backs.size,0);assert.equal(x.confetti.animations[0].stopped,true);
 });
 test('Reduce Motion keeps scale at one, hides confetti and only fades the card for 160ms',()=>{
- const x=harness(true),tree=x.render(),card=tree.find(n=>n.props?.style?.[0]?.maxWidth===350);
+ const x=harness(true),tree=x.render(),card=tree.find(n=>n.props?.shouldRasterizeIOS);
  assert.equal(card.props.style[1].transform[0].scale,1);assert.equal(x.confetti.animations[0].config.duration,160);
  assert.equal(tree.find(n=>n.props?.style?.[0]?.zIndex===2).props.style[1].opacity,0);x.h.unmount();
 });

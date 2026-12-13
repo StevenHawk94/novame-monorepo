@@ -149,6 +149,9 @@ export function getCachedGameSession(id: string, scope?: string): GameSession | 
   const cached=sessions.get(id);
   return scope!==undefined && cached?.scope!==scope ? null : cached?.value ?? null;
 }
+export function discardDraftGameSession(id: string, scope: string) {
+  if (id.startsWith('local:') && sessions.get(id)?.scope === scope) sessions.delete(id);
+}
 export function gameSessionNeedsRefresh(id: string, now = Date.now()): boolean {
   const cached = sessions.get(id);
   return !cached || now - cached.savedAt >= SESSION_TTL_MS;
