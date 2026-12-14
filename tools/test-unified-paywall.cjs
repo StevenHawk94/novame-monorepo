@@ -260,7 +260,7 @@ function controller(options={}){
   const dialogs=load('apps/mobile/src/components/auth/account-connection-dialogs.ts',{
     '@/components/ui/app-dialog':{appAlert:(...a)=>alerts.push(a)},
   });
-  const module=load('apps/mobile/app/(main)/(modals)/subscription-paywall.tsx',{
+  const imports={
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Platform:{OS:options.platform??'ios'},Linking:{openURL:url=>calls.push(url)}},
     '@react-navigation/native':{useNavigation:()=>({addListener:(_event,fn)=>{options.backGesture=fn;return ()=>{};}})},
     '@/components/paywall/plus-welcome':{PlusWelcome:'Welcome'},
@@ -275,6 +275,9 @@ function controller(options={}){
     '@/lib/use-subscription-tier':{useSubscriptionTier:()=>options.paid?'plus':'free'},'@/lib/supabase':{supabase:{auth:{getUser:async()=>({data:{user:{id:'owner',is_anonymous:Boolean(options.anonymous)}}})}}},
     '@/lib/home-refresh-signal':{emitHomeRefresh:()=>calls.push('refresh')},'@/lib/notification-settings':{shouldPromptNotifAfterPurchase:()=>true,markNotifPromptedAfterPurchase(){throw Error('Post-purchase notification must not be queued');}},
     '@/components/paywall/burrow-paywall-page':{BurrowPaywallPage:'Page'},'@/hooks/use-store-subscription-pricing':{useStoreSubscriptionPricing:()=>({pricing:options.pricing===null?null:pricing,status:'ready',load:()=>options.load??Promise.resolve(null),retry:async()=>calls.push('retry')})},
+  };
+  const module=load('apps/mobile/app/(main)/(modals)/subscription-paywall.tsx',{
+    ...imports,'@/components/paywall/plus-account-safety':load('apps/mobile/src/components/paywall/plus-account-safety.ts',imports,time.globals),
   },time.globals);
   const render=()=>h.render(()=>module.default({onContinue:()=>calls.push('analytics'),onClose:()=>calls.push('close')})).props;
   return {render,calls,alerts,h,time,complete:()=>completed({tier:'plus'}),fail:()=>failed({code:'pending',message:'Wait for store'})};

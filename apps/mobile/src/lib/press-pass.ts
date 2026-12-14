@@ -75,8 +75,11 @@ export async function drainPress(){
  const s=pressScope();if(!s||!current(s)||draining||AppState.currentState!=='active')return;
  draining=true;clearTimeout(retry);let failed=false;
  try{
-  for(const job of readPress()?.jobs??[]){
-   if(!current(s)||AppState.currentState!=='active')break;
+  // A vote can be queued during start. Read the next durable job after each
+  // receipt instead of sending new work through the failure backoff.
+  while(current(s)&&AppState.currentState==='active'){
+   const job=readPress()?.jobs[0];
+   if(!job)break;
    let result:{accepted:boolean;round?:PressRound}|undefined,denial:string|null=null;
    try{result=await request(s,job);if(!result?.accepted)throw Error('invalid_receipt');}
    catch(error){denial=reason(error);if(!denial){failed=true;break;}}

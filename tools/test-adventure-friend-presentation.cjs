@@ -15,6 +15,16 @@ function data() {return {
   }},
 };}
 const discovery=(owner='me',source='old-journey')=>({user_id:owner,friend_id:'mole',source_adventure_id:source});
+test('V4 invitations and all eight returning lines come from the corresponding character',()=>{
+ const w=require('../apps/mobile/src/lib/adventure-friend-welcome.json');
+ for(const row of require('../apps/mobile/src/lib/adventure-friend-identities.json')){
+  const d=data();d.adventureResult.friend_id=row.id;d.adventureResult.metadata.friendSnapshot={name:row.name,stable_id:row.id};
+  const profile=w[row.name];assert.equal(adventureFriendPresentation(d).introduction,profile.introduction);
+  d.adventureCollection.progress=[{friend_id:row.id,completed:1}];
+  assert.equal(new Set(profile.returning).size,8);
+  profile.returning.forEach((line,i)=>assert.equal(adventureFriendPresentation(d,()=>i/8).heading,line));
+ }
+});
 test('only this user’s earlier encounter makes a returning friend; partner discoveries do not',()=>{
   const d=data();d.discoveries=[discovery('partner')];
   let result=adventureFriendPresentation(d,()=>{throw Error('new friends must not pick random copy');});

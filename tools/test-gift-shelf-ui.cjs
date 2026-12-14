@@ -3,19 +3,19 @@ const{load,hooks,deferred,flush}=require('./lifecycle-test-utils.cjs');
 const model=load('apps/mobile/src/lib/adventure-gift-collection-model.ts');
 const docs=fs.readdirSync('apps/api/src/data/adventure-friends').map(f=>JSON.parse(fs.readFileSync('apps/api/src/data/adventure-friends/'+f)));
 const catalog=docs.flatMap(doc=>doc.gifts.map(g=>({stable_id:g.id,title:g.name,tags:['adventure_v2_gift'],metadata:{giftCategory:g.category,giftCategoryCode:g.categoryCode,friendId:g.friendId}})));
-const cats=catalog.filter(g=>g.metadata.giftCategory==='Animal Statues');
-test('Vinyl replaces all 32 Hazel gifts without changing their durable IDs, source order or category code',()=>{
+const cats=catalog.filter(g=>g.metadata.giftCategory==='Souvenirs');
+test('Fruits replaces all 32 Hazel gifts without changing their durable IDs, source order or category code',()=>{
  const hz=docs.find(d=>d.code==='HZ');assert.equal(hz.gifts.length,32);
  for(const [i,gift] of hz.gifts.entries()){
   assert.equal(gift.id,`adventure_gift_${465+i}`);assert.equal(gift.sourceId,465+i);
-  assert.equal(gift.giftId,`HZ-G${String(i+1).padStart(2,'0')}`);assert.equal(gift.categoryCode,'C15');assert.equal(gift.category,'Vinyl');
+  assert.equal(gift.giftId,`HZ-G${String(i+1).padStart(2,'0')}`);assert.equal(gift.categoryCode,'C15');assert.equal(gift.category,'Fruits');
   const bytes=fs.readFileSync('apps/mobile/assets/burrow-webp/Gift Collection Webp/'+gift.file);
   assert.equal(bytes.toString('ascii',0,4),'RIFF');assert.equal(bytes.toString('ascii',8,12),'WEBP');
   assert.equal(bytes.length,gift.bytes);assert.equal(require('node:crypto').createHash('sha256').update(bytes).digest('hex'),gift.sha256);
   assert.ok(gift.key.includes(gift.sha256.slice(0,16)));
  }
- const group=model.giftCollectionModel(base(),'a').categories.find(c=>c.name==='Vinyl');
- assert.equal(group.total,32);assert.equal(group.friendName,'Hazel');assert.equal(hz.gifts[0].name,'Tropical Muse');assert.equal(hz.gifts.at(-1).name,'Ghost Beats');
+ const group=model.giftCollectionModel(base(),'a').categories.find(c=>c.name==='Fruits');
+ assert.equal(group.total,32);assert.equal(group.friendName,'Miss Squirrel');assert.equal(hz.gifts[0].name,'Apple');assert.equal(hz.gifts.at(-1).name,'Coconut');
 });
 const base=()=>({profile:{id:'a'},partner:null,pairVersion:null,catalog,inventory:[{id:'100',owner_id:'a',item_id:cats[1].stable_id},{id:'101',owner_id:'a',item_id:cats[0].stable_id}],friends:docs.map(d=>({stable_id:d.gifts[0].friendId,name:d.name})),adventureCollection:{displays:[{user_id:'a',gift_id:cats[0].stable_id}]}});
 const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?[tree,...nodes(tree.props?.children)]:[];
@@ -52,9 +52,19 @@ test('selected owned gift has separate Preview and Replace; preview navigates wi
  assert.ok(h.find('Preview'));assert.ok(h.find('Replace'));h.press('Preview');assert.equal(h.previewed.length,1);assert.equal(h.calls.length,0);assert.equal(h.closed(),0);
  assert.equal(h.tile(0).props.accessibilityState.selected,true);h.h.unmount();
 });
-test('real gift library remains 15 categories / 483 items with actual donor names and totals',()=>{
- const m=model.giftCollectionModel(base(),'a');assert.equal(m.categories.length,15);assert.equal(m.categories.reduce((s,c)=>s+c.total,0),483);
- const row=m.categories.find(c=>c.name==='Animal Statues');assert.equal(row.total,32);assert.equal(row.count,2);assert.equal(row.friendName,'Kiki');assert.equal(row.found.stable_id,cats[1].stable_id,'first acquisition, not first catalog entry');
+test('legacy gifts remain selectable only for owners and outside the 480 active gifts',()=>{
+ const legacy=require('../apps/api/src/data/adventure-legacy-gifts.json');
+ assert.deepEqual(legacy.map(g=>g.id),['adventure_gift_237','adventure_gift_239','adventure_gift_240']);
+ const d=base();d.catalog=[...catalog,...legacy.map(g=>({stable_id:g.id,tags:['adventure_v2_gift'],metadata:{giftCategory:'Legacy',historicalGift:true,friendId:g.friendId,giftCategoryCode:'ZZ'}}))];
+ d.inventory.push({id:'103',owner_id:'a',item_id:legacy[0].id});
+ const groups=model.giftCollectionModel(d,'a').categories;
+ assert.equal(groups.filter(x=>!x.historical).reduce((n,x)=>n+x.total,0),480);
+ assert.equal(groups.at(-1).items.length,1);assert.equal(groups.at(-1).found.stable_id,legacy[0].id);
+ assert.equal(model.giftCollectionModel(d,'other').categories.length,15);
+});
+test('real gift library remains 15 categories / 480 items with actual donor names and totals',()=>{
+ const m=model.giftCollectionModel(base(),'a');assert.equal(m.categories.length,15);assert.equal(m.categories.reduce((s,c)=>s+c.total,0),480);
+ const row=m.categories.find(c=>c.name==='Souvenirs');assert.equal(row.total,32);assert.equal(row.count,2);assert.equal(row.friendName,'Mr Meerkat');assert.equal(row.found.stable_id,cats[1].stable_id,'first acquisition, not first catalog entry');
  assert.deepEqual([...row.items.slice(0,2).map(item=>item.stable_id)],[cats[1].stable_id,cats[0].stable_id],'owned gifts fill the first slots in acquisition order');
  assert.equal(model.giftCollectionModel(base(),'other').categories.every(c=>c.count===0&&c.found===null),true);
  const duplicate=base();duplicate.inventory.push({id:'102',owner_id:'a',item_id:cats[0].stable_id});assert.equal(model.giftCollectionModel(duplicate,'a').categories[0].count,2);
@@ -94,8 +104,8 @@ test('library is a native card, uses the shared back button and only blocks edge
 });
 test('opening category shows full locked/owned list and donor; selecting never saves until explicit Place',async()=>{
  const h=harness();h.tile(0).props.onPress();h.render();
- assert.equal(h.list().props.data.length,32);assert.ok(nodes(h.render()).some(n=>n.props?.children==='Animal Statues'));
- assert.ok(nodes(h.render()).some(n=>Array.isArray(n.props?.children)&&n.props.children.join('')==='From Kiki'));
+ assert.equal(h.list().props.data.length,32);assert.ok(nodes(h.render()).some(n=>n.props?.children==='Souvenirs'));
+ assert.ok(nodes(h.render()).some(n=>Array.isArray(n.props?.children)&&n.props.children.join('')==='From Mr Meerkat'));
  assert.equal(h.find('Replace'),undefined);assert.equal(h.tile(2).props.disabled,true);const before=h.resolved.length;h.tile(2);assert.equal(h.resolved.length,before);
  h.tile(1).props.onPress();h.render();assert.equal(h.calls.length,0);assert.equal(h.tile(1).props.accessibilityState.selected,true);assert.ok(h.find('Replace'));
  const place=h.find('Replace').props.onPress;place();place();h.render();assert.equal(h.calls.length,1);assert.equal(h.closed(),0);assert.equal(h.find('Done'),undefined);

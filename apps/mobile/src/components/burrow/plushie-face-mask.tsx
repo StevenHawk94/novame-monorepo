@@ -8,8 +8,8 @@ import {roomPhotoPlaceholderSvg} from '@/lib/room-photo-placeholder-art';
 const camera=roomPhotoPlaceholderSvg('doll');
 /** Vector/image children ONLY. ForeignObject mutates UIKit child.hidden and
  * poisons Fabric's shared recycle pool; ordinary React views are forbidden. */
-export function PlushieFaceMask({asset,photo,sourceUri,placeholder=false,backgroundColor='#FFF2DC',width,height,imageRect,edgeOnly=false,room=false}:{
- asset:BurrowArtAsset;photo?:{id:string;updatedAt:string};sourceUri?:string;placeholder?:boolean;backgroundColor?:string;
+export function PlushieFaceMask({asset,photo,sourceUri,onPhotoLoad,placeholder=false,backgroundColor='#FFF2DC',width,height,imageRect,edgeOnly=false,room=false}:{
+ asset:BurrowArtAsset;photo?:{id:string;updatedAt:string};sourceUri?:string;onPhotoLoad?:()=>void;placeholder?:boolean;backgroundColor?:string;
  width?:number;height?:number;imageRect?:{x:number;y:number;width:number;height:number};edgeOnly?:boolean;room?:boolean;
 }){
  const id='plushieFace'+useId().replace(/:/g,''),mask=plushieFaceMask(asset);
@@ -27,7 +27,7 @@ export function PlushieFaceMask({asset,photo,sourceUri,placeholder=false,backgro
   {paintPhoto&&<G clipPath={`url(#${id})`}>
    <Rect width={w} height={h} fill={backgroundColor}/>
    {!uri&&placeholder&&<SvgXml xml={camera} width={w} height={h}/>}
-   {uri&&<SvgImage key={uri} href={{uri}} x={imageRect?.x??0} y={imageRect?.y??0}
+   {uri&&<SvgImage key={uri} href={{uri}} onLoad={onPhotoLoad} x={imageRect?.x??0} y={imageRect?.y??0}
     width={imageRect?.width??w} height={imageRect?.height??h} preserveAspectRatio={imageRect?'none':'xMidYMid slice'}/>}
    {pending&&!edgeOnly&&<SvgImage key={pending} href={{uri:pending}} opacity={0} x={imageRect?.x??0} y={imageRect?.y??0}
     width={imageRect?.width??w} height={imageRect?.height??h} preserveAspectRatio={imageRect?'none':'xMidYMid slice'} onLoad={()=>resource.onLoad(pending)}/>}

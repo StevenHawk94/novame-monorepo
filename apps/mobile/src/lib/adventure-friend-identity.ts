@@ -1,5 +1,9 @@
 import identities from './adventure-friend-identities.json';
 
+// Legacy clients still resolve both poses by the original wire name.
+export function adventureFriendName(friend:{stable_id:string;name:string}) {
+  return identities.find(row=>row.id===friend.stable_id)?.name ?? friend.name;
+}
 type FriendIdentity={stable_id?:string;name?:string;gender?:unknown;metadata?:{gender?:unknown}};
 const validGender=(value:unknown):'he'|'she'|undefined=>value==='he'||value==='she'?value:undefined;
 /** Preserve a valid frozen identity. Older snapshots can omit gender; the

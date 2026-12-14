@@ -20,35 +20,36 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "A pair of round glasses peeks out of a fresh dirt mound.",
+      "scene": "A yellow helmet pokes through the dirt between your feet.",
       "lines": [
-        "Hm. You're standing on my roof.",
-        "...Not complaining. Just saying. Roof. Mine."
+        "Hm. You’re on my roof. I’m Mr Mole. Miner. Welcome to the second floor."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Oh! Sorry!",
+          "label": "Sorry! I’ll move.",
           "reaction": [
-            "Hm. Accepted. Mr Mole. Tunnels, mostly."
+            "Stay put. Need to know where to add a beam."
           ]
         },
         {
           "id": "b",
-          "label": "Nice roof.",
+          "label": "Nice place.",
           "reaction": [
-            "...Nobody's said that before. Hm. Best work I've done."
+            "Thanks. Open floor plan. As of about ten seconds ago."
           ]
         },
         {
           "id": "c",
-          "label": "Tiptoe off quietly",
+          "label": "Knock on the ground.",
           "reaction": [
-            "Hm. Polite. I like quiet."
+            "Come in. Actually, hang on. Let me find the door."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_273"
     },
     {
       "id": "MM-02",
@@ -59,33 +60,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Been digging this tunnel three weeks. No reason.",
-        "Digging helps me think. About nothing. Mostly."
+        "Fixed the roof. Put a little window where your feet were.",
+        "My wife says we have enough windows."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What do you think about?",
+          "label": "How many?",
           "reaction": [
-            "Hm. Dinner. Mostly."
+            "Nineteen. One per anniversary."
           ]
         },
         {
           "id": "b",
-          "label": "That's kind of cool.",
+          "label": "What’s the view?",
           "reaction": [
-            "Hm. Thanks. Cool's good."
+            "Mostly ankles. A nice pair of socks now and then."
           ]
         },
         {
           "id": "c",
-          "label": "Can I help?",
+          "label": "Wave through it.",
           "reaction": [
-            "...No. But thanks. Maybe next time."
+            "Ah. See? Now it’s a good window."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_274"
     },
     {
       "id": "MM-03",
@@ -96,33 +99,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Mabel made worm pie today. Best in the burrow.",
-        "Don't tell her I said that. She'll get ideas."
+        "My wife asked for a little more light in the kitchen.",
+        "I dug straight up. Came out in Miss Squirrel’s orchard."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Why not?",
+          "label": "Free skylight!",
           "reaction": [
-            "She'll make it every day. Then I'll have to say 'delicious' every day."
+            "Free apples too. One landed in the soup."
           ]
         },
         {
           "id": "b",
-          "label": "You're smiling.",
+          "label": "Did Miss Squirrel mind?",
           "reaction": [
-            "...Am not. Hm. Maybe a little."
+            "She charged me a pear. Fair enough."
           ]
         },
         {
           "id": "c",
-          "label": "Worm pie? ...okay!",
+          "label": "What did your wife say?",
           "reaction": [
-            "Don't knock it till you've tried it."
+            "“Could’ve changed the bulb.” Hm."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_275"
     },
     {
       "id": "MM-04",
@@ -133,33 +138,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Every anniversary I dig Mabel a new window. Nineteen now.",
-        "Burrow looks like cheese."
+        "Found a gold glint by the path.",
+        "It was the wrapper from a chocolate I gave my wife when we met. She asked to keep it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's the sweetest thing.",
+          "label": "Still treasure.",
           "reaction": [
-            "Hm. She says thanks every time. I say 'hm.' That's our whole conversation."
+            "Yeah. Took it home in the good pocket."
           ]
         },
         {
           "id": "b",
-          "label": "Does she know why?",
+          "label": "How do you know it’s hers?",
           "reaction": [
-            "...She knows."
+            "Tiny teeth marks. She never waits."
           ]
         },
         {
           "id": "c",
-          "label": "Twenty's coming up, right?",
+          "label": "Where’d she put it?",
           "reaction": [
-            "Hm. Yes. Thinking about it. Not talking about it."
+            "Flattened it in her cookbook. Right by the chocolate cake."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_276"
     },
     {
       "id": "MM-05",
@@ -170,34 +177,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Mabel said last night: 'You never tell me anything.'",
-        "I said, 'I dug you a window.' She said, 'I know. I want words.'",
-        "Hm. What do you and your partner say to each other? Normal stuff?"
+        "My wife asked what I love about her.",
+        "I said, “How long have you got?” She thought I needed time to think."
       ],
+      "question": "How do I explain?",
       "choices": [
         {
           "id": "a",
-          "label": "A lot of 'good morning' and 'I'm hungry.'",
+          "label": "Tell her it’s a long list.",
           "reaction": [
-            "Hungry. I can do hungry."
+            "Good. That’s what I meant. I’m on page four."
           ]
         },
         {
           "id": "b",
-          "label": "Sometimes I just say 'I'm glad it's you.'",
+          "label": "Read her one thing.",
           "reaction": [
-            "...Four words. I can carry four words."
+            "“You warm my socks on the kettle.” Solid opener."
           ]
         },
         {
           "id": "c",
-          "label": "Maybe start tiny? One sentence a day?",
+          "label": "Show her the pages.",
           "reaction": [
-            "One sentence. Hm. Like a pebble. I give pebbles."
+            "With the spelling? Hm. Tells her I tried."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_277"
     },
     {
       "id": "MM-06",
@@ -208,34 +216,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I said 'nice dress' to Mabel yesterday.",
-        "She said, 'This is my gardening apron.'",
-        "She laughed so hard she cried. Best thing I've done in years. Accidentally."
+        "Told my wife I love how she warms my socks. She said, “I do that because you put cold feet on me.” Then she warmed them anyway."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That totally counts!",
+          "label": "That’s love.",
           "reaction": [
-            "Hm. Counts. Okay."
+            "Thought so. Wrote it down twice."
           ]
         },
         {
           "id": "b",
-          "label": "At least she laughed.",
+          "label": "Get warmer slippers.",
           "reaction": [
-            "She did. I wrote it down."
+            "And give up the kettle service?"
           ]
         },
         {
           "id": "c",
-          "label": "Try 'nice apron' next time.",
+          "label": "Cold feet are the worst.",
           "reaction": [
-            "...Hm. Nice apron. Practicing."
+            "You sound just like her. Same little shiver."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_278"
     },
     {
       "id": "MM-07",
@@ -244,36 +252,37 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Evening. Mr Mole sits at the tunnel mouth, not digging.",
+      "scene": "Mr Mole folds a sheet of paper into smaller and smaller squares.",
       "lines": [
-        "Can I say something? Don't laugh.",
-        "I think Mabel might be bored of me. She's bright. Everyone loves her at burrow parties.",
-        "I'm the guy near the snacks."
+        "I can tell you exactly how deep this tunnel goes.",
+        "Ask me how much I love my wife and I start talking about socks."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I don't think she's bored.",
+          "label": "When did you know?",
           "reaction": [
-            "Hm. You might be right. I hope."
+            "Found something pretty one day. And all I could think was, “Wait till she sees this.”"
           ]
         },
         {
           "id": "b",
-          "label": "What makes you think that?",
+          "label": "She kept the wrapper.",
           "reaction": [
-            "She laughs more with other people. That's all. It's fine. Hm."
+            "Hm. Maybe she’s been listening all along."
           ]
         },
         {
           "id": "c",
-          "label": "Sit quietly next to him",
+          "label": "Take your time.",
           "reaction": [
-            "...Thanks. Not many people know how to do that."
+            "Good. There’s a bit I want to get right."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_279"
     },
     {
       "id": "MM-08",
@@ -284,35 +293,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Mabel's birthday is Friday. I wrote something.",
-        "Three sentences. Been practicing on a worm."
+        "My wife asked how I knew I liked her.",
+        "I found this rose quartz and walked two miles to show her. There was a shortcut."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Read it to me!",
+          "label": "You got lost?",
           "reaction": [
-            "Hm. Okay.",
-            "'Mabel. You're my favorite noise. The house is loud because of you, and I like it.' ...Too much?"
+            "No. Took the long way to practice saying “hi.”"
           ]
         },
         {
           "id": "b",
-          "label": "Practice on me, not the worm.",
+          "label": "What did you say?",
           "reaction": [
-            "Worm's offended. Fine. Listen.",
-            "'Mabel. You're my favorite noise. The house is loud because of you, and I like it.' ...Too much?"
+            "“Rock.” Just the one word. Left out the best part."
           ]
         },
         {
           "id": "c",
-          "label": "Three sentences is plenty.",
+          "label": "Hold out a hand.",
           "reaction": [
-            "Hm. Three is a lot. For me."
+            "Hm. That’s what she did, too. We stood there holding the same stone."
           ]
         }
       ],
-      "outro": "Friday. Wish me luck."
+      "outro": "Took the long way home, too. Together.",
+      "giftId": "adventure_gift_280"
     },
     {
       "id": "MM-09",
@@ -323,34 +332,34 @@
       "type": "Companion",
       "scene": null,
       "lines": [
-        "Mabel's at her sister's for a week.",
-        "House is too quiet. Never noticed how much noise she makes. Humming. Pots. Talking to the plants.",
-        "I keep setting two cups."
+        "My wife’s out of town. I keep putting two mugs out. I’ve got a message typed up for her. “All good here.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Aw. Send her a note?",
+          "label": "Is it all good?",
           "reaction": [
-            "Already wrote it. Four lines. Scared to send."
+            "Roof’s fine. Me, less so."
           ]
         },
         {
           "id": "b",
-          "label": "Tell her you miss her.",
+          "label": "What will you tell her?",
           "reaction": [
-            "That's the thing. I do. I never said it. Twenty years."
+            "She hums the same four notes when she reads. I miss that sound."
           ]
         },
         {
           "id": "c",
-          "label": "Want some company tonight?",
+          "label": "You can say you miss her.",
           "reaction": [
-            "...Yeah. I'd like that."
+            "Yeah. This reads like a weather report. Let me try again."
           ]
         }
       ],
-      "outro": "I'm sending it. 'Quiet here without you.' That's all."
+      "outro": "I’ll send this. “It’s quiet here without you.”",
+      "giftId": "adventure_gift_281"
     },
     {
       "id": "MM-10",
@@ -361,35 +370,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Hm. You came again. Ten times. I counted. Don't tell anyone I counted.",
-        "Mabel read my three sentences. She cried. Then asked who wrote them. I said me. She said, 'Liar.'",
-        "...I got that on my own. Mostly.",
-        "My turn to ask. How are you and your partner? Honest."
+        "My wife’s home. She hummed those four notes at the door.",
+        "I told her I missed her before I even took her bag."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "How’d she take it?",
           "reaction": [
-            "Hm. Twenty years in and I'm still learning. Come to dinner. Mabel's been asking."
+            "Dropped the bag. Held on to me instead."
           ]
         },
         {
           "id": "b",
-          "label": "We had a rough week, honestly.",
+          "label": "You found the words!",
           "reaction": [
-            "Hm. Rough weeks happen. Come by. Mabel will feed you both."
+            "Three of them. Good haul for one trip."
           ]
         },
         {
           "id": "c",
-          "label": "Better since I started saying the small things.",
+          "label": "Hum four notes.",
           "reaction": [
-            "...You were listening to yourself too. Good. Dinner. Bring your partner."
+            "Hm. You’re family now. Mind the low ceiling."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_282"
     },
     {
       "id": "MM-P01",
@@ -400,26 +409,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Mabel redid the garden. Asked what I thought. I said 'nice.' She said 'one more word.'",
-        "I said 'nice... flowers.' Progress."
+        "I dug this up and thought of you! See the little purple cave inside?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Look at you go!",
+          "label": "Can we live in it?",
           "reaction": [
-            "Hm. Two words. On a streak."
+            "If we take turns breathing."
           ]
         },
         {
           "id": "b",
-          "label": "She's training you, huh?",
+          "label": "How’d you spot it?",
           "reaction": [
-            "Slowly. Gently. Like a mole to a garden."
+            "Looked plain outside. Those are worth a second look."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_283"
     },
     {
       "id": "MM-P02",
@@ -430,26 +440,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Mabel hums when she cooks. Today I hummed back. Badly.",
-        "She stopped, looked at me, and kept humming. Hm."
+        "Took a wrong turn and came up under a picnic blanket. Stayed for lunch."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so cute.",
+          "label": "Were you invited?",
           "reaction": [
-            "It was a disaster. Best disaster."
+            "After I passed the mustard."
           ]
         },
         {
           "id": "b",
-          "label": "Did you hit the note?",
+          "label": "What’s down there now?",
           "reaction": [
-            "No. The note hit me."
+            "Crumbs. A remarkable deposit."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_284"
     },
     {
       "id": "MM-P03",
@@ -460,26 +471,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Tried to say 'I love you' today. Got as far as 'I lo—'.",
-        "Then I sneezed. Mabel said 'bless you.' Hm. Close one."
+        "My lamp went out while I was looking for a black rock. Found it anyway."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Haha!",
+          "label": "How?",
           "reaction": [
-            "Not funny. Okay, a little."
+            "Sat on it. Very distinct shape."
           ]
         },
         {
           "id": "b",
-          "label": "You'll get there.",
+          "label": "You know it was black?",
           "reaction": [
-            "Hm. Eventually. Possibly by spring."
+            "Fair. Could’ve been dark blue."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_285"
     },
     {
       "id": "MM-P04",
@@ -490,26 +502,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Burrow party last night. Stood near the snacks. Mabel dragged me to dance.",
-        "Eight seconds. I counted. Longest eight seconds of my life."
+        "I put a bell on my cart. Now every time I stop I hear a second bell."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Eight seconds is huge!",
+          "label": "An echo?",
           "reaction": [
-            "Hm. Don't push it."
+            "Too slow. And it just sneezed."
           ]
         },
         {
           "id": "b",
-          "label": "Did you enjoy it?",
+          "label": "Someone following you?",
           "reaction": [
-            "...Hm. Maybe seven of the eight."
+            "Small rabbit on a tricycle. I’ve got a convoy."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_286"
     },
     {
       "id": "MM-P05",
@@ -520,26 +533,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Neighbor asked my secret to twenty years. I said 'windows.'",
-        "He looked confused. I don't blame him."
+        "Found a stone with little stair steps. Spent my break imagining who lives upstairs."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's actually a good answer.",
+          "label": "Tiny miners.",
           "reaction": [
-            "Hm. It's the only answer I've got."
+            "Even tinier lunch pails. Hm."
           ]
         },
         {
           "id": "b",
-          "label": "You should've said 'worm pie.'",
+          "label": "Someone with great calves.",
           "reaction": [
-            "Also true. Also a secret."
+            "A lot of steps just to get the mail."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_287"
     },
     {
       "id": "MM-P06",
@@ -550,26 +564,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Mabel caught a cold. I dug a hot water channel to her bed.",
-        "She said 'this is what I love you looks like.' ...Hm. I felt that one."
+        "My wife sewed another pocket on my overalls. Said it’s for things that aren’t rocks."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Aww, Mr Mole.",
+          "label": "What’s in it?",
           "reaction": [
-            "Don't. I'll cry into my glasses."
+            "Sand. Technically many rocks. Don’t tell."
           ]
         },
         {
           "id": "b",
-          "label": "She gets you.",
+          "label": "Put a flower in there.",
           "reaction": [
-            "Twenty years. She'd better."
+            "Fits. I’ll stick it in her hair at supper."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_288"
     },
     {
       "id": "MM-P07",
@@ -580,26 +595,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Forgot to say 'good morning' today. Just once.",
-        "Mabel noticed. She said 'you okay?' ...I'm really going to say it tomorrow."
+        "I can hear rain coming through the ceiling. I like the first few drops best."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "She notices everything, huh.",
+          "label": "Sounds cozy.",
           "reaction": [
-            "Hm. That's the trouble. And the point."
+            "Like someone tapping a pencil while they think."
           ]
         },
         {
           "id": "b",
-          "label": "Tomorrow's a new chance.",
+          "label": "Is the roof leaking?",
           "reaction": [
-            "Hm. Two good mornings. Make up for it."
+            "This time it’s outside. Checked twice."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_289"
     },
     {
       "id": "MM-P08",
@@ -610,26 +626,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Twentieth window coming up. Thinking east side. For the sunrise.",
-        "She likes mornings. I like her liking mornings."
+        "I found a green stripe in the tunnel wall. Followed it for an hour."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so thoughtful.",
+          "label": "Where’d it lead?",
           "reaction": [
-            "Hm. It's a window. But yes."
+            "Back to my lunch. Very helpful stripe."
           ]
         },
         {
           "id": "b",
-          "label": "Can I help dig?",
+          "label": "Show me the map.",
           "reaction": [
-            "...Hm. You may hold the lantern."
+            "Here. Looks like a noodle with ambition."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_290"
     },
     {
       "id": "MM-P09",
@@ -640,26 +657,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Still have that pebble from when we first met. On the windowsill.",
-        "Hm. Don't ask why."
+        "Someone cleaned my roof window. Haven’t seen a single ankle all day."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Because you like it?",
+          "label": "Look up.",
           "reaction": [
-            "...Hm. Maybe."
+            "Oh. Everyone’s leaning over to look in. Hello up there."
           ]
         },
         {
           "id": "b",
-          "label": "I'm touched, Mr Mole.",
+          "label": "Curtains?",
           "reaction": [
-            "Don't be. It's a rock. A very good rock."
+            "My wife’s picking a pattern. Tiny socks, probably."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_291"
     },
     {
       "id": "MM-P10",
@@ -670,26 +688,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Mabel keeps my three sentences in her apron pocket.",
-        "She reads them while she cooks. Thinks I don't know."
+        "Last time I saw a glint of gold, I dug up a chocolate wrapper. This time it was pyrite."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so sweet.",
+          "label": "Disappointed?",
           "reaction": [
-            "Hm. I'm not supposed to know. Act surprised."
+            "A little. Can’t eat the middle."
           ]
         },
         {
           "id": "b",
-          "label": "You should write more.",
+          "label": "Fool’s gold!",
           "reaction": [
-            "...Hm. I have six. In a drawer."
+            "Fooled this particular fellow twice."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_292"
     },
     {
       "id": "MM-P11",
@@ -700,26 +719,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Nice apron. Said it again today. Mabel said 'thank you.'",
-        "No laughing. No crying. Just 'thank you.' Hm. Growth."
+        "Added a line to the list of things I love about my wife.",
+        "“You pretend not to notice when I practice saying nice things.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Look at you!",
+          "label": "She knows?",
           "reaction": [
-            "Hm. A man of few words and some compliments."
+            "Worms talk. Apparently."
           ]
         },
         {
           "id": "b",
-          "label": "Was she smiling?",
+          "label": "Read it to her.",
           "reaction": [
-            "...Yes. Hm. I'll take it."
+            "Might make her blush. Might make me blush first."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_293"
     },
     {
       "id": "MM-P12",
@@ -730,26 +751,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Still setting two cups. Even when she's home. Old habit.",
-        "Hm. Good habit."
+        "My wife hums the same four notes while she reads.",
+        "Tried humming them at work. Whole tunnel hummed back."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Good habit.",
+          "label": "Sing it louder.",
           "reaction": [
-            "Hm. Agreed."
+            "Whoa. Got a bass section down there."
           ]
         },
         {
           "id": "b",
-          "label": "Does she notice?",
+          "label": "A duet!",
           "reaction": [
-            "Every time. Never says anything. Hm."
+            "She takes the high notes. I take the underground ones."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_294"
     },
     {
       "id": "MM-P13",
@@ -760,25 +783,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. The best love language is a well-ventilated tunnel."
+        "A rock counts as a souvenir even if you only went to the mailbox."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Okay, that's a vibe.",
+          "label": "Depends on the rock.",
           "reaction": [
-            "Thank you. Finally."
+            "This one looks like a loaf of bread. Exceptional."
           ]
         },
         {
           "id": "b",
-          "label": "Haha, what?",
+          "label": "Every trip counts.",
           "reaction": [
-            "Hm. I'm serious."
+            "Exactly. Long walk for a fellow with these legs."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_295"
     },
     {
       "id": "MM-P14",
@@ -789,25 +814,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. Twenty years isn't about big love. It's about not leaving dishes."
+        "Best seat in any house is the floor."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so real.",
+          "label": "Too hard.",
           "reaction": [
-            "Hm. Dishes are love."
+            "That’s why I carry a cushion. Under the rocks."
           ]
         },
         {
           "id": "b",
-          "label": "Okay but also big love.",
+          "label": "Lots of room.",
           "reaction": [
-            "Hm. Fine. Both."
+            "And if you drop something, there it is."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_296"
     },
     {
       "id": "MM-P15",
@@ -818,25 +845,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. Nobody's good at being loved. We just get better."
+        "I say a crooked tunnel’s better. More surprises."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Wow. Okay.",
+          "label": "I like shortcuts.",
           "reaction": [
-            "Hm. Shouldn't have said it out loud."
+            "I’ll mark the quick way for you. Misses the sparkles, though."
           ]
         },
         {
           "id": "b",
-          "label": "Pretty deep, Mr Mole.",
+          "label": "Take me the long way.",
           "reaction": [
-            "Don't tell Mabel. She'll expect it daily."
+            "Pack a sandwich. Maybe two."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_297"
     },
     {
       "id": "MM-P16",
@@ -847,26 +876,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "You look lighter today.",
-        "Good day with your partner?"
+        "What do you and your partner do when you miss each other?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Really good, actually.",
+          "label": "Send a voice note.",
           "reaction": [
-            "Hm. Hold on to that."
+            "Good. You get to keep the laugh at the end."
           ]
         },
         {
           "id": "b",
-          "label": "It's been a long week.",
+          "label": "Look at old pictures.",
           "reaction": [
-            "Hm. Sit. I'll dig a bench."
+            "I always zoom in on the bits my wife forgot were in the frame."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_298"
     },
     {
       "id": "MM-P17",
@@ -877,26 +907,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Hm. When did you last say something nice to your partner? Out loud?",
-        "No pressure. Asking for a mole."
+        "My wife warms my socks for me. What little thing do you do for your partner?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "This morning, actually.",
+          "label": "I charge their phone.",
           "reaction": [
-            "Hm. Good. You're better at it than me."
+            "Full battery first thing. Quiet work, that."
           ]
         },
         {
           "id": "b",
-          "label": "...Probably too long.",
+          "label": "I save them a seat.",
           "reaction": [
-            "Hm. Today, then. Short is fine."
+            "Nice to walk in and know where you belong."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_299"
     },
     {
       "id": "MM-P18",
@@ -907,26 +938,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Hm. What's the dumbest thing that makes your partner laugh?",
-        "I'm collecting data."
+        "When you’ve got news, who gets to hear it first?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "My terrible puns.",
+          "label": "My person.",
           "reaction": [
-            "Terrible puns. Noted. Hm."
+            "Bet you start talking before they’ve said hello."
           ]
         },
         {
           "id": "b",
-          "label": "When I trip over nothing.",
+          "label": "Depends on the news.",
           "reaction": [
-            "I can't trip on purpose. I've tried."
+            "Right. Some discoveries need a second opinion."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_300"
     },
     {
       "id": "MM-P19",
@@ -935,28 +967,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Dinner at Mr Mole and Mabel's. Candlelight. Mabel hums.",
+      "scene": "Two long bunny ears pop through the tunnel wall and vanish again.",
       "lines": [
-        "Hm. She's been humming for three hours. It's your fault.",
-        "Don't stop coming."
+        "Shh. Got a visitor on the other side of this wall."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I won't.",
+          "label": "Did we just get passed?",
           "reaction": [
-            "Hm. Good."
+            "By a whole shovel length. I’m proud. Slightly winded."
           ]
         },
         {
           "id": "b",
-          "label": "Smile quietly",
+          "label": "Wave into the hole.",
           "reaction": [
-            "...That works too."
+            "There’s the little paw. Busy day down here."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_301"
     },
     {
       "id": "MM-P20",
@@ -965,28 +998,91 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Mr Mole leads you to the top of his tunnel at dusk.",
+      "scene": "Hundreds of pinpricks of blue light appear on the cavern ceiling.",
       "lines": [
-        "Roof. Mine. You can stand on it now.",
-        "View's not bad."
+        "Turn your light off a second."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "It's beautiful.",
+          "label": "Is that the sky?",
           "reaction": [
-            "Hm. Thought so. Twenty years, still looking at it."
+            "Still underground. I checked. Twice."
           ]
         },
         {
           "id": "b",
-          "label": "Sit down next to him",
+          "label": "Lie back and watch.",
           "reaction": [
-            "...Hm. Nice."
+            "Mind if I join you? My neck’s been asking for a break."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_302"
+    },
+    {
+      "id": "MM-P21",
+      "friendId": "adventure_friend_mm",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "I sneezed into a tunnel and someone three bends over said “Bless you.”"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Say thank you.",
+          "reaction": [
+            "I did. Now we’re discussing soup."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Did you meet them?",
+          "reaction": [
+            "No idea who it is. Excellent manners."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_303"
+    },
+    {
+      "id": "MM-P22",
+      "friendId": "adventure_friend_mm",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "What takes you right back home, even when you’re miles away?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "A familiar smell.",
+          "reaction": [
+            "Wet earth for me. And toast a little too dark."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Someone’s voice.",
+          "reaction": [
+            "Funny how two words can get you all the way back."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_304"
     }
   ],
   "gifts": [
@@ -994,417 +1090,706 @@
       "id": "adventure_gift_273",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G01",
-      "name": "Rose Quartz",
+      "name": "Blue Agate",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 273,
-      "file": "Minerals/Rose Quartz.webp",
-      "key": "burrow/adventure-gifts/v1/273-479bf63a41c2d76b.webp",
-      "sha256": "479bf63a41c2d76bc43889a864ef08a5f51917321f88c9e40184203c35317ebd",
-      "bytes": 22750
+      "file": "04-Minerals/09-02-Blue-Agate.webp",
+      "key": "burrow/adventure-gifts/v1/273-24608b8710729350.webp",
+      "sha256": "24608b8710729350ede32438b6e1cbf3be99a15743212c597ea4cc9fd26d4c15",
+      "bytes": 18296,
+      "dialogueId": "MM-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        117,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_274",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G02",
-      "name": "Citrine Cluster",
+      "name": "Celestite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 274,
-      "file": "Minerals/Citrine Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/274-532f415caf4d4e58.webp",
-      "sha256": "532f415caf4d4e5843b1d5aacf79d7e26f45ba0abd62751b07587d93ea2b77de",
-      "bytes": 22940
+      "file": "04-Minerals/09-08-Celestite.webp",
+      "key": "burrow/adventure-gifts/v1/274-1fecc44d010e8f1f.webp",
+      "sha256": "1fecc44d010e8f1f02e622ecda06a035fa56546b694f8ec9d64fd9f5836b115b",
+      "bytes": 29358,
+      "dialogueId": "MM-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        119,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_275",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G03",
-      "name": "Fluorite Cubes",
+      "name": "Citrine",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 275,
-      "file": "Minerals/Fluorite Cubes.webp",
-      "key": "burrow/adventure-gifts/v1/275-f80f71726e7fff2b.webp",
-      "sha256": "f80f71726e7fff2b8d3f68d00e0e62e3951858585b6530102f786f2c4a86f8ab",
-      "bytes": 22764
+      "file": "04-Minerals/09-03-Citrine.webp",
+      "key": "burrow/adventure-gifts/v1/275-e24d0ab3fb572555.webp",
+      "sha256": "e24d0ab3fb57255559bcbe39cb053076a7edff5e32963afdc365b15386b041a4",
+      "bytes": 14554,
+      "dialogueId": "MM-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        94,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_276",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G04",
-      "name": "Pyrite Cubes",
+      "name": "Gold Rutile",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 276,
-      "file": "Minerals/Pyrite Cubes.webp",
-      "key": "burrow/adventure-gifts/v1/276-865e841342b71da5.webp",
-      "sha256": "865e841342b71da577362d506b3c7d1b0f714d54ec65fca0ed8e6331c4884c5a",
-      "bytes": 22686
+      "file": "04-Minerals/09-29-Gold-Rutile.webp",
+      "key": "burrow/adventure-gifts/v1/276-349ce61004e04473.webp",
+      "sha256": "349ce61004e0447361f907651d6a90f253019c08fad47f136357f3b32efdba48",
+      "bytes": 19342,
+      "dialogueId": "MM-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        83,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_277",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G05",
-      "name": "Malachite Stone",
+      "name": "Ruby",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 277,
-      "file": "Minerals/Malachite Stone.webp",
-      "key": "burrow/adventure-gifts/v1/277-4b3b13d738464e86.webp",
-      "sha256": "4b3b13d738464e86f2580ab50dde6808e1a9175b0df52183a529e28a4b49f6e9",
-      "bytes": 22600
+      "file": "04-Minerals/09-10-Ruby.webp",
+      "key": "burrow/adventure-gifts/v1/277-98b086502b92c12f.webp",
+      "sha256": "98b086502b92c12f39e56f971c36725e0860abdd4e93e3702faf47e5a37f8a3d",
+      "bytes": 28476,
+      "dialogueId": "MM-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        101,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_278",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G06",
-      "name": "Lapis Stone",
+      "name": "Tourmaline",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 278,
-      "file": "Minerals/Lapis Stone.webp",
-      "key": "burrow/adventure-gifts/v1/278-1b7df7b833403524.webp",
-      "sha256": "1b7df7b8334035249ed68cbf224e92d661cdeb687cfb2dac5810697f67a30140",
-      "bytes": 22880
+      "file": "04-Minerals/09-12-Tourmaline.webp",
+      "key": "burrow/adventure-gifts/v1/278-75fdac932ad60c73.webp",
+      "sha256": "75fdac932ad60c73c1306fb8c31d6c9d4a8fe558a8719d5e9a45c4918ddfb181",
+      "bytes": 12498,
+      "dialogueId": "MM-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        17,
+        77,
+        239,
+        320
+      ]
     },
     {
       "id": "adventure_gift_279",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G07",
-      "name": "Turquoise Stone",
+      "name": "Labradorite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 279,
-      "file": "Minerals/Turquoise Stone.webp",
-      "key": "burrow/adventure-gifts/v1/279-d5df91419d54d0d0.webp",
-      "sha256": "d5df91419d54d0d01170b05407eb329dfb63436901361510b3ff8e0559bb647b",
-      "bytes": 22836
+      "file": "04-Minerals/09-31-Labradorite.webp",
+      "key": "burrow/adventure-gifts/v1/279-58217c1565f7bed0.webp",
+      "sha256": "58217c1565f7bed0dbf8f5cae379e52300f9e6061f2d16949961c7b64ba99f6f",
+      "bytes": 16698,
+      "dialogueId": "MM-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        124,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_280",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G08",
-      "name": "Rhodochrosite Stone",
+      "name": "Rose Quartz",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 280,
-      "file": "Minerals/Rhodochrosite Stone.webp",
-      "key": "burrow/adventure-gifts/v1/280-56be261cbc03bdfe.webp",
-      "sha256": "56be261cbc03bdfeacd3e78c09c868d1c38f4bc8ebf14adadf7bfb4a37ec4d07",
-      "bytes": 22622
+      "file": "04-Minerals/09-04-Rose-Quartz.webp",
+      "key": "burrow/adventure-gifts/v1/280-74e61a98d2773b41.webp",
+      "sha256": "74e61a98d2773b415a930811e03ea668881e81161ece0a5d997651f94eb581cc",
+      "bytes": 25622,
+      "dialogueId": "MM-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        105,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_281",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G09",
-      "name": "Smoky Quartz",
+      "name": "Lapis",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 281,
-      "file": "Minerals/Smoky Quartz.webp",
-      "key": "burrow/adventure-gifts/v1/281-1e3a2ad5cd6688c1.webp",
-      "sha256": "1e3a2ad5cd6688c1e5c0f8144d498ce427015c5b319edad3846bf65d0b45fb93",
-      "bytes": 22780
+      "file": "04-Minerals/09-18-Lapis.webp",
+      "key": "burrow/adventure-gifts/v1/281-1bb1810bce246571.webp",
+      "sha256": "1bb1810bce246571b8a4cf2fc5f67c5fb225ca850b72b39599ac5a9053a5fdea",
+      "bytes": 17398,
+      "dialogueId": "MM-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        74,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_282",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G10",
-      "name": "Clear Quartz",
+      "name": "Opal",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 282,
-      "file": "Minerals/Clear Quartz.webp",
-      "key": "burrow/adventure-gifts/v1/282-a3ca42ae2597588c.webp",
-      "sha256": "a3ca42ae2597588c9d861d0864fe88613750064fcb7abef556610dd4a3059b32",
-      "bytes": 22718
+      "file": "04-Minerals/09-30-Opal.webp",
+      "key": "burrow/adventure-gifts/v1/282-0425b8e84604627b.webp",
+      "sha256": "0425b8e84604627b6527bd70cf957898608ca531c4969eb3e0f8c26b91b7f99f",
+      "bytes": 13268,
+      "dialogueId": "MM-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        143,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_283",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G11",
-      "name": "Blue Geode",
+      "name": "Violet Geode",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 283,
-      "file": "Minerals/Blue Geode.webp",
-      "key": "burrow/adventure-gifts/v1/283-d192347ea5dc4e9e.webp",
-      "sha256": "d192347ea5dc4e9e1619461f4bfa73b13d538f1f90f4406b0e569a5c5c5a6cc4",
-      "bytes": 22996
+      "file": "04-Minerals/09-22-Violet-Geode.webp",
+      "key": "burrow/adventure-gifts/v1/283-916f679b5e64b066.webp",
+      "sha256": "916f679b5e64b066e80910afb54314ae570c524fbdc4884e2dd944df03582eda",
+      "bytes": 15730,
+      "dialogueId": "MM-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        126,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_284",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G12",
-      "name": "Amber Stone",
+      "name": "Tiger Eye",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 284,
-      "file": "Minerals/Amber Stone.webp",
-      "key": "burrow/adventure-gifts/v1/284-a0d6a0c917e03088.webp",
-      "sha256": "a0d6a0c917e030886663642174ebd3ba00a6a36a8de4e219acb90325c40a1e64",
-      "bytes": 22954
+      "file": "04-Minerals/09-23-Tiger-Eye.webp",
+      "key": "burrow/adventure-gifts/v1/284-01254143d7535f99.webp",
+      "sha256": "01254143d7535f991a050c89f7efa9292a34b4e1be596786646236bbe3b7f216",
+      "bytes": 18326,
+      "dialogueId": "MM-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        74,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_285",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G13",
-      "name": "Garnet Stone",
+      "name": "Obsidian",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 285,
-      "file": "Minerals/Garnet Stone.webp",
-      "key": "burrow/adventure-gifts/v1/285-4396cd626e37a4e1.webp",
-      "sha256": "4396cd626e37a4e1c8f0f013a5328befa8e998ed2688e00b3af42ad22a52d369",
-      "bytes": 22654
+      "file": "04-Minerals/09-07-Obsidian.webp",
+      "key": "burrow/adventure-gifts/v1/285-11206471f284d99b.webp",
+      "sha256": "11206471f284d99b83c2f647ca3deb6f5225155fb5829b81faa0aa7646a221b0",
+      "bytes": 12538,
+      "dialogueId": "MM-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        74,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_286",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G14",
-      "name": "Amazonite Cluster",
+      "name": "Hematite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 286,
-      "file": "Minerals/Amazonite Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/286-7aefcfdb3b57890d.webp",
-      "sha256": "7aefcfdb3b57890dd8cbed5ed834b21d04d1cc12dcfcb554cdacef3e9231f22a",
-      "bytes": 22912
+      "file": "04-Minerals/09-27-Hematite.webp",
+      "key": "burrow/adventure-gifts/v1/286-d0154f518ff0af42.webp",
+      "sha256": "d0154f518ff0af42b392e560a5c6df3ec0ea2e82e4ac1a23f1b41349bc55a73a",
+      "bytes": 17606,
+      "dialogueId": "MM-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        87,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_287",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G15",
-      "name": "Labradorite Stone",
+      "name": "Bismuth",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 287,
-      "file": "Minerals/Labradorite Stone.webp",
-      "key": "burrow/adventure-gifts/v1/287-3416991a92d3b418.webp",
-      "sha256": "3416991a92d3b4185e9ad4a87b162173b8d8022597ce39c35419234578b6b782",
-      "bytes": 22574
+      "file": "04-Minerals/09-25-Bismuth.webp",
+      "key": "burrow/adventure-gifts/v1/287-7bb4f872a54a6914.webp",
+      "sha256": "7bb4f872a54a6914fd7c7a3b52c5ba178b480f3cbf1f32e1ebc8e5087cf415b5",
+      "bytes": 13510,
+      "dialogueId": "MM-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        104,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_288",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G16",
-      "name": "Sulfur Cluster",
+      "name": "Desert Rose",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 288,
-      "file": "Minerals/Sulfur Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/288-37dcf5c5aa12565a.webp",
-      "sha256": "37dcf5c5aa12565a3adb8f35c2ae49c533ac50d4b14cb889d83a0f1e1681187c",
-      "bytes": 22956
+      "file": "04-Minerals/09-14-Desert-Rose.webp",
+      "key": "burrow/adventure-gifts/v1/288-19031a173f1ad594.webp",
+      "sha256": "19031a173f1ad594195200419a0a1529138ad36e4b35889c255ce9254ca55c6b",
+      "bytes": 18028,
+      "dialogueId": "MM-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        110,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_289",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G17",
-      "name": "Amethyst Geode",
+      "name": "Howlite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 289,
-      "file": "Minerals/Amethyst Geode.webp",
-      "key": "burrow/adventure-gifts/v1/289-f205b45285ee7b1c.webp",
-      "sha256": "f205b45285ee7b1ce8c1261c44b27284a75665089ad576fbb331a7bf7502885e",
-      "bytes": 22656
+      "file": "04-Minerals/09-20-Howlite.webp",
+      "key": "burrow/adventure-gifts/v1/289-3f30f8ed519a60c7.webp",
+      "sha256": "3f30f8ed519a60c78dfc27d71968abb13b4876dff14f8215b7dd38383a2a1fec",
+      "bytes": 13628,
+      "dialogueId": "MM-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        85,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_290",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G18",
-      "name": "Aquamarine Cluster",
+      "name": "Malachite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 290,
-      "file": "Minerals/Aquamarine Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/290-5b7c302d5d42b392.webp",
-      "sha256": "5b7c302d5d42b392ae92e1894c7f2818ed49a76980e4a60e1b9dfff8f23de0b0",
-      "bytes": 22798
+      "file": "04-Minerals/09-17-Malachite.webp",
+      "key": "burrow/adventure-gifts/v1/290-ae45e2056431cf1b.webp",
+      "sha256": "ae45e2056431cf1b2cc07c8769ea885c3596a153f1468aa7a6220d03bb0f4081",
+      "bytes": 21320,
+      "dialogueId": "MM-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        104,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_291",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G19",
-      "name": "Emerald Cluster",
+      "name": "Selenite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 291,
-      "file": "Minerals/Emerald Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/291-6208d2ac79e8909a.webp",
-      "sha256": "6208d2ac79e8909a864cb0ad783c971808fffc5ed369f294a2a2fcd760ce428f",
-      "bytes": 22354
+      "file": "04-Minerals/09-13-Selenite.webp",
+      "key": "burrow/adventure-gifts/v1/291-7345743025f1a305.webp",
+      "sha256": "7345743025f1a305538ef60d4dd8478eba81e8407927f460d1fff22a716a2109",
+      "bytes": 12038,
+      "dialogueId": "MM-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        79,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_292",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G20",
-      "name": "Ruby Stone",
+      "name": "Pyrite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 292,
-      "file": "Minerals/Ruby Stone.webp",
-      "key": "burrow/adventure-gifts/v1/292-d4ca0080a2ee3b27.webp",
-      "sha256": "d4ca0080a2ee3b271de092565ac7a75a35051b526030cde3843aae69ca47772c",
-      "bytes": 22696
+      "file": "04-Minerals/09-06-Pyrite.webp",
+      "key": "burrow/adventure-gifts/v1/292-0e22e96420dd6167.webp",
+      "sha256": "0e22e96420dd616764cfc1f14d1275acf5dc1ddc993bf1aa04ab984a374d3ce8",
+      "bytes": 29434,
+      "dialogueId": "MM-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        118,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_293",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G21",
-      "name": "Sapphire Stone",
+      "name": "Emerald",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 293,
-      "file": "Minerals/Sapphire Stone.webp",
-      "key": "burrow/adventure-gifts/v1/293-b3002e2ead692005.webp",
-      "sha256": "b3002e2ead6920055d813f63f84967a2da3d5880a2e6c26bede6fba696a877ab",
-      "bytes": 22510
+      "file": "04-Minerals/09-09-Emerald.webp",
+      "key": "burrow/adventure-gifts/v1/293-68ebaa17c8bdb35a.webp",
+      "sha256": "68ebaa17c8bdb35ab50e2cff98a8d1daa0c5778402a02ee7169e3b88c3ffa084",
+      "bytes": 23866,
+      "dialogueId": "MM-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        23,
+        77,
+        233,
+        320
+      ]
     },
     {
       "id": "adventure_gift_294",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G22",
-      "name": "Peridot Cluster",
+      "name": "Sapphire",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 294,
-      "file": "Minerals/Peridot Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/294-e112edab0765c124.webp",
-      "sha256": "e112edab0765c124f4c90cbf3bcc2c073d740daf962c58bfd1e2b404049874d2",
-      "bytes": 22682
+      "file": "04-Minerals/09-11-Sapphire.webp",
+      "key": "burrow/adventure-gifts/v1/294-9d90adb94dcd0f55.webp",
+      "sha256": "9d90adb94dcd0f55547ca67757ec0c336ff6aae535ffbffde913a563d5361629",
+      "bytes": 26878,
+      "dialogueId": "MM-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        77,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_295",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G23",
-      "name": "Pink Tourmaline",
+      "name": "Fluorite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 295,
-      "file": "Minerals/Pink Tourmaline.webp",
-      "key": "burrow/adventure-gifts/v1/295-5c7a44b5e1335409.webp",
-      "sha256": "5c7a44b5e133540920957bac0cdf481fa30bdb50487b998efc36bfc083af9593",
-      "bytes": 22986
+      "file": "04-Minerals/09-05-Fluorite.webp",
+      "key": "burrow/adventure-gifts/v1/295-b8df6d7d92747fd3.webp",
+      "sha256": "b8df6d7d92747fd339e05e0e8fb742f4e2be913907cd5372914e67cc0f638d6e",
+      "bytes": 29740,
+      "dialogueId": "MM-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        102,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_296",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G24",
-      "name": "Black Tourmaline",
+      "name": "Kyanite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 296,
-      "file": "Minerals/Black Tourmaline.webp",
-      "key": "burrow/adventure-gifts/v1/296-10db720d5d99cbd0.webp",
-      "sha256": "10db720d5d99cbd06f361528769400a87ff02bc8cdc3ed318a85d4e741a4b514",
-      "bytes": 22382
+      "file": "04-Minerals/09-16-Kyanite.webp",
+      "key": "burrow/adventure-gifts/v1/296-9ed65f2a08ee2346.webp",
+      "sha256": "9ed65f2a08ee23462eda6e85b74dd39fbffcc699099bb79bec776028a67bbc81",
+      "bytes": 13428,
+      "dialogueId": "MM-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        113,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_297",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G25",
-      "name": "Azurite Cluster",
+      "name": "Rhodochrosite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 297,
-      "file": "Minerals/Azurite Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/297-3289f60883f2f729.webp",
-      "sha256": "3289f60883f2f729b8e7f58ae0d2bc97a516e382e6f533f8e6052c60d461dcda",
-      "bytes": 22488
+      "file": "04-Minerals/09-24-Rhodochrosite.webp",
+      "key": "burrow/adventure-gifts/v1/297-32114302b12c515c.webp",
+      "sha256": "32114302b12c515c65305d302d7b9ec33daaed3712710462cea797a7f09486cf",
+      "bytes": 13972,
+      "dialogueId": "MM-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        125,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_298",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G26",
-      "name": "Hematite Stone",
+      "name": "Turquoise",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 298,
-      "file": "Minerals/Hematite Stone.webp",
-      "key": "burrow/adventure-gifts/v1/298-90281aa95b648027.webp",
-      "sha256": "90281aa95b648027eb83cf41713972f03be544ace114c1c882529f6654d66512",
-      "bytes": 22600
+      "file": "04-Minerals/09-19-Turquoise.webp",
+      "key": "burrow/adventure-gifts/v1/298-fadd9878b0aa2da1.webp",
+      "sha256": "fadd9878b0aa2da15796fae0f6547415ad8f6756c14bf92cac74f30c544a2eb3",
+      "bytes": 14478,
+      "dialogueId": "MM-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        88,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_299",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G27",
-      "name": "Calcite Cubes",
+      "name": "Calcite",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 299,
-      "file": "Minerals/Calcite Cubes.webp",
-      "key": "burrow/adventure-gifts/v1/299-b9f7e5ba8e62f06a.webp",
-      "sha256": "b9f7e5ba8e62f06ab6d21316f4a96176ce851f09e5ea2f815230c3f08e933a2d",
-      "bytes": 22568
+      "file": "04-Minerals/09-15-Calcite.webp",
+      "key": "burrow/adventure-gifts/v1/299-8a45a7905f8a327a.webp",
+      "sha256": "8a45a7905f8a327a8bf54dc5eb6411ea257a31b6a4e678ab7c4efad598f62a6a",
+      "bytes": 28614,
+      "dialogueId": "MM-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        16,
+        77,
+        240,
+        320
+      ]
     },
     {
       "id": "adventure_gift_300",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G28",
-      "name": "Selenite Cluster",
+      "name": "Amethyst",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 300,
-      "file": "Minerals/Selenite Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/300-f1d31183f287648e.webp",
-      "sha256": "f1d31183f287648e53b0964f79e9f7c8e12134ca225b2f8eddc14d5e2199878a",
-      "bytes": 22906
+      "file": "04-Minerals/09-01-Amethyst.webp",
+      "key": "burrow/adventure-gifts/v1/300-2d0c034d9290b18a.webp",
+      "sha256": "2d0c034d9290b18a980e5107df01861d0bf5a7297e1e2d0f5bff1e0b2eb2a9ee",
+      "bytes": 12384,
+      "dialogueId": "MM-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        85,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_301",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G29",
-      "name": "Desert Rose",
+      "name": "Snow Obsidian",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 301,
-      "file": "Minerals/Desert Rose.webp",
-      "key": "burrow/adventure-gifts/v1/301-ea432657b90ab3f2.webp",
-      "sha256": "ea432657b90ab3f2fef46a355700ba419ea3ede4296a419fd5e5b735c0503d0a",
-      "bytes": 22674
+      "file": "04-Minerals/09-32-Snow-Obsidian.webp",
+      "key": "burrow/adventure-gifts/v1/301-e628212c3dcbcbae.webp",
+      "sha256": "e628212c3dcbcbaefd9387ce4c4d50d33340f91efba1e4299a30ac3f60d81ef4",
+      "bytes": 16238,
+      "dialogueId": "MM-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        74,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_302",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G30",
-      "name": "Lepidolite Stone",
+      "name": "Amber",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 302,
-      "file": "Minerals/Lepidolite Stone.webp",
-      "key": "burrow/adventure-gifts/v1/302-47c0291002f546bd.webp",
-      "sha256": "47c0291002f546bdb2eb124b62b10e9ded070aa8014ec6dd117e65d9aff3faae",
-      "bytes": 22812
+      "file": "04-Minerals/09-21-Amber.webp",
+      "key": "burrow/adventure-gifts/v1/302-4a881d1f96fc4da8.webp",
+      "sha256": "4a881d1f96fc4da815f82c9959d290395cfca892a84055294ee9806ff58d2c2d",
+      "bytes": 12536,
+      "dialogueId": "MM-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        75,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_303",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G31",
-      "name": "Aragonite Cluster",
+      "name": "Sulfur",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 303,
-      "file": "Minerals/Aragonite Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/303-dbed8bb199a45f3f.webp",
-      "sha256": "dbed8bb199a45f3fa23403ccd89faa0e05ffdf4986937f358c9a02032b97b989",
-      "bytes": 22914
+      "file": "04-Minerals/09-28-Sulfur.webp",
+      "key": "burrow/adventure-gifts/v1/303-1dbe7db4fb993056.webp",
+      "sha256": "1dbe7db4fb9930562bec4670c1c7fdeb8eb437e34ff96889805d6b5e714fb044",
+      "bytes": 16404,
+      "dialogueId": "MM-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        85,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_304",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G32",
-      "name": "Apatite Cluster",
+      "name": "Garnet",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 304,
-      "file": "Minerals/Apatite Cluster.webp",
-      "key": "burrow/adventure-gifts/v1/304-3074edc54348e5ac.webp",
-      "sha256": "3074edc54348e5ace273c4cd752329801ae169796dbf42da21e318b2885601bf",
-      "bytes": 22994
+      "file": "04-Minerals/09-26-Garnet.webp",
+      "key": "burrow/adventure-gifts/v1/304-898148c9c2dbd48b.webp",
+      "sha256": "898148c9c2dbd48b588b4c18c5d6063bf1bf74f79331c31a20ba5e10634e2b78",
+      "bytes": 29274,
+      "dialogueId": "MM-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        113,
+        248,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "地下矿工"
 }

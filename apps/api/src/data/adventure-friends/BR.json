@@ -1,7 +1,7 @@
 {
   "code": "BR",
   "id": "adventure_friend_br",
-  "name": "Bruno",
+  "name": "Mr Bear",
   "gender": "he",
   "species": "Bear",
   "partner": "Clover (she)",
@@ -20,39 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "Bruno is carrying a tiny blanket and trying not to cry.",
+      "scene": "Mr Bear turns out one pocket. A shower of crumbs follows.",
       "lines": [
-        "Hi! Hello! Sorry. I'm fine. I'm just holding a blanket.",
-        "Clover and I are having cubs. In spring.",
-        "We're so happy. We're also terrified. Both. At the same time."
+        "Hi! I’m Mr Bear. Welcome to my snack shop!",
+        "If I say “last one,” I mean on the shelf. There’s a whole situation in my pockets."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Congrats! That's huge.",
+          "label": "What’s in the other one?",
           "reaction": [
-            "It IS huge! Say it again.",
-            "Okay, that helped. Big feelings."
+            "Inventory. Personal inventory."
           ]
         },
         {
           "id": "b",
-          "label": "Are you ready?",
+          "label": "I’ll take the crumbs.",
           "reaction": [
-            "Not even a little.",
-            "But Clover says nobody is. So... maybe that's the point?"
+            "Oh, a connoisseur! That’s where all the good salt lives."
           ]
         },
         {
           "id": "c",
-          "label": "Offer a hug.",
+          "label": "Shake his paw.",
           "reaction": [
-            "Oh no. I'm crying.",
-            "Big hugs. Always."
+            "Firm grip! Excellent. I need somebody who can open this jar."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_401"
     },
     {
       "id": "BR-02",
@@ -63,37 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "You're back! I'm better today. Slightly less blanket.",
-        "Clover and I started a name list. It has forty names.",
-        "Thirty-nine are about honey. I think I have a theme."
+        "I’ve got news. Big news. Tiny news, actually.",
+        "My partner and I are having cubs! I’m gonna be a dad!"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What's the fortieth name?",
+          "label": "CUBS?!",
           "reaction": [
-            "Clover. As a middle name. For the cub.",
-            "I teared up writing it. Then I added another honey."
+            "Plural! I sat down when I found out. Missed the chair."
           ]
         },
         {
           "id": "b",
-          "label": "Honey names are cute.",
+          "label": "How’s your partner?",
           "reaction": [
-            "Right?! Honeybee. Honeycomb. Honey Bunches.",
-            "Clover says no to the last one. Fair."
+            "Glowing. Hungry. Currently asleep on my left foot."
           ]
         },
         {
           "id": "c",
-          "label": "Nod and smile.",
+          "label": "Give him a high five.",
           "reaction": [
-            "Thank you for the calm energy. I needed a calm one.",
-            "I'm vibrating at a very high frequency."
+            "YES! Ow. Forgot I was holding a pretzel."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_402"
     },
     {
       "id": "BR-03",
@@ -102,39 +98,37 @@
       "seq": 3,
       "familiarity": "Acquaintance",
       "type": "Statement",
-      "scene": "Bruno is surrounded by a pile of tiny socks, hats, and one enormous paw-print.",
+      "scene": "Mr Bear holds a lunch bag with the bottom falling out.",
       "lines": [
-        "I bought way too many baby things. I got excited at the market.",
-        "I now own eleven tiny hats. For three cubs. Possibly.",
-        "Clover said, 'We have a lot of hats.' Gently. With love."
+        "I’m practicing packing little lunches for when the cubs start school.",
+        "My partner says a whole watermelon isn’t a side dish."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Eleven hats is a lot.",
+          "label": "Cut it into slices.",
           "reaction": [
-            "It's a LOT. I know. I'm a hat guy now.",
-            "We're donating five. Maybe four. I'm attached."
+            "Ohhh. This explains the tiny fork."
           ]
         },
         {
           "id": "b",
-          "label": "Do cubs need that many?",
+          "label": "That’s a bear-sized lunch.",
           "reaction": [
-            "No. But I need them. For emotional support.",
-            "Don't tell Clover. She knows."
+            "I did keep thinking, “I’d be hungry after this.”"
           ]
         },
         {
           "id": "c",
-          "label": "Try on a tiny hat.",
+          "label": "Where’s the main dish?",
           "reaction": [
-            "It fits your ear! Perfect!",
-            "I'm calling it. Best photo of the year."
+            "On the floor. Gravity’s been very involved."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_403"
     },
     {
       "id": "BR-04",
@@ -145,37 +139,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Clover gets tired a lot lately. She naps in the afternoon.",
-        "I cook now. Badly. But with feeling.",
-        "Last night I made soup. She said, 'Is that... a mushroom?' It was a sock."
+        "I asked my regulars for dad advice.",
+        "Mr Mole said, “Check the ceiling.” Mr Owl said, “Sleep now.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "A sock?!",
+          "label": "Both sound wise.",
           "reaction": [
-            "A tiny one. I dropped it in. Accident.",
-            "We ate it anyway. The broth was great."
+            "I checked the ceiling and fell asleep looking at it."
           ]
         },
         {
           "id": "b",
-          "label": "You're doing great.",
+          "label": "Ask a kid.",
           "reaction": [
-            "Thank you. I cling to that.",
-            "Clover says my soup is love in a bowl. Slightly crunchy."
+            "Good call. They’re the ones hiring me."
           ]
         },
         {
           "id": "c",
-          "label": "Offer to help stir.",
+          "label": "What did your partner say?",
           "reaction": [
-            "Yes! Please! A second spoon is a miracle.",
-            "You're hired. Payment in soup."
+            "“Please stop practicing diaper changes on the bread.”"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_404"
     },
     {
       "id": "BR-05",
@@ -186,36 +178,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Quick question. How do you and your partner share the big decisions?",
-        "Like names, rooms, schedules, snacks. Everything feels huge right now."
+        "A kid at the shop said the best dads always know which snack to bring.",
+        "What if both cubs want the last cookie?"
       ],
+      "question": "How do I split it fairly?",
       "choices": [
         {
           "id": "a",
-          "label": "We talk it out.",
+          "label": "One cuts, one picks.",
           "reaction": [
-            "Talk it out. Yes. Always.",
-            "I make lists. Clover makes tea. Together it works."
+            "Whoa. I felt my brain get bigger."
           ]
         },
         {
           "id": "b",
-          "label": "One of us decides.",
+          "label": "Split it down the middle.",
           "reaction": [
-            "Hm. Interesting. Clover and I take turns.",
-            "She picked the nursery color. I picked the lamp."
+            "I’ve got a ruler. My partner says I can put the calculator away."
           ]
         },
         {
           "id": "c",
-          "label": "We flip a coin.",
+          "label": "Bake another batch.",
           "reaction": [
-            "A coin! Bold. Honestly, I'm tempted.",
-            "Heads for honey. Tails for blueberry."
+            "My favorite solution to almost every problem."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_405"
     },
     {
       "id": "BR-06",
@@ -224,39 +215,37 @@
       "seq": 6,
       "familiarity": "Friend",
       "type": "Statement",
-      "scene": "Bruno is holding a small wooden crib piece and a very confusing diagram.",
+      "scene": "Mr Bear studies two very different piles of crumbs.",
       "lines": [
-        "I'm building the cradle. The instructions have forty pictures and zero words.",
-        "I've been at it for three hours. It's now a very strange chair.",
-        "Clover is laughing. In the nicest way."
+        "I tried cutting a cookie into two perfect halves.",
+        "My partner ate the bigger half and said, “See? Now there’s no argument.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "A strange chair is still a chair.",
+          "label": "She’s ready.",
           "reaction": [
-            "Exactly! Cradles are just chairs that dream.",
-            "Clover sat in it. It didn't collapse. Win."
+            "She’s been training on my plate for years."
           ]
         },
         {
           "id": "b",
-          "label": "Need a second pair of paws?",
+          "label": "What happened to your half?",
           "reaction": [
-            "Yes. Please. Hold this. No, THAT. Okay, good.",
-            "See? Teamwork. I'm already a better dad."
+            "I was saving it for her. She knows me."
           ]
         },
         {
           "id": "c",
-          "label": "Cheer him on.",
+          "label": "Who got the crumbs?",
           "reaction": [
-            "Thank you. I'm drawing strength from your cheer.",
-            "It's a lot. But I'm proud of the chair."
+            "The guy with the crumb pockets, baby!"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_406"
     },
     {
       "id": "BR-07",
@@ -265,39 +254,37 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Bruno sits down heavily, the blanket drooping in his paws.",
+      "scene": "Mr Bear folds a tiny lunch bag flat against the counter.",
       "lines": [
-        "Can I tell you something? It's a big one.",
-        "I'm scared I won't be a good dad. My dad wasn't around much.",
-        "What if I'm like that? What if I forget how to hug?"
+        "My dad wasn’t around much.",
+        "I keep trying to picture what a good dad does on a regular Tuesday. I’ve got nothing."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "You already hug a lot.",
+          "label": "He shows up.",
           "reaction": [
-            "...I do, don't I?",
-            "Maybe the fear is proof I care. That's what Clover says."
+            "Even on a boring day? I can do boring. I can be there."
           ]
         },
         {
           "id": "b",
-          "label": "Have you told Clover?",
+          "label": "He knows the snack.",
           "reaction": [
-            "I did. She said, 'We'll learn together.'",
-            "Then she put my paw on her belly. I felt a kick."
+            "That’s what a kid at my shop told me. Huh. Maybe I’ve got a start."
           ]
         },
         {
           "id": "c",
-          "label": "Sit beside Bruno.",
+          "label": "Hang out here with me.",
           "reaction": [
-            "Thank you. It's easier with someone next to me.",
-            "Big feelings are heavy. They're lighter with company."
+            "Just... this? Oh. Yeah. I would’ve liked this."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_407"
     },
     {
       "id": "BR-08",
@@ -308,37 +295,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I felt the cub kick. Actually felt it. A tiny thump.",
-        "I said, 'Hello!' very loudly. Clover said, 'They can hear you from inside.'",
-        "I whispered after that. Mostly."
+        "A little customer had a rough day.",
+        "I sat on the curb with him while he ate his crackers. Didn’t say one smart thing."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's magical.",
+          "label": "Did he feel better?",
           "reaction": [
-            "It IS. I'm still floating.",
-            "I wrote 'thump' on the wall. In honey."
+            "He asked if I’d be here tomorrow. I said every Tuesday."
           ]
         },
         {
           "id": "b",
-          "label": "Say hi again.",
+          "label": "That sounds like a dad.",
           "reaction": [
-            "Hi, little one. It's Dad. I have hats.",
-            "Clover laughed. The cub kicked back. Hat approval."
+            "Oh boy. Give me a second. My whole face is leaking."
           ]
         },
         {
           "id": "c",
-          "label": "Smile at him.",
+          "label": "What did you talk about?",
           "reaction": [
-            "Thanks. I'm all tears and honey.",
-            "I might need to sit. Again."
+            "Whether ants have birthdays. We decided yes."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_408"
     },
     {
       "id": "BR-09",
@@ -347,39 +332,37 @@
       "seq": 9,
       "familiarity": "Best Friend",
       "type": "Companion",
-      "scene": "Bruno pats the ground next to him. A blanket is spread out, with two tiny paw-print slippers.",
+      "scene": "Mr Bear breaks both muffins so you get the warm centers.",
       "lines": [
-        "Clover's napping. I'm practicing lullabies. Want to hear?",
-        "I only know one song. It's about honey.",
-        "It's very, very bad."
+        "Try these two muffins and tell me which one feels more like home.",
+        "I’m working on a family recipe."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Sing it.",
+          "label": "The cinnamon one.",
           "reaction": [
-            "Okay. 'Honey, honey, in the tree...' It gets worse.",
-            "Thank you for listening. It's my first audience."
+            "That’s my partner’s pick. She said it tastes like a blanket."
           ]
         },
         {
           "id": "b",
-          "label": "Hum along.",
+          "label": "The slightly burnt one.",
           "reaction": [
-            "Oh! You found a tune! It's better than mine.",
-            "Together we're sort of a choir. A slightly sleepy one."
+            "Mine! My grandma always called that part the good edge."
           ]
         },
         {
           "id": "c",
-          "label": "Just sit with him.",
+          "label": "Put the halves together.",
           "reaction": [
-            "Okay. Just sitting. It's my favorite song.",
-            "Big hugs. Quiet ones."
+            "A little cinnamon for my partner, a good edge for me. That tastes like home."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_409"
     },
     {
       "id": "BR-10",
@@ -390,38 +373,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Ten visits. I put a honey dot on the wall for each one.",
-        "Clover said, 'Bruno's made a friend.' I cried into a hat.",
-        "Big feelings. Big hugs. Thank you.",
-        "Your turn. How are you and your partner doing? Honest."
+        "It’s Tuesday. I packed my partner’s lunch, sat on the curb with my little buddy, and saved you the good edge.",
+        "Just a regular day."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "There’s your answer.",
           "reaction": [
-            "Still learning. Yes. Forever.",
-            "Come see the nursery. It's a strange chair, but ours."
+            "Oh. Oh, wow. I’ve been doing it, haven’t I?"
           ]
         },
         {
           "id": "b",
-          "label": "We had a rough week, honestly.",
+          "label": "Got room on the curb?",
           "reaction": [
-            "Rough weeks are real. Clover and I have them.",
-            "Big hug. Bring your partner to tea."
+            "Always. I painted a little spot for you."
           ]
         },
         {
           "id": "c",
-          "label": "Better since I started saying things sooner.",
+          "label": "You’ll be a great dad.",
           "reaction": [
-            "Sooner. Gentler. Yes!",
-            "Okay, I need a hat. For the tears."
+            "I’m gonna tuck that sentence in my pocket. The clean one."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_410"
     },
     {
       "id": "BR-P01",
@@ -432,30 +412,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Clover wants pickles and honey on the same cracker.",
-        "I tried one. It was... confusing. Then delicious."
+        "I got a new popcorn machine. It has one setting. Everywhere."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Cravings are wild.",
+          "label": "Open your mouth!",
           "reaction": [
-            "She says the cub picked it. I believe her.",
-            "We now own four jars. Maybe five.",
-            "Clover tried one too. She made a face, then took another."
+            "Already on it! Best shift of my life!"
           ]
         },
         {
           "id": "b",
-          "label": "Brave of you to try.",
+          "label": "Where’s the off switch?",
           "reaction": [
-            "Love is eating the weird cracker.",
-            "She smiled so big I'd eat ten.",
-            "She says I'm the bravest bear. I disagree, lovingly."
+            "Somewhere under the popcorn. Keep digging."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_411"
     },
     {
       "id": "BR-P02",
@@ -466,30 +443,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We practiced bath time with a stuffed hedgehog. I dropped it. In the water.",
-        "Clover laughed until she snorted. I laughed too."
+        "I hid some cookies somewhere I’d never think to look.",
+        "Then I heard a crinkle. From inside my own pocket."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Hedgehog rescue!",
+          "label": "Step away from the pocket.",
           "reaction": [
-            "He's fine. He's drying by the fire.",
-            "Practice makes perfect. Eventually.",
-            "We named him Sir Splash. He's retired now."
+            "I’m trying! It keeps coming with me!"
           ]
         },
         {
           "id": "b",
-          "label": "Cute.",
+          "label": "I’ll split them with you.",
           "reaction": [
-            "We're both a mess. A cute mess.",
-            "I think we'll be okay.",
-            "We hugged in the puddle. The towels were not enough."
+            "You mean it? Here, you open them. I get weird about the one that breaks in half."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_412"
     },
     {
       "id": "BR-P03",
@@ -500,30 +475,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Clover told me she's scared too. She just never says it.",
-        "I held her paw all night. Neither of us slept."
+        "I tried putting a bell on the snack jar so I’d know when someone snuck a bite."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so tender.",
+          "label": "Who rang it?",
           "reaction": [
-            "It really was. I felt closer than ever.",
-            "We cried a bit. Then ate cake.",
-            "I cried happy tears into her fur. She patted me."
+            "Me. At two in the morning. Scared myself silly."
           ]
         },
         {
           "id": "b",
-          "label": "Fear is shared.",
+          "label": "Did it work?",
           "reaction": [
-            "Yes. Shared fear is smaller fear.",
-            "Plus, cake.",
-            "Cake didn't fix everything, but it made the night softer."
+            "My partner’s keeping score. The bell’s winning."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_413"
     },
     {
       "id": "BR-P04",
@@ -534,30 +506,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We argued about the nursery color. She wanted green. I wanted yellow.",
-        "Compromise: a green wall with a yellow moon."
+        "I sold my first box of mystery snacks. Then I bought it back. I HAD to know."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Green and yellow sounds lovely.",
+          "label": "You packed it!",
           "reaction": [
-            "It does! We painted it together. Messy.",
-            "Clover has paint on her nose. I have paint everywhere.",
-            "She has green on her nose. I have yellow on my ear."
+            "Exactly! And I have excellent taste."
           ]
         },
         {
           "id": "b",
-          "label": "Good compromise.",
+          "label": "What was inside?",
           "reaction": [
-            "Yes! She calls it 'teamwork.' I call it 'surrender.'",
-            "We're both right.",
-            "Both colors work. Together they look like spring."
+            "A note in my partner’s handwriting. “No peeking, Mr Bear.” She’s good."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_414"
     },
     {
       "id": "BR-P05",
@@ -568,30 +537,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I read a book about baby sleep. It said 'everything is a phase.'",
-        "Clover said, 'So is this book.' I laughed very loud."
+        "A customer asked for something sweet and salty. I came THIS close to introducing them to my partner."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Phases pass.",
+          "label": "Wise save.",
           "reaction": [
-            "I like that. Phases pass. Hugs stay.",
-            "I'm going to put that on a hat.",
-            "She hung a note on the wall: 'This is a phase.'"
+            "I could feel my partner’s eyebrow go up from the stockroom."
           ]
         },
         {
           "id": "b",
-          "label": "Clover's funny.",
+          "label": "What did the customer get?",
           "reaction": [
-            "She's the funniest. She doesn't even try.",
-            "It's my favorite thing about her.",
-            "I wrote that down. I'm making a quote wall."
+            "Chocolate pretzels. Almost as good at giving advice."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_415"
     },
     {
       "id": "BR-P06",
@@ -602,30 +568,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Clover felt me tearing up during a lullaby. She said, 'It's okay to cry.'",
-        "I cried. A lot. We went through four hats."
+        "My free sample tray came back with more snacks than it left with."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Crying is okay.",
+          "label": "How does that happen?",
           "reaction": [
-            "I know that now. Big feelings, big tears.",
-            "Hats are very absorbent.",
-            "Clover tucked a handkerchief in my paw. She's prepared."
+            "Everybody wanted me to try their grandma’s recipe."
           ]
         },
         {
           "id": "b",
-          "label": "Tears are good.",
+          "label": "Best day ever?",
           "reaction": [
-            "Honest ones, yes. Messy ones, always.",
-            "Clover says I'm a softie. I say I'm a bear.",
-            "We keep a spare hat for crying emergencies."
+            "Top five. And I’ve been to a pancake festival."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_416"
     },
     {
       "id": "BR-P07",
@@ -636,30 +599,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I made a small chair for the cub. It's the size of a loaf.",
-        "Clover said, 'It's perfect.' I think it's crooked."
+        "Tried making a donut tower for the window.",
+        "It’s getting shorter every time I turn around."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Crooked is charming.",
+          "label": "Check the mirror.",
           "reaction": [
-            "Crooked is the cub's first lesson in love.",
-            "Imperfect, sturdy, ours.",
-            "Clover tucked a tiny pillow in it. It looks perfect."
+            "Oh. Powdered sugar. On the suspect’s entire face."
           ]
         },
         {
           "id": "b",
-          "label": "It sounds perfect.",
+          "label": "Structural issue?",
           "reaction": [
-            "Thank you. I'll sand it. A little. Then stop.",
-            "If I keep sanding, it'll be sawdust.",
-            "I stopped sanding when she hugged me. Priorities."
+            "Serious one. The architect keeps getting hungry."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_417"
     },
     {
       "id": "BR-P08",
@@ -670,30 +631,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Clover and I had our first quiet date in weeks.",
-        "We talked about everything except the cub. For one hour."
+        "I put a little bench by the shop.",
+        "Two strangers sat down, shared a bag of chips, and stayed an hour."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Sounds lovely.",
+          "label": "You built a date spot.",
           "reaction": [
-            "It was. We remembered we're also us.",
-            "Not just parents. Us. Two bears.",
-            "We ate crackers and talked about our first date."
+            "I should put a flower there! One that doesn’t mind crumbs."
           ]
         },
         {
           "id": "b",
-          "label": "Date nights matter.",
+          "label": "Did you listen in?",
           "reaction": [
-            "They do. We're keeping them. Even small ones.",
-            "Even if it's soup on the floor.",
-            "I wrote 'Clover Tuesdays' on the calendar. In honey."
+            "Nope. But I did turn the music down for the good part."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_418"
     },
     {
       "id": "BR-P09",
@@ -704,30 +663,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The sock soup? Clover asked for it again.",
-        "I said, 'On purpose?' She said, 'Yes.' I almost fainted."
+        "I’m practicing packing lunches for my cubs. Reinforced the bottom of a paper bag and tested it with a whole melon."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Sock soup lives on.",
+          "label": "Did it hold?",
           "reaction": [
-            "It's now a family recipe. Extra crunchy.",
-            "I'm really proud and a little confused.",
-            "She makes me stir. I add the sock. It's a ritual."
+            "Like a champ! The handle, however..."
           ]
         },
         {
           "id": "b",
-          "label": "That's so sweet.",
+          "label": "A whole melon for a cub?",
           "reaction": [
-            "She said it reminds her of the day we found out.",
-            "I sobbed. Into the soup. Salty.",
-            "She squeezed my paw. We sat in the salty steam."
+            "It was a stress test. And my lunch."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_419"
     },
     {
       "id": "BR-P10",
@@ -738,30 +694,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Eleven hats! I gave five away. Clover cried at the pile.",
-        "We kept the little yellow one. It's the cub's first."
+        "A kid outside my shop brought a birthday cake for the ants. One crumb with a sprinkle on top."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "The yellow one is perfect.",
+          "label": "Did the ants like it?",
           "reaction": [
-            "It really is. It's soft and slightly crooked.",
-            "Just like us.",
-            "Clover embroidered a tiny honey drop on it."
+            "They carried it off in a straight line. Very formal party."
           ]
         },
         {
           "id": "b",
-          "label": "Giving was kind.",
+          "label": "How many candles?",
           "reaction": [
-            "It felt good. Other cubs, other paws.",
-            "Big hugs to all of them.",
-            "Clover wrote a card for every hat. I read them all."
+            "The kid said you never ask an ant its age."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_420"
     },
     {
       "id": "BR-P11",
@@ -772,30 +725,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "My awful honey lullaby? Clover hums it in her sleep.",
-        "I didn't know. I woke up and heard it. It's so bad. It's perfect."
+        "I lost the ruler I use to split cookies evenly.",
+        "My partner says the cubs won’t need a dad who measures every bite."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Aww.",
+          "label": "She’s got a point.",
           "reaction": [
-            "I know. I'm a puddle again.",
-            "Keep this between us. And the honey.",
-            "I'll sing it every night, even if the cub groans."
+            "Yeah. So I’ve been practicing eyeballing it. With both eyes closed."
           ]
         },
         {
           "id": "b",
-          "label": "It's a classic now.",
+          "label": "Check your pockets.",
           "reaction": [
-            "The Honey Song. Top of the charts, tunnels.",
-            "I'll teach it to the cub. In a whisper.",
-            "Clover hums the second verse. It has no second verse."
+            "Found a ruler-shaped gap in a chocolate bar. Interesting."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_421"
     },
     {
       "id": "BR-P12",
@@ -806,30 +757,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The strange chair is now a plant stand. Clover's ferns love it.",
-        "It's the best thing I've ever built by accident."
+        "My partner and I named our family muffins “Good Edges.” People keep asking for the recipe."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Ferns are happy.",
+          "label": "Give it to them!",
           "reaction": [
-            "They really are. Look at those leaves.",
-            "It's become a tiny garden throne.",
-            "Clover calls it the Throne of Leaves. I'm king, apparently."
+            "I do. It says “Stay close to the oven. Forget for one minute.”"
           ]
         },
         {
           "id": "b",
-          "label": "Accidents are great.",
+          "label": "Keep one secret.",
           "reaction": [
-            "They are. Don't tell the cradle.",
-            "The cradle is jealous.",
-            "The cradle sulks, but the chair is proud."
+            "I save the warm middle for you. That part stays between us."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_422"
     },
     {
       "id": "BR-P13",
@@ -840,30 +788,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: you can be thrilled and terrified. They don't cancel out.",
-        "They hold paws. Like a weird couple."
+        "Broken cookies taste better. All the flavor leaks out the sides."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so true.",
+          "label": "That’s not science.",
           "reaction": [
-            "I know! I could write a book. A damp one.",
-            "Chapter one: Hat.",
-            "I wrote it on a hat. Clover wore it all day."
+            "Then explain why I’ve eaten all the evidence."
           ]
         },
         {
           "id": "b",
-          "label": "I feel that too.",
+          "label": "I’ll take the broken ones.",
           "reaction": [
-            "Then we're in the same club. Big feelings, big hugs.",
-            "Membership is free.",
-            "We can hold paws about it. Big feelings, big hugs."
+            "Hang on. I can make more. Oops!"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_423"
     },
     {
       "id": "BR-P14",
@@ -874,30 +819,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: the best gift for a partner is a nap.",
-        "Not a gift card. A guarded nap."
+        "A sandwich tastes better when someone else makes it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Naps are love.",
+          "label": "Even the same ingredients?",
           "reaction": [
-            "Yes! And a blanket. And a pillow fort.",
-            "Clover napped four hours. I guarded. Nobody dared.",
-            "Clover woke up smiling and said I'm her hero."
+            "Especially then. The surprise pickle hits different."
           ]
         },
         {
           "id": "b",
-          "label": "A snack too?",
+          "label": "I make a mean sandwich.",
           "reaction": [
-            "Yes. A snack beside the nap. Chef's kiss.",
-            "I'm a professional now.",
-            "Honey toast, obviously. Cut into little hearts."
+            "I’m listening. With both paws out."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_424"
     },
     {
       "id": "BR-P15",
@@ -908,30 +850,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: saying 'I'm overwhelmed' is a power move.",
-        "It lets everyone breathe. Including me."
+        "Movie snacks should start during the trailers."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Agreed.",
+          "label": "Mine never make it that far.",
           "reaction": [
-            "I say it daily. Clover says, 'Me too.' We hug.",
-            "It works every time.",
-            "Clover pats my belly. We both laugh. It helps."
+            "We need a bag for the walk to the theater."
           ]
         },
         {
           "id": "b",
-          "label": "It's hard to say.",
+          "label": "Save some for the movie!",
           "reaction": [
-            "It is. I practice in the mirror.",
-            "'I'm overwhelmed.' See? Bear voice.",
-            "In the mirror it sounds like a confession. It's freeing."
+            "That’s what the second bucket’s for."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_425"
     },
     {
       "id": "BR-P16",
@@ -942,30 +881,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "How do you and your partner make time for each other when life is busy?",
-        "I need ideas. Seriously. I'm drowning in hats."
+        "How do you and your partner handle the last bite?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We do tiny rituals.",
+          "label": "I call dibs!",
           "reaction": [
-            "Tiny rituals! I love that.",
-            "Clover and I share a honey spoon every night.",
-            "Tonight we'll swap a spoonful and a story."
+            "I hide an extra fry under my partner’s napkin. Instant peace."
           ]
         },
         {
           "id": "b",
-          "label": "We schedule it.",
+          "label": "We take turns.",
           "reaction": [
-            "Scheduling. Practical. Okay.",
-            "I'll put 'Clover time' on the wall. In honey.",
-            "Maybe I'll add 'hug' to the calendar. In bold."
+            "How do you remember whose turn it is? Asking for my household."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_426"
     },
     {
       "id": "BR-P17",
@@ -976,30 +912,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's the best surprise your partner has given you?",
-        "I'm gathering joy for the cub's story."
+        "Your person says they’re not hungry. Do you order extra?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "A handwritten note.",
+          "label": "Every single time.",
           "reaction": [
-            "A note! In their handwriting! Oh, my heart.",
-            "I keep every note Clover leaves. In a jar.",
-            "Clover tucks them in my boots. I smile all day."
+            "That’s advanced fry protection. Respect."
           ]
         },
         {
           "id": "b",
-          "label": "A weekend away.",
+          "label": "I take their word for it.",
           "reaction": [
-            "A weekend away! Dreamy. I'd cry at the train.",
-            "We might do that, someday.",
-            "I'd bring the blanket. And forty hats, just in case."
+            "A trusting soul. May your plate stay full."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_427"
     },
     {
       "id": "BR-P18",
@@ -1010,29 +943,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "When do you feel closest to your partner?",
-        "I think for me it's in the quiet moments."
+        "When you split a cookie with your partner, who gets the bigger half?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "When we're cooking together.",
+          "label": "My partner does.",
           "reaction": [
-            "Cooking together! That's real. Elbows and spoons.",
-            "I'm happy when Clover tastes my soup. Even the sock one."
+            "You turn the plate toward them real casual, right?"
           ]
         },
         {
           "id": "b",
-          "label": "When we're falling asleep.",
+          "label": "We both try to give it away.",
           "reaction": [
-            "Falling asleep. The best. Warm paws and slow breathing.",
-            "I could say that every night.",
-            "Her breathing slows, and my worries do too."
+            "Ah, the slow spinning plate. I’ve seen that dance."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_428"
     },
     {
       "id": "BR-P19",
@@ -1041,33 +972,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Bruno is sitting very still, a paw resting on his chest, eyes shining.",
+      "scene": "Mr Bear opens a bag of chips. Every chip inside is folded in half.",
       "lines": [
-        "Clover said something tonight. I can't stop thinking about it.",
-        "'We're going to be okay.' Just that.",
-        "I believed her. All the way down."
+        "I swear I didn’t plan this."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "She's right.",
+          "label": "The jackpot!",
           "reaction": [
-            "I think so too. Big, quiet certainty.",
-            "I'm putting that in my heart. Next to the honey.",
-            "I'll tuck that in my heart, next to the honey."
+            "I KNOW. You get the first crunch. I want to hear it."
           ]
         },
         {
           "id": "b",
-          "label": "That's beautiful.",
+          "label": "Save one for your partner.",
           "reaction": [
-            "It is. Some sentences are bigger than hats.",
-            "Thanks for hearing it.",
-            "I'll tell her tomorrow, probably with a hat on my head."
+            "I’m putting it in a box. With a tiny pillow."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_429"
     },
     {
       "id": "BR-P20",
@@ -1076,33 +1003,91 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Bruno is whispering to a tiny blanket bundle that is mostly a pillow.",
+      "scene": "Mr Bear goes very still. His eyes widen.",
       "lines": [
-        "Shh. I'm practicing a bedtime story.",
-        "'Once upon a time, there was a bear, and a bunny, and a very large amount of honey...'",
-        "Is it too weird to rehearse with a pillow?"
+        "My partner just put my paw on her belly. Oh! There it is again. Right here."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "It's perfect.",
+          "label": "Was that a kick?",
           "reaction": [
-            "Thank you. The pillow is a tough audience.",
-            "It yawned. Which is a compliment.",
-            "I may add a dragon. Clover wants a dragon too."
+            "Yep. Right against my paw. How can somebody so small say such a big hello?"
           ]
         },
         {
           "id": "b",
-          "label": "Keep going.",
+          "label": "Give the parents a moment.",
           "reaction": [
-            "Okay. 'And they all lived happily. The end.' ...Too short?",
-            "I'll add a dragon. A honey dragon.",
-            "Next I'll try a lullaby. Maybe a rock lullaby."
+            "Thanks, buddy. I’m gonna remember exactly where we were standing."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_430"
+    },
+    {
+      "id": "BR-P21",
+      "friendId": "adventure_friend_br",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "Someone left a one-star review. “Owner made me share.” It’s in my handwriting."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Your midnight alter ego?",
+          "reaction": [
+            "He gets very territorial about waffles."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Write a reply.",
+          "reaction": [
+            "“Sir, you ate both halves.” There. Handled."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_431"
+    },
+    {
+      "id": "BR-P22",
+      "friendId": "adventure_friend_br",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "You and your partner just had a long day. What’s the plan for tonight?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "A fancy dinner.",
+          "reaction": [
+            "I’ll get the good napkins. The ones with corners."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Snacks on the couch.",
+          "reaction": [
+            "My kind of banquet. Feet up, bag in the middle."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_432"
     }
   ],
   "gifts": [
@@ -1110,27 +1095,45 @@
       "id": "adventure_gift_401",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G01",
-      "name": "Moon Bites",
+      "name": "Potato Crisps",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 401,
-      "file": "Snacks/Moon Bites.webp",
-      "key": "burrow/adventure-gifts/v1/401-c89be334bbdf3679.webp",
-      "sha256": "c89be334bbdf367945b576c793090e6b010bf9bdba35eb29ebb596d5588e43f0",
-      "bytes": 21982
+      "file": "12-Snacks/Potato Crisps.webp",
+      "key": "burrow/adventure-gifts/v1/422-b6b2a37448d34b9d.webp",
+      "sha256": "b6b2a37448d34b9d50530bc25eb94c6c5179a668c138c301a473267728de7834",
+      "bytes": 24320,
+      "dialogueId": "BR-01",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        63,
+        58,
+        536,
+        598
+      ]
     },
     {
       "id": "adventure_gift_402",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G02",
-      "name": "Picnic Cookies",
+      "name": "Peach Hearts",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 402,
-      "file": "Snacks/Picnic Cookies.webp",
-      "key": "burrow/adventure-gifts/v1/402-9d54e521afd0f8a0.webp",
-      "sha256": "9d54e521afd0f8a0377a67306bd03a9d306dfa2cd1e612a703c126d492f5d897",
-      "bytes": 28412
+      "file": "12-Snacks/Peach Hearts.webp",
+      "key": "burrow/adventure-gifts/v1/413-67f0a3f3ad7d565f.webp",
+      "sha256": "67f0a3f3ad7d565f6e00e9586edef1e7aaf29cfd98f89a8f46f2756b92ec502c",
+      "bytes": 25384,
+      "dialogueId": "BR-02",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        63,
+        58,
+        537,
+        598
+      ]
     },
     {
       "id": "adventure_gift_403",
@@ -1140,387 +1143,658 @@
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 403,
-      "file": "Snacks/Carrot Puffs.webp",
+      "file": "12-Snacks/Carrot Puffs.webp",
       "key": "burrow/adventure-gifts/v1/403-d600fcc47ff0a371.webp",
       "sha256": "d600fcc47ff0a371a20ae72cb85043ba27c4ef579e843711930c6a87d0cd567c",
-      "bytes": 26250
+      "bytes": 26250,
+      "dialogueId": "BR-03",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        66,
+        58,
+        533,
+        598
+      ]
     },
     {
       "id": "adventure_gift_404",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G04",
-      "name": "Salt Pretzels",
+      "name": "Croissant",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 404,
-      "file": "Snacks/Salt Pretzels.webp",
-      "key": "burrow/adventure-gifts/v1/404-16d5c885cb08906f.webp",
-      "sha256": "16d5c885cb08906f78002091cfc35f08dfa4463e3b2e0a2b5366b269335c164f",
-      "bytes": 21790
+      "file": "12-Snacks/04-13-Croissant.webp",
+      "key": "burrow/adventure-gifts/v1/404-a6b825e9ed595069.webp",
+      "sha256": "a6b825e9ed595069b03b4855d3b2db319c78686f000c815a002c34a9507308d4",
+      "bytes": 21892,
+      "dialogueId": "BR-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        9,
+        76,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_405",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G05",
-      "name": "Honey Almonds",
+      "name": "Picnic Cookies",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 405,
-      "file": "Snacks/Honey Almonds.webp",
-      "key": "burrow/adventure-gifts/v1/405-cbc3a36d0eaeea0f.webp",
-      "sha256": "cbc3a36d0eaeea0fb4e6dd9ab041a679121b726b0d90310479ef78c238f25413",
-      "bytes": 21980
+      "file": "12-Snacks/Picnic Cookies.webp",
+      "key": "burrow/adventure-gifts/v1/402-9d54e521afd0f8a0.webp",
+      "sha256": "9d54e521afd0f8a0377a67306bd03a9d306dfa2cd1e612a703c126d492f5d897",
+      "bytes": 28412,
+      "dialogueId": "BR-05",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        35,
+        58,
+        565,
+        598
+      ]
     },
     {
       "id": "adventure_gift_406",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G06",
-      "name": "Matcha Wafers",
+      "name": "Sandwich Cookies",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 406,
-      "file": "Snacks/Matcha Wafers.webp",
-      "key": "burrow/adventure-gifts/v1/406-443fd84de0114c15.webp",
-      "sha256": "443fd84de0114c155c500518472440c55512e484ede2443cd4cbc0dd59a98048",
-      "bytes": 14430
+      "file": "12-Snacks/04-11-Sandwich-Cookies.webp",
+      "key": "burrow/adventure-gifts/v1/406-b7464c2223660a79.webp",
+      "sha256": "b7464c2223660a796ba722a7b41a621f2d79f3dece2421b2869bfd410c47f9c1",
+      "bytes": 24932,
+      "dialogueId": "BR-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        19,
+        76,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_407",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G07",
-      "name": "Cherry Pop",
+      "name": "Onigiri",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 407,
-      "file": "Snacks/Cherry Pop.webp",
-      "key": "burrow/adventure-gifts/v1/407-06d2708368de1fdf.webp",
-      "sha256": "06d2708368de1fdf047e914b172718f06b0961097d48ab5d9a3bf43df3701844",
-      "bytes": 25380
+      "file": "12-Snacks/04-21-Onigiri.webp",
+      "key": "burrow/adventure-gifts/v1/407-68dfbaa3f7240934.webp",
+      "sha256": "68dfbaa3f72409348005c13754add52a49d28c2ab57a9a7e4a92406b044ed503",
+      "bytes": 21028,
+      "dialogueId": "BR-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        22,
+        76,
+        233,
+        320
+      ]
     },
     {
       "id": "adventure_gift_408",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G08",
-      "name": "Corn Twists",
+      "name": "Pretzel",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 408,
-      "file": "Snacks/Corn Twists.webp",
-      "key": "burrow/adventure-gifts/v1/408-3d323d5d583697a9.webp",
-      "sha256": "3d323d5d583697a9bf5597e9b24a73f85cc62a92650bdb6f597f9c9177406fd2",
-      "bytes": 21716
+      "file": "12-Snacks/04-05-Pretzel.webp",
+      "key": "burrow/adventure-gifts/v1/408-84832283a9061b40.webp",
+      "sha256": "84832283a9061b40662b0e38ea83a25ad4df654d5c6900b64d8c9deca5e64f88",
+      "bytes": 22414,
+      "dialogueId": "BR-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        17,
+        76,
+        239,
+        320
+      ]
     },
     {
       "id": "adventure_gift_409",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G09",
-      "name": "Midnight Cocoa",
+      "name": "Muffin",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 409,
-      "file": "Snacks/Midnight Cocoa.webp",
-      "key": "burrow/adventure-gifts/v1/409-30b2c613b74592f6.webp",
-      "sha256": "30b2c613b74592f6a91e3acd459e67d1cf7d31b6a7436b5f5f34d5ab53220212",
-      "bytes": 17234
+      "file": "12-Snacks/04-15-Muffin.webp",
+      "key": "burrow/adventure-gifts/v1/409-653f7c5cfa9cb862.webp",
+      "sha256": "653f7c5cfa9cb862bac8e0fb5b8cd506f73a247a705ccb1f468421c23ecc7cc2",
+      "bytes": 23734,
+      "dialogueId": "BR-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_410",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G10",
-      "name": "Lemon Drops",
+      "name": "Fries",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 410,
-      "file": "Snacks/Lemon Drops.webp",
-      "key": "burrow/adventure-gifts/v1/410-13751a3b66d9a910.webp",
-      "sha256": "13751a3b66d9a910dc8ad874e3dddb48b3685ead0af0249b89daf30301ba2060",
-      "bytes": 25350
+      "file": "12-Snacks/04-04-Fries.webp",
+      "key": "burrow/adventure-gifts/v1/410-aed87bbe4e12a062.webp",
+      "sha256": "aed87bbe4e12a062663b4c5ec8f5ba5dce2cd82c9c754727a0299e6f15877972",
+      "bytes": 16054,
+      "dialogueId": "BR-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        9,
+        77,
+        247,
+        320
+      ]
     },
     {
       "id": "adventure_gift_411",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G11",
-      "name": "Fox Mix",
+      "name": "Popcorn",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 411,
-      "file": "Snacks/Fox Mix.webp",
-      "key": "burrow/adventure-gifts/v1/411-b0d6e0b135cc54c1.webp",
-      "sha256": "b0d6e0b135cc54c106338c6c37ca945753b22a6e2062c4b6314b87d6df296d33",
-      "bytes": 21478
+      "file": "12-Snacks/04-01-Popcorn.webp",
+      "key": "burrow/adventure-gifts/v1/411-1345a6b2e9c8d07e.webp",
+      "sha256": "1345a6b2e9c8d07ed7ea20781a77581f6dc864cb2ebcb956264da58928dad9f6",
+      "bytes": 14204,
+      "dialogueId": "BR-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        77,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_412",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G12",
-      "name": "Coconut Snowballs",
+      "name": "Cookies",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 412,
-      "file": "Snacks/Coconut Snowballs.webp",
-      "key": "burrow/adventure-gifts/v1/412-e723223c5d0930b1.webp",
-      "sha256": "e723223c5d0930b184c38244480a774e788e74c497d7ea56a80ec46e2b5ed4d2",
-      "bytes": 26336
+      "file": "12-Snacks/04-03-Cookies.webp",
+      "key": "burrow/adventure-gifts/v1/412-38353fee8ca5acee.webp",
+      "sha256": "38353fee8ca5acee045be06061f9ea437ff6e5db8a1cadad91c47de05b9c9b23",
+      "bytes": 22866,
+      "dialogueId": "BR-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        19,
+        76,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_413",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G13",
-      "name": "Peach Hearts",
+      "name": "Taiyaki",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 413,
-      "file": "Snacks/Peach Hearts.webp",
-      "key": "burrow/adventure-gifts/v1/413-67f0a3f3ad7d565f.webp",
-      "sha256": "67f0a3f3ad7d565f6e00e9586edef1e7aaf29cfd98f89a8f46f2756b92ec502c",
-      "bytes": 25384
+      "file": "12-Snacks/04-22-Taiyaki.webp",
+      "key": "burrow/adventure-gifts/v1/413-e2281d0878693b27.webp",
+      "sha256": "e2281d0878693b270355ad37a0205262aeddd667d5e3a07c45f4c1f0affa8554",
+      "bytes": 26140,
+      "dialogueId": "BR-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        76,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_414",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G14",
-      "name": "Mushroom Crisps",
+      "name": "Chocolates",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 414,
-      "file": "Snacks/Mushroom Crisps.webp",
-      "key": "burrow/adventure-gifts/v1/414-fedc32c7538b49b7.webp",
-      "sha256": "fedc32c7538b49b7d93a1369e82a8c7f33506840a6bf938bf24bea4590d79d4b",
-      "bytes": 24082
+      "file": "12-Snacks/04-32-Chocolates.webp",
+      "key": "burrow/adventure-gifts/v1/414-94f482d0abb2ef75.webp",
+      "sha256": "94f482d0abb2ef753f191664b109eda35a9cae571c9d198d85110d70a9e372d1",
+      "bytes": 13018,
+      "dialogueId": "BR-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        104,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_415",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G15",
-      "name": "Ribbon Candy",
+      "name": "Honey Almonds",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 415,
-      "file": "Snacks/Ribbon Candy.webp",
-      "key": "burrow/adventure-gifts/v1/415-c541e82ec0dbd338.webp",
-      "sha256": "c541e82ec0dbd338151951de96cd8f4a919e7a2c6d5bcc73d63decc547aad4c4",
-      "bytes": 24606
+      "file": "12-Snacks/Honey Almonds.webp",
+      "key": "burrow/adventure-gifts/v1/405-cbc3a36d0eaeea0f.webp",
+      "sha256": "cbc3a36d0eaeea0fb4e6dd9ab041a679121b726b0d90310479ef78c238f25413",
+      "bytes": 21980,
+      "dialogueId": "BR-P05",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        95,
+        58,
+        504,
+        598
+      ]
     },
     {
       "id": "adventure_gift_416",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G16",
-      "name": "Maple Biscuits",
+      "name": "Macarons",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 416,
-      "file": "Snacks/Maple Biscuits.webp",
-      "key": "burrow/adventure-gifts/v1/416-43c1995a264bbde0.webp",
-      "sha256": "43c1995a264bbde0dcc6f1935ff1e8372faba3e20b04e78f6db9d99f807dc30f",
-      "bytes": 21106
+      "file": "12-Snacks/04-19-Macarons.webp",
+      "key": "burrow/adventure-gifts/v1/416-c54f9669bdb1bf77.webp",
+      "sha256": "c54f9669bdb1bf77f4fc7e3452eb398cff8d7e7b78aa2b38d2c685995e75c6d4",
+      "bytes": 23620,
+      "dialogueId": "BR-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        76,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_417",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G17",
-      "name": "Apple Chips",
+      "name": "Donut",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 417,
-      "file": "Snacks/Apple Chips.webp",
-      "key": "burrow/adventure-gifts/v1/417-9a530c07ba61dc53.webp",
-      "sha256": "9a530c07ba61dc539771c2bc5069e7626cca5b554e7213e4b99e1a66ef0c554a",
-      "bytes": 25026
+      "file": "12-Snacks/04-17-Donut.webp",
+      "key": "burrow/adventure-gifts/v1/417-9533926e4ca08ace.webp",
+      "sha256": "9533926e4ca08ace29f88bd73c73c954f151e2bd2c7fb2df18782bc590a57fba",
+      "bytes": 22934,
+      "dialogueId": "BR-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        13,
+        76,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_418",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G18",
-      "name": "Cocoa Biscuits",
+      "name": "Chili Chips",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 418,
-      "file": "Snacks/Cocoa Biscuits.webp",
-      "key": "burrow/adventure-gifts/v1/418-00231fbd49cd8d50.webp",
-      "sha256": "00231fbd49cd8d50ec0761c7d30dd12d7034cd219e2250d60bf1a19d562ff763",
-      "bytes": 17208
+      "file": "12-Snacks/04-07-Chili-Chips.webp",
+      "key": "burrow/adventure-gifts/v1/418-e544a9db9ffbf784.webp",
+      "sha256": "e544a9db9ffbf784ea78e7731a027dc04c3b96fe7320201eaea10ae9ed9a1623",
+      "bytes": 17408,
+      "dialogueId": "BR-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        10,
+        76,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_419",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G19",
-      "name": "Mango Tango",
+      "name": "Banana Bites",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 419,
-      "file": "Snacks/Mango Tango.webp",
-      "key": "burrow/adventure-gifts/v1/419-ec4911ef85be9d51.webp",
-      "sha256": "ec4911ef85be9d51738cf0ac1bf37280ab7cd6b4533a7f709d107bb2d661ccb0",
-      "bytes": 27782
+      "file": "12-Snacks/Banana Bites.webp",
+      "key": "burrow/adventure-gifts/v1/427-76182753ff35dc2f.webp",
+      "sha256": "76182753ff35dc2fb56ae7950cd5a056f359ea28931f9a17773fe3a135360fcb",
+      "bytes": 22606,
+      "dialogueId": "BR-P09",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        50,
+        58,
+        549,
+        598
+      ]
     },
     {
       "id": "adventure_gift_420",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G20",
-      "name": "Rosemary Sticks",
+      "name": "Cupcake",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 420,
-      "file": "Snacks/Rosemary Sticks.webp",
-      "key": "burrow/adventure-gifts/v1/420-fef033f05212de18.webp",
-      "sha256": "fef033f05212de18de7a634ae017060a1c06f561d2a2a50a1801a2a618c41f47",
-      "bytes": 19170
+      "file": "12-Snacks/04-18-Cupcake.webp",
+      "key": "burrow/adventure-gifts/v1/420-2569c6272d8fea8a.webp",
+      "sha256": "2569c6272d8fea8aa102cb40f0b3fd618ac678c643d5caedf019e9904c4b743f",
+      "bytes": 21972,
+      "dialogueId": "BR-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        76,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_421",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G21",
-      "name": "Peanut Brittle",
+      "name": "Tomato Basil",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 421,
-      "file": "Snacks/Peanut Brittle.webp",
-      "key": "burrow/adventure-gifts/v1/421-4f90e2dbc1be31c7.webp",
-      "sha256": "4f90e2dbc1be31c7745477e84ddaa71a487ecb033ab92ea4114e5c11914c671c",
-      "bytes": 21344
+      "file": "12-Snacks/Tomato Basil.webp",
+      "key": "burrow/adventure-gifts/v1/428-f9e2149a4e9104f4.webp",
+      "sha256": "f9e2149a4e9104f4e4d1e09514d4494b87984bd761e2dd897a9a7e3f55779fdf",
+      "bytes": 20000,
+      "dialogueId": "BR-P11",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        37,
+        58,
+        563,
+        598
+      ]
     },
     {
       "id": "adventure_gift_422",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G22",
-      "name": "Potato Crisps",
+      "name": "Strawberry Wafers",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 422,
-      "file": "Snacks/Potato Crisps.webp",
-      "key": "burrow/adventure-gifts/v1/422-b6b2a37448d34b9d.webp",
-      "sha256": "b6b2a37448d34b9d50530bc25eb94c6c5179a668c138c301a473267728de7834",
-      "bytes": 24320
+      "file": "12-Snacks/04-10-Strawberry-Wafers.webp",
+      "key": "burrow/adventure-gifts/v1/422-710d037908b27e99.webp",
+      "sha256": "710d037908b27e99b28d2ec0911102183a4c4959f656e8edc66b75ad736f7fdb",
+      "bytes": 25938,
+      "dialogueId": "BR-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        76,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_423",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G23",
-      "name": "Berry Bonbons",
+      "name": "Cherry Pop",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 423,
-      "file": "Snacks/Berry Bonbons.webp",
-      "key": "burrow/adventure-gifts/v1/423-930392b59fda181b.webp",
-      "sha256": "930392b59fda181b55c9d26cdff2c056dab63533ba7a82b8ccd0a0731bc9e973",
-      "bytes": 26908
+      "file": "12-Snacks/Cherry Pop.webp",
+      "key": "burrow/adventure-gifts/v1/407-06d2708368de1fdf.webp",
+      "sha256": "06d2708368de1fdf047e914b172718f06b0961097d48ab5d9a3bf43df3701844",
+      "bytes": 25380,
+      "dialogueId": "BR-P13",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        83,
+        58,
+        516,
+        598
+      ]
     },
     {
       "id": "adventure_gift_424",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G24",
-      "name": "Seaweed Crackers",
+      "name": "Waffle",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 424,
-      "file": "Snacks/Seaweed Crackers.webp",
-      "key": "burrow/adventure-gifts/v1/424-c66c12ea5dcc06f9.webp",
-      "sha256": "c66c12ea5dcc06f9c22d925b3c66b8e6cbcdd1e5bf61cff3be4d9d1e22816b4b",
-      "bytes": 27866
+      "file": "12-Snacks/04-16-Waffle.webp",
+      "key": "burrow/adventure-gifts/v1/424-13efb554995a940a.webp",
+      "sha256": "13efb554995a940a9b49b3d6462b2b55d20c0a82ffbaee92ada05517d56c5460",
+      "bytes": 25508,
+      "dialogueId": "BR-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        76,
+        247,
+        320
+      ]
     },
     {
       "id": "adventure_gift_425",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G25",
-      "name": "Cinnamon Rolls",
+      "name": "Caramel Comets",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 425,
-      "file": "Snacks/Cinnamon Rolls.webp",
-      "key": "burrow/adventure-gifts/v1/425-3a396e0628ec78db.webp",
-      "sha256": "3a396e0628ec78db9b01aa2da5142f95d7773d5a48082c506728eb6759c17750",
-      "bytes": 22196
+      "file": "12-Snacks/Caramel Comets.webp",
+      "key": "burrow/adventure-gifts/v1/430-95490171a1faa134.webp",
+      "sha256": "95490171a1faa1342a03433da2fb0d5238847b78bae00863d60a25aab58b6154",
+      "bytes": 26664,
+      "dialogueId": "BR-P15",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        40,
+        58,
+        560,
+        598
+      ]
     },
     {
       "id": "adventure_gift_426",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G26",
-      "name": "Pistachio Crunch",
+      "name": "Salt Pretzels",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 426,
-      "file": "Snacks/Pistachio Crunch.webp",
-      "key": "burrow/adventure-gifts/v1/426-bd9e77feb5ae924a.webp",
-      "sha256": "bd9e77feb5ae924a2d36f5c639b85569a223b98f40808c6cc183a2761b2ffe21",
-      "bytes": 22850
+      "file": "12-Snacks/Salt Pretzels.webp",
+      "key": "burrow/adventure-gifts/v1/404-16d5c885cb08906f.webp",
+      "sha256": "16d5c885cb08906f78002091cfc35f08dfa4463e3b2e0a2b5366b269335c164f",
+      "bytes": 21790,
+      "dialogueId": "BR-P16",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        110,
+        58,
+        490,
+        598
+      ]
     },
     {
       "id": "adventure_gift_427",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G27",
-      "name": "Banana Bites",
+      "name": "Coconut Snowballs",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 427,
-      "file": "Snacks/Banana Bites.webp",
-      "key": "burrow/adventure-gifts/v1/427-76182753ff35dc2f.webp",
-      "sha256": "76182753ff35dc2fb56ae7950cd5a056f359ea28931f9a17773fe3a135360fcb",
-      "bytes": 22606
+      "file": "12-Snacks/Coconut Snowballs.webp",
+      "key": "burrow/adventure-gifts/v1/412-e723223c5d0930b1.webp",
+      "sha256": "e723223c5d0930b184c38244480a774e788e74c497d7ea56a80ec46e2b5ed4d2",
+      "bytes": 26336,
+      "dialogueId": "BR-P17",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        64,
+        58,
+        535,
+        598
+      ]
     },
     {
       "id": "adventure_gift_428",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G28",
-      "name": "Tomato Basil",
+      "name": "Flan",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 428,
-      "file": "Snacks/Tomato Basil.webp",
-      "key": "burrow/adventure-gifts/v1/428-f9e2149a4e9104f4.webp",
-      "sha256": "f9e2149a4e9104f4e4d1e09514d4494b87984bd761e2dd897a9a7e3f55779fdf",
-      "bytes": 20000
+      "file": "12-Snacks/04-26-Flan.webp",
+      "key": "burrow/adventure-gifts/v1/428-a6ab7ffe83a0c0b1.webp",
+      "sha256": "a6ab7ffe83a0c0b12591013bda9f2cdde51a60e0c44caa853874d0eb0cafd1cc",
+      "bytes": 19168,
+      "dialogueId": "BR-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        79,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_429",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G29",
-      "name": "Pillow Puffs",
+      "name": "Mooncake",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 429,
-      "file": "Snacks/Pillow Puffs.webp",
-      "key": "burrow/adventure-gifts/v1/429-6b65b855fc0ba16c.webp",
-      "sha256": "6b65b855fc0ba16cc0e7ee40bfcdad41af8146c1be1b7098959daff53f281e20",
-      "bytes": 24726
+      "file": "12-Snacks/04-31-Mooncake.webp",
+      "key": "burrow/adventure-gifts/v1/429-d707f92a1c329806.webp",
+      "sha256": "d707f92a1c329806da9a97432cafc5ece01e9b546a54901d723e4a96ce982049",
+      "bytes": 26926,
+      "dialogueId": "BR-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        12,
+        76,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_430",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G30",
-      "name": "Caramel Comets",
+      "name": "Shortcake",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 430,
-      "file": "Snacks/Caramel Comets.webp",
-      "key": "burrow/adventure-gifts/v1/430-95490171a1faa134.webp",
-      "sha256": "95490171a1faa1342a03433da2fb0d5238847b78bae00863d60a25aab58b6154",
-      "bytes": 26664
+      "file": "12-Snacks/04-20-Shortcake.webp",
+      "key": "burrow/adventure-gifts/v1/430-049286a9f2bae1d4.webp",
+      "sha256": "049286a9f2bae1d4e00cf69782cc02da89513a1679503ef69c49e678e21cc226",
+      "bytes": 21766,
+      "dialogueId": "BR-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        76,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_431",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G31",
-      "name": "Sesame Snaps",
+      "name": "Gingerbread",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 431,
-      "file": "Snacks/Sesame Snaps.webp",
-      "key": "burrow/adventure-gifts/v1/431-ed1b4670597e2ee4.webp",
-      "sha256": "ed1b4670597e2ee456fb0f75fa6b0f701af516e71c4af0b5c13e65eacc492bd3",
-      "bytes": 19998
+      "file": "12-Snacks/04-29-Gingerbread.webp",
+      "key": "burrow/adventure-gifts/v1/431-afabfda2ed52148b.webp",
+      "sha256": "afabfda2ed52148b773c5cfa312d3fe715d73fc53230dd14eea2c56ad97dbcfd",
+      "bytes": 26814,
+      "dialogueId": "BR-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        76,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_432",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G32",
-      "name": "Mint Domino",
+      "name": "Candy Corn",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 432,
-      "file": "Snacks/Mint Domino.webp",
-      "key": "burrow/adventure-gifts/v1/432-345687f55fde1bf7.webp",
-      "sha256": "345687f55fde1bf7e471e2166b1faed93d6dd00dd94164467f5995822385fd24",
-      "bytes": 16410
+      "file": "12-Snacks/04-30-Candy-Corn.webp",
+      "key": "burrow/adventure-gifts/v1/432-076c65a43b45e33b.webp",
+      "sha256": "076c65a43b45e33bb78dd70c13f442855ee2ce1b13c784a407ec094fc6f8544c",
+      "bytes": 24196,
+      "dialogueId": "BR-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        76,
+        242,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "零食店老板"
 }

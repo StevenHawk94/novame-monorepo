@@ -1,6 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore} from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import {router} from 'expo-router';
 import {useIsFocused} from '@react-navigation/native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
@@ -33,7 +32,6 @@ export function CoupleFriendVisitCard({data,runtime=friendVisitLocal}:{data:Majo
   const focused=useIsFocused();
   useEffect(()=>{if(!focused)runtime.dismissReward?.(id,owner);},[focused,id,owner,runtime]);
   useEffect(()=>()=>runtime.dismissReward?.(id,owner),[id,owner,runtime]);
-  const {height:screenHeight}=useWindowDimensions();
   useEffect(()=>{if(visit&&id!==visit.id&&(!row||row.done))setId(visit.id);},[id,visit?.id,row?.done]);
   useLayoutEffect(()=>{if(id&&row&&!row.frozen&&!runtime.open(id))setError('Your conversation couldn’t be saved on this device. Please try again.');},[id,row?.frozen,row?.candidate,runtime]);
   useEffect(()=>{if(!visit?.expiresAt)return;
@@ -85,9 +83,8 @@ export function CoupleFriendVisitCard({data,runtime=friendVisitLocal}:{data:Majo
   const pages:FriendTextPage[]=quiet?[waiting?waitingPage:quietPage]:[invitePage,choicePage,{body:summaryCopy,hint:true},
     ...intro.map(body=>({body,hint:true})),...(conversation?.choices.flatMap(c=>c.feedback.map(body=>({body,hint:true})))??[])];
   return <View style={s.root}>
-    {/* Lift the room's existing view, without stretching its artwork, so the
-        chairs and table remain above the welcome/quiet card. */}
-    <Image source={BURROW_BACKGROUNDS.friendsRoom} contentFit="cover" style={[StyleSheet.absoluteFillObject,{transform:[{translateY:-screenHeight*.12}]}]}/>
+    <Image source={BURROW_BACKGROUNDS.friendsRoom} contentFit="cover" contentPosition="top"
+      pointerEvents="none" transition={0} style={StyleSheet.absoluteFillObject}/>
     <View style={[s.content,{paddingTop:insets.top+42,paddingBottom:insets.bottom+16}]}>
       <AdventureEncounterLayout friendName={friend?.name} answered={answered||waiting} visitMode={visitMode} pages={pages}>
         <AdventureStageTransition compact stageKey={stage}>
@@ -109,5 +106,5 @@ export function CoupleFriendVisitCard({data,runtime=friendVisitLocal}:{data:Majo
 const s=StyleSheet.create({
   root:{flex:1,backgroundColor:'#854222'},content:{flex:1},
   header:{position:'absolute',left:16,right:16,flexDirection:'row',alignItems:'center',gap:12,height:44},
-  headerTitle:{flex:1,fontSize:23,lineHeight:30,fontWeight:'800',color:'#FFF9EF'},
+  headerTitle:{flex:1,color:'#FFF9EF',textShadowColor:'#57220FC0',textShadowOffset:{width:0,height:1},textShadowRadius:3},
 });

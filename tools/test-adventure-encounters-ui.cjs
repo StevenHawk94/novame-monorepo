@@ -5,12 +5,17 @@ const jsx=(type,props)=>({type,props});
 const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'?typeof tree.type==='function'?nodes(tree.type(tree.props)):((tree.type==='Modal'||tree.type==='RewardPopup')&&!tree.props.visible?[]:[tree,...nodes(tree.props?.children)]):[];
 const native={Pressable:'Button',Text:'Text',View:'View',Modal:'Modal',ScrollView:'Scroll',FlatList:'List',StyleSheet:{create:x=>x},useWindowDimensions:()=>({width:390,height:844})};
 const content=fs.readdirSync('apps/api/src/data/adventure-friends').map(file=>JSON.parse(fs.readFileSync('apps/api/src/data/adventure-friends/'+file)));
-test('v8 contains 15 dual-art friends, 450 unique dialogues and 483 byte-matched remote-only rewards',()=>{
-  assert.equal(content.length,15);assert.equal(content.flatMap(x=>x.dialogues).length,450);
+test('V4 contains 15 dual-art friends, 480 unique dialogues and 480 byte-matched remote-only rewards',()=>{
+  assert.equal(content.length,15);assert.equal(content.flatMap(x=>x.dialogues).length,480);
   const dialogues=content.flatMap(x=>x.dialogues),gifts=content.flatMap(x=>x.gifts);
-  assert.equal(new Set(dialogues.map(x=>x.id)).size,450);assert.equal(gifts.length,483);assert.equal(new Set(gifts.map(x=>x.id)).size,483);
+  assert.equal(new Set(dialogues.map(x=>x.id)).size,480);assert.equal(gifts.length,480);assert.equal(new Set(gifts.map(x=>x.id)).size,480);
   for(const c of content) {assert.equal(c.art.length,2);for(const file of c.art)assert.ok(fs.existsSync('apps/mobile/assets/burrow-webp/adventure-page/'+file));
-    assert.equal(c.dialogues.filter(x=>x.phase==='Intro').length,10);assert.equal(c.dialogues.filter(x=>x.phase==='Pool').length,20);}
+    assert.equal(c.dialogues.filter(x=>x.phase==='Intro').length,10);assert.equal(c.dialogues.filter(x=>x.phase==='Pool').length,22);
+    assert.equal(c.gifts.length,32);
+    for(const d of c.dialogues){
+      assert.ok(d.question);assert.equal(d.choices.length,d.phase==='Intro'?3:2);
+      assert.equal(c.gifts.find(g=>g.id===d.giftId)?.dialogueId,d.id);
+    }}
   const crypto=require('node:crypto');for(const g of gifts)assert.equal(crypto.createHash('sha256').update(fs.readFileSync('apps/mobile/assets/burrow-webp/Gift Collection Webp/'+g.file)).digest('hex'),g.sha256);
   assert.equal(fs.readFileSync('apps/mobile/src/lib/burrow-art-assets.ts','utf8').includes('require("../../assets/burrow-webp/Gift Collection Webp'),false);
 });
@@ -100,4 +105,51 @@ test('gift collection opens the 15-category grid; unknown categories never downl
   assert.equal(tree.filter(n=>n.type==='Button'&&n.props.accessibilityLabel==='Back to Home').length,1);
   assert.equal(tree.filter(n=>n.type==='Button'&&n.props.accessibilityLabel==='How to collect gifts').length,1);
   h.unmount();
+});
+
+test('each V4 choice follows its own reply to the gift without changing the measured stage',()=>{
+  let h,calls,branches=0;
+  const react=new Proxy({},{get:(_,key)=>h.react[key]});
+  const {AdventureEncounterCard}=load('apps/mobile/src/components/burrow/adventure-encounter-card.tsx',{
+    react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':native,
+    'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
+    '@/lib/adventure-friend-presentation':load('apps/mobile/src/lib/adventure-friend-presentation.ts'),
+    '@/lib/app-major-update-api':{},'@/lib/burrow-store':{},
+    '@/lib/adventure-delivery':{readAdventureDelivery:()=>undefined,queueAdventureDelivery:(_,intent)=>calls.push(intent)},
+    './adventure-encounter-layout':{AdventureEncounterLayout:'Stage'},
+    './adventure-stage-transition':{AdventureStageTransition:'Transition'},
+    './adventure-reward-screen':{AdventureRewardScreen:'Reward'},
+    './friend-dialogue':{FriendDialogue:'Dialogue'},'./friend-text-panel':{FriendTextPanel:'Panel'},
+  });
+  const profiles=require('../apps/mobile/src/lib/adventure-friend-welcome.json');
+  for(const f of content)for(const dialogue of f.dialogues)for(const [index,c] of dialogue.choices.entries()){
+    h=hooks();calls=[];
+    const metadata={encounterV2:true,dialogue,friendSnapshot:{stable_id:f.id,name:profiles[f.name].artName,metadata:{adventureName:f.name}},
+      giftSnapshot:{stable_id:dialogue.giftId}};
+    const data={activeAdventure:{id:dialogue.id},adventureResult:{metadata,friend_id:f.id}};
+    const render=()=>h.render(()=>AdventureEncounterCard({data,onComplete(){}}));
+    let signature;
+    function stage(answered){
+      const screen=render().props.children.props;
+      assert.equal(screen.friendName,f.name);
+      assert.equal(screen.answered,answered);
+      const key=JSON.stringify([screen.heading,screen.pages]);
+      signature??=key;
+      assert.equal(key,signature,dialogue.id);
+      return screen.children.props.children.props;
+    }
+    stage(false).onAction();
+    for(const text of [dialogue.scene,...dialogue.lines].filter(Boolean)){
+      const page=stage(false);assert.equal(page.children,text);page.onPress();
+    }
+    const choice=stage(false);assert.equal(choice.page.body,dialogue.question);
+    assert.equal(choice.page.options[index],c.label);choice.onChoice(index);
+    assert.equal(calls.at(-1).choiceId,c.id);
+    for(const text of [...c.reaction,dialogue.outro].filter(Boolean)){
+      const page=stage(true);assert.equal(page.children,text);page.onPress();
+    }
+    assert.equal(render().props.children.props.item.stable_id,dialogue.giftId);
+    h.unmount();branches++;
+  }
+  assert.equal(branches,1110);
 });

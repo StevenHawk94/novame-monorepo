@@ -9,7 +9,7 @@ const decoded = new Map<string, ImageRef>();
 let warmup: Promise<void> = Promise.resolve();
 /** Small bounded native decode; never a fetch, and never required to open the page. */
 export function warmTapDayIcons(ids: readonly string[]) {
-  if (Platform.OS !== 'ios') return Promise.resolve();
+  if (Platform.OS !== 'ios' && Platform.OS !== 'android') return Promise.resolve();
   warmup = warmup.then(async () => {
     const pending = [...new Set(ids)].filter(id => TAP_DAY_IMAGES[id] && !decoded.has(id));
     for (let i = 0; i < pending.length; i += 6) await Promise.all(pending.slice(i, i + 6).map(async id => {

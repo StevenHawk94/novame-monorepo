@@ -45,7 +45,16 @@ test('one visual-only UI clock stops on background, blur, reduced motion and unm
    useFrameCallback:fn=>{tick=fn;return ticker;},useAnimatedProps:fn=>fn(),cancelAnimation(){},withTiming:x=>x,Easing:{linear:x=>x}},
   'react-native-svg':{G:'G',Path:'Path'},'@/lib/affection-touch-art':art,
  });
- const render=()=>h.render(()=>module.SpiceFire({taps:3}));const tree=render();assert.equal(tree.props.children[0].length,3);assert.equal(active,true);
+ const render=(taps=10)=>h.render(()=>module.SpiceFire({taps}));
+ for(let tap=0;tap<10;tap++){
+  const [fire,red,pink]=render(tap).props.children;
+  assert.equal(fire,false);assert.equal(active,false);assert.equal(shared[0].value,0);
+  assert.equal(red.props.fill,'#f3212e');assert.equal(pink.props.fill,'#ff8cb8');
+  assert.equal(pink.props.opacity,1-tap/10);
+ }
+ const tree=render();assert.equal(tree.props.children[0].length,3);assert.equal(active,true);
+ assert.equal(tree.props.children[2],false);
+ assert.equal(tree.props.children[1].props.fill,'#f3212e');
  assert.equal(tree.props.transform,'translate(32.24 -6.2) scale(.32)');
  assert.equal(module.KissLips().props.transform,'translate(37.5 5) scale(.75)');
  assert.equal(tree.props.matrix,undefined,'static G must use the public transform prop, not imperative-only native matrix');

@@ -1,7 +1,7 @@
 {
   "code": "BC",
   "id": "adventure_friend_bc",
-  "name": "Biscuit",
+  "name": "Miss Groundhog",
   "gender": "she",
   "species": "Groundhog",
   "partner": "Pip (he)",
@@ -20,38 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "A groundhog looks up from a tiny clock, then at you.",
+      "scene": "Miss Groundhog wakes up mid-wave as a red alarm clock rings.",
       "lines": [
-        "Oh, hello. Sorry, I was checking the time. It's mid-afternoon here. It's the middle of the night somewhere else.",
-        "I check a lot. It's a habit."
+        "I’m Miss Groundhog. I fix clocks.",
+        "I have 37 clocks and still oversleep."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Where's 'somewhere else'?",
+          "label": "You slept through all 37?",
           "reaction": [
-            "Oh, far. Past the river, over the mountains, in a whole other burrow.",
-            "I'm Biscuit, by the way. I know the exact distance, if you ever want it."
+            "I dreamed I was conducting an orchestra. That red one had a solo."
           ]
         },
         {
           "id": "b",
-          "label": "That's a lot of clocks.",
+          "label": "Make it 38.",
           "reaction": [
-            "I have three on my wall.",
-            "One for here, one for there, and one for 'when we can talk.' The third is the most important."
+            "I’m going the other way. Take the red one. Thirty-six. Progress."
           ]
         },
         {
           "id": "c",
-          "label": "Nice to meet you, Biscuit.",
+          "label": "Copy her little paw wave.",
           "reaction": [
-            "Nice to meet you too. You have a kind face. I'm usually good at telling.",
-            "It's one of my small talents."
+            "Oh, was I conducting again? Excuse me. The bells came in early."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_97"
     },
     {
       "id": "BC-02",
@@ -62,36 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I keep a little jar of notes.",
-        "Little things I want to tell someone, but can't yet. Like 'the sunset was orange today.'"
+        "My partner lives six hours ahead. I put two clocks over my bench so I can see what time it is for him.",
+        "Then winter happened."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Who do you tell them to?",
+          "label": "You hibernated?",
           "reaction": [
-            "Someone who's far away. I save them up and read them out loud later.",
-            "It's slower than texting, but it feels like carrying water in cupped paws."
+            "I prefer “extended lunch break.” It ran into February."
           ]
         },
         {
           "id": "b",
-          "label": "Orange sunset? Tell me.",
+          "label": "Did he try to wake you?",
           "reaction": [
-            "It was like someone spilled marmalade across the sky. I'd like someone to see it.",
-            "Now you have, in a way. Thank you."
+            "He called. Apparently I answered, said “April,” and hung up."
           ]
         },
         {
           "id": "c",
-          "label": "That's a lovely habit.",
+          "label": "What time is it there?",
           "reaction": [
-            "Thank you. It's a bit sentimental, I know.",
-            "But it makes the quiet hours feel less empty. Each note is a little lantern."
+            "Nearly midnight. He’ll say he’s wide awake and yawn on the word “wide.”"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_98"
     },
     {
       "id": "BC-03",
@@ -102,36 +100,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "My partner's name is Pip. He lives in the burrow over the mountain.",
-        "It's a six-hour time difference. When I wake up, he's about to sleep. We've learned to love the overlap."
+        "My partner sent me a voice note. Forty-two seconds of him making toast.",
+        "I’ve listened to it more than the one where he sings."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "How long have you been apart?",
+          "label": "How good is the singing?",
           "reaction": [
-            "Eight months. Two more to go before the next visit.",
-            "I've marked it on my wall with a very bright star."
+            "The toaster has better pitch."
           ]
         },
         {
           "id": "b",
-          "label": "What's the overlap like?",
+          "label": "I get it.",
           "reaction": [
-            "Short, warm, a little sleepy. We have about an hour where both of us are awake.",
-            "I save my best stories for it. Pip saves his best yawns."
+            "It’s like being in his kitchen. I know exactly when the butter comes out."
           ]
         },
         {
           "id": "c",
-          "label": "Pip sounds special.",
+          "label": "What kind of toast?",
           "reaction": [
-            "Pip's the kind of person who sends a goodnight message with a tiny drawing.",
-            "Every single day. I have eight months of drawings. They're all on my wall."
+            "Cinnamon. I can tell from the little shake at second thirty."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_99"
     },
     {
       "id": "BC-04",
@@ -142,36 +139,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Pip sent me a photo of his window today.",
-        "It was just the view. Nothing special. A tree and some fog. I stared at it for ten minutes."
+        "My partner and I tried a breakfast date on video. I had runny eggs. He had spaghetti.",
+        "Time zones are an insult to brunch."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Why did it matter?",
+          "label": "Swap meals next time.",
           "reaction": [
-            "Because it was his morning. A small piece of his day I wasn't in.",
-            "And now I was, for a minute. It's like a postcard from a quiet world."
+            "Pasta at eight in the morning? Scheduling it now."
           ]
         },
         {
           "id": "b",
-          "label": "That's sweet.",
+          "label": "Were you both on time?",
           "reaction": [
-            "It's the little things that carry the weight. A window, a tree, a bit of fog.",
-            "I put the photo on my wall right next to the clocks."
+            "Right on time. My eggs were the only things running."
           ]
         },
         {
           "id": "c",
-          "label": "Did you send one back?",
+          "label": "At least you ate together.",
           "reaction": [
-            "Yes. I sent my window.",
-            "Pip said 'your tree looks lonely.' I said 'it misses your tree.' We both got a bit teary at the same time."
+            "Yes. I left the call on while we did our dishes. Best part."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_100"
     },
     {
       "id": "BC-05",
@@ -182,37 +178,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Okay, can I ask you something?",
-        "When you and your partner are apart, even for a day, how do you stay close? What works for you?",
-        "I'm collecting little ideas. I have a notebook for it."
+        "My partner’s coming to visit! His train arrives at 6:12.",
+        "The walk to the station takes nine minutes. I’ve allowed forty."
       ],
+      "question": "What am I forgetting?",
       "choices": [
         {
           "id": "a",
-          "label": "We send small messages throughout the day.",
+          "label": "Time for a welcome sign.",
           "reaction": [
-            "Small messages. Not big speeches. Just tiny pings. 'Thinking of you' in three words.",
-            "I could do that. Pip would love it."
+            "Good catch. Block letters or wildly unprofessional hearts?"
           ]
         },
         {
           "id": "b",
-          "label": "We have a shared playlist.",
+          "label": "A backup alarm.",
           "reaction": [
-            "A playlist! That's lovely. Music is a good bridge. I'll make one with Pip.",
-            "We'll call it 'the overlap.' I already have a song in mind."
+            "I’ve booked a wake-up knock from Mr Mole. Very reliable walls."
           ]
         },
         {
           "id": "c",
-          "label": "Honestly, I miss them most at night.",
+          "label": "A minute to breathe.",
           "reaction": [
-            "Night's the hardest for me too. That's when the clocks get loud.",
-            "It helps to say it out loud to someone. Thank you for being honest."
+            "Right. Adding one now. I suppose I could start it early."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_101"
     },
     {
       "id": "BC-06",
@@ -223,38 +217,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "We tried to have a video call tonight.",
-        "The connection froze on Pip's face. Mid-laugh. Mouth open. I stared at it for a full minute.",
-        "Then I took a screenshot. It's my favorite photo now."
+        "I drew up a schedule for my partner’s visit.",
+        "He circled the blank part between lunch and the museum and wrote, “This bit.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's adorable.",
+          "label": "He wants a nap.",
           "reaction": [
-            "It's the best photo I own. Pip's mid-laugh, eyes squeezed, looking like a very happy fish.",
-            "I'd never trade it for a perfect one."
+            "Excellent taste. I have a professional background in naps."
           ]
         },
         {
           "id": "b",
-          "label": "A frozen face is hilarious.",
+          "label": "He wants time with you.",
           "reaction": [
-            "It's SO silly!",
-            "I sent Pip the screenshot and he said 'delete that.' I said 'never.' We argued for an hour.",
-            "A very happy hour."
+            "But I’m in every... Oh. Just us. No tickets."
           ]
         },
         {
           "id": "c",
-          "label": "Connection issues are the worst.",
+          "label": "Make the blank part bigger.",
           "reaction": [
-            "They are. But sometimes they give you a gift. A moment you didn't plan.",
-            "I'll take it. Pip's frozen laugh is my new favorite thing."
+            "I erased the museum. Look at all that lovely empty paper."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_102"
     },
     {
       "id": "BC-07",
@@ -263,39 +254,37 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Biscuit sits quietly with the three clocks, none of them ticking loudly.",
+      "scene": "Miss Groundhog has circled two times on a train schedule.",
       "lines": [
-        "Can I tell you something that isn't cheerful?",
-        "Sometimes I wonder if the distance is making us into letters instead of people.",
-        "What if we're better at missing each other than being together?"
+        "My partner’s train gets in at 6:12. At 6:14 there’s a train back.",
+        "I keep watching the clock, thinking about the day he leaves."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a real fear.",
+          "label": "Tell me about 6:13.",
           "reaction": [
-            "It is. Thank you for not trying to fix it.",
-            "Sometimes I just need someone to say 'yeah, that's real.' I feel less alone already."
+            "Oh. That’s the whole first hug. I hadn’t put that on the schedule."
           ]
         },
         {
           "id": "b",
-          "label": "You'll find out when you're together.",
+          "label": "I do that too.",
           "reaction": [
-            "That's true. Distance can fool you both ways.",
-            "Maybe the only way to know is to stand in the same room. Two more months."
+            "You miss your person before they even get there? It helps to know I’m not the only one."
           ]
         },
         {
           "id": "c",
-          "label": "Sit beside Biscuit.",
+          "label": "Fold the schedule in half.",
           "reaction": [
-            "...Thank you. It's quiet, but it's nice. A different kind of company.",
-            "I'll tell Pip about this later. About the quiet."
+            "Just the arrival showing. That’s better. I like the view from here."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_103"
     },
     {
       "id": "BC-08",
@@ -306,38 +295,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I told Pip about my worry. The letters one.",
-        "Pip said, 'I worry too. Every day.' He told me he's been practicing a surprise.",
-        "I wasn't supposed to say. Okay, I probably shouldn't have said that either."
+        "I told my partner I was already thinking about goodbye.",
+        "He sent me a picture of his suitcase. Empty except for one sock."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's exciting.",
+          "label": "One sock?",
           "reaction": [
-            "I'm trying not to guess. Pip's good at surprises.",
-            "Last time it was a handmade puzzle of our favorite photo.",
-            "It took me a week to finish."
+            "He said, “Can I at least finish packing before you send me home?”"
           ]
         },
         {
           "id": "b",
-          "label": "Pip sounds thoughtful.",
+          "label": "Did that help?",
           "reaction": [
-            "He really is. He doesn't say things loudly. He does them quietly, over time.",
-            "It's one of the reasons I love him."
+            "I laughed. Then I helped him find the other sock over video."
           ]
         },
         {
           "id": "c",
-          "label": "Your worry matters too.",
+          "label": "Check the front pocket.",
           "reaction": [
-            "Thank you. That means a lot. Saying it out loud helped.",
-            "The worry didn't vanish, but it's smaller. It fits in my pocket now."
+            "Exactly where it was. Have you packed with this man before?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_104"
     },
     {
       "id": "BC-09",
@@ -348,37 +334,35 @@
       "type": "Companion",
       "scene": null,
       "lines": [
-        "We counted down from ten together tonight.",
-        "Just 'ten, nine, eight...' Then we both said 'goodnight' at zero. It was so simple.",
-        "It felt like being in the same room. Like hearing someone breathe next to you."
+        "Will you wait here with me? My partner’s train is two minutes late.",
+        "I’ve checked my watch twelve times. I’d like to try looking up."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That sounds so intimate.",
+          "label": "Describe the station.",
           "reaction": [
-            "It was. A small ritual can carry a lot of love.",
-            "I think I'll do it every night. Even if one of us falls asleep before zero."
+            "Green benches. A kid with a balloon. A very excited little groundhog in the window reflection."
           ]
         },
         {
           "id": "b",
-          "label": "Did you sleep well?",
+          "label": "Point down the track.",
           "reaction": [
-            "Better than I have in weeks. I dreamed about the border between two time zones.",
-            "A quiet line where both our clocks said midnight."
+            "There! That’s his train. Oh, my hat’s on backward."
           ]
         },
         {
           "id": "c",
-          "label": "Smile and listen.",
+          "label": "Hold out your hand.",
           "reaction": [
-            "Thank you for just listening. It's a bit like what Pip does.",
-            "No big words, just someone nearby. I think that's the best kind of company."
+            "Thank you. That gives my watch hand a much better job."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_105"
     },
     {
       "id": "BC-10",
@@ -389,38 +373,36 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Ten visits. I kept count. I'm a time-keeping sort of groundhog.",
-        "Pip's coming to visit next month. A whole week. I've been cleaning the burrow since sunrise.",
-        "I'm nervous and excited and I can't tell which is bigger.",
-        "And you? How are you and your partner? Honestly."
+        "My partner asked how long our first hug lasted.",
+        "I could see the heart-shaped clock right over his shoulder.",
+        "I forgot to look."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "Best time you ever lost.",
           "reaction": [
-            "Learning is good. That's the right word. Come by when Pip's here. I'll make something warm.",
-            "You'll love Pip. Everyone does."
+            "I’d lose it again. Every second."
           ]
         },
         {
           "id": "b",
-          "label": "I miss them sometimes, even when we're close.",
+          "label": "Not even a guess?",
           "reaction": [
-            "That's a real thing. Missing can happen in the same room. We talk about it.",
-            "It's okay. I'm glad you said it out loud."
+            "Long enough for the doors to close on his suitcase. That’s my official estimate."
           ]
         },
         {
           "id": "c",
-          "label": "You make me want to say it more often.",
+          "label": "Open your arms.",
           "reaction": [
-            "That's the best thing anyone's said all week.",
-            "Okay, I'm going to add it to the jar of notes. It deserves its own lantern."
+            "All right. You get one too. Hold this clock behind my back. No peeking."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_106"
     },
     {
       "id": "BC-P01",
@@ -431,28 +413,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Pip's changing jobs. Different shift. Now it's nights.",
-        "I'm trying to be cheerful about it. I'm reorganizing my clocks."
+        "I repaired a cuckoo clock with stage fright.",
+        "The bird came out only after I turned around."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a big shift.",
+          "label": "Give it some privacy.",
           "reaction": [
-            "It is! We'll need a new overlap. I've already started drawing a chart.",
-            "I'm calling it 'The Great Reshuffle.' Pip says it's too dramatic. It's perfect."
+            "I’ve turned the mirror to the wall. Full performance at noon."
           ]
         },
         {
           "id": "b",
-          "label": "How do you feel?",
+          "label": "Try a little applause.",
           "reaction": [
-            "Honestly? A little wobbly. But also hopeful.",
-            "When something changes, you learn something new about how you love."
+            "Two chirps! We’re booking a matinee."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_107"
     },
     {
       "id": "BC-P02",
@@ -463,29 +445,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I mailed Pip a box of fall leaves. It took four days.",
-        "I included a note: 'Open when the weather feels lonely.' He texted 'it's raining here, I'm opening it now.'"
+        "A customer asked me to make his clock run five minutes fast.",
+        "He was twenty minutes late picking it up."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Perfect timing.",
+          "label": "Make it twenty.",
           "reaction": [
-            "It was! The mail knew. Pip sent a photo of the leaves on his desk.",
-            "I could almost smell the maple.",
-            "It felt like a hug that took four days to arrive."
+            "I’d have to keep adjusting it. He’s getting worse."
           ]
         },
         {
           "id": "b",
-          "label": "That's so thoughtful.",
+          "label": "Did he apologize?",
           "reaction": [
-            "It's easy to be thoughtful when you miss someone. The hard part is waiting.",
-            "But waiting makes the box more precious."
+            "He said he lost track of time. In a clock shop."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_108"
     },
     {
       "id": "BC-P03",
@@ -496,28 +477,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We watched the same movie at the same time, on different screens.",
-        "Pip kept pausing to say 'wait, this part!' I could hear him eating. It was almost like sitting together."
+        "I polished my watch so well I saw my own reflection, jumped, and nearly predicted six more weeks of winter."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That sounds cozy.",
+          "label": "Wrong shadow!",
           "reaction": [
-            "It really was. I made popcorn, and Pip made a bad copy of my popcorn.",
-            "We rated them. They lost. Gloriously."
+            "Exactly. Imagine the paperwork."
           ]
         },
         {
           "id": "b",
-          "label": "Did you laugh at the same parts?",
+          "label": "How’s spring looking?",
           "reaction": [
-            "Exactly the same parts. We both cried at the dog.",
-            "Pip said 'it's just a dog.' Then he said 'it's NOT just a dog.' A beautiful moment."
+            "Promising. A crocus just filed an appearance."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_109"
     },
     {
       "id": "BC-P04",
@@ -528,28 +508,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "There's a tiny storm on Pip's side. He said it's loud. I could hear it through the phone.",
-        "I stayed on the line until it passed. I didn't say anything. Just listened."
+        "I’ve got a new apprentice. Very punctual.",
+        "Arrives on the hour, leaves on the hour, lives inside a clock."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's love.",
+          "label": "Does he say much?",
           "reaction": [
-            "I think it is. Quiet presence. You don't have to fix the weather.",
-            "You just stay on the line while it happens. I'd do it forever."
+            "One word. Twice. Very clear diction."
           ]
         },
         {
           "id": "b",
-          "label": "Did Pip feel better?",
+          "label": "How’s the pay?",
           "reaction": [
-            "He said 'thanks for not hanging up.' It was the best thing I've heard in weeks.",
-            "I put it in the jar of notes."
+            "Room and board, plus Sundays off if I forget to wind him."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_110"
     },
     {
       "id": "BC-P05",
@@ -560,29 +540,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I woke up at 3 AM for a call and forgot why.",
-        "Then I saw Pip's face on the screen, half asleep, and remembered everything. I'd wake up for that any time."
+        "My partner mailed me a postcard.",
+        "He drew two little clock faces with the hands pointing toward each other."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That sounds worth it.",
+          "label": "That’s so romantic.",
           "reaction": [
-            "It's the best kind of tired. The kind that's full instead of empty.",
-            "I fell asleep at 4 with the phone on my chest. Pip said I snored.",
-            "I did not."
+            "It’s also wildly inaccurate. I framed it."
           ]
         },
         {
           "id": "b",
-          "label": "Do you get enough sleep?",
+          "label": "What did you send back?",
           "reaction": [
-            "Not really! But I'm learning to nap like a pro. A groundhog has to be flexible.",
-            "Two naps, a long yawn, and a lot of tea."
+            "A timetable with every possible weekend circled."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_111"
     },
     {
       "id": "BC-P06",
@@ -593,28 +572,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I found a word in a book. 'Hiraeth.' It means missing a home you can't return to.",
-        "I told Pip. He said 'you're my home.' I had to sit down on the floor."
+        "I set aside ten minutes to organize my spare gears.",
+        "Three hours later they’re arranged by size, age, and personality."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's beautiful.",
+          "label": "Personality?",
           "reaction": [
-            "I know. I stayed on the floor for ten minutes. The clocks kept ticking.",
-            "I'm not sure time was moving. I think it was just me and the word."
+            "That one’s stubborn. We’ve had words."
           ]
         },
         {
           "id": "b",
-          "label": "You had to sit down?",
+          "label": "Worth it?",
           "reaction": [
-            "My knees gave out! Emotionally. It's a real thing.",
-            "Pip laughed and said 'are you okay?' I said 'no, in the best way.'"
+            "Ask me the next time I need a moody little gear."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_112"
     },
     {
       "id": "BC-P07",
@@ -625,28 +604,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We're planning the visit. Pip's coming in thirty-one days. I made a countdown on the wall.",
-        "It's got stickers. I'm not ashamed."
+        "A child brought in a broken toy watch. I asked what time it should say. “Recess.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Stickers are essential.",
+          "label": "Can you fix that?",
           "reaction": [
-            "Right? Each day I peel one off. It's a small ritual.",
-            "Like unwrapping a gift in tiny pieces. Day twelve has a tiny carrot on it."
+            "I painted a tiny swing where the twelve goes."
           ]
         },
         {
           "id": "b",
-          "label": "Thirty-one days? So close.",
+          "label": "What time’s recess?",
           "reaction": [
-            "So close and so far. A month feels like both a blink and an ocean.",
-            "I'm trying to enjoy the middle part. The waiting part."
+            "According to my client, immediately."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_113"
     },
     {
       "id": "BC-P08",
@@ -657,29 +635,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Pip called me just to say 'I'm having a good day.'",
-        "No reason. No news. Just that. I think it was the best call we've had."
+        "I made a clock shaped like an acorn. Miss Squirrel buried it before the glue dried."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so sweet.",
+          "label": "Can you find it?",
           "reaction": [
-            "It was! Not every call has to solve something.",
-            "Sometimes it's just a little 'I'm okay' sent across the miles.",
-            "I could feel it in my chest."
+            "I’ve narrowed it down to the ticking tree."
           ]
         },
         {
           "id": "b",
-          "label": "A call for no reason?",
+          "label": "Free alarm for spring.",
           "reaction": [
-            "The best kind. A reasonless call is love with its coat off.",
-            "We stayed on the line for an hour. We talked about socks."
+            "Quite. We’ll know when the ground starts chiming."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_114"
     },
     {
       "id": "BC-P09",
@@ -690,29 +666,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I still have the frozen-face screenshot. I made it my phone's lock screen.",
-        "Pip's mid-laugh, forever. I smile every time I check the time."
+        "I built a rocket clock for the bedside table. Every morning it counts down from ten.",
+        "Guess what I do at zero."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's adorable.",
+          "label": "Blast off?",
           "reaction": [
-            "It is! And I check the time a lot, as you know.",
-            "So I smile a lot. It's a good trade.",
-            "Pip pretends to be annoyed but secretly loves it."
+            "Straight into my pillow. I’m retiring from space travel."
           ]
         },
         {
           "id": "b",
-          "label": "Does Pip know?",
+          "label": "Five more minutes?",
           "reaction": [
-            "He knows. He called it 'a crime.' Then he made one of me, caught mid-sneeze.",
-            "We're in an arms race of unflattering love."
+            "Nine, actually. I’m very precise about these things."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_115"
     },
     {
       "id": "BC-P10",
@@ -723,28 +698,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The jar of notes is full. I need a bigger jar.",
-        "I'm going to read them all to Pip when he visits. One a night. It'll take a month."
+        "My partner sent me an audio clip of his morning. A click, a pause, and a very loud crunch."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Better get a big jar.",
+          "label": "Is he making toast?",
           "reaction": [
-            "I found one at the market. It's shaped like a pear. Pip will love it.",
-            "Or find it ridiculous. Both are good outcomes."
+            "Correct. This episode features a bagel."
           ]
         },
         {
           "id": "b",
-          "label": "That sounds romantic.",
+          "label": "Did he forget to talk?",
           "reaction": [
-            "I hope so. Some notes are silly, some are sad.",
-            "But all of them say 'I thought of you.' That's the whole point."
+            "He wrote, “Thought you’d like breakfast.” He knows me."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_116"
     },
     {
       "id": "BC-P11",
@@ -755,28 +729,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember the three clocks? I got a fourth.",
-        "It's set to Pip's time, but it runs backwards. It's a joke. I don't know why I bought it."
+        "I found the schedule I made for my partner’s visit. A whole afternoon, blank except for one tiny coffee stain."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "A backwards clock?",
+          "label": "A perfect itinerary.",
           "reaction": [
-            "It runs the wrong way. Pip says it fits.",
-            "'We're a little backwards sometimes, but we get there.' I put it by the door."
+            "We spent two hours watching pigeons argue. No reservations required."
           ]
         },
         {
           "id": "b",
-          "label": "Four clocks is a lot.",
+          "label": "Save it.",
           "reaction": [
-            "It is! The walls are getting crowded. But each clock holds a different kind of waiting.",
-            "I'm running out of wall, not out of love."
+            "It’s in the drawer marked “Time well spent.”"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_117"
     },
     {
       "id": "BC-P12",
@@ -787,28 +760,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The ten-count at bedtime. We still do it, every night.",
-        "Even when we're tired. Even when we're cranky. 'Ten, nine, eight...' It's the most reliable thing in my life."
+        "I tried to time another hug. My partner quietly turned my watch around on my wrist."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's lovely.",
+          "label": "Smart move.",
           "reaction": [
-            "I think so too. Some nights we say it in whispers.",
-            "Some nights we say it laughing. The number's always the same, but the feeling changes."
+            "He even did up the clasp. Very thorough."
           ]
         },
         {
           "id": "b",
-          "label": "Even on grumpy nights?",
+          "label": "How long did it last?",
           "reaction": [
-            "Especially on grumpy nights. It's hard to stay mad when you're counting down together.",
-            "By 'three,' someone's already giggling."
+            "Somewhere between one song and cold tea. Acceptable precision."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_118"
     },
     {
       "id": "BC-P13",
@@ -819,27 +791,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: Distance doesn't test love. It just shows you how much you've learned to pay attention."
+        "Arriving exactly on time is more impressive than arriving early."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a good way to put it.",
+          "label": "Early is polite.",
           "reaction": [
-            "Thanks. I think distance makes you listen harder.",
-            "When all you have is a voice, you hear everything in it. Every pause, every breath."
+            "Unless I’m still in my slippers. Then it’s a crisis."
           ]
         },
         {
           "id": "b",
-          "label": "It tests it a bit.",
+          "label": "What about fashionably late?",
           "reaction": [
-            "Fair. It does. Some days it tests me a lot.",
-            "But I think attention is the thing that holds. Attention and a good clock."
+            "Miss Fox has already made that argument. At length. After arriving late."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_119"
     },
     {
       "id": "BC-P14",
@@ -850,28 +822,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: A good goodnight is better than a grand gesture."
+        "A nap should be a calendar event."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I'd agree.",
+          "label": "Send me an invite.",
           "reaction": [
-            "It's the daily proof. A grand gesture is a firework.",
-            "A good goodnight is a lantern that stays lit.",
-            "I need both, but I need the lantern more."
+            "Two o’clock. Attendance horizontal. Cameras off."
           ]
         },
         {
           "id": "b",
-          "label": "Grand gestures are fun too.",
+          "label": "Sounds too formal.",
           "reaction": [
-            "They are! I'll take a bouquet any day.",
-            "But I'd still choose a soft 'goodnight' on a rainy Tuesday. That's where the love lives."
+            "Fine. Drop in whenever. Quietly."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_120"
     },
     {
       "id": "BC-P15",
@@ -882,27 +853,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: Time zones are just love's way of making you value the overlap."
+        "I like a clock that ticks. A silent clock makes me suspicious."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's lovely.",
+          "label": "I need silence.",
           "reaction": [
-            "I made that up during a very sleepy afternoon. It stuck.",
-            "The overlap is where we shine. It's short, so we don't waste it."
+            "I’ll put felt under the loud one. See if that helps."
           ]
         },
         {
           "id": "b",
-          "label": "Love's love, overlap or not.",
+          "label": "Ticking calms me down.",
           "reaction": [
-            "True. Love's love. But overlap is the cozy bit.",
-            "If I could bottle one hour, it would be the one where we're both awake and a little silly."
+            "Steady as a little heartbeat. Exactly."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_121"
     },
     {
       "id": "BC-P16",
@@ -913,29 +884,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "I'm trying to learn something new. How do you comfort your partner when they're having a hard day?",
-        "Not fix. Comfort."
+        "Do you and your person have a regular time to call?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I just sit with them.",
+          "label": "Same time every day.",
           "reaction": [
-            "Sitting with them. I'm learning that.",
-            "Pip's far, so I have to do it through a screen.",
-            "I stay on the line and don't talk. It works better than I expected."
+            "I love knowing exactly when I get to hear that first hello."
           ]
         },
         {
           "id": "b",
-          "label": "I bring them something small.",
+          "label": "Whenever we can.",
           "reaction": [
-            "A small thing. Tea, a snack, a blanket. I wish I could do that.",
-            "Maybe I'll mail a tea bag next. A tiny comfort in an envelope."
+            "A lovely surprise tucked into an ordinary hour."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_122"
     },
     {
       "id": "BC-P17",
@@ -946,28 +915,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Do you and your partner ever run out of things to say?",
-        "Pip and I have days where we just sit on a call in silence."
+        "Who says “five more minutes” more often when the alarm goes off, you or your partner?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Yeah, and it's nice.",
+          "label": "Me.",
           "reaction": [
-            "It is. Silence is a good sign, I think.",
-            "When you can be quiet together, you've built a home inside the call."
+            "Do you mean five or the full groundhog five?"
           ]
         },
         {
           "id": "b",
-          "label": "Not really, we talk a lot.",
+          "label": "They do.",
           "reaction": [
-            "That's lovely. Chatty love is warm. We're the quiet kind, mostly.",
-            "But I'm glad both kinds exist. They all count."
+            "I hope you’ve got a book. Could be a while."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_123"
     },
     {
       "id": "BC-P18",
@@ -978,29 +946,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's a small thing your partner does that makes you feel seen?",
-        "I keep a list. It helps on lonely days."
+        "If you and your partner had an extra hour together, where would it go?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They remember what I like.",
+          "label": "Straight back to bed.",
           "reaction": [
-            "Remembering. That's a big one. Pip remembers I like pears.",
-            "Every time he sees a pear, he sends a picture.",
-            "I've got a whole album of pears."
+            "An excellent investment. No alarm necessary."
           ]
         },
         {
           "id": "b",
-          "label": "They notice when I'm off.",
+          "label": "A long walk.",
           "reaction": [
-            "Noticing is magic. Pip can tell from the tone of my 'hello.' Distance hasn't dulled it.",
-            "If anything, it's sharper."
+            "Leave the watch here. I’ll keep an eye on it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_124"
     },
     {
       "id": "BC-P19",
@@ -1009,31 +975,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Biscuit hands you a small envelope with a faint smile.",
+      "scene": "Sunlight floods the burrow. On the wall, Miss Groundhog’s shadow stretches and yawns.",
       "lines": [
-        "This is for you. A note from the jar. One of the good ones.",
-        "It says: 'Somebody out there is glad you exist.' I thought you might need it today."
+        "For the record, I woke up before my shadow."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Open the note.",
+          "label": "Your shadow’s still sleepy.",
           "reaction": [
-            "I wrote it a while ago for no one in particular.",
-            "Today it felt like it was for you. That's what notes do.",
-            "They wait for the right person."
+            "It has a separate contract. Starts in March."
           ]
         },
         {
           "id": "b",
-          "label": "Thank you, Biscuit.",
+          "label": "Ask about spring.",
           "reaction": [
-            "You're very welcome. It's just a small thing. But small things are the ones that stay.",
-            "Keep it somewhere you'll find it by accident."
+            "It’s pointing at the flowers. That’s as official as we get."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_125"
     },
     {
       "id": "BC-P20",
@@ -1042,30 +1006,91 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Biscuit leads you to a hilltop. The sky is turning orange.",
+      "scene": "Every pendulum in the shop stops at once. Miss Groundhog looks up from her watch.",
       "lines": [
-        "This is where I come to feel closer to Pip.",
-        "If I look in that direction, past the mountain, I like to imagine he's looking back."
+        "Do you hear that? Nothing."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I bet they are.",
+          "label": "Is time frozen?",
           "reaction": [
-            "I bet so too. The sky is the same sky, just wearing a different hour.",
-            "Sunset here is almost lunch there. Funny, isn't it?"
+            "No. Your nose just twitched. Oh, thank goodness."
           ]
         },
         {
           "id": "b",
-          "label": "Sit and watch the sunset.",
+          "label": "Enjoy the quiet.",
           "reaction": [
-            "Thank you for sitting with me. It's nicer with company.",
-            "I think Pip would have liked you. He will like you. I'll make sure of it."
+            "For once, I think I will. Repairs can wait a minute."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_126"
+    },
+    {
+      "id": "BC-P21",
+      "friendId": "adventure_friend_bc",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "I wore my top hat to bed to save time this morning. I have some results to report."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "How much did you save?",
+          "reaction": [
+            "Four seconds, minus twenty minutes reshaping the brim."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "How’s the pillow?",
+          "reaction": [
+            "Impressed. Quite literally."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_127"
+    },
+    {
+      "id": "BC-P22",
+      "friendId": "adventure_friend_bc",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "What’s the hardest part of a long goodbye for you?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "The last hug.",
+          "reaction": [
+            "It’s always the one you thought was the second-to-last."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "The walk back alone.",
+          "reaction": [
+            "I call my partner for that bit. We walk in opposite directions together."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_128"
     }
   ],
   "gifts": [
@@ -1073,417 +1098,706 @@
       "id": "adventure_gift_97",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G01",
-      "name": "Alarm Clock",
+      "name": "Alarm",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 97,
-      "file": "Clocks/Alarm Clock.webp",
-      "key": "burrow/adventure-gifts/v1/97-7026bdb94d4d466c.webp",
-      "sha256": "7026bdb94d4d466c1956d85baaebe32eb1c704bfe1cf88ebab9cc9e079a372de",
-      "bytes": 38280
+      "file": "14-Clocks/12-01-Alarm.webp",
+      "key": "burrow/adventure-gifts/v1/97-202461e0387e4614.webp",
+      "sha256": "202461e0387e4614a1de0bc7b8fb75c3d78c873365c247f3a1e9b24534063e7e",
+      "bytes": 17600,
+      "dialogueId": "BC-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        32,
+        76,
+        223,
+        320
+      ]
     },
     {
       "id": "adventure_gift_98",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G02",
-      "name": "Mint Clock",
+      "name": "Midnight",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 98,
-      "file": "Clocks/Mint Clock.webp",
-      "key": "burrow/adventure-gifts/v1/98-18074df476983926.webp",
-      "sha256": "18074df4769839268b22e76017058217f662d986612b9ed49a842ae171be8c1b",
-      "bytes": 22384
+      "file": "14-Clocks/12-09-Midnight.webp",
+      "key": "burrow/adventure-gifts/v1/98-d3fe57898651127a.webp",
+      "sha256": "d3fe57898651127a19eff1c36e11a3c9184dd8fa69f3997156b33c9fe6fcc50a",
+      "bytes": 17262,
+      "dialogueId": "BC-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        74,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_99",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G03",
-      "name": "Mantel Clock",
+      "name": "Apple",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 99,
-      "file": "Clocks/Mantel Clock.webp",
-      "key": "burrow/adventure-gifts/v1/99-cf5013d32d461d55.webp",
-      "sha256": "cf5013d32d461d55ec3a558e13175582012aed8d6acf6386f77242f452533099",
-      "bytes": 20696
+      "file": "14-Clocks/12-30-Apple.webp",
+      "key": "burrow/adventure-gifts/v1/99-01d1c59c072d31fe.webp",
+      "sha256": "01d1c59c072d31fe15937eeba5697fd089582addc9842663a6832b0ffe1c7493",
+      "bytes": 13590,
+      "dialogueId": "BC-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        17,
+        75,
+        239,
+        320
+      ]
     },
     {
       "id": "adventure_gift_100",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G04",
-      "name": "Oval Clock",
+      "name": "Diner",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 100,
-      "file": "Clocks/Oval Clock.webp",
-      "key": "burrow/adventure-gifts/v1/100-7a714a2f5cb79cc2.webp",
-      "sha256": "7a714a2f5cb79cc209ad9359b44e0da42ecd9e6299abbdc97506850041518e76",
-      "bytes": 26556
+      "file": "14-Clocks/12-25-Diner.webp",
+      "key": "burrow/adventure-gifts/v1/100-58945911f8e85996.webp",
+      "sha256": "58945911f8e85996a2bdcc4698ff2c0f51e876f1d0a1b61169c59facad4b1760",
+      "bytes": 11600,
+      "dialogueId": "BC-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        6,
+        124,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_101",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G05",
-      "name": "Mushroom Clock",
+      "name": "Carriage",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 101,
-      "file": "Clocks/Mushroom Clock.webp",
-      "key": "burrow/adventure-gifts/v1/101-9219517475216ab0.webp",
-      "sha256": "9219517475216ab06b92144458aa6d57e5d945c8624bd941131a9fae6fb044bd",
-      "bytes": 27182
+      "file": "14-Clocks/12-04-Carriage.webp",
+      "key": "burrow/adventure-gifts/v1/101-3cf35b0f1390bf2c.webp",
+      "sha256": "3cf35b0f1390bf2cf308b98d998a43855254d8cf662b3058dd87ac803effaefc",
+      "bytes": 17408,
+      "dialogueId": "BC-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        34,
+        75,
+        222,
+        320
+      ]
     },
     {
       "id": "adventure_gift_102",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G06",
-      "name": "Flower Clock",
+      "name": "Octagon",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 102,
-      "file": "Clocks/Flower Clock.webp",
-      "key": "burrow/adventure-gifts/v1/102-b88ddef60b3794ab.webp",
-      "sha256": "b88ddef60b3794abe3160da19b1de2d49671df6d997ee497a72a7ee170310222",
-      "bytes": 27458
+      "file": "14-Clocks/12-19-Octagon.webp",
+      "key": "burrow/adventure-gifts/v1/102-e593014dea448d54.webp",
+      "sha256": "e593014dea448d541aa92cf5d1eca97babb6c1b2ea995e96906491df13b5327b",
+      "bytes": 11748,
+      "dialogueId": "BC-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        40,
+        76,
+        216,
+        320
+      ]
     },
     {
       "id": "adventure_gift_103",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G07",
-      "name": "Cat Clock",
+      "name": "Station",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 103,
-      "file": "Clocks/Cat Clock.webp",
-      "key": "burrow/adventure-gifts/v1/103-c8a086e197c06850.webp",
-      "sha256": "c8a086e197c068503e4b7860bbea69183cfc4c76695e68ed75713c32d097efaa",
-      "bytes": 26618
+      "file": "14-Clocks/12-26-Station.webp",
+      "key": "burrow/adventure-gifts/v1/103-1bfd0dda4a3b74f1.webp",
+      "sha256": "1bfd0dda4a3b74f1a8703b832001f47d68ca8617c4d0ca456596fd548327f845",
+      "bytes": 13526,
+      "dialogueId": "BC-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        76,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_104",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G08",
-      "name": "Deco Clock",
+      "name": "Balloon",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 104,
-      "file": "Clocks/Deco Clock.webp",
-      "key": "burrow/adventure-gifts/v1/104-4fb8f72619ce3691.webp",
-      "sha256": "4fb8f72619ce3691af130707f0a6799d13df4f1ead113b00dd46648e908e5705",
-      "bytes": 19890
+      "file": "14-Clocks/12-28-Balloon.webp",
+      "key": "burrow/adventure-gifts/v1/104-ff42600c2a2b2746.webp",
+      "sha256": "ff42600c2a2b274650244d6e27ccc7085068c8966abf46ddac46846c7619eeaa",
+      "bytes": 20210,
+      "dialogueId": "BC-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        34,
+        76,
+        222,
+        320
+      ]
     },
     {
       "id": "adventure_gift_105",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G09",
-      "name": "Pendulum Clock",
+      "name": "Porthole",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 105,
-      "file": "Clocks/Pendulum Clock.webp",
-      "key": "burrow/adventure-gifts/v1/105-a6e0907603164e78.webp",
-      "sha256": "a6e0907603164e78283b02f42249072b62416a6f94b80153f16259ce4c6fc29b",
-      "bytes": 18674
+      "file": "14-Clocks/12-18-Porthole.webp",
+      "key": "burrow/adventure-gifts/v1/105-1c1d006e0f2401fa.webp",
+      "sha256": "1c1d006e0f2401fadccf6545791e1d54bdc8c000f80b9299e22032a909a5f3a1",
+      "bytes": 23472,
+      "dialogueId": "BC-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        74,
+        245,
+        320
+      ]
     },
     {
       "id": "adventure_gift_106",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G10",
-      "name": "Triangle Clock",
+      "name": "Valentine",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 106,
-      "file": "Clocks/Triangle Clock.webp",
-      "key": "burrow/adventure-gifts/v1/106-153c61a225c5736f.webp",
-      "sha256": "153c61a225c5736f28208180abe056403aa5f66ec1f7c984b8b4a17f3daef69e",
-      "bytes": 26014
+      "file": "14-Clocks/12-22-Valentine.webp",
+      "key": "burrow/adventure-gifts/v1/106-698ab20f6e872d65.webp",
+      "sha256": "698ab20f6e872d6570d2bf4d4a80124c26701db73529569086babe3a328e2e72",
+      "bytes": 17230,
+      "dialogueId": "BC-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        88,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_107",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G11",
-      "name": "Heart Clock",
+      "name": "Cuckoo",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 107,
-      "file": "Clocks/Heart Clock.webp",
-      "key": "burrow/adventure-gifts/v1/107-e8fec6b35e1831b3.webp",
-      "sha256": "e8fec6b35e1831b3cdb476b3304e7b2befa4c3a95f2cbda7a68d29110448a73f",
-      "bytes": 25668
+      "file": "14-Clocks/12-02-Cuckoo.webp",
+      "key": "burrow/adventure-gifts/v1/107-f6dcddd2a9d00c4a.webp",
+      "sha256": "f6dcddd2a9d00c4a4a6242eca84127b79b40b17d05bb8c1c3aea1fb971573843",
+      "bytes": 15240,
+      "dialogueId": "BC-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        15,
+        77,
+        240,
+        320
+      ]
     },
     {
       "id": "adventure_gift_108",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G12",
-      "name": "Rainbow Clock",
+      "name": "Copper",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 108,
-      "file": "Clocks/Rainbow Clock.webp",
-      "key": "burrow/adventure-gifts/v1/108-6093d9ee0f7debf4.webp",
-      "sha256": "6093d9ee0f7debf475ef4bcb0708ee64d5759f8c45450fd25b6514539d0dba23",
-      "bytes": 24010
+      "file": "14-Clocks/12-08-Copper.webp",
+      "key": "burrow/adventure-gifts/v1/108-7b61e39054a5d3f6.webp",
+      "sha256": "7b61e39054a5d3f6bd0cb588b4dbcf2b9a9ab347f057ad9e89e81d8560f34e7f",
+      "bytes": 18584,
+      "dialogueId": "BC-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        16,
+        75,
+        240,
+        320
+      ]
     },
     {
       "id": "adventure_gift_109",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G13",
-      "name": "Orbit Clock",
+      "name": "Easter",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 109,
-      "file": "Clocks/Orbit Clock.webp",
-      "key": "burrow/adventure-gifts/v1/109-5f83bf91c9307d22.webp",
-      "sha256": "5f83bf91c9307d22a417b29243df5f8de740e92b9867ee65fd9fad8c6857b15b",
-      "bytes": 25558
+      "file": "14-Clocks/12-23-Easter.webp",
+      "key": "burrow/adventure-gifts/v1/109-9f8ba400e4c16da3.webp",
+      "sha256": "9f8ba400e4c16da3d8125494aaf56425035479ce7ebac0d93654b90a132b98d4",
+      "bytes": 23650,
+      "dialogueId": "BC-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        76,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_110",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G14",
-      "name": "Amber Clock",
+      "name": "Black Forest",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 110,
-      "file": "Clocks/Amber Clock.webp",
-      "key": "burrow/adventure-gifts/v1/110-430a6c9209d510fc.webp",
-      "sha256": "430a6c9209d510fc8042b66cf2c7fa757da312e0c48646cdf170edff3bbdfcdd",
-      "bytes": 26222
+      "file": "14-Clocks/12-11-Black-Forest.webp",
+      "key": "burrow/adventure-gifts/v1/110-c3506706a45d3e9a.webp",
+      "sha256": "c3506706a45d3e9a1b9b018df0b2a13e376c9aeaed29fa056dc911270ca27fd6",
+      "bytes": 16970,
+      "dialogueId": "BC-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        13,
+        75,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_111",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G15",
-      "name": "Cloud Clock",
+      "name": "Delft",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 111,
-      "file": "Clocks/Cloud Clock.webp",
-      "key": "burrow/adventure-gifts/v1/111-a418afebf70557b4.webp",
-      "sha256": "a418afebf70557b4035e8727faa07045b935d57ebe657842ed484eb4863aaeaa",
-      "bytes": 25692
+      "file": "14-Clocks/12-21-Delft.webp",
+      "key": "burrow/adventure-gifts/v1/111-0fad67e583d17aeb.webp",
+      "sha256": "0fad67e583d17aeb7f6a2c876f0681ba9e2ba3e9b571c39fc527c8ecd232108b",
+      "bytes": 23916,
+      "dialogueId": "BC-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        80,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_112",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G16",
-      "name": "Pocket Clock",
+      "name": "Victorian",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 112,
-      "file": "Clocks/Pocket Clock.webp",
-      "key": "burrow/adventure-gifts/v1/112-33977e15bb24ce24.webp",
-      "sha256": "33977e15bb24ce24436ff364442e10a6c6ac3ac4f28bda8557fce3b2331c1595",
-      "bytes": 27174
+      "file": "14-Clocks/12-15-Victorian.webp",
+      "key": "burrow/adventure-gifts/v1/112-e49e33d041ba87ce.webp",
+      "sha256": "e49e33d041ba87cea54f6863509597b28a377c8f3f883620b36a6af1f7123b25",
+      "bytes": 18948,
+      "dialogueId": "BC-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        98,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_113",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G17",
-      "name": "Rabbit Clock",
+      "name": "Rainbow",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 113,
-      "file": "Clocks/Rabbit Clock.webp",
-      "key": "burrow/adventure-gifts/v1/113-6ea46614be370dee.webp",
-      "sha256": "6ea46614be370dee2fb1bbe7fd97d81cec85f43c6bfa4c7ff49368f6039c92d6",
-      "bytes": 25768
+      "file": "14-Clocks/12-03-Rainbow.webp",
+      "key": "burrow/adventure-gifts/v1/113-ab4da492120ade05.webp",
+      "sha256": "ab4da492120ade05c2ff97fafc3116bc2068387c6aaa52671561bbda1c2de9a2",
+      "bytes": 17038,
+      "dialogueId": "BC-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        128,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_114",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G18",
-      "name": "Strawberry Clock",
+      "name": "Acorn",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 114,
-      "file": "Clocks/Strawberry Clock.webp",
-      "key": "burrow/adventure-gifts/v1/114-50e53ad8eaf9edf0.webp",
-      "sha256": "50e53ad8eaf9edf057ddda56334f3f89a092a8aed496e08265448db0a6efff30",
-      "bytes": 25614
+      "file": "14-Clocks/12-29-Acorn.webp",
+      "key": "burrow/adventure-gifts/v1/114-113c2d34812337c5.webp",
+      "sha256": "113c2d34812337c5b37aabd05c5298594192b28ff24584c02f71f0b1cdc78978",
+      "bytes": 20616,
+      "dialogueId": "BC-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        6,
+        82,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_115",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G19",
-      "name": "Pear Clock",
+      "name": "Rocket",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 115,
-      "file": "Clocks/Pear Clock.webp",
-      "key": "burrow/adventure-gifts/v1/115-b7f7768fd75bd345.webp",
-      "sha256": "b7f7768fd75bd345e8bae67658436fb32c63b0890dabbf8be39b403b2594a0fc",
-      "bytes": 24046
+      "file": "14-Clocks/12-12-Rocket.webp",
+      "key": "burrow/adventure-gifts/v1/115-31afc5e95aa42557.webp",
+      "sha256": "31afc5e95aa425578fe844d84ff861043ee0ab1d13dafcecf002e6a34a24b184",
+      "bytes": 16786,
+      "dialogueId": "BC-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        15,
+        76,
+        240,
+        320
+      ]
     },
     {
       "id": "adventure_gift_116",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G20",
-      "name": "Moon Clock",
+      "name": "Lyre",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 116,
-      "file": "Clocks/Moon Clock.webp",
-      "key": "burrow/adventure-gifts/v1/116-72e0a48e34082dbc.webp",
-      "sha256": "72e0a48e34082dbc880ff4d27e31a2ed8951fd127e08f909c3c3b21161cac3a5",
-      "bytes": 23394
+      "file": "14-Clocks/12-16-Lyre.webp",
+      "key": "burrow/adventure-gifts/v1/116-8b42723cd7c09bb1.webp",
+      "sha256": "8b42723cd7c09bb17d3e14066cca228cafa2be5c892ea39f1c124cf9397997d9",
+      "bytes": 16214,
+      "dialogueId": "BC-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        33,
+        74,
+        222,
+        320
+      ]
     },
     {
       "id": "adventure_gift_117",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G21",
-      "name": "Star Clock",
+      "name": "Pendulum",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 117,
-      "file": "Clocks/Star Clock.webp",
-      "key": "burrow/adventure-gifts/v1/117-119a84b6b95c1450.webp",
-      "sha256": "119a84b6b95c145065ba14b174e4ca69909b1f3f87b682a6a4aa0a001db268b7",
-      "bytes": 27092
+      "file": "14-Clocks/12-05-Pendulum.webp",
+      "key": "burrow/adventure-gifts/v1/117-589ed91f33b006dd.webp",
+      "sha256": "589ed91f33b006dddef729fc636780c35bac73a05845ec3f48c78b06bc3ac354",
+      "bytes": 28728,
+      "dialogueId": "BC-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        37,
+        76,
+        219,
+        320
+      ]
     },
     {
       "id": "adventure_gift_118",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G22",
-      "name": "Shell Clock",
+      "name": "Tripod",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 118,
-      "file": "Clocks/Shell Clock.webp",
-      "key": "burrow/adventure-gifts/v1/118-7caa0660076ccdf1.webp",
-      "sha256": "7caa0660076ccdf1b3825a9b9a4d3d785d6a25a5f62bac3124c1794c220f7cee",
-      "bytes": 24932
+      "file": "14-Clocks/12-06-Tripod.webp",
+      "key": "burrow/adventure-gifts/v1/118-070e6b0835a5d1c0.webp",
+      "sha256": "070e6b0835a5d1c0ebb1ec67548205b57921ae585f55ffd7836f18f80576a918",
+      "bytes": 13894,
+      "dialogueId": "BC-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        36,
+        75,
+        220,
+        320
+      ]
     },
     {
       "id": "adventure_gift_119",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G23",
-      "name": "House Clock",
+      "name": "Rose Deco",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 119,
-      "file": "Clocks/House Clock.webp",
-      "key": "burrow/adventure-gifts/v1/119-af17f5b00364d885.webp",
-      "sha256": "af17f5b00364d8851bf6c3f30c7ccc91051ce7dfe07fed2803fe6d3655aa8bd0",
-      "bytes": 23030
+      "file": "14-Clocks/12-10-Rose-Deco.webp",
+      "key": "burrow/adventure-gifts/v1/119-4fb6c0dbdcdfe32c.webp",
+      "sha256": "4fb6c0dbdcdfe32cd02195edd3b9ef393748b071333854dfdce405bc474fd5c1",
+      "bytes": 16668,
+      "dialogueId": "BC-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        6,
+        89,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_120",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G24",
-      "name": "Cuckoo Clock",
+      "name": "Olive",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 120,
-      "file": "Clocks/Cuckoo Clock.webp",
-      "key": "burrow/adventure-gifts/v1/120-055e8e13944d29cb.webp",
-      "sha256": "055e8e13944d29cb0fbf645931d8785c014fe7df2521978589f875e600146ad9",
-      "bytes": 24814
+      "file": "14-Clocks/12-13-Olive.webp",
+      "key": "burrow/adventure-gifts/v1/120-4821a8fc3f8b4b04.webp",
+      "sha256": "4821a8fc3f8b4b0442d7b5486884768fd498980469143671a8af42e0eafefd8c",
+      "bytes": 10102,
+      "dialogueId": "BC-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        6,
+        114,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_121",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G25",
-      "name": "Hexagon Clock",
+      "name": "Grandfather",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 121,
-      "file": "Clocks/Hexagon Clock.webp",
-      "key": "burrow/adventure-gifts/v1/121-02699a0d538cf2ae.webp",
-      "sha256": "02699a0d538cf2aed1d0907e4026b6974883db0a870102e82bc0ef77e27a829a",
-      "bytes": 24972
+      "file": "14-Clocks/12-07-Grandfather.webp",
+      "key": "burrow/adventure-gifts/v1/121-70910356041c7255.webp",
+      "sha256": "70910356041c72551eba82e779db7d868eb3b10c073de9c54f9f5b25ef99b174",
+      "bytes": 11130,
+      "dialogueId": "BC-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        58,
+        74,
+        197,
+        320
+      ]
     },
     {
       "id": "adventure_gift_122",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G26",
-      "name": "Arch Clock",
+      "name": "Cathedral",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 122,
-      "file": "Clocks/Arch Clock.webp",
-      "key": "burrow/adventure-gifts/v1/122-5c53b7e6e3ca7296.webp",
-      "sha256": "5c53b7e6e3ca72969c8b9a4eebbe437118b014520246cbaa60f4334311f2b43a",
-      "bytes": 20582
+      "file": "14-Clocks/12-20-Cathedral.webp",
+      "key": "burrow/adventure-gifts/v1/122-a5fd6b09d9949552.webp",
+      "sha256": "a5fd6b09d994955249e82926c1d6409ee421e8874bdbaafef36ce14c152e4876",
+      "bytes": 16376,
+      "dialogueId": "BC-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        17,
+        75,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_123",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G27",
-      "name": "Bow Clock",
+      "name": "Lighthouse",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 123,
-      "file": "Clocks/Bow Clock.webp",
-      "key": "burrow/adventure-gifts/v1/123-c5645279cc4e2891.webp",
-      "sha256": "c5645279cc4e28916050e3f6ae02901a1a88a22d5a1ca7e601ebe93409830757",
-      "bytes": 27790
+      "file": "14-Clocks/12-14-Lighthouse.webp",
+      "key": "burrow/adventure-gifts/v1/123-35e38b80be2f5107.webp",
+      "sha256": "35e38b80be2f5107c2873329fabf5eb75e2650149b9242f98ad9a0e534a5f636",
+      "bytes": 28796,
+      "dialogueId": "BC-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        77,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_124",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G28",
-      "name": "Rocking Clock",
+      "name": "Portico",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 124,
-      "file": "Clocks/Rocking Clock.webp",
-      "key": "burrow/adventure-gifts/v1/124-8e93533f1f4e7e83.webp",
-      "sha256": "8e93533f1f4e7e837b06507682f236ffd9a0db252b5d8d90ec9680e0cdb219d7",
-      "bytes": 27320
+      "file": "14-Clocks/12-17-Portico.webp",
+      "key": "burrow/adventure-gifts/v1/124-b082d18131ea54ce.webp",
+      "sha256": "b082d18131ea54ce40a1a19f0d60258fcf5476652146c279677ea65f76b813b1",
+      "bytes": 14306,
+      "dialogueId": "BC-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_125",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G29",
-      "name": "Penguin Clock",
+      "name": "Pumpkin",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 125,
-      "file": "Clocks/Penguin Clock.webp",
-      "key": "burrow/adventure-gifts/v1/125-1bf4ac251146b787.webp",
-      "sha256": "1bf4ac251146b78795953b6ea0cf3d0be6fcc2c80847eba47f79ca1785a38795",
-      "bytes": 26784
+      "file": "14-Clocks/12-24-Pumpkin.webp",
+      "key": "burrow/adventure-gifts/v1/125-39396eb938ab354d.webp",
+      "sha256": "39396eb938ab354dfe838d73a92d9336ceb009c98bdda5e9a1902459e07b0335",
+      "bytes": 16798,
+      "dialogueId": "BC-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        77,
+        245,
+        320
+      ]
     },
     {
       "id": "adventure_gift_126",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G30",
-      "name": "Bear Clock",
+      "name": "Anchor",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 126,
-      "file": "Clocks/Bear Clock.webp",
-      "key": "burrow/adventure-gifts/v1/126-2a8223764c285074.webp",
-      "sha256": "2a8223764c285074d27024a94a9625bcceb22f9258b1b6a4f06f220eb117b87c",
-      "bytes": 29542
+      "file": "14-Clocks/12-27-Anchor.webp",
+      "key": "burrow/adventure-gifts/v1/126-ea48f9f0101289c9.webp",
+      "sha256": "ea48f9f0101289c955d560392ff07e91bc7650e3237d8318e3b91a67644588c7",
+      "bytes": 13944,
+      "dialogueId": "BC-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        75,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_127",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G31",
-      "name": "Pumpkin Clock",
+      "name": "Holly",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 127,
-      "file": "Clocks/Pumpkin Clock.webp",
-      "key": "burrow/adventure-gifts/v1/127-82f27cd30ff9addb.webp",
-      "sha256": "82f27cd30ff9addbfb6a767e465c664bd7b230a9674f571d50d306da0902273f",
-      "bytes": 27374
+      "file": "14-Clocks/12-31-Holly.webp",
+      "key": "burrow/adventure-gifts/v1/127-bae401dce441281c.webp",
+      "sha256": "bae401dce441281cbdc030ba7369aa59803ff4be7631ded8581fcf164639d528",
+      "bytes": 25362,
+      "dialogueId": "BC-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        89,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_128",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G32",
-      "name": "Globe Clock",
+      "name": "Christmas",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 128,
-      "file": "Clocks/Globe Clock.webp",
-      "key": "burrow/adventure-gifts/v1/128-137b8c81ca81aa67.webp",
-      "sha256": "137b8c81ca81aa67ce5dfeaf2eb32c9b9d572f3f503f0ef78332c677fc140236",
-      "bytes": 37450
+      "file": "14-Clocks/12-32-Christmas.webp",
+      "key": "burrow/adventure-gifts/v1/128-49bbc7219ed8972b.webp",
+      "sha256": "49bbc7219ed8972bd8a0c23d3db7ae59618f902223d70ac95b391d26b6711f9a",
+      "bytes": 17604,
+      "dialogueId": "BC-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        77,
+        242,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "复古钟表匠"
 }

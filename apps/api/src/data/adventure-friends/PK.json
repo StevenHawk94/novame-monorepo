@@ -1,7 +1,7 @@
 {
   "code": "PK",
   "id": "adventure_friend_pk",
-  "name": "Pickles",
+  "name": "Miss Hedgehog",
   "gender": "she",
   "species": "Hedgehog",
   "partner": "Basil (he)",
@@ -20,35 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "A hedgehog stands very still, spikes slightly up.",
+      "scene": "Miss Hedgehog sets a bunny ears cactus beside her potting bench.",
       "lines": [
-        "Don't touch. I'm not mad. I'm just... spiky.",
-        "It's a lot. I know."
+        "Hi. I’m Miss Hedgehog. This is a bunny ears cactus.",
+        "People keep asking if they can pet us."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Noted. No touching.",
+          "label": "Can I wave instead?",
           "reaction": [
-            "Thank you. Finally someone gets it."
+            "Oh. We like waving. See? She’s already got both ears up."
           ]
         },
         {
           "id": "b",
-          "label": "I like your spikes.",
+          "label": "Who gets asked more?",
           "reaction": [
-            "...You do? Weird. I'm Pickles."
+            "Me. She gets more fan mail, though."
           ]
         },
         {
           "id": "c",
-          "label": "Are you okay?",
+          "label": "Wave with two fingers.",
           "reaction": [
-            "I'm FINE."
+            "Wait. You speak bunny? I’ve only learned “hello.”"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_433"
     },
     {
       "id": "PK-02",
@@ -59,33 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I've been hugging a pillow for a week.",
-        "Practicing. Without poking. It's not working. I've gone through four pillows."
+        "My bunny ears cactus met my neighbor today. He said, “You’re cute.”",
+        "I don’t know which of us he meant."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Why the practice?",
+          "label": "Did he look at you?",
           "reaction": [
-            "...No reason. A boy. Maybe. I don't want to talk about it."
+            "I was looking at the pot. The pot’s no help at all."
           ]
         },
         {
           "id": "b",
-          "label": "Four pillows? Respect.",
+          "label": "Both. Obviously.",
           "reaction": [
-            "Thank you. I'm committed."
+            "Oh. I’ll tell the cactus. Quietly. She already has a big head."
           ]
         },
         {
           "id": "c",
-          "label": "Want some tips?",
+          "label": "What did you say?",
           "reaction": [
-            "No. Yes. Maybe. I'm FINE."
+            "“We like indirect light.” Why am I like this?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_434"
     },
     {
       "id": "PK-03",
@@ -96,33 +100,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "He showed up wearing oven mitts.",
-        "Basil. The boy. He said 'now I can hug you.' ...I laughed so hard I spiked a leaf."
+        "My neighbor asked me to help repot his aloe.",
+        "I packed gloves, soil, and three topics of conversation."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's actually adorable.",
+          "label": "What’s topic one?",
           "reaction": [
-            "I KNOW. Stop. I'm blushing. Under the spikes."
+            "Soil. Topic two is also soil. I panicked."
           ]
         },
         {
           "id": "b",
-          "label": "Did you hug him?",
+          "label": "What about topic three?",
           "reaction": [
-            "...Yes. Mitten hug. Best hug."
+            "Whether he’s seeing anyone. Bit of a jump."
           ]
         },
         {
           "id": "c",
-          "label": "He sounds like a keeper.",
+          "label": "Let the aloe do the talking.",
           "reaction": [
-            "Hm. Don't say that. I'll start believing it."
+            "She’s a very good listener. Could be a long afternoon."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_435"
     },
     {
       "id": "PK-04",
@@ -133,33 +139,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "We have a handshake now. Seven steps. It's dumb.",
-        "I do it every day. Don't tell him it's my favorite part of the day."
+        "My neighbor and I repotted his aloe in six minutes. Then he slowly put all the tools back in the wrong places."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "It's not dumb.",
+          "label": "On purpose?",
           "reaction": [
-            "It's SO dumb. I love it."
+            "He asked where the shovel lived three times. There’s one hook."
           ]
         },
         {
           "id": "b",
-          "label": "Show me!",
+          "label": "Smooth.",
           "reaction": [
-            "Okay. Step one. ...Never mind, I'm shy."
+            "I spent ten minutes explaining a watering can. We’re evenly matched."
           ]
         },
         {
           "id": "c",
-          "label": "You're so in love.",
+          "label": "Did you ask him out?",
           "reaction": [
-            "I'm FINE. ...Yes."
+            "I asked if he was free when the aloe needed a bigger pot. So... next year."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_436"
     },
     {
       "id": "PK-05",
@@ -170,34 +177,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "It's our one-month. Basil forgot.",
-        "I said 'it's fine.' He said 'okay cool!' and went to nap. It's NOT fine.",
-        "How do you tell someone you're upset without it becoming a fight?"
+        "My neighbor opened his arms when I left. I wanted a hug, but I tucked into a ball.",
+        "He thought I dropped something."
       ],
+      "question": "How do I ask for a redo?",
       "choices": [
         {
           "id": "a",
-          "label": "Say 'I felt sad' instead of 'you messed up.'",
+          "label": "Show him a side hug.",
           "reaction": [
-            "'I felt sad.' Huh. That's way less scary."
+            "Oh! Soft bit to soft bit. I can do that."
           ]
         },
         {
           "id": "b",
-          "label": "Maybe a small hint? He might just be oblivious.",
+          "label": "Text him the truth.",
           "reaction": [
-            "Oblivious. Yes. That's Basil. A very sweet rock."
+            "“I got shy. Hug still wanted.” Is that too many words?"
           ]
         },
         {
           "id": "c",
-          "label": "Honestly, I'm still figuring that out.",
+          "label": "Open your arms first.",
           "reaction": [
-            "Wait, REALLY? Okay. I feel better."
+            "Me? Oh. Then I’d get to choose when. I like that."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_437"
     },
     {
       "id": "PK-06",
@@ -208,34 +216,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I texted him 'k.' Just 'k.'",
-        "He sent back three hearts and a sunflower. I've been staring at my phone for two hours.",
-        "He's too nice for me."
+        "I texted my neighbor, “Hug still wanted.” He replied, “Offer still open.” I’ve read it enough times to wear out the screen."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "He knows you're you.",
+          "label": "Go get that hug!",
           "reaction": [
-            "Does he? ...I hope so."
+            "I’m walking. Very fast on the inside."
           ]
         },
         {
           "id": "b",
-          "label": "That's a lot of hearts.",
+          "label": "That’s a good reply.",
           "reaction": [
-            "It IS. I screenshotted it."
+            "Two little sentences and suddenly I can breathe."
           ]
         },
         {
           "id": "c",
-          "label": "Text him something longer?",
+          "label": "Put the phone down.",
           "reaction": [
-            "...Okay. Okay. I'll try. I have a word. 'Hi.'"
+            "Okay. ...I can still see the words when I blink."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_438"
     },
     {
       "id": "PK-07",
@@ -244,36 +252,37 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Pickles sits with spikes flat, which is rare.",
+      "scene": "Miss Hedgehog smooths the soil around a small cactus.",
       "lines": [
-        "Can I say a thing?",
-        "What if Basil finds out I'm a lot? Like... really a lot.",
-        "I'm loud and prickly and I overthink. He's so calm."
+        "I always tell people how to hold a cactus.",
+        "I wish I could tell someone how to hold me without feeling like a list of instructions."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "He picked you for a reason.",
+          "label": "I’d want to know.",
           "reaction": [
-            "Hm. Maybe. I just want to deserve it."
+            "Really? Even the part about where my ears go?"
           ]
         },
         {
           "id": "b",
-          "label": "Tell him a little of it. Test it.",
+          "label": "We all have soft spots.",
           "reaction": [
-            "A 'little' lot. That's a plan. Thank you."
+            "Do we? Some people hide theirs so well."
           ]
         },
         {
           "id": "c",
-          "label": "Sit next to her",
+          "label": "Offer your hand, palm up.",
           "reaction": [
-            "...You're good at this."
+            "Thanks for letting me come to you. That’s the first bit, actually."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_439"
     },
     {
       "id": "PK-08",
@@ -284,34 +293,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I said 'I'm sad' to Basil today. Not 'I'm fine.'",
-        "He put his oven mitts on and hugged me for ten minutes.",
-        "I think I'm learning."
+        "I showed my neighbor how I like to be hugged. One arm here, cheek here, leave my ears free.",
+        "He got it on the first try."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's huge.",
+          "label": "How was it?",
           "reaction": [
-            "I know. Don't make me cry."
+            "Warm. I forgot to count how long it lasted."
           ]
         },
         {
           "id": "b",
-          "label": "Ten-minute hug? Wow.",
+          "label": "Did you poke him?",
           "reaction": [
-            "I timed it. Best ten minutes."
+            "A little. He said his sweater needed more ventilation."
           ]
         },
         {
           "id": "c",
-          "label": "Proud of you.",
+          "label": "Another one?",
           "reaction": [
-            "...Shush. Okay. Thank you."
+            "I asked. Out loud. He was still right there."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_440"
     },
     {
       "id": "PK-09",
@@ -322,34 +332,35 @@
       "type": "Companion",
       "scene": null,
       "lines": [
-        "Basil's sick. He told me not to come.",
-        "I'm standing outside his burrow with soup. Not going in. Just... standing.",
-        "I said I was 'passing by.' I'm not passing by."
+        "Want to sit in the greenhouse? You don’t have to talk.",
+        "Sometimes people come here just to breathe."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Knock softly.",
+          "label": "Can I bring my worries?",
           "reaction": [
-            "...Okay. I'll knock. Softly."
+            "Sure. Put them down beside the empty pots."
           ]
         },
         {
           "id": "b",
-          "label": "Leave the soup at the door.",
+          "label": "Help her pot a cutting.",
           "reaction": [
-            "That's a good idea. Soup. Door. Love."
+            "Easy does it. Oh, look. You’ve got the gentle touch."
           ]
         },
         {
           "id": "c",
-          "label": "Stand next to her",
+          "label": "Sit in the sun.",
           "reaction": [
-            "...Thanks. I wasn't sure I could do it alone."
+            "I saved that spot for you. It gets the last ten minutes of gold."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_441"
     },
     {
       "id": "PK-10",
@@ -360,35 +371,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Okay. Spikes down. Look.",
-        "Ten visits. You've seen me at my worst. I think we're friends now.",
-        "Basil wants to meet you. I told him you're the only one who didn't run.",
-        "...How are you and your partner? Real answer."
+        "My neighbor came over after a hard day. I opened my arms. He curled up against me and fell asleep.",
+        "Me. The prickly one."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still figuring it out.",
+          "label": "You’re a safe place.",
           "reaction": [
-            "Same. Always. Come to our picnic."
+            "I think that might be my favorite thing anyone’s ever said to me."
           ]
         },
         {
           "id": "b",
-          "label": "Some good days, some rough ones.",
+          "label": "How long did you sit there?",
           "reaction": [
-            "Same. Bring snacks. Bring your partner."
+            "Until my foot fell asleep too. We were a very quiet garden."
           ]
         },
         {
           "id": "c",
-          "label": "Honestly, you've helped me say stuff more.",
+          "label": "Offer a side hug.",
           "reaction": [
-            "...Don't. I'll cry. Okay. Picnic. Sunday."
+            "Cheek here. Perfect. You remembered the ears."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_442"
     },
     {
       "id": "PK-P01",
@@ -399,26 +410,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Basil made leaf armor for our hug. Full armor. Helmet.",
-        "He looked ridiculous. I'm keeping the picture."
+        "I’m raising a little prickly pear. A little prickly, just like me!"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's the sweetest thing.",
+          "label": "Does it like visitors?",
           "reaction": [
-            "It's the dumbest thing. Same thing."
+            "One at a time, ideally with snacks. We have a lot in common."
           ]
         },
         {
           "id": "b",
-          "label": "Can I see the picture?",
+          "label": "It’s blooming!",
           "reaction": [
-            "No. It's mine. ...Okay, a peek."
+            "We both do that when we feel comfortable."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_443"
     },
     {
       "id": "PK-P02",
@@ -429,26 +441,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Said 'I'm sad' instead of 'I'm fine' today. Nothing exploded.",
-        "Huh."
+        "I lost my favorite plant for half an hour. Turns out it looks exactly like a pebble."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Told you.",
+          "label": "How’d you find it?",
           "reaction": [
-            "Okay. You did. Don't be smug."
+            "I apologized to every pebble until one looked familiar."
           ]
         },
         {
           "id": "b",
-          "label": "What happened after?",
+          "label": "Give it a name tag.",
           "reaction": [
-            "He just sat with me. That's it. It was enough."
+            "“Hello, I’m alive.” That should do it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_444"
     },
     {
       "id": "PK-P03",
@@ -459,26 +472,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We fought about the blanket. He steals it. I steal it back.",
-        "Then we shared. It was warm. I was mad about it."
+        "I put a succulent in a teacup. Mrs Badger tried to give it a saucer and a menu."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Blanket politics.",
+          "label": "What did it order?",
           "reaction": [
-            "The worst politics."
+            "A window seat and no refills."
           ]
         },
         {
           "id": "b",
-          "label": "That's so couple.",
+          "label": "Very fancy.",
           "reaction": [
-            "I KNOW. Gross. Love it."
+            "It’s holding one leaf out like a pinky."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_445"
     },
     {
       "id": "PK-P04",
@@ -489,26 +503,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Basil's friends think I'm scary. I was nice for three minutes.",
-        "Three. Minutes. I'm exhausted."
+        "A customer brought me a cactus because it was leaning. It just wanted a better view."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Three minutes is a lot!",
+          "label": "Of what?",
           "reaction": [
-            "I know! Nobody gives me credit."
+            "The cactus next door. I moved them closer."
           ]
         },
         {
           "id": "b",
-          "label": "Were they nice back?",
+          "label": "I lean too.",
           "reaction": [
-            "Yes. Annoyingly. I might like them."
+            "Come sit. I’ve got a wall with excellent support."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_446"
     },
     {
       "id": "PK-P05",
@@ -519,26 +534,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "A squirrel keeps texting Basil. 'Hey!!' with two exclamation points.",
-        "I'm not jealous. I'm just... aware."
+        "My new gardening gloves fit perfectly. Small problem. They’re both left hands."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Ask him about it?",
+          "label": "Trade one?",
           "reaction": [
-            "I will. Calmly. With a sandwich."
+            "Somewhere there’s a very confused right-handed gardener."
           ]
         },
         {
           "id": "b",
-          "label": "Aware is fine.",
+          "label": "Use one at a time.",
           "reaction": [
-            "Aware is my default setting."
+            "Oh. Like a tiny green pop star."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_447"
     },
     {
       "id": "PK-P06",
@@ -549,25 +565,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We have matching nicknames now. Don't ask. Don't tell."
+        "I tried talking to my plants every morning.",
+        "Now I feel rude if I leave without saying goodbye."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I won't tell.",
+          "label": "Introduce me.",
           "reaction": [
-            "Good. They're 'Spike' and 'Mitt.' ...I said don't ask."
+            "Everyone, this is my friend. Please look perky."
           ]
         },
         {
           "id": "b",
-          "label": "Mitt is perfect.",
+          "label": "Do they answer?",
           "reaction": [
-            "I KNOW. He's so proud."
+            "One dropped a leaf when I said I’d be gone a week."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_448"
     },
     {
       "id": "PK-P07",
@@ -578,26 +597,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Bought Basil a gift. Hid it for four days.",
-        "I'm scared he won't like it. It's a scarf. It's not that deep."
+        "My partner made me a little sign that says “Please ask before touching.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Give it to him!",
+          "label": "For the plants?",
           "reaction": [
-            "Okay. Tomorrow. Maybe."
+            "Yes. Mostly. I’ve been borrowing it."
           ]
         },
         {
           "id": "b",
-          "label": "He'll love it.",
+          "label": "Does he follow it?",
           "reaction": [
-            "You think? ...Okay. Okay."
+            "Every time. Sometimes I beat him to the question."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_449"
     },
     {
       "id": "PK-P08",
@@ -608,26 +628,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Bad day. Didn't say anything. Basil came over, sat next to me, said nothing.",
-        "That was it. That was the whole thing."
+        "The little bear paw succulent grew a new leaf.",
+        "I ran all the way to tell Mr Bear he’s an uncle."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's love.",
+          "label": "Was he excited?",
           "reaction": [
-            "I know. It's annoying how good he is."
+            "He brought a cookie bigger than the pot."
           ]
         },
         {
           "id": "b",
-          "label": "Sometimes silence is the answer.",
+          "label": "Family resemblance?",
           "reaction": [
-            "Okay, wise one."
+            "Same little toes. Much less interested in honey."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_450"
     },
     {
       "id": "PK-P09",
@@ -638,25 +660,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Still have all four pillows. They're my 'hug practice' wall now."
+        "My partner once said “You’re cute” while I was holding my bunny ears cactus. He finally told me which of us he meant."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Keep them!",
+          "label": "You!",
           "reaction": [
-            "Obviously. They're my trophies."
+            "He said, “The one who blushed.” I’m doing it again."
           ]
         },
         {
           "id": "b",
-          "label": "You don't need them.",
+          "label": "The cactus?",
           "reaction": [
-            "I know. I'm sentimental. Don't tell anyone."
+            "The cactus certainly thinks so. We’ve agreed to let her have this."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_451"
     },
     {
       "id": "PK-P10",
@@ -667,26 +691,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Basil still wears the oven mitts sometimes. Out of habit.",
-        "I don't mind. I kind of like the mitten hug."
+        "The aloe finally needed a bigger pot. My partner wore his nicest shirt for our long-awaited repotting date."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's love.",
+          "label": "He dressed up for that?",
           "reaction": [
-            "Dumb love. Best love."
+            "He put it on his calendar. With a tiny shovel."
           ]
         },
         {
           "id": "b",
-          "label": "Make it a tradition.",
+          "label": "How long did it take?",
           "reaction": [
-            "It already is."
+            "The repotting? Five minutes. The goodbye took most of the evening."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_452"
     },
     {
       "id": "PK-P11",
@@ -697,26 +722,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "That 'k' text. He still has it saved. He said 'it was your first one.'",
-        "I'm fine. I'm FINE."
+        "My partner hangs my shovel on the wrong hook so I’ll come over and help. I’ve added another hook."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "He kept it? Aww.",
+          "label": "You’re encouraging him.",
           "reaction": [
-            "SO dumb. SO sweet."
+            "Maybe I’d like him to stay a little longer."
           ]
         },
         {
           "id": "b",
-          "label": "He's a keeper.",
+          "label": "Label the hooks.",
           "reaction": [
-            "Don't say it. I'll say it."
+            "One says “try again.” The other says “warmer.”"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_453"
     },
     {
       "id": "PK-P12",
@@ -727,26 +753,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Our one-month anniversary. We redid it. A month late. With a sunflower.",
-        "Best anniversary. Worst anniversary. Both."
+        "I gave a workshop on handling prickly things. Someone asked about hugs."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Better late.",
+          "label": "What did you say?",
           "reaction": [
-            "Always."
+            "“Ask first. Leave room for ears.” Everyone took notes."
           ]
         },
         {
           "id": "b",
-          "label": "Did he remember this time?",
+          "label": "Was it your partner?",
           "reaction": [
-            "He wrote it on his hand."
+            "In the front row, taking his job very seriously."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_454"
     },
     {
       "id": "PK-P13",
@@ -757,25 +784,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. A good partner makes you softer but not smaller."
+        "I think tiny plants look braver than big trees."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so true.",
+          "label": "How so?",
           "reaction": [
-            "Don't compliment my hot take. I'm not ready."
+            "Imagine being two inches tall and just growing another arm."
           ]
         },
         {
           "id": "b",
-          "label": "That's deep, Pickles.",
+          "label": "Trees are pretty brave too.",
           "reaction": [
-            "I'm FINE. Thank you."
+            "True. I’d hate to be that visible."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_455"
     },
     {
       "id": "PK-P14",
@@ -786,25 +815,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. 'I'm fine' should be illegal."
+        "A pot should be allowed to look a little silly."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Honestly yes.",
+          "label": "Show me your silliest.",
           "reaction": [
-            "Right? Everyone lies."
+            "This one has a cat face. The plant gives it terrible bangs."
           ]
         },
         {
           "id": "b",
-          "label": "Haha, okay.",
+          "label": "I like plain clay.",
           "reaction": [
-            "I'm serious. Fine me."
+            "Me too. The little fingerprints make me happy."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_456"
     },
     {
       "id": "PK-P15",
@@ -815,25 +846,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. Love is just being a prickly person next to a patient person."
+        "I don’t think every quiet moment needs music."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's actually accurate.",
+          "label": "I like hearing the rain.",
           "reaction": [
-            "I'll put it on a mug."
+            "Especially on the greenhouse roof. Want the good seat?"
           ]
         },
         {
           "id": "b",
-          "label": "Which one are you?",
+          "label": "I hum when I’m nervous.",
           "reaction": [
-            "...Obviously prickly. Obviously."
+            "That kind of music can stay."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_457"
     },
     {
       "id": "PK-P16",
@@ -844,26 +877,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Okay. What's the nicest thing your partner did this week?",
-        "I need ideas. Not for me. Just ideas."
+        "How do you tell your partner you need a little space?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They made me tea when I was tired.",
+          "label": "I ask for a minute.",
           "reaction": [
-            "Tea. Noted. For a friend."
+            "A minute sounds manageable. I might start there."
           ]
         },
         {
           "id": "b",
-          "label": "They sent me a random 'miss you.'",
+          "label": "We do our own thing together.",
           "reaction": [
-            "'Miss you.' Two words. I can do two words."
+            "Two pots on the same sunny shelf. That sounds nice."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_458"
     },
     {
       "id": "PK-P17",
@@ -874,26 +908,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Are you being soft with your partner? Like, really soft?",
-        "I'm asking for a friend. The friend is me."
+        "What’s a tiny sign that your person’s happy?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Trying to.",
+          "label": "They start singing.",
           "reaction": [
-            "Same. We should have a support group."
+            "Even if it’s off-key? Especially then, I bet."
           ]
         },
         {
           "id": "b",
-          "label": "Not always.",
+          "label": "They lean into me.",
           "reaction": [
-            "Honest. Respect."
+            "I love when the whole weight settles in."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_459"
     },
     {
       "id": "PK-P18",
@@ -904,25 +939,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "How do you two fight? Like... who starts, who ends?"
+        "Do you like surprise hugs?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I usually go quiet.",
+          "label": "From the right person.",
           "reaction": [
-            "Ooh. That's me too. Hm. Interesting."
+            "Someone who knows where the soft bits are. Yes."
           ]
         },
         {
           "id": "b",
-          "label": "We both say sorry at the same time.",
+          "label": "I like a little warning.",
           "reaction": [
-            "...That's adorable. I hate it. I love it."
+            "Me too. Even a tiny eyebrow raise helps."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_460"
     },
     {
       "id": "PK-P19",
@@ -931,27 +968,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Pickles flattens her spikes slowly.",
+      "scene": "A white flower unfolds in the dark greenhouse. Miss Hedgehog holds her breath.",
       "lines": [
-        "Okay. One hug. Just one. Don't make it weird."
+        "This flower waited for you."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Hug her gently",
+          "label": "Whisper hello.",
           "reaction": [
-            "...Okay. That was nice. ONE. Don't tell anyone."
+            "There. You’re the first voice it’s ever heard."
           ]
         },
         {
           "id": "b",
-          "label": "I'm good, thanks.",
+          "label": "Just watch.",
           "reaction": [
-            "...You're good at respecting boundaries. I might hug you anyway."
+            "I keep wanting to look at you to see if you see it too."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_461"
     },
     {
       "id": "PK-P20",
@@ -960,28 +999,92 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Pickles and Basil have laid out a picnic. Basil's wearing oven mitts.",
+      "scene": "Two trailing stems have curled into a heart over the doorway.",
       "lines": [
-        "Basil, this is my friend. The one I told you about.",
-        "Be nice."
+        "See that heart above the door? I promise I didn’t train those vines."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Hi Basil!",
+          "label": "Stand under the heart.",
           "reaction": [
-            "Basil waves with a mitten. Hi! I've heard so much."
+            "Hold still. I want a picture for the greenhouse wall."
           ]
         },
         {
           "id": "b",
-          "label": "Wave with both paws",
+          "label": "Call your partner over.",
           "reaction": [
-            "Basil waves back with both mittens. Hi! Welcome to the mitten club."
+            "Oh, he’s already outside taking a picture of us."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_462"
+    },
+    {
+      "id": "PK-P21",
+      "friendId": "adventure_friend_pk",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "I fell asleep beside the seedlings.",
+        "Woke up with a neat row of little labels stuck in my back."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "What did the labels say?",
+          "reaction": [
+            "“Full sun.” “Part shade.” And one that just said “Half off.”"
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Need a hand?",
+          "reaction": [
+            "Please. I’d like to be back at full price before lunch."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_463"
+    },
+    {
+      "id": "PK-P22",
+      "friendId": "adventure_friend_pk",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "If you and your partner could grow a little more of one thing together, what would it be?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Patience.",
+          "reaction": [
+            "Slow growers are my specialty. We can check in next spring."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Goofiness.",
+          "reaction": [
+            "Oh, that spreads fast. I can already see a smile."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_464"
     }
   ],
   "gifts": [
@@ -989,417 +1092,706 @@
       "id": "adventure_gift_433",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G01",
-      "name": "Blue Echeveria",
+      "name": "Bunny Ears",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 433,
-      "file": "Succulents/Blue Echeveria.webp",
-      "key": "burrow/adventure-gifts/v1/433-b4ea4aecdca2560b.webp",
-      "sha256": "b4ea4aecdca2560bb67ca7d1dd7d17e9c96749458e3c99c59a52711ad320c842",
-      "bytes": 28024
+      "file": "11-Succulents/10-07-Bunny-Ears.webp",
+      "key": "burrow/adventure-gifts/v1/433-d6ddc9804974c568.webp",
+      "sha256": "d6ddc9804974c568d5e76fc5ad433e493dba9afdb5e1aba179f0f70da331bcd7",
+      "bytes": 27828,
+      "dialogueId": "PK-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        37,
+        77,
+        218,
+        320
+      ]
     },
     {
       "id": "adventure_gift_434",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G02",
-      "name": "Zebra Haworthia",
+      "name": "Moon Cactus",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 434,
-      "file": "Succulents/Zebra Haworthia.webp",
-      "key": "burrow/adventure-gifts/v1/434-d067c4834bc25ecf.webp",
-      "sha256": "d067c4834bc25ecfc4f43b5c4d2ee2e829a9496fc018fd8483b9edcdf14c179c",
-      "bytes": 28430
+      "file": "11-Succulents/10-08-Moon-Cactus.webp",
+      "key": "burrow/adventure-gifts/v1/434-3e9bb3c1cbd0655d.webp",
+      "sha256": "3e9bb3c1cbd0655d252020a61e722e37ae9b84a55677aec9472aca2e35369568",
+      "bytes": 25688,
+      "dialogueId": "PK-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        47,
+        77,
+        208,
+        320
+      ]
     },
     {
       "id": "adventure_gift_435",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G03",
-      "name": "Jade Plant",
+      "name": "Aloe",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 435,
-      "file": "Succulents/Jade Plant.webp",
-      "key": "burrow/adventure-gifts/v1/435-800e0907cb88767f.webp",
-      "sha256": "800e0907cb88767f3b6f1f26704a9ee404fdf5a0d95bc702a46511956869481c",
-      "bytes": 33994
+      "file": "11-Succulents/10-10-Aloe.webp",
+      "key": "burrow/adventure-gifts/v1/435-a8057a93dba4824f.webp",
+      "sha256": "a8057a93dba4824f2a711e3d883abc34962d9b9f5b4ce78d10eebcd4d72183e6",
+      "bytes": 15236,
+      "dialogueId": "PK-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        13,
+        76,
+        243,
+        320
+      ]
     },
     {
       "id": "adventure_gift_436",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G04",
-      "name": "Aloe Plant",
+      "name": "Crassula",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 436,
-      "file": "Succulents/Aloe Plant.webp",
-      "key": "burrow/adventure-gifts/v1/436-ea326d7c5870ef48.webp",
-      "sha256": "ea326d7c5870ef4834156f77628674cd912706a13ee84f3c15725e6fb1a0e7ba",
-      "bytes": 31332
+      "file": "11-Succulents/10-12-Crassula.webp",
+      "key": "burrow/adventure-gifts/v1/436-8583513e8a123acf.webp",
+      "sha256": "8583513e8a123acf6a8ece4cf57ac17efa28a147d309d31c1da29e361c2b9147",
+      "bytes": 15902,
+      "dialogueId": "PK-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        77,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_437",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G05",
-      "name": "Purple Moonstone",
+      "name": "Sweetheart",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 437,
-      "file": "Succulents/Purple Moonstone.webp",
-      "key": "burrow/adventure-gifts/v1/437-b0743ae9f537f260.webp",
-      "sha256": "b0743ae9f537f26056f79bd554c63dcd131719d373a82b9ea07db9b92300cced",
-      "bytes": 25746
+      "file": "11-Succulents/10-17-Sweetheart.webp",
+      "key": "burrow/adventure-gifts/v1/437-3073972e4a911200.webp",
+      "sha256": "3073972e4a911200f0ef5f34cfee2c7ad5e91dbc1d8f21d4fbb010813f779a4c",
+      "bytes": 14924,
+      "dialogueId": "PK-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        13,
+        76,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_438",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G06",
-      "name": "Pearl Cascade",
+      "name": "Lavender Rose",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 438,
-      "file": "Succulents/Pearl Cascade.webp",
-      "key": "burrow/adventure-gifts/v1/438-0a8c4d8ba1607312.webp",
-      "sha256": "0a8c4d8ba1607312332766a353c1b0c116a6b58809ca74b4ce32f0f9713a3120",
-      "bytes": 31538
+      "file": "11-Succulents/10-04-Lavender-Rose.webp",
+      "key": "burrow/adventure-gifts/v1/438-bead86d7f74ce90f.webp",
+      "sha256": "bead86d7f74ce90f27949e2b345917c841a99341edd6dff74cc738bb57d12e2e",
+      "bytes": 11856,
+      "dialogueId": "PK-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        76,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_439",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G07",
-      "name": "Paddle Plant",
+      "name": "Barrel Cactus",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 439,
-      "file": "Succulents/Paddle Plant.webp",
-      "key": "burrow/adventure-gifts/v1/439-1d0375b6e6275f78.webp",
-      "sha256": "1d0375b6e6275f7836054261b21167121da821dff61e0e7eb64524a707356056",
-      "bytes": 24416
+      "file": "11-Succulents/10-05-Barrel-Cactus.webp",
+      "key": "burrow/adventure-gifts/v1/439-0cc9be628afa90e3.webp",
+      "sha256": "0cc9be628afa90e342a8464e43711c6ff4fa8d5c600f0355db7c4502f0007ca9",
+      "bytes": 14088,
+      "dialogueId": "PK-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        32,
+        76,
+        224,
+        320
+      ]
     },
     {
       "id": "adventure_gift_440",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G08",
-      "name": "Crassula Tower",
+      "name": "Pearl Strings",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 440,
-      "file": "Succulents/Crassula Tower.webp",
-      "key": "burrow/adventure-gifts/v1/440-550fbba9b76fb3f3.webp",
-      "sha256": "550fbba9b76fb3f3b013be40ceac6cb626ba326eef112580f4b54fe7c5890293",
-      "bytes": 34900
+      "file": "11-Succulents/10-15-Pearl-Strings.webp",
+      "key": "burrow/adventure-gifts/v1/440-7ac97cac6e65b8f6.webp",
+      "sha256": "7ac97cac6e65b8f673f20adeec0a350fcf94f215ddfcc33a16e8a99f21fdb3ba",
+      "bytes": 21146,
+      "dialogueId": "PK-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        9,
+        77,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_441",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G09",
-      "name": "Bear Paws",
+      "name": "Saguaro",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 441,
-      "file": "Succulents/Bear Paws.webp",
-      "key": "burrow/adventure-gifts/v1/441-7bdb3bd68b5448e4.webp",
-      "sha256": "7bdb3bd68b5448e479c13592853ff7308094b0b57090e44a03ecee2067e28160",
-      "bytes": 30104
+      "file": "11-Succulents/10-06-Saguaro.webp",
+      "key": "burrow/adventure-gifts/v1/441-cb1ba2b1dd49c1d9.webp",
+      "sha256": "cb1ba2b1dd49c1d93a42a9d49718f0b29a5016080df6a75dd22d2b588c47d831",
+      "bytes": 24746,
+      "dialogueId": "PK-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        32,
+        76,
+        224,
+        320
+      ]
     },
     {
       "id": "adventure_gift_442",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G10",
-      "name": "Agave Rosette",
+      "name": "Heart Strings",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 442,
-      "file": "Succulents/Agave Rosette.webp",
-      "key": "burrow/adventure-gifts/v1/442-faa3d05d6b68414c.webp",
-      "sha256": "faa3d05d6b68414c29b788abac8c58a4c892db927d834b342072fafef9c675c8",
-      "bytes": 27886
+      "file": "11-Succulents/10-30-Heart-Strings.webp",
+      "key": "burrow/adventure-gifts/v1/442-3c3278609897d2ba.webp",
+      "sha256": "3c3278609897d2ba4325a5d1d773f2a069fa98f522b887841c7b59ccb5c07aed",
+      "bytes": 20930,
+      "dialogueId": "PK-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        84,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_443",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G11",
-      "name": "Jellybean Plant",
+      "name": "Prickly Pear",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 443,
-      "file": "Succulents/Jellybean Plant.webp",
-      "key": "burrow/adventure-gifts/v1/443-c1d0b57f80bc8368.webp",
-      "sha256": "c1d0b57f80bc8368152bbe0013529e7ac89b05229718d18a8ff822ae8f21f2a1",
-      "bytes": 32398
+      "file": "11-Succulents/10-02-Prickly-Pear.webp",
+      "key": "burrow/adventure-gifts/v1/443-30d6e275ed457875.webp",
+      "sha256": "30d6e275ed45787598d30ce8c1bafacfe5c591bbef78cd9c60caa3eab31c29c3",
+      "bytes": 14716,
+      "dialogueId": "PK-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        30,
+        77,
+        226,
+        320
+      ]
     },
     {
       "id": "adventure_gift_444",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G12",
-      "name": "Elephant Bush",
+      "name": "Lithops",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 444,
-      "file": "Succulents/Elephant Bush.webp",
-      "key": "burrow/adventure-gifts/v1/444-8e215d31452a9f26.webp",
-      "sha256": "8e215d31452a9f26b27b1a0bee3dda3b1663e1ea89285cc08e0db7fdfc1daad8",
-      "bytes": 38298
+      "file": "11-Succulents/10-14-Lithops.webp",
+      "key": "burrow/adventure-gifts/v1/444-170634cc5a0be177.webp",
+      "sha256": "170634cc5a0be177ecde97d1af6cc5723548c12b0003375a4044589b2e826c1a",
+      "bytes": 13880,
+      "dialogueId": "PK-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        78,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_445",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G13",
-      "name": "Speckled Gasteria",
+      "name": "Teacup",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 445,
-      "file": "Succulents/Speckled Gasteria.webp",
-      "key": "burrow/adventure-gifts/v1/445-4badd7fe24261515.webp",
-      "sha256": "4badd7fe24261515e1b40ed8a50da29d2c5888c9a6a64725f39a08a24bf9e10d",
-      "bytes": 30988
+      "file": "11-Succulents/10-26-Teacup.webp",
+      "key": "burrow/adventure-gifts/v1/445-0d56938bad301831.webp",
+      "sha256": "0d56938bad3018314b2f9a3482fa5414be381f3b54b1479d9f47a9bb9d36cbcc",
+      "bytes": 21318,
+      "dialogueId": "PK-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        13,
+        76,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_446",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G14",
-      "name": "Purple Aeonium",
+      "name": "Jade Tree",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 446,
-      "file": "Succulents/Purple Aeonium.webp",
-      "key": "burrow/adventure-gifts/v1/446-a56f7eea82f17894.webp",
-      "sha256": "a56f7eea82f178948cb37001c69bc52ca71308260143750b4c2f7c95330a337e",
-      "bytes": 32374
+      "file": "11-Succulents/10-09-Jade-Tree.webp",
+      "key": "burrow/adventure-gifts/v1/446-1959a47c14b38833.webp",
+      "sha256": "1959a47c14b388330c83aee65ce1116ebdb12bfc0b1268c6479f97cea21d760b",
+      "bytes": 14876,
+      "dialogueId": "PK-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        76,
+        245,
+        320
+      ]
     },
     {
       "id": "adventure_gift_447",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G15",
-      "name": "Living Stones",
+      "name": "Zebra Plant",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 447,
-      "file": "Succulents/Living Stones.webp",
-      "key": "burrow/adventure-gifts/v1/447-74e8fdfdccce42f3.webp",
-      "sha256": "74e8fdfdccce42f30dfbd091032e9331d1bb554003e3594130423702bb4ebe13",
-      "bytes": 24976
+      "file": "11-Succulents/10-03-Zebra-Plant.webp",
+      "key": "burrow/adventure-gifts/v1/447-701da52b51335859.webp",
+      "sha256": "701da52b51335859a74b50b31ee624ad40b97ddf286b31cf264ab2eb05eeac9d",
+      "bytes": 17672,
+      "dialogueId": "PK-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        30,
+        77,
+        226,
+        320
+      ]
     },
     {
       "id": "adventure_gift_448",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G16",
-      "name": "Spiral Aloe",
+      "name": "Jelly Bean",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 448,
-      "file": "Succulents/Spiral Aloe.webp",
-      "key": "burrow/adventure-gifts/v1/448-63dca2f39a41895e.webp",
-      "sha256": "63dca2f39a41895e6c5596f23f8a72166f8d3f1a6198162e8b5eccbb630d44f7",
-      "bytes": 31202
+      "file": "11-Succulents/10-13-Jelly-Bean.webp",
+      "key": "burrow/adventure-gifts/v1/448-a022ab2d8ddd4927.webp",
+      "sha256": "a022ab2d8ddd4927ad9cc2f86665441fd36bb975d0918faeae79a1caa2942374",
+      "bytes": 16176,
+      "dialogueId": "PK-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        21,
+        77,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_449",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G17",
-      "name": "Button Cascade",
+      "name": "Daisy Cactus",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 449,
-      "file": "Succulents/Button Cascade.webp",
-      "key": "burrow/adventure-gifts/v1/449-5b9fc70d49d34873.webp",
-      "sha256": "5b9fc70d49d34873ce3b8bc8de65b3265eb291a42de3cd6bcde3160a48e17093",
-      "bytes": 45170
+      "file": "11-Succulents/10-27-Daisy-Cactus.webp",
+      "key": "burrow/adventure-gifts/v1/449-c839f8d245745463.webp",
+      "sha256": "c839f8d2457454630c6dbcf8d4ee8672f06b5d11f80a7ff8c50d375e97fda59b",
+      "bytes": 19010,
+      "dialogueId": "PK-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        77,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_450",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G18",
-      "name": "Heart Vine",
+      "name": "Bear Paws",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 450,
-      "file": "Succulents/Heart Vine.webp",
-      "key": "burrow/adventure-gifts/v1/450-356002dc1a8a0074.webp",
-      "sha256": "356002dc1a8a00749860f3dd52ae6da86fcf6b87f85cf372154fb30bb7f2ee4d",
-      "bytes": 61188
+      "file": "11-Succulents/10-18-Bear-Paws.webp",
+      "key": "burrow/adventure-gifts/v1/450-3a545a3086a46d07.webp",
+      "sha256": "3a545a3086a46d076b8887555670f8839a3fffaa46988d65b6b18577035f56ff",
+      "bytes": 15634,
+      "dialogueId": "PK-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        23,
+        76,
+        233,
+        320
+      ]
     },
     {
       "id": "adventure_gift_451",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G19",
-      "name": "Bunny Cactus",
+      "name": "Carrot Pot",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 451,
-      "file": "Succulents/Bunny Cactus.webp",
-      "key": "burrow/adventure-gifts/v1/451-1940049c8300778e.webp",
-      "sha256": "1940049c8300778e5f2c91ee890f9c154da004098747f4909540e68e5ea80ed6",
-      "bytes": 37672
+      "file": "11-Succulents/10-19-Carrot-Pot.webp",
+      "key": "burrow/adventure-gifts/v1/451-2375afa1c52dd008.webp",
+      "sha256": "2375afa1c52dd0089aa131424d816380b049aa33f92aaa5f119d1d949bfa8de0",
+      "bytes": 14968,
+      "dialogueId": "PK-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        27,
+        76,
+        229,
+        320
+      ]
     },
     {
       "id": "adventure_gift_452",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G20",
-      "name": "Flowering Lithops",
+      "name": "Echeveria",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 452,
-      "file": "Succulents/Flowering Lithops.webp",
-      "key": "burrow/adventure-gifts/v1/452-382b4812ddddc450.webp",
-      "sha256": "382b4812ddddc450df6add282bcc14d43126b6fe45171afcc80304b442c4fb14",
-      "bytes": 31200
+      "file": "11-Succulents/10-01-Echeveria.webp",
+      "key": "burrow/adventure-gifts/v1/452-47497d0fca8e99cd.webp",
+      "sha256": "47497d0fca8e99cd2399e3f61d05d3a8e39694b625b03a2c24ec4ecfe3a03f64",
+      "bytes": 15870,
+      "dialogueId": "PK-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        77,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_453",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G21",
-      "name": "Tiger Jaws",
+      "name": "Firesticks",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 453,
-      "file": "Succulents/Tiger Jaws.webp",
-      "key": "burrow/adventure-gifts/v1/453-fb4e7eafcc24eabb.webp",
-      "sha256": "fb4e7eafcc24eabba2451ea48404aa9fc74ba7a1ca02c3a6b18ffe50fd026c60",
-      "bytes": 36512
+      "file": "11-Succulents/10-20-Firesticks.webp",
+      "key": "burrow/adventure-gifts/v1/453-ff6fdfe14a15e602.webp",
+      "sha256": "ff6fdfe14a15e602bf1b26bda9367cff64001a1d87768e91543cd356e9877f21",
+      "bytes": 21102,
+      "dialogueId": "PK-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        19,
+        76,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_454",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G22",
-      "name": "Triangle Crassula",
+      "name": "Pineapple",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 454,
-      "file": "Succulents/Triangle Crassula.webp",
-      "key": "burrow/adventure-gifts/v1/454-ee7c185c39edb774.webp",
-      "sha256": "ee7c185c39edb774fb1255f42b8b2dfb2d24ba9af736c22022d5af06636b13fb",
-      "bytes": 29554
+      "file": "11-Succulents/10-24-Pineapple.webp",
+      "key": "burrow/adventure-gifts/v1/454-dedcf1cc987e03df.webp",
+      "sha256": "dedcf1cc987e03df9edcc41dda8389bed5866c4131ae558176db6e7070a39b26",
+      "bytes": 16584,
+      "dialogueId": "PK-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        9,
+        76,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_455",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G23",
-      "name": "Silver Leaves",
+      "name": "Moonstones",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 455,
-      "file": "Succulents/Silver Leaves.webp",
-      "key": "burrow/adventure-gifts/v1/455-fa1dc7b4f2024561.webp",
-      "sha256": "fa1dc7b4f20245619226abe62649ab4a060082c7fbbce2d111664a9922661c87",
-      "bytes": 29378
+      "file": "11-Succulents/10-11-Moonstones.webp",
+      "key": "burrow/adventure-gifts/v1/455-46a87e5eaaa30b1a.webp",
+      "sha256": "46a87e5eaaa30b1a51569e130c05e6d1f9729c51544a15a9b59a7f9cb4d2daee",
+      "bytes": 13812,
+      "dialogueId": "PK-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        10,
+        76,
+        245,
+        320
+      ]
     },
     {
       "id": "adventure_gift_456",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G24",
-      "name": "Stacked Crassula",
+      "name": "Cat Planter",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 456,
-      "file": "Succulents/Stacked Crassula.webp",
-      "key": "burrow/adventure-gifts/v1/456-08215ff876f4c4b2.webp",
-      "sha256": "08215ff876f4c4b2b965eaabe3159d7f83f6d0f93debfbec2eb59c1bc52a15e7",
-      "bytes": 34652
+      "file": "11-Succulents/10-22-Cat-Planter.webp",
+      "key": "burrow/adventure-gifts/v1/456-ccdd394f8a70c179.webp",
+      "sha256": "ccdd394f8a70c17920ab4a97128895a09651b9f1b2a9c2753aab3d1ba4e17d11",
+      "bytes": 20064,
+      "dialogueId": "PK-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        12,
+        76,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_457",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G25",
-      "name": "Panda Plant",
+      "name": "Snake Plant",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 457,
-      "file": "Succulents/Panda Plant.webp",
-      "key": "burrow/adventure-gifts/v1/457-fc966c6b65f6a59f.webp",
-      "sha256": "fc966c6b65f6a59f32807a4a5af326dbdfd93c889c0bdf71409bc2eb741986db",
-      "bytes": 28474
+      "file": "11-Succulents/10-16-Snake-Plant.webp",
+      "key": "burrow/adventure-gifts/v1/457-9261d7f39024c142.webp",
+      "sha256": "9261d7f39024c142370d5b55e77df4ec495c25dd00f1dd666ab1224c9dfc05a9",
+      "bytes": 19996,
+      "dialogueId": "PK-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        26,
+        76,
+        229,
+        320
+      ]
     },
     {
       "id": "adventure_gift_458",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G26",
-      "name": "Flowering Kalanchoe",
+      "name": "Blue Chalk",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 458,
-      "file": "Succulents/Flowering Kalanchoe.webp",
-      "key": "burrow/adventure-gifts/v1/458-202e93d91e0f5ae1.webp",
-      "sha256": "202e93d91e0f5ae10056f6a1e0d6e297050c92e99a20f8e52428ab1157b14631",
-      "bytes": 27754
+      "file": "11-Succulents/10-23-Blue-Chalk.webp",
+      "key": "burrow/adventure-gifts/v1/458-83691a76c7e45407.webp",
+      "sha256": "83691a76c7e454078f564572916c012e3b9d5ca578833333c3d4719b9507b76e",
+      "bytes": 15056,
+      "dialogueId": "PK-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        19,
+        77,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_459",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G27",
-      "name": "Finger Succulent",
+      "name": "Whale Tail",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 459,
-      "file": "Succulents/Finger Succulent.webp",
-      "key": "burrow/adventure-gifts/v1/459-4b72c72b1d084f8d.webp",
-      "sha256": "4b72c72b1d084f8deabc6e168e238264fe335c43fa8145044430e91e49eaeb10",
-      "bytes": 32896
+      "file": "11-Succulents/10-21-Whale-Tail.webp",
+      "key": "burrow/adventure-gifts/v1/459-ace03f51e0fc347f.webp",
+      "sha256": "ace03f51e0fc347fcb22255e73e5a49e912315076fbdc537c28962b666cc29d3",
+      "bytes": 20262,
+      "dialogueId": "PK-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        83,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_460",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G28",
-      "name": "Purple Beans",
+      "name": "Holiday Bells",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 460,
-      "file": "Succulents/Purple Beans.webp",
-      "key": "burrow/adventure-gifts/v1/460-f0f21d26575765e5.webp",
-      "sha256": "f0f21d26575765e5d1c133c81b9d5ca77e994d62fd1c46da37d6843b0b61aff2",
-      "bytes": 27614
+      "file": "11-Succulents/10-28-Holiday-Bells.webp",
+      "key": "burrow/adventure-gifts/v1/460-ba9f622c9d35fdb2.webp",
+      "sha256": "ba9f622c9d35fdb2c121220a88f0a96173cd613b16f7223cee036d88d4f745c3",
+      "bytes": 19490,
+      "dialogueId": "PK-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        96,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_461",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G29",
-      "name": "Blue Chalksticks",
+      "name": "Star Cactus",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 461,
-      "file": "Succulents/Blue Chalksticks.webp",
-      "key": "burrow/adventure-gifts/v1/461-408914bc3ce667d6.webp",
-      "sha256": "408914bc3ce667d6ae6cf1f6337fb662f5648ea25012259bd951b32eaabe14e5",
-      "bytes": 39434
+      "file": "11-Succulents/10-29-Star-Cactus.webp",
+      "key": "burrow/adventure-gifts/v1/461-1db4aded5578f204.webp",
+      "sha256": "1db4aded5578f2042b97f208b9e714e1e36bdb87eac6480f3db87bd37a7bd9ee",
+      "bytes": 16534,
+      "dialogueId": "PK-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        19,
+        77,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_462",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G30",
-      "name": "Fishbone Cactus",
+      "name": "Mini Garden",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 462,
-      "file": "Succulents/Fishbone Cactus.webp",
-      "key": "burrow/adventure-gifts/v1/462-3571d55093e599bd.webp",
-      "sha256": "3571d55093e599bd6ff95f38b33abbf4727e2cff8980dc637d2c9b733561df42",
-      "bytes": 36902
+      "file": "11-Succulents/10-32-Mini-Garden.webp",
+      "key": "burrow/adventure-gifts/v1/462-6f8b09ee67596438.webp",
+      "sha256": "6f8b09ee6759643803c8ca6e4e213ec398bcc3b8ea0d59a7ffd14d4ba174a1a8",
+      "bytes": 19530,
+      "dialogueId": "PK-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        101,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_463",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G31",
-      "name": "Prickly Pear",
+      "name": "Black Rose",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 463,
-      "file": "Succulents/Prickly Pear.webp",
-      "key": "burrow/adventure-gifts/v1/463-7c2d601f641c79a2.webp",
-      "sha256": "7c2d601f641c79a21c88ed975d11c0b40e7e5294a6808ad7d5a52d7cd76ea10e",
-      "bytes": 31368
+      "file": "11-Succulents/10-25-Black-Rose.webp",
+      "key": "burrow/adventure-gifts/v1/463-95757029c6e466a7.webp",
+      "sha256": "95757029c6e466a75897dae8f084e74baf0b0315729cfdc912d55e8272687701",
+      "bytes": 15966,
+      "dialogueId": "PK-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        13,
+        76,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_464",
       "friendId": "adventure_friend_pk",
       "giftId": "PK-G32",
-      "name": "Golden Cactus",
+      "name": "Flapjack",
       "category": "Succulents",
       "categoryCode": "C14",
       "sourceId": 464,
-      "file": "Succulents/Golden Cactus.webp",
-      "key": "burrow/adventure-gifts/v1/464-192cb738918a09c8.webp",
-      "sha256": "192cb738918a09c8892269b9e40142cca66702cec969128a622210ca2e65a24a",
-      "bytes": 24758
+      "file": "11-Succulents/10-31-Flapjack.webp",
+      "key": "burrow/adventure-gifts/v1/464-abdd8f6aab3b33af.webp",
+      "sha256": "abdd8f6aab3b33afcde64f4d16682275c5de8c205e7b13c5770b5109e80555b7",
+      "bytes": 16480,
+      "dialogueId": "PK-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        80,
+        248,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "多肉园艺师"
 }

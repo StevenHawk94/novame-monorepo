@@ -14,6 +14,7 @@ function Flame({ layer, time, heat }: { layer: typeof SPICE_FLAMES[number]; time
 /** Three fixed native paths and one UI clock. No WebView/filter/snapshot,
  * per-frame React/JS work, or changes to the parent interaction controller. */
 export function SpiceFire({ taps }: { taps: number }) {
+  const lit = taps >= 10;
   const focused = useIsFocused(), initialReduced = useReducedMotion();
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [reduced, setReduced] = useState(initialReduced);
@@ -32,24 +33,25 @@ export function SpiceFire({ taps }: { taps: number }) {
     return () => { app.remove(); motion.remove(); ticker.setActive(false); cancelAnimation(heat); };
   }, [ticker, heat]);
   useEffect(() => {
-    const active = focused && foreground && !reduced;
+    const active = lit && focused && foreground && !reduced;
     ticker.setActive(active);
     if (!active) { cancelAnimation(heat); heat.value = 0; }
-    if (reduced) time.value = 0;
+    if (!lit || reduced) time.value = 0;
     return () => ticker.setActive(false);
-  }, [focused, foreground, reduced, ticker, heat, time]);
+  }, [lit, focused, foreground, reduced, ticker, heat, time]);
   useEffect(() => {
     cancelAnimation(heat);
-    if (taps && focused && foreground && !reduced) {
+    if (lit && focused && foreground && !reduced) {
       heat.value = 1;
       heat.value = withTiming(0, { duration: 560, easing: Easing.linear });
     } else heat.value = 0;
-  }, [taps, focused, foreground, reduced, heat]);
+  }, [lit, focused, foreground, reduced, heat]);
   // Normalize the original HTML geometry into the existing 300×250 stage.
   // Keep room for the parent's unchanged 1.16× size and 1.18× tap pulse.
   return <G transform="translate(32.24 -6.2) scale(.32)">
-    {SPICE_FLAMES.map((layer, index) => <Flame key={index} layer={layer} time={time} heat={heat}/>)}
+    {lit && SPICE_FLAMES.map((layer, index) => <Flame key={index} layer={layer} time={time} heat={heat}/>)}
     <Path d={SPICE_HEART_D} fill="#f3212e"/>
+    {!lit && <Path d={SPICE_HEART_D} fill="#ff8cb8" opacity={1-taps/10}/>}
   </G>;
 }
 

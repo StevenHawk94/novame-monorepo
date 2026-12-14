@@ -20,6 +20,7 @@ import {
 import { haptics } from '@/lib/haptics';
 import { ReflectCelebration } from '@/components/main/reflect-celebration';
 import { ADVENTURE_LOG_BACKGROUND } from '@/lib/burrow-surface';
+import { warmTapDayIcons } from '@/components/ui/tap-day-icon';
 import { MoodPicker } from '@/components/burrow/mood-picker';
 import type { Emotion } from '@/lib/emotion-palettes';
 import { chooseEmotion } from '@/lib/emotion-jar';
@@ -38,6 +39,7 @@ import { queueAdventureJournal } from '@/lib/adventure-journal-jobs';
 import { AdventureStageTransition } from '@/components/burrow/adventure-stage-transition';
 import { AdventureReveal } from '@/components/burrow/adventure-reveal';
 
+const INITIAL_DAY_GROUPS = 3;
 const MAX_CHARS = 5000;
 type Phase = 'mood' | 'steps' | 'note' | 'result';
 type DayChoice = TapYourDayChoice & Partial<CustomTapItem>;
@@ -88,6 +90,11 @@ export default function ReflectGuidedScreen() {
 
   const selectedList = useMemo(() => [...selected.values()], [selected]);
   const groups = useMemo(() => eventQuestions.flatMap(q => customTapGroupsForQuestion(q, custom.items).map(g=>({...g,title:g.title || q.title,question:q}))), [custom.items]);
+  useEffect(() => {
+    if (phase !== 'mood') return;
+    const ids = groups.slice(0, INITIAL_DAY_GROUPS).flatMap(group => group.choices.map(choice => choice.itemId));
+    void warmTapDayIcons(ids);
+  }, [groups, phase]);
   // The root has 18dp horizontal padding on each side. Compute the content
   // width before the first paint instead of waiting for gridCard.onLayout.
   // Waiting produced one visible Android frame containing only empty white
@@ -198,7 +205,7 @@ export default function ReflectGuidedScreen() {
           {phase === 'steps' ? (
             <View style={{ flex: 1 }}>
               <AdventureReveal enabled><Text style={styles.title}>What happened today?</Text></AdventureReveal>
-              <FlatList data={groups} initialNumToRender={3} windowSize={4} contentContainerStyle={styles.sections}
+              <FlatList data={groups} initialNumToRender={INITIAL_DAY_GROUPS} windowSize={4} contentContainerStyle={styles.sections}
                 keyExtractor={g=>g.question.kind+g.title} renderItem={({item:section})=><View style={styles.section}>
                   <View style={styles.sectionPill}><Text style={styles.sectionTitle}>{section.title}</Text></View>
                   <View style={styles.gridCard}>{section.choices.map(choice=><TapYourDayItem key={choice.itemId}

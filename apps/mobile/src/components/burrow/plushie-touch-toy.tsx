@@ -28,7 +28,7 @@ export function PlushieTouchToy(p:TouchToyProps){
  if(p.quality==='light'&&!p.recording&&!p.onFrame)return <DollPhotoPreview asset={p.asset} photo={p.photo} artStyle={artStyle} style={{width:p.size,height:p.size}}/>;
  if(p.quality==='full'&&Full)return <Full asset={p.asset} photo={p.photo} size={p.size} artStyle={artStyle} onInteract={noop}
   quality="full" readOnly={!p.recording} showActions={p.recording} onInput={p.onInput} inputStart={p.inputStart} inputOffset={p.inputOffset} inputDuration={p.inputDuration} inputVersion={p.inputVersion} customTouchHaptics={p.customTouchHaptics} onFrame={p.onFrame} frameEnabled={p.frameEnabled} actionsStyle={p.actionsStyle} containerStyle={p.containerStyle}
-  interactionScope={p.scope} costumeIdentity={p.asset.softFaceEdge?p.asset.name:undefined} heartMode={p.heartMode} heartViewport={p.heartViewport} heartResume={p.heartResume} hideHearts suppressTouchParticles={p.suppressTouchParticles} retainTexture anchorPulls textureScope={`room-photo:${p.photo?.ownerId}:${p.photo?.toyId}`}/>;
+  interactionScope={p.scope} costumeIdentity={p.asset.softFaceEdge?(p.photo?.toyId??p.asset.name):undefined} heartMode={p.heartMode} heartViewport={p.heartViewport} heartResume={p.heartResume} hideHearts suppressTouchParticles={p.suppressTouchParticles} retainTexture anchorPulls textureScope={`room-photo:${p.photo?.ownerId}:${p.photo?.toyId}`}/>;
  return <NativeTouchToy {...p} artStyle={artStyle}/>;
 }
 function NativeTouchToy(p:TouchToyProps&{artStyle:{left:number;top:number;width:number;height:number;position:'absolute'}}){

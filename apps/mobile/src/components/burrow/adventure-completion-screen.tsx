@@ -99,7 +99,7 @@ export function AdventureCompletionScreen({ data }: { data: MajorUpdateBootstrap
     <AdventureStageTransition stageKey={encounter ? 'friend' : 'treasure'}>
     <View style={[s.root, encounter && s.friendRoot]}>
     <Image source={encounter ? BURROW_BACKGROUNDS.adventureFriends : BURROW_BACKGROUNDS.adventureFinish}
-      contentFit="cover" contentPosition="center" style={StyleSheet.absoluteFillObject} pointerEvents="none"/>
+      contentFit="cover" contentPosition={encounter ? 'top' : 'center'} style={StyleSheet.absoluteFillObject} pointerEvents="none"/>
     <View style={[s.page, !(encounter && v2) && { paddingTop: insets.top + (encounter ? 42 : 12), paddingBottom: encounter ? insets.bottom + 16 : Math.max(16, insets.bottom) }]}>
       {!encounter ? <AdventureTreasure title={title} item={item} coins={coins} hasFriend={hasFriend} busy={busy} onClaim={claimTreasure} onOpen={()=>sounds.play('sparkle')}/>
         : v2 ? <AdventureEncounterCard data={data} presentation={meeting} onComplete={finish} onGiftOpen={()=>sounds.play('woodland')}/>

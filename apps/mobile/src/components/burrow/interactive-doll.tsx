@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -10,15 +10,17 @@ import { toyAxes, type ToyMotion } from '@/lib/squishy-toy-motion';
 import { useSquishyToy, type ToyMotionHandle } from '@/lib/use-squishy-toy';
 import { SquishyToyControls } from './squishy-toy-controls';
 import {PlushieHeartEffects} from './plushie-heart-effects';
+import {useRoomPhotoUri} from '@/lib/use-room-photo-uri';
+import {sessionEpoch} from '@/lib/session-lifecycle';
 import {PlushieFaceMask} from './plushie-face-mask';
 
 type DollPhoto=MajorUpdateBootstrap['roomPhotos'][number]|undefined;
 export type DollAction={kind:'squeeze'|'punch';token:number};
 
 /** Same controller on binaries without Skia; only local warping is degraded. */
-export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmptyPhotoDecoration=false,anchorPulls=false,costumeLayer}:{
+export function NativeDollSurface({asset,photo,artStyle,state,padding=0,room=false,showEmptyPhotoDecoration=false,anchorPulls=false,costumeLayer}:{
   asset:BurrowArtAsset;photo?:DollPhoto;artStyle:StyleProp<ViewStyle>;state:SharedValue<ToyMotion>;
-  costumeLayer?:import('react').ReactNode;padding?:number;showEmptyPhotoDecoration?:boolean;anchorPulls?:boolean;
+  costumeLayer?:import('react').ReactNode;padding?:number;room?:boolean;showEmptyPhotoDecoration?:boolean;anchorPulls?:boolean;
 }) {
   const flat=StyleSheet.flatten(artStyle),width=typeof flat?.width==='number'?flat.width:300;
   const height=typeof flat?.height==='number'?flat.height:width*asset.height/asset.width,scale=width/asset.width;
@@ -30,6 +32,7 @@ export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmpt
       {translateY:dy+(1-axes.y)*((value.geometry.baseY-padding)*scale-height/2)},
       {scaleX:axes.x},{scaleY:axes.y}]};
   });
+  if(room&&photo)return <RoomDollArt key={`${sessionEpoch()}:${photo.ownerId}`} {...{asset,photo,artStyle,motion,costumeLayer}}/>;
   return <Animated.View pointerEvents="none" style={[artStyle,motion]}>
     <View style={[styles.photo,dollFaceRect(asset)]}><PlushieFaceMask asset={asset} photo={photo} placeholder={showEmptyPhotoDecoration}/></View>
     {costumeLayer??<Image source={asset.source} contentFit="fill" style={styles.fill}/>}
@@ -37,9 +40,40 @@ export function NativeDollSurface({asset,photo,artStyle,state,padding=0,showEmpt
   </Animated.View>;
 }
 
-export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,disabled=false,showEmptyPhotoDecoration=false,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,actionsStyle,containerStyle,heartEffects=false,anchorPulls=false}:{
+type RoomArt={asset:BurrowArtAsset;artStyle:StyleProp<ViewStyle>;costumeLayer?:import('react').ReactNode};
+// Keep a single gesture controller. Only the outgoing artwork survives a
+// swap, with its own mask, geometry and immutable file, until SVG decodes.
+function RoomDollArt({asset,photo,artStyle,motion,costumeLayer}:RoomArt&{photo:NonNullable<DollPhoto>;motion:ViewStyle}){
+  const uri=useRoomPhotoUri(photo);
+  const key=JSON.stringify([photo.toyId,asset.name,uri]);
+  const current={key,asset,uri,artStyle,costumeLayer};
+  const active=useRef(key);
+  const [loadedKey,setLoadedKey]=useState<string|null>(null);
+  const displayed=useRef<typeof current|null>(null);
+  // Skin and layout can change without decoding a new photo. Preserve the
+  // most recently committed pose, not the costume from the original load.
+  useLayoutEffect(()=>{
+    active.current=key;
+    if(loadedKey===key)displayed.current=current;
+  },[key,loadedKey,current]);
+  const previous=displayed.current;
+  const pending=!!previous&&loadedKey!==key;
+  const layers=pending?[previous,current]:[current];
+  return <>{layers.map(layer=>{
+    const front=layer.key===key;
+    const face=[styles.photo,dollFaceRect(layer.asset)];
+    return <Animated.View key={layer.key} pointerEvents="none" style={[layer.artStyle,motion,front&&pending&&{opacity:0}]}>
+      <View style={face}><PlushieFaceMask asset={layer.asset} sourceUri={layer.uri??undefined}
+        onPhotoLoad={()=>{if(uri&&front&&active.current===key)setLoadedKey(key);}}/></View>
+      {layer.costumeLayer??<Image source={layer.asset.source} contentFit="fill" style={styles.fill}/>}
+      <View style={face}><PlushieFaceMask asset={layer.asset} sourceUri={layer.uri??undefined} edgeOnly/></View>
+    </Animated.View>;
+  })}</>;
+}
+
+export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,disabled=false,room=false,showEmptyPhotoDecoration=false,onControllerReady,showActions=false,interactionScope,fillStage=false,onStageLayout,actionsStyle,containerStyle,heartEffects=false,anchorPulls=false}:{
   asset:BurrowArtAsset;photo?:DollPhoto;style:StyleProp<ViewStyle>;artStyle:StyleProp<ViewStyle>;
-  onInteract?:()=>void;onEditPhoto?:()=>void;action?:DollAction;pulse?:number;disabled?:boolean;showEmptyPhotoDecoration?:boolean;
+  onInteract?:()=>void;onEditPhoto?:()=>void;action?:DollAction;pulse?:number;disabled?:boolean;room?:boolean;showEmptyPhotoDecoration?:boolean;
   onControllerReady?:(handle:ToyMotionHandle|null)=>void;
   showActions?:boolean;heartEffects?:boolean;anchorPulls?:boolean;
   fillStage?:boolean;
@@ -56,7 +90,7 @@ export function InteractiveDoll({asset,photo,style,artStyle,onInteract,action,di
   const {state,gesture,handle,performHit,record,identity,hearts,heartClock,reduced}=useSquishyToy({geometry,left,top,disabled,onInteract,action,onControllerReady,interactionScope,heartMode:heartEffects?'daily':undefined});
   const stage=<GestureDetector gesture={gesture}><View collapsable={false} style={style} accessibilityRole="button"
     accessibilityLabel="Play with our plushies" accessibilityHint="Tap or drag to make the plushie spring back.">
-    <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} showEmptyPhotoDecoration={showEmptyPhotoDecoration} anchorPulls={anchorPulls}/>
+    <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} room={room} showEmptyPhotoDecoration={showEmptyPhotoDecoration} anchorPulls={anchorPulls}/>
     {heartEffects&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={width} reduced={reduced} full={false}
       box={{left:left+asset.bounds[0]*scale,top:top+asset.bounds[1]*scale,width:(asset.bounds[2]-asset.bounds[0])*scale,height:(asset.bounds[3]-asset.bounds[1])*scale}}/>}
   </View></GestureDetector>;

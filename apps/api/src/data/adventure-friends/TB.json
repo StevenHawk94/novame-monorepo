@@ -1,7 +1,7 @@
 {
   "code": "TB",
   "id": "adventure_friend_tb",
-  "name": "Tobias",
+  "name": "Mr Tortoise",
   "gender": "he",
   "species": "Tortoise",
   "partner": "Marlow (she)",
@@ -20,39 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "Tobias is crossing the tunnel at the speed of a very slow thought.",
+      "scene": "Mr Tortoise dusts a spiral shell with a very small brush.",
       "lines": [
-        "Oh, hello there. Don't mind me. I'm on my way to see Marlow.",
-        "I started this walk yesterday.",
-        "No rush. We waited three years to say it out loud. A walk is nothing."
+        "Ah, a visitor. I’m Mr Tortoise. Oldest fellow in the burrow.",
+        "I study fossils, so I still get to call someone “young man.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Three years?!",
+          "label": "How old are you?",
           "reaction": [
-            "Three. She liked me the whole time. I was just slow.",
-            "Worth it."
+            "My dear, I’m still adding it up."
           ]
         },
         {
           "id": "b",
-          "label": "Need a lift?",
+          "label": "Hello, young man.",
           "reaction": [
-            "Kind of you. No.",
-            "I like the walk. It's how I think about her."
+            "Oh, do come again. Tomorrow, if possible."
           ]
         },
         {
           "id": "c",
-          "label": "Walk with Tobias.",
+          "label": "Lean in for a look.",
           "reaction": [
-            "Oh. Company.",
-            "You're slow too. I like that."
+            "See the spiral? Start at the middle. We’ve time."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_129"
     },
     {
       "id": "TB-02",
@@ -63,37 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Ah, you again. Good. I arrived. Yesterday's walk is done.",
-        "Marlow was waiting with tea. She said, 'You're late.' I said, 'No rush.'",
-        "She laughed. Then she kissed my shell. Gently."
+        "A short story for you.",
+        "Once upon a time, there was an ocean here. Then it left. The end."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "A kiss on the shell!",
+          "label": "Where did it go?",
           "reaction": [
-            "The shell is tough. The kiss went right through.",
-            "I'm still glowing. In a slow way."
+            "Ah. You’ve unlocked the long version. Sit down."
           ]
         },
         {
           "id": "b",
-          "label": "Late is fine.",
+          "label": "I want a sequel.",
           "reaction": [
-            "Late is my specialty. She's gotten used to it.",
-            "She says it's part of my charm."
+            "A small fish stayed behind. Rather flat these days."
           ]
         },
         {
           "id": "c",
-          "label": "Smile quietly.",
+          "label": "Bravo!",
           "reaction": [
-            "Thank you. A quiet smile fits me.",
-            "We understand each other."
+            "My wife says it’s my finest work. Especially the end."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_130"
     },
     {
       "id": "TB-03",
@@ -102,39 +98,37 @@
       "seq": 3,
       "familiarity": "Acquaintance",
       "type": "Statement",
-      "scene": "Tobias is carefully polishing a small round stone.",
+      "scene": "Mr Tortoise sets his cane beside a three-toed print in stone.",
       "lines": [
-        "I'm making Marlow a gift. A round stone. Polished smooth.",
-        "It's taking me about two months. I just started week three.",
-        "Some things are worth the wait."
+        "The label says “dinosaur footprint.”",
+        "My wife made me cross out “the one who stepped on my lunch.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What's special about the stone?",
+          "label": "What was for lunch?",
           "reaction": [
-            "It's from the first place we spoke. A creek bend.",
-            "It fits in her palm. I checked. Twice."
+            "Fern salad. A little grit. You can almost see the crouton."
           ]
         },
         {
           "id": "b",
-          "label": "Two months is long.",
+          "label": "You knew a dinosaur?",
           "reaction": [
-            "Not for love. Love is a long-term project.",
-            "I like that it takes time."
+            "Knew is a strong word. We met in passing."
           ]
         },
         {
           "id": "c",
-          "label": "Help polish.",
+          "label": "Read the crossed-out bit.",
           "reaction": [
-            "Gently. Round and round. Like that.",
-            "You have a good touch. Marlow would approve."
+            "Ah. You found the good part. Don’t let her near it with an eraser."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_131"
     },
     {
       "id": "TB-04",
@@ -145,37 +139,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I'm learning how to say things faster. Marlow asked.",
-        "She said, 'Tobias, I love how you're slow. But sometimes I'd love a faster hello.'",
-        "So I practiced. 'Hi.' Done. Three seconds."
+        "My wife edits all my labels. She once crossed out “recent” and wrote “six thousand years ago.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's impressive.",
+          "label": "Seems fair.",
           "reaction": [
-            "Thank you! I timed it. Marlow cheered.",
-            "It's a one-syllable revolution."
+            "In marriage, as in geology, perspective matters."
           ]
         },
         {
           "id": "b",
-          "label": "Did it feel weird?",
+          "label": "What did you write back?",
           "reaction": [
-            "A bit. Like running downhill.",
-            "But for her, I'll try a quick hello now and then."
+            "“Give or take a Tuesday.” She left it in."
           ]
         },
         {
           "id": "c",
-          "label": "Say 'hi' back, fast.",
+          "label": "Who edits her work?",
           "reaction": [
-            "Ha! You're a natural. Welcome to the fast club.",
-            "Population: almost no one."
+            "I do. I add little hearts in the margins."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_132"
     },
     {
       "id": "TB-05",
@@ -186,36 +177,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Question for you. Did you and your partner take long to get together?",
-        "Or was it quick? I wonder what's normal."
+        "Our anniversary’s coming up.",
+        "I found the first letter I ever wrote my wife. Still sealed."
       ],
+      "question": "Should I give it to her?",
       "choices": [
         {
           "id": "a",
-          "label": "Pretty quick.",
+          "label": "Let her open it.",
           "reaction": [
-            "Quick! Wow. Like a spring.",
-            "I admire that. But slow has its charm."
+            "Goodness. I’ll have to sit through my own poetry."
           ]
         },
         {
           "id": "b",
-          "label": "It took a while.",
+          "label": "Read it to her.",
           "reaction": [
-            "Ah, a fellow slow burner. I like you already.",
-            "Slow love tends to stick."
+            "An audience of one. Somehow worse than a lecture hall."
           ]
         },
         {
           "id": "c",
-          "label": "Not sure there's a normal.",
+          "label": "Add a note from today.",
           "reaction": [
-            "That's wise. I'm hanging on to that.",
-            "Normal is just what works for two."
+            "A second layer. Now you’re thinking like a paleontologist."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_133"
     },
     {
       "id": "TB-06",
@@ -224,39 +214,37 @@
       "seq": 6,
       "familiarity": "Friend",
       "type": "Statement",
-      "scene": "Tobias is watching a snail glide past and nodding with respect.",
+      "scene": "Mr Tortoise slides a claw along a faded seam.",
       "lines": [
-        "Marlow and I take afternoon walks. Four steps. Sometimes five.",
-        "We don't go anywhere. We just... walk. And talk.",
-        "Yesterday we only said eleven words. Best walk ever."
+        "I wrote that letter three years before I told my wife how I felt.",
+        "I carried it on every walk. Wore a groove in my satchel."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Eleven words?",
+          "label": "Why wait so long?",
           "reaction": [
-            "Eleven. I counted. Each one meant something.",
-            "One was 'tea.' It was a good one."
+            "I kept hoping for the right moment. Remarkably elusive species."
           ]
         },
         {
           "id": "b",
-          "label": "That sounds peaceful.",
+          "label": "You took it everywhere?",
           "reaction": [
-            "It is. Peace takes time to build.",
-            "And a little practice standing still."
+            "Even swimming. Hence the little tide mark."
           ]
         },
         {
           "id": "c",
-          "label": "Walk four steps with him.",
+          "label": "What finally did it?",
           "reaction": [
-            "One. Two. Three. Four. See? Revolution.",
-            "I'm adding you to the walking list."
+            "She took my hand and said, “Darling, I have plans for Thursday. Hurry.”"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_134"
     },
     {
       "id": "TB-07",
@@ -265,39 +253,36 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Tobias stops completely, which is rare, and looks at you.",
+      "scene": "Mr Tortoise rests his glasses on the unopened envelope.",
       "lines": [
-        "Can I tell you something? It's a heavy one.",
-        "Sometimes I worry I waited too long. That I wasted years not saying it.",
-        "Marlow says there's no waste. I'm still thinking about it."
+        "I waited three years to tell my wife how I felt. Some nights I count the walks we could have taken. I wish I’d been braver."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "You're together now.",
+          "label": "Tell her that part.",
           "reaction": [
-            "That's true. We are. And that's the whole point.",
-            "I shouldn't count the lost years. Just the found ones."
+            "Yes. It’s probably the only part I left out."
           ]
         },
         {
           "id": "b",
-          "label": "What do you think?",
+          "label": "Were you friends then?",
           "reaction": [
-            "I think... timing is a shy friend.",
-            "It arrived when we were ready. Probably."
+            "Oh, inseparable. Hmm. We did take rather a lot of walks."
           ]
         },
         {
           "id": "c",
-          "label": "Stay beside him.",
+          "label": "Walk with him now.",
           "reaction": [
-            "Thank you. I think better when someone's near.",
-            "Even if we say nothing."
+            "My pace? Good. There’s a fine patch of moss I’d like you to meet."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_135"
     },
     {
       "id": "TB-08",
@@ -308,37 +293,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I wrote Marlow a letter. It took two weeks. It's one page.",
-        "The first word is 'Marlow.' The last word is 'still.'",
-        "In between, I tried to say everything. Slowly."
+        "My wife opened the letter. She read the first line, got up, and came back with a box.",
+        "Inside were twelve letters to me."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Did she cry?",
+          "label": "Also unsent?",
           "reaction": [
-            "A little. Then she wrote one back. Longer.",
-            "Her handwriting is lovely. I read it ten times."
+            "Every one. We were a very efficient postal strike."
           ]
         },
         {
           "id": "b",
-          "label": "That sounds beautiful.",
+          "label": "Twelve?!",
           "reaction": [
-            "Thank you. I wrote it with the good pencil.",
-            "I'm keeping the draft too."
+            "She’s always been the faster writer. And walker. And swimmer."
           ]
         },
         {
           "id": "c",
-          "label": "Nod softly.",
+          "label": "What did hers say?",
           "reaction": [
-            "I think you understand.",
-            "Some feelings need a slow pen."
+            "The first began, “Are we on a date?” The last said, “Surely.”"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_136"
     },
     {
       "id": "TB-09",
@@ -347,39 +330,37 @@
       "seq": 9,
       "familiarity": "Best Friend",
       "type": "Companion",
-      "scene": "Tobias settles beside a warm rock and pats a spot next to him.",
+      "scene": "Mr Tortoise holds a blurry photo. Only your feet are in focus.",
       "lines": [
-        "Marlow's visiting her sister. I'm missing her slowly.",
-        "Sit with me. No talk required.",
-        "Missing someone is easier with company."
+        "I’d like your help preserving a little history.",
+        "What shall I write under this photo of us?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Of course.",
+          "label": "“Two old friends.”",
           "reaction": [
-            "Thank you. It's a gentle ache.",
-            "It reminds me I'm lucky."
+            "Old, already? How lovely. It usually takes me a century."
           ]
         },
         {
           "id": "b",
-          "label": "Tell me about Marlow.",
+          "label": "“Excellent footwear.”",
           "reaction": [
-            "Oh, she hums when she thinks. She hates cold tea.",
-            "She makes me feel like I'm exactly the right speed."
+            "Quite. The rest of us is open to interpretation."
           ]
         },
         {
           "id": "c",
-          "label": "Sit in silence.",
+          "label": "“We were here.”",
           "reaction": [
-            "Silence is a good friend of mine.",
-            "Thank you for being one too."
+            "Simple. Conclusive. I shall write it in ink."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_137"
     },
     {
       "id": "TB-10",
@@ -390,37 +371,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Ten times. No rush, but... I'm happy you came.",
-        "Marlow said I've been talking about you. I said, 'They're a slow friend, too.' She approved.",
-        "Your turn. How are you and your partner doing? Honest."
+        "My wife and I started a new custom.",
+        "Every Thursday we each write a letter and deliver it immediately. This one’s for you."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "Read it aloud.",
           "reaction": [
-            "Learning, slowly, is the best way.",
-            "Come for tea. Marlow bakes. I sit very nicely."
+            "“Dear friend, I’m glad I didn’t wait three years to say I like your company.”"
           ]
         },
         {
           "id": "b",
-          "label": "We had a rough week, honestly.",
+          "label": "Check the date.",
           "reaction": [
-            "Rough weeks pass. Slowly, then suddenly.",
-            "No rush to fix it. Just stay close."
+            "Today. An unprecedented turnaround."
           ]
         },
         {
           "id": "c",
-          "label": "Better since I slowed down.",
+          "label": "Pretend to deliver it.",
           "reaction": [
-            "Slowing down. Oh, I love that.",
-            "You're a true tortoise at heart."
+            "Special delivery? Goodness, the service has improved."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_138"
     },
     {
       "id": "TB-P01",
@@ -431,30 +410,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Marlow and I celebrated our first year together. By walking.",
-        "Four steps. A picnic of one cracker. It was glorious."
+        "A school group asked how fossils form.",
+        "One child lay down in the mud to get a head start."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "One cracker?",
+          "label": "How long did he last?",
           "reaction": [
-            "Split in half. Equal halves. Very romantic.",
-            "Crumbs for the ants. Everyone ate.",
-            "We sat on the rock until the cracker was dust."
+            "Until someone mentioned lunch. A brief but important era."
           ]
         },
         {
           "id": "b",
-          "label": "Happy anniversary!",
+          "label": "Future scientist.",
           "reaction": [
-            "Thank you! Three years of waiting, one year of being.",
-            "Next year: five steps.",
-            "We might add a tiny candle, if we find one."
+            "Indeed. His first question was whether there’d be snacks underground."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_139"
     },
     {
       "id": "TB-P02",
@@ -465,29 +442,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I tried to hurry once. I walked to Marlow in just six hours.",
-        "I arrived very proud. She said, 'You hurried?' I said, 'For you.' She cried."
+        "I’ve misplaced my glasses. The museum looks rather soft and romantic today."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Aww.",
+          "label": "On your forehead.",
           "reaction": [
-            "Slow love can go fast when it needs to.",
-            "I'll do it again. Maybe in a year.",
-            "I slept for two days. Worth every blink."
+            "Ah. There goes the romance. There’s dust everywhere."
           ]
         },
         {
           "id": "b",
-          "label": "Six hours is huge.",
+          "label": "Enjoy the view.",
           "reaction": [
-            "It was a marathon. I need a nap still.",
-            "Marlow made me soup. I slept in it. Almost."
+            "Lovely, isn’t it? I’m fairly sure that’s my wife. Or a fern."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_140"
     },
     {
       "id": "TB-P03",
@@ -498,30 +473,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Marlow redecorated our burrow. Everything's rounder now.",
-        "She said, 'It matches us.' I agree. I love round."
+        "My new assistant sorts everything by how much it looks like a potato."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Round is cozy.",
+          "label": "Sound method.",
           "reaction": [
-            "It really is. I bump into fewer corners.",
-            "She added a tiny window. For sunset.",
-            "Even the lamp is round. It glows like a tiny moon."
+            "You’d be amazed how full the “very much” drawer is."
           ]
         },
         {
           "id": "b",
-          "label": "Matches you perfectly.",
+          "label": "Even the teeth?",
           "reaction": [
-            "It does. I feel at home in every curve.",
-            "She has good taste. Obviously.",
-            "She says it feels like living inside a hug."
+            "Those go under “absolutely not, thank goodness.”"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_141"
     },
     {
       "id": "TB-P04",
@@ -532,29 +504,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I forgot our anniversary. Slowly remembered. Three days late.",
-        "Marlow said, 'On time for you.' I fell in love again."
+        "A little boy asked if he could borrow a fossil for show-and-tell.",
+        "He brought his grandfather instead."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Aww. She gets you.",
+          "label": "Tough competition.",
           "reaction": [
-            "She does. She gets me better than I do.",
-            "I'm very lucky. And very slow.",
-            "She wrote 'Happy Tobias Day' on the wall. Mine."
+            "Grandpa could whistle through his teeth. I conceded."
           ]
         },
         {
           "id": "b",
-          "label": "Three days is fine.",
+          "label": "Was Grandpa flattered?",
           "reaction": [
-            "It is when someone waits with open arms.",
-            "I wrote an apology poem. It rhymes 'late' with 'great.'"
+            "He asked for a stand and a brass plaque."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_142"
     },
     {
       "id": "TB-P05",
@@ -565,30 +536,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We watched the sun set from our rock. All of it. Forty minutes.",
-        "Neither of us spoke. At the end she said, 'Again tomorrow?'"
+        "I took a nap in the exhibit hall. Woke up with a little rope around me."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's the dream.",
+          "label": "How much was admission?",
           "reaction": [
-            "It really is. Sunset after sunset.",
-            "We call it 'The Long Date.'",
-            "We hold hands, slowly. The sun is faster than us."
+            "Free for children. I waved at every one."
           ]
         },
         {
           "id": "b",
-          "label": "Forty minutes!",
+          "label": "Who put it there?",
           "reaction": [
-            "Forty-one. I counted. It's what I do.",
-            "Worth every second.",
-            "I'd do it forty more times. I probably will."
+            "My wife. She said I looked peaceful and visitors kept asking for directions."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_143"
     },
     {
       "id": "TB-P06",
@@ -599,30 +567,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Marlow's learning to slow down for me. And I'm learning to speed up for her.",
-        "We met in the middle. At a rock. We sat on it."
+        "My cane sank into the riverbank. When I pulled it out, a tiny crab was hanging on."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Perfect meeting point.",
+          "label": "Give him a lift.",
           "reaction": [
-            "It's now called 'Our Rock.' Very original.",
-            "We have a lease. Forever.",
-            "We put a pillow on it. Now it's the coziest rock alive."
+            "He rode all the way to the bridge. Never tipped."
           ]
         },
         {
           "id": "b",
-          "label": "Compromise is love.",
+          "label": "Was he angry?",
           "reaction": [
-            "It is. And snacks. Snacks help.",
-            "We had two. Equal halves again.",
-            "We stayed on the rock until the stars looked down."
+            "He raised both claws. I chose to take it as applause."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_144"
     },
     {
       "id": "TB-P07",
@@ -633,29 +598,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I gave Marlow the polished stone. Finally. After two months.",
-        "She held it for a full minute. Then she whispered, 'It's perfect.'"
+        "I made a rubbing of an ancient fern.",
+        "My wife put it on the fridge between two grocery lists."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "She loved it.",
+          "label": "Quite the honor.",
           "reaction": [
-            "I think she did. She put it in her pocket.",
-            "She takes it everywhere. Even to the garden."
+            "Top shelf of the domestic museum."
           ]
         },
         {
           "id": "b",
-          "label": "Two months well spent.",
+          "label": "What’s on the list?",
           "reaction": [
-            "Time spent loving something is never wasted.",
-            "I wrote that on the underside of my shell.",
-            "She asked what I'd polish next. I said, 'Us.'"
+            "Fern salad. Rather insensitive, now that you mention it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_145"
     },
     {
       "id": "TB-P08",
@@ -666,30 +630,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Marlow made me tea. She forgot sugar. I drank it anyway.",
-        "She noticed halfway. We laughed. We shared the sugar jar after."
+        "A visitor asked where I get my patience. I said I’d think about it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Sweet tea or not.",
+          "label": "And?",
           "reaction": [
-            "The tea tasted of her. Sugar or no sugar.",
-            "I'm a simple tortoise with simple joys.",
-            "Next time I'll bring the sugar. She'll bring the smile."
+            "Still thinking. It’s only been a month."
           ]
         },
         {
           "id": "b",
-          "label": "She's thoughtful.",
+          "label": "Did they wait?",
           "reaction": [
-            "She is. Even in her forgetfulness.",
-            "I'd choose that tea any day.",
-            "She cried when I said it. Quietly. The best kind."
+            "No. A shame. The demonstration was going so well."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_146"
     },
     {
       "id": "TB-P09",
@@ -700,30 +661,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The round stone sits on our shelf now. Marlow named it 'Tobias Two.'",
-        "I'm not sure how to feel. Mostly honored."
+        "My wife found another of my old letters in the lining of my satchel.",
+        "It says, “Please disregard my previous letter.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Tobias Two!",
+          "label": "Which one?",
           "reaction": [
-            "I've been replaced by a stone. But a lovely stone.",
-            "It's quieter than me. Slightly.",
-            "It sits beside my picture. They share a candle."
+            "A fine question. We’ve formed a committee."
           ]
         },
         {
           "id": "b",
-          "label": "That's adorable.",
+          "label": "Too late now.",
           "reaction": [
-            "It is. She's adorable.",
-            "I told her. Slowly. She blushed.",
-            "She said Tobias Two is quieter. I'm slightly offended."
+            "Quite. She framed it beside our wedding photo."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_147"
     },
     {
       "id": "TB-P10",
@@ -734,28 +693,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember my letter? She framed it. The last word 'still' is bigger than the rest.",
-        "I asked her why. She said, 'Because that's the whole story.'"
+        "I told a class that a dinosaur once stepped on my lunch. Someone’s added a napkin to the footprint display."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's beautiful.",
+          "label": "Was it your wife?",
           "reaction": [
-            "I thought so. I stared at it for an hour.",
-            "Still. A small word that does a lot."
+            "She denies it. There’s a little heart on the corner."
           ]
         },
         {
           "id": "b",
-          "label": "She's so sweet.",
+          "label": "What was for lunch?",
           "reaction": [
-            "She is. She's sweet in a quiet, strong way.",
-            "I'd say it faster. But I like saying it slowly."
+            "Fern salad. A pity. I’d only just put the dressing on."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_148"
     },
     {
       "id": "TB-P11",
@@ -766,30 +724,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The eleven-word walk? We broke our record. Nine words.",
-        "We were so proud. We celebrated with silence."
+        "I tried my short ocean story at bedtime.",
+        "The children demanded to hear the ocean’s side."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Nine words!",
+          "label": "Give it a voice.",
           "reaction": [
-            "Nine. A new low. I'm thrilled.",
-            "One was 'sky.' It carried the whole walk.",
-            "Next goal: seven. We're ambitious in a quiet way."
+            "Whoooooosh. Excuse me. I got a little carried away."
           ]
         },
         {
           "id": "b",
-          "label": "Perfect quiet.",
+          "label": "What did it say?",
           "reaction": [
-            "Perfect quiet. The best kind.",
-            "I wish everyone knew how loud silence can be.",
-            "We smiled at each other. Words weren't needed."
+            "“I’ll be right back.” A bold claim, geologically speaking."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_149"
     },
     {
       "id": "TB-P12",
@@ -800,30 +756,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I did the fast 'hi' again. Marlow gasped. Then she said it back. Three seconds.",
-        "We stared at each other. Proud of our speed."
+        "I found a photo of you and me. We’re both in perfect focus, facing away from the camera."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Speedy lovebirds.",
+          "label": "What were we looking at?",
           "reaction": [
-            "Fast hellos, slow goodbyes. That's our style.",
-            "I'll keep practicing. Once a month.",
-            "We timed it. Two seconds. We might be athletes."
+            "A very fine beetle, if memory serves."
           ]
         },
         {
           "id": "b",
-          "label": "That's cute.",
+          "label": "Keep it anyway.",
           "reaction": [
-            "It's our thing. Our quick, slow thing.",
-            "Everyone needs a thing.",
-            "She giggles every time. I adore the giggle."
+            "Certainly. This is how we look when we discover something together."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_150"
     },
     {
       "id": "TB-P13",
@@ -834,29 +787,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: slow love isn't less love.",
-        "It's just love with more time to notice."
+        "A good silence deserves its own chapter in a love story."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I like that.",
+          "label": "Blank pages?",
           "reaction": [
-            "Thank you. I've had a lot of time to think.",
-            "Not much else to do on a four-step walk."
+            "With the occasional picture of two hands."
           ]
         },
         {
           "id": "b",
-          "label": "Fast love is fun too.",
+          "label": "I’d skip ahead.",
           "reaction": [
-            "It is! Fireworks and pie. I'm a fan.",
-            "Mine just has a longer fuse.",
-            "A long fuse still ends in a spark."
+            "I’d dog-ear it and come back on a noisy day."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_151"
     },
     {
       "id": "TB-P14",
@@ -867,30 +818,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: you don't have to say everything right away.",
-        "Some things ripen. Like fruit. Or a good tea."
+        "I maintain that a bench is the best part of any hike."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "True. Timing matters.",
+          "label": "Better than the view?",
           "reaction": [
-            "It does. Too early and it's sour.",
-            "Too late and it's... also sweet, honestly.",
-            "Marlow is a patient fruit, then. Sweet and lasting."
+            "A bench lets you keep the view a little longer."
           ]
         },
         {
           "id": "b",
-          "label": "What if it's too late?",
+          "label": "I prefer the downhill bit.",
           "reaction": [
-            "Then say it anyway. Late is better than never.",
-            "I'm proof. Three years late. Perfect timing.",
-            "She said, 'Right on time.' I fainted slowly."
+            "Ah, youth. My knees have submitted a formal objection."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_152"
     },
     {
       "id": "TB-P15",
@@ -901,30 +849,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: the best dates are the ones where nothing happens.",
-        "Just two creatures, one rock, and a long shadow."
+        "Every museum should have a room where you can touch everything."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Agreed.",
+          "label": "Even the fossils?",
           "reaction": [
-            "Nothing happens, and everything happens.",
-            "That's the magic.",
-            "We watched an ant carry a crumb for an hour. Epic."
+            "Especially the sturdy ones. A finger finds what an eye misses."
           ]
         },
         {
           "id": "b",
-          "label": "I like adventures.",
+          "label": "Even your shell?",
           "reaction": [
-            "Adventures are great. A fine contrast.",
-            "Sometimes I'd love to see one. Briefly. From a bench.",
-            "I'll pack a lunch and look at the horizon. Briefly."
+            "Kind of you to ask. One gentle knock, please."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_153"
     },
     {
       "id": "TB-P16",
@@ -935,30 +880,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's a ritual you and your partner share?",
-        "Marlow and I split a leaf tea every evening."
+        "If a future explorer found your pockets, what would they learn about you?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We have morning coffee.",
+          "label": "I collect receipts.",
           "reaction": [
-            "Morning coffee. Lovely. It's the start of everything.",
-            "Do you each have a favorite mug? We do.",
-            "Marlow's mug has a tiny crack. We never replaced it."
+            "A meticulous record of the coffee period."
           ]
         },
         {
           "id": "b",
-          "label": "We say goodnight in a funny voice.",
+          "label": "I travel light.",
           "reaction": [
-            "A funny voice! Delightful.",
-            "I'm now thinking about my funny voice. I don't have one.",
-            "Maybe I'll try a tiny squeak. For her."
+            "An intriguing absence of evidence. My favorite puzzle."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_154"
     },
     {
       "id": "TB-P17",
@@ -969,30 +911,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "How do you know when something's worth the wait?",
-        "I'm still working on my own answer."
+        "Which would you rather keep from a first date, a photo or a tiny object?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "When it feels like home.",
+          "label": "The photo.",
           "reaction": [
-            "Home. Yes. That's the feeling.",
-            "Nice answer. Slow and true.",
-            "Marlow is my home. A round one, with tea."
+            "Two faces trying very hard to look casual. Precious."
           ]
         },
         {
           "id": "b",
-          "label": "When you can't stop thinking about it.",
+          "label": "A little keepsake.",
           "reaction": [
-            "Ah, the persistent thought. I know it well.",
-            "It nagged me for three years.",
-            "I thought about her at every step. All four."
+            "A ticket stub holds a surprising amount of evening."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_155"
     },
     {
       "id": "TB-P18",
@@ -1003,30 +942,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What did you notice first about your partner?",
-        "I noticed Marlow's humming. Before her face."
+        "How do you know when you’re comfortable with someone?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Their laugh.",
+          "label": "We can sit quietly.",
           "reaction": [
-            "Laughter. A sound that can last forever.",
-            "I remember Marlow's. It arrived before she did.",
-            "Marlow's laugh sounds like a spoon in a teacup."
+            "Ah, the luxury of an unfinished sentence."
           ]
         },
         {
           "id": "b",
-          "label": "Their eyes.",
+          "label": "I get very weird.",
           "reaction": [
-            "Eyes. Always eyes.",
-            "Marlow's are the color of tea at sunset.",
-            "I could paint her eyes, if I could paint."
+            "And they stay? A splendid discovery."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_156"
     },
     {
       "id": "TB-P19",
@@ -1035,33 +971,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Tobias is standing perfectly still under a glowing patch of ceiling, face lifted.",
+      "scene": "Mr Tortoise taps a stone. Three tiny taps come back.",
       "lines": [
-        "Do you feel that? The light is slow today.",
-        "Marlow and I stood right here when we said it. The first time.",
-        "I wanted you to be here for the second."
+        "Well. That’s the first time anyone’s answered me from inside a rock."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I'm honored.",
+          "label": "Tap twice.",
           "reaction": [
-            "Thank you. It's a gentle honor.",
-            "I'll hold this light a while longer.",
-            "I'll bring Marlow here someday, at the same slow pace."
+            "Two back! Either a brilliant discovery or a very polite neighbor."
           ]
         },
         {
           "id": "b",
-          "label": "Stand with him.",
+          "label": "Call for Mr Mole.",
           "reaction": [
-            "Ah. Company. The best kind.",
-            "The light is slow. We're slow. Perfect.",
-            "We stood there until the light changed. Neither of us moved."
+            "“Busy!” Ah. Mystery solved."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_157"
     },
     {
       "id": "TB-P20",
@@ -1070,33 +1002,92 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Tobias is holding a small carved box, shell-shaped, his paws trembling very slightly.",
+      "scene": "Rain fills a hollow in the rock. For a moment, it sounds like waves.",
       "lines": [
-        "I carved this for Marlow. It took a season. It's empty.",
-        "I want to fill it with something. A wish. A promise.",
-        "Do you have an idea? I've been thinking for weeks."
+        "I’d forgotten what this place sounded like."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Fill it with a tiny note.",
+          "label": "Like the ocean?",
           "reaction": [
-            "A note. Yes. 'Still.' Just that.",
-            "She'll understand. She always does.",
-            "She'll put it in the box and smile. Slowly."
+            "Yes. Just a little smaller than I remember."
           ]
         },
         {
           "id": "b",
-          "label": "Maybe leave it empty for now.",
+          "label": "Close your eyes.",
           "reaction": [
-            "Empty... for room to grow. I love that.",
-            "Thank you. I'll wait. I'm good at waiting.",
-            "Room to grow. I'll hold that thought."
+            "There. You can almost feel the tide tugging at your feet."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_158"
+    },
+    {
+      "id": "TB-P21",
+      "friendId": "adventure_friend_tb",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "My wife caught me using a magnifying glass to read her grocery list.",
+        "The last item was written very small."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "What was it?",
+          "reaction": [
+            "“A kiss for the shopper.” I made two trips."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Need new glasses?",
+          "reaction": [
+            "Possibly. Though I spotted the heart from across the room."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_159"
+    },
+    {
+      "id": "TB-P22",
+      "friendId": "adventure_friend_tb",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "What’s something you and your partner keep meaning to do?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Taking that trip.",
+          "reaction": [
+            "Pick a date to look at maps together. That part’s a journey too."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Taking a decent selfie.",
+          "reaction": [
+            "Try one facing away. My wife and I look wonderfully relaxed from behind."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_160"
     }
   ],
   "gifts": [
@@ -1104,417 +1095,706 @@
       "id": "adventure_gift_129",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G01",
-      "name": "Sun Globe",
-      "category": "Crystal Globes",
+      "name": "Ammonite",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 129,
-      "file": "Crystal Globes/Sun Globe.webp",
-      "key": "burrow/adventure-gifts/v1/129-60676369f60a77ec.webp",
-      "sha256": "60676369f60a77ec606f57c22a66d2b4724be53f784f8c2b35cf028397740f1d",
-      "bytes": 23358
+      "file": "02-Fossils/02-01-Ammonite.webp",
+      "key": "burrow/adventure-gifts/v1/129-cdc2c737931c9be0.webp",
+      "sha256": "cdc2c737931c9be08be04cf247b2e182facdf7f044e6d0c37f5fdda08447cef7",
+      "bytes": 16458,
+      "dialogueId": "TB-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        80,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_130",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G02",
-      "name": "Saturn Globe",
-      "category": "Crystal Globes",
+      "name": "Fish",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 130,
-      "file": "Crystal Globes/Saturn Globe.webp",
-      "key": "burrow/adventure-gifts/v1/130-67348d56291dccf1.webp",
-      "sha256": "67348d56291dccf1de36873cd9fa12f20a8e5be447bd9f642edf796e46026949",
-      "bytes": 23440
+      "file": "02-Fossils/02-02-Fish.webp",
+      "key": "burrow/adventure-gifts/v1/130-26ea3ffabb98be01.webp",
+      "sha256": "26ea3ffabb98be0151397074458e794b85d2d73326d1621d7556d6b77f82558a",
+      "bytes": 14058,
+      "dialogueId": "TB-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        106,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_131",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G03",
-      "name": "Cloud Globe",
-      "category": "Crystal Globes",
+      "name": "Footprint",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 131,
-      "file": "Crystal Globes/Cloud Globe.webp",
-      "key": "burrow/adventure-gifts/v1/131-d22508f9bedb309a.webp",
-      "sha256": "d22508f9bedb309a34822f99d4cea0fab0d9557701ff218d3af2ddd513a16f9e",
-      "bytes": 23848
+      "file": "02-Fossils/02-25-Footprint.webp",
+      "key": "burrow/adventure-gifts/v1/131-f0bf3ccfb214da21.webp",
+      "sha256": "f0bf3ccfb214da210ec11a6b57f8ceb39635da4765bc83522f38f35c27bd243c",
+      "bytes": 16388,
+      "dialogueId": "TB-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        80,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_132",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G04",
-      "name": "Aurora Globe",
-      "category": "Crystal Globes",
+      "name": "Tyrannosaurus",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 132,
-      "file": "Crystal Globes/Aurora Globe.webp",
-      "key": "burrow/adventure-gifts/v1/132-75a90fdad22522e2.webp",
-      "sha256": "75a90fdad22522e2478a66cf1d4d5536f570669ace0c8acd9051586103b9d455",
-      "bytes": 23822
+      "file": "02-Fossils/02-26-Tyrannosaurus.webp",
+      "key": "burrow/adventure-gifts/v1/132-a8cd71b35ee1df33.webp",
+      "sha256": "a8cd71b35ee1df33def240219230afb3844adef9fa72f8ce6706397f9ce4caca",
+      "bytes": 16904,
+      "dialogueId": "TB-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        96,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_133",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G05",
-      "name": "Rose Globe",
-      "category": "Crystal Globes",
+      "name": "Feather",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 133,
-      "file": "Crystal Globes/Rose Globe.webp",
-      "key": "burrow/adventure-gifts/v1/133-ad34ff84b1c1d228.webp",
-      "sha256": "ad34ff84b1c1d2281d8387e33ace5d9cf582b926058d3f59ac09cff32f317ed0",
-      "bytes": 24272
+      "file": "02-Fossils/02-29-Feather.webp",
+      "key": "burrow/adventure-gifts/v1/133-0306bc2c67568b54.webp",
+      "sha256": "0306bc2c67568b540f188d8dd2170b3fd26612071713c1e53c70b929102e3b65",
+      "bytes": 17232,
+      "dialogueId": "TB-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        13,
+        77,
+        243,
+        320
+      ]
     },
     {
       "id": "adventure_gift_134",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G06",
-      "name": "Clover Globe",
-      "category": "Crystal Globes",
+      "name": "Petrified Wood",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 134,
-      "file": "Crystal Globes/Clover Globe.webp",
-      "key": "burrow/adventure-gifts/v1/134-c0d29e47cbcccd0f.webp",
-      "sha256": "c0d29e47cbcccd0fb0b0ddfa688fcc87bd2bf5c5789ffe465f3e650d5cae2f1f",
-      "bytes": 23146
+      "file": "02-Fossils/02-31-Petrified-Wood.webp",
+      "key": "burrow/adventure-gifts/v1/134-7932f500e964af0e.webp",
+      "sha256": "7932f500e964af0e5862c02be561c8c19ff7e09d43f91681cd9ad30bb236ba53",
+      "bytes": 19428,
+      "dialogueId": "TB-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        81,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_135",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G07",
-      "name": "Butterfly Globe",
-      "category": "Crystal Globes",
+      "name": "Egg",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 135,
-      "file": "Crystal Globes/Butterfly Globe.webp",
-      "key": "burrow/adventure-gifts/v1/135-af01d6cff9370c5e.webp",
-      "sha256": "af01d6cff9370c5ed6b311cdf131c0b1bfc4d87d70af6a7f0aabc8eb35c03030",
-      "bytes": 23966
+      "file": "02-Fossils/02-28-Egg.webp",
+      "key": "burrow/adventure-gifts/v1/135-3c099663adee0d1f.webp",
+      "sha256": "3c099663adee0d1fa594da18a1cab903f88541079687e5a5d03487d5805e45b0",
+      "bytes": 18224,
+      "dialogueId": "TB-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        89,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_136",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G08",
-      "name": "Mushroom Globe",
-      "category": "Crystal Globes",
+      "name": "Maple",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 136,
-      "file": "Crystal Globes/Mushroom Globe.webp",
-      "key": "burrow/adventure-gifts/v1/136-07b3314a71e7d553.webp",
-      "sha256": "07b3314a71e7d55392ff08df623720a6cf908cb7d88f6d58cf22e9787497c757",
-      "bytes": 23494
+      "file": "02-Fossils/02-19-Maple.webp",
+      "key": "burrow/adventure-gifts/v1/136-da2b91ae3b03952d.webp",
+      "sha256": "da2b91ae3b03952d9c77e750253c1f2c08073427b3294a921dc02168da1eb98d",
+      "bytes": 17684,
+      "dialogueId": "TB-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        10,
+        77,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_137",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G09",
-      "name": "Ocean Globe",
-      "category": "Crystal Globes",
+      "name": "Turtle",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 137,
-      "file": "Crystal Globes/Ocean Globe.webp",
-      "key": "burrow/adventure-gifts/v1/137-9b18de1151e7f53e.webp",
-      "sha256": "9b18de1151e7f53e347b4978b740051e9d30ce6009de075b395b969470b09f13",
-      "bytes": 25058
+      "file": "02-Fossils/02-16-Turtle.webp",
+      "key": "burrow/adventure-gifts/v1/137-7a82771a553ea047.webp",
+      "sha256": "7a82771a553ea047cb83aa53ad1208c0e23075c11d66ee2543d0015ccd2e5e73",
+      "bytes": 18090,
+      "dialogueId": "TB-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        76,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_138",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G10",
-      "name": "Mountain Globe",
-      "category": "Crystal Globes",
+      "name": "Ginkgo",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 138,
-      "file": "Crystal Globes/Mountain Globe.webp",
-      "key": "burrow/adventure-gifts/v1/138-5d0c54b281aa4a3e.webp",
-      "sha256": "5d0c54b281aa4a3ebc43c4dc25350d08ade7db9d3c56c05f564fbe493c04c487",
-      "bytes": 23188
+      "file": "02-Fossils/02-18-Ginkgo.webp",
+      "key": "burrow/adventure-gifts/v1/138-1822259f022ffde0.webp",
+      "sha256": "1822259f022ffde02f6056e7d2025a668ff8c697820d5609c7d0f3f59d318cf2",
+      "bytes": 15300,
+      "dialogueId": "TB-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        77,
+        245,
+        320
+      ]
     },
     {
       "id": "adventure_gift_139",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G11",
-      "name": "Snowflake Globe",
-      "category": "Crystal Globes",
+      "name": "Trilobite",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 139,
-      "file": "Crystal Globes/Snowflake Globe.webp",
-      "key": "burrow/adventure-gifts/v1/139-56e8d3d5d4656480.webp",
-      "sha256": "56e8d3d5d4656480f4cdc54f08e107f4e138d6c17130abab03ca4d7581f1a761",
-      "bytes": 25452
+      "file": "02-Fossils/02-05-Trilobite.webp",
+      "key": "burrow/adventure-gifts/v1/139-17b273fd9b579420.webp",
+      "sha256": "17b273fd9b579420020f6f47f344b76bd30a5186f8edde49b4f595824026f76b",
+      "bytes": 17296,
+      "dialogueId": "TB-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        76,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_140",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G12",
-      "name": "Rainbow Globe",
-      "category": "Crystal Globes",
+      "name": "Spider",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 140,
-      "file": "Crystal Globes/Rainbow Globe.webp",
-      "key": "burrow/adventure-gifts/v1/140-422e95f747acab82.webp",
-      "sha256": "422e95f747acab82ec2f5975d857e484ef80c849ee163ed79fd41866630ac921",
-      "bytes": 23794
+      "file": "02-Fossils/02-24-Spider.webp",
+      "key": "burrow/adventure-gifts/v1/140-aac8c6e720054d01.webp",
+      "sha256": "aac8c6e720054d01b6092e83ec16a34be177442ba322b72101e0432a0aefb280",
+      "bytes": 17860,
+      "dialogueId": "TB-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        10,
+        76,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_141",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G13",
-      "name": "Heart Globe",
-      "category": "Crystal Globes",
+      "name": "Sand Dollar",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 141,
-      "file": "Crystal Globes/Heart Globe.webp",
-      "key": "burrow/adventure-gifts/v1/141-cbbca7341878472d.webp",
-      "sha256": "cbbca7341878472d891970e0fd13b955ce74d92ea6a6538632966a362badf0a6",
-      "bytes": 23032
+      "file": "02-Fossils/02-07-Sand-Dollar.webp",
+      "key": "burrow/adventure-gifts/v1/141-3d77938cf26dc14d.webp",
+      "sha256": "3d77938cf26dc14d336284c9a7dc43f1f0d8dbbc4a0e3be3f146bd847857c195",
+      "bytes": 15818,
+      "dialogueId": "TB-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        90,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_142",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G14",
-      "name": "Key Globe",
-      "category": "Crystal Globes",
+      "name": "Mammoth",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 142,
-      "file": "Crystal Globes/Key Globe.webp",
-      "key": "burrow/adventure-gifts/v1/142-fe587a36f3814925.webp",
-      "sha256": "fe587a36f381492561415eb27eb42704636aebe25da9e85af56a788e6c3b842d",
-      "bytes": 23568
+      "file": "02-Fossils/02-32-Mammoth.webp",
+      "key": "burrow/adventure-gifts/v1/142-acdd68b502ebc25b.webp",
+      "sha256": "acdd68b502ebc25b9e965c0b0d89722fc2b32ab937919f650d12b17811a7d7a0",
+      "bytes": 17926,
+      "dialogueId": "TB-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        89,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_143",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G15",
-      "name": "Firefly Globe",
-      "category": "Crystal Globes",
+      "name": "Orthoceras",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 143,
-      "file": "Crystal Globes/Firefly Globe.webp",
-      "key": "burrow/adventure-gifts/v1/143-5631f3149d8878a7.webp",
-      "sha256": "5631f3149d8878a784d666fdcc716c33b2b34d36846250864c573b45746e0751",
-      "bytes": 23574
+      "file": "02-Fossils/02-14-Orthoceras.webp",
+      "key": "burrow/adventure-gifts/v1/143-3fa13304519dff30.webp",
+      "sha256": "3fa13304519dff300054c7732bd3ca29399f87b784cdf9e316e5a4aa7c1e1855",
+      "bytes": 15020,
+      "dialogueId": "TB-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        16,
+        77,
+        239,
+        320
+      ]
     },
     {
       "id": "adventure_gift_144",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G16",
-      "name": "Shooting Star",
-      "category": "Crystal Globes",
+      "name": "Crab",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 144,
-      "file": "Crystal Globes/Shooting Star.webp",
-      "key": "burrow/adventure-gifts/v1/144-f8efb7fc031af9b7.webp",
-      "sha256": "f8efb7fc031af9b7c1ca660c817923271fcb44798d201f715a8e493f2a9188cc",
-      "bytes": 24410
+      "file": "02-Fossils/02-10-Crab.webp",
+      "key": "burrow/adventure-gifts/v1/144-eb9690c3772de773.webp",
+      "sha256": "eb9690c3772de773dd2cd345080019e34e520346a62421c4c18fc2384aff1fec",
+      "bytes": 16958,
+      "dialogueId": "TB-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        92,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_145",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G17",
-      "name": "Cat Globe",
-      "category": "Crystal Globes",
+      "name": "Fern",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 145,
-      "file": "Crystal Globes/Cat Globe.webp",
-      "key": "burrow/adventure-gifts/v1/145-2153882e900f9ccf.webp",
-      "sha256": "2153882e900f9ccf79ff1014a77d60ee49e2a287a39d3b195b25b7dc77addddd",
-      "bytes": 23456
+      "file": "02-Fossils/02-17-Fern.webp",
+      "key": "burrow/adventure-gifts/v1/145-5f538a999b9ba803.webp",
+      "sha256": "5f538a999b9ba803ebdeac532e76f5a30865667b9f53aecd9da84f5efec631ed",
+      "bytes": 20184,
+      "dialogueId": "TB-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        15,
+        76,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_146",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G18",
-      "name": "Blossom Globe",
-      "category": "Crystal Globes",
+      "name": "Butterfly",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 146,
-      "file": "Crystal Globes/Blossom Globe.webp",
-      "key": "burrow/adventure-gifts/v1/146-3901de0df322e987.webp",
-      "sha256": "3901de0df322e987926a0c8d721f0b40ba1c4f3de6e7318fef58ceff0ab42d3e",
-      "bytes": 24368
+      "file": "02-Fossils/02-23-Butterfly.webp",
+      "key": "burrow/adventure-gifts/v1/146-92eed36327b80fe8.webp",
+      "sha256": "92eed36327b80fe8d3fbd0f1007f80dbdafe9418789765b726f26c7a60cf4a6a",
+      "bytes": 17766,
+      "dialogueId": "TB-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        83,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_147",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G19",
-      "name": "Strawberry Globe",
-      "category": "Crystal Globes",
+      "name": "Pinecone",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 147,
-      "file": "Crystal Globes/Strawberry Globe.webp",
-      "key": "burrow/adventure-gifts/v1/147-4a5cc8b04003b79c.webp",
-      "sha256": "4a5cc8b04003b79c3758738eed19c732055165ddd049705cc08229416146f9e9",
-      "bytes": 23570
+      "file": "02-Fossils/02-20-Pinecone.webp",
+      "key": "burrow/adventure-gifts/v1/147-64279ae42ecd5c67.webp",
+      "sha256": "64279ae42ecd5c67b0bc53194450acc364b66243a739886333fbe73c511f4c9b",
+      "bytes": 19334,
+      "dialogueId": "TB-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        77,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_148",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G20",
-      "name": "Bow Globe",
-      "category": "Crystal Globes",
+      "name": "Shark Tooth",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 148,
-      "file": "Crystal Globes/Bow Globe.webp",
-      "key": "burrow/adventure-gifts/v1/148-c800460df4350405.webp",
-      "sha256": "c800460df43504056f927332ea2bd6c25817087e9c817f685b20218676d1d3d4",
-      "bytes": 23934
+      "file": "02-Fossils/02-13-Shark-Tooth.webp",
+      "key": "burrow/adventure-gifts/v1/148-181c20c1e870e84a.webp",
+      "sha256": "181c20c1e870e84a97ad6718f0d84021ed17d455156d0af71b827fbf71689018",
+      "bytes": 13778,
+      "dialogueId": "TB-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        78,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_149",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G21",
-      "name": "Cherry Globe",
-      "category": "Crystal Globes",
+      "name": "Saber Tooth",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 149,
-      "file": "Crystal Globes/Cherry Globe.webp",
-      "key": "burrow/adventure-gifts/v1/149-5040c4f79795b17d.webp",
-      "sha256": "5040c4f79795b17d6ca9905bda337fb3a7a0d09fbb4d643a1cc71640371df84e",
-      "bytes": 24792
+      "file": "02-Fossils/02-27-Saber-Tooth.webp",
+      "key": "burrow/adventure-gifts/v1/149-26adfa32857b0a2e.webp",
+      "sha256": "26adfa32857b0a2e48434530ea61ebc56a48c42b69a8faaa6732ec8a9de011bc",
+      "bytes": 15146,
+      "dialogueId": "TB-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        10,
+        77,
+        245,
+        320
+      ]
     },
     {
       "id": "adventure_gift_150",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G22",
-      "name": "Rabbit Globe",
-      "category": "Crystal Globes",
+      "name": "Beetle",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 150,
-      "file": "Crystal Globes/Rabbit Globe.webp",
-      "key": "burrow/adventure-gifts/v1/150-06398f87c828528f.webp",
-      "sha256": "06398f87c828528ff408ab344ca830ed881e5bcd0f9611b0d29755c5a0d61bbf",
-      "bytes": 24352
+      "file": "02-Fossils/02-22-Beetle.webp",
+      "key": "burrow/adventure-gifts/v1/150-06431e5e4a4d2c77.webp",
+      "sha256": "06431e5e4a4d2c77a8b139ec5996355a87720b6c47bb967a6164ba945a4ad297",
+      "bytes": 18626,
+      "dialogueId": "TB-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        15,
+        76,
+        240,
+        320
+      ]
     },
     {
       "id": "adventure_gift_151",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G23",
-      "name": "Crescent Globe",
-      "category": "Crystal Globes",
+      "name": "Starfish",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 151,
-      "file": "Crystal Globes/Crescent Globe.webp",
-      "key": "burrow/adventure-gifts/v1/151-f4602d47948b3e6d.webp",
-      "sha256": "f4602d47948b3e6d4a6fbd2d7d17df54d8a6113ea6f68c3605ae380c4fd16663",
-      "bytes": 24282
+      "file": "02-Fossils/02-04-Starfish.webp",
+      "key": "burrow/adventure-gifts/v1/151-c821809007267ce9.webp",
+      "sha256": "c821809007267ce9bd355c7ad68e4f11a0d501840b5f6105b91adb51b1ff7a01",
+      "bytes": 16408,
+      "dialogueId": "TB-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        80,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_152",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G24",
-      "name": "Daisy Globe",
-      "category": "Crystal Globes",
+      "name": "Scallop",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 152,
-      "file": "Crystal Globes/Daisy Globe.webp",
-      "key": "burrow/adventure-gifts/v1/152-301f1a02c620931c.webp",
-      "sha256": "301f1a02c620931c6207c06b641fa260355ec4ab58c1e3b43a5fc89bd88ce02c",
-      "bytes": 24234
+      "file": "02-Fossils/02-03-Scallop.webp",
+      "key": "burrow/adventure-gifts/v1/152-ef2eedf3f5e28647.webp",
+      "sha256": "ef2eedf3f5e28647251a4d9efb81a7c12d5216cf98029ee65919d7abcd29847d",
+      "bytes": 15578,
+      "dialogueId": "TB-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        87,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_153",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G25",
-      "name": "Shell Globe",
-      "category": "Crystal Globes",
+      "name": "Turret Shell",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 153,
-      "file": "Crystal Globes/Shell Globe.webp",
-      "key": "burrow/adventure-gifts/v1/153-59d56a37dc5257bf.webp",
-      "sha256": "59d56a37dc5257bfc1dd5b40c4678a29267f64188a16145cacc473beb4baa18a",
-      "bytes": 24584
+      "file": "02-Fossils/02-06-Turret-Shell.webp",
+      "key": "burrow/adventure-gifts/v1/153-86d6e91e8760221a.webp",
+      "sha256": "86d6e91e8760221aba78a870e78e874df6887176c68bbf0006d1a48127790a08",
+      "bytes": 14912,
+      "dialogueId": "TB-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        76,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_154",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G26",
-      "name": "Whale Globe",
-      "category": "Crystal Globes",
+      "name": "Stingray",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 154,
-      "file": "Crystal Globes/Whale Globe.webp",
-      "key": "burrow/adventure-gifts/v1/154-75cf4ec5822cb244.webp",
-      "sha256": "75cf4ec5822cb2446900fa32931703bc508161013bac2322cc3ce200ca0ecba1",
-      "bytes": 24640
+      "file": "02-Fossils/02-15-Stingray.webp",
+      "key": "burrow/adventure-gifts/v1/154-72cadbcd694671e6.webp",
+      "sha256": "72cadbcd694671e68ed71449e46e7ffcac77b45c055e626d18a5ef93ba3b657f",
+      "bytes": 14150,
+      "dialogueId": "TB-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        83,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_155",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G27",
-      "name": "Jellyfish Globe",
-      "category": "Crystal Globes",
+      "name": "Seahorse",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 155,
-      "file": "Crystal Globes/Jellyfish Globe.webp",
-      "key": "burrow/adventure-gifts/v1/155-669b444b1c801a7f.webp",
-      "sha256": "669b444b1c801a7fbefa3b2a693e7f19f39693715807d1ebc758694d108a729a",
-      "bytes": 23910
+      "file": "02-Fossils/02-09-Seahorse.webp",
+      "key": "burrow/adventure-gifts/v1/155-14ae8e38cffd6334.webp",
+      "sha256": "14ae8e38cffd6334a2f69b1bfac0534de4918003651c51428e934abbca76b549",
+      "bytes": 16052,
+      "dialogueId": "TB-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        15,
+        77,
+        240,
+        320
+      ]
     },
     {
       "id": "adventure_gift_156",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G28",
-      "name": "Castle Globe",
-      "category": "Crystal Globes",
+      "name": "Jellyfish",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 156,
-      "file": "Crystal Globes/Castle Globe.webp",
-      "key": "burrow/adventure-gifts/v1/156-20c47f0d327358f5.webp",
-      "sha256": "20c47f0d327358f58b1bf595e37b53d6b237b417472c7630b69e874b8431687b",
-      "bytes": 24432
+      "file": "02-Fossils/02-12-Jellyfish.webp",
+      "key": "burrow/adventure-gifts/v1/156-eb74ed10c76f5513.webp",
+      "sha256": "eb74ed10c76f55131ca6a0507385972a42b0f8b4fba7ab71faab1967bc0c113c",
+      "bytes": 18270,
+      "dialogueId": "TB-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        83,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_157",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G29",
-      "name": "Disco Globe",
-      "category": "Crystal Globes",
+      "name": "Shrimp",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 157,
-      "file": "Crystal Globes/Disco Globe.webp",
-      "key": "burrow/adventure-gifts/v1/157-16fd03151b5a2fa7.webp",
-      "sha256": "16fd03151b5a2fa79ca917017a02980a915d762f730d451f7ba49e03998598b7",
-      "bytes": 23994
+      "file": "02-Fossils/02-11-Shrimp.webp",
+      "key": "burrow/adventure-gifts/v1/157-3dcda6cd8b265808.webp",
+      "sha256": "3dcda6cd8b265808851db64dedc4b954cb5831ba13c1f01de2ae558c3b2e7a00",
+      "bytes": 17770,
+      "dialogueId": "TB-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        98,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_158",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G30",
-      "name": "Horseshoe Globe",
-      "category": "Crystal Globes",
+      "name": "Coral",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 158,
-      "file": "Crystal Globes/Horseshoe Globe.webp",
-      "key": "burrow/adventure-gifts/v1/158-467d45f744793513.webp",
-      "sha256": "467d45f7447935135aa832253048cdafc8de7c281a14918903141d5694685fd5",
-      "bytes": 25012
+      "file": "02-Fossils/02-08-Coral.webp",
+      "key": "burrow/adventure-gifts/v1/158-50a1b52b06de7703.webp",
+      "sha256": "50a1b52b06de77031c95ba1fb19be5c7d663fddf986ad9b3e9416b570e731b32",
+      "bytes": 17654,
+      "dialogueId": "TB-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        77,
+        247,
+        320
+      ]
     },
     {
       "id": "adventure_gift_159",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G31",
-      "name": "Peach Globe",
-      "category": "Crystal Globes",
+      "name": "Dragonfly",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 159,
-      "file": "Crystal Globes/Peach Globe.webp",
-      "key": "burrow/adventure-gifts/v1/159-5c3208c7eae5b677.webp",
-      "sha256": "5c3208c7eae5b677aad5bbd55c24435fa1c7aa2a0dd4bfa49706bb5881f79aab",
-      "bytes": 23570
+      "file": "02-Fossils/02-21-Dragonfly.webp",
+      "key": "burrow/adventure-gifts/v1/159-e230f890144a61d7.webp",
+      "sha256": "e230f890144a61d789ed586040c970b972a4fdd5f49ad9ac3c83bbfb987e4097",
+      "bytes": 18462,
+      "dialogueId": "TB-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        76,
+        247,
+        320
+      ]
     },
     {
       "id": "adventure_gift_160",
       "friendId": "adventure_friend_tb",
       "giftId": "TB-G32",
-      "name": "Eye Globe",
-      "category": "Crystal Globes",
+      "name": "Lizard",
+      "category": "Fossils",
       "categoryCode": "C05",
       "sourceId": 160,
-      "file": "Crystal Globes/Eye Globe.webp",
-      "key": "burrow/adventure-gifts/v1/160-3d05b7e9b92a8b35.webp",
-      "sha256": "3d05b7e9b92a8b35dec2f7cd29740a1fd7f2fd68fb5d9b9356a035b62fd1cd78",
-      "bytes": 24232
+      "file": "02-Fossils/02-30-Lizard.webp",
+      "key": "burrow/adventure-gifts/v1/160-7506c1da4bb80cf8.webp",
+      "sha256": "7506c1da4bb80cf86c30055df9ae48375fa0fafba4942684a00365d1f7af7b68",
+      "bytes": 17210,
+      "dialogueId": "TB-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        77,
+        242,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "古生物学家"
 }

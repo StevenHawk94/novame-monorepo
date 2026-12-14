@@ -1,4 +1,5 @@
 // Synthetic accounts and real SQL only. No production connection or payments.
+import {gunzipSync} from 'node:zlib';
 import fs from 'node:fs';import {randomUUID} from 'node:crypto';
 import {before,after,beforeEach,afterEach,test} from 'node:test';import assert from 'node:assert/strict';
 import {securityTestDb} from './security-test-db.mjs';
@@ -33,7 +34,9 @@ async function settle(user,trip,finish=false){
 async function rows(){const out={};for(const t of ['adventures','adventure_parties','reflects','reflect_drafts','adventure_encounter_plans','wallets','currency_ledger','user_inventory','pairings','account_economic_domains','room_photos','burrow_command_receipts','notification_outbox'])
  out[t]=await q(`select to_jsonb(x) row from ${t} x order by to_jsonb(x)::text`);return out;}
 before(async()=>{
- h=await securityTestDb();({db,query:q,rpc}=h);
+ // Exact pre-retirement catalog from c9c00140. Migration 259 requires an active starter in every category.
+ const release=JSON.parse(gunzipSync(fs.readFileSync('tools/fixtures/shop-20261030-release.json.gz')));
+ h=await securityTestDb({release});({db,query:q,rpc}=h);
  await db.exec(`create table friendships(id uuid primary key default gen_random_uuid(),user_a uuid,user_b uuid,status text,requested_by uuid,relationship text,relationship_since date,accepted_at timestamptz,created_at timestamptz default now(),unique(user_a,user_b));
  alter table pairings add column relationship text;alter table pairings add column relationship_since date;
  create table device_push_tokens(id uuid,user_id uuid);alter table notification_outbox add column expires_at timestamptz, add column created_at timestamptz not null default now();`);
@@ -255,4 +258,34 @@ test('simultaneous explicit Solo intents keep separate trips in either transacti
   assert.equal((await q("select count(*)::integer as n from adventures where user_id in ($1,$2) and status='in_progress'",[A,B]))[0].n,2);
   await db.exec('rollback to simultaneous325; release savepoint simultaneous325');
  }
+});
+
+test('QA-only Recap timing is reversible and leaves settled intent, deadlines and eligibility intact',async()=>{
+ const sql=fs.readFileSync('supabase/qa/adventure-20s.sql','utf8').split('do $qa$')[1].split('end $qa$;')[0];
+ // Use an isolated transaction and a controlled expiry even after the test window closes.
+ const patch=(active,enabled=true)=>db.exec('do $qa$'+sql.replace('2026-12-18 08:00:00+00',active?'infinity':'-infinity')
+   .replace('boolean := true','boolean := '+enabled)+'end $qa$;');
+ await db.exec('savepoint guard');
+ await assert.rejects(patch(true),/Independent QA marker required/);
+ await db.exec("rollback to guard;create schema burrow_qa_private;create table burrow_qa_private.environment(project_ref text,purpose text);insert into burrow_qa_private.environment values('gutuvsmuyxspgeaqgajh','qa')");
+ const existing=await rows();
+ await patch(true);await patch(true);
+ assert.deepEqual(await rows(),existing);
+ const command={},a=await start(A,command,null);
+ assert.equal(a.error,null);assert.equal(a.durationSeconds,20);
+ assert.equal(Date.parse(a.endsAt)-Date.parse(a.startedAt),20000);
+ assert.equal(Date.parse(a.team.endsAt),Date.parse(a.endsAt));
+ assert.equal(await rpc('adventure_nudge_eligible_v1',[A,a.team.id]),false);
+ const legacy=await start(B);
+ assert.equal(legacy.durationSeconds,20);assert.notEqual(legacy.team.id,a.team.id);
+ await rpc('reconcile_store_subscription_v3',[E,{store:'apple',environment:'production',credential:randomUUID(),transactionId:randomUUID(),productId:'novame.plus.monthly',state:'active',periodEnd:new Date(Date.now()+86400000).toISOString(),observedAt:new Date().toISOString(),eventAt:new Date().toISOString()}]);
+ await db.exec('savepoint paid');
+ const plus=await start(E,{},null);
+ assert.equal(plus.team.plus,true);assert.equal(plus.durationSeconds,20);
+ await db.exec('rollback to paid');
+ await patch(true,false);
+ await patch(false);
+ assert.equal((await start(E,{},null)).durationSeconds,10800);
+ await patch(false,false);
+ assert.deepEqual(await rpc('start_adventure_planned_v1',[...command.args,null]),a);
 });

@@ -40,7 +40,7 @@ export function AdventureEncounterCard({ data, onComplete, presentation, onGiftO
   const friendName = meeting.friendName;
   const gift = meta.giftSnapshot;
   const invitePage={title:'Let’s be friends',body:meeting.introduction,action:meeting.talkLabel};
-  const choicePage={body:introduction.at(-1)?.endsWith('?')?introduction.at(-1):'What would you say?',options:dialogue?.choices.map(c=>c.label)};
+  const choicePage={body:dialogue?.question ?? (introduction.at(-1)?.endsWith('?')?introduction.at(-1):'What would you say?'),options:dialogue?.choices.map(c=>c.label)};
   const allPages:FriendTextPage[]=[invitePage,choicePage,...introduction.map(body=>({body,hint:true})),
     ...(dialogue?.choices.flatMap(c=>c.reaction.map(body=>({body,hint:true})))??[]),...replies.map(body=>({body,hint:true})),...(dialogue?.outro?[{body:dialogue.outro,hint:true}]:[])];
   const pages=[...new Map(allPages.map(page=>[JSON.stringify(page),page])).values()];

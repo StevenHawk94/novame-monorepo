@@ -1,0 +1,226 @@
+[
+  {
+    "id": "adventure_gift_465",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 465,
+    "name": "Tropical Muse",
+    "key": "burrow/adventure-gifts/v1/465-b6383fdcb4fc37e1.webp"
+  },
+  {
+    "id": "adventure_gift_466",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 466,
+    "name": "Dream Eyes",
+    "key": "burrow/adventure-gifts/v1/466-15f17792a329a917.webp"
+  },
+  {
+    "id": "adventure_gift_467",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 467,
+    "name": "Golden Muse",
+    "key": "burrow/adventure-gifts/v1/467-d9778eb0999821f4.webp"
+  },
+  {
+    "id": "adventure_gift_468",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 468,
+    "name": "Orbit Star",
+    "key": "burrow/adventure-gifts/v1/468-ad425786d4688d90.webp"
+  },
+  {
+    "id": "adventure_gift_469",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 469,
+    "name": "Cosmic Cat",
+    "key": "burrow/adventure-gifts/v1/469-4310b4d4b33c50bd.webp"
+  },
+  {
+    "id": "adventure_gift_470",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 470,
+    "name": "Cherry Pop",
+    "key": "burrow/adventure-gifts/v1/470-190d62056c903814.webp"
+  },
+  {
+    "id": "adventure_gift_471",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 471,
+    "name": "Solar Touch",
+    "key": "burrow/adventure-gifts/v1/471-1814ff5533fe3042.webp"
+  },
+  {
+    "id": "adventure_gift_472",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 472,
+    "name": "Dream Steps",
+    "key": "burrow/adventure-gifts/v1/472-99bb798ce8547976.webp"
+  },
+  {
+    "id": "adventure_gift_473",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 473,
+    "name": "Fire Spirit",
+    "key": "burrow/adventure-gifts/v1/473-cac86a7e5917dc0b.webp"
+  },
+  {
+    "id": "adventure_gift_474",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 474,
+    "name": "Moon Bunny",
+    "key": "burrow/adventure-gifts/v1/474-701f2ee4b4de6182.webp"
+  },
+  {
+    "id": "adventure_gift_475",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 475,
+    "name": "Lunar Fish",
+    "key": "burrow/adventure-gifts/v1/475-86b692b49d04f734.webp"
+  },
+  {
+    "id": "adventure_gift_476",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 476,
+    "name": "Mint Muse",
+    "key": "burrow/adventure-gifts/v1/476-a99de47d19f902c8.webp"
+  },
+  {
+    "id": "adventure_gift_477",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 477,
+    "name": "Rose Vision",
+    "key": "burrow/adventure-gifts/v1/477-c519e1d706092a08.webp"
+  },
+  {
+    "id": "adventure_gift_478",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 478,
+    "name": "Alien Duo",
+    "key": "burrow/adventure-gifts/v1/478-ffeebfff3d651eb9.webp"
+  },
+  {
+    "id": "adventure_gift_479",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 479,
+    "name": "Winged Sneaker",
+    "key": "burrow/adventure-gifts/v1/479-7708a61ac1315020.webp"
+  },
+  {
+    "id": "adventure_gift_480",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 480,
+    "name": "Berry Planet",
+    "key": "burrow/adventure-gifts/v1/480-0247bf31f451d78d.webp"
+  },
+  {
+    "id": "adventure_gift_481",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 481,
+    "name": "Donut Party",
+    "key": "burrow/adventure-gifts/v1/481-b37c40bb77e3fad2.webp"
+  },
+  {
+    "id": "adventure_gift_482",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 482,
+    "name": "Roller Rush",
+    "key": "burrow/adventure-gifts/v1/482-a52a2f242a535971.webp"
+  },
+  {
+    "id": "adventure_gift_483",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 483,
+    "name": "Popcorn Pop",
+    "key": "burrow/adventure-gifts/v1/483-fc28c9c3498dd5c0.webp"
+  },
+  {
+    "id": "adventure_gift_484",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 484,
+    "name": "Cosmic Basketball",
+    "key": "burrow/adventure-gifts/v1/484-f41fb423d5b258d3.webp"
+  },
+  {
+    "id": "adventure_gift_485",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 485,
+    "name": "Cherry Shake",
+    "key": "burrow/adventure-gifts/v1/485-1ba1b23baa0ef66e.webp"
+  },
+  {
+    "id": "adventure_gift_486",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 486,
+    "name": "Happy Daisy",
+    "key": "burrow/adventure-gifts/v1/486-a5526872eb770ae9.webp"
+  },
+  {
+    "id": "adventure_gift_487",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 487,
+    "name": "Heart Shades",
+    "key": "burrow/adventure-gifts/v1/487-94aa78b24a8d5988.webp"
+  },
+  {
+    "id": "adventure_gift_488",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 488,
+    "name": "Arcade Nights",
+    "key": "burrow/adventure-gifts/v1/488-19fbe2d18f4fbdf9.webp"
+  },
+  {
+    "id": "adventure_gift_489",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 489,
+    "name": "Sunset Boots",
+    "key": "burrow/adventure-gifts/v1/489-1990f0c3d80ce558.webp"
+  },
+  {
+    "id": "adventure_gift_490",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 490,
+    "name": "Pizza Party",
+    "key": "burrow/adventure-gifts/v1/490-019dcf6a5948d509.webp"
+  },
+  {
+    "id": "adventure_gift_491",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 491,
+    "name": "Checker Skate",
+    "key": "burrow/adventure-gifts/v1/491-71d064e77b45c9ef.webp"
+  },
+  {
+    "id": "adventure_gift_492",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 492,
+    "name": "Cherry Bow",
+    "key": "burrow/adventure-gifts/v1/492-63883746fe02e048.webp"
+  },
+  {
+    "id": "adventure_gift_493",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 493,
+    "name": "Flower Camera",
+    "key": "burrow/adventure-gifts/v1/493-90df906c23d34e66.webp"
+  },
+  {
+    "id": "adventure_gift_494",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 494,
+    "name": "Pixel Play",
+    "key": "burrow/adventure-gifts/v1/494-81fee04734ac4b17.webp"
+  },
+  {
+    "id": "adventure_gift_495",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 495,
+    "name": "Tennis Club",
+    "key": "burrow/adventure-gifts/v1/495-06db2845839d7cf3.webp"
+  },
+  {
+    "id": "adventure_gift_496",
+    "friendId": "adventure_friend_hz",
+    "sourceId": 496,
+    "name": "Ghost Beats",
+    "key": "burrow/adventure-gifts/v1/496-4cd833999ccd5b1b.webp"
+  }
+]

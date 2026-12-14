@@ -3,8 +3,8 @@ import {verifiedWelcome,welcomeCurrent,handoffPlusBonus} from '@/lib/plus-welcom
 import { useEffect, useState, useRef } from 'react';
 import { userErrorMessage } from '@/lib/user-error-message';
 import { Platform, Linking } from 'react-native';
-import { showAccountSafety } from '@/components/auth/account-connection-dialogs';
-import { sessionEpoch, sessionUserId } from '@/lib/session-lifecycle';
+import { promptPlusAccountSafety } from '@/components/paywall/plus-account-safety';
+import { sessionUserId } from '@/lib/session-lifecycle';
 import { appAlert } from '@/components/ui/app-dialog';
 import {useNavigation} from '@react-navigation/native';
 import { router } from 'expo-router';
@@ -19,7 +19,6 @@ import {
 } from '@/lib/iap';
 import { useBurrowSelector } from '@/lib/burrow-store';
 import { useSubscriptionTier } from '@/lib/use-subscription-tier';
-import { supabase } from '@/lib/supabase';
 import { emitHomeRefresh } from '@/lib/home-refresh-signal';
 import { BurrowPaywallPage } from '@/components/paywall/burrow-paywall-page';
 import { useStoreSubscriptionPricing } from '@/hooks/use-store-subscription-pricing';
@@ -61,27 +60,7 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
   function finishWelcome(popping=false){
     if(!welcome||!welcomeCurrent(welcome)||leaving.current)return;
     leaving.current=true;
-    const {owner,epoch}=welcome;
-    handoffPlusBonus(welcome,()=>{
-      const isCurrent = () => sessionUserId() === owner && sessionEpoch() === epoch;
-      void supabase.auth.getUser().then(({ data }) => {
-        const user = data.user;
-        if (!isCurrent() || user?.id !== owner || user.is_anonymous !== true) return;
-        setTimeout(() => {
-          if (!isCurrent()) return;
-          showAccountSafety(() => {
-            if (!isCurrent()) return;
-            void haptics.pageOpen();
-            router.push({
-              pathname: '/(main)/(modals)/connect-account',
-              params: { source: 'post-purchase' },
-            } as never);
-          });
-        }, 450);
-      }).catch(() => {
-        console.warn('[paywall] account safety check failed');
-      });
-    });
+    handoffPlusBonus(welcome,()=>promptPlusAccountSafety(welcome.owner,()=>welcomeCurrent(welcome)));
     if(!popping&&router.canGoBack())router.back();
   }
   useEffect(()=>{

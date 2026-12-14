@@ -7,10 +7,12 @@ import {BackIcon} from './burrow-back-button';
 
 export const FriendTextContext=createContext({size:18,width:300,height:280,hintHeight:44,maxFontSizeMultiplier:0,heights:{} as Readonly<Record<string,number>>});
 
+export type FriendTextFit={size:number;panelHeight:number;required:number;hintHeight:number;heights:Record<string,number>};
+
 /** Measure only this prepared conversation, not the whole catalogue or another
  * live page. All possible replies are measured before the first page appears. */
 export function FriendTextMeasure({pages,width,height,fontScale,onReady}:{pages:readonly FriendTextPage[];width:number;height:number;fontScale:number;
-  onReady:(fit:{size:number;panelHeight:number;hintHeight:number;heights:Record<string,number>})=>void}) {
+  onReady:(fit:FriendTextFit)=>void}) {
   const signature=JSON.stringify([pages,width,height,fontScale]);
   return <Measure key={signature} pages={pages} width={width} height={height} fontScale={fontScale} onReady={onReady}/>;
 }
@@ -27,7 +29,7 @@ function Measure({pages,width,height,fontScale,onReady}:Parameters<typeof Friend
     const required=Math.max(0,...pages.map(p=>friendTextPageHeight(p,measured.current.heights,hintHeight)));
     const fit=fitFriendText(height,size,required,sizing.minSize);
     if(!fit.ready){setSize(fit.size);return;}
-    finished.current=true;onReady({...fit,hintHeight,heights:measured.current.heights});
+    finished.current=true;onReady({...fit,required,hintHeight,heights:measured.current.heights});
   };
   // Empty pages do not gate entry (the loading/empty state still stays usable).
   if(!runs.length)return null;

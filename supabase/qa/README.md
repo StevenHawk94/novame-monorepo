@@ -1,4 +1,12 @@
-# Touch Note 双机 QA
+# 独立 QA
+
+## Recap 后快速冒险
+
+2026-12-14 起在已核验的独立 QA 项目运行 [adventure-20s.sql](adventure-20s.sql)。脚本校验私有环境标记，仅修改新开局的基础时长。Free 和 Plus 均为 20 秒，洛杉矶时间 2026-12-18 00:00 自动恢复。通过 `pnpm metro:qa` 加载配套的客户端预估。原每日次数和组队门槛不变，不会重置旧行程或补发奖励。
+
+如需提前恢复，在副本中将 `enable_fast_start` 设为 `false` 并在同一个 QA 库运行，同时撤掉移动端 `adventure-duration.ts` 的临时预估分支并重载。回退不会修改已提交的截止时间。不得将此脚本放入公共迁移或正式部署。
+
+## Touch Note 双机 QA
 
 使用一套独立的 Burrow QA API 和 Supabase。QA Supabase 需要已初始化的 Burrow schema（至少包含 Touch Note 331、333）、公开产品种子数据、可用的 Auth、私有 Realtime 和照片存储。QA 使用独立账号与数据，API 的 Supabase URL、Anon Key、Service Role Key 均指向 QA。先确认两套后端可以分别登录；新建的空 Supabase 项目还不能直接运行此流程。不要用根目录已链接的生产数据库执行本目录 SQL。
 

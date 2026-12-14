@@ -1,0 +1,41 @@
+[
+  {
+    "id": "adventure_gift_237",
+    "friendId": "adventure_friend_ar",
+    "giftId": "AR-G33",
+    "name": "Red Dragonfly",
+    "category": "Insect Displays",
+    "categoryCode": "C07",
+    "sourceId": 237,
+    "file": "Insect Displays/Red Dragonfly.webp",
+    "key": "burrow/adventure-gifts/v1/237-d7f8bc2713d63bcf.webp",
+    "sha256": "d7f8bc2713d63bcf340815ccdc2883e589d92fba5273b664afbc90180d09d611",
+    "bytes": 15596
+  },
+  {
+    "id": "adventure_gift_239",
+    "friendId": "adventure_friend_ar",
+    "giftId": "AR-G34",
+    "name": "Wasp Display",
+    "category": "Insect Displays",
+    "categoryCode": "C07",
+    "sourceId": 239,
+    "file": "Insect Displays/Wasp Display.webp",
+    "key": "burrow/adventure-gifts/v1/239-8bcbdd95984b8944.webp",
+    "sha256": "8bcbdd95984b8944a49d6e096c6407e69407ccc9c1db3622e51140611473eace",
+    "bytes": 15856
+  },
+  {
+    "id": "adventure_gift_240",
+    "friendId": "adventure_friend_ar",
+    "giftId": "AR-G35",
+    "name": "Banded Dragonfly",
+    "category": "Insect Displays",
+    "categoryCode": "C07",
+    "sourceId": 240,
+    "file": "Insect Displays/Banded Dragonfly.webp",
+    "key": "burrow/adventure-gifts/v1/240-96b9e742dee41066.webp",
+    "sha256": "96b9e742dee41066d9354afd471f85520a56fd2077d293d9dba25281686ceb31",
+    "bytes": 17898
+  }
+]

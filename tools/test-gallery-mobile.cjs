@@ -16,7 +16,9 @@ test('center crop, special date recurrence, leap year validation, capture date f
   const size=model.galleryRows([{width:w,height:h,special:true}],370,572,1,2,1).cards[0];
   assert.ok(size.width+24<=179.001 && size.height<=310 && size.width/size.height<=2.01 && size.width/size.height>=.49);
  }
- assert.equal(new Set(model.compliments).size,10);
+ assert.equal(model.compliments.length,40);
+ assert.equal(new Set(model.compliments).size,40);
+ assert.ok(model.compliments.some(c=>c.includes('💗')));
  assert.ok(model.compliments.every(c=>c.split(' ').length<=2));
 });
 test('Continuous rows preserve chronology, plaque clearance, gap, aspect and stable neighbors',()=>{
@@ -374,24 +376,43 @@ test('Gallery benches start at page two, visitors repeat every 11 pages and the 
   assert.equal(new Set(pages.flatMap(p=>p.cast)).size,15);
   for(let i=1;i<34;i++){
    const page=model.galleryAudience(i,100,seed);
-   assert.ok(page.bench);
+   assert.ok(page.bench);assert.equal(page.walkEvery,10000);
    assert.deepEqual(page.cast,pages[i%11].cast);
   }
  }
 });
 
-test('entrance alternates walking every ten seconds, pauses with reduced motion, cleans up on blur',()=>{
- let now=0,reduce,hook=0;
- const steps=[],speakers=[],visible=[],layoutUpdates=[],timers=new Set(),cleanup=[];
+test('visitor phrases shuffle all 40 lines and avoid a repeat across refills',()=>{
+ const next=model.createVisitorPhrases(()=>0.5);
+ const round=()=>Array.from({length:40},()=>next());
+ const first=round(),second=round();
+ for(const lines of [first,second])assert.deepEqual(new Set(lines),new Set(model.compliments));
+ assert.notEqual(first[0],model.compliments[0]);
+ assert.notEqual(first.at(-1),second[0]);
+ let draws=0;
+ const forced=model.createVisitorPhrases(()=>draws++ < 39 ? 0.9999 : 0);
+ const lines=Array.from({length:41},()=>forced());
+ assert.notEqual(lines[39],lines[40]);
+});
+
+test('entrance walks at 2s then every ten seconds with a one-second speech gap, pauses with reduced motion, cleans up on blur',async()=>{
+ let now=0,reduce,hook=0,appState,running=0;
+ const phrases=[],steps=[],speakers=[],visible=[],layoutUpdates=[],timers=new Set(),cleanup=[];
  const jsx=(type,props)=>({type,props});
  const {GalleryVisitors,visitorViewport}=load('apps/mobile/src/components/burrow/gallery-scenery.tsx',{
   'react/jsx-runtime':{jsx,jsxs:jsx},
-  react:{useContext:()=>({}),useCallback:f=>f,useState:value=>{
+  react:{useContext:()=>({}),useMemo:f=>f(),useCallback:f=>f,useState:value=>{
    const index=hook++;
-   return [value,x=>{if(index>4)layoutUpdates.push(x);if(index===4)visible.push(x);if(index===2)speakers.push([now,x]);if(!index&&x.some(Boolean))steps.push([now,x.findIndex(Boolean)]);}];
+   return [typeof value==="function"?value():value,x=>{if(index===3)phrases.push(x);if(index>4)layoutUpdates.push(x);if(index===4)visible.push(x);if(index===2)speakers.push([now,x]);if(!index&&x.some(Boolean))steps.push([now,x.findIndex(Boolean)]);}];
   }},
   'expo-router':{useFocusEffect:f=>cleanup.push(f())},
-  'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},
+  'react-native':{AppState:{currentState:'active',addEventListener:(_,fn)=>{appState=fn;return {remove(){}};}},
+   Easing:{linear:x=>x},Animated:{View:'AnimatedView',
+    Value:class{interpolate(config){return config;}setValue(v){assert.equal(v,0);}},
+    timing:(_,config)=>config,loop:config=>{
+     assert.equal(config.duration,533);assert.equal(config.useNativeDriver,true);assert.equal(config.isInteraction,false);
+     return {start(){running++;},stop(){running--;}};
+    }},
    AccessibilityInfo:{isReduceMotionEnabled:async()=>false,addEventListener:(_,fn)=>{reduce=fn;return {remove(){}};}}},
   'react-native-svg':{},'@/lib/gallery-floor':{},'@/lib/gallery-wall':{},'@/lib/gallery-theme':{},'./burrow-image':{},
   './gallery-visitor-sprite':{GalleryVisitorSprite:'Sprite'},'@/lib/gallery-model':model
@@ -405,9 +426,19 @@ test('entrance alternates walking every ten seconds, pauses with reduced motion,
   now=end;
  };
  const viewport=visitorViewport();
- const tree=GalleryVisitors({viewport,page:0,screenWidth:370,cast:[0,1],walkEvery:10000,left:0,width:370,scale:1,floorHeight:100});
+ const enter=()=>GalleryVisitors({viewport,page:0,screenWidth:370,cast:[0,1],walkEvery:10000,left:0,width:370,scale:1,floorHeight:100});
+ const tree=enter();
  const actor=tree.props.children[0],bubble=actor.props.children[0];
+ await Promise.resolve();
  const [label,arrow]=bubble.props.children;
+ const sprite=actor.props.children[1];
+ assert.equal(actor.props.style.transform,undefined);
+ assert.equal(sprite.type,'AnimatedView');assert.equal(sprite.props.children.type,'Sprite');
+ assert.equal(sprite.props.style.transformOrigin,'center bottom');
+ const pulse=sprite.props.style.transform[1].scaleY;
+ assert.deepEqual([...pulse.outputRange],[1,1,.94,.94,1]);
+ assert.equal(running,1);
+ appState('background');assert.equal(running,0);appState('active');assert.equal(running,1);
  assert.equal(actor.props.style.alignItems,'center');
  assert.equal(bubble.props.style.alignItems,'center');
  assert.equal(bubble.props.style.width,90);
@@ -421,11 +452,29 @@ test('entrance alternates walking every ten seconds, pauses with reduced motion,
  viewport.scroll(150);viewport.scroll(151);viewport.scroll(0);
  viewport.scroll(-150);viewport.scroll(0);
  assert.deepEqual(visible,[null,1,null,0,null]);
- advance(9999);assert.equal(steps.length,0);
- advance(21000);assert.deepEqual(steps.filter(([ms])=>ms%10000===0),[[10000,1],[20000,0]]);
- const before=steps.length;reduce(true);advance(31000);assert.equal(steps.length,before);
- assert.deepEqual(speakers,[[0,0],[10000,1],[20000,0],[30000,1]]);
- cleanup.forEach(f=>f());assert.equal(timers.size,0);
+ advance(1999);assert.equal(steps.length,0);
+ advance(2000);assert.deepEqual(steps,[[2000,1]]);
+ viewport.scroll(150);
+ advance(2999);assert.equal(phrases.length,0);assert.equal(speakers.at(-1)[1],-1);
+ viewport.scroll(0);
+ advance(3000);assert.equal(phrases.length,1);assert.equal(speakers.at(-1)[1],1);
+ advance(13000);assert.deepEqual(steps.filter(([ms])=>ms%10000===2000),[[2000,1],[12000,0]]);
+ viewport.scroll(370);assert.equal(running,0);viewport.scroll(0);assert.equal(running,1);
+ const before=steps.length;reduce(true);assert.equal(running,0);advance(23000);assert.equal(steps.length,before);
+ assert.equal(phrases.length,3);
+ assert.equal(new Set([label.props.children,...phrases]).size,4);
+ assert.deepEqual(speakers,[[0,0],[2000,-1],[3000,1],[12000,-1],[13000,0],[22000,-1],[23000,1]]);
+ viewport.scroll(370);advance(33000);assert.equal(phrases.length,3);viewport.scroll(0);
+ reduce(false);assert.equal(running,1);cleanup.splice(0).forEach(f=>f());assert.equal(timers.size,0);assert.equal(running,0);
+ const seen=new Set([label.props.children,...phrases]);
+ for(let i=0;i<36;i++){
+  hook=0;
+  const first=enter().props.children[0].props.children[0].props.children[0].props.children;
+  assert.ok(model.compliments.includes(first));assert.ok(!seen.has(first));seen.add(first);
+  advance(now+2000); // Blur during the gap must cancel the pending phrase.
+  cleanup.splice(0).forEach(f=>f());
+ }
+ assert.equal(seen.size,40);assert.equal(timers.size,0);
 });
 
 test('every theme gives special plaques a darker, readable face independent of the date',()=>{

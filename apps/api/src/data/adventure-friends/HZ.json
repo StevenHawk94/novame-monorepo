@@ -1,7 +1,7 @@
 {
   "code": "HZ",
   "id": "adventure_friend_hz",
-  "name": "Hazel",
+  "name": "Miss Squirrel",
   "gender": "she",
   "species": "Squirrel",
   "partner": "Walnut (he)",
@@ -20,38 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "A squirrel zips down a trunk carrying three acorns and a rolled-up map, then freezes.",
+      "scene": "An apple rolls out of Miss Squirrel’s straw hat.",
       "lines": [
-        "Oh! Hi! Sorry, I'm Hazel, I was just counting, it's a thing, I count when I'm nervous, and I'm nervous, and also happy, it's complicated.",
-        "Do you have a minute? ...Or three? I talk a lot."
+        "Hi! I’m Miss Squirrel. I run the orchard.",
+        "Could you hold this apple? I need both paws to look for the apple I just lost."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Take all the time you need.",
+          "label": "Check my hand.",
           "reaction": [
-            "Okay, great, wow, you're nice. I might actually need all of it.",
-            "Everyone says I talk the way I run, which is everywhere at once."
+            "Oh! Well, that was quick. I pay my detectives in fruit."
           ]
         },
         {
           "id": "b",
-          "label": "You're carrying a lot of acorns.",
+          "label": "What’s in the hat now?",
           "reaction": [
-            "Right?! Two hundred at home. Okay, one-fifty. I count them every night.",
-            "It's a whole system, and I'll explain it, but not right now."
+            "Just my emergency pear. Why, are we having a pear emergency?"
           ]
         },
         {
           "id": "c",
-          "label": "Is that a map?",
+          "label": "Keep a very straight face.",
           "reaction": [
-            "Yes! A floor plan! Okay, that's a story for later.",
-            "Next time I'll tell you everything, I promise. I mean it. I always mean it."
+            "You’re good. My partner always loses it at the hat part."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_465"
     },
     {
       "id": "HZ-02",
@@ -62,36 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I have a spreadsheet for everything. Snacks, naps, weather, how many times I've looked at this map today.",
-        "It's forty-one. It's only noon."
+        "You know that apple trick? My partner fell for it on our first date.",
+        "We’re moving in together Saturday. I’m packing light."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a lot of looks.",
+          "label": "How many boxes?",
           "reaction": [
-            "I know! But every time I find something new. Like a window I forgot about.",
-            "Yesterday it was a very small closet. I got emotional."
+            "Eight. Plus the ones that say “definitely empty.”"
           ]
         },
         {
           "id": "b",
-          "label": "Can I see the spreadsheet?",
+          "label": "Did he keep the apple?",
           "reaction": [
-            "Yes! No. Maybe. It's color-coded, and you can't judge the colors. The pink column is feelings.",
-            "It's the longest one."
+            "The sticker. It’s on his wallet. I know, right?!"
           ]
         },
         {
           "id": "c",
-          "label": "What's on the map?",
+          "label": "Offer to carry a box.",
           "reaction": [
-            "A little burrow. Mine. Well. Ours.",
-            "I'm still getting used to saying that, so please be patient with me."
+            "Bend your knees. That’s my lightest watermelon."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_466"
     },
     {
       "id": "HZ-03",
@@ -102,36 +100,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Okay, so, Walnut asked me something big yesterday. He asked me while we were sharing a nut, which is very romantic in squirrel culture.",
-        "I said yes before he finished the sentence. I'm still processing that I said yes."
+        "Moving day! My partner just found a pear behind my books.",
+        "I told him I like a snack halfway through a good mystery."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What did he ask?",
+          "label": "Did he buy it?",
           "reaction": [
-            "To move in together! Same door, same pillow, same everything.",
-            "I'm so excited, and I'm also thinking about it very loudly. Mostly in my chest."
+            "He asked why it was behind a cookbook. Quick little guy."
           ]
         },
         {
           "id": "b",
-          "label": "Congratulations!",
+          "label": "That’s a plot twist.",
           "reaction": [
-            "Thank you!! I've been waiting for someone to say that out loud.",
-            "It makes it feel real, which is great and also a little terrifying."
+            "Wait till he gets to the freezer. That’s where I keep the books."
           ]
         },
         {
           "id": "c",
-          "label": "You said yes before he finished?",
+          "label": "What are you reading?",
           "reaction": [
-            "Okay, so, I do that. Walnut laughed so hard he dropped the nut.",
-            "We spent an hour looking for it, and it was one of the best hours."
+            "A guide to getting organized. I’ve lost it twice."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_467"
     },
     {
       "id": "HZ-04",
@@ -142,37 +139,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "We have a plan for the move. A very flexible plan. Walnut wrote 'figure it out' on page one.",
-        "I wrote nine pages. We compromised. His page goes first."
+        "Our new kitchen has ONE drawer. I measured it.",
+        "Twice. My favorite little spoons take up exactly half."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Page one: 'figure it out'?",
+          "label": "Perfect split!",
           "reaction": [
-            "Right?? I almost fainted.",
-            "But then he drew a tiny heart next to it and I couldn't be mad.",
-            "He knows exactly what he's doing."
+            "Sure, until you meet my second-favorite little spoons."
           ]
         },
         {
           "id": "b",
-          "label": "Nine pages is impressive.",
+          "label": "What does your partner need?",
           "reaction": [
-            "Thank you. Walnut says it's 'a lot.' He says it with love. I think.",
-            "I'm choosing to believe it was love."
+            "A place for his keys. Apparently he likes to find them again."
           ]
         },
         {
           "id": "c",
-          "label": "Whose page is better?",
+          "label": "Hang the spoons up.",
           "reaction": [
-            "Mine. Obviously.",
-            "But his has a drawing of a squirrel in a hat, so it's a closer call than I'd like to admit."
+            "A tiny wind chime every time we sneak a midnight snack. Dangerous."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_468"
     },
     {
       "id": "HZ-05",
@@ -183,37 +178,34 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Okay, real question, and I need a real answer.",
-        "What's the best thing you and your partner did when you first started sharing more space? Or, like, more time together?",
-        "I'm collecting wisdom. I'm putting it on page ten."
+        "My partner wants a house rule. So far I’ve got “Ask before eating the last peach.”"
       ],
+      "question": "What would yours be?",
       "choices": [
         {
           "id": "a",
-          "label": "We set aside one evening that was just ours.",
+          "label": "No phones at dinner.",
           "reaction": [
-            "One evening. Just ours. I love that. Okay, I'm writing 'Ours Night' on the calendar.",
-            "It has a name now, which makes it official."
+            "Oh, I’d get to watch him try to eat a peach without dripping. Delightful."
           ]
         },
         {
           "id": "b",
-          "label": "We talked about the small annoying stuff early.",
+          "label": "Split the last bite.",
           "reaction": [
-            "The small annoying stuff. Yes. Okay. I'll start a list. I already have a list.",
-            "It's mostly about his socks. I'll add a second column."
+            "Even if it’s tiny? Wait, I have just the spoons."
           ]
         },
         {
           "id": "c",
-          "label": "Honestly, we figured it out as we went.",
+          "label": "Whoever cooks gets a kiss.",
           "reaction": [
-            "Figured it out as you went. Hm. That's Walnut's whole philosophy.",
-            "Okay, maybe I need to hear it twice. Maybe three times."
+            "I’m making breakfast tomorrow. And possibly a second breakfast."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_469"
     },
     {
       "id": "HZ-06",
@@ -224,37 +216,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "We went to look at the burrow today.",
-        "Walnut measured the doorway and said 'it's fine.' I measured and said 'it's three centimeters too narrow.' We argued for an hour.",
-        "Then we realized we were measuring different doors."
+        "My partner and I had our first fight. He moved my emergency mango to the fruit bowl.",
+        "Where ANYONE could eat it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Different doors?!",
+          "label": "Who else lives there?",
           "reaction": [
-            "Different doors! We laughed so hard.",
-            "Turns out the whole argument was about nothing, and I'm keeping that story forever."
+            "Just us. Oh. That did sound a little dramatic out loud."
           ]
         },
         {
           "id": "b",
-          "label": "Who was right?",
+          "label": "Was it ripe?",
           "reaction": [
-            "Neither! Both! It's a draw.",
-            "I put it in the spreadsheet under 'Wins.' Everybody gets a win, that's my new policy."
+            "Perfectly. That was the emergency."
           ]
         },
         {
           "id": "c",
-          "label": "That's so couple.",
+          "label": "Team fruit bowl.",
           "reaction": [
-            "I know, right? We argue and then we're best friends again in five minutes.",
-            "It's honestly the best part of the whole thing."
+            "Traitor! Scoot over. I’m joining you. It smelled so good in there."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_470"
     },
     {
       "id": "HZ-07",
@@ -263,39 +253,36 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Hazel sits on a branch, not moving. This is rare.",
+      "scene": "Miss Squirrel runs a paw over an empty drawer.",
       "lines": [
-        "Can I tell you something? I'm not counting right now. That's how you know it's serious.",
-        "I've lived alone my whole life. I know where everything is. I know where every acorn lives.",
-        "What if I'm bad at sharing? What if I'm better alone?"
+        "I love living with my partner. But I used to know where every single thing was. Sometimes I miss having a place that was just mine."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Being nervous doesn't mean it's wrong.",
+          "label": "You can love him and miss it.",
           "reaction": [
-            "Okay. Okay. That's a good point. Nervous isn't a no. I'm writing that down.",
-            "Not on page ten. On a good page, near the front."
+            "You think so? I was starting to feel guilty every time I missed my old kitchen."
           ]
         },
         {
           "id": "b",
-          "label": "Have you asked Walnut how he feels about it?",
+          "label": "Keep one little corner.",
           "reaction": [
-            "I never asked. I just assumed he's fine. He probably has a spreadsheet too.",
-            "A secret one. With feelings in it."
+            "There’s a sunny ledge above the sink. He can’t reach it anyway."
           ]
         },
         {
           "id": "c",
-          "label": "Sit beside Hazel.",
+          "label": "Sit beside her.",
           "reaction": [
-            "...Thanks. I stopped counting. That never happens.",
-            "It's kind of quiet in my head right now, and I actually like it."
+            "Thanks. Can we leave this space empty for a minute?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_471"
     },
     {
       "id": "HZ-08",
@@ -306,37 +293,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I told Walnut I was scared. Not 'I have concerns,' scared.",
-        "He said, 'Me too. I haven't eaten in two days.' We sat there. Two scared squirrels on a branch.",
-        "Then we ordered pizza. It helped."
+        "I told my partner I missed my old place. He asked me to walk him through it.",
+        "So we went room by room, right there on the couch."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's honest.",
+          "label": "What room took longest?",
           "reaction": [
-            "It really was. I feel lighter. Okay, still scared, but lighter.",
-            "Like a scared squirrel with a better view."
+            "Pantry. We had to take a lunch break."
           ]
         },
         {
           "id": "b",
-          "label": "Two scared squirrels is adorable.",
+          "label": "Did he get it?",
           "reaction": [
-            "We were SO bad at it. He kept offering me crumbs.",
-            "I kept saying 'I'm not hungry' and eating them. It was a very quiet disaster."
+            "He remembered where my favorite patch of sun was. I think so."
           ]
         },
         {
           "id": "c",
-          "label": "Pizza fixes everything.",
+          "label": "Give me the tour too.",
           "reaction": [
-            "It does not fix everything, but it fixes dinner.",
-            "And dinner is like seventy percent of a day. I'll take those odds."
+            "Shoes off! You’re standing in the imaginary jam."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_472"
     },
     {
       "id": "HZ-09",
@@ -347,38 +332,35 @@
       "type": "Companion",
       "scene": null,
       "lines": [
-        "We moved the first box today.",
-        "Just one. A small one. Walnut carried it very slowly, like it was a baby.",
-        "I stood in the empty room and I didn't count anything. I just stood there. It felt like a held breath."
+        "Come on up. Nobody else knows about this branch.",
+        "On a good day I can hear the whole orchard chewing."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That sounds like a good moment.",
+          "label": "Even your partner?",
           "reaction": [
-            "It was. I'm usually so busy planning that I forget to feel it.",
-            "Today I felt it. It was big and warm and a little bit wobbly."
+            "He knows I come up here. He sends snacks up on a string."
           ]
         },
         {
           "id": "b",
-          "label": "How did it feel?",
+          "label": "What does it sound like?",
           "reaction": [
-            "Like standing on the edge of a good thing. Scary and soft at the same time.",
-            "I think that's what 'home' feels like before it's home."
+            "Crunch, crunch, crunch, then one extremely guilty silence."
           ]
         },
         {
           "id": "c",
-          "label": "Smile and listen.",
+          "label": "Dangle your feet.",
           "reaction": [
-            "...You're good at this.",
-            "I could say the whole thing out loud because you just let me. Thank you.",
-            "I didn't even count the pauses."
+            "Look at us. Four little feet and absolutely nothing on the to-do list."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_473"
     },
     {
       "id": "HZ-10",
@@ -389,38 +371,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Okay, so. Ten visits. I counted. Obviously.",
-        "We moved in last weekend. The dishes are already a thing. Walnut loads them like it's a puzzle. I rearrange them. We both pretend it's fine.",
-        "It IS fine. It's more than fine. It's messy and loud and I'd never go back.",
-        "Your turn. How are you and your partner doing? I mean it."
+        "I opened the kitchen drawer and found two keys and one note.",
+        "“I made you a drawer.” My partner built a whole cabinet underneath."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still figuring it out.",
+          "label": "What’s in it now?",
           "reaction": [
-            "Figuring it out is the whole thing. I'm so glad. Come visit!",
-            "Walnut will pretend he cleaned, and I'll pretend I believe him."
+            "His note. I keep opening it to make sure it’s still there."
           ]
         },
         {
           "id": "b",
-          "label": "A bit tired, but we're okay.",
+          "label": "Room for all the spoons?",
           "reaction": [
-            "Tired and okay is real. Come over, I'll make tea, you can complain.",
-            "I'm an expert in complaining. I mean listening. Both."
+            "Every last one. He even cut slots for the tiny handles."
           ]
         },
         {
           "id": "c",
-          "label": "You've inspired me to talk more.",
+          "label": "You sound at home.",
           "reaction": [
-            "Ahh! Really?? That's the nicest thing anyone's said. Okay, I'm writing that on page one.",
-            "Right next to 'figure it out.'"
+            "I am. Huh. That’s the first time I’ve said that."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_474"
     },
     {
       "id": "HZ-P01",
@@ -431,28 +410,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We made a chore chart. Walnut added stickers. I'm now emotionally invested in the star system.",
-        "He gets a star when he does the dishes. I get a star when I don't alphabetize the pantry."
+        "I put up a “Pick Your Own” sign. First customer picked my hat."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's cute.",
+          "label": "Great taste.",
           "reaction": [
-            "It IS cute. And dangerous. I'm competitive, so I've been eyeing the dishes.",
-            "He's been eyeing the pantry. It's a love war with glitter."
+            "Handwoven! I almost charged extra."
           ]
         },
         {
           "id": "b",
-          "label": "Who's winning?",
+          "label": "Did you get it back?",
           "reaction": [
-            "Walnut. By seven stars. He knows, and he's insufferable about it. I love him.",
-            "I also want a rematch, and I have a plan."
+            "Traded a tangerine for it. Business is off to a shaky start."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_475"
     },
     {
       "id": "HZ-P02",
@@ -463,29 +441,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Walnut snores. I didn't know. We've shared a nap before, but never a whole night.",
-        "It's like a tiny motor. I can't decide if I hate it or I'm in love with it."
+        "I froze a handful of blueberries.",
+        "Now every time I open the freezer I hear tiny marbles escaping."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Maybe both?",
+          "label": "Catch them in a bowl.",
           "reaction": [
-            "Both. Definitely both.",
-            "Last night I put a pillow over my ears and then took it off, because it was weirdly comforting.",
-            "I'm a mess."
+            "Ooh, listen! Sounds like rain on the shed roof."
           ]
         },
         {
           "id": "b",
-          "label": "Earplugs?",
+          "label": "How many got away?",
           "reaction": [
-            "Tried those. I woke up, couldn't find him, panicked, and pulled them out.",
-            "Turns out the snore is my sleep signal now. That's very annoying."
+            "I’m missing three. Keep your toes up."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_476"
     },
     {
       "id": "HZ-P03",
@@ -496,28 +473,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I found three of Walnut's socks in the kitchen. Three. He only has two feet.",
-        "I put them in a basket. A basket of lonely socks. It's art now."
+        "My partner tried to surprise me with breakfast in bed.",
+        "I surprised him by already being halfway up a tree."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Gallery-worthy.",
+          "label": "Tree service?",
           "reaction": [
-            "Right?? I'm calling it 'Still Life with Missing Partner.' Walnut says it's a metaphor for us.",
-            "It's not. But I let him have it."
+            "He sent up toast. The butter made it most of the way."
           ]
         },
         {
           "id": "b",
-          "label": "Did you tell him?",
+          "label": "How early was it?",
           "reaction": [
-            "I did, lovingly. He said, 'those are decorations.' We both laughed.",
-            "I love that we have our own language for chaos."
+            "The rooster looked personally offended."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_477"
     },
     {
       "id": "HZ-P04",
@@ -528,29 +505,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I let Walnut organize the pantry today. By himself. I went on a walk and didn't look.",
-        "When I came back everything was in the wrong place. And somehow it was also exactly right."
+        "I labeled two jam jars “Open on a bad day.” Then I had a very good day and wanted jam."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That takes courage.",
+          "label": "That counts too.",
           "reaction": [
-            "It really did. I held onto a branch the whole walk.",
-            "But when I opened the cabinet, I could see his brain.",
-            "It was kind of sweet, in a messy way."
+            "You’re right. It’d be a bad day if I couldn’t have any."
           ]
         },
         {
           "id": "b",
-          "label": "Did you fix it?",
+          "label": "Wait it out.",
           "reaction": [
-            "I moved one jar. Then I stopped. Then I put it back.",
-            "I'm learning that 'his way' can also be 'our way.' Slowly. With deep breaths."
+            "Fine. But I’m leaving the toast in plain sight."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_478"
     },
     {
       "id": "HZ-P05",
@@ -561,29 +536,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We hosted our first dinner. For two guests. I made a spreadsheet.",
-        "Walnut made the soup. It was perfect. I overcooked the nuts. We pretended it was a feature."
+        "A customer asked for something a little tart.",
+        "I handed over a lemon. Turns out she wanted a tiny pie."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Sounds like a success.",
+          "label": "I’d make that mistake.",
           "reaction": [
-            "It was! Two guests, one near-disaster, zero fights.",
-            "Walnut squeezed my paw under the table at the exact moment I started to panic.",
-            "How does he know?"
+            "Right? I’m standing in an orchard holding a lemon. Where would I even hide an oven?"
           ]
         },
         {
           "id": "b",
-          "label": "Overcooked nuts are a feature.",
+          "label": "Now I want pie.",
           "reaction": [
-            "Right? 'Extra roasted.' The guests loved it, honestly. Walnut called me a genius.",
-            "I put that in the spreadsheet under 'Quotes to Keep.'"
+            "Grab a rolling pin. Apparently we’re expanding."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_479"
     },
     {
       "id": "HZ-P06",
@@ -594,29 +568,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I took the left side of the bed. Walnut took the left side of the bed. We had a standoff.",
-        "We settled it with a coin toss. I won. He then said, 'Fine, but I get the good blanket.' Evil."
+        "My straw hat sprouted. There’s a little green shoot poking out of the brim."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Fair trade.",
+          "label": "Water it!",
           "reaction": [
-            "Is it though? The good blanket is SO good.",
-            "But he looked so pleased that I'm letting it slide. This time.",
-            "I have a pending request on file."
+            "I did. My left ear’s still wet."
           ]
         },
         {
           "id": "b",
-          "label": "Who won the blanket?",
+          "label": "A traveling orchard.",
           "reaction": [
-            "Walnut. Obviously. But I'm sneaky. I've been slowly stealing it one corner per night.",
-            "He hasn't noticed. I think. I hope."
+            "Oh, the bees will be thrilled. They’ve been commuting."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_480"
     },
     {
       "id": "HZ-P07",
@@ -627,29 +599,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I got home late and Walnut left the lamp on for me. Just the lamp. No note.",
-        "It's the smallest thing. I stood at the door and almost cried. It's a lamp."
+        "I tried growing a square melon so it wouldn’t roll off the cart.",
+        "Now I miss chasing it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's not just a lamp.",
+          "label": "You need a hobby.",
           "reaction": [
-            "No, it isn't. It's a whole sentence.",
-            "It says 'I'm here, come home.' I didn't know a lamp could talk.",
-            "Walnut doesn't even know he's good at this."
+            "I have one! It just stopped rolling."
           ]
         },
         {
           "id": "b",
-          "label": "That's so sweet.",
+          "label": "Try a hill.",
           "reaction": [
-            "It's SO sweet. I took a picture of it. Then I felt silly.",
-            "Then I took another one. I'm keeping both forever."
+            "You’re a genius. Race you to the bottom!"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_481"
     },
     {
       "id": "HZ-P08",
@@ -660,28 +631,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We have a Sunday ritual now. We walk to the berry stand together and don't talk. Just walk.",
-        "I didn't know I needed that. A silent walk. With somebody who doesn't need me to fill the silence."
+        "I sent my partner a picture of the sunset.",
+        "He sent me the same sunset from the other side of the orchard."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That sounds peaceful.",
+          "label": "Meet in the middle.",
           "reaction": [
-            "It IS. And it's weird, because I'm usually the loud one.",
-            "But with him, quiet feels like a hug. I never thought I'd say that out loud."
+            "We tried. Different rows. We passed each other twice."
           ]
         },
         {
           "id": "b",
-          "label": "Don't you miss talking?",
+          "label": "Put them side by side.",
           "reaction": [
-            "Not at all. We talk plenty the rest of the week.",
-            "This part is a little pocket of calm. I've started protecting it like a rare acorn."
+            "Oh! There we are, two tiny shadows pointing at each other."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_482"
     },
     {
       "id": "HZ-P09",
@@ -692,28 +663,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember page one? 'Figure it out'? Walnut framed it.",
-        "It's in the hallway. Right next to my nine-page plan. Both on the wall. Both ours."
+        "I keep an emergency pear in my straw hat. Someone’s put a little seat belt on it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's adorable.",
+          "label": "Your partner?",
           "reaction": [
-            "Right? Visitors always ask.",
-            "I say 'it's our philosophy.' Walnut says 'it's my art.' We don't agree on the explanation, and it works."
+            "He says it’s a very bumpy ride up there."
           ]
         },
         {
           "id": "b",
-          "label": "He framed it?!",
+          "label": "Safety first.",
           "reaction": [
-            "He framed it! With a little gold border.",
-            "He said, 'this was the beginning.' I almost cried into the pantry. Again."
+            "Exactly. I’ve got a plum riding shotgun."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_483"
     },
     {
       "id": "HZ-P10",
@@ -724,29 +694,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I still count my acorns at night. Walnut counts with me now. He gets it wrong on purpose.",
-        "'Two hundred and... a hat?' He thinks it's funny. It is. I'm annoyed. I'm in love."
+        "I hid a pear in a mystery novel for my partner. He found it on page six."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a good bit.",
+          "label": "Too easy?",
           "reaction": [
-            "It's the best bit.",
-            "Counting used to be my anxiety thing, and now it's our bedtime thing.",
-            "Weird how that happens."
+            "The juice soaked through to the cover. Major giveaway."
           ]
         },
         {
           "id": "b",
-          "label": "Does it still calm you?",
+          "label": "What was the crime?",
           "reaction": [
-            "Even more, actually. The counting is the same, but now there's somebody to mess it up.",
-            "That's the part I didn't know I needed."
+            "The disappearance of pages seven through nine."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_484"
     },
     {
       "id": "HZ-P11",
@@ -757,28 +725,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember the two scared squirrels on the branch? Walnut brought it up yesterday.",
-        "He said, 'I'm glad we were scared together.' Then he went to do the dishes like he hadn't just wrecked me."
+        "I can tell when my partner’s home by the drawer.",
+        "One clink means keys. Six means he’s looking for the tiny spoons."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "He's a keeper.",
+          "label": "And no clinks?",
           "reaction": [
-            "He really is. He drops these little bombs and walks away.",
-            "I'm left standing there holding a spoon, completely undone."
+            "He’s sneaking up on me. Quick, act casual."
           ]
         },
         {
           "id": "b",
-          "label": "That's lovely.",
+          "label": "How many clinks for you?",
           "reaction": [
-            "It is. I wrote it on a sticky note and put it on the fridge.",
-            "He's seen it and pretended not to. We're a good team."
+            "I’m more of a full silverware avalanche."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_485"
     },
     {
       "id": "HZ-P12",
@@ -789,29 +757,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "We started a thing on Thursdays. Just us. No plans. No spreadsheet.",
-        "Last week we lay in blankets and watched the ceiling. Best date ever."
+        "A family of birds just moved in next to my secret reading spot. I share a branch now."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That sounds perfect.",
+          "label": "Are they loud?",
           "reaction": [
-            "It was. I love having a night that doesn't need to be anything.",
-            "Thursday is basically my favorite day now. I didn't even bring a notebook."
+            "Only when I’m on a call. Excellent timing."
           ]
         },
         {
           "id": "b",
-          "label": "No plan at all?",
+          "label": "Bring a welcome basket.",
           "reaction": [
-            "None. Zero. I let the evening happen.",
-            "I think it might be the first time in my life.",
-            "Walnut said 'good job.' I said 'thanks.' We lost it."
+            "A blueberry fits perfectly in an acorn cap. Done."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_486"
     },
     {
       "id": "HZ-P13",
@@ -822,27 +788,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: Planning is a love language. So is forgetting the plan and laughing."
+        "The ugly strawberries taste best. They put all their effort into flavor."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Both feel true.",
+          "label": "Prove it.",
           "reaction": [
-            "Right? I'm learning the second one from Walnut. It's way harder than it looks.",
-            "But the laughing part is the good part."
+            "This one looks like a foot. Close your eyes."
           ]
         },
         {
           "id": "b",
-          "label": "Plan or laugh, which wins?",
+          "label": "I like the pretty ones.",
           "reaction": [
-            "Laugh. Every time. But I'll make a plan to laugh.",
-            "Okay, that's the real problem, isn't it. I'm working on it."
+            "Wonderful. We can share a basket without negotiating."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_487"
     },
     {
       "id": "HZ-P14",
@@ -853,27 +819,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: Sharing a home isn't about sharing space. It's about sharing mornings."
+        "Peeling an orange in one long strip should qualify as a sport."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's real.",
+          "label": "What’s your record?",
           "reaction": [
-            "It really is. Mornings are where I see him most honestly.",
-            "Hair a mess, voice low, asking if I want tea. That's the good stuff."
+            "One perfect spiral and a standing ovation from a toddler."
           ]
         },
         {
           "id": "b",
-          "label": "Mornings are hard though.",
+          "label": "I bite straight in.",
           "reaction": [
-            "They are! Walnut is a zombie until the second cup.",
-            "But there's something about a zombie handing me tea that I'd trade a whole acorn for."
+            "I’m putting you in a separate division."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_488"
     },
     {
       "id": "HZ-P15",
@@ -884,27 +850,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: The first fight in a new home is basically a housewarming gift."
+        "A picnic needs at least one thing that stains your shirt."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Ha, that's a take.",
+          "label": "That’s a weird rule.",
           "reaction": [
-            "I stand by it! You learn each other's rules. We fought about towels.",
-            "Now we have a towel treaty. It's the most romantic document I own."
+            "How else will I remember which day we had the cherries?"
           ]
         },
         {
           "id": "b",
-          "label": "I'd return that gift.",
+          "label": "I’ll wear red.",
           "reaction": [
-            "Fair! But honestly, the towel fight showed me how Walnut handles being wrong.",
-            "He apologized with a snack. I'd marry that."
+            "An experienced picnicker. Welcome to the team."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_489"
     },
     {
       "id": "HZ-P16",
@@ -915,28 +881,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Okay, I want a house rule from you.",
-        "What's one tiny habit you and your partner have that makes your days better?"
+        "When you shop with your partner, who sneaks extras into the cart?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We always say goodnight, even if we're annoyed.",
+          "label": "Guilty.",
           "reaction": [
-            "Oh, I love that. Even annoyed. It's like a safety net. I'm stealing it.",
-            "Walnut and I will have a goodnight clause."
+            "The trick is to tuck them under something responsible. Like spinach."
           ]
         },
         {
           "id": "b",
-          "label": "We take turns choosing dinner.",
+          "label": "We both do.",
           "reaction": [
-            "Turns. I love it. Equal and tasty. I'm going to make a rotating calendar.",
-            "Walnut's going to groan. Then he'll love it."
+            "Oh, checkout must feel like opening presents!"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_490"
     },
     {
       "id": "HZ-P17",
@@ -947,28 +912,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Do you and your partner have a thing where you read each other's moods without talking?",
-        "Walnut does it with me, and I'm still trying to learn his."
+        "What’s something you’d save for your person even if you were starving?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Yeah, mostly.",
+          "label": "The sweetest bite.",
           "reaction": [
-            "Mostly. That's the honest answer. I'll take 'mostly.' Okay. I'm going to watch Walnut's ears more.",
-            "They twitch when he's thinking."
+            "A fruit detective! You test every piece first, don’t you?"
           ]
         },
         {
           "id": "b",
-          "label": "Still working on it.",
+          "label": "My last fry. Maybe.",
           "reaction": [
-            "Same. We're all out here squinting at each other's faces. It's reassuring, honestly.",
-            "Thank you for saying that."
+            "That little pause? That’s how I know it’s love."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_491"
     },
     {
       "id": "HZ-P18",
@@ -979,28 +943,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's something you did for your partner that was small but landed huge?",
-        "I'm collecting these for Walnut's birthday. Don't tell him."
+        "What makes a place feel like home to you?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I left a note in their pocket.",
+          "label": "My stuff everywhere.",
           "reaction": [
-            "A note. In a pocket. That's so simple and so good. I'm going to do three.",
-            "One for every pocket. He's going to be so confused."
+            "Even the weird little piles have a system. I get it."
           ]
         },
         {
           "id": "b",
-          "label": "I made their favorite snack, no reason.",
+          "label": "Hearing my partner come in.",
           "reaction": [
-            "No reason. Those are the best ones. I'm going to make his favorite nut loaf.",
-            "Burnt edges and all. It's practically a love letter."
+            "There’s a little pause before the key turns. I love that part."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_492"
     },
     {
       "id": "HZ-P19",
@@ -1009,30 +972,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Hazel invites you into the new burrow. Boxes everywhere. One lamp is on.",
+      "scene": "Miss Squirrel holds up a pear wearing a tiny pair of pants.",
       "lines": [
-        "Okay, so, this is it. This is ours. Please ignore the boxes.",
-        "Walnut's in the kitchen pretending he knows where the mugs are."
+        "Tell me you see it too. That pear has a belly button."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "It feels like a home already.",
+          "label": "Why the pants?",
           "reaction": [
-            "Does it? Okay, that makes me so happy. I think it's the lamp. Or the boxes.",
-            "Or Walnut. Probably Walnut."
+            "It felt rude to stare."
           ]
         },
         {
           "id": "b",
-          "label": "Where do you want me to sit?",
+          "label": "You’re keeping it, right?",
           "reaction": [
-            "Anywhere! Wait, not there. That's the 'maybe' chair. It's holding my plant. Sit here. Yes. Perfect.",
-            "You look right at home."
+            "I can’t sell a pear I’ve bought pants for. This is terrible for business."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_493"
     },
     {
       "id": "HZ-P20",
@@ -1041,30 +1003,91 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Hazel stops mid-sentence, takes a breath, and just looks at you.",
+      "scene": "A shower of white petals comes down as Miss Squirrel lifts one branch.",
       "lines": [
-        "I just realized I haven't counted anything today.",
-        "Not once. I think that's because I'm... okay. Really okay."
+        "Don’t shake the tree. Just hold out your hands."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a big deal.",
+          "label": "Catch a few.",
           "reaction": [
-            "It really is. I almost didn't notice. Okay, I'll count how long it lasts. Wait. No.",
-            "I won't. Look at me, growing."
+            "Keep those. That’s what an apple looks like before it decides to be an apple."
           ]
         },
         {
           "id": "b",
-          "label": "Smile at Hazel.",
+          "label": "Toss petals over Miss Squirrel.",
           "reaction": [
-            "Thank you for being here for all of it. I mean it. Okay, now I'm counting.",
-            "Three. Three nice things about today. That's allowed."
+            "Oh! I’ve always wanted to be on this side of it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_494"
+    },
+    {
+      "id": "HZ-P21",
+      "friendId": "adventure_friend_hz",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "I hired a scarecrow. So far the crows love him. They’ve brought him a girlfriend."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Is she nice?",
+          "reaction": [
+            "A little stiff, but she’s great with birds."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Fire him.",
+          "reaction": [
+            "And split up a happy couple? I couldn’t."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_495"
+    },
+    {
+      "id": "HZ-P22",
+      "friendId": "adventure_friend_hz",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "Can your partner pick out your favorite snack without asking?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "They know my order.",
+          "reaction": [
+            "That’s a love letter you can eat."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "We surprise each other.",
+          "reaction": [
+            "Double the chances of discovering a new favorite. I like your math."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_496"
     }
   ],
   "gifts": [
@@ -1072,417 +1095,706 @@
       "id": "adventure_gift_465",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G01",
-      "name": "Tropical Muse",
-      "category": "Vinyl",
+      "name": "Apple",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 465,
-      "file": "Vinyl/01_Tropical_Muse.webp",
-      "key": "burrow/adventure-gifts/v1/465-b6383fdcb4fc37e1.webp",
-      "sha256": "b6383fdcb4fc37e1b05fa2aa89d642c6263e2ece58a5fad48a4339faf2042945",
-      "bytes": 26134
+      "file": "01-Fruits/01-01-Apple.webp",
+      "key": "burrow/adventure-gifts/v1/465-d949ac0d0b7a90de.webp",
+      "sha256": "d949ac0d0b7a90ded37bddc5cacc5875ebbf12b24c8062e93231776557eee973",
+      "bytes": 29178,
+      "dialogueId": "HZ-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        21,
+        76,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_466",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G02",
-      "name": "Dream Eyes",
-      "category": "Vinyl",
+      "name": "Watermelon",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 466,
-      "file": "Vinyl/02_Dream_Eyes.webp",
-      "key": "burrow/adventure-gifts/v1/466-15f17792a329a917.webp",
-      "sha256": "15f17792a329a91740bc13bb58ad71c24a060227406728a23c741ee602eb452d",
-      "bytes": 25174
+      "file": "01-Fruits/01-13-Watermelon.webp",
+      "key": "burrow/adventure-gifts/v1/466-a7dd6c11dd23ddd5.webp",
+      "sha256": "a7dd6c11dd23ddd5630a08a9c96eba56166bb2e81d2b6ce9776e3dfe124c0e66",
+      "bytes": 15092,
+      "dialogueId": "HZ-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        17,
+        77,
+        239,
+        320
+      ]
     },
     {
       "id": "adventure_gift_467",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G03",
-      "name": "Golden Muse",
-      "category": "Vinyl",
+      "name": "Pear",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 467,
-      "file": "Vinyl/03_Golden_Muse.webp",
-      "key": "burrow/adventure-gifts/v1/467-d9778eb0999821f4.webp",
-      "sha256": "d9778eb0999821f452b24c440b1dca3819e1e3c374c47f682c11634b9592015b",
-      "bytes": 26162
+      "file": "01-Fruits/01-02-Pear.webp",
+      "key": "burrow/adventure-gifts/v1/467-19083bf6cee5759e.webp",
+      "sha256": "19083bf6cee5759e0c8fb002e42b91347c4f2238b8dc9cc6bc673853f60955ae",
+      "bytes": 23776,
+      "dialogueId": "HZ-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        36,
+        77,
+        220,
+        320
+      ]
     },
     {
       "id": "adventure_gift_468",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G04",
-      "name": "Orbit Star",
-      "category": "Vinyl",
+      "name": "Cherry",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 468,
-      "file": "Vinyl/04_Orbit_Star.webp",
-      "key": "burrow/adventure-gifts/v1/468-ad425786d4688d90.webp",
-      "sha256": "ad425786d4688d90ad05012e3469ab76de5c421ec9e507082ad2a4222c5d309f",
-      "bytes": 26670
+      "file": "01-Fruits/01-29-Cherry.webp",
+      "key": "burrow/adventure-gifts/v1/468-1b78788be54697c2.webp",
+      "sha256": "1b78788be54697c23c93cf4153eb1656604cf73f2ccc9e2ac9542f97477799d0",
+      "bytes": 18372,
+      "dialogueId": "HZ-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        47,
+        77,
+        209,
+        320
+      ]
     },
     {
       "id": "adventure_gift_469",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G05",
-      "name": "Cosmic Cat",
-      "category": "Vinyl",
+      "name": "Peach",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 469,
-      "file": "Vinyl/05_Cosmic_Cat.webp",
-      "key": "burrow/adventure-gifts/v1/469-4310b4d4b33c50bd.webp",
-      "sha256": "4310b4d4b33c50bd2d1006c0344e598e6d3a3eea45139a07ae35f1c6e82b3f5e",
-      "bytes": 25898
+      "file": "01-Fruits/01-03-Peach.webp",
+      "key": "burrow/adventure-gifts/v1/469-7c698f0c9882b222.webp",
+      "sha256": "7c698f0c9882b222a93894a119a25d17d1b39f1e4937e0b9df0f1a7dcbffeb94",
+      "bytes": 11656,
+      "dialogueId": "HZ-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        77,
+        245,
+        320
+      ]
     },
     {
       "id": "adventure_gift_470",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G06",
-      "name": "Cherry Pop",
-      "category": "Vinyl",
+      "name": "Mango",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 470,
-      "file": "Vinyl/06_Cherry_Pop.webp",
-      "key": "burrow/adventure-gifts/v1/470-190d62056c903814.webp",
-      "sha256": "190d62056c903814a5bbd8fa6fdb19f05b42bff4abebe6c24ef58892626dd126",
-      "bytes": 24178
+      "file": "01-Fruits/01-18-Mango.webp",
+      "key": "burrow/adventure-gifts/v1/470-7f171d564f89a183.webp",
+      "sha256": "7f171d564f89a183fc97334e4195ef36ad21fb2ee986f97df23fb7fc12aff89d",
+      "bytes": 29136,
+      "dialogueId": "HZ-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        19,
+        77,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_471",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G07",
-      "name": "Solar Touch",
-      "category": "Vinyl",
+      "name": "Persimmon",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 471,
-      "file": "Vinyl/07_Solar_Touch.webp",
-      "key": "burrow/adventure-gifts/v1/471-1814ff5533fe3042.webp",
-      "sha256": "1814ff5533fe30424e0ef6fce1aa667bf71786693dd1741006bfd48132dc298a",
-      "bytes": 25374
+      "file": "01-Fruits/01-23-Persimmon.webp",
+      "key": "burrow/adventure-gifts/v1/471-a73f7b36657d0436.webp",
+      "sha256": "a73f7b36657d0436d0793c6de01e39a5e7a73a4113fd2ebf17562a916a0f6652",
+      "bytes": 12914,
+      "dialogueId": "HZ-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        99,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_472",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G08",
-      "name": "Dream Steps",
-      "category": "Vinyl",
+      "name": "Fig",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 472,
-      "file": "Vinyl/08_Dream_Steps.webp",
-      "key": "burrow/adventure-gifts/v1/472-99bb798ce8547976.webp",
-      "sha256": "99bb798ce8547976161af2b6fab5828656010ce2a433d72623fbc93311483217",
-      "bytes": 25566
+      "file": "01-Fruits/01-22-Fig.webp",
+      "key": "burrow/adventure-gifts/v1/472-f35b8d1cbb81209c.webp",
+      "sha256": "f35b8d1cbb81209c5adc134d0852186eb8626e130ddd648bd44a61103fabf17e",
+      "bytes": 27580,
+      "dialogueId": "HZ-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        21,
+        76,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_473",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G09",
-      "name": "Fire Spirit",
-      "category": "Vinyl",
+      "name": "Blueberry",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 473,
-      "file": "Vinyl/09_Fire_Spirit.webp",
-      "key": "burrow/adventure-gifts/v1/473-cac86a7e5917dc0b.webp",
-      "sha256": "cac86a7e5917dc0be602aa27796c50df79f9da739c39a9ccc03a2ade4fde07d9",
-      "bytes": 24936
+      "file": "01-Fruits/01-10-Blueberry.webp",
+      "key": "burrow/adventure-gifts/v1/473-0e66805015384880.webp",
+      "sha256": "0e668050153848800925c399f05e224a79989cc6be6bf1bd3e26af954359722d",
+      "bytes": 11138,
+      "dialogueId": "HZ-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        78,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_474",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G10",
-      "name": "Moon Bunny",
-      "category": "Vinyl",
+      "name": "Pomegranate",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 474,
-      "file": "Vinyl/10_Moon_Bunny.webp",
-      "key": "burrow/adventure-gifts/v1/474-701f2ee4b4de6182.webp",
-      "sha256": "701f2ee4b4de6182d7f79db2d0d72d707eae4251be4d9392bdca2e3e51e40535",
-      "bytes": 26064
+      "file": "01-Fruits/01-21-Pomegranate.webp",
+      "key": "burrow/adventure-gifts/v1/474-6249657b98f9e967.webp",
+      "sha256": "6249657b98f9e967c6a87f61c85d71b3bf5407ce90709fd5586b0c9240f4a047",
+      "bytes": 27048,
+      "dialogueId": "HZ-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        76,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_475",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G11",
-      "name": "Lunar Fish",
-      "category": "Vinyl",
+      "name": "Tangerine",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 475,
-      "file": "Vinyl/11_Lunar_Fish.webp",
-      "key": "burrow/adventure-gifts/v1/475-86b692b49d04f734.webp",
-      "sha256": "86b692b49d04f7349b7fe8c7cb9c64a74d705f6cfb8ba8c79f591df3865fe449",
-      "bytes": 26220
+      "file": "01-Fruits/01-08-Tangerine.webp",
+      "key": "burrow/adventure-gifts/v1/475-30463b68112a192e.webp",
+      "sha256": "30463b68112a192e1afdac5815d65ac4c1a9675539cd9cac43bc4edcd019f59e",
+      "bytes": 14620,
+      "dialogueId": "HZ-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        97,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_476",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G12",
-      "name": "Mint Muse",
-      "category": "Vinyl",
+      "name": "Lychee",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 476,
-      "file": "Vinyl/12_Mint_Muse.webp",
-      "key": "burrow/adventure-gifts/v1/476-a99de47d19f902c8.webp",
-      "sha256": "a99de47d19f902c86044838102cdceb87e8ee37a7ff687bb378b73c80cf62193",
-      "bytes": 28048
+      "file": "01-Fruits/01-12-Lychee.webp",
+      "key": "burrow/adventure-gifts/v1/476-6bf014ff77d08ba3.webp",
+      "sha256": "6bf014ff77d08ba341fb5af71a512aeb0066cdfecb171ceca0dc4c6c6819d31c",
+      "bytes": 29488,
+      "dialogueId": "HZ-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_477",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G13",
-      "name": "Rose Vision",
-      "category": "Vinyl",
+      "name": "Dragonfruit",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 477,
-      "file": "Vinyl/13_Rose_Vision.webp",
-      "key": "burrow/adventure-gifts/v1/477-c519e1d706092a08.webp",
-      "sha256": "c519e1d706092a0872851d14f2381aa0e5c9316143f875b4ce2f59a161621227",
-      "bytes": 23532
+      "file": "01-Fruits/01-16-Dragonfruit.webp",
+      "key": "burrow/adventure-gifts/v1/477-4417577c554041f4.webp",
+      "sha256": "4417577c554041f4b31c48e9dca113d73c19383ba3e7b96da3c2dd49ac654a78",
+      "bytes": 16272,
+      "dialogueId": "HZ-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        17,
+        77,
+        239,
+        320
+      ]
     },
     {
       "id": "adventure_gift_478",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G14",
-      "name": "Alien Duo",
-      "category": "Vinyl",
+      "name": "Raspberry",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 478,
-      "file": "Vinyl/14_Alien_Duo.webp",
-      "key": "burrow/adventure-gifts/v1/478-ffeebfff3d651eb9.webp",
-      "sha256": "ffeebfff3d651eb9d39411c45e23f841aa61b587effa0cb625e9a1e5b791d687",
-      "bytes": 24356
+      "file": "01-Fruits/01-11-Raspberry.webp",
+      "key": "burrow/adventure-gifts/v1/478-d5e88ef88c033666.webp",
+      "sha256": "d5e88ef88c033666e12f8a044c20a5af2cb7fb9e19cc79f416f13cdbfbde39a9",
+      "bytes": 12420,
+      "dialogueId": "HZ-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        24,
+        77,
+        231,
+        320
+      ]
     },
     {
       "id": "adventure_gift_479",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G15",
-      "name": "Winged Sneaker",
-      "category": "Vinyl",
+      "name": "Lemon",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 479,
-      "file": "Vinyl/15_Winged_Sneaker.webp",
-      "key": "burrow/adventure-gifts/v1/479-7708a61ac1315020.webp",
-      "sha256": "7708a61ac13150205cb1ab0d719cc564a9083734d76b425032f5298ba863e6a8",
-      "bytes": 25684
+      "file": "01-Fruits/01-06-Lemon.webp",
+      "key": "burrow/adventure-gifts/v1/479-71fdd74b2fa4a899.webp",
+      "sha256": "71fdd74b2fa4a8998bb1120a0233ab7b4327625908bf17b1ef67d502df4ac562",
+      "bytes": 24314,
+      "dialogueId": "HZ-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        139,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_480",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G16",
-      "name": "Berry Planet",
-      "category": "Vinyl",
+      "name": "Rambutan",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 480,
-      "file": "Vinyl/16_Berry_Planet.webp",
-      "key": "burrow/adventure-gifts/v1/480-0247bf31f451d78d.webp",
-      "sha256": "0247bf31f451d78d90ca87eeafe03980a05309118c446a24cb8ec16dcde2d65a",
-      "bytes": 26158
+      "file": "01-Fruits/01-26-Rambutan.webp",
+      "key": "burrow/adventure-gifts/v1/480-f561316b2a6ffde1.webp",
+      "sha256": "f561316b2a6ffde110991fc61a3ffcb9c253c336b29f56e406b6c2743cbaeaa1",
+      "bytes": 26326,
+      "dialogueId": "HZ-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        77,
+        247,
+        320
+      ]
     },
     {
       "id": "adventure_gift_481",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G17",
-      "name": "Donut Party",
-      "category": "Vinyl",
+      "name": "Cantaloupe",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 481,
-      "file": "Vinyl/17_Donut_Party.webp",
-      "key": "burrow/adventure-gifts/v1/481-b37c40bb77e3fad2.webp",
-      "sha256": "b37c40bb77e3fad2b6c455ef2444923c046011a35f88929c3fafba29e3eb99df",
-      "bytes": 25702
+      "file": "01-Fruits/01-14-Cantaloupe.webp",
+      "key": "burrow/adventure-gifts/v1/481-086bfd47893553c7.webp",
+      "sha256": "086bfd47893553c7aede852d5972a84fc65a51a658ed361f217730ff4a8c2477",
+      "bytes": 17114,
+      "dialogueId": "HZ-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        77,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_482",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G18",
-      "name": "Roller Rush",
-      "category": "Vinyl",
+      "name": "Starfruit",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 482,
-      "file": "Vinyl/18_Roller_Rush.webp",
-      "key": "burrow/adventure-gifts/v1/482-a52a2f242a535971.webp",
-      "sha256": "a52a2f242a5359715fc6b77fe9ea98a7bc2c171654fa1f2e3caa90005a323243",
-      "bytes": 24328
+      "file": "01-Fruits/01-24-Starfruit.webp",
+      "key": "burrow/adventure-gifts/v1/482-1c018a65d0f5aa96.webp",
+      "sha256": "1c018a65d0f5aa96d4ffc25b7fd09d22756e7240d24f11bea294540675ff9a63",
+      "bytes": 12112,
+      "dialogueId": "HZ-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        12,
+        77,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_483",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G19",
-      "name": "Popcorn Pop",
-      "category": "Vinyl",
+      "name": "Plum",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 483,
-      "file": "Vinyl/19_Popcorn_Pop.webp",
-      "key": "burrow/adventure-gifts/v1/483-fc28c9c3498dd5c0.webp",
-      "sha256": "fc28c9c3498dd5c0fe1e389223cb157a340ba73419dfb6b90670cbd0d4c3ecda",
-      "bytes": 26860
+      "file": "01-Fruits/01-04-Plum.webp",
+      "key": "burrow/adventure-gifts/v1/483-941c2f88d94c96f6.webp",
+      "sha256": "941c2f88d94c96f6d19480896812c13d220c883419be340f33a40682c78a43a0",
+      "bytes": 27544,
+      "dialogueId": "HZ-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        21,
+        77,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_484",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G20",
-      "name": "Cosmic Basketball",
-      "category": "Vinyl",
+      "name": "Kiwi",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 484,
-      "file": "Vinyl/20_Cosmic_Basketball.webp",
-      "key": "burrow/adventure-gifts/v1/484-f41fb423d5b258d3.webp",
-      "sha256": "f41fb423d5b258d3844a968a2d3dd1503be5212fd07086911bef1be9f7dead34",
-      "bytes": 24942
+      "file": "01-Fruits/01-31-Kiwi.webp",
+      "key": "burrow/adventure-gifts/v1/484-183e88b064720c18.webp",
+      "sha256": "183e88b064720c186520cbf441ea2bcdc6377af2b53a342090ad4ce768d720dd",
+      "bytes": 13964,
+      "dialogueId": "HZ-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        19,
+        77,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_485",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G21",
-      "name": "Cherry Shake",
-      "category": "Vinyl",
+      "name": "Mangosteen",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 485,
-      "file": "Vinyl/21_Cherry_Shake.webp",
-      "key": "burrow/adventure-gifts/v1/485-1ba1b23baa0ef66e.webp",
-      "sha256": "1ba1b23baa0ef66ee575cbcba0ae94a56ce33b9b6257792320cc05ef444a2dc6",
-      "bytes": 24170
+      "file": "01-Fruits/01-27-Mangosteen.webp",
+      "key": "burrow/adventure-gifts/v1/485-c1e94cb34f95e009.webp",
+      "sha256": "c1e94cb34f95e009efb4a37fbddd94220ffd6ac6cf5607cc2dc661a10f1544f9",
+      "bytes": 11384,
+      "dialogueId": "HZ-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        19,
+        77,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_486",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G22",
-      "name": "Happy Daisy",
-      "category": "Vinyl",
+      "name": "Pineapple",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 486,
-      "file": "Vinyl/22_Happy_Daisy.webp",
-      "key": "burrow/adventure-gifts/v1/486-a5526872eb770ae9.webp",
-      "sha256": "a5526872eb770ae952462068f7cf706f4060cd89d7c2efe5161ee7f1fd71e1b7",
-      "bytes": 26862
+      "file": "01-Fruits/01-15-Pineapple.webp",
+      "key": "burrow/adventure-gifts/v1/486-0b3ef4c2924c7cb1.webp",
+      "sha256": "0b3ef4c2924c7cb16482f05a06eb30083580097e92f7154fea39997e4cbccb23",
+      "bytes": 15970,
+      "dialogueId": "HZ-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        44,
+        76,
+        212,
+        320
+      ]
     },
     {
       "id": "adventure_gift_487",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G23",
-      "name": "Heart Shades",
-      "category": "Vinyl",
+      "name": "Strawberry",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 487,
-      "file": "Vinyl/23_Heart_Shades.webp",
-      "key": "burrow/adventure-gifts/v1/487-94aa78b24a8d5988.webp",
-      "sha256": "94aa78b24a8d598874c036ef509f6d2a1342145bef889d4158d4aa769ae1b586",
-      "bytes": 26470
+      "file": "01-Fruits/01-09-Strawberry.webp",
+      "key": "burrow/adventure-gifts/v1/487-797baebbee3eac3a.webp",
+      "sha256": "797baebbee3eac3a08a82ab760cb1601a1c0a6d8ed30961c65b18954e25d7b4c",
+      "bytes": 13492,
+      "dialogueId": "HZ-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        28,
+        76,
+        227,
+        320
+      ]
     },
     {
       "id": "adventure_gift_488",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G24",
-      "name": "Arcade Nights",
-      "category": "Vinyl",
+      "name": "Orange",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 488,
-      "file": "Vinyl/24_Arcade_Nights.webp",
-      "key": "burrow/adventure-gifts/v1/488-19fbe2d18f4fbdf9.webp",
-      "sha256": "19fbe2d18f4fbdf9f6384a734c01fd7b8951bf6762a5547055dea9f02121f75c",
-      "bytes": 25708
+      "file": "01-Fruits/01-05-Orange.webp",
+      "key": "burrow/adventure-gifts/v1/488-bece818a57f565de.webp",
+      "sha256": "bece818a57f565de6e3192203c45c6ef559c7a0b8ac98c02fb7586c6ba8114ed",
+      "bytes": 12054,
+      "dialogueId": "HZ-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        77,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_489",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G25",
-      "name": "Sunset Boots",
-      "category": "Vinyl",
+      "name": "Banana",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 489,
-      "file": "Vinyl/25_Sunset_Boots.webp",
-      "key": "burrow/adventure-gifts/v1/489-1990f0c3d80ce558.webp",
-      "sha256": "1990f0c3d80ce558b0b6c9b09b2e178f104d41db74c6dfca11120ef1a736a91a",
-      "bytes": 25026
+      "file": "01-Fruits/01-17-Banana.webp",
+      "key": "burrow/adventure-gifts/v1/489-2534aeab077587ff.webp",
+      "sha256": "2534aeab077587ffe712f33e17094b38f56c7e7f6d96e0910083dd60ecb999a1",
+      "bytes": 19884,
+      "dialogueId": "HZ-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        136,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_490",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G26",
-      "name": "Pizza Party",
-      "category": "Vinyl",
+      "name": "Avocado",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 490,
-      "file": "Vinyl/26_Pizza_Party.webp",
-      "key": "burrow/adventure-gifts/v1/490-019dcf6a5948d509.webp",
-      "sha256": "019dcf6a5948d509b5c33888f5fa3c55027e10f3f7564e07bd42e7cb13bda272",
-      "bytes": 25048
+      "file": "01-Fruits/01-19-Avocado.webp",
+      "key": "burrow/adventure-gifts/v1/490-47034b5a233d61f6.webp",
+      "sha256": "47034b5a233d61f66c3b8a77f9d15425e9a51fd0b90350631b5b7ffb8cf43df5",
+      "bytes": 27854,
+      "dialogueId": "HZ-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        34,
+        77,
+        221,
+        320
+      ]
     },
     {
       "id": "adventure_gift_491",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G27",
-      "name": "Checker Skate",
-      "category": "Vinyl",
+      "name": "Papaya",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 491,
-      "file": "Vinyl/27_Checker_Skate.webp",
-      "key": "burrow/adventure-gifts/v1/491-71d064e77b45c9ef.webp",
-      "sha256": "71d064e77b45c9ef73f8c08d3fcaa6c6a430d9292855f107b72acb0496bab377",
-      "bytes": 24090
+      "file": "01-Fruits/01-20-Papaya.webp",
+      "key": "burrow/adventure-gifts/v1/491-8949458b4ff450e3.webp",
+      "sha256": "8949458b4ff450e3f6fea24852dbd53ab47188d42ffdd28932e20c0d57beddb5",
+      "bytes": 11516,
+      "dialogueId": "HZ-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        39,
+        77,
+        216,
+        320
+      ]
     },
     {
       "id": "adventure_gift_492",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G28",
-      "name": "Cherry Bow",
-      "category": "Vinyl",
+      "name": "Pumpkin",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 492,
-      "file": "Vinyl/28_Cherry_Bow.webp",
-      "key": "burrow/adventure-gifts/v1/492-63883746fe02e048.webp",
-      "sha256": "63883746fe02e048183ea298fdb0f52171d2a8cc614436b6f046f0f24b916bee",
-      "bytes": 27140
+      "file": "01-Fruits/01-32-Pumpkin.webp",
+      "key": "burrow/adventure-gifts/v1/492-c3d935800473b684.webp",
+      "sha256": "c3d935800473b6841a06a18655fc551cb1b1948af21313aae688512109211ede",
+      "bytes": 12628,
+      "dialogueId": "HZ-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        96,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_493",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G29",
-      "name": "Flower Camera",
-      "category": "Vinyl",
+      "name": "Kiwano",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 493,
-      "file": "Vinyl/29_Flower_Camera.webp",
-      "key": "burrow/adventure-gifts/v1/493-90df906c23d34e66.webp",
-      "sha256": "90df906c23d34e66254ad8d0a797ec2a9626f37298e3441c953401044c28aa8e",
-      "bytes": 26318
+      "file": "01-Fruits/01-30-Kiwano.webp",
+      "key": "burrow/adventure-gifts/v1/493-0254b3db1622c798.webp",
+      "sha256": "0254b3db1622c798c064dc5f2218df168ad31299c0cd77f6d2c0c48da0c2ecc7",
+      "bytes": 28076,
+      "dialogueId": "HZ-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        22,
+        77,
+        234,
+        320
+      ]
     },
     {
       "id": "adventure_gift_494",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G30",
-      "name": "Pixel Play",
-      "category": "Vinyl",
+      "name": "Lime",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 494,
-      "file": "Vinyl/30_Pixel_Play.webp",
-      "key": "burrow/adventure-gifts/v1/494-81fee04734ac4b17.webp",
-      "sha256": "81fee04734ac4b17a4904ac1f672f73314b3a462055281a27e8433c9216c0581",
-      "bytes": 26538
+      "file": "01-Fruits/01-07-Lime.webp",
+      "key": "burrow/adventure-gifts/v1/494-a068a848d9432b16.webp",
+      "sha256": "a068a848d9432b16859c44c1c4a38c23d86a20ec04e589d13611a399527ac6dc",
+      "bytes": 11636,
+      "dialogueId": "HZ-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        76,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_495",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G31",
-      "name": "Tennis Club",
-      "category": "Vinyl",
+      "name": "Durian",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 495,
-      "file": "Vinyl/31_Tennis_Club.webp",
-      "key": "burrow/adventure-gifts/v1/495-06db2845839d7cf3.webp",
-      "sha256": "06db2845839d7cf3da2efd52a3fcd2f92c28b93040e80178d8fdf8e42dd8b8c4",
-      "bytes": 26806
+      "file": "01-Fruits/01-28-Durian.webp",
+      "key": "burrow/adventure-gifts/v1/495-3d7e06fffce35f70.webp",
+      "sha256": "3d7e06fffce35f70492d617f78f5a25bd9d4cf0694033ff125229a5db1dfb0ff",
+      "bytes": 17000,
+      "dialogueId": "HZ-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        11,
+        77,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_496",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G32",
-      "name": "Ghost Beats",
-      "category": "Vinyl",
+      "name": "Coconut",
+      "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 496,
-      "file": "Vinyl/32_Ghost_Beats.webp",
-      "key": "burrow/adventure-gifts/v1/496-4cd833999ccd5b1b.webp",
-      "sha256": "4cd833999ccd5b1beff8e3e8c61d878087dbb3248be0e4aa243ec08c663caa46",
-      "bytes": 23710
+      "file": "01-Fruits/01-25-Coconut.webp",
+      "key": "burrow/adventure-gifts/v1/496-58687dc118e77685.webp",
+      "sha256": "58687dc118e776857ac18f55b6ec4ea233cbd376f8eb62ef5b231d9eb5101cb7",
+      "bytes": 13930,
+      "dialogueId": "HZ-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        82,
+        248,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "果园主人"
 }

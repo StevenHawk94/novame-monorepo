@@ -1,7 +1,7 @@
 {
   "code": "TW",
   "id": "adventure_friend_tw",
-  "name": "Twig",
+  "name": "Miss Mouse",
   "gender": "she",
   "species": "Mouse",
   "partner": "Sage (he) - 暗恋对象",
@@ -20,35 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "A tiny mouse dashes out, skids, stops.",
+      "scene": "Miss Mouse holds out two little strips of paper.",
       "lines": [
-        "Hi! Sorry! I was thinking. I do that. A lot.",
-        "Do I know you? I don't think I know you. Hi."
+        "Oh! Hi. I’m Miss Mouse. I make scented candles.",
+        "Could I borrow your nose? Mine’s been at work since six."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Hi! I'm new.",
+          "label": "Sniff the first one.",
           "reaction": [
-            "New! Great! I'm Twig. I overthink. Nice to meet you."
+            "Warm bread? Oh, good. I was getting “inside of a drawer.”"
           ]
         },
         {
           "id": "b",
-          "label": "You okay?",
+          "label": "Sniff the second.",
           "reaction": [
-            "Totally! Mostly! Slightly spiraling. It's fine."
+            "That little smile! I’m writing that down. Better than words."
           ]
         },
         {
           "id": "c",
-          "label": "Slow down.",
+          "label": "Our noses might touch.",
           "reaction": [
-            "Can't. Brain's too fast. But thanks."
+            "Sorry! Occupational hazard. My whiskers get there first."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_65"
     },
     {
       "id": "TW-02",
@@ -59,33 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I know someone's schedule. Not in a creepy way.",
-        "He goes to the berry stand at 3. I also go at 3. By coincidence. Every day."
+        "I’m trying to bottle the smell of the berry stand on Saturday mornings.",
+        "There’s one thing missing."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's definitely coincidence.",
+          "label": "Fresh berries?",
           "reaction": [
-            "RIGHT. Thank you. Someone gets it."
+            "Three kinds already. I’m a little sticky."
           ]
         },
         {
           "id": "b",
-          "label": "Bold of you.",
+          "label": "What else is there?",
           "reaction": [
-            "Is it? Is it bold? I thought it was subtle."
+            "My crush. He works there. Oh. That came out fast."
           ]
         },
         {
           "id": "c",
-          "label": "Does the person know?",
+          "label": "Is it a secret ingredient?",
           "reaction": [
-            "Absolutely not. I'd die."
+            "Very. It wears a green sweater."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_66"
     },
     {
       "id": "TW-03",
@@ -96,33 +100,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Sage said 'hi' to me today.",
-        "Just 'hi.' One syllable. I've been analyzing it for three hours."
+        "The guy I like at the berry stand asked what I was making.",
+        "I meant to say “a candle.” I said “a Saturday.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Maybe it was just 'hi.'",
+          "label": "I’d buy a Saturday.",
           "reaction": [
-            "Nothing is 'just.' It had a TONE."
+            "Really? I’d put a whole extra morning in yours."
           ]
         },
         {
           "id": "b",
-          "label": "What tone?",
+          "label": "Did he laugh?",
           "reaction": [
-            "Warm. Slightly curious. 70% friendly, 30% maybe."
+            "A little. Then he said he’d save me one. What does that mean?!"
           ]
         },
         {
           "id": "c",
-          "label": "Did you say hi back?",
+          "label": "Sounds like a date.",
           "reaction": [
-            "I said 'ha.' I don't know why."
+            "Please lower your voice. My ears can hear my heartbeat."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_67"
     },
     {
       "id": "TW-04",
@@ -133,33 +139,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I wrote eleven drafts of a confession.",
-        "Draft three was too intense. Draft seven was just 'hey.' Draft eleven was a poem about cheese."
+        "I’ve started going to the berry stand for one berry at a time.",
+        "It gives me a reason to go back."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Poem about cheese?!",
+          "label": "That’s a lot of trips.",
           "reaction": [
-            "It was surprisingly romantic."
+            "My little legs have never been stronger."
           ]
         },
         {
           "id": "b",
-          "label": "Which one's your favorite?",
+          "label": "Does your crush notice?",
           "reaction": [
-            "Five. It said 'I like talking to you.' Which is true. And scary."
+            "He’s started giving me a tiny paper bag with a single handle."
           ]
         },
         {
           "id": "c",
-          "label": "Maybe skip the drafts and wing it?",
+          "label": "Buy two tomorrow.",
           "reaction": [
-            "Wing it. Hah. Ha. Hah. No."
+            "And miss a trip? Oh. You mean share one."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_68"
     },
     {
       "id": "TW-05",
@@ -170,34 +178,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Okay. Real question.",
-        "How did you tell your partner you liked them? Like, the first time?",
-        "I need data. Not advice. Data."
+        "I made my crush a lavender candle. I called it “If You’re Free on Saturday, Maybe We Could…”",
+        "I ran out of label."
       ],
+      "question": "What should I call it?",
       "choices": [
         {
           "id": "a",
-          "label": "I just said it. It was awkward.",
+          "label": "“Saturday?”",
           "reaction": [
-            "Awkward. Okay. I can do awkward."
+            "Oh. That fits. I think I can manage one word."
           ]
         },
         {
           "id": "b",
-          "label": "Honestly, it kind of happened slowly.",
+          "label": "Use a bigger candle.",
           "reaction": [
-            "Slowly. Hm. That's less scary."
+            "I tried. By the third paragraph I’d invited his parents."
           ]
         },
         {
           "id": "c",
-          "label": "I wrote them a note.",
+          "label": "Skip the label.",
           "reaction": [
-            "A NOTE. Drafts are my specialty."
+            "Just hand it over? Like this? ...Can we rehearse that one more time?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_69"
     },
     {
       "id": "TW-06",
@@ -208,33 +217,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I almost talked to Sage today. Like, really almost.",
-        "I said 'nice weather.' It was raining. Sage said 'it IS nice weather.' ...I don't know what happened."
+        "I wrote “Saturday?” on the candle label. The guy at the berry stand borrowed my pencil and wrote “What time?”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's kind of sweet.",
+          "label": "HE DID WHAT?",
           "reaction": [
-            "Sweet?! Okay. Okay. Sweet. I can work with sweet."
+            "I know! I made that exact noise, only much higher."
           ]
         },
         {
           "id": "b",
-          "label": "Sage went along with it!",
+          "label": "What did you write?",
           "reaction": [
-            "HE DID. I'm a genius. Accidentally."
+            "Ten. Then a little flower. Then seven more because my hand was shaking."
           ]
         },
         {
           "id": "c",
-          "label": "Next time, say one more word.",
+          "label": "Keep that label forever.",
           "reaction": [
-            "One more. Okay. 'Nice weather. And you.'"
+            "I made a copy. For archival reasons. And one for my pillow."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_70"
     },
     {
       "id": "TW-07",
@@ -243,35 +253,36 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Twig sits quietly, for once.",
+      "scene": "Miss Mouse winds a loose thread around her paw.",
       "lines": [
-        "What if I say it and he says no?",
-        "And then I can't go to the berry stand ever again. Berries are my whole thing."
+        "What if my crush likes the little mouse who buys one berry, but not the one who talks about candle wicks for an hour?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Berries aren't going anywhere.",
+          "label": "Tell me about wicks.",
           "reaction": [
-            "True. True. Okay. I'll keep the berries."
+            "Well, the braid matters and... oh. You meant you’d listen."
           ]
         },
         {
           "id": "b",
-          "label": "It's okay to be scared.",
+          "label": "You want him to know both.",
           "reaction": [
-            "...Thanks. I needed someone to say that."
+            "I do. I’m tired of going home with all my favorite parts unsaid."
           ]
         },
         {
           "id": "c",
-          "label": "Sit beside Twig",
+          "label": "Start with five minutes.",
           "reaction": [
-            "...Thank you. It's weirdly calming."
+            "I can do five. Maybe six if he asks about the wax."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_71"
     },
     {
       "id": "TW-08",
@@ -282,34 +293,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I left a berry on Sage's step today. Anonymous.",
-        "Just a berry. No note. Just a red berry.",
-        "Now I'm hiding behind a leaf."
+        "I met the guy from the berry stand at ten. I talked for ages. Then he showed me 17 photos of one strawberry growing up."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Stay hidden.",
+          "label": "How’s the little one doing?",
           "reaction": [
-            "I'm very good at hiding. It's my second best skill."
+            "That little strawberry’s all grown up. Off to the county fair!"
           ]
         },
         {
           "id": "b",
-          "label": "They'll love it.",
+          "label": "A perfect match.",
           "reaction": [
-            "Do you think? Do you REALLY think?"
+            "We missed lunch comparing notes on humidity. It was lovely."
           ]
         },
         {
           "id": "c",
-          "label": "What's the first skill?",
+          "label": "Show me the baby picture.",
           "reaction": [
-            "Overthinking. Obviously."
+            "There. The green dot. No, the smaller green dot."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_72"
     },
     {
       "id": "TW-09",
@@ -320,34 +331,35 @@
       "type": "Companion",
       "scene": null,
       "lines": [
-        "Sage saw me. Saw me leave the berry.",
-        "He said 'I recognized the handwriting.' I said 'berries don't have handwriting.' He smiled.",
-        "I think my heart left my body."
+        "Could we sit here while I tie these bows?",
+        "I want to remember how this feels. I might make a scent for it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a smile!",
+          "label": "What does it smell like?",
           "reaction": [
-            "It was a good smile. I analyzed it. 85% good."
+            "A sunny windowsill. And the tea you forgot to drink."
           ]
         },
         {
           "id": "b",
-          "label": "What did you say?",
+          "label": "Tie one beside her.",
           "reaction": [
-            "I said 'ha.' Again. It's a problem."
+            "Yours leans into mine. I’m leaving it that way."
           ]
         },
         {
           "id": "c",
-          "label": "Grin quietly",
+          "label": "Can we just sit?",
           "reaction": [
-            "...Don't. I'll scream. Quietly."
+            "Of course. I’ll let the ribbon do the talking."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_73"
     },
     {
       "id": "TW-10",
@@ -358,35 +370,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Okay. Ten visits. I owe you a real update.",
-        "Sage asked if I wanted to walk with him tomorrow. Just walk. No agenda.",
-        "I said yes. I said it normally. I don't know how.",
-        "...How are you and your partner? Seriously. Tell me."
+        "I finished our candle.",
+        "I was going to call it “The Afternoon I Didn’t Have to Be Interesting.” Then I thought... “Company.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "I love “Company.”",
           "reaction": [
-            "Learning. I love that. I'll learn too."
+            "It fits on one label. I’m growing."
           ]
         },
         {
           "id": "b",
-          "label": "Honestly, a lot of nervous energy still.",
+          "label": "I liked the long one.",
           "reaction": [
-            "SAME. We should start a club."
+            "It’s under the lid. Just for us."
           ]
         },
         {
           "id": "c",
-          "label": "I'm really happy, honestly.",
+          "label": "Stay a little longer.",
           "reaction": [
-            "Honestly?? That's the best news. I'm going to cry in a leaf."
+            "I was hoping you would. I put the kettle on twice."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_74"
     },
     {
       "id": "TW-P01",
@@ -397,26 +409,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sage said 'see you tomorrow.' Which implies there's a tomorrow.",
-        "I've been thinking about that for two hours."
+        "I sneezed into a bowl of dried petals.",
+        "For three seconds I was the prettiest cloud in town."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a good sign.",
+          "label": "Did you get a picture?",
           "reaction": [
-            "Right?? Okay. I'll take it."
+            "No, but I still have a rose in my ear."
           ]
         },
         {
           "id": "b",
-          "label": "It might just be polite.",
+          "label": "Need help sweeping?",
           "reaction": [
-            "Polite. Hm. Polite is a type of nice."
+            "Yes, please. Start with me."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_75"
     },
     {
       "id": "TW-P02",
@@ -427,26 +441,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We walked together for twelve minutes.",
-        "I counted. I think we're friends. Or something. Or friends-plus-minus."
+        "Someone asked for a candle that smells like a clean room.",
+        "I’ve been tidying my workshop to research it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Plus!",
+          "label": "Any luck?",
           "reaction": [
-            "Don't say plus. I'll start believing it."
+            "I found the floor. It’s lovely."
           ]
         },
         {
           "id": "b",
-          "label": "Twelve minutes is great.",
+          "label": "Just use lemon.",
           "reaction": [
-            "It was! I almost said a full sentence."
+            "Lemon and a little guilt. That’s exactly it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_76"
     },
     {
       "id": "TW-P03",
@@ -457,26 +473,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sage laughed at my joke today.",
-        "It wasn't even a good joke. It was about cheese. I think it was a good laugh."
+        "I let Miss Squirrel name my new apple scent. She wrote “Mine” on every jar."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Cheese jokes are underrated.",
+          "label": "Bold branding.",
           "reaction": [
-            "THANK YOU."
+            "It looks very confident in her handwriting."
           ]
         },
         {
           "id": "b",
-          "label": "That's cute.",
+          "label": "Did she pay for them?",
           "reaction": [
-            "It WAS."
+            "In apples. I’m back where I started."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_77"
     },
     {
       "id": "TW-P04",
@@ -487,26 +504,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Saw Sage with another mouse. I panicked.",
-        "It was his cousin. I know because I asked. Very casually. In a voice I've never used."
+        "I tried making a scent for rainy days. Now I keep checking the laundry outside."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Relief?",
+          "label": "That realistic?",
           "reaction": [
-            "Huge. I need to lie down."
+            "Even my whiskers think it’s damp."
           ]
         },
         {
           "id": "b",
-          "label": "You asked casually, right?",
+          "label": "What’s in it?",
           "reaction": [
-            "I asked like a detective."
+            "Wet soil, green leaves, and the idea of a nap."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_78"
     },
     {
       "id": "TW-P05",
@@ -517,26 +535,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sage texted me at 11 PM. 'Do you have the notes?'",
-        "That's it. But it was 11 PM. Which means he thought of me at 11 PM."
+        "The guy I’m dating works at the berry stand. He said my apron smells like home. I nearly put it in a little frame."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They thought of you.",
+          "label": "What about washing it?",
           "reaction": [
-            "HE DID."
+            "I know. I stood by the sink for a long time."
           ]
         },
         {
           "id": "b",
-          "label": "Did you send the notes?",
+          "label": "What did you say back?",
           "reaction": [
-            "In six seconds. I'm not proud."
+            "“You can borrow it.” Then I had to stand on a stool to tie it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_79"
     },
     {
       "id": "TW-P06",
@@ -547,25 +566,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Rehearsed 'hi' in the mirror for ten minutes. It still came out wrong."
+        "A customer whispered her order. I whispered back. By the end we were both tiptoeing."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Hi is hard.",
+          "label": "Why was she whispering?",
           "reaction": [
-            "Hi is the hardest word."
+            "Sleeping baby in her scarf. Tiny little ears."
           ]
         },
         {
           "id": "b",
-          "label": "Say it to me.",
+          "label": "Sounds peaceful.",
           "reaction": [
-            "Okay. Hi. ...That was fine. Why was that fine?"
+            "Even the doorbell seemed embarrassed to ring."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_80"
     },
     {
       "id": "TW-P07",
@@ -576,26 +597,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sage borrowed my scarf. Still hasn't returned it.",
-        "I don't want it back. Is that weird?"
+        "I’m making a birthday candle for Mr Bear.",
+        "He asked for one that smells like cake after the cake is gone."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Not weird.",
+          "label": "Does cake ever last there?",
           "reaction": [
-            "Okay. Okay. I'll let it live there."
+            "That’s why he needs the candle."
           ]
         },
         {
           "id": "b",
-          "label": "Ask for it. Gently.",
+          "label": "Make it smell like frosting.",
           "reaction": [
-            "Gently. Hm. A reason to talk. Genius."
+            "I tried. Had to put a big “WAX” sticker on the test jar before he got any ideas."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_81"
     },
     {
       "id": "TW-P08",
@@ -606,26 +629,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sage said I have 'good energy.' What does that MEAN.",
-        "Is it romantic? Is it friend? Is it 'you smell nice'?"
+        "I found a pressed violet in my recipe book. I don’t remember putting it there."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "It's a compliment!",
+          "label": "A secret admirer?",
           "reaction": [
-            "A compliment. Yes. I'll frame it."
+            "Or a very thoughtful past me."
           ]
         },
         {
           "id": "b",
-          "label": "Ask them what they meant.",
+          "label": "Smell the page.",
           "reaction": [
-            "ASK. Hah. Hahaha. ...Maybe."
+            "Oh! My first workshop. I remember the squeaky door now."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_82"
     },
     {
       "id": "TW-P09",
@@ -636,26 +660,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Still have all eleven drafts. In a box.",
-        "Someday I'll read them all out loud. To a wall."
+        "I’m dating the guy at the berry stand. I bought a whole basket today and he gave me one extra berry in its own tiny bag."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Read me draft seven.",
+          "label": "What was special about it?",
           "reaction": [
-            "'Hey.' ...That's it. That's the draft."
+            "He said it looked lonely. Then he winked."
           ]
         },
         {
           "id": "b",
-          "label": "Keep them forever.",
+          "label": "Save it for later.",
           "reaction": [
-            "Obviously."
+            "I’m saving the bag. The berry had a very short afternoon."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_83"
     },
     {
       "id": "TW-P10",
@@ -666,26 +691,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Sage said he 'knew the handwriting.' I still think about that.",
-        "He noticed me noticing him."
+        "The guy I’m seeing kept the “Saturday?” label from our first date.",
+        "It got a little smudged. Now it says “Saturyay.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They noticed you.",
+          "label": "Keep it!",
           "reaction": [
-            "I KNOW."
+            "He’s already asking for a “Frifinally.”"
           ]
         },
         {
           "id": "b",
-          "label": "That's so sweet.",
+          "label": "A happy accident.",
           "reaction": [
-            "I think I'm going to be okay."
+            "The best ones always seem to involve his handwriting."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_84"
     },
     {
       "id": "TW-P11",
@@ -696,26 +723,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember 'nice weather'? Sage brings it up sometimes.",
-        "Like a joke between us. A joke we share. Between us."
+        "The guy I’m seeing brought me a photo of the strawberry he grew from a tiny green dot. It won a ribbon at the fair!"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a thing now!",
+          "label": "Proud dad energy.",
           "reaction": [
-            "It's OUR thing. Probably. Maybe."
+            "He keeps telling everyone the strawberry got its dimples from him."
           ]
         },
         {
           "id": "b",
-          "label": "Aw.",
+          "label": "What color ribbon?",
           "reaction": [
-            "I'm fine. I'm okay. It's fine."
+            "Blue. I made a matching bow for the photo frame."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_85"
     },
     {
       "id": "TW-P12",
@@ -726,26 +754,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I still go to the berry stand at three.",
-        "Not because of Sage. Because of the berries. ...Mostly the berries."
+        "A customer bought my “Company” candle and asked who inspired it. I looked over at your chair and smiled."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Mostly?",
+          "label": "What did you tell them?",
           "reaction": [
-            "I'm working on it."
+            "“A friend who can sit still with me.”"
           ]
         },
         {
           "id": "b",
-          "label": "Berries are good.",
+          "label": "Should I get royalties?",
           "reaction": [
-            "They really are."
+            "One cup of tea per visit. Plus all the little cookies."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_86"
     },
     {
       "id": "TW-P13",
@@ -756,25 +785,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. The scariest part of liking someone is being seen liking them."
+        "Cinnamon is a very loud smell. It walks into a room before you do."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so true.",
+          "label": "I like loud.",
           "reaction": [
-            "I should write that down. Draft twelve."
+            "Then you two should arrive together. Quite an entrance."
           ]
         },
         {
           "id": "b",
-          "label": "Deep, Twig.",
+          "label": "Give me something quiet.",
           "reaction": [
-            "Overthinking pays off sometimes."
+            "Rice warming in a pot. You only notice when you get close."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_87"
     },
     {
       "id": "TW-P14",
@@ -785,25 +816,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. Crushes are just anxiety wearing a cute outfit."
+        "I think gifts should be wrapped slowly, even when the corners turn out terrible."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Haha, true.",
+          "label": "I rip them open.",
           "reaction": [
-            "I'm serious. A very cute outfit."
+            "I love that sound too. That’s the exciting part."
           ]
         },
         {
           "id": "b",
-          "label": "Facts.",
+          "label": "I save every ribbon.",
           "reaction": [
-            "Thank you. I contain wisdom."
+            "Oh! Then I’m using the good one next time."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_88"
     },
     {
       "id": "TW-P15",
@@ -814,25 +847,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take. 'Nice weather' is the most romantic phrase in any language."
+        "The best part of a candle is the tiny curl of smoke at the end."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Honestly, yes.",
+          "label": "It makes me sad.",
           "reaction": [
-            "Right?!"
+            "A little goodbye. I always wave at it."
           ]
         },
         {
           "id": "b",
-          "label": "It was raining though.",
+          "label": "I like the first glow.",
           "reaction": [
-            "Details."
+            "When the whole room takes one slow breath. Yes."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_89"
     },
     {
       "id": "TW-P16",
@@ -843,25 +878,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Be honest. Did you overthink everything when you started liking your partner?"
+        "Is there a smell that reminds you of your person?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Constantly.",
+          "label": "Fresh laundry.",
           "reaction": [
-            "I feel so seen."
+            "The warm spot inside a folded sleeve. I know that one."
           ]
         },
         {
           "id": "b",
-          "label": "Only a little.",
+          "label": "Whatever they just cooked.",
           "reaction": [
-            "Teach me your ways."
+            "Even better if you can hear them singing in the kitchen."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_90"
     },
     {
       "id": "TW-P17",
@@ -872,26 +909,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's the best first thing to say to someone you like?",
-        "I need a script. Please."
+        "How do you tell someone you’re nervous?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Just ask about their day.",
+          "label": "I make a joke.",
           "reaction": [
-            "Their DAY. Genius. Boring. Genius."
+            "A little laugh opens the door, doesn’t it?"
           ]
         },
         {
           "id": "b",
-          "label": "Say something true.",
+          "label": "They can just tell.",
           "reaction": [
-            "True. Hm. 'I like berries.' That's true."
+            "Mine shows in my ears. Very inconvenient in photos."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_91"
     },
     {
       "id": "TW-P18",
@@ -902,26 +940,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "How do you know when someone likes you back?",
-        "I'm gathering evidence."
+        "If you made a candle inspired by you and your partner, what would you name it?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They go out of their way for you.",
+          "label": "“Five More Minutes.”",
           "reaction": [
-            "Oh no. Sage did ask for my notes at 11 PM."
+            "Warm blankets, sleepy hair, the whole morning slipping away."
           ]
         },
         {
           "id": "b",
-          "label": "You just kind of feel it.",
+          "label": "“Don’t Ask.”",
           "reaction": [
-            "I feel it. I also feel dizzy. Is that the same?"
+            "Oh, a mystery scent! I’ll need a darker jar."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_92"
     },
     {
       "id": "TW-P19",
@@ -930,28 +969,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Twig pulls you aside, whispering.",
+      "scene": "A soap bubble carrying one lavender petal floats between you.",
       "lines": [
-        "Can I practice a confession? On you? Just practice.",
-        "Pretend you're Sage. Ready? ...Okay. Sage. I—I like you. A lot. Like, a lot a lot."
+        "Oh, please don’t breathe too hard."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Nod slowly",
+          "label": "Hold your breath.",
           "reaction": [
-            "...Okay. That was horrible. But also kind of good?"
+            "It landed! I’ve never seen a flower arrive so gently."
           ]
         },
         {
           "id": "b",
-          "label": "That was really sweet.",
+          "label": "Blow it toward Miss Mouse.",
           "reaction": [
-            "Really? ...Okay. I'm taking that to the berry stand."
+            "It popped on my nose. I smell wonderful."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_93"
     },
     {
       "id": "TW-P20",
@@ -960,27 +1000,91 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Twig freezes. Sage appears at the edge of the path, waving. 'Hi Twig!' Twig whispers to you.",
+      "scene": "Miss Mouse unfolds a scrap of paper from an old box of wicks.",
       "lines": [
-        "...That's him."
+        "Oh! A note I wrote when I was six. It’s about the bell on my shop door."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Nudge Twig gently",
+          "label": "Read it to me.",
           "reaction": [
-            "Hi, Sage. Nice weather."
+            "“When I grow up, my shop will have a bell.” Listen. There it is."
           ]
         },
         {
           "id": "b",
-          "label": "Wave at Sage too",
+          "label": "Ring the bell.",
           "reaction": [
-            "Sage waves back. Is that your friend? Nice to meet you!"
+            "Six-year-old me would be so happy to know someone came in."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_94"
+    },
+    {
+      "id": "TW-P21",
+      "friendId": "adventure_friend_tw",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "I wore a bow to bed. Woke up gift-wrapped in my own tail."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Was it a nice bow?",
+          "reaction": [
+            "Perfect little loops. I wish I knew how I did it."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Happy birthday to you!",
+          "reaction": [
+            "Thank you! I got a mouse!"
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_95"
+    },
+    {
+      "id": "TW-P22",
+      "friendId": "adventure_friend_tw",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "When you really miss someone, what do you reach for?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Their hoodie.",
+          "reaction": [
+            "I’d make a tiny nest in the hood."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "My phone.",
+          "reaction": [
+            "Hearing them say “Hey” before you’ve said a word. That helps."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_96"
     }
   ],
   "gifts": [
@@ -988,417 +1092,706 @@
       "id": "adventure_gift_65",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G01",
-      "name": "Celestial Books",
-      "category": "Book Sets",
+      "name": "Sage Grid Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 65,
-      "file": "Book Sets/Celestial Books.webp",
-      "key": "burrow/adventure-gifts/v1/65-4a05856af86364c0.webp",
-      "sha256": "4a05856af86364c071e68af2db6ce4d1af86aca51200dc60d712ce9604d81ea8",
-      "bytes": 28244
+      "file": "06-Scented Candles/Candle-01-Sage-Grid.webp",
+      "key": "burrow/adventure-gifts/v1/65-925a2a43a4228e08.webp",
+      "sha256": "925a2a43a4228e08b7a2167d52bbb35e67939a4bf3bad227e610fc8dc8bd2af3",
+      "bytes": 13510,
+      "dialogueId": "TW-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_66",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G02",
-      "name": "Botanical Books",
-      "category": "Book Sets",
+      "name": "Strawberry Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 66,
-      "file": "Book Sets/Botanical Books.webp",
-      "key": "burrow/adventure-gifts/v1/66-1edd1c4a11744f32.webp",
-      "sha256": "1edd1c4a11744f32b824d9221d93b31dba07e229c62e73c07e8cf83fbdcaffe7",
-      "bytes": 27882
+      "file": "06-Scented Candles/Candle-12-Strawberry.webp",
+      "key": "burrow/adventure-gifts/v1/66-95e20806bd3c732c.webp",
+      "sha256": "95e20806bd3c732ca2b2a54294936cd8beded090d538933255ed68fb52322d24",
+      "bytes": 22872,
+      "dialogueId": "TW-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_67",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G03",
-      "name": "Ocean Books",
-      "category": "Book Sets",
+      "name": "Cherry Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 67,
-      "file": "Book Sets/Ocean Books.webp",
-      "key": "burrow/adventure-gifts/v1/67-56594dc33fa181ce.webp",
-      "sha256": "56594dc33fa181ce3345d6a711f0966e260948891aa6b5ed03dc011bd113eb27",
-      "bytes": 28724
+      "file": "06-Scented Candles/Candle-09-Cherry.webp",
+      "key": "burrow/adventure-gifts/v1/67-d4236af8aee8c961.webp",
+      "sha256": "d4236af8aee8c9618750a7b4f4a162499a3b302bc0a95f23ae98d5e266510453",
+      "bytes": 20956,
+      "dialogueId": "TW-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_68",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G04",
-      "name": "Romance Books",
-      "category": "Book Sets",
+      "name": "Tulip Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 68,
-      "file": "Book Sets/Romance Books.webp",
-      "key": "burrow/adventure-gifts/v1/68-4805e3c1a773ecb4.webp",
-      "sha256": "4805e3c1a773ecb47dfe4aafbaa1321fd1c400cd36d616009273ab261c077d6d",
-      "bytes": 28276
+      "file": "06-Scented Candles/Candle-14-Tulip.webp",
+      "key": "burrow/adventure-gifts/v1/68-61019b6e218f54bb.webp",
+      "sha256": "61019b6e218f54bb4c1b5fa5f92a54677a8f1da36c79a4fd1a5c96f4b3f68e09",
+      "bytes": 17054,
+      "dialogueId": "TW-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_69",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G05",
-      "name": "Baking Books",
-      "category": "Book Sets",
+      "name": "Lavender Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 69,
-      "file": "Book Sets/Baking Books.webp",
-      "key": "burrow/adventure-gifts/v1/69-c2fabd0191ad444c.webp",
-      "sha256": "c2fabd0191ad444c10999f0f95658829811568f76488f287ce6e5721d0c98ec4",
-      "bytes": 27508
+      "file": "06-Scented Candles/Candle-16-Lavender.webp",
+      "key": "burrow/adventure-gifts/v1/69-22d694d1971c03cf.webp",
+      "sha256": "22d694d1971c03cf99ed505af5bf2badbbadefd1cb59b42d4d497ac8c5189f58",
+      "bytes": 25076,
+      "dialogueId": "TW-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_70",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G06",
-      "name": "Magic Books",
-      "category": "Book Sets",
+      "name": "Apricot Bloom Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 70,
-      "file": "Book Sets/Magic Books.webp",
-      "key": "burrow/adventure-gifts/v1/70-909adb4ef3ca2e68.webp",
-      "sha256": "909adb4ef3ca2e68d6158e7ade9c2d30594673c3dc22311941887e5ebb5f222a",
-      "bytes": 25816
+      "file": "06-Scented Candles/Candle-02-Apricot-Bloom.webp",
+      "key": "burrow/adventure-gifts/v1/70-2fb62d207940b13d.webp",
+      "sha256": "2fb62d207940b13d34d5a0e559b3396f9537aa8d793f7e37833bb33bfb29b06d",
+      "bytes": 16508,
+      "dialogueId": "TW-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_71",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G07",
-      "name": "Music Books",
-      "category": "Book Sets",
+      "name": "Bow Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 71,
-      "file": "Book Sets/Music Books.webp",
-      "key": "burrow/adventure-gifts/v1/71-316188bd83f1f803.webp",
-      "sha256": "316188bd83f1f803d9291b7fe138b1ae7abbd27c19e295bc94a7ddfd4a697fdf",
-      "bytes": 28692
+      "file": "06-Scented Candles/Candle-30-Bow.webp",
+      "key": "burrow/adventure-gifts/v1/71-89436a808858ba17.webp",
+      "sha256": "89436a808858ba17f6cb9b71550a231cd2b0f7f4b92062523d13fc06e51e69eb",
+      "bytes": 15268,
+      "dialogueId": "TW-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_72",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G08",
-      "name": "Travel Books",
-      "category": "Book Sets",
+      "name": "Daisy Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 72,
-      "file": "Book Sets/Travel Books.webp",
-      "key": "burrow/adventure-gifts/v1/72-5d31e6a6ed22210d.webp",
-      "sha256": "5d31e6a6ed22210dcc3f55d341c3277b1af3aa5b71e743c6c8218348a6259346",
-      "bytes": 28556
+      "file": "06-Scented Candles/Candle-13-Daisy.webp",
+      "key": "burrow/adventure-gifts/v1/72-571686a5a8efa266.webp",
+      "sha256": "571686a5a8efa2666950c9b5520a38bb9fa736d52a8c49ea411791a3b5f77ebd",
+      "bytes": 23088,
+      "dialogueId": "TW-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_73",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G09",
-      "name": "Cat Books",
-      "category": "Book Sets",
+      "name": "Gingham Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 73,
-      "file": "Book Sets/Cat Books.webp",
-      "key": "burrow/adventure-gifts/v1/73-e7cb84d1fcfac37f.webp",
-      "sha256": "e7cb84d1fcfac37ffbb979c2e34f6d9a3d9004c376d3c507ddd1e651f26ffdfc",
-      "bytes": 27324
+      "file": "06-Scented Candles/Candle-05-Gingham.webp",
+      "key": "burrow/adventure-gifts/v1/73-1efb67ca601d1891.webp",
+      "sha256": "1efb67ca601d189148924d6921ffa90f944cb16b6949d8e65896e89a109c2286",
+      "bytes": 15556,
+      "dialogueId": "TW-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_74",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G10",
-      "name": "Woodland Books",
-      "category": "Book Sets",
+      "name": "Smile Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 74,
-      "file": "Book Sets/Woodland Books.webp",
-      "key": "burrow/adventure-gifts/v1/74-74c1587a92d5e3be.webp",
-      "sha256": "74c1587a92d5e3bee6af160a4ae4faa460a8d34872a7b49212f11c9240b7c85a",
-      "bytes": 24830
+      "file": "06-Scented Candles/Candle-03-Smile.webp",
+      "key": "burrow/adventure-gifts/v1/74-0d4c2d9c3f0587ab.webp",
+      "sha256": "0d4c2d9c3f0587abc6004adc13621d64322cec1dfb74b0db1907aff1d82cc255",
+      "bytes": 18548,
+      "dialogueId": "TW-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_75",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G11",
-      "name": "Art Books",
-      "category": "Book Sets",
+      "name": "Lotus Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 75,
-      "file": "Book Sets/Art Books.webp",
-      "key": "burrow/adventure-gifts/v1/75-c289caa99640db6b.webp",
-      "sha256": "c289caa99640db6ba1a88eca99955c592887d2f5361564fe4844e70cfdb42d73",
-      "bytes": 29896
+      "file": "06-Scented Candles/Candle-32-Lotus.webp",
+      "key": "burrow/adventure-gifts/v1/75-3ee29e98a717a7d5.webp",
+      "sha256": "3ee29e98a717a7d5ad06e3619a694b05bfc892551e14f01f43b5d73995c53939",
+      "bytes": 20218,
+      "dialogueId": "TW-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_76",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G12",
-      "name": "Garden Books",
-      "category": "Book Sets",
+      "name": "Lemon Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 76,
-      "file": "Book Sets/Garden Books.webp",
-      "key": "burrow/adventure-gifts/v1/76-6a6e9a4a5016ddc0.webp",
-      "sha256": "6a6e9a4a5016ddc0c5388a615a2731611e9864906a046f57dabd60beb7adbb04",
-      "bytes": 27858
+      "file": "06-Scented Candles/Candle-10-Lemon.webp",
+      "key": "burrow/adventure-gifts/v1/76-a42ba87ad76e717c.webp",
+      "sha256": "a42ba87ad76e717cdbb572efc7104c593da4503b3772255d6db04f3f4767ea58",
+      "bytes": 17122,
+      "dialogueId": "TW-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_77",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G13",
-      "name": "Winter Books",
-      "category": "Book Sets",
+      "name": "Peach Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 77,
-      "file": "Book Sets/Winter Books.webp",
-      "key": "burrow/adventure-gifts/v1/77-728b28460ff3fe81.webp",
-      "sha256": "728b28460ff3fe81b43fc8aaa05bf2223b655aa7f4202d1e22cc21f756bd514b",
-      "bytes": 27616
+      "file": "06-Scented Candles/Candle-15-Peach.webp",
+      "key": "burrow/adventure-gifts/v1/77-2f2a3aee4b6ed2ca.webp",
+      "sha256": "2f2a3aee4b6ed2cac241b02a62f8254e3a4c4e3a3fba4fec56e24d7c08f83022",
+      "bytes": 20282,
+      "dialogueId": "TW-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_78",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G14",
-      "name": "Autumn Books",
-      "category": "Book Sets",
+      "name": "Ocean Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 78,
-      "file": "Book Sets/Autumn Books.webp",
-      "key": "burrow/adventure-gifts/v1/78-565c0eab023b953d.webp",
-      "sha256": "565c0eab023b953d8a4fb59fe81ad18fe92bcd2dab20f7092b4aa9b59e584089",
-      "bytes": 25800
+      "file": "06-Scented Candles/Candle-20-Ocean.webp",
+      "key": "burrow/adventure-gifts/v1/78-03f7e6503221974c.webp",
+      "sha256": "03f7e6503221974cc7badfed26abc1f3fb693776a83aff456992283c26d0f07f",
+      "bytes": 8454,
+      "dialogueId": "TW-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_79",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G15",
-      "name": "Fairytale Books",
-      "category": "Book Sets",
+      "name": "Alpine Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 79,
-      "file": "Book Sets/Fairytale Books.webp",
-      "key": "burrow/adventure-gifts/v1/79-6deaba946734743d.webp",
-      "sha256": "6deaba946734743dacfff0475d31c221aa94e23aaea18bb77397a0d29a5b123d",
-      "bytes": 27802
+      "file": "06-Scented Candles/Candle-23-Alpine.webp",
+      "key": "burrow/adventure-gifts/v1/79-6f6a9f88a2e98cbd.webp",
+      "sha256": "6f6a9f88a2e98cbdc87f0d2534e65af43c5bc44c9ada3199574ebbeb1eefdcd3",
+      "bytes": 20718,
+      "dialogueId": "TW-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_80",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G16",
-      "name": "Adventure Books",
-      "category": "Book Sets",
+      "name": "Crescent Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 80,
-      "file": "Book Sets/Adventure Books.webp",
-      "key": "burrow/adventure-gifts/v1/80-9e2788cba0223c3e.webp",
-      "sha256": "9e2788cba0223c3e14a13b6869d10416fd10f5efac019fa097b04e21e13a244c",
-      "bytes": 26710
+      "file": "06-Scented Candles/Candle-21-Crescent.webp",
+      "key": "burrow/adventure-gifts/v1/80-ddaddbbc639739c2.webp",
+      "sha256": "ddaddbbc639739c260da7968dc50aa95e799dd0434449694cd9cf1155407500c",
+      "bytes": 15406,
+      "dialogueId": "TW-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_81",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G17",
-      "name": "Dinosaur Books",
-      "category": "Book Sets",
+      "name": "Heart Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 81,
-      "file": "Book Sets/Dinosaur Books.webp",
-      "key": "burrow/adventure-gifts/v1/81-6076f1730e8bddb7.webp",
-      "sha256": "6076f1730e8bddb7588e8db67afdb71d97352092802080e8f0ae3fb77650699d",
-      "bytes": 28908
+      "file": "06-Scented Candles/Candle-25-Heart.webp",
+      "key": "burrow/adventure-gifts/v1/81-dbf13f9679110a2f.webp",
+      "sha256": "dbf13f9679110a2fa1bbec1f2644fdbd1ba9fabb45b1418dc846d3449d72ae68",
+      "bytes": 13980,
+      "dialogueId": "TW-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_82",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G18",
-      "name": "Honey Books",
-      "category": "Book Sets",
+      "name": "Iris Wave Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 82,
-      "file": "Book Sets/Honey Books.webp",
-      "key": "burrow/adventure-gifts/v1/82-d8c4a5fe1919feb4.webp",
-      "sha256": "d8c4a5fe1919feb4737b58dc54610e6d2f6b889582c89f3783557fbe260df6a6",
-      "bytes": 29828
+      "file": "06-Scented Candles/Candle-07-Iris-Wave.webp",
+      "key": "burrow/adventure-gifts/v1/82-8ef756798f5f0534.webp",
+      "sha256": "8ef756798f5f0534276e35b74f5b1c78b4a0c9bc4e76233bc83e784f1957de8e",
+      "bytes": 15726,
+      "dialogueId": "TW-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_83",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G19",
-      "name": "Butterfly Books",
-      "category": "Book Sets",
+      "name": "Rainbow Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 83,
-      "file": "Book Sets/Butterfly Books.webp",
-      "key": "burrow/adventure-gifts/v1/83-eb32698d18df50cb.webp",
-      "sha256": "eb32698d18df50cb2bdea6f1a36d312fd403c44d86484a8d85b242b8fcdce1bc",
-      "bytes": 29718
+      "file": "06-Scented Candles/Candle-08-Rainbow.webp",
+      "key": "burrow/adventure-gifts/v1/83-3635de11037574f1.webp",
+      "sha256": "3635de11037574f19a4c3e1df8a644d10bf43ce2cabdf2ecba5d2a757556340f",
+      "bytes": 14022,
+      "dialogueId": "TW-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_84",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G20",
-      "name": "Dog Books",
-      "category": "Book Sets",
+      "name": "Orange Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 84,
-      "file": "Book Sets/Dog Books.webp",
-      "key": "burrow/adventure-gifts/v1/84-947d062215e9575e.webp",
-      "sha256": "947d062215e9575e83c226b5e2835460c2efdee0a2492e14b69c6f9911424afa",
-      "bytes": 29556
+      "file": "06-Scented Candles/Candle-11-Orange.webp",
+      "key": "burrow/adventure-gifts/v1/84-f3f9385f83386ab2.webp",
+      "sha256": "f3f9385f83386ab2c7676145a58a5a6a480c8e853724ac13b51c4c083ed4c77c",
+      "bytes": 27406,
+      "dialogueId": "TW-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_85",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G21",
-      "name": "Fruit Books",
-      "category": "Book Sets",
+      "name": "Snowflake Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 85,
-      "file": "Book Sets/Fruit Books.webp",
-      "key": "burrow/adventure-gifts/v1/85-67621d8b6d0ea9a1.webp",
-      "sha256": "67621d8b6d0ea9a1b6a2c37336567e74140dc5dcc192027ecdb1019d8e63b77d",
-      "bytes": 30500
+      "file": "06-Scented Candles/Candle-22-Snowflake.webp",
+      "key": "burrow/adventure-gifts/v1/85-ae134b612254ba2f.webp",
+      "sha256": "ae134b612254ba2f4e19627dfae744235959477b2f7e19c891561929c9194b8a",
+      "bytes": 28914,
+      "dialogueId": "TW-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_86",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G22",
-      "name": "Coffee Books",
-      "category": "Book Sets",
+      "name": "Scallop Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 86,
-      "file": "Book Sets/Coffee Books.webp",
-      "key": "burrow/adventure-gifts/v1/86-05d0f69ddcb00bc0.webp",
-      "sha256": "05d0f69ddcb00bc025e13c79931f6d457cfea9d943136f4e6234cdfa214a9f5f",
-      "bytes": 27574
+      "file": "06-Scented Candles/Candle-06-Scallop.webp",
+      "key": "burrow/adventure-gifts/v1/86-810dceb21b094740.webp",
+      "sha256": "810dceb21b094740cc88fb5f1efd99acdde537cde6537bf7870c267d7811364a",
+      "bytes": 13082,
+      "dialogueId": "TW-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_87",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G23",
-      "name": "Tea Books",
-      "category": "Book Sets",
+      "name": "Cinnamon Spots Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 87,
-      "file": "Book Sets/Tea Books.webp",
-      "key": "burrow/adventure-gifts/v1/87-42a7b6fd358a76d1.webp",
-      "sha256": "42a7b6fd358a76d1feaa9670de85754bfc27594426801fd8b9790172eaf97fe9",
-      "bytes": 27258
+      "file": "06-Scented Candles/Candle-04-Cinnamon-Spots.webp",
+      "key": "burrow/adventure-gifts/v1/87-c179c426d139ce37.webp",
+      "sha256": "c179c426d139ce372a62e197f96d87d53d0bba0afd99a218a1a5631b666dfd8a",
+      "bytes": 20706,
+      "dialogueId": "TW-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_88",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G24",
-      "name": "Sports Books",
-      "category": "Book Sets",
+      "name": "Terrazzo Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 88,
-      "file": "Book Sets/Sports Books.webp",
-      "key": "burrow/adventure-gifts/v1/88-bcdda6540d8af894.webp",
-      "sha256": "bcdda6540d8af8946d1890bfad3ef3da45432f8770a80a14289e9db3f1319a15",
-      "bytes": 31478
+      "file": "06-Scented Candles/Candle-18-Terrazzo.webp",
+      "key": "burrow/adventure-gifts/v1/88-98e276ac8f3d376f.webp",
+      "sha256": "98e276ac8f3d376f6b66d6c6c6d5663469db748a35cd67738e2db1b9f9fe311a",
+      "bytes": 22524,
+      "dialogueId": "TW-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_89",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G25",
-      "name": "Cinema Books",
-      "category": "Book Sets",
+      "name": "Starlight Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 89,
-      "file": "Book Sets/Cinema Books.webp",
-      "key": "burrow/adventure-gifts/v1/89-402948e8a75e159b.webp",
-      "sha256": "402948e8a75e159b8e073f33d150d5d9d936bbf5d449f45708ca337cf5093813",
-      "bytes": 30868
+      "file": "06-Scented Candles/Candle-31-Starlight.webp",
+      "key": "burrow/adventure-gifts/v1/89-864760477923124f.webp",
+      "sha256": "864760477923124f6c632441d62af3e3264f84bccb2bcf807803a90b2bab9f0b",
+      "bytes": 14274,
+      "dialogueId": "TW-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_90",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G26",
-      "name": "Photography Books",
-      "category": "Book Sets",
+      "name": "Mocha Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 90,
-      "file": "Book Sets/Photography Books.webp",
-      "key": "burrow/adventure-gifts/v1/90-6b0c618113e57195.webp",
-      "sha256": "6b0c618113e571952468bf02a9bb3195de7c5149a5f7b878674a8a47bd91e4e7",
-      "bytes": 30518
+      "file": "06-Scented Candles/Candle-17-Mocha.webp",
+      "key": "burrow/adventure-gifts/v1/90-e556b2f7fc232ff0.webp",
+      "sha256": "e556b2f7fc232ff0d494e09a18a3bf1bff2aed4c67726085f8b29435e1bd5c23",
+      "bytes": 8196,
+      "dialogueId": "TW-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_91",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G27",
-      "name": "Sewing Books",
-      "category": "Book Sets",
+      "name": "Polka Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 91,
-      "file": "Book Sets/Sewing Books.webp",
-      "key": "burrow/adventure-gifts/v1/91-2f3c2dc32b004731.webp",
-      "sha256": "2f3c2dc32b004731839648a26f78bff34512f2075580c21b1a40bdae21a5184b",
-      "bytes": 29536
+      "file": "06-Scented Candles/Candle-27-Polka.webp",
+      "key": "burrow/adventure-gifts/v1/91-de95f43640d5345b.webp",
+      "sha256": "de95f43640d5345b19c897c512454f0ecc8618acf6eeae6f6567ec6cb2242aa0",
+      "bytes": 12134,
+      "dialogueId": "TW-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_92",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G28",
-      "name": "Science Books",
-      "category": "Book Sets",
+      "name": "Harlequin Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 92,
-      "file": "Book Sets/Science Books.webp",
-      "key": "burrow/adventure-gifts/v1/92-52c9c745f46d0a30.webp",
-      "sha256": "52c9c745f46d0a3059a423e1abe26b8723ccb775c9c1d295c7ec018eec93b272",
-      "bytes": 29732
+      "file": "06-Scented Candles/Candle-26-Harlequin.webp",
+      "key": "burrow/adventure-gifts/v1/92-a0abc24f11166563.webp",
+      "sha256": "a0abc24f11166563830483f1e10b8c5dff996a15b28afc01239b3647971149ed",
+      "bytes": 16346,
+      "dialogueId": "TW-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_93",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G29",
-      "name": "Robot Books",
-      "category": "Book Sets",
+      "name": "Clay Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 93,
-      "file": "Book Sets/Robot Books.webp",
-      "key": "burrow/adventure-gifts/v1/93-39b73d73b4eecb97.webp",
-      "sha256": "39b73d73b4eecb97ae0868dc4b26587909411fc4f35cff5445a25bee4139619c",
-      "bytes": 29124
+      "file": "06-Scented Candles/Candle-29-Clay.webp",
+      "key": "burrow/adventure-gifts/v1/93-16d1093d996c01db.webp",
+      "sha256": "16d1093d996c01dbc72a9471cd3ca8c266dbc20cbfd80731a5c160fad737044c",
+      "bytes": 20452,
+      "dialogueId": "TW-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_94",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G30",
-      "name": "Pirate Books",
-      "category": "Book Sets",
+      "name": "Sorbet Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 94,
-      "file": "Book Sets/Pirate Books.webp",
-      "key": "burrow/adventure-gifts/v1/94-26ab2e3538dae575.webp",
-      "sha256": "26ab2e3538dae5753e72531d1bc3bdfb441bd3ad8a593bc8dad3b1e53c865156",
-      "bytes": 31140
+      "file": "06-Scented Candles/Candle-28-Sorbet.webp",
+      "key": "burrow/adventure-gifts/v1/94-aa226949270e1996.webp",
+      "sha256": "aa226949270e1996fef391d0df75837d8141fcfa4f084e654a5160160c501273",
+      "bytes": 14352,
+      "dialogueId": "TW-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_95",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G31",
-      "name": "Circus Books",
-      "category": "Book Sets",
+      "name": "Holly Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 95,
-      "file": "Book Sets/Circus Books.webp",
-      "key": "burrow/adventure-gifts/v1/95-ede29b26f1d3798a.webp",
-      "sha256": "ede29b26f1d3798a4c77375c0230d2ecbcb8518eb20fd39f26d6dd5d03f1c7a9",
-      "bytes": 30424
+      "file": "06-Scented Candles/Candle-24-Holly.webp",
+      "key": "burrow/adventure-gifts/v1/95-2a0b9ef2d100c9ce.webp",
+      "sha256": "2a0b9ef2d100c9ce55fd870f83070064342d80c546921e68de91cec6fe4adb3b",
+      "bytes": 20280,
+      "dialogueId": "TW-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_96",
       "friendId": "adventure_friend_tw",
       "giftId": "TW-G32",
-      "name": "Farm Books",
-      "category": "Book Sets",
+      "name": "Dunes Candle",
+      "category": "Scented Candles",
       "categoryCode": "C03",
       "sourceId": 96,
-      "file": "Book Sets/Farm Books.webp",
-      "key": "burrow/adventure-gifts/v1/96-69ecd9e884b97aaa.webp",
-      "sha256": "69ecd9e884b97aaa3e112194e0f35865cd9c53e3a7be9e66e77afd82b450e97d",
-      "bytes": 29498
+      "file": "06-Scented Candles/Candle-19-Dunes.webp",
+      "key": "burrow/adventure-gifts/v1/96-41ed9709b815c9e4.webp",
+      "sha256": "41ed9709b815c9e42e2f8835baee35b3f2030efc9c2345006c041ca97d65fad3",
+      "bytes": 8922,
+      "dialogueId": "TW-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        40,
+        242,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "调香师"
 }

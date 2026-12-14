@@ -1,3 +1,4 @@
+import {adventureFriendName} from './adventure-friend-identity';
 import type { MajorUpdateBootstrap, MajorUpdateCatalogItem } from './app-major-update-api';
 /** Display-only grouping; UUIDs/catalogue order are never acquisition dates.
  * Older caches without timestamps keep their stable order until silent sync. */
@@ -11,7 +12,8 @@ export function giftCollectionModel(data:MajorUpdateBootstrap,ownerId:string){
  const owned=new Set(inventory.map(row=>row.item_id));
  const acquired=new Map<string,number>();inventory.forEach((row,i)=>{if(!acquired.has(row.item_id))acquired.set(row.item_id,i);});
  const groups=new Map<string,MajorUpdateCatalogItem[]>();
- for(const item of data.catalog){if(!item.tags.includes('adventure_v2_gift')||!item.metadata.giftCategory)continue;
+ for(const item of data.catalog){if(item.metadata.historicalGift&&!owned.has(item.stable_id))continue;
+  if(!item.tags.includes('adventure_v2_gift')||!item.metadata.giftCategory)continue;
   const list=groups.get(item.metadata.giftCategory)??[];if(!list.some(row=>row.stable_id===item.stable_id))list.push(item);groups.set(item.metadata.giftCategory,list);
  }
  const categories=[...groups].map(([name,items])=>{
@@ -23,7 +25,7 @@ export function giftCollectionModel(data:MajorUpdateBootstrap,ownerId:string){
   const found=items.filter(item=>owned.has(item.stable_id));
   const first=found.slice().sort((a,b)=>(acquired.get(a.stable_id)??Infinity)-(acquired.get(b.stable_id)??Infinity))[0]??null;
   const friend=data.friends?.find(friend=>friend.stable_id===items[0]?.metadata.friendId);
-  return {name,items,found:first,count:found.length,total:items.length,friendName:friend?.name??'a Burrow friend',code:items[0]?.metadata.giftCategoryCode??name};
+  return {name,items,historical:!!items[0]?.metadata.historicalGift,found:first,count:found.length,total:items.length,friendName:friend?adventureFriendName(friend):'a Burrow friend',code:items[0]?.metadata.giftCategoryCode??name};
  }).sort((a,b)=>a.code.localeCompare(b.code,undefined,{numeric:true}));
  return {categories,owned};
 }

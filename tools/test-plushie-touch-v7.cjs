@@ -276,3 +276,54 @@ test('both plans show the same first-use guide without an allowance footer',()=>
   assert.match(copy(true,plus,false,'Jan 1').body,plus?/Jan 1/:/60 seconds/);
  }
 });
+
+test('record header centers Tap to start and mirrors the clock against Back across widths',()=>{
+ const {hooks,clock}=require('./lifecycle-test-utils.cjs'),h=hooks(),time=clock(),scope='a:b:p';
+ const jsx=(type,props)=>({type,props}),shared=value=>h.react.useRef({value}).current;
+ let width=320;
+ const state={scope,delta:0,meta:{plus:true,enabled:true,reset:'2050-12-01',ticket:'t'},rows:[],queue:[],failed:[]};
+ const {NoteScene}=load('apps/mobile/src/components/burrow/touch-note-scene.tsx',{
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+  'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',Text:'Text',StyleSheet:{create:s=>s}},
+  '@/components/ui/feedback-pressable':{Pressable:'Button'},
+  'react-native-reanimated':{useSharedValue:shared,useReducedMotion:()=>true},
+  '@react-navigation/native':{useIsFocused:()=>true,useNavigation:()=>({}),usePreventRemove(){}},
+  'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
+  'expo-router':{router:{},useLocalSearchParams:()=>({mode:'record7',mood:0,pairVersion:'p'})},
+  '@expo/vector-icons':{Feather:'Icon'},'@novame/domain':{rubTouchPoints:()=>0},
+  '@/lib/app-viewport':{useAppViewport:()=>({width,height:844})},
+  '@/lib/burrow-store':{useBurrow:()=>({data:{profile:{id:'a'}}})},'@/lib/burrow-presentation':{roomSlots:()=>({couple_doll:{stable_id:'plush'}})},
+  '@/lib/burrow-art-assets':{burrowArtForItem:()=>null},'@/lib/burrow-toy-photos':{toyPhotoFor:()=>({id:'pic'})},
+  '@/lib/plushie-appearance':{useOwnerPlushieAppearance:()=>({})},
+  '@/lib/touch-note-runtime':{createLiveTouchHaptics:()=>({prepare(){},stop(){}}),touchCapabilities:async()=>({})},
+  '@/lib/touch-notes':{noteScope:()=>scope,useNotes:()=>state,noteLeft:()=>1000,queueNote:()=>{state.queue.push({id:'queued'});return 'queued';},syncNotes:async()=>{}},
+  '@/lib/touch-note-clock':{noteClock,noteBeat},'./live-touch-motion':{touchInitialQuality:()=>'standard'},'./live-touch-heart':{},
+  './plushie-touch-toy':{PlushieTouchToy:'Toy'},'./touch-note-art':{MainHeart:'Heart',MoodSky:'Sky',moods}
+ },{...time.globals,performance:{now:time.globals.Date.now}});
+ const render=()=>h.settle(()=>{const page=NoteScene();return page.type(page.props);});
+ const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x?.props?[x,...nodes(x.props.children)]:[];
+ for(width of [320,390,430]){
+  const header=nodes(render()).find(n=>n.props.style?.flexDirection==='row');
+  const [back,title,time]=header.props.children;
+  assert.equal(title.props.children,'Tap to start');
+  const style=Object.assign({},...time.props.style);
+  assert.equal(style.width,back.props.style.width);assert.equal(header.props.style.left,header.props.style.right);
+  assert.equal(style.alignItems,'flex-end');
+  assert.equal(time.props.children.props.size/2+style.paddingRight,back.props.children.props.size/2);
+  time.props.onPress();assert.ok(nodes(render()).some(n=>n.props.children==='Sending time'));
+  nodes(render()).find(n=>n.props.accessibilityLabel==='Close sending time').props.onPress();
+ }
+ nodes(render()).find(n=>n.type==='Toy').props.onInput([[0,0,0,0]]);
+ time.advance(200);
+ const tap=label=>nodes(render()).find(n=>n.props.accessibilityLabel===label).props.onPress();
+ tap('Pause');tap('Send Touch Note');time.advance(200);
+ const messages=()=>nodes(render()).map(n=>n.props.children).filter(t=>typeof t==='string');
+ const sent=messages();assert.equal(sent.filter(t=>t==='Touch Note Sent').length,1);
+ assert.ok(sent.includes('Your partner can feel your touch on their device.'));
+ assert.ok(!sent.includes('Touch Note Saved'));
+ state.queue=[];assert.deepEqual(messages(),sent);
+ state.failed=[{id:'queued'}];assert.ok(messages().includes('Touch Note Not Sent'));
+ assert.ok(messages().includes('Open Touch Note to try again.'));
+ assert.ok(!messages().includes('Your partner can feel your touch on their device.'));
+ h.unmount();
+});

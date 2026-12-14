@@ -63,9 +63,9 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
        <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={[s.label,found&&s.foundLabel]}>{found?item.title:'???'}</Text>
       </Pressable>;
      }}/>:<FlatList key="categories" data={model.categories} numColumns={3} keyExtractor={row=>row.name} initialNumToRender={15} windowSize={5} showsVerticalScrollIndicator={false} contentContainerStyle={s.grid} columnWrapperStyle={s.row} renderItem={({item})=>
-      <Pressable accessibilityRole="button" disabled={!item.count} accessibilityState={{disabled:!item.count}} accessibilityLabel={item.count?`Open ${item.name}, ${item.count} of ${item.total} collected`:`Undiscovered category, 0 of ${item.total} collected`} onPress={()=>{if(item.count)onOpenCategory(item.name);}} style={{width:cellWidth}}>
+      <Pressable accessibilityRole="button" disabled={!item.count} accessibilityState={{disabled:!item.count}} accessibilityLabel={item.historical?item.name:item.count?`Open ${item.name}, ${item.count} of ${item.total} collected`:`Undiscovered category, 0 of ${item.total} collected`} onPress={()=>{if(item.count)onOpenCategory(item.name);}} style={{width:cellWidth}}>
        <View style={[s.tile,{height:cellWidth*.94}]}>{art(item.found)}</View>
-       <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={[s.label,s.foundLabel]}>{item.count?item.name:'???'}</Text><Text maxFontSizeMultiplier={1.2} style={s.count}>{item.count} / {item.total}</Text>
+       <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={[s.label,s.foundLabel]}>{item.count?item.name:'???'}</Text><Text maxFontSizeMultiplier={1.2} style={s.count}>{item.historical?'Legacy':`${item.count} / ${item.total}`}</Text>
       </Pressable>}/>
     }
     {!!error&&<Text accessibilityRole="alert" style={s.error}>{error}</Text>}

@@ -5,18 +5,22 @@ const fs = require('node:fs');
 const { load, hooks } = require('./lifecycle-test-utils.cjs');
 const bounds = require('../apps/mobile/src/lib/adventure-friend-bounds.json');
 const model = load('apps/mobile/src/lib/adventure-encounter-layout.ts');
+const {friendPanelBudget:loadBudget}=load('apps/mobile/src/lib/friend-text-layout.ts');
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`);
 const jsx = (type, props) => ({ type, props });
 const nodes = x => Array.isArray(x) ? x.flatMap(nodes) : x && typeof x === 'object' ? [x, ...nodes(x.props?.children)] : [];
 const style = x => Object.assign({}, ...(Array.isArray(x) ? x : [x]));
 
-test('all 30 poses overlap exactly 15% of actual visible height across small/large displays', () => {
+test('all 30 poses clear the panel with identical foot baselines across small/large displays', () => {
   for (const geometry of Object.values(bounds)) for (const width of [320, 390, 430]) for (const height of [380, 520, 700, 900]) {
     for (const answered of [false, true]) {
       const pose = geometry[answered ? 1 : 0];
       const l = model.adventureEncounterLayout(width, height, geometry, answered), scale = l.image.width / 768;
       const visibleHeight = (pose[3] - pose[1]) * scale;
-      near((l.image.top + pose[3] * scale - l.panelTop) / visibleHeight, .15);
+      near(l.image.top+pose[3]*scale,l.visibleBottom);
+      near(visibleHeight,l.visibleHeight);
+      assert.ok(l.panelTop-l.visibleBottom>=10);
+      near(l.visibleBottom,model.adventureEncounterLayout(width,height,geometry,!answered).visibleBottom);
       assert.ok(l.visibleTop >= l.headingBottom - 1e-6, 'never cover the title');
       assert.ok(l.image.left + pose[0] * scale >= 0, 'visible shape stays inside left edge');
       assert.ok(l.image.left + pose[2] * scale <= width, 'visible shape stays inside right edge');
@@ -28,6 +32,24 @@ test('all 30 poses overlap exactly 15% of actual visible height across small/lar
   }
 });
 
+test('reference phones keep the original reading budget with a larger foot gap on tall screens',()=>{
+  for(const [width,height,gap] of [[386,620,10],[376,695,55]]){
+    for(const geometry of Object.values(bounds)){
+      const {base,max}=loadBudget(height);
+      for(const panel of [base,(base+max)/2,max]){
+        const first=model.adventureEncounterLayout(width,height,geometry,false,'dialogue',panel);
+        const last=model.adventureEncounterLayout(width,height,geometry,true,'dialogue',panel);
+        near(first.panelHeight,panel);
+        near(first.panelTop+panel+first.panelBottom,height);
+        near(first.visibleBottom,last.visibleBottom);
+        near(first.visibleTop,last.visibleTop);
+        assert.ok(first.visibleTop>=first.headingBottom-1e-6);
+        assert.ok(first.panelTop-first.visibleBottom>=10-1e-6);
+        if(panel===base)near(first.panelTop-first.visibleBottom,gap);
+      }
+    }
+  }
+});
 test('panel scales with screen height rather than current invitation/text/choice contents', () => {
   near(model.adventureEncounterLayout(390, 700).panelHeight, 280);
   near(model.adventureEncounterLayout(390, 900).panelHeight, 360);
@@ -40,7 +62,7 @@ test('panel scales with screen height rather than current invitation/text/choice
 });
 
 test('the entire cast has equal visible height and torso centring without cropping arms or tails',()=>{
-  assert.equal(model.FRIEND_SIZE_SCALE,.7);
+  assert.equal(model.FRIEND_MIN_GAP,10);
   const anchors=require('../apps/mobile/src/lib/adventure-friend-body-anchors.json');
   for(const width of [320,390,430])for(const height of [380,520,700,900]){
     const target=model.adventureEncounterLayout(width,height,bounds.Arlo).visibleHeight;
@@ -87,31 +109,66 @@ test('metadata covers each bundled friend pair and legacy names resolve to the s
   const api = load('apps/mobile/src/lib/burrow-ui-assets.ts', imports);
   assert.equal(Object.keys(api.BURROW_FRIEND_ART).length, Object.keys(bounds).length);
   for (const name of Object.keys(api.BURROW_FRIEND_ART)) assert.equal(api.burrowFriendArtGeometry(name), bounds[name]);
+  for(const [name,profile] of Object.entries(require('../apps/mobile/src/lib/adventure-friend-welcome.json'))){
+    assert.ok(bounds[profile.artName]);
+    assert.equal(api.burrowFriendArtGeometry(name),bounds[profile.artName]);
+    for(const answered of [false,true])assert.equal(api.burrowFriendArt(name,answered),api.BURROW_FRIEND_ART[profile.artName][Number(answered)]);
+  }
   assert.equal(api.burrowFriendArtGeometry('Mr Hedgehog'), bounds.Pickles);
   assert.equal(api.burrowFriendArtGeometry('Miss Armadillo'), bounds.Dillon);
 });
-test('all visit phases retain the same panel and actor geometry as Adventure',()=>{
- for(const width of [320,390,430,768])for(const height of [380,520,700,900])for(const mode of ['visit-invite','visit-quiet']){
-  for(const geometry of Object.values(bounds))for(const answered of [false,true]){
-   const l=model.adventureEncounterLayout(width,height,geometry,answered,mode),pose=geometry[answered?1:0],scale=l.image.width/768;
-   assert.deepEqual(l,model.adventureEncounterLayout(width,height,geometry,answered));
-   assert.ok(l.panelHeight<height);assert.ok(l.panelHeight>0);assert.ok(l.visibleTop>=l.headingBottom);
-   near((l.image.top+pose[3]*scale-l.actorPanelTop)/((pose[3]-pose[1])*scale),.15);
+test('both fox poses centre the dress instead of the tail in Adventure and Guest Room',()=>{
+ for(const w of [320,375,390,430]){
+  const room=model.guestRoomStage(w,700,{top:47,bottom:34});
+  for(const stage of ['dialogue',room])for(const answered of [false,true]){
+   const l=model.adventureEncounterLayout(w,700,bounds.Juniper,answered,stage);
+   near(l.image.left+496*l.image.width/768,w/2);
   }
  }
- assert.equal(model.adventureEncounterLayout(390,700,undefined,false,'visit-invite').panelHeight,model.adventureEncounterLayout(390,700,undefined,false,'visit-quiet').panelHeight);
 });
-test('first visitor tap and every dialogue phase keep both actor poses at exactly the same scale and coordinates',()=>{
- for(const geometry of Object.values(bounds))for(const width of [320,390,430,768])for(const height of [380,520,700,900]){
-  for(const answered of [false,true]){
-   const invite=model.adventureEncounterLayout(width,height,geometry,answered,'visit-invite');
-   const dialogue=model.adventureEncounterLayout(width,height,geometry,answered,'dialogue');
-   assert.deepEqual(invite.image,dialogue.image);assert.equal(invite.headingBottom,dialogue.headingBottom);
-   assert.equal(invite.actorPanelTop,dialogue.actorPanelTop);
+test('visitors stand on the top-aligned rug, moving up only to clear a high panel',()=>{
+ for(const [width,screen,top,bottom] of [[320,568,20,0],[375,667,20,0],[390,844,47,34],[430,932,59,34],[360,840,24,16],[768,1024,24,20]]){
+  const height=screen-top-bottom-58,room=model.guestRoomStage(width,height,{top,bottom});
+  assert.ok(room.panelInset>0);
+  for(const panel of [Math.min(loadBudget(height).base,room.preferredHeight),loadBudget(height).max]){
+   for(const geometry of Object.values(bounds)){
+    const poses=geometry.map((pose,i)=>{
+     const l=model.adventureEncounterLayout(width,height,geometry,!!i,room,panel),scale=l.image.width/768;
+     near(l.panelHeight,panel);near(l.panelTop+l.panelHeight+l.panelBottom,height);
+     near(l.visibleBottom,Math.min(l.panelTop-10,1.14*Math.max(width,screen*.45)-top-42));
+     assert.ok(l.visibleTop>=l.headingBottom-1e-6);
+     assert.ok(l.image.top+pose[3]*scale<=l.panelTop-10+1e-6);
+     assert.ok(l.image.left+pose[0]*scale>=0&&l.image.left+pose[2]*scale<=width);
+     return l;
+    });
+    near(poses[0].visibleHeight,poses[1].visibleHeight);near(poses[0].visibleBottom,poses[1].visibleBottom);
+   }
   }
-  near(model.adventureEncounterLayout(width,height,geometry,false,'visit-invite').visibleHeight,
-   model.adventureEncounterLayout(width,height,geometry,true,'dialogue').visibleHeight);
  }
+});
+test('visit measures both layouts before revealing, then locks the frame across Talk, choices and reply',()=>{
+ const h=hooks();
+ const {AdventureEncounterLayout}=load('apps/mobile/src/components/burrow/adventure-encounter-layout.tsx',{
+  ...presentationImports(h),react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+  'react-native':{View:'View',Text:'Text',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width:390,height:844,fontScale:1})},
+  'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
+  '@/lib/adventure-encounter-layout':model,
+  '@/lib/burrow-ui-assets':{burrowFriendArt:(_,answered)=>answered?'reply':'welcome',burrowFriendArtGeometry:()=>bounds.Juniper},
+  './burrow-image':{Image:'Image'},
+ });
+ const pages=[{welcome:'visit',title:'Juniper is here',body:'A little story',action:'Talk to Juniper'},{body:'Choice',options:['A','B']}];
+ const render=(visitMode='invite',answered=false)=>nodes(h.render(()=>AdventureEncounterLayout({visitMode,answered,pages,children:'content'})));
+ const probes=render().filter(n=>n.props?.onReady);
+ assert.equal(probes.length,2);
+ const metrics={size:16,required:260,panelHeight:282,hintHeight:44,heights:{}};
+ probes[1].props.onReady(metrics);
+ assert.equal(render().some(n=>n.type==='Image'),false);
+ probes[0].props.onReady({...metrics,required:308,panelHeight:308});
+ const frame=tree=>({panel:style(tree.find(n=>n.type==='Reveal').props.style),art:tree.filter(n=>n.type==='Image').map(n=>n.props.style)});
+ const initial=frame(render());assert.equal(initial.panel.height,308);assert.equal(initial.art.length,2);
+ assert.deepEqual(frame(render('dialogue')),initial);assert.deepEqual(frame(render('dialogue',true)),initial);
+ assert.equal(render('quiet').some(n=>n.type==='Image'),false);
+ h.unmount();
 });
 
 test('offline alpha metadata matches the actual WebP outlines; no stale/hand-guessed bounds', async () => {

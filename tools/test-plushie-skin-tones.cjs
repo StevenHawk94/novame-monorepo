@@ -228,3 +228,35 @@ test('interactive tone changes reuse the decoded layers and return a drawable wi
   assert.equal(fixture.encodes,0);
   assert.equal(await plushieCostumeRenderer(art,gymMask),render);
 });
+
+test('reopening a saved shade uses the file immediately and only the picker starts live rendering', async () => {
+  const {hooks,flush}=require('./lifecycle-test-utils.cjs');
+  let h=hooks(), renders=0;
+  const api=load('apps/mobile/src/lib/plushie-appearance.ts',{
+    react:new Proxy({},{get:(_,key)=>h.react[key]}),'react-native':{},
+    './plushie-skin-tones.json':tones,'./generated/plushie-skin-masks':{PLUSHIE_SKIN_MASKS},
+    './session-lifecycle':{},'./storage':{},'@/shared/storage/keys':{},
+    './prepared-burrow-images':{prepareBurrowImage:async()=>{}},
+    './plushie-costume':{cachedPlushieCostume:(_,tone)=>'file:///shade-'+tone+'.png',
+      plushieCostumeRenderer:async()=>color=>{renders++;return {color};}},
+  });
+  function draw(editing,tone=3){
+    return h.settle(()=>{
+      const live=api.useLivePlushieCostume(art,gymId,tone,true,editing);
+      const costume=api.usePlushieAppearance(art,'me',gymId,tone,false,!editing||!live);
+      return {live,costume};
+    });
+  }
+  for(let i=0;i<3;i++){
+    const first=draw(false);
+    assert.equal(first.costume.source.uri,'file:///shade-3.png');
+    await flush();assert.equal(draw(false).live,undefined);assert.equal(renders,0);
+    h.unmount();h=hooks();
+  }
+  const cached=draw(false);draw(true);await flush();
+  assert.equal(draw(true).live.revision,cached.costume.costumeRevision);
+  const changed=draw(true,5);
+  assert.equal(changed.live.image.color,tones[5]);
+  const saved=draw(false,5);assert.equal(saved.costume.costumeRevision,changed.live.revision);
+  h.unmount();
+});

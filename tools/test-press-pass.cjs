@@ -140,3 +140,41 @@ test('History centers only its empty message until completed rounds arrive',()=>
  header().back();assert.equal(header().historyPage,false);
  h.unmount();
 });
+
+test('a fast answer queued during start is sent on receipt without waiting for a retry timer',async()=>{
+ const start=deferred();
+ const h=harness({post:async job=>job.action==='start'?start.promise:{accepted:true,round:{...round(),mine:false,partner:true,complete:true}}});
+ await h.api.refreshPress();h.api.startPress(id);h.api.answerPress(id,false);
+ assert.equal(h.calls.length,1);
+ start.resolve({accepted:true,round:round()});await flush();
+ assert.deepEqual(h.calls.map(job=>job.action),['start','vote']);
+ assert.equal(h.api.readPress().rounds[id].complete,true);
+});
+
+test('personal reveal and status do not infer partner inactivity from a concealed answer',()=>{
+ const {hooks}=require('./lifecycle-test-utils.cjs'),h=hooks(),jsx=(type,props)=>({type,props});
+ const {PressStatus}=load('apps/mobile/src/components/burrow/press-pass-presentation.tsx',{
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+  'react-native':{View:'View',StyleSheet:{create:s=>s},Animated:{View:'Animated',Value:class{interpolate(){return 0;}}},
+   AccessibilityInfo:{isReduceMotionEnabled:async()=>true,addEventListener:()=>({remove(){}})},
+   AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},
+  'react-native-svg':{},'@react-navigation/native':{useIsFocused:()=>true},'@/components/ui/feedback-pressable':{},
+  '@/components/ui/user-avatar':{UserAvatar:'Avatar'},'@/lib/burrow-store':{useBurrowSelector:fn=>fn({data:{profile:{},partner:{}}})},
+  '@/lib/press-pass-font':{},'@/lib/press-pass-fit-text':{},'@/lib/press-pass-motion':{pressCurve:()=>({})},'@/lib/press-pass':model,
+ });
+ const walk=x=>Array.isArray(x)?x.flatMap(walk):x?.props?[x,...walk(x.props.children)]:[];
+ function render(mine,partner,hideOwnLabel=false){
+  return h.render(()=>{
+   const body=walk(PressStatus({round:{...round(),mine,partner,complete:partner!==null},pending:false,nudge:'nudge',animate:false,hideOwnLabel}));
+   const people=body.find(n=>n.type?.name==='People');
+   const rows=walk(people.type(people.props));
+   return {labels:rows.map(n=>n.props.children).filter(x=>typeof x==='string'),
+    nudge:body.find(n=>n.type?.name==='Plunger')?.props.nudge,marks:rows.filter(n=>n.type?.name==='ChoiceMark').length};
+  });
+ }
+ assert.deepEqual(render(null,null,true),{labels:[],nudge:null,marks:1});
+ assert.deepEqual(render(null,null),{labels:['Passed'],nudge:null,marks:1});
+ assert.deepEqual(render(false,null),{labels:['Passed','Not Played Yet'],nudge:'nudge',marks:2});
+ assert.deepEqual(render(false,true).labels,['Passed','Pressed']);
+ h.unmount();
+});

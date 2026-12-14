@@ -1,8 +1,8 @@
 // Real migration/transaction tests in disposable WASM PostgreSQL. No live data.
 import fs from 'node:fs';
 import {personalRoomTestDb} from './personal-room-test-db.mjs';
-export async function securityTestDb({beforeCalendar}={}){
- const h=await personalRoomTestDb(),{db}=h;
+export async function securityTestDb({beforeCalendar,release}={}){
+ const h=await personalRoomTestDb({release}),{db}=h;
  await h.migrate();
  const migration=n=>fs.readFileSync('supabase/migrations/'+n+'.sql','utf8');
  await db.exec(`

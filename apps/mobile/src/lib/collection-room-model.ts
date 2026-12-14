@@ -1,3 +1,4 @@
+import {adventureFriendName} from './adventure-friend-identity';
 import type { MajorUpdateBootstrap, MajorUpdateCatalogItem } from './app-major-update-api';
 import { BURROW_SHOP_CATEGORIES, type BurrowShopCategory } from './burrow-shop-categories';
 
@@ -14,26 +15,26 @@ const isItem = (item: MajorUpdateCatalogItem) => item.category !== 'seasons' && 
 
 function prepareCollection(data: MajorUpdateBootstrap, ownerId: string) {
   const owned = new Set(data.inventory.filter(row => row.owner_id === ownerId).map(row => row.item_id));
-  const gifts = data.catalog.filter(isGift);
+  const gifts = data.catalog.filter(item=>isGift(item)&&(!item.metadata.historicalGift||owned.has(item.stable_id)));
   const items = data.catalog.filter(isItem);
   const friends = data.adventureCollection?.enabled
     ? data.friends.filter(friend => friend.stable_id.startsWith('adventure_friend_')) : data.friends;
   const met = new Set(data.discoveries.filter(row => row.user_id === ownerId && !!row.interaction_completed_at).map(row => row.friend_id));
   const categories = [...new Set(gifts.map(item => item.metadata.giftCategory).filter((value): value is string => !!value))].sort();
-  const friendNames = new Map(data.friends.map(friend => [friend.stable_id, friend.name]));
+  const friendNames = new Map(data.friends.map(friend => [friend.stable_id, adventureFriendName(friend)]));
   const rows = (catalog: MajorUpdateCatalogItem[], gift = false): CollectionEntry[] => catalog.map(item => ({
     id: item.stable_id, title: item.title, found: owned.has(item.stable_id), item,
     ...(gift ? { origin: friendNames.has(item.metadata.friendId ?? '') ? `From ${friendNames.get(item.metadata.friendId!)}` : 'From an adventure' } : {}),
   })).sort((a, b) => Number(b.found) - Number(a.found));
   const itemEntries = rows(items), giftEntries = rows(gifts, true);
-  const friendEntries: CollectionEntry[] = friends.map(friend => ({ id: friend.stable_id, title: friend.name, found: met.has(friend.stable_id), friend }))
+  const friendEntries: CollectionEntry[] = friends.map(friend => ({ id: friend.stable_id, title: adventureFriendName(friend), found: met.has(friend.stable_id), friend }))
     .sort((a, b) => Number(b.found) - Number(a.found));
   const itemGroups = new Map<string, CollectionEntry[]>([['all', itemEntries], ...BURROW_SHOP_CATEGORIES.map(category =>
     [category, itemEntries.filter(entry => entry.item?.category === category)] as [string, CollectionEntry[]])]);
   const giftGroups = new Map<string | null, CollectionEntry[]>([[null, giftEntries], ...categories.map(category =>
     [category, giftEntries.filter(entry => entry.item?.metadata.giftCategory === category)] as [string, CollectionEntry[]])]);
   return { itemGroups, giftGroups, friendEntries, categories, totalFriends: friends.length,
-    counts: { items: itemEntries.filter(entry => entry.found).length, gifts: giftEntries.filter(entry => entry.found).length,
+    counts: { items: itemEntries.filter(entry => entry.found).length, gifts: giftEntries.filter(entry => entry.found && !entry.item?.metadata.historicalGift).length,
       friends: friendEntries.filter(entry => entry.found).length } };
 }
 

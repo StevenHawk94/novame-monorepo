@@ -245,7 +245,7 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
         <Pressable accessibilityRole="button" accessibilityLabel={editor?'Save journal answer':mine?'Edit saved answer':'Save Answer'}
           disabled={editor?!editor.body.trim():!!pending&&!pending.error}
           onPress={()=>{if(editor)save();else void edit(chosen);}} style={[styles.save,editor&&!editor.body.trim()&&styles.disabled]}>
-          <Text style={styles.saveText}>{editor||!mine?'Save Answer':pending&&!pending.error?'Saved':'Edit Answer'}</Text>
+          <Text style={styles.saveText}>{editor||!mine?'Save Answer':'Edit Answer'}</Text>
         </Pressable>
         {!chosen.private&&!keyboardVisible&&<Text pointerEvents="none" style={styles.footer}>After you both save your answers, a new page will be ready the next day.</Text>}</View>}
     </KeyboardAvoidingView>

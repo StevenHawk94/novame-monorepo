@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, AppState, PanResponder, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { useIsFocused } from '@react-navigation/native';
-import UIAnimated, { cancelAnimation, Easing, ReduceMotion, runOnJS, useAnimatedProps, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import UIAnimated, { cancelAnimation, Easing, ReduceMotion, runOnJS, useAnimatedProps, useDerivedValue, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, ClipPath, Defs, G, LinearGradient, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 // matrix is the native SVG prop, intentionally bypassing JS transform parsing.
 const NativeG=UIAnimated.createAnimatedComponent(G<{matrix?:number[]}>);
@@ -15,6 +15,7 @@ import { haptics } from '@/lib/haptics';
 import { AffectionSentVisual } from './affection-sent-visual';
 import { Image } from './burrow-image';
 import { SpiceFire, KissLips } from './affection-touch-art';
+import { emptyInk, emptyStroke, sampleStroke, prepareHeartReplay, heartPose, REPLAY_MS, POP_MS, type HeartInk } from '@/lib/affection-stroke';
 import { KISS_OUTWARD_GUIDE_D } from '@/lib/affection-touch-art';
 
 const GESTURE_FINGER=require('../../../assets/burrow-webp/affection page icons/finger.webp');
@@ -26,7 +27,7 @@ export const AFFECTION_COPY: Record<AffectionType, Copy> = {
   cuddle: { label: 'Cuddle', symbol: '♥', hint: 'Sway the heart left and right', heading: 'Fill the heart', instruction: 'Sway the heart left and right', encouragement: 'The heart fills as you sway', footnote: 'Sends on the 10th swipe', pageTitle: 'Send a Cuddle' },
   gratitude: { label: 'Gratitude', symbol: '♥', hint: 'Pinch two fingers in and hold', heading: 'Grow the heart', instruction: 'Pinch two fingers in and hold', encouragement: 'Hold when your fingers meet', footnote: 'Hold for 3 seconds', pageTitle: 'Send Gratitude' },
   kiss: { label: 'Kiss', symbol: '♥', hint: 'Spread two fingers apart and hold', heading: 'Make the kiss bigger', instruction: 'Spread two fingers apart and hold', encouragement: 'The kiss grows while you hold', footnote: 'Hold for 3 seconds', pageTitle: 'Send a Kiss' },
-  miss_you: { label: 'Miss You', symbol: '♥', hint: 'Draw in one stroke from the dot.', heading: 'Draw a heart', instruction: 'Draw in one stroke from the dot.', encouragement: 'Follow the shape in one stroke', footnote: 'Lift your finger to send', pageTitle: 'Say I Miss You' },
+  miss_you: { label: 'Miss You', symbol: '♥', hint: 'Draw freely in one stroke', heading: 'Draw a heart', instruction: 'Draw freely in one stroke', encouragement: 'Lift to finish your heart', footnote: 'Lift your finger to send', pageTitle: 'Say I Miss You' },
 };
 
 export const AFFECTION_SENT_COPY: Record<AffectionType, { title: string; description: (name: string) => string }> = {
@@ -39,30 +40,6 @@ export const AFFECTION_SENT_COPY: Record<AffectionType, { title: string; descrip
 };
 
 const DURATION_MS = 3000;
-type Point = [number, number];
-const heartCurves: [Point, Point, Point, Point][] = [
-  [[150, 200], [98, 166], [76, 128], [76, 104]],
-  [[76, 104], [76, 78], [100, 66], [120, 72]],
-  [[120, 72], [136, 77], [146, 90], [150, 104]],
-  [[150, 104], [154, 90], [164, 77], [180, 72]],
-  [[180, 72], [200, 66], [224, 78], [224, 104]],
-  [[224, 104], [224, 128], [202, 166], [150, 200]],
-];
-function pointOnCurve([a, b, c, d]: [Point, Point, Point, Point], t: number): Point {
-  const u = 1 - t;
-  return [0, 1].map(i => u ** 3 * a[i] + 3 * u ** 2 * t * b[i] + 3 * u * t ** 2 * c[i] + t ** 3 * d[i]) as Point;
-}
-// Dense checkpoints keep the drawn contour tied to the finger instead of
-// jumping between nine coarse positions. The same samples estimate dash length.
-export const HEART_TRACE_POINTS: Point[] = [[150 / 300, 200 / 250], ...heartCurves.flatMap(curve =>
-  Array.from({ length: 8 }, (_, index) => {
-    const [x, y] = pointOnCurve(curve, (index + 1) / 8);
-    return [x / 300, y / 250] as Point;
-  }))];
-const HEART_PATH_LENGTH = HEART_TRACE_POINTS.slice(1).reduce((sum, [x, y], index) => {
-  const [px, py] = HEART_TRACE_POINTS[index];
-  return sum + Math.hypot((x - px) * 300, (y - py) * 250);
-}, 0);
 type GestureState = {
   startedAt: number; touching: boolean; released: boolean; qualified: boolean; assisted: boolean;
   twoFingers: boolean;
@@ -78,7 +55,7 @@ function Finger({ flip = false }: { flip?: boolean }) {
     style={{width:76,height:114,transform:[{scaleX:flip?-1:1}]}}/>;
 }
 
-// Start the contour at its bottom point so Miss You can be traced in one stroke.
+// Shared by the dashed guide, the fingertip heart and the final pop.
 const HEART_D = 'M150 200 C98 166 76 128 76 104 C76 78 100 66 120 72 C136 77 146 90 150 104 C154 90 164 77 180 72 C200 66 224 78 224 104 C224 128 202 166 150 200 Z';
 
 export function kissArtScale(progress: number) {
@@ -109,15 +86,40 @@ export function hugArtPose(progress: number, side: -1 | 1) {
   return { matrix: [scale, 0, 0, scale, 150 * (1 - scale) + side * distance, 130 * (1 - scale)] };
 }
 
+function MissYouArt({ink, progress}: {ink: SharedValue<HeartInk>; progress: SharedValue<number>}) {
+  const pose = useDerivedValue(() => heartPose(ink.value, progress.value));
+  const guide = useAnimatedProps(() => ({opacity: ink.value.length || progress.value ? 0 : 1}));
+  const line = useAnimatedProps(() => ({
+    d: ink.value.d, opacity: (ink.value.trail.length ? .22 : 1) * (1-pose.value.pop),
+  }));
+  const highlight = useAnimatedProps(() => ({
+    d: ink.value.d, opacity: ink.value.trail.length ? 1-pose.value.pop : 0,
+    strokeDashoffset: 10000 - ink.value.length * pose.value.replay,
+  }));
+  const tip = useAnimatedProps(() => {
+    const {x,y,pop} = pose.value;
+    const s = ink.value.trail.length ? .21 : .15;
+    return {opacity: ink.value.length ? Math.max(0, 1-pop*4) : 0, matrix:[s,0,0,s,x-150*s,y-135*s]};
+  });
+  const pop = useAnimatedProps(() => {
+    const s = pose.value.scale;
+    return {opacity: Math.min(1, pose.value.pop*6), matrix:[s,0,0,s,150*(1-s),135*(1-s)]};
+  });
+  return <>
+    <NativePath d={HEART_D} fill="none" stroke="#F9AEB9" strokeWidth="4" strokeDasharray="3 11" strokeLinecap="round" animatedProps={guide}/>
+    <NativePath fill="none" stroke="#F05A75" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" animatedProps={line}/>
+    <NativePath fill="none" stroke="#F05A75" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="10000 10000" animatedProps={highlight}/>
+    <NativeG animatedProps={tip}><Path d={HEART_D} fill="url(#love)" stroke="#FFF6EF" strokeWidth="8"/></NativeG>
+    <NativeG animatedProps={pop}><Path d={HEART_D} fill="url(#love)" stroke="#F05A75" strokeWidth="7" strokeLinejoin="round"/></NativeG>
+  </>;
+}
+
 /** The SVG layers use the same heart/lip vocabulary as the supplied HTML. */
-function GestureArt({ type, progress, taps }: { type: AffectionType; progress: SharedValue<number>; taps: number }) {
+function GestureArt({ type, progress, taps, ink }: { type: AffectionType; progress: SharedValue<number>; taps: number; ink: SharedValue<HeartInk> }) {
   const heart = <Path d={HEART_D} fill="url(#love)"/>;
   const glow=useAnimatedProps(()=>({opacity:type==='cuddle'?progress.value*.85:type==='miss_you'?progress.value*.7:.12+progress.value*.82}));
   const clip=useAnimatedProps(()=>cuddleFill(progress.value));
   const marks=useAnimatedProps(()=>({opacity:progress.value}));
-  const trace=useAnimatedProps(()=>({strokeDashoffset:HEART_PATH_LENGTH*(1-progress.value)}));
-  const traceFill=useAnimatedProps(()=>({fillOpacity:progress.value>=1?1:0}));
-  const startDot=useAnimatedProps(()=>({opacity:progress.value===0?1:0}));
   const left=useAnimatedProps(()=>hugArtPose(progress.value,-1));
   const right=useAnimatedProps(()=>hugArtPose(progress.value,1));
   const main=useAnimatedProps(()=>{
@@ -136,12 +138,7 @@ function GestureArt({ type, progress, taps }: { type: AffectionType; progress: S
     {type==='hug'?<>
       <NativeG animatedProps={left}>{heart}</NativeG><NativeG animatedProps={right}>{heart}</NativeG>
       <NativePath d="M150 43 V29 M112 48 L104 36 M188 48 L196 36" stroke="#F66C7B" strokeWidth="5" strokeLinecap="round" animatedProps={marks}/>
-    </>:type==='miss_you'?<>
-      <NativePath d={HEART_D} fill="url(#love)" stroke="#F9C2C5" strokeWidth="5" strokeDasharray="3 14" animatedProps={traceFill}/>
-      <NativePath d={HEART_D} fill="none" stroke="#F05A75" strokeWidth="7" strokeLinecap="round"
-        strokeDasharray={`${HEART_PATH_LENGTH} ${HEART_PATH_LENGTH}`} animatedProps={trace}/>
-      <NativeCircle cx="150" cy="200" r="6" fill="#F05A75" animatedProps={startDot}/>
-    </>:type==='kiss'?<NativeG animatedProps={main}>
+    </>:type==='miss_you'?<MissYouArt ink={ink} progress={progress}/>:type==='kiss'?<NativeG animatedProps={main}>
       <KissLips/>
     </NativeG>:type==='cuddle'?<G transform="translate(150,130) scale(.94) translate(-150,-130)">
       <Path d={HEART_D} fill="url(#soft)"/><Path d={HEART_D} fill="url(#love)" clipPath="url(#warmClip)"/>
@@ -257,12 +254,17 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
   const timeline = useRef({ key: '', generation: 0 });
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
   const lastHapticAt = useRef(0);
+  const stroke = useRef(emptyStroke());
+  const ink = useSharedValue<HeartInk>(emptyInk());
+  const reduced = useReducedMotion();
   const padSize = useRef({ width: 300, height: 250 });
   const stopTimer = () => { if (timer.current) clearInterval(timer.current); timer.current = null; };
   const returnSway = () => {
     Animated.spring(swayMotion, { toValue: 0, friction: 5, tension: 75, useNativeDriver: true }).start();
   };
-  const reset = () => { stopTimer(); timeline.current = { key: '', generation: timeline.current.generation + 1 }; cancelAnimation(progressMotion);progressMotion.value=0;announcedProgress.current=-1; gesture.current = freshGesture(); lastHapticAt.current = 0; setProgress(0); setTaps(0); setWorking(false); pulse.setValue(1); swayMotion.stopAnimation(); swayMotion.setValue(0); };
+  const reset = () => {
+    if (type === 'miss_you') { stroke.current = emptyStroke(); ink.value = emptyInk(); }
+    stopTimer(); timeline.current = { key: '', generation: timeline.current.generation + 1 }; cancelAnimation(progressMotion);progressMotion.value=0;announcedProgress.current=-1; gesture.current = freshGesture(); lastHapticAt.current = 0; setProgress(0); setTaps(0); setWorking(false); pulse.setValue(1); swayMotion.stopAnimation(); swayMotion.setValue(0); };
   const finish = () => {
     if (completed.current || !interactive.current) return;
     completed.current = true;
@@ -306,7 +308,7 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
       : type === 'gratitude' ? g.inwardAt && g.touching
         ? Math.min(1, .14 * g.close + .86 * (now - g.inwardAt) / DURATION_MS) : .14 * g.close
       : type === 'kiss' ? g.outwardAt && g.touching && g.twoFingers ? Math.min(1, (now - g.outwardAt) / DURATION_MS) : 0
-      : Math.min(1, g.pathPoints / HEART_TRACE_POINTS.length);
+      : 0;
     const holdStart = g.assisted || type === 'hug' && g.touching ? g.startedAt
       : type === 'gratitude' && g.touching && g.twoFingers ? g.inwardAt
       : type === 'kiss' && g.touching && g.twoFingers ? g.outwardAt : 0;
@@ -327,9 +329,10 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
   };
   const begin = () => {
     if (disabledRef.current || !interactive.current || completed.current) return false;
+    if (type === 'miss_you' && gesture.current.released) return false;
     if (!gesture.current.startedAt) {
       gesture.current.startedAt = performance.now();
-      timer.current = setInterval(refresh, 100);
+      if (type !== 'miss_you') timer.current = setInterval(refresh, 100);
       setWorking(true);
     }
     return true;
@@ -348,13 +351,28 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
     return () => { live = false; interactive.current = false; sub.remove(); stopTimer(); timeline.current.generation++; cancelAnimation(progressMotion); swayMotion.stopAnimation(); };
   }, []);
   useEffect(() => { if (!focused) reset(); }, [focused]);
+  const draw = (x:number, y:number) => {
+    const previous = stroke.current.length;
+    const sample = sampleStroke(stroke.current, padSize.current, x, y);
+    if (!sample) return;
+    ink.value = sample;
+    gesture.current.pathPoints++;
+    if (Math.floor(previous/36) !== Math.floor(sample.length/36)) void haptics.selection().catch(() => {});
+  };
+  const canPan = () => type !== 'spicy' && interactive.current && !disabledRef.current && !completed.current
+    && !(type === 'miss_you' && (gesture.current.released || gesture.current.assisted));
   const responder = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => type !== 'spicy' && interactive.current && !disabledRef.current && !completed.current,
-    onMoveShouldSetPanResponder: () => type !== 'spicy' && interactive.current && !disabledRef.current && !completed.current,
+    onStartShouldSetPanResponder: canPan,
+    onMoveShouldSetPanResponder: canPan,
     onPanResponderGrant: event => {
       if (!begin()) return;
       const g = gesture.current;
       g.touching = true; g.released = false;
+      if (type === 'miss_you') {
+        if (event.nativeEvent.touches.length !== 1) { reset(); return; }
+        draw(event.nativeEvent.locationX, event.nativeEvent.locationY);
+        return;
+      }
       if (type === 'cuddle') g.lastX = 0;
       if ((type === 'kiss' || type === 'gratitude') && event.nativeEvent.touches.length >= 2) {
         const touches = event.nativeEvent.touches;
@@ -363,6 +381,9 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
       }
       if (type === 'hug') g.qualified = true;
       refresh();
+    },
+    onPanResponderStart: event => {
+      if (type === 'miss_you' && gesture.current.touching && event.nativeEvent.touches.length > 1) reset();
     },
     onPanResponderMove: (event, state) => {
       const g = gesture.current;
@@ -403,26 +424,26 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
           g.qualified = g.turns >= 10;
         }
       }
-      if (type === 'miss_you' && touches.length === 1) {
-        const { width, height } = padSize.current;
-        const scale = Math.min(width / 300, height / 250);
-        const x = (event.nativeEvent.locationX - (width - 300 * scale) / 2) / scale / 300;
-        const y = (event.nativeEvent.locationY - (height - 250 * scale) / 2) / scale / 250;
-        for (let skipped = 0; skipped < 4; skipped++) {
-          const point = HEART_TRACE_POINTS[g.pathPoints];
-          if (!point || Math.hypot(x - point[0], y - point[1]) >= .12) break;
-          g.pathPoints++;
-          if (g.pathPoints % 4 === 0) void haptics.selection().catch(() => {});
-        }
-        g.qualified = g.pathPoints >= HEART_TRACE_POINTS.length;
+      if (type === 'miss_you') {
+        if (touches.length !== 1) { reset(); return; }
+        draw(event.nativeEvent.locationX, event.nativeEvent.locationY);
+        return;
       }
       refresh();
     },
-    onPanResponderRelease: () => {
+    onPanResponderRelease: event => {
       const g = gesture.current;
-      const traceDone = type === 'miss_you' && g.pathPoints >= HEART_TRACE_POINTS.length;
+      if (type === 'miss_you') {
+        if (!g.touching || completed.current || g.assisted) return;
+        if (event?.nativeEvent) draw(event.nativeEvent.locationX, event.nativeEvent.locationY);
+        const replay = prepareHeartReplay(stroke.current);
+        if (!replay || disabledRef.current || !interactive.current) { reset(); return; }
+        g.touching = false; g.released = true;
+        ink.value = replay;
+        animateProgress('trace:complete', 1, reduced ? 80 : REPLAY_MS + POP_MS, true, reduced ? 1 : 0);
+        return;
+      }
       g.touching = false; g.released = true;
-      if (traceDone) { stopTimer(); animateProgress('trace:complete', 1, 80, true); return; }
       if (type === 'cuddle') {
         g.lastX = 0;
         if (!completed.current) returnSway();
@@ -439,9 +460,9 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
     // A hold can complete while fingers are still down. Once inactive, let
     // the Sent page/button take ownership instead of retaining the old pad.
     onPanResponderTerminationRequest: () => completed.current || disabledRef.current || !interactive.current,
-  }), [type]);
+  }), [type, reduced]);
   const tap = () => {
-    if (type !== 'spicy' || !begin()) return;
+    if (type !== 'spicy' || gesture.current.taps >= 10 || !begin()) return;
     const g = gesture.current;
     g.taps = Math.min(10, g.taps + 1);
     g.qualified = g.taps >= 10;
@@ -454,7 +475,9 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
   const accessibleSend = () => {
     if (!begin()) return;
     const g = gesture.current;
+    if (type === 'miss_you' && g.touching) return;
     g.assisted = true; g.qualified = true;
+    if (type === 'miss_you' && !timer.current) timer.current = setInterval(refresh, 100);
     refresh();
   };
   const copy = AFFECTION_COPY[type];
@@ -473,13 +496,18 @@ export function AffectionGesture({ type, disabled, status = 'ready', recipientNa
         <Text style={styles.instruction}>{copy.instruction}</Text>
       </View>
       <View style={styles.stage} {...responder.panHandlers}
-        onLayout={event => { padSize.current = event.nativeEvent.layout; }}
+        onLayout={event => {
+          const {width,height} = event.nativeEvent.layout;
+          if (type === 'miss_you' && gesture.current.touching &&
+              (padSize.current.width !== width || padSize.current.height !== height)) reset();
+          padSize.current = {width,height};
+        }}
         accessible accessibilityRole="button" accessibilityLabel={`${copy.instruction}. Gesture area.`}
         accessibilityHint="Double tap to use the accessible three-second send option"
         accessibilityActions={[{ name: 'activate', label: 'Use accessible gesture' }]}
         onAccessibilityAction={accessibleSend}>
         <Animated.View pointerEvents="none" style={[styles.art, artMotion]}>
-          <GestureArt type={type} progress={progressMotion} taps={taps}/>
+          <GestureArt type={type} progress={progressMotion} taps={taps} ink={ink}/>
         </Animated.View>
         {status === 'ready' && !working && !completed.current && <GestureGuides type={type}/>}
         <GestureDemo type={type} visible={status === 'ready' && !working && !completed.current}/>

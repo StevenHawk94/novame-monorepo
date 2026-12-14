@@ -1,7 +1,7 @@
 {
   "code": "RU",
   "id": "adventure_friend_ru",
-  "name": "Rue",
+  "name": "Miss Wolf",
   "gender": "she",
   "species": "Wolf",
   "partner": "Sky (he)",
@@ -20,39 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "Rue is leaning against the wall, arms crossed, pretending not to wait for someone.",
+      "scene": "A single snowflake hovers in front of Miss Wolf’s muzzle.",
       "lines": [
-        "I'm good. Just standing here. On my own.",
-        "Sky is late. Which is fine. I don't need to be walked home.",
-        "...I did save him a spot, though."
+        "Call me Miss Wolf. I work with magic.",
+        "If anyone asks, you didn’t see me trying to teach a snowflake to land on a nose."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "You waited for them.",
+          "label": "Whose nose?",
           "reaction": [
-            "Don't say it like that.",
-            "...Yeah. I did."
+            "Classified. It belongs to someone I like. Forget that part."
           ]
         },
         {
           "id": "b",
-          "label": "Want some company?",
+          "label": "Offer your nose.",
           "reaction": [
-            "I'm good. ...Okay, a little.",
-            "Stay till Sky shows up. No big deal."
+            "Hold still. ...Oh. That little scrunch. Perfect."
           ]
         },
         {
           "id": "c",
-          "label": "Say nothing and sit nearby.",
+          "label": "I saw nothing.",
           "reaction": [
-            "Hm. Okay.",
-            "This is nice. Don't tell anyone."
+            "Good. Neither did the other six witnesses."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_305"
     },
     {
       "id": "RU-02",
@@ -63,37 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Oh. You again. I'm good.",
-        "Sky was late because he got me soup. From across the tunnels. Uninvited.",
-        "I told him I didn't need soup. I ate all of it."
+        "The guy I like walks me home. I tell him he doesn’t have to.",
+        "Then I slow down at every corner. It’s a long street."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Sounds like love.",
+          "label": "How many corners?",
           "reaction": [
-            "It's... a lot of soup. But yeah.",
-            "Don't tell him I said it was good."
+            "Two. I’ve added a few."
           ]
         },
         {
           "id": "b",
-          "label": "You didn't need soup?",
+          "label": "He knows, doesn’t he?",
           "reaction": [
-            "Right. Technically I didn't. I wanted it.",
-            "Wanting is different from needing. I'm learning."
+            "He’s started tying his shoes twice."
           ]
         },
         {
           "id": "c",
-          "label": "Grin quietly.",
+          "label": "You like him.",
           "reaction": [
-            "Stop. I can see you grinning.",
-            "Okay, fine. It was the best soup."
+            "An extraordinary deduction. Please keep it to yourself."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_306"
     },
     {
       "id": "RU-03",
@@ -102,39 +98,36 @@
       "seq": 3,
       "familiarity": "Acquaintance",
       "type": "Statement",
-      "scene": "Rue is sharpening a stick with no particular purpose.",
+      "scene": "Miss Wolf folds a map until two streets nearly touch.",
       "lines": [
-        "I've always done things alone. It's a wolf thing.",
-        "Sky keeps offering to help. I keep saying 'I'm good.'",
-        "He stopped offering last week. That felt weird."
+        "The guy I like asked why the walk home takes forty minutes when the walk there takes five."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Did you miss the offers?",
+          "label": "What did you say?",
           "reaction": [
-            "...A little. Which is dumb. I said no.",
-            "I think I wanted to be asked anyway."
+            "“Hills.” We live on very flat land."
           ]
         },
         {
           "id": "b",
-          "label": "Maybe say yes sometime?",
+          "label": "Tell him the truth.",
           "reaction": [
-            "Yes. Out loud. With my mouth.",
-            "I can try. Small ones first."
+            "That I like the sound of his steps beside mine? In public?"
           ]
         },
         {
           "id": "c",
-          "label": "Hand her a smoother stick.",
+          "label": "Draw another corner.",
           "reaction": [
-            "Hm. Thanks. That's better.",
-            "See? Help isn't terrible."
+            "You’re a bad influence. Give me the pencil."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_307"
     },
     {
       "id": "RU-04",
@@ -145,37 +138,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Sky asked me to come to a dinner. With his family.",
-        "I said 'I'm good.' He said 'I know. I want you there anyway.'",
-        "Why did that hit so hard?"
+        "I collect moments in glass. The trick is knowing when to stop time.",
+        "I keep missing the exact second my crush smiles."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Because he wants you there.",
+          "label": "Catch the laugh instead.",
           "reaction": [
-            "...Yeah. Wants. Not needs.",
-            "Wanting is easier to accept. Somehow."
+            "His ears go back first. That might work."
           ]
         },
         {
           "id": "b",
-          "label": "You should go.",
+          "label": "Ask him to smile.",
           "reaction": [
-            "I'm going. I bought a nice leaf. For the table.",
-            "Don't laugh. It's a very nice leaf."
+            "He does this terrible thing with his teeth. I love it. Unfortunately."
           ]
         },
         {
           "id": "c",
-          "label": "Tell her it sounds nice.",
+          "label": "Put the globe down.",
           "reaction": [
-            "It does. It sounds really nice.",
-            "Okay. I'm going to say yes."
+            "And just watch? ...I suppose my hands could use a break."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_308"
     },
     {
       "id": "RU-05",
@@ -186,36 +177,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Quick question. Do you and your partner ever not need each other?",
-        "Like, doing separate things? Is that okay?"
+        "The guy I like is going away for a few weeks. He wants to call every night.",
+        "I’m terrible on the phone."
       ],
+      "question": "What do we talk about?",
       "choices": [
         {
           "id": "a",
-          "label": "Yes, we do our own things.",
+          "label": "Whatever you’re doing.",
           "reaction": [
-            "Good. That's what I thought. Separate is healthy.",
-            "I just want to be sure I'm allowed to like it."
+            "Even if I’m sorting snow by size? That can take hours."
           ]
         },
         {
           "id": "b",
-          "label": "We mostly do things together.",
+          "label": "Ask what he can see.",
           "reaction": [
-            "Together. Hm. That sounds nice, but loud.",
-            "I'd need a lot of quiet breaks."
+            "Two different views of the same moon. Hm. I like that."
           ]
         },
         {
           "id": "c",
-          "label": "It depends on the day.",
+          "label": "Just leave the call on.",
           "reaction": [
-            "Depends. Okay. That feels honest.",
-            "Some days I want him. Some days I want a tree."
+            "I could hear his steps again. Hadn’t thought of that."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_309"
     },
     {
       "id": "RU-06",
@@ -224,39 +214,36 @@
       "seq": 6,
       "familiarity": "Friend",
       "type": "Statement",
-      "scene": "Rue is holding two mugs, one half-empty, and glancing at the door.",
+      "scene": "Miss Wolf holds a receiver-shaped paw against her ear.",
       "lines": [
-        "Sky left his mug here. I washed it. Don't know why.",
-        "Then I realized I know exactly why.",
-        "I... like having his stuff around. Is that weird?"
+        "My crush calls from a red phone booth on his walk back to the inn. Last night we spent eleven minutes listening to rain."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Not weird at all.",
+          "label": "Awkward?",
           "reaction": [
-            "Good. I thought it'd make me soft.",
-            "I'm soft. A little. Secretly."
+            "No. That’s the strange part. It felt like sharing a roof."
           ]
         },
         {
           "id": "b",
-          "label": "That's sweet.",
+          "label": "Who hung up first?",
           "reaction": [
-            "Stop. Don't say sweet. Say... 'fine.'",
-            "Okay. It's sweet. I'm allowed one."
+            "The phone ran out of coins. Coward."
           ]
         },
         {
           "id": "c",
-          "label": "Take a sip from his mug.",
+          "label": "Did you make it rain?",
           "reaction": [
-            "Hey. That's Sky's. ...Eh, go ahead.",
-            "He wouldn't mind. He's generous like that."
+            "Once. Very locally. He had an umbrella."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_310"
     },
     {
       "id": "RU-07",
@@ -265,39 +252,36 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Rue crosses her arms, then drops them. It seems important.",
+      "scene": "Miss Wolf brushes snow off a tiny red phone booth inside a globe.",
       "lines": [
-        "Can I tell you something? Don't make it a thing.",
-        "I grew up on my own. Nobody checked on me. Ever.",
-        "Sky checks on me. Every day. I don't know where to put it."
+        "The phone booth my crush called from is gone. I missed the rain on its roof. So I made a new one. Got the size a little wrong."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Maybe put it somewhere warm.",
+          "label": "Does it still ring?",
           "reaction": [
-            "...Somewhere warm. Okay. I can try.",
-            "I think my chest is warm. It's just very unused."
+            "Only when it snows. If you hear it, pick up. I taught it to say hello."
           ]
         },
         {
           "id": "b",
-          "label": "Does he know that?",
+          "label": "You rebuilt it for him?",
           "reaction": [
-            "He knows I'm not great at it. He says, 'We'll practice.'",
-            "I like that. Practice."
+            "One for him. One for me. ...Fine, I made you one too."
           ]
         },
         {
           "id": "c",
-          "label": "Sit beside Rue.",
+          "label": "Wait for the phone to ring.",
           "reaction": [
-            "Thanks. No fixing. Just sitting.",
-            "I think I can say it out loud now."
+            "...You’d wait with me? Here, hold it. I’ll make it snow."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_311"
     },
     {
       "id": "RU-08",
@@ -308,37 +292,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I told Sky I needed him. Out loud. At the picnic.",
-        "He dropped his sandwich. A full dropped sandwich.",
-        "Then he said, 'Say it again.' So I did."
+        "The guy I like is back. I gave him a globe of the phone booth. He shook it, heard the ring, and said, “Hello, beautiful.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's huge.",
+          "label": "What did you do?",
           "reaction": [
-            "It was a big, scary, small sentence.",
-            "Four words. 'I need you, Sky.' I'm still shaking."
+            "Made it snow indoors. Briefly."
           ]
         },
         {
           "id": "b",
-          "label": "Sandwich down?",
+          "label": "Was he talking to you?",
           "reaction": [
-            "Sandwich down. Heart up. Ants happy.",
-            "It was the best picnic of my life."
+            "He was looking right at me. I checked behind me anyway."
           ]
         },
         {
           "id": "c",
-          "label": "Smile and clap quietly.",
+          "label": "Say it back.",
           "reaction": [
-            "Don't. I'll cry. A wolf crying is bad for my brand.",
-            "...Okay, clap a little."
+            "“Hello, beautiful.” ...That’s easier when it’s you."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_312"
     },
     {
       "id": "RU-09",
@@ -347,39 +328,36 @@
       "seq": 9,
       "familiarity": "Best Friend",
       "type": "Companion",
-      "scene": "Rue pats the ground beside her without looking at you.",
+      "scene": "Inside Miss Wolf’s globe, two sets of footprints take the long way home.",
       "lines": [
-        "Sky's out late. I'm not worried. I'm just... awake.",
-        "Stay a minute. We don't need to talk.",
-        "Company without conversation is the best kind."
+        "I saved the walk home with my crush in this globe. Don’t make a big deal out of it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Of course.",
+          "label": "Count the extra corners.",
           "reaction": [
-            "Thanks. I'm good. But better with you here.",
-            "Don't read into that."
+            "Seven. I had help from an unusually cooperative street."
           ]
         },
         {
           "id": "b",
-          "label": "Look at the stars with her.",
+          "label": "Where do they end?",
           "reaction": [
-            "Those are the same ones he's looking at, probably.",
-            "It makes me feel closer. Don't tell him."
+            "At my door. Then there’s a little mess of prints where neither of us leaves."
           ]
         },
         {
           "id": "c",
-          "label": "Sit in silence.",
+          "label": "Quietly admire it.",
           "reaction": [
-            "Perfect. This is my love language.",
-            "I'm calm. For once."
+            "Thank you. For noticing without making me explain."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_313"
     },
     {
       "id": "RU-10",
@@ -390,38 +368,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Ten times. I kept track. In my head. Not on a wall. Don't laugh.",
-        "Sky said I've been smiling more. I said I haven't. He didn't believe me.",
-        "You help. I think. Thanks.",
-        "Your turn. How are you and your partner doing? Honest."
+        "I asked the guy I like to walk me home. Out loud.",
+        "He said, “Short way or long way?” I said, “Surprise me.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "Which way?",
           "reaction": [
-            "Learning is the whole job, I think.",
-            "Come by. Sky cooks. I pretend I'm not hungry."
+            "He packed a picnic. We’re still out here. That was two hours ago."
           ]
         },
         {
           "id": "b",
-          "label": "We had a rough week, honestly.",
+          "label": "Proud of you.",
           "reaction": [
-            "Rough weeks happen. I'm sorry.",
-            "Say it out loud to them. I know it's hard. I'm learning too."
+            "My tail is doing something embarrassing. Look elsewhere."
           ]
         },
         {
           "id": "c",
-          "label": "Better since I let them help.",
+          "label": "Walk me home sometime?",
           "reaction": [
-            "Letting them help. Huh. That's the thing.",
-            "Look at us. Two growing wolves."
+            "I saved a little magic for you. Pick a street. I’ll make it beautiful."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_314"
     },
     {
       "id": "RU-P01",
@@ -432,30 +407,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sky built me a little chair by the window. Without asking.",
-        "I said I didn't need it. I sat in it for six hours."
+        "A star fell into my hood. I spent half the evening looking for the light switch."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Six hours?!",
+          "label": "Did you keep it?",
           "reaction": [
-            "Five and a half. I got up for water.",
-            "It's the best chair I've ever sat in.",
-            "He saw me in it and smirked. I let him."
+            "It’s on my collar now. It seemed to like the view."
           ]
         },
         {
           "id": "b",
-          "label": "Aww.",
+          "label": "Make a wish.",
           "reaction": [
-            "Don't say aww. Say... 'adequate.'",
-            "It's the most adequate chair ever.",
-            "I'll deny this later. Remember that I said it."
+            "Too late. You’re already here."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_315"
     },
     {
       "id": "RU-P02",
@@ -466,28 +438,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I asked Sky for help carrying a rock. A big one.",
-        "He carried it. I walked beside him. It was kind of nice."
+        "I tried to bottle a sunset. Got mostly mosquitoes."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Teamwork!",
+          "label": "Romantic.",
           "reaction": [
-            "Yeah. I carried the snacks. It was balanced.",
-            "We didn't need the rock. We just wanted the walk."
+            "They’re holding hands. All six of them."
           ]
         },
         {
           "id": "b",
-          "label": "Good for you.",
+          "label": "Let them out.",
           "reaction": [
-            "Thanks. It took me an hour to ask.",
-            "The rock is on our porch now. It's a nice rock."
+            "Gladly. They’ve been singing in my ear."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_316"
     },
     {
       "id": "RU-P03",
@@ -498,29 +469,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sky got sick for two days. I made him soup. First time ever.",
-        "It tasted like leaves. He ate every drop."
+        "My partner asked for a little space on his desk. So I put a tiny galaxy there."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Leaf soup love.",
+          "label": "Very literal.",
           "reaction": [
-            "That's what he called it. 'Leaf soup love.'",
-            "He's still teasing me. I'm still blushing.",
-            "I'm not saying I liked the nickname. I'm saying I'm keeping it."
+            "He should know by now. I take requests seriously."
           ]
         },
         {
           "id": "b",
-          "label": "Did he get better?",
+          "label": "Where does he work now?",
           "reaction": [
-            "Yes. Thanks to the soup, he says. I think it was the nap.",
-            "But I'll take the credit."
+            "Kitchen table. More room between planets."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_317"
     },
     {
       "id": "RU-P04",
@@ -531,30 +500,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We had a big argument about space. I said 'I need to be alone.' He said 'Okay.'",
-        "Then he stayed two feet away. All night. Quietly. That helped."
+        "I made a snowman small enough to sit on a teaspoon. He’s refusing to get off."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Two feet is respectful.",
+          "label": "Why would he?",
           "reaction": [
-            "Exactly. Close, but not crowding.",
-            "I came back and put my head on his shoulder.",
-            "That night I closed the gap myself. No words."
+            "Fair. It’s a lovely silver sled."
           ]
         },
         {
           "id": "b",
-          "label": "Sounds healthy.",
+          "label": "Offer him a fork.",
           "reaction": [
-            "I think so. We're learning how to need and not need.",
-            "Both can exist.",
-            "We said goodnight at the same time. It was funny."
+            "He says he’s seen enough mountains."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_318"
     },
     {
       "id": "RU-P05",
@@ -565,30 +531,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sky's mother hugged me. Out of nowhere. For a full minute.",
-        "I froze. Then I hugged back. Awkwardly."
+        "My cloak keeps collecting burrs. I’ve decided to call them constellations."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Hugging is hard.",
+          "label": "Name that one.",
           "reaction": [
-            "It really is. But it felt... like belonging.",
-            "I might do it again. Slowly.",
-            "She hugged me again. I hugged back faster. Progress."
+            "The Great Itch. Visible all year."
           ]
         },
         {
           "id": "b",
-          "label": "That's sweet.",
+          "label": "Let me help.",
           "reaction": [
-            "It was. I cried in the bushes after.",
-            "Sky found me. He didn't say a thing.",
-            "Sky only said, 'You okay?' I said, 'I'm good.' He knew."
+            "Careful of the star pin. It bites when startled."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_319"
     },
     {
       "id": "RU-P06",
@@ -599,30 +562,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I wrote Sky a note and left it in his boot. Three words: 'Proud of you.'",
-        "He found it at work. He called me. He couldn't talk. Just breathing."
+        "I heard someone howling at the moon. Terrible pitch. Wonderful feeling."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's beautiful.",
+          "label": "Join in.",
           "reaction": [
-            "I know. I didn't expect it to matter that much.",
-            "Words are strong. I'm learning.",
-            "I wrote it with my best pencil. The boot smelled terrible."
+            "Only if you take the high part. Ready?"
           ]
         },
         {
           "id": "b",
-          "label": "Short and perfect.",
+          "label": "Was it your partner?",
           "reaction": [
-            "Short is my specialty.",
-            "Sky says short is better. Fewer words to doubt.",
-            "I might do it again. Different words, same boot."
+            "He denies it. His voice is a little hoarse."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_320"
     },
     {
       "id": "RU-P07",
@@ -633,30 +593,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I accidentally said 'we' instead of 'I' three times today.",
-        "'We should go.' 'We're out of bread.' 'We're okay.'"
+        "My windmill globe spins faster when someone tells a lie. Watch. I hate surprises."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We!",
+          "label": "It’s a blur.",
           "reaction": [
-            "I know! The little word! It slipped out.",
-            "It feels nice. Better than I thought.",
-            "Sky noticed too. He grinned and didn't say a word."
+            "A mechanical issue, clearly."
           ]
         },
         {
           "id": "b",
-          "label": "Getting comfy.",
+          "label": "I’m definitely not curious.",
           "reaction": [
-            "Yeah. A wolf in a pair. Who knew.",
-            "Not a pack. Just two.",
-            "We're a pair. A mismatched, slightly clumsy pair."
+            "Easy. You’ll send it into orbit."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_321"
     },
     {
       "id": "RU-P08",
@@ -667,29 +624,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Sky and I went on our first trip. Just us. A day. Three tunnels away.",
-        "I packed light. He packed everything. We balanced out."
+        "I saved the first snow of the year in a jar.",
+        "Someone put it in the freezer next to the peas."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Perfect combo.",
+          "label": "Keeps it fresh.",
           "reaction": [
-            "He brought a spare sweater for me. I needed it.",
-            "I won't say that to him. I'll just wear it."
+            "It has a faint green glow now."
           ]
         },
         {
           "id": "b",
-          "label": "Sounds adventurous.",
+          "label": "Someone being you?",
           "reaction": [
-            "It was. We got lost for twenty minutes. We laughed.",
-            "That's what I remember most.",
-            "We took no photos. We just stored it all in our heads."
+            "...There was room on the door."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_322"
     },
     {
       "id": "RU-P09",
@@ -700,30 +656,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The nice leaf? He pressed it. It's on our wall now.",
-        "He said it was the best thing anyone's brought to dinner."
+        "I trained a snowflake to land on my partner’s nose. He sneezed it straight back onto mine."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That leaf!",
+          "label": "A kiss with extra steps.",
           "reaction": [
-            "Yeah. A very nice leaf.",
-            "Never underestimate a leaf.",
-            "Sky's mother wants to frame it, but he refused."
+            "I’m never telling you anything again. You’re right."
           ]
         },
         {
           "id": "b",
-          "label": "That's so sweet.",
+          "label": "Did it survive?",
           "reaction": [
-            "Stop. Okay. It is. It's very sweet.",
-            "I'm learning to say that out loud.",
-            "He heard me say it. His ears went pink."
+            "It’s resting. Long flight."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_323"
     },
     {
       "id": "RU-P10",
@@ -734,30 +687,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I still think about the sandwich. The dropped one.",
-        "Sky wrote 'Say it again' on a rock. Keeps it by the bed."
+        "My partner drew a map of our shortest possible walk home. It goes through a bakery."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Aww.",
+          "label": "A shortcut to his heart.",
           "reaction": [
-            "I told you not to say aww. ...Thanks.",
-            "It's a good rock.",
-            "He tucked the rock under the pillow. Weird. Perfect."
+            "And mine. They have warm cinnamon rolls."
           ]
         },
         {
           "id": "b",
-          "label": "He means it.",
+          "label": "That’s a detour.",
           "reaction": [
-            "He does. Every day. I'm getting used to it.",
-            "Slowly. Very slowly.",
-            "I let him say it. I don't even flinch now."
+            "I reviewed the map. The bakery is essential."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_324"
     },
     {
       "id": "RU-P11",
@@ -768,30 +718,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember the mug? We have matching ones now.",
-        "Mine says 'I'm good.' His says 'I'm also good.'"
+        "The tiny phone booth inside my crystal globe rang at midnight. My partner was calling from the next room."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Perfect set.",
+          "label": "What did he need?",
           "reaction": [
-            "They look great together. Like a joke only we get.",
-            "Sky laughs every morning.",
-            "He puts hot cocoa in mine. I pretend not to notice."
+            "A goodnight kiss. Terrible emergency."
           ]
         },
         {
           "id": "b",
-          "label": "Cute.",
+          "label": "Did you answer?",
           "reaction": [
-            "Okay, it's cute. A small amount.",
-            "I'm at peace with it.",
-            "Okay, very cute. Don't tell anyone I said so."
+            "I let it ring twice. I have a reputation."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_325"
     },
     {
       "id": "RU-P12",
@@ -802,30 +749,28 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The stick I was sharpening? It's now our walking stick.",
-        "He carved our initials. Mine's a little crooked."
+        "I finally caught my partner’s smile in glass.",
+        "Mine’s in there too. A reflection I didn’t plan for."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Crooked is charming.",
+          "label": "Leave it.",
           "reaction": [
-            "It is. I like crooked. It's honest.",
-            "Sky says he did it on purpose. He didn't.",
-            "He pretended to complain. Then he used it for a week."
+            "I did. He keeps turning the globe to my side."
           ]
         },
         {
           "id": "b",
-          "label": "A walking stick for two?",
+          "label": "What made him smile?",
           "reaction": [
-            "For two. We take turns. It's a rule.",
-            "He gets the downhill. I get the up.",
-            "On the long hills, we both lean on it."
+            "I tripped on my cloak. Very powerful spell."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_326"
     },
     {
       "id": "RU-P13",
@@ -836,30 +781,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: you can love being alone and love someone too.",
-        "Not either-or. Both. Different dinners."
+        "A walk in the rain is better with one umbrella."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Totally.",
+          "label": "You get a wet shoulder.",
           "reaction": [
-            "I thought it was wrong. It's not.",
-            "I'm good. And I'm his. Both.",
-            "Alone-time is a gift we give each other."
+            "Yes. My partner always takes that side. Even when I try to trade places."
           ]
         },
         {
           "id": "b",
-          "label": "Doesn't that clash?",
+          "label": "Two umbrellas, please.",
           "reaction": [
-            "Sometimes. But we figure it out.",
-            "Clash, then cuddle.",
-            "A little. But clash is just a fancy word for 'talk.'"
+            "Fair. You can still bump the edges together."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_327"
     },
     {
       "id": "RU-P14",
@@ -870,30 +812,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: asking for help is tougher than helping.",
-        "Anyone can lift a rock. Try saying 'I can't.'"
+        "The moon looks better with a little missing."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "So true.",
+          "label": "Why?",
           "reaction": [
-            "Right? It's the bravest sentence.",
-            "I say it now. Three times a week.",
-            "I still pretend it's not hard. Sky pretends too."
+            "Room for imagination. Also, the full one keeps me up."
           ]
         },
         {
           "id": "b",
-          "label": "I'm bad at it too.",
+          "label": "Full moon for me.",
           "reaction": [
-            "Welcome. We'll practice together.",
-            "Try: 'Can you hold this?' Easy start.",
-            "We'll practice with small stones. Then boulders."
+            "I’ll save you a seat for the next one. Bring earplugs."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_328"
     },
     {
       "id": "RU-P15",
@@ -904,30 +843,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: grand gestures are fine, but small check-ins win.",
-        "A text. A look. 'You good?' 'I'm good.' 'Me too.'"
+        "I don’t believe in love at first sight. Second sight, possibly."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Check-ins are everything.",
+          "label": "Because you’re magic?",
           "reaction": [
-            "Right? Tiny, steady, real.",
-            "Sky does it every hour. I love it. Quietly.",
-            "He texts a leaf emoji. I reply with a rock."
+            "Because I had my hood over my eyes the first time."
           ]
         },
         {
           "id": "b",
-          "label": "I like grand gestures.",
+          "label": "I knew right away.",
           "reaction": [
-            "Those are fun. They just don't last without the small ones.",
-            "Do both. Like me, eventually.",
-            "Grand gestures are shiny. Small ones are the glue."
+            "You did? Tell me slowly. I want to picture it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_329"
     },
     {
       "id": "RU-P16",
@@ -938,30 +874,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's something you do alone that your partner doesn't mind?",
-        "I'm collecting examples. For my sanity."
+        "If you could keep ten seconds with your person in a globe, which ten?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Long walks.",
+          "label": "The first hug.",
           "reaction": [
-            "Long walks. Same. Solo walks are therapy.",
-            "Sky waits at the end with water.",
-            "He brings water. I bring silence. Perfect trade."
+            "That little pause before you let go. I’d keep that too."
           ]
         },
         {
           "id": "b",
-          "label": "Reading in silence.",
+          "label": "A dumb inside joke.",
           "reaction": [
-            "Reading. Quiet. Perfect. Do you share bits?",
-            "I read Sky one line sometimes. He loves it.",
-            "He reads two pages. I read one line. We meet in the middle."
+            "No sound needed. You’d both start laughing on sight."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_330"
     },
     {
       "id": "RU-P17",
@@ -972,30 +905,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "How do you ask for help? Without feeling small?",
-        "Mine comes out like a growl."
+        "What kind of romantic gesture would you like from your partner?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I just say it plainly.",
+          "label": "Go big.",
           "reaction": [
-            "Plainly. Okay. 'Can you help me?' Not bad.",
-            "A growl with manners.",
-            "Try it. A growl with manners goes a long way."
+            "I can arrange an aurora. Just give me a little warning."
           ]
         },
         {
           "id": "b",
-          "label": "I use a joke first.",
+          "label": "Something just for us.",
           "reaction": [
-            "A joke first. That's smart. Soften the landing.",
-            "I'll try. 'I'm good. Mostly. Help?'",
-            "Softened landings help. A joke and a hug, usually."
+            "Two stars blinking in code. Nobody else needs to know."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_331"
     },
     {
       "id": "RU-P18",
@@ -1006,30 +936,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's the best thing about being half of a pair?",
-        "I want to hear a nice answer."
+        "Would you rather know when someone’s thinking of you or what they’re thinking?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Someone to share the quiet.",
+          "label": "When.",
           "reaction": [
-            "Share the quiet. Oh. That's exactly it.",
-            "I'm using that line. Don't sue me.",
-            "It's the one thing I wasn't expecting. It's the best."
+            "Your pocket would glow at a lot of ordinary hours."
           ]
         },
         {
           "id": "b",
-          "label": "Someone to laugh with.",
+          "label": "What.",
           "reaction": [
-            "Laughter. Yes. Sky snorts. It's the best.",
-            "I'd trade ten rocks for that snort.",
-            "His laugh is a bark. It never gets old."
+            "Risky. It could be a very detailed sandwich order."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_332"
     },
     {
       "id": "RU-P19",
@@ -1038,33 +965,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Rue stands at the entrance, the wind pushing her fur. She smiles, unguarded.",
+      "scene": "Two tiny figures in the glass look up at you and wave.",
       "lines": [
-        "I'm good. Actually good. For the first time in a long while.",
-        "I don't have a big reason. Just a lot of small ones.",
-        "Sky, soup, a chair. You."
+        "That’s odd. I don’t remember putting tiny versions of you and me in this globe."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Small reasons count.",
+          "label": "Wave back.",
           "reaction": [
-            "They're the only reasons that stay.",
-            "I'm going to remember today. Without a rock.",
-            "Thank you for staying. I didn't think I'd say that."
+            "They’re laughing. Apparently we’re the exhibit."
           ]
         },
         {
           "id": "b",
-          "label": "I'm glad you're good.",
+          "label": "Ask for a sign.",
           "reaction": [
-            "Me too. Thanks for asking. You did, in your own way.",
-            "Stay a minute. The wind's nice.",
-            "Sit. The wind has something to tell us."
+            "The little one just wrote “HI” in the snow. Satisfied?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_333"
     },
     {
       "id": "RU-P20",
@@ -1073,33 +996,91 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Rue is holding a small, folded note, staring at it as if it might bite.",
+      "scene": "Green light ripples across the tunnel ceiling and catches in Miss Wolf’s fur.",
       "lines": [
-        "Sky left me a note this morning. I haven't read it.",
-        "What if it's sweet? I'll melt. What if it's nothing? I'll sulk.",
-        "Read it with me? Don't look at the words. Just stay."
+        "Close your eyes. Now open them very slowly."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Of course.",
+          "label": "You did this for me?",
           "reaction": [
-            "...'Rue. You're never too much. I'm here. Always. Sky.'",
-            "...Okay. I'm not crying. The wind is.",
-            "Sky's handwriting always looks like it's smiling."
+            "The sky had some left over. ...Yes."
           ]
         },
         {
           "id": "b",
-          "label": "Wait until you're ready.",
+          "label": "Lie under the lights.",
           "reaction": [
-            "Ready. Hm. Never. But maybe now.",
-            "Thanks for the pause.",
-            "I'll open it tonight, with him beside me."
+            "Move over a little. I rarely get to see it from this side."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_334"
+    },
+    {
+      "id": "RU-P21",
+      "friendId": "adventure_friend_ru",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "I gave my partner a pair of mittens. He keeps taking one off."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Wrong size?",
+          "reaction": [
+            "No. Apparently my paw fits better that way."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "So he can hold your hand?",
+          "reaction": [
+            "You figured it out faster than I did. I made three sizes."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_335"
+    },
+    {
+      "id": "RU-P22",
+      "friendId": "adventure_friend_ru",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "How do you and your partner say goodnight when neither of you wants to hang up?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "One more story.",
+          "reaction": [
+            "I know a very long one about a very short street."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "We fall asleep on the call.",
+          "reaction": [
+            "The soft breathing after the last word. That’s a good spell."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_336"
     }
   ],
   "gifts": [
@@ -1107,417 +1088,706 @@
       "id": "adventure_gift_305",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G01",
-      "name": "Car Model",
-      "category": "Vehicle Models",
+      "name": "Snowman",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 305,
-      "file": "Vehicle Models/Car Model.webp",
-      "key": "burrow/adventure-gifts/v1/305-746994a9c1315f88.webp",
-      "sha256": "746994a9c1315f88006d460996375875813b5f5e8f49864ef1cdf20b15f52477",
-      "bytes": 32916
+      "file": "09-Crystal Globes/07-03-Snowman.webp",
+      "key": "burrow/adventure-gifts/v1/305-d19a72f7d27d5e59.webp",
+      "sha256": "d19a72f7d27d5e593ff3232f0e2c6d5bc4349d6096ba4ce001289edac9a2f30a",
+      "bytes": 28160,
+      "dialogueId": "RU-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_306",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G02",
-      "name": "Motorbike Model",
-      "category": "Vehicle Models",
+      "name": "Lighthouse",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 306,
-      "file": "Vehicle Models/Motorbike Model.webp",
-      "key": "burrow/adventure-gifts/v1/306-e415f45c4eaf6e2d.webp",
-      "sha256": "e415f45c4eaf6e2d628eb5335ef7d4b246f861ed21f7c55db595bd654f81064c",
-      "bytes": 40504
+      "file": "09-Crystal Globes/07-17-Lighthouse.webp",
+      "key": "burrow/adventure-gifts/v1/306-72ef6bf4b75aacd5.webp",
+      "sha256": "72ef6bf4b75aacd5f7afb1fd9097720bd658657072fd28e66fd9520ab87829bc",
+      "bytes": 29692,
+      "dialogueId": "RU-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_307",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G03",
-      "name": "Sailboat Model",
-      "category": "Vehicle Models",
+      "name": "Cable Car",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 307,
-      "file": "Vehicle Models/Sailboat Model.webp",
-      "key": "burrow/adventure-gifts/v1/307-138b79b6d6966df2.webp",
-      "sha256": "138b79b6d6966df2db4a2ca5e75962a3a17833809e6b9b259bfe5dd09b9bfaf9",
-      "bytes": 42404
+      "file": "09-Crystal Globes/07-13-Cable-Car.webp",
+      "key": "burrow/adventure-gifts/v1/307-dc0918ed50054934.webp",
+      "sha256": "dc0918ed5005493492de73922345ee463553a18ff7d7af29a82d02f408856414",
+      "bytes": 24720,
+      "dialogueId": "RU-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_308",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G04",
-      "name": "Airplane Model",
-      "category": "Vehicle Models",
+      "name": "Moonlit Pines",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 308,
-      "file": "Vehicle Models/Airplane Model.webp",
-      "key": "burrow/adventure-gifts/v1/308-541b5559f848aa10.webp",
-      "sha256": "541b5559f848aa10c9eb16160ebcea4458314b3de1b3869de9b33d660b2b8746",
-      "bytes": 42212
+      "file": "09-Crystal Globes/07-22-Moonlit-Pines.webp",
+      "key": "burrow/adventure-gifts/v1/308-45c396751317d4af.webp",
+      "sha256": "45c396751317d4afd5b619d7efa8801f5a398fbca534be08dd06c72e33877e05",
+      "bytes": 27254,
+      "dialogueId": "RU-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_309",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G05",
-      "name": "Camper Model",
-      "category": "Vehicle Models",
+      "name": "Love Mail",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 309,
-      "file": "Vehicle Models/Camper Model.webp",
-      "key": "burrow/adventure-gifts/v1/309-1e7c34b149debc4e.webp",
-      "sha256": "1e7c34b149debc4edfef74daa9f765475ff7a3b1c51d64e76b9325b3d885d918",
-      "bytes": 33276
+      "file": "09-Crystal Globes/07-25-Love-Mail.webp",
+      "key": "burrow/adventure-gifts/v1/309-b53a38065a1c693c.webp",
+      "sha256": "b53a38065a1c693ca94c476987c1db6e4702c8f44d2c5bd6a33cb4bc05c43575",
+      "bytes": 29244,
+      "dialogueId": "RU-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_310",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G06",
-      "name": "Scooter Model",
-      "category": "Vehicle Models",
+      "name": "Candle Lantern",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 310,
-      "file": "Vehicle Models/Scooter Model.webp",
-      "key": "burrow/adventure-gifts/v1/310-4313afb6f8168578.webp",
-      "sha256": "4313afb6f8168578ae7e85be21ec78d1435a7f9f94e24c27275b9eba962a41a7",
-      "bytes": 33034
+      "file": "09-Crystal Globes/07-08-Candle-Lantern.webp",
+      "key": "burrow/adventure-gifts/v1/310-3df000c5d78477ef.webp",
+      "sha256": "3df000c5d78477ef8a3ad0f1a64b5e8ecd5810678cd34a3843da90971a451803",
+      "bytes": 28408,
+      "dialogueId": "RU-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_311",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G07",
-      "name": "Tugboat Model",
-      "category": "Vehicle Models",
+      "name": "Phone Box",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 311,
-      "file": "Vehicle Models/Tugboat Model.webp",
-      "key": "burrow/adventure-gifts/v1/311-3fb670bb67c5698c.webp",
-      "sha256": "3fb670bb67c5698c5d4c763c51252c98bdba2545b550273bcecd91a40459c7b7",
-      "bytes": 30220
+      "file": "09-Crystal Globes/07-27-Phone-Box.webp",
+      "key": "burrow/adventure-gifts/v1/311-4e119637fae085d7.webp",
+      "sha256": "4e119637fae085d7bd0a7fe1eb17f3b970535afe294693a4b2c352608e2f3c58",
+      "bytes": 23936,
+      "dialogueId": "RU-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_312",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G08",
-      "name": "Helicopter Model",
-      "category": "Vehicle Models",
+      "name": "Pine Cottage",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 312,
-      "file": "Vehicle Models/Helicopter Model.webp",
-      "key": "burrow/adventure-gifts/v1/312-ea27fd06a44030e2.webp",
-      "sha256": "ea27fd06a44030e262d173b6320ff806a11e8715105499c2ea395f0dfff56465",
-      "bytes": 44842
+      "file": "09-Crystal Globes/07-02-Pine-Cottage.webp",
+      "key": "burrow/adventure-gifts/v1/312-b1797e589252b6fd.webp",
+      "sha256": "b1797e589252b6fd0859926d4378e3bffd4d9feb41868473340e46658b93a15b",
+      "bytes": 25916,
+      "dialogueId": "RU-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_313",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G09",
-      "name": "Train Model",
-      "category": "Vehicle Models",
+      "name": "Skis",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 313,
-      "file": "Vehicle Models/Train Model.webp",
-      "key": "burrow/adventure-gifts/v1/313-6a44780856d494ef.webp",
-      "sha256": "6a44780856d494ef736cc1ec94798443525d526ffe6ebd6defa97f3a83e33e92",
-      "bytes": 40682
+      "file": "09-Crystal Globes/07-10-Skis.webp",
+      "key": "burrow/adventure-gifts/v1/313-5ec6891a042af176.webp",
+      "sha256": "5ec6891a042af176037f44d3a2647ff792fcd5bacc2529bc9d5a99e4ece383be",
+      "bytes": 28092,
+      "dialogueId": "RU-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_314",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G10",
-      "name": "Bus Model",
-      "category": "Vehicle Models",
+      "name": "Pink Blossom",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 314,
-      "file": "Vehicle Models/Bus Model.webp",
-      "key": "burrow/adventure-gifts/v1/314-e716c171fd4f9e57.webp",
-      "sha256": "e716c171fd4f9e575ddbb04d7d9f8694f69bc828790af55ef5aefa5ad4d299e0",
-      "bytes": 33850
+      "file": "09-Crystal Globes/07-23-Pink-Blossom.webp",
+      "key": "burrow/adventure-gifts/v1/314-e10a02b58e133591.webp",
+      "sha256": "e10a02b58e133591a8390039cedc2a075436f62bfd184e864475bc3a1fda33a8",
+      "bytes": 24712,
+      "dialogueId": "RU-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_315",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G11",
-      "name": "Submarine Model",
-      "category": "Vehicle Models",
+      "name": "Aurora",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 315,
-      "file": "Vehicle Models/Submarine Model.webp",
-      "key": "burrow/adventure-gifts/v1/315-48fff49e853a552d.webp",
-      "sha256": "48fff49e853a552defc0de455018a8c7a04905124ee0bf9579b5d86363df3211",
-      "bytes": 38632
+      "file": "09-Crystal Globes/07-21-Aurora.webp",
+      "key": "burrow/adventure-gifts/v1/315-57135743fec8a4ae.webp",
+      "sha256": "57135743fec8a4ae1c43bd7871d0d51f9ad28f67c1587b0ed438dcb1f394babf",
+      "bytes": 26374,
+      "dialogueId": "RU-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_316",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G12",
-      "name": "Balloon Model",
-      "category": "Vehicle Models",
+      "name": "Mushroom Hut",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 316,
-      "file": "Vehicle Models/Balloon Model.webp",
-      "key": "burrow/adventure-gifts/v1/316-53c61c2adfa02c3d.webp",
-      "sha256": "53c61c2adfa02c3dbd21279d0cd3584ec3fbca9c618b93333094e5109f16ee1c",
-      "bytes": 26238
+      "file": "09-Crystal Globes/07-24-Mushroom-Hut.webp",
+      "key": "burrow/adventure-gifts/v1/316-7d90560f8c9be74d.webp",
+      "sha256": "7d90560f8c9be74d1306ec825eb5787df5c2f9d774d3011861bd9caf171ade3e",
+      "bytes": 24206,
+      "dialogueId": "RU-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_317",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G13",
-      "name": "Tractor Model",
-      "category": "Vehicle Models",
+      "name": "Ice Castle",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 317,
-      "file": "Vehicle Models/Tractor Model.webp",
-      "key": "burrow/adventure-gifts/v1/317-24c485b7134c9e56.webp",
-      "sha256": "24c485b7134c9e5617ce697897492d82e59cdb84af2a45c89fe61d62dda91fba",
-      "bytes": 34270
+      "file": "09-Crystal Globes/07-19-Ice-Castle.webp",
+      "key": "burrow/adventure-gifts/v1/317-414bf60977eb5361.webp",
+      "sha256": "414bf60977eb5361501541c1ef9e481b5d5cec8d4c1b352339daf068508b8ead",
+      "bytes": 27972,
+      "dialogueId": "RU-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_318",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G14",
-      "name": "Racecar Model",
-      "category": "Vehicle Models",
+      "name": "Gift Sled",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 318,
-      "file": "Vehicle Models/Racecar Model.webp",
-      "key": "burrow/adventure-gifts/v1/318-33e61d0b06a04cd0.webp",
-      "sha256": "33e61d0b06a04cd05c344303a0f02ddad4d064245b957a392518f5bc53f56a12",
-      "bytes": 32596
+      "file": "09-Crystal Globes/07-16-Gift-Sled.webp",
+      "key": "burrow/adventure-gifts/v1/318-c94c61ff681932cc.webp",
+      "sha256": "c94c61ff681932cc4fa69b2ea6bd7d042cb834be7778f78ad79751711a84d82e",
+      "bytes": 28878,
+      "dialogueId": "RU-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_319",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G15",
-      "name": "Rocket Model",
-      "category": "Vehicle Models",
+      "name": "Holly Wreath",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 319,
-      "file": "Vehicle Models/Rocket Model.webp",
-      "key": "burrow/adventure-gifts/v1/319-3b25cb7296913b57.webp",
-      "sha256": "3b25cb7296913b57c8a53f08630beb25fe08149ecc5c680b7b9b2a796d726762",
-      "bytes": 24708
+      "file": "09-Crystal Globes/07-28-Holly-Wreath.webp",
+      "key": "burrow/adventure-gifts/v1/319-1cee14d5c84ba291.webp",
+      "sha256": "1cee14d5c84ba291f0a31c71cc8279a11a087d25ef445c23785b6eff851811d1",
+      "bytes": 24986,
+      "dialogueId": "RU-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_320",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G16",
-      "name": "Seaplane Model",
-      "category": "Vehicle Models",
+      "name": "Christmas Tree",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 320,
-      "file": "Vehicle Models/Seaplane Model.webp",
-      "key": "burrow/adventure-gifts/v1/320-0514221974600969.webp",
-      "sha256": "05142219746009698b9fb452ff0a9a7ea862b638267f6937598c2aaa9856d906",
-      "bytes": 49036
+      "file": "09-Crystal Globes/07-01-Christmas-Tree.webp",
+      "key": "burrow/adventure-gifts/v1/320-80a417e35e63d16a.webp",
+      "sha256": "80a417e35e63d16ae7bd5d685571d9d327cbc14ddb8d5dbbcdff0b33d0b66711",
+      "bytes": 28438,
+      "dialogueId": "RU-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_321",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G17",
-      "name": "Pickup Model",
-      "category": "Vehicle Models",
+      "name": "Windmill",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 321,
-      "file": "Vehicle Models/Pickup Model.webp",
-      "key": "burrow/adventure-gifts/v1/321-6a1f3b392aae77b3.webp",
-      "sha256": "6a1f3b392aae77b301bdad9e7fe38ce2440d5b3b6cba3ffe053cf930cdf3f5fb",
-      "bytes": 28890
+      "file": "09-Crystal Globes/07-18-Windmill.webp",
+      "key": "burrow/adventure-gifts/v1/321-9ee4af923535cd29.webp",
+      "sha256": "9ee4af923535cd29dab197b018799b67c1921f8d0739ad1464fa072bdb29618f",
+      "bytes": 24054,
+      "dialogueId": "RU-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_322",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G18",
-      "name": "Firetruck Model",
-      "category": "Vehicle Models",
+      "name": "Snow Camp",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 322,
-      "file": "Vehicle Models/Firetruck Model.webp",
-      "key": "burrow/adventure-gifts/v1/322-44d5a36a7b2012b2.webp",
-      "sha256": "44d5a36a7b2012b2f9da5907b166a64dc93de45b7125e0489934b09dc66463ee",
-      "bytes": 41854
+      "file": "09-Crystal Globes/07-12-Snow-Camp.webp",
+      "key": "burrow/adventure-gifts/v1/322-ae6068f36052f78b.webp",
+      "sha256": "ae6068f36052f78b3087d0d897c8632b0ebc11033fb7d88000f8d739971c9277",
+      "bytes": 28232,
+      "dialogueId": "RU-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_323",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G19",
-      "name": "Taxi Model",
-      "category": "Vehicle Models",
+      "name": "Gingerbread",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 323,
-      "file": "Vehicle Models/Taxi Model.webp",
-      "key": "burrow/adventure-gifts/v1/323-d6ba68de3c50cd63.webp",
-      "sha256": "d6ba68de3c50cd63a72d99354c1c7f99e5194d1576cb3388c6f2cd7e5e4cce6c",
-      "bytes": 30806
+      "file": "09-Crystal Globes/07-30-Gingerbread.webp",
+      "key": "burrow/adventure-gifts/v1/323-77df8dc785307114.webp",
+      "sha256": "77df8dc785307114bd3ba3e593f2d1cca652b63f769fbe127d6948448474a5a3",
+      "bytes": 27666,
+      "dialogueId": "RU-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_324",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G20",
-      "name": "Jeep Model",
-      "category": "Vehicle Models",
+      "name": "Winter Market",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 324,
-      "file": "Vehicle Models/Jeep Model.webp",
-      "key": "burrow/adventure-gifts/v1/324-66cd856ca9f9ae25.webp",
-      "sha256": "66cd856ca9f9ae25b2880f55f9acab05e260423e950a0a12bf613bd2e0839a5f",
-      "bytes": 37540
+      "file": "09-Crystal Globes/07-11-Winter-Market.webp",
+      "key": "burrow/adventure-gifts/v1/324-b95ebcb6dba5c0ee.webp",
+      "sha256": "b95ebcb6dba5c0eef132c16fc76284bb937257b624580cbe12dfba77864fb839",
+      "bytes": 29618,
+      "dialogueId": "RU-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_325",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G21",
-      "name": "Bicycle Model",
-      "category": "Vehicle Models",
+      "name": "Snow Express",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 325,
-      "file": "Vehicle Models/Bicycle Model.webp",
-      "key": "burrow/adventure-gifts/v1/325-9da8db375737b34e.webp",
-      "sha256": "9da8db375737b34e42479d3582aaed8032a9cee4fc183c532e96a99de389f53a",
-      "bytes": 63930
+      "file": "09-Crystal Globes/07-15-Snow-Express.webp",
+      "key": "burrow/adventure-gifts/v1/325-f94e30630b4c2316.webp",
+      "sha256": "f94e30630b4c23162da43c4c2a16460a24381641ac994d7b0647831ee396e70d",
+      "bytes": 24738,
+      "dialogueId": "RU-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_326",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G22",
-      "name": "Sidecar Model",
-      "category": "Vehicle Models",
+      "name": "Cookie House",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 326,
-      "file": "Vehicle Models/Sidecar Model.webp",
-      "key": "burrow/adventure-gifts/v1/326-acaf8b2dbce38013.webp",
-      "sha256": "acaf8b2dbce38013ea5c8f5058854a31b7feffcaa6ca1221b2feebf4434aa680",
-      "bytes": 35520
+      "file": "09-Crystal Globes/07-04-Cookie-House.webp",
+      "key": "burrow/adventure-gifts/v1/326-a8feea22803b038e.webp",
+      "sha256": "a8feea22803b038e37c1e41d4f2da885dc7fdac8532bfe2708c048e618005b13",
+      "bytes": 28396,
+      "dialogueId": "RU-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_327",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G23",
-      "name": "Snowmobile Model",
-      "category": "Vehicle Models",
+      "name": "Lantern",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 327,
-      "file": "Vehicle Models/Snowmobile Model.webp",
-      "key": "burrow/adventure-gifts/v1/327-cf8b006f3b081aab.webp",
-      "sha256": "cf8b006f3b081aabf951b02910af1cf986bcb729993cfed827659117e26f8c99",
-      "bytes": 29940
+      "file": "09-Crystal Globes/07-26-Lantern.webp",
+      "key": "burrow/adventure-gifts/v1/327-8a09522f89241f8f.webp",
+      "sha256": "8a09522f89241f8f354f9d9ad98bda420951b28801d4da60d8a6928ec7bf2739",
+      "bytes": 28902,
+      "dialogueId": "RU-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_328",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G24",
-      "name": "Excavator Model",
-      "category": "Vehicle Models",
+      "name": "Chalet",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 328,
-      "file": "Vehicle Models/Excavator Model.webp",
-      "key": "burrow/adventure-gifts/v1/328-2cc3bb1445a617d9.webp",
-      "sha256": "2cc3bb1445a617d956a4278da353819649d2ca5cc8e8f9ec539304ef6eec872d",
-      "bytes": 34470
+      "file": "09-Crystal Globes/07-20-Chalet.webp",
+      "key": "burrow/adventure-gifts/v1/328-ce03e7a82223e38d.webp",
+      "sha256": "ce03e7a82223e38d8d9df256758960abddcbd311559b37e87e5bdd7a6698382d",
+      "bytes": 28704,
+      "dialogueId": "RU-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_329",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G25",
-      "name": "Yacht Model",
-      "category": "Vehicle Models",
+      "name": "Skates",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 329,
-      "file": "Vehicle Models/Yacht Model.webp",
-      "key": "burrow/adventure-gifts/v1/329-066eb1d09170bc16.webp",
-      "sha256": "066eb1d09170bc16dad23abcd7865d4e5d5044627fe9f154983e0ecd9f06c45a",
-      "bytes": 31902
+      "file": "09-Crystal Globes/07-07-Skates.webp",
+      "key": "burrow/adventure-gifts/v1/329-910bb13dbfd1ba7a.webp",
+      "sha256": "910bb13dbfd1ba7a6708ea29e5a90e45c82f03046a2b9dad2654e251852b01dd",
+      "bytes": 24240,
+      "dialogueId": "RU-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_330",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G26",
-      "name": "Steamboat Model",
-      "category": "Vehicle Models",
+      "name": "Chapel",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 330,
-      "file": "Vehicle Models/Steamboat Model.webp",
-      "key": "burrow/adventure-gifts/v1/330-20c936baa82ef861.webp",
-      "sha256": "20c936baa82ef861543bdc7f06e8f69816427cf4c3a679f0f4ed61f68401e2b8",
-      "bytes": 29854
+      "file": "09-Crystal Globes/07-09-Chapel.webp",
+      "key": "burrow/adventure-gifts/v1/330-746c1f4d0579029c.webp",
+      "sha256": "746c1f4d0579029cce197f4584bda16888409cef352a4fc6a4d8cb6138b04f77",
+      "bytes": 28784,
+      "dialogueId": "RU-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_331",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G27",
-      "name": "Viking Ship",
-      "category": "Vehicle Models",
+      "name": "Snow Barn",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 331,
-      "file": "Vehicle Models/Viking Ship.webp",
-      "key": "burrow/adventure-gifts/v1/331-fa8ad6119985e9e7.webp",
-      "sha256": "fa8ad6119985e9e7be57fa8e4c6a65c9a3c2a9641af03034a78b93d0c415d7ad",
-      "bytes": 42902
+      "file": "09-Crystal Globes/07-05-Snow-Barn.webp",
+      "key": "burrow/adventure-gifts/v1/331-c8149540a923b87a.webp",
+      "sha256": "c8149540a923b87ae2a46552513f26e5e6e0f6bbb91f59e75a31fbecd6837331",
+      "bytes": 27270,
+      "dialogueId": "RU-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_332",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G28",
-      "name": "Hovercraft Model",
-      "category": "Vehicle Models",
+      "name": "Candy Canes",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 332,
-      "file": "Vehicle Models/Hovercraft Model.webp",
-      "key": "burrow/adventure-gifts/v1/332-88dc8002aa16757c.webp",
-      "sha256": "88dc8002aa16757c7527de80747161073002d29f333d8c392510a272e034d183",
-      "bytes": 29526
+      "file": "09-Crystal Globes/07-06-Candy-Canes.webp",
+      "key": "burrow/adventure-gifts/v1/332-93d0f05d60163073.webp",
+      "sha256": "93d0f05d6016307358a2e5120b4b73d7e6d3efe6522e739d9d6aa0471764e932",
+      "bytes": 27376,
+      "dialogueId": "RU-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_333",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G29",
-      "name": "Biplane Model",
-      "category": "Vehicle Models",
+      "name": "Tree Trip",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 333,
-      "file": "Vehicle Models/Biplane Model.webp",
-      "key": "burrow/adventure-gifts/v1/333-6e8a3d6867ec3fab.webp",
-      "sha256": "6e8a3d6867ec3fab90f848efc4a59b322c492cccab92fc7507757e6187f6d82b",
-      "bytes": 47162
+      "file": "09-Crystal Globes/07-14-Tree-Trip.webp",
+      "key": "burrow/adventure-gifts/v1/333-452794d42b2c27ae.webp",
+      "sha256": "452794d42b2c27ae6035760fc5d72cefd90ecdd8b611b42caab777afc1ce9ef3",
+      "bytes": 26668,
+      "dialogueId": "RU-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_334",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G30",
-      "name": "Jet Model",
-      "category": "Vehicle Models",
+      "name": "Nutcracker",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 334,
-      "file": "Vehicle Models/Jet Model.webp",
-      "key": "burrow/adventure-gifts/v1/334-e9f799345444268d.webp",
-      "sha256": "e9f799345444268d3fd5b42189f4f15561176ea6be7eb90e3907ff10f9e3b0ae",
-      "bytes": 31166
+      "file": "09-Crystal Globes/07-31-Nutcracker.webp",
+      "key": "burrow/adventure-gifts/v1/334-52e84867469bc6bd.webp",
+      "sha256": "52e84867469bc6bdedaa72f9c27705b4735fa02804209aa470f78694c2458ab2",
+      "bytes": 25880,
+      "dialogueId": "RU-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_335",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G31",
-      "name": "Airship Model",
-      "category": "Vehicle Models",
+      "name": "Snow Mittens",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 335,
-      "file": "Vehicle Models/Airship Model.webp",
-      "key": "burrow/adventure-gifts/v1/335-d7eeb429aa52d9dc.webp",
-      "sha256": "d7eeb429aa52d9dc07deab9ef4e0f5bd5c66751a9d8ac358edd2e030e836fd29",
-      "bytes": 32384
+      "file": "09-Crystal Globes/07-29-Snow-Mittens.webp",
+      "key": "burrow/adventure-gifts/v1/335-d59fb660f250b0b3.webp",
+      "sha256": "d59fb660f250b0b3a891e11660bfda62504e3db90d0c8aba5ae46464fd6b914c",
+      "bytes": 29526,
+      "dialogueId": "RU-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_336",
       "friendId": "adventure_friend_ru",
       "giftId": "RU-G32",
-      "name": "Shuttle Model",
-      "category": "Vehicle Models",
+      "name": "Jingle Bell",
+      "category": "Crystal Globes",
       "categoryCode": "C10",
       "sourceId": 336,
-      "file": "Vehicle Models/Shuttle Model.webp",
-      "key": "burrow/adventure-gifts/v1/336-a04584c9ebef4780.webp",
-      "sha256": "a04584c9ebef4780617c4814804ac7db38f9708cbbc682d360a60adbe026029a",
-      "bytes": 27832
+      "file": "09-Crystal Globes/07-32-Jingle-Bell.webp",
+      "key": "burrow/adventure-gifts/v1/336-cb48a9b452d5a152.webp",
+      "sha256": "cb48a9b452d5a1528cae88f1502f60ece20e4ee7af745263b8087c54eeda3b52",
+      "bytes": 25126,
+      "dialogueId": "RU-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        238,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "神秘魔法师"
 }

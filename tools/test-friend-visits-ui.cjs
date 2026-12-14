@@ -65,7 +65,8 @@ test('only the visitor welcome centres badge/title/body/action; dialogue stays l
  assert.equal(talk.props.style({pressed:false})[0].backgroundColor,'#6B3B24');
  const header=tree.find(n=>n.props?.accessibilityRole==='header');assert.equal(copy(header),'Guest Room');
  assert.equal(Object.assign({},...header.props.style).fontSize,24);
- const background=tree.find(n=>n.type==='Image');assert.equal(background.props.contentFit,'cover');assert.equal(background.props.style[1].transform[0].translateY,-926*.12);
+ const background=tree.find(n=>n.type==='Image');assert.equal(background.props.contentFit,'cover');assert.equal(background.props.contentPosition,'top');
+ assert.equal(background.props.source,1);assert.equal(background.props.style?.transform,undefined);assert.equal(background.props.transition,0);
  h.press('Talk to');tree=nodes(h.render());assert.equal(tree.find(n=>n.type==='EncounterLayout').props.visitMode,'dialogue');
  assert.doesNotMatch(copy(h.render()),/Mr Mole/);
  const block=tree.find(n=>n.props?.testID==='friend-dialogue-block');assert.equal(Object.assign({},...block.props.style).width,300);assert.equal(Object.assign({},...block.props.style).alignSelf,'center');
@@ -110,12 +111,12 @@ test('a retained hidden visit dismisses any unreleased presentation without wait
  h.focus(false);assert.ok(h.commands.includes('dismiss-reward'));assert.equal(h.commands.includes('reward'),false);
  h.h.unmount();
 });
-test('no local/global saving spinner; shared Adventure layout owns the same 15% overlap',()=>{
+test('no local/global saving spinner; shared Adventure layout owns the same unobstructed baseline',()=>{
  const h=harness();h.render();assert.ok(!nodes(h.render(true)).some(n=>n.type==='Spinner'));
  const layout=nodes(h.render()).find(n=>n.type==='EncounterLayout');assert.equal(layout.props.friendName,'Mr Mole');
  const source=fs.readFileSync('apps/mobile/src/components/burrow/couple-friend-visit-card.tsx','utf8');
  assert.ok(!source.includes('runBurrowAction'));assert.ok(!source.includes('ActivityIndicator'));
- const geometry=load('apps/mobile/src/lib/adventure-encounter-layout.ts');assert.equal(geometry.FRIEND_OVERLAP,.15);
+ const geometry=load('apps/mobile/src/lib/adventure-encounter-layout.ts');assert.equal(geometry.FRIEND_MIN_GAP,10);
 });
 test('duplicate outgoing native taps never skip an unread line or pop two navigation screens',()=>{
  const h=harness();h.render();h.press('Talk to');

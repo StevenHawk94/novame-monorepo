@@ -169,11 +169,13 @@ function People({round,pending,animate,hideOwnLabel}:{round:PressRound;pending?:
  const opacity=curve(progress,1850,t=>easePress(0,120,t)*(1-easePress(1250,1700,t)));
  const jump=curve(progress,1850,t=>14*m.font*pressHop(t));
  return <>{[profile,partner].map((person,i)=>{const vote=i?round.partner:round.mine??pending,cx=i?245:115;
+ // A local vote doesn't reveal whether the other player has already voted.
+ const concealed=i===1&&round.mine===null;
  return <View key={i}>
-  <Slot x={cx-36} y={65} w={72} h={62}><Animated.View style={{alignItems:'center',transform:[{translateX:effect&&kind==='positive'?Animated.multiply(move,i?-1:1):0},{translateY:effect&&kind==='negative'?jump:0}]}}><View><UserAvatar userId={person?.id} name={person?.display_name} avatarUrl={person?.avatar_url} isDefaultAvatar={person?.is_default_avatar} size={52*m.font}/><View style={[styles.badge,{width:23*m.font,height:23*m.font,right:-5*m.x,bottom:-3*m.y}]}><ChoiceMark vote={vote} size={16*m.font}/></View></View>
+  <Slot x={cx-36} y={65} w={72} h={62}><Animated.View style={{alignItems:'center',transform:[{translateX:effect&&kind==='positive'?Animated.multiply(move,i?-1:1):0},{translateY:effect&&kind==='negative'?jump:0}]}}><View><UserAvatar userId={person?.id} name={person?.display_name} avatarUrl={person?.avatar_url} isDefaultAvatar={person?.is_default_avatar} size={52*m.font}/>{!concealed&&<View style={[styles.badge,{width:23*m.font,height:23*m.font,right:-5*m.x,bottom:-3*m.y}]}><ChoiceMark vote={vote} size={16*m.font}/></View>}</View>
    {effect&&kind==='negative'&&<Animated.View pointerEvents="none" style={{position:'absolute',top:13*m.font,opacity,transform:[{translateY:curve(progress,1850,t=>-15*m.y*(1-springPress(t/1000,12,18)))}]}}><Reaction kind="negative"/></Animated.View>}
   </Animated.View></Slot>
-  {!(i===0&&hideOwnLabel)&&<Slot x={cx-65} y={129} w={130} h={30}><PressCopy size={16} color={vote===null||vote===undefined?'#80715e':vote?green:pass} lines={1}>{vote===null||vote===undefined?'Not Played Yet':vote?'Pressed':'Passed'}</PressCopy></Slot>}
+  {!concealed&&!(i===0&&hideOwnLabel)&&<Slot x={cx-65} y={129} w={130} h={30}><PressCopy size={16} color={vote===null||vote===undefined?'#80715e':vote?green:pass} lines={1}>{vote===null||vote===undefined?'Not Played Yet':vote?'Pressed':'Passed'}</PressCopy></Slot>}
   {effect&&kind==='confused'&&<Slot x={i?271:41} y={42} w={48} h={54}><Animated.View style={{alignItems:'center',opacity,transform:[{scale:curve(progress,1850,t=>Math.max(.001,springPress(t/1000,11,16)))}]}}><Reaction kind="confused" left={i===0}/></Animated.View></Slot>}
  </View>;
  })}{effect&&kind==='positive'&&<Slot x={160} y={65} w={40} h={40}><Animated.View style={{alignItems:'center',opacity:Animated.multiply(opacity,curve(progress,1850,t=>easePress(pressImpactMs,440,t))),transform:[
@@ -232,7 +234,7 @@ export function PressStatus({round,pending,nudge,footer,animate=true,hideOwnLabe
    </View>
   </View>
   <Slot x={28} y={660} w={304} h={115}>{footer}</Slot>
- </>:<><Slot x={17} y={205} w={326} h={42}><PressCopy size={20} lines={1}>Will you press the button?</PressCopy></Slot><PressQuestion round={round}/><Plunger disabled depth={depth} onPress={()=>{}} nudge={nudge}/></>}
+ </>:<><Slot x={17} y={205} w={326} h={42}><PressCopy size={20} lines={1}>Will you press the button?</PressCopy></Slot><PressQuestion round={round}/><Plunger disabled depth={depth} onPress={()=>{}} nudge={round.mine===null?null:nudge}/></>}
  </>;
 }
 export const pressPresentationStyles=StyleSheet.create({card:{borderWidth:3,borderColor:ink,borderRadius:23,backgroundColor:card,padding:14},row:{flexDirection:'row',justifyContent:'space-between',alignItems:'center',gap:12}});

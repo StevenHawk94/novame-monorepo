@@ -22,14 +22,47 @@ function localized(){
  return {h,render:extra=>nodes(h.render(()=>api.LocalizedToy({asset,photo:{id:'local',ownerId:'qa',toyId:'qa'},size:300,
   artStyle:{position:'absolute',left:50,top:0,width:200,height:300},heartMode:'daily',onInteract(){},...extra}))).find(n=>n.type==='Native')};
 }
-function nativeSurface(){return load('apps/mobile/src/components/burrow/interactive-doll.tsx',{
- react:{useMemo:fn=>fn()},'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',StyleSheet:{create:x=>x,flatten:x=>x}},
+function nativeSurface(react={}){return load('apps/mobile/src/components/burrow/interactive-doll.tsx',{
+ '@/lib/session-lifecycle':{sessionEpoch:()=>5},'@/lib/use-room-photo-uri':{useRoomPhotoUri:p=>p.uri},
+ react:{useMemo:fn=>fn(),...react},'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',StyleSheet:{create:x=>x,flatten:x=>x}},
  'react-native-reanimated':{__esModule:true,default:{View:'AnimatedView'},useAnimatedStyle:read=>({read})},
  'react-native-gesture-handler':{GestureDetector:'Gesture'},'./burrow-image':{Image:'Image'},
  '@/lib/burrow-doll-face':{dollFaceRect:()=>({}),dollFaceBounds:a=>a.photoBounds},
  '@/lib/squishy-toy-motion':motion,'@/lib/use-squishy-toy':{useSquishyToy:()=>({})},
  './squishy-toy-controls':{SquishyToyControls:'Controls'},
+ './plushie-face-mask':{PlushieFaceMask:'Face'},
  });}
+test('only live room toys keep the last displayed face while a replacement decodes',()=>{
+ const src=fs.readFileSync('apps/mobile/app/(main)/room-interaction.tsx','utf8');
+ for(const name of ['LocalizedToy','InteractiveDoll'])assert.match(src,new RegExp('<'+name+' [^>]*\\broom\\b'));
+ const {h,render}=localized(),{NativeDollSurface,InteractiveDoll}=nativeSurface();
+ const base={asset,photo:{id:'qa'},style:{width:300,height:300},artStyle:{width:200,height:300}};
+ for(const room of [true,undefined]){
+  const legacy=nodes(InteractiveDoll({...base,room})).find(n=>n.type===NativeDollSurface);
+  for(const surface of [legacy,render({room})]){
+   assert.equal(NativeDollSurface(surface.props).type?.name==='RoomDollArt',!!room);
+  }
+ }
+ h.unmount();
+});
+test('switching room artwork keeps a whole costume and face until decode and ignores superseded callbacks',()=>{
+ const h=hooks(),{NativeDollSurface}=nativeSurface(h.react);
+ const wrapper=(uri,ownerId='self')=>NativeDollSurface({asset,artStyle:{width:300},room:true,photo:{uri,toyId:'toy',ownerId}});
+ assert.notEqual(wrapper('a').key,wrapper('a','other').key);
+ const render=(uri,costume=asset)=>{const art=wrapper(uri);return nodes(h.render(()=>art.type({...art.props,asset:costume}))).filter(n=>n.type==='Face'&&!n.props.edgeOnly);};
+ const faces=uri=>render(uri).map(n=>n.props.sourceUri);
+ render('A')[0].props.onPhotoLoad();
+ assert.deepEqual(faces('A'),['A']);
+ const late=render('B')[1].props.onPhotoLoad;
+ assert.deepEqual(faces('C'),['A','C']);late();
+ assert.deepEqual(faces('C'),['A','C']);
+ render('C')[1].props.onPhotoLoad();
+ assert.deepEqual(faces('C'),['C']);
+ const tinted={...asset,source:9};
+ render('C',tinted);
+ assert.equal(render('D',tinted)[0].props.asset,tinted,'a later swap keeps the latest skin on the outgoing toy');
+ h.unmount();
+});
 test('cold ordinary Plushie anchors fallback while photo/canvas is pending; first pull cannot translate the body',()=>{
  const {h,render}=localized(),fallback=render();assert.equal(fallback.props.anchorPulls,true);
  const pad=fallback.props.padding,scale=200/512,state=motion.createToyMotion({baseX:pad+255,baseY:pad+740,headWidth:190,scale,bounds:[pad+60,pad+20,pad+450,pad+740]});

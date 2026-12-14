@@ -1,6 +1,10 @@
 # Mirror the root release policy. EAS_NO_VCS builds explicitly use the repository
 # root via EAS_PROJECT_ROOT; keep this copy safe for other CLI/VCS modes too.
 
+# R2-only adventure collectibles
+/assets/burrow-webp/Gift Collection Webp/
+/apps/mobile/assets/burrow-webp/Gift Collection Webp/
+
 # Dependencies and VCS metadata
 node_modules/
 .pnpm-store/

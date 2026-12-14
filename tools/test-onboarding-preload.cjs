@@ -465,7 +465,7 @@ function screenHarness(h, options = {}) {
     '../../src/lib/ad-measurement': { logOnboardingCompleted() {}, logRegistration() {} },
     '../../src/components/privacy/meta-privacy-provider': { useMetaPrivacy: () => ({ ensureConsentBeforeHome: async () => {} }) },
     '../../src/lib/auth': { async ensureSession() { sessions++; return true; }, },
-    '../../src/lib/supabase': { supabase: { auth: { getSession: async () => ({ data: { session: { user: { id: 'owner' } } } }) } } },
+    '../../src/lib/supabase': { supabase: { auth: { getSession: async () => ({ data: { session: { user: { id: 'owner', is_anonymous: !options.bound } } } }) } } },
     '../../src/lib/account-api': { updateDisplayName: async () => {} },
     '../../src/lib/avatar-upload-queue': { queueProfileAvatar: async uri => uri, syncProfileAvatar: async () => true },
     '../../src/lib/avatar': { DEFAULT_AVATAR_OPTIONS: [{ id: 'default-1', source: 1 }] },
@@ -484,7 +484,7 @@ function screenHarness(h, options = {}) {
       onPurchaseError(fn) { failed = fn; return () => {}; },
       async initIAP() {},
       async purchaseSubscription() { purchases++; return options.purchaseOutcome ?? { kind: 'cancelled' }; },
-      restoreSubscriptions: async () => ({ restored: false }),
+      restoreSubscriptions: async () => ({ restored: !!options.restored, tier: 'plus' }),
     },
     '../../src/lib/notification-settings': {},
     '../../src/hooks/use-store-subscription-pricing': {
@@ -917,6 +917,20 @@ test('verified purchase uses latest entered name and proceeds to optional accoun
   assert.equal(f.routes.at(-1),'/(auth)/signing-in');
   assert.ok(f.names.includes('Sam'));
   f.controller.unmount();
+});
+for(const restored of [false,true])test('already linked onboarding skips Connect and its safety prompt on '+(restored?'restore':'purchase'),async()=>{
+ const f=screenHarness(harness(),{bound:true,restored,purchaseOutcome:{kind:'completed'}});
+ if(restored)f.props().restore();
+ else{
+  f.props().purchase();await flush();f.completed();
+  assert.equal(f.controller.render().type,'Welcome');
+  f.props().onDone();
+ }
+ await flush();await flush();
+ assert.equal(f.alerts.length,0);
+ assert.equal(f.completions.length,1);
+ assert.equal(f.routes.at(-1),'/(auth)/signing-in');
+ f.controller.unmount();
 });
 test('paid Connect is immediately interactive; linking same guest finishes setup after connection, not before',async()=>{
  const f=screenHarness(harness(),{purchaseOutcome:{kind:'completed'}});

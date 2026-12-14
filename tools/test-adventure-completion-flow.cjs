@@ -51,7 +51,10 @@ test('treasure and friends keep their opaque background but normal completion ha
       const tree=x.render(),transition=tree.find(n=>n.type==='Transition');
       const children=nodes(transition.props.children);
       assert.equal(tree.filter(n=>n.type==='Image').length,1,'no background shared outside the page');
-      assert.equal(children.find(n=>n.type==='Image').props.source,source);
+      const background=children.find(n=>n.type==='Image').props;
+      assert.equal(background.source,source);
+      assert.equal(background.contentFit,'cover');
+      assert.equal(background.contentPosition,source==='friends-bg'?'top':'center');
       assert.equal(children.some(n=>n.type==='Back'),false);
       assert.ok(children.some(n=>n.type==='View'&&JSON.stringify(n.props.style).includes('backgroundColor')));
     }

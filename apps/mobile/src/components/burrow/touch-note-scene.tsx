@@ -142,8 +142,8 @@ function Stage({scope,mood}:{scope:string;mood:number}){
  }
  const size=Math.min(w*.94,h*.385,430),heart=Math.min(w*.26,h*.142,152),top=Math.max(h*.04,safe.top),bottom=Math.max(h*.065,safe.bottom+8);
  const total=n.meta?.plus?1000:60,left=Math.ceil(Math.max(0,budget-elapsed)/1000);
- const pending=n.queue.some(x=>x.id===job),failed=n.failed.some(x=>x.id===job);
- const title=paused&&beats.current.length?'Tap heart to send':running?'Recording touches':'Tap your plushie to start';
+ const failed=n.failed.some(x=>x.id===job);
+ const title=paused&&beats.current.length?'Tap heart to send':running?'Recording touches':'Tap to start';
  return <View style={{flex:1,backgroundColor:moods[mood].colors[2]}}>
   <MoodSky mood={mood}/>
   <View style={StyleSheet.absoluteFill} pointerEvents={job?'none':'auto'}>
@@ -162,9 +162,9 @@ function Stage({scope,mood}:{scope:string;mood:number}){
     {particles.map(p=><Flying key={p.i} p={p} mood={mood} w={w} gap={h*.21+size*.58-heart*.45}/>)}
    </View>
    <View style={{position:'absolute',left:w*.05,right:w*.05,top,flexDirection:'row',alignItems:'center'}}>
-    <Pressable accessibilityLabel="Back" style={{width:58,height:44,justifyContent:'center'}} onPress={()=>router.back()}><Feather name="chevron-left" color="#fff" size={30}/></Pressable>
+    <Pressable accessibilityLabel="Back" style={s.headerSide} onPress={()=>router.back()}><Feather name="chevron-left" color="#fff" size={30}/></Pressable>
     <Text numberOfLines={1} adjustsFontSizeToFit style={[s.white,{flex:1,fontSize:19}]}>{title}</Text>
-    <Pressable style={[s.clock,running&&{backgroundColor:'#ffe2ee'}]} hitSlop={6} accessibilityLabel={running?'Pause':'Remaining sending time'} onPress={()=>running?pause():setPanel(!panel)}>
+    <Pressable style={[s.headerSide,running?s.pause:s.clock]} hitSlop={6} accessibilityLabel={running?'Pause':'Remaining sending time'} onPress={()=>running?pause():setPanel(!panel)}>
      {running?<Text style={{color:'#55213b',fontWeight:'800'}}>Pause</Text>:<Feather name="clock" color="white" size={24}/>}
     </Pressable>
    </View>
@@ -179,8 +179,8 @@ function Stage({scope,mood}:{scope:string;mood:number}){
   </View>
   {done&&<View style={[StyleSheet.absoluteFill,s.center,{backgroundColor:'#160b2099'}]}>
    <View style={[s.panel,{width:'82%',maxWidth:340,padding:24,paddingTop:30,borderRadius:24,borderColor:'#976788',gap:16,alignItems:'center'}]}>
-    <Text style={[s.white,{fontSize:23}]}>{failed?'Touch Note Not Sent':pending?'Touch Note Saved':'Touch Note Sent.'}</Text>
-    <Text style={[s.white,{fontWeight:'500',lineHeight:22}]}>{failed?'Open Touch Note to try again.':pending?'It’ll send when you’re connected.':'Your partner can now feel your touches whenever they play your note.'}</Text>
+    <Text style={[s.white,{fontSize:23}]}>{failed?'Touch Note Not Sent':'Touch Note Sent'}</Text>
+    <Text style={[s.white,{fontWeight:'500',lineHeight:22}]}>{failed?'Open Touch Note to try again.':'Your partner can feel your touch on their device.'}</Text>
     <Pressable style={s.button} onPress={()=>router.back()}><Text style={s.dark}>Done</Text></Pressable>
    </View>
   </View>}
@@ -191,7 +191,10 @@ const s=StyleSheet.create({
  dark:{fontSize:17,color:'#5b3038',fontWeight:'800'},
  center:{flex:1,alignItems:'center',justifyContent:'center',backgroundColor:'#321931',gap:20},
  button:{backgroundColor:'#fff2dc',alignItems:'center',justifyContent:'center',height:54,borderRadius:18,width:195},
- clock:{alignItems:'center',justifyContent:'center',width:58,height:38,borderRadius:22},
+ headerSide:{width:58,height:44,justifyContent:'center',alignItems:'flex-start'},
+ // Both icon centers sit 15 points from the outer edge (30pt back, 24pt clock).
+ clock:{alignItems:'flex-end',paddingRight:3},
+ pause:{alignItems:'center',height:38,borderRadius:22,backgroundColor:'#ffe2ee'},
  panel:{position:'absolute',width:215,borderRadius:20,backgroundColor:'#3e2244',padding:17,borderColor:'#ffffff30',borderWidth:1}
 });
 

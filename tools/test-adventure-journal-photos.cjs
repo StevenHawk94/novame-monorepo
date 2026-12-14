@@ -34,8 +34,9 @@ for (const adventure of [false, true]) test((adventure?'Adventure':'Update mood'
 
 for (const attach of [false,true]) test('guided journal keeps its mood and saves once '+(attach?'with the final photo':'without a photo'),async()=>{
   const sources=[],kept=[],released=[];const copying=deferred(),preparing=deferred();
-  const h=hooks(),choices=[],jobs=[],qs=['activity','food','person','feeling'].map(kind=>({kind,title:kind,groups:[{title:kind,choices:[]}]}));
+  const h=hooks(),choices=[],jobs=[],warmed=[],qs=['activity','food','person','other','feeling'].map(kind=>({kind,title:kind,groups:[{title:kind,choices:[{itemId:kind}]}]}));
   const Screen=load('apps/mobile/app/(main)/reflect-guided.tsx',{
+    '@/components/ui/tap-day-icon':{warmTapDayIcons:ids=>{warmed.push([...ids]);return new Promise(()=>{});}},
     react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Text:'Text',TextInput:'Input',Pressable:'Press',View:'View',ScrollView:'Scroll',FlatList:'List',Platform:{OS:'ios'},StyleSheet:{create:s=>s},Keyboard:{dismiss(){}}},
     '@/components/ui/android-compact-typography':{AndroidCompactText:'Text',AndroidCompactTextInput:'Input'},
     '@/components/ui/keyboard-dismiss-view':{KeyboardDismissView:'DismissView'},
@@ -62,8 +63,8 @@ for (const attach of [false,true]) test('guided journal keeps its mood and saves
     '@/components/burrow/adventure-stage-transition':{AdventureStageTransition:'Transition'},'@/components/burrow/adventure-reveal':{AdventureReveal:'Reveal'},
   }).default;
   const render=()=>nodes(h.render(Screen));
-  let tree=render();tree.find(n=>n.type==='Picker').props.onSave(palettes.emotionFor('Lazy'));
-  tree=render();assert.deepEqual([...tree.find(n=>n.type==='List').props.data].map(g=>g.title),['activity','food','person']);
+  let tree=render();assert.deepEqual(warmed,[['activity','food','person']]);tree.find(n=>n.type==='Picker').props.onSave(palettes.emotionFor('Lazy'));
+  tree=render();assert.deepEqual([...tree.find(n=>n.type==='List').props.data].map(g=>g.title),['activity','food','person','other']);
   tree.find(n=>n.type==='Submit').props.onPress();tree=render();
   tree.find(n=>n.type==='Back').props.onBack();tree=render();assert.ok(tree.some(n=>n.props.style?.backgroundColor==='#5e2c1c'));
   assert.equal(tree.some(n=>n.type==='Gradient'),false);

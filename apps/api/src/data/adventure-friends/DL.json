@@ -1,7 +1,7 @@
 {
   "code": "DL",
   "id": "adventure_friend_dl",
-  "name": "Dillon",
+  "name": "Mr Armadillo",
   "gender": "he",
   "species": "Armadillo",
   "partner": "Ash (she)",
@@ -20,37 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "An armadillo rolls out from behind a rock, uncurls slowly, and watches you.",
+      "scene": "Mr Armadillo cups a tiny wooden animal in his palms.",
       "lines": [
-        "...Hi.",
-        "I'm Dillon. I'm just... out for a walk. Slowly. You don't have to talk if you don't want to."
+        "I’m Mr Armadillo. Woodcarver.",
+        "You can watch. Just... don’t tell me what you think it is yet."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Hi, Dillon. No rush.",
+          "label": "So it’s not a duck?",
           "reaction": [
-            "Thanks. Most people rush. You don't. That's... nice. I'll stay for a bit. Maybe."
+            "It is now."
           ]
         },
         {
           "id": "b",
-          "label": "Nice shell.",
+          "label": "I’ll wait.",
           "reaction": [
-            "Thanks. It's been through a lot. It's thick for a reason.",
-            "But it's also kind of comfortable. Don't tell anyone I said that."
+            "Good. Half the fun’s in the guessing."
           ]
         },
         {
           "id": "c",
-          "label": "Wait quietly.",
+          "label": "Cover your eyes.",
           "reaction": [
-            "...Okay. That's a good start. Most folks fill the silence. You didn't. That tells me something.",
-            "Not sure what yet. But something good."
+            "You can peek. I covered the embarrassing bit."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_161"
     },
     {
       "id": "DL-02",
@@ -61,35 +61,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I keep a list of things I trust. It's short.",
-        "The sun. A good rock. My shell. A very specific kind of berry."
+        "Finished the duck. A friend of mine offered to pay for it. In soup."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What's the berry?",
+          "label": "What kind?",
           "reaction": [
-            "Blue-ish. Slightly tart. It never lies about its flavor. That's all I ask of a berry.",
-            "Or anyone, really."
+            "Tomato. With the little grilled cheese triangles. Fair price."
           ]
         },
         {
           "id": "b",
-          "label": "Is the list getting longer?",
+          "label": "You took the deal?",
           "reaction": [
-            "Slowly. Maybe. There's one new item I'm not ready to talk about. It's... a person."
+            "Two bowls. My friend stayed for the second."
           ]
         },
         {
           "id": "c",
-          "label": "Short lists are fine.",
+          "label": "Quack approvingly.",
           "reaction": [
-            "Thank you. Everyone says I should trust more.",
-            "I say I trust exactly as much as I should. It's just a carefully chosen amount."
+            "...That’s exactly how my friend got the price down."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_162"
     },
     {
       "id": "DL-03",
@@ -100,37 +99,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Someone's been leaving tea outside my burrow. Every morning for a month.",
-        "Her name's Ash. I don't know what to do with that kindness. I'm... not used to it."
+        "My friend says my animals look like they know a secret. I sanded the smile off a fox to see."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What do you do with the tea?",
+          "label": "Did it work?",
           "reaction": [
-            "Drink it. Obviously. It's very good tea. I haven't said thank you yet.",
-            "I'm working on it. It's a surprisingly big step."
+            "Looks even smugger."
           ]
         },
         {
           "id": "b",
-          "label": "That's really sweet.",
+          "label": "What’s the secret?",
           "reaction": [
-            "Yeah. It is. It's also a little scary.",
-            "Sweet things can feel suspicious when you've been surprised before.",
-            "But I'm trying to let it be sweet."
+            "Probably what I charge for ducks."
           ]
         },
         {
           "id": "c",
-          "label": "Maybe say thank you?",
+          "label": "Smile like the fox.",
           "reaction": [
-            "...Yeah. Maybe. I wrote it on a note. I haven't left it yet.",
-            "It's in my shell. Next to my other emergency notes."
+            "Hold that. Found the problem."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_163"
     },
     {
       "id": "DL-04",
@@ -141,37 +137,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I left a note for Ash. It said 'thanks.' Just that.",
-        "She left one back. It said 'you're welcome. No pressure.' I read it eleven times."
+        "I tried shaping a clay rabbit with my eyes shut.",
+        "Just feeling the shape. Got the ears mixed up."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "No pressure is a good phrase.",
+          "label": "Left and right?",
           "reaction": [
-            "It's the best phrase. Most people say 'no pressure' and then apply pressure.",
-            "Ash actually means it. I can tell. The tea kept coming. No questions."
+            "Up and down. One leans a bit."
           ]
         },
         {
           "id": "b",
-          "label": "Eleven times?",
+          "label": "That sounds hard.",
           "reaction": [
-            "I counted. It's a lot.",
-            "But it's the first note in a long time that didn't make me nervous.",
-            "It made me... warm. A weird feeling."
+            "Easier than drawing one. My nose did most of the measuring."
           ]
         },
         {
           "id": "c",
-          "label": "Ash sounds kind.",
+          "label": "Can I see?",
           "reaction": [
-            "Kind, steady, quiet. A little like a good rock. I mean that as a huge compliment.",
-            "Rocks are my favorite thing."
+            "Here. Soft clay. Mind the ear."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_164"
     },
     {
       "id": "DL-05",
@@ -182,37 +176,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Can I ask you something? It's a weird one.",
-        "How do you know someone's safe? Not 'nice.' Safe.",
-        "I've been wrong before. I'd like a better method."
+        "I made my friend a wooden rabbit based on the clay one. Same tilted ear.",
+        "They asked for another one. Just like it."
       ],
+      "question": "Should I fix the ear?",
       "choices": [
         {
           "id": "a",
-          "label": "Their words match their actions.",
+          "label": "Leave it tilted.",
           "reaction": [
-            "Words match actions. That's... practical. Not romantic, but real. I like that. I'll watch for it.",
-            "Quietly."
+            "Good. I liked it, too. I’ll copy the mistake."
           ]
         },
         {
           "id": "b",
-          "label": "Go slow and notice how they treat you when it's inconvenient.",
+          "label": "Ask your friend.",
           "reaction": [
-            "When it's inconvenient. Yes. That's the test. Anyone's kind when it's easy.",
-            "I'll keep an eye out. Thank you."
+            "I did. “Which ear?” ...I need a minute."
           ]
         },
         {
           "id": "c",
-          "label": "Honestly, you just have to take small risks.",
+          "label": "Tilt your head.",
           "reaction": [
-            "Small risks. Hm. Like leaving a note. I did that. So I'm technically a risk-taker.",
-            "That's a bold sentence for an armadillo."
+            "Huh. Straight from there. You know the angle."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_165"
     },
     {
       "id": "DL-06",
@@ -223,36 +215,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Ash came by today. We sat on a log and said nothing.",
-        "It was the longest silence I've had with another person in years. I didn't curl up once."
+        "My friend brought both wooden rabbits back. Asked for a tiny bench so the rabbits can sit together. Ears touching."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's big.",
+          "label": "A date?",
           "reaction": [
-            "It felt big. Like a door that didn't need to be opened, but was left unlatched.",
-            "I didn't feel the urge to leave. That's rare."
+            "For the rabbits. I think."
           ]
         },
         {
           "id": "b",
-          "label": "Did it feel safe?",
+          "label": "How big a bench?",
           "reaction": [
-            "...It did. It felt like sitting next to a warm rock.",
-            "A rock that happens to care. I don't have a better comparison. Sorry."
+            "Two thumbs wide. Then I measured the bench my friend and I sit on. Just in case."
           ]
         },
         {
           "id": "c",
-          "label": "Silence can say a lot.",
+          "label": "Move a little closer.",
           "reaction": [
-            "It really can. I used to think silence meant trouble. Today it meant company.",
-            "That's a very different thing. I'm still adjusting."
+            "Yeah. About that far apart."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_166"
     },
     {
       "id": "DL-07",
@@ -261,40 +251,37 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Dillon sits with his shell half-closed, looking at the ground.",
+      "scene": "Mr Armadillo’s apron covers most of the bench.",
       "lines": [
-        "Can I tell you something? It's the heavy kind.",
-        "Someone I trusted once lied to me. For a long time. I found out in a way that... I won't describe.",
-        "I keep waiting for it to happen again. Even though Ash has given me no reason."
+        "I hate showing unfinished work. Someone once laughed at a piece I cared about.",
+        "Now I tuck everything away when the door opens."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That makes sense, and you're allowed to take your time.",
+          "label": "Even your friend?",
           "reaction": [
-            "...Thank you.",
-            "Most people say 'just trust.' You said 'take your time.' That's the first time anyone's said it that way.",
-            "I think I needed it."
+            "Especially my friend. I care what they think."
           ]
         },
         {
           "id": "b",
-          "label": "Have you told Ash?",
+          "label": "Want me to turn around?",
           "reaction": [
-            "A little. I said 'I'm slow to trust.' She said 'okay.' Just 'okay.' No questions.",
-            "Maybe I should tell her more. Slowly. In pieces."
+            "For a second. Thanks for asking first."
           ]
         },
         {
           "id": "c",
-          "label": "Sit beside Dillon.",
+          "label": "I like sitting here anyway.",
           "reaction": [
-            "...Thanks. It's easier to say heavy things when someone's just sitting there. Not fixing. Just sitting.",
-            "It's weirdly comforting."
+            "Even with the bench covered? ...Good."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_167"
     },
     {
       "id": "DL-08",
@@ -305,37 +292,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I told Ash. The heavy thing. Not all of it. Some of it.",
-        "She didn't flinch. She said 'thank you for trusting me with that.' Then she asked if I wanted more tea.",
-        "I said yes. And then I almost cried into the cup."
+        "I left the door open. My friend came in, saw half a bear, and asked what the other half was doing."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a good response.",
+          "label": "What was it doing?",
           "reaction": [
-            "It's the best response. No pity. No panic. Just 'thank you' and tea.",
-            "I don't know how she knew exactly what I needed. Maybe she just cares. Quietly."
+            "Fishing. Apparently. Now I have to make a river."
           ]
         },
         {
           "id": "b",
-          "label": "Ash sounds really kind.",
+          "label": "Did you laugh?",
           "reaction": [
-            "She is. I'm learning that kindness doesn't have to be loud. It can be tea.",
-            "It can be a note. It can be someone who stays when the story gets heavy."
+            "Yeah. First time I’ve laughed at a rough draft."
           ]
         },
         {
           "id": "c",
-          "label": "You were brave.",
+          "label": "They really get you.",
           "reaction": [
-            "I didn't feel brave. I felt like a snail crossing a road. But I did it.",
-            "Maybe that's what brave is. Moving slowly while scared."
+            "Stayed to sweep up. Didn’t touch a thing."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_168"
     },
     {
       "id": "DL-09",
@@ -346,37 +330,35 @@
       "type": "Companion",
       "scene": null,
       "lines": [
-        "I opened my shell a little today.",
-        "Not all the way. Just a crack. Enough for Ash to see a bit of me. She said 'hi.' I said 'hi.' We sat there like two shy rocks.",
-        "It was perfect."
+        "I need a hand. Yours, actually. Rest it here.",
+        "I’m trying to carve what it looks like when someone stays."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That sounds beautiful.",
+          "label": "Palm up?",
           "reaction": [
-            "It was. A crack is a lot, when you've been closed for a long time.",
-            "Light comes in through a crack. I never knew that before."
+            "Yeah. Room for someone else’s."
           ]
         },
         {
           "id": "b",
-          "label": "How did it feel?",
+          "label": "Is it okay if I move?",
           "reaction": [
-            "Terrifying. Warm. A little silly. Like stepping outside after a long rain. The air smelled different.",
-            "I think it was hope."
+            "Please. Nobody holds still when they’re comfortable."
           ]
         },
         {
           "id": "c",
-          "label": "Smile and listen.",
+          "label": "Offer both hands.",
           "reaction": [
-            "Thanks. I'm not used to saying things out loud. But you listen well.",
-            "Maybe I'm learning that I can say things. Slowly."
+            "Oh. A little shelter. That’s better."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_169"
     },
     {
       "id": "DL-10",
@@ -387,39 +369,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "...Ten visits.",
-        "I counted. I don't tell people that. It means you matter. A little.",
-        "Ash and I are... something. We haven't named it. We just keep showing up. It's enough. For now.",
-        "Your turn. How are you and your partner doing? Honestly. I can handle honest."
+        "See those two rabbits? My friend made us a bench just like theirs.",
+        "Full size. We sat there all afternoon. My workshop door stayed open."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "Did your ears touch?",
           "reaction": [
-            "Learning. Good. Keep doing that. Come by sometime. Ash makes tea. I make silence.",
-            "It's a good combo."
+            "Shoulders. Same idea."
           ]
         },
         {
           "id": "b",
-          "label": "We've had some tough moments.",
+          "label": "Room for me?",
           "reaction": [
-            "Tough moments don't mean the end. I'm proof. Take your time with them.",
-            "And if you need to sit quietly, I'm good at that."
+            "Saved you the end with the good view."
           ]
         },
         {
           "id": "c",
-          "label": "You've helped me open up too.",
+          "label": "Leave the door open wider.",
           "reaction": [
-            "...Hm. That's... nice. Thank you.",
-            "I think I'll let that sit in my shell for a while.",
-            "A good thing to keep in there."
+            "...Yeah. Let the light in."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_170"
     },
     {
       "id": "DL-P01",
@@ -430,29 +408,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Ash left tea at my door again. This time with a tiny cookie.",
-        "I stared at it for a full minute. Then I ate it. It was good. I'm not used to good things being simple."
+        "I carved a turtle too small to sign. So I signed the table underneath."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Simple is nice.",
+          "label": "What if it moves?",
           "reaction": [
-            "It really is. I used to think good things had to be complicated.",
-            "Ash taught me that a cookie can just be a cookie.",
-            "And a gesture can just be a gesture."
+            "Been watching. So far, very slow."
           ]
         },
         {
           "id": "b",
-          "label": "How was the cookie?",
+          "label": "Use initials.",
           "reaction": [
-            "Perfect. Slightly crumbly. A bit of cinnamon. I'm convinced Ash read my mind. Or paid attention.",
-            "Which is almost the same thing."
+            "Tried. Looked like eyebrows."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_171"
     },
     {
       "id": "DL-P02",
@@ -463,29 +439,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I walked with Ash through the berry field.",
-        "I didn't curl up once. I did check the exit twice. But I'm calling it a win."
+        "Lost my pencil. Checked both ears, the bench, the floor."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a win.",
+          "label": "Behind your ear?",
           "reaction": [
-            "Thanks. Two exit checks is a record low. Ash noticed and squeezed my paw. No words.",
-            "Just a squeeze. It said 'you're okay.' I almost believed it."
+            "Third check. There it is. Don’t tell my friend."
           ]
         },
         {
           "id": "b",
-          "label": "Exit checks are normal.",
+          "label": "Borrow mine.",
           "reaction": [
-            "They are for me. It's a habit from before.",
-            "I'm slowly retraining my brain to look at the view instead. It's working.",
-            "The view is better."
+            "Thanks. Yours has teeth marks too."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_172"
     },
     {
       "id": "DL-P03",
@@ -496,30 +470,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Ash asked me to come to a small gathering. Four people. Maybe five.",
-        "I said 'maybe.' Then I said 'yes.' Then I curled up for ten minutes. Then I went."
+        "One knot in the wood. Right where the owl’s eye goes."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Proud of you.",
+          "label": "Lucky!",
           "reaction": [
-            "Thanks. It was... fine. Actually it was nice. A little loud.",
-            "But Ash stayed next to me the whole time. I didn't feel alone in the room.",
-            "That's new."
+            "Or the owl was in there first."
           ]
         },
         {
           "id": "b",
-          "label": "Did you enjoy it?",
+          "label": "What about the other eye?",
           "reaction": [
-            "About sixty percent. Which is a lot for me.",
-            "The other forty percent was me sitting by the snack table. It's a good spot.",
-            "I recommend it."
+            "Winking. Problem solved."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_173"
     },
     {
       "id": "DL-P04",
@@ -530,29 +501,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Ash forgot to message me yesterday. Just once.",
-        "I felt the old worry. The loud one. But I said to myself, 'Ash is probably busy.' And I was right. She was napping. A big nap."
+        "Commission came in for a “life-size bear.” I asked Mr Bear to stand by the door."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's growth.",
+          "label": "Did he fit?",
           "reaction": [
-            "It is. Old Dillon would have spiraled.",
-            "This Dillon sent a 'hope you're resting.' Ash replied with a heart. It was fine.",
-            "It was just fine."
+            "Sideways. The sculpture won’t be as flexible."
           ]
         },
         {
           "id": "b",
-          "label": "How did you calm down?",
+          "label": "What’s the plan?",
           "reaction": [
-            "I counted breaths. Four in, four out. And I reminded myself that Ash has been consistent.",
-            "Consistent is my favorite word. It's a good anchor."
+            "Sleeping bear. Curled up tight."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_174"
     },
     {
       "id": "DL-P05",
@@ -563,28 +532,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I told Ash I like her. Out loud.",
-        "Just 'I like you.' Four words. It took me six tries. Ash said 'I like you too' immediately. I curled up. Then uncurled. Then curled."
+        "A kid asked why I don’t just glue the shavings back together and start over."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's beautiful.",
+          "label": "Fair question.",
           "reaction": [
-            "It felt like a small explosion in my chest. A gentle one. Warm, not scary.",
-            "I still can't believe I said it. Ash keeps smiling at me. I keep curling."
+            "I’ve been staring at the pile for a while."
           ]
         },
         {
           "id": "b",
-          "label": "Four words is perfect.",
+          "label": "Make a nest.",
           "reaction": [
-            "Four words, total. It felt like a speech. I might do it again someday.",
-            "When I'm brave. Or when there's tea. Probably tea."
+            "For a duck I carved. Yeah. That’ll work."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_175"
     },
     {
       "id": "DL-P06",
@@ -595,29 +563,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Ash and I made a pact. If either of us needs space, we say 'shell time.'",
-        "No explanation needed. No guilt. Just 'shell time,' and the other person says 'okay.' It's the best rule we have."
+        "I’m practicing stripes. Made a raccoon that looks like it hasn’t slept in weeks."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's genius.",
+          "label": "Same.",
           "reaction": [
-            "It's Ash's idea.",
-            "She said 'I want you to feel safe saying no.' Nobody's ever said that to me.",
-            "I curled up for a long time after that. But it was a good curl."
+            "Want to share my bench? Good nap spot."
           ]
         },
         {
           "id": "b",
-          "label": "Do you use it a lot?",
+          "label": "Give it a pillow.",
           "reaction": [
-            "Twice. Both times Ash said 'okay' and checked in later. She didn't take it personally.",
-            "That's the thing that gets me. She just respected it."
+            "Tiny one. Same dark circles. Looks happier."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_176"
     },
     {
       "id": "DL-P07",
@@ -628,29 +594,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I made Ash a tiny stone cup. It's crooked.",
-        "I left it on her doorstep with a note. 'For tea.' She's used it every day since."
+        "My friend drew a little face on my apron pocket. Every time I bend over it frowns."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so sweet.",
+          "label": "Stand up straight.",
           "reaction": [
-            "It leaks a little.",
-            "Ash says 'it's a feature.' I think she's being kind, but I'm choosing to believe it.",
-            "Every time she drinks from it, I feel something warm. In my shell."
+            "It’s smiling. Sneaky."
           ]
         },
         {
           "id": "b",
-          "label": "A crooked cup is the best.",
+          "label": "Give it a snack.",
           "reaction": [
-            "Right? It's imperfect, like me. And Ash uses it anyway. That's the whole thing, isn't it?",
-            "Using the imperfect things and loving them."
+            "Pencil’s sticking out like a breadstick. Better."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_177"
     },
     {
       "id": "DL-P08",
@@ -661,28 +625,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I had a hard day. The old kind. I didn't tell Ash right away.",
-        "I told her the next morning. She said 'I'm glad you told me.' No lecture. No hurt. Just that."
+        "I turned a scrap of cedar into a whale. Can’t stop smelling it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a good response.",
+          "label": "Pass it over.",
           "reaction": [
-            "It was. I keep expecting some kind of penalty for being late with my feelings.",
-            "There isn't one. Ash is just... soft. In the best way."
+            "Smells like a forest. Confusing whale."
           ]
         },
         {
           "id": "b",
-          "label": "Telling later still counts.",
+          "label": "Who gets to keep it?",
           "reaction": [
-            "I'm starting to believe that. A slow 'I'm struggling' is better than a silent one.",
-            "Ash agrees. She said 'whenever you're ready.'"
+            "My friend keeps stealing it for the sweater drawer."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_178"
     },
     {
       "id": "DL-P09",
@@ -693,28 +656,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember my list? The things I trust?",
-        "It's longer. I added 'Ash.' And 'tea.' And 'a crooked cup.' It's now seven things."
+        "My friend pays me in soup for my carvings. One wooden duck gets me three bowls now."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's lovely.",
+          "label": "Inflation?",
           "reaction": [
-            "It's the longest list I've had. I keep it in my shell.",
-            "Next to the note Ash wrote. It's getting crowded in there. In a good way."
+            "My friend learned a new recipe. Needs a taste tester."
           ]
         },
         {
           "id": "b",
-          "label": "Seven is a lot.",
+          "label": "I’ll bring bread.",
           "reaction": [
-            "It's a lot. I'm shocked. I'm still the same careful Dillon. But the list is growing.",
-            "Slowly. Like a plant I keep forgetting to water but somehow thrives."
+            "Cut it into triangles. Tradition."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_179"
     },
     {
       "id": "DL-P10",
@@ -725,28 +687,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Ash still brings tea every morning. Even now.",
-        "I don't flinch anymore. I just say 'thanks' and drink. It's the best part of my day."
+        "Saw a real rabbit with a tilted ear. Spitting image of my carving. Had to sit down."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's consistent.",
+          "label": "Your model escaped.",
           "reaction": [
-            "Consistent. My favorite word. Ash is a living example. Every morning, same time, same smile.",
-            "I've started waiting at the door. Don't tell anyone."
+            "Checked the shelf. All accounted for."
           ]
         },
         {
           "id": "b",
-          "label": "Do you leave notes back?",
+          "label": "Nature copied you.",
           "reaction": [
-            "Sometimes. Little ones. 'Good tea.' 'Thanks.' 'It rained.' Ash keeps them in a jar.",
-            "I know because I saw the jar. It's half-full."
+            "I’ll let it slide. Good workmanship."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_180"
     },
     {
       "id": "DL-P11",
@@ -757,29 +718,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "'No pressure.' Ash said it again yesterday.",
-        "I told her I wanted to sit closer. She said 'no pressure.' And I realized I wasn't feeling any. That's rare."
+        "Sold a wooden fox with a smug little smile to Miss Fox."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's the magic phrase.",
+          "label": "Did she like it?",
           "reaction": [
-            "It is. And the reason it works is that Ash means it.",
-            "You can feel when someone's pushing and when they're not. Ash never pushes. It's very soothing."
+            "She said I got her good side. Never told her she was the model."
           ]
         },
         {
           "id": "b",
-          "label": "You were comfortable.",
+          "label": "Did you fix the smile?",
           "reaction": [
-            "Surprisingly. I sat close and didn't curl.",
-            "I'm trying to remember how it felt, so I can find it again. It was warm.",
-            "Like leaning on a patient wall."
+            "No. Doubled the price."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_181"
     },
     {
       "id": "DL-P12",
@@ -790,28 +749,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "'Shell time.' We used it again. It's still working.",
-        "Ash said 'okay,' and later brought me a snack without a word. I'd say it's a perfect system."
+        "Carved a tiny copy of your hand. Holds my pencil now."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's smart.",
+          "label": "So you can find it?",
           "reaction": [
-            "Smart and gentle. It lets me protect myself without hurting her. Before, I'd just vanish.",
-            "Now I ask. And she says okay. That's all I ever wanted. A simple 'okay.'"
+            "That was the theory. Seen my pencil?"
           ]
         },
         {
           "id": "b",
-          "label": "Snacks help.",
+          "label": "Give it a high five.",
           "reaction": [
-            "Snacks always help. A snack says 'I'm here, I'm not mad.' I've started leaving snacks too.",
-            "Ash says 'you're getting good at this.' I'm still not sure I am."
+            "Gentle. There. Think it liked that."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_182"
     },
     {
       "id": "DL-P13",
@@ -822,27 +780,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: Trust isn't a leap. It's a lot of tiny steps in the same direction."
+        "Wooden animals deserve names before they leave the shop."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a good way to see it.",
+          "label": "Who picks?",
           "reaction": [
-            "I think so too. I've never been good at leaps. But steps? I can do steps.",
-            "One tea, one note, one 'okay.' It adds up."
+            "I whisper a few. See which one sticks."
           ]
         },
         {
           "id": "b",
-          "label": "Some people leap though.",
+          "label": "Let the new owner decide.",
           "reaction": [
-            "Some do. I admire that. I just think the people who step slowly can also arrive.",
-            "It just takes longer. And it's usually quieter."
+            "Fine. I’ll just give them middle names."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_183"
     },
     {
       "id": "DL-P14",
@@ -853,27 +811,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: Being guarded isn't the same as being closed."
+        "Perfectly smooth handles are overrated."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a good distinction.",
+          "label": "I like them smooth.",
           "reaction": [
-            "It took me years to realize that. A guard is just a gate.",
-            "A gate can open. A wall can't. I'm a gate. Ash knows the code. Slowly."
+            "Try this one. Took me all winter."
           ]
         },
         {
           "id": "b",
-          "label": "Hm, interesting.",
+          "label": "I like a little groove.",
           "reaction": [
-            "Thanks. I'm still working on it. Some days I feel like a wall.",
-            "Some days like a gate. Most days like a gate with a nap."
+            "Right where your thumb settles. Exactly."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_184"
     },
     {
       "id": "DL-P15",
@@ -884,27 +842,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: The best love stories have a lot of boring, kind moments in them."
+        "Best sound in the workshop? The last sweep of the broom."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Totally.",
+          "label": "Mine’s the carving.",
           "reaction": [
-            "The boring ones are the real ones. Tea. A nod. A shared silence.",
-            "I'd take a thousand of those over one big dramatic scene."
+            "That little shhh? Yeah. Close second."
           ]
         },
         {
           "id": "b",
-          "label": "I like some drama too.",
+          "label": "Closing time, huh?",
           "reaction": [
-            "Fair. Drama has its charms. But for me, drama feels like a storm.",
-            "Boring feels like shelter. I've had enough storms. I'll take the shelter."
+            "Opening time for soup."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_185"
     },
     {
       "id": "DL-P16",
@@ -915,28 +873,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's something small your partner does that makes you feel safe?",
-        "I'm trying to learn what 'safe' looks like for other people."
+        "When somebody makes you something, what do you notice first?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They check in on me.",
+          "label": "The little flaws.",
           "reaction": [
-            "Check-ins. Yes. Ash does that. A quick 'how are you?' that doesn't need a long answer.",
-            "Just a tiny hello for the heart."
+            "That’s where you can see their hands."
           ]
         },
         {
           "id": "b",
-          "label": "They keep their promises.",
+          "label": "That they spent the time.",
           "reaction": [
-            "Keeping promises. That's my number one. Even the small ones.",
-            "'I'll bring tea.' And then she does. That's the whole foundation of trust. Tea."
+            "Hours you could’ve spent doing anything. Yeah."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_186"
     },
     {
       "id": "DL-P17",
@@ -947,29 +904,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Do you and your partner ever need space from each other?",
-        "I'm curious how other people ask for it."
+        "Do you like company while you work?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We just say it honestly.",
+          "label": "Quiet company.",
           "reaction": [
-            "Honestly. That's it. No big speech.",
-            "Just 'I need a little space.' It's simple, but it's hard. I'm practicing.",
-            "Ash and I have 'shell time.'"
+            "I’ve got a spare stool. Doesn’t even squeak."
           ]
         },
         {
           "id": "b",
-          "label": "It's tricky, we're still figuring it out.",
+          "label": "I need the room to myself.",
           "reaction": [
-            "Same. It's a skill. Like walking on stilts. You wobble, and then you improve.",
-            "Please be gentle with yourself. I'm trying to do the same."
+            "I know that feeling. I’ll hang up the sign."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_187"
     },
     {
       "id": "DL-P18",
@@ -980,28 +935,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What does your partner do that makes you feel seen?",
-        "I'm collecting. For a project."
+        "Where would you put a tiny wooden version of your person?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They notice small things.",
+          "label": "On my desk.",
           "reaction": [
-            "Small things. I like that. Ash noticed I like my tea at exactly the right temperature.",
-            "I never said it. She just knew. It made me feel like a person."
+            "Facing you? Brave. Watching every break."
           ]
         },
         {
           "id": "b",
-          "label": "They remember what I said.",
+          "label": "In my pocket.",
           "reaction": [
-            "Remembering. That's huge. People forget so easily. Ash remembers I said I dislike loud noises.",
-            "So she brings a quiet picnic. That's what attention looks like."
+            "I’d round the corners for you."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_188"
     },
     {
       "id": "DL-P19",
@@ -1010,31 +964,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Dillon uncurls fully, which you've never seen before.",
+      "scene": "Mr Armadillo’s friend pushes a lumpy wooden armadillo through the door.",
       "lines": [
-        "Okay. I want you to see this.",
-        "This is my shell, open. All the way. Just for a second. It's a lot. Please don't make it weird."
+        "My friend carved this for you. I’m not allowed to look until you do."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Thank you for showing me.",
+          "label": "It looks just like you.",
           "reaction": [
-            "...Okay. That's enough. That felt like jumping off a small cliff.",
-            "But it was a soft one. I'm curling back up now. But thank you.",
-            "For being kind about it."
+            "...Even the crease when I smile."
           ]
         },
         {
           "id": "b",
-          "label": "Smile gently.",
+          "label": "Turn it over.",
           "reaction": [
-            "...That's all I needed. A gentle smile. No comment.",
-            "You're very good at not making things weird. I'm going to remember this. Maybe."
+            "“Please don’t sand my ears.” Fine. I’ll leave them."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_189"
     },
     {
       "id": "DL-P20",
@@ -1043,30 +995,91 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Ash appears carrying two cups of tea and sets one down quietly next to Dillon.",
+      "scene": "A real snail inches up a row of carved animals.",
       "lines": [
-        "Hi. You must be the friend. Dillon told me about you.",
-        "Thanks for being patient with Dillon. It means a lot. I'm Ash."
+        "See that snail? Two more inches and she’ll be on the podium."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Dillon's lovely.",
+          "label": "Cheer very quietly.",
           "reaction": [
-            "I know. Dillon doesn't say it, but I think so too.",
-            "Dillon has a very careful heart. I'm honored to be near it."
+            "She’s picked up speed. Relatively."
           ]
         },
         {
           "id": "b",
-          "label": "Nice to meet you, Ash.",
+          "label": "Award her first place.",
           "reaction": [
-            "Nice to meet you. Want some tea? Dillon will pretend not to be nervous.",
-            "He's very good at it. He's also very bad at it. It's endearing."
+            "Medal’s too heavy. Lettuce crown?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_190"
+    },
+    {
+      "id": "DL-P21",
+      "friendId": "adventure_friend_dl",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "Tried carving my own face. Got as far as the nose. Then I rolled up for a nap."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Finish it asleep.",
+          "reaction": [
+            "A ball. Finally, a self-portrait I can finish."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Show me the nose.",
+          "reaction": [
+            "It’s buried somewhere in the blanket."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_191"
+    },
+    {
+      "id": "DL-P22",
+      "friendId": "adventure_friend_dl",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "When someone’s upset, do you reach for them or wait?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "I ask first.",
+          "reaction": [
+            "I like that. A little knock on the shell."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "I stay nearby.",
+          "reaction": [
+            "Close enough to find you. That helps."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_192"
     }
   ],
   "gifts": [
@@ -1074,417 +1087,706 @@
       "id": "adventure_gift_161",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G01",
-      "name": "Tulip Mug",
-      "category": "Cups",
+      "name": "Duck Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 161,
-      "file": "Cups/Tulip Mug.webp",
-      "key": "burrow/adventure-gifts/v1/161-549b94c186d883d8.webp",
-      "sha256": "549b94c186d883d80bba5c7d5c6c81c2b51cf21345fc92fa57d780e3c0d12698",
-      "bytes": 25498
+      "file": "03-Animal Statues/Duck Statue.webp",
+      "key": "burrow/adventure-gifts/v1/26-ac065e40d89020b2.webp",
+      "sha256": "ac065e40d89020b262879dab2bbef9f6328c398502a8ec4c50234d2fae3a2a59",
+      "bytes": 29028,
+      "dialogueId": "DL-01",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        47,
+        58,
+        552,
+        598
+      ]
     },
     {
       "id": "adventure_gift_162",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G02",
-      "name": "Wave Mug",
-      "category": "Cups",
+      "name": "Swan Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 162,
-      "file": "Cups/Wave Mug.webp",
-      "key": "burrow/adventure-gifts/v1/162-9c5aba9d621c59b3.webp",
-      "sha256": "9c5aba9d621c59b33ffb39650d53c47c46fcc2507733336f9d9c55107a4115d9",
-      "bytes": 27914
+      "file": "03-Animal Statues/Swan Statue.webp",
+      "key": "burrow/adventure-gifts/v1/7-a85461aabcc5c4a0.webp",
+      "sha256": "a85461aabcc5c4a0d55877e5081df98df2341a792def88384eeeb0aa247665da",
+      "bytes": 30880,
+      "dialogueId": "DL-02",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        40,
+        58,
+        559,
+        598
+      ]
     },
     {
       "id": "adventure_gift_163",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G03",
-      "name": "Crescent Mug",
-      "category": "Cups",
+      "name": "Fox Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 163,
-      "file": "Cups/Crescent Mug.webp",
-      "key": "burrow/adventure-gifts/v1/163-df2bfe8c57d6b5ee.webp",
-      "sha256": "df2bfe8c57d6b5eed80517ea8dabe5f9f6d4281d245e69ce8071ed1d6a4d4090",
-      "bytes": 24982
+      "file": "03-Animal Statues/Fox Statue.webp",
+      "key": "burrow/adventure-gifts/v1/18-021fb868908c603e.webp",
+      "sha256": "021fb868908c603ebdca4b5b270a2cd5dfa71c0c7e9409b6d0c4c3812bdad789",
+      "bytes": 27026,
+      "dialogueId": "DL-03",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        80,
+        58,
+        520,
+        598
+      ]
     },
     {
       "id": "adventure_gift_164",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G04",
-      "name": "Leaf Mug",
-      "category": "Cups",
+      "name": "Pelican Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 164,
-      "file": "Cups/Leaf Mug.webp",
-      "key": "burrow/adventure-gifts/v1/164-e11940a3a964e7d6.webp",
-      "sha256": "e11940a3a964e7d67281a3d5c224cf110527180124b3bbab107cf6594bb6a3cb",
-      "bytes": 28504
+      "file": "03-Animal Statues/Pelican Statue.webp",
+      "key": "burrow/adventure-gifts/v1/27-f38ca4c054be81a7.webp",
+      "sha256": "f38ca4c054be81a76dec0f4211c262078bc35694ebff758ed64c077812b76f9d",
+      "bytes": 29672,
+      "dialogueId": "DL-04",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        46,
+        58,
+        554,
+        598
+      ]
     },
     {
       "id": "adventure_gift_165",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G05",
-      "name": "Checker Mug",
-      "category": "Cups",
+      "name": "Rabbit Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 165,
-      "file": "Cups/Checker Mug.webp",
-      "key": "burrow/adventure-gifts/v1/165-cff0f6cc34732a2f.webp",
-      "sha256": "cff0f6cc34732a2fc2bebe66a09aa07ba72bc28c2bb1e8ae3c8f8ef6c33fe6a5",
-      "bytes": 27014
+      "file": "03-Animal Statues/Rabbit Statue.webp",
+      "key": "burrow/adventure-gifts/v1/17-f6c3804d06d63116.webp",
+      "sha256": "f6c3804d06d63116150d0175fe272ff60450eb0a83138c7b927d5a06bba5e723",
+      "bytes": 20880,
+      "dialogueId": "DL-05",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        99,
+        58,
+        500,
+        598
+      ]
     },
     {
       "id": "adventure_gift_166",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G06",
-      "name": "Strawberry Mug",
-      "category": "Cups",
+      "name": "Otter Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 166,
-      "file": "Cups/Strawberry Mug.webp",
-      "key": "burrow/adventure-gifts/v1/166-33d38264804ba89f.webp",
-      "sha256": "33d38264804ba89ff7454fb6bbb905dc15ea9bc2e8de2b53eb45635396928b9d",
-      "bytes": 28988
+      "file": "03-Animal Statues/Otter Statue.webp",
+      "key": "burrow/adventure-gifts/v1/24-3517af378e11ef68.webp",
+      "sha256": "3517af378e11ef68cfb6b10a9da758bfbf8355834c06fb0c5e55d48288af01fb",
+      "bytes": 22316,
+      "dialogueId": "DL-06",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        79,
+        58,
+        520,
+        598
+      ]
     },
     {
       "id": "adventure_gift_167",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G07",
-      "name": "Sun Mug",
-      "category": "Cups",
+      "name": "Armadillo Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 167,
-      "file": "Cups/Sun Mug.webp",
-      "key": "burrow/adventure-gifts/v1/167-60b8c795bd2879c9.webp",
-      "sha256": "60b8c795bd2879c97b0b45f443821ab0e61dd5745f3280d3c1c7836c79d88439",
-      "bytes": 27782
+      "file": "03-Animal Statues/Armadillo Statue.webp",
+      "key": "burrow/adventure-gifts/v1/31-1eb512a5cfde6716.webp",
+      "sha256": "1eb512a5cfde67162c6feafab129ca1466b116182f8f2d5fe51631e61fcbe121",
+      "bytes": 28748,
+      "dialogueId": "DL-07",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        10,
+        196,
+        590,
+        598
+      ]
     },
     {
       "id": "adventure_gift_168",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G08",
-      "name": "Arch Mug",
-      "category": "Cups",
+      "name": "Bear Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 168,
-      "file": "Cups/Arch Mug.webp",
-      "key": "burrow/adventure-gifts/v1/168-55e3f3a3113e433b.webp",
-      "sha256": "55e3f3a3113e433be1b1cdcb693c5f2a76320873e6e4d77ddc8591d91187c706",
-      "bytes": 25050
+      "file": "03-Animal Statues/Bear Statue.webp",
+      "key": "burrow/adventure-gifts/v1/3-303e17fab4761200.webp",
+      "sha256": "303e17fab4761200eae8465cb5e7905409d7b16ca8515578588dcb96d4eb88b1",
+      "bytes": 24170,
+      "dialogueId": "DL-08",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        50,
+        58,
+        549,
+        598
+      ]
     },
     {
       "id": "adventure_gift_169",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G09",
-      "name": "Daisy Mug",
-      "category": "Cups",
+      "name": "Koala Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 169,
-      "file": "Cups/Daisy Mug.webp",
-      "key": "burrow/adventure-gifts/v1/169-d8da37019a0aed5d.webp",
-      "sha256": "d8da37019a0aed5d15ddc558ce7251432c3564e6644e9a8743b2ccbe451232c7",
-      "bytes": 26608
+      "file": "03-Animal Statues/Koala Statue.webp",
+      "key": "burrow/adventure-gifts/v1/19-7c0c3abee7aa4481.webp",
+      "sha256": "7c0c3abee7aa44810815731d63a0df7580d7b957a71f494f9d17b273393c8846",
+      "bytes": 25902,
+      "dialogueId": "DL-09",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        57,
+        58,
+        542,
+        598
+      ]
     },
     {
       "id": "adventure_gift_170",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G10",
-      "name": "Ribbon Mug",
-      "category": "Cups",
+      "name": "Deer Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 170,
-      "file": "Cups/Ribbon Mug.webp",
-      "key": "burrow/adventure-gifts/v1/170-e41bb10c0e2b3d20.webp",
-      "sha256": "e41bb10c0e2b3d206f3e8f48bf26f8f288d337b5d7dc4e0677cb55376331eca3",
-      "bytes": 27280
+      "file": "03-Animal Statues/Deer Statue.webp",
+      "key": "burrow/adventure-gifts/v1/4-5750fb17dd04909d.webp",
+      "sha256": "5750fb17dd04909ddacabba4895bf211da4e7dd71e18f1a8656167425bf81f9b",
+      "bytes": 31556,
+      "dialogueId": "DL-10",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        90,
+        58,
+        510,
+        598
+      ]
     },
     {
       "id": "adventure_gift_171",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G11",
-      "name": "Diamond Mug",
-      "category": "Cups",
+      "name": "Turtle Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 171,
-      "file": "Cups/Diamond Mug.webp",
-      "key": "burrow/adventure-gifts/v1/171-c7cc9ae91c89fc40.webp",
-      "sha256": "c7cc9ae91c89fc40e4d0eed9721857c853381a1ced690a311777e3996708a911",
-      "bytes": 28800
+      "file": "03-Animal Statues/Turtle Statue.webp",
+      "key": "burrow/adventure-gifts/v1/9-efc23a4bdff5166e.webp",
+      "sha256": "efc23a4bdff5166ed3b9e7dde7231c77fa91abf7973a8cd1348c957adb88bd29",
+      "bytes": 26558,
+      "dialogueId": "DL-P01",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        10,
+        187,
+        590,
+        598
+      ]
     },
     {
       "id": "adventure_gift_172",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G12",
-      "name": "Fish Mug",
-      "category": "Cups",
+      "name": "Toucan Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 172,
-      "file": "Cups/Fish Mug.webp",
-      "key": "burrow/adventure-gifts/v1/172-0a79b9522471efdf.webp",
-      "sha256": "0a79b9522471efdf5f1f5cb25d2ae5affbcfec82c39de6711c214e34e216da54",
-      "bytes": 27506
+      "file": "03-Animal Statues/Toucan Statue.webp",
+      "key": "burrow/adventure-gifts/v1/16-f0f1e15c971c29ce.webp",
+      "sha256": "f0f1e15c971c29ced3f82371fbcfe06a5f382645c5c181b069770a71e8969d9a",
+      "bytes": 29352,
+      "dialogueId": "DL-P02",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        45,
+        58,
+        554,
+        598
+      ]
     },
     {
       "id": "adventure_gift_173",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G13",
-      "name": "Heart Mug",
-      "category": "Cups",
+      "name": "Owl Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 173,
-      "file": "Cups/Heart Mug.webp",
-      "key": "burrow/adventure-gifts/v1/173-83ba8616b351a04e.webp",
-      "sha256": "83ba8616b351a04e19bcae2da350882900f2b0f2a065676d0f95ecb0eca1866b",
-      "bytes": 24132
+      "file": "03-Animal Statues/Owl Statue.webp",
+      "key": "burrow/adventure-gifts/v1/5-87b7e42f2967e22b.webp",
+      "sha256": "87b7e42f2967e22b6197ca9d03b901f4330bda11e32e5e065f7cd525e3429920",
+      "bytes": 24358,
+      "dialogueId": "DL-P03",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        57,
+        58,
+        542,
+        598
+      ]
     },
     {
       "id": "adventure_gift_174",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G14",
-      "name": "Petal Mug",
-      "category": "Cups",
+      "name": "Hippo Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 174,
-      "file": "Cups/Petal Mug.webp",
-      "key": "burrow/adventure-gifts/v1/174-73db6706363f3c0b.webp",
-      "sha256": "73db6706363f3c0bc1a15c8714ce196cb0336859ec3ee3a4d5fb5a09c19eb0be",
-      "bytes": 27690
+      "file": "03-Animal Statues/Hippo Statue.webp",
+      "key": "burrow/adventure-gifts/v1/20-be617e18d3c8f934.webp",
+      "sha256": "be617e18d3c8f93454ff26c0b2651eb9f0ac42015e7d61656686f5953f09dcdf",
+      "bytes": 28384,
+      "dialogueId": "DL-P04",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        10,
+        76,
+        590,
+        598
+      ]
     },
     {
       "id": "adventure_gift_175",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G15",
-      "name": "Mushroom Mug",
-      "category": "Cups",
+      "name": "Rooster Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 175,
-      "file": "Cups/Mushroom Mug.webp",
-      "key": "burrow/adventure-gifts/v1/175-7ff3c4b6d6c98073.webp",
-      "sha256": "7ff3c4b6d6c98073eef7a269ca6246296e8c4c15f2837a7ee1cab6bc98c60009",
-      "bytes": 25982
+      "file": "03-Animal Statues/Rooster Statue.webp",
+      "key": "burrow/adventure-gifts/v1/28-30fd273769adca3b.webp",
+      "sha256": "30fd273769adca3b2490d3994cda65f1e3667dc3a191278f6901e63f4942577e",
+      "bytes": 38442,
+      "dialogueId": "DL-P05",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        66,
+        58,
+        534,
+        598
+      ]
     },
     {
       "id": "adventure_gift_176",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G16",
-      "name": "Mountain Mug",
-      "category": "Cups",
+      "name": "Raccoon Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 176,
-      "file": "Cups/Mountain Mug.webp",
-      "key": "burrow/adventure-gifts/v1/176-6e2f8069a0c31664.webp",
-      "sha256": "6e2f8069a0c31664497d7e8665660247cac0b5e67aeb93628b7ec193fda417ef",
-      "bytes": 25410
+      "file": "03-Animal Statues/Raccoon Statue.webp",
+      "key": "burrow/adventure-gifts/v1/23-43631370674d88cf.webp",
+      "sha256": "43631370674d88cf1b574eade0d3ec074e72d2b75c26b6d7c79d954a2fcf3b17",
+      "bytes": 29224,
+      "dialogueId": "DL-P06",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        53,
+        58,
+        547,
+        598
+      ]
     },
     {
       "id": "adventure_gift_177",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G17",
-      "name": "Cherry Mug",
-      "category": "Cups",
+      "name": "Frog Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 177,
-      "file": "Cups/Cherry Mug.webp",
-      "key": "burrow/adventure-gifts/v1/177-edc68c9a3bfeb5ac.webp",
-      "sha256": "edc68c9a3bfeb5acfb4f4d652c83b6c0a152ba6e49d3a89f47fd9738398f3acb",
-      "bytes": 28894
+      "file": "03-Animal Statues/Frog Statue.webp",
+      "key": "burrow/adventure-gifts/v1/29-42f7beed77a2c494.webp",
+      "sha256": "42f7beed77a2c4948039943d4d63236de474a5f82ec96e39abe3392fed29c7e9",
+      "bytes": 29234,
+      "dialogueId": "DL-P07",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        11,
+        58,
+        589,
+        598
+      ]
     },
     {
       "id": "adventure_gift_178",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G18",
-      "name": "Saturn Mug",
-      "category": "Cups",
+      "name": "Seal Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 178,
-      "file": "Cups/Saturn Mug.webp",
-      "key": "burrow/adventure-gifts/v1/178-fef4e20536175992.webp",
-      "sha256": "fef4e20536175992a7056beb74fc5c3fd50dc7ff8f2e2fa91cd5ac78c45062f8",
-      "bytes": 25956
+      "file": "03-Animal Statues/Seal Statue.webp",
+      "key": "burrow/adventure-gifts/v1/10-02cb875ab65d2a8b.webp",
+      "sha256": "02cb875ab65d2a8bdf658941ec91433dc75e61eb362c1166b72506ef5e9e4243",
+      "bytes": 27518,
+      "dialogueId": "DL-P08",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        22,
+        58,
+        578,
+        598
+      ]
     },
     {
       "id": "adventure_gift_179",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G19",
-      "name": "Koi Mug",
-      "category": "Cups",
+      "name": "Flamingo Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 179,
-      "file": "Cups/Koi Mug.webp",
-      "key": "burrow/adventure-gifts/v1/179-9ea9e578dd62a6ee.webp",
-      "sha256": "9ea9e578dd62a6ee2c76a4e65d6b13ea71a5caec378b020a5e613f0d610f7802",
-      "bytes": 26664
+      "file": "03-Animal Statues/Flamingo Statue.webp",
+      "key": "burrow/adventure-gifts/v1/8-d962ec4dc22fb93b.webp",
+      "sha256": "d962ec4dc22fb93b1280c62c533d8356310987d189c02c0827e7840bd40da765",
+      "bytes": 31988,
+      "dialogueId": "DL-P09",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        86,
+        58,
+        513,
+        598
+      ]
     },
     {
       "id": "adventure_gift_180",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G20",
-      "name": "Harlequin Mug",
-      "category": "Cups",
+      "name": "Hedgehog Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 180,
-      "file": "Cups/Harlequin Mug.webp",
-      "key": "burrow/adventure-gifts/v1/180-1635b645e521902e.webp",
-      "sha256": "1635b645e521902e1933d0187f6dc2935d29c2a4d20fc01f4a3901a913e9ef47",
-      "bytes": 29758
+      "file": "03-Animal Statues/Hedgehog Statue.webp",
+      "key": "burrow/adventure-gifts/v1/12-c11fc8f080c38b6f.webp",
+      "sha256": "c11fc8f080c38b6f8cf3599d4854687f2b36c8481d6227a9c28e1ca497db54ea",
+      "bytes": 28628,
+      "dialogueId": "DL-P10",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        10,
+        106,
+        590,
+        598
+      ]
     },
     {
       "id": "adventure_gift_181",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G21",
-      "name": "Bee Mug",
-      "category": "Cups",
+      "name": "Rhino Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 181,
-      "file": "Cups/Bee Mug.webp",
-      "key": "burrow/adventure-gifts/v1/181-cec77211b2898b19.webp",
-      "sha256": "cec77211b2898b1945ecf8af72047ef10c28f052fa67b867580e89ab0f9614cf",
-      "bytes": 29526
+      "file": "03-Animal Statues/Rhino Statue.webp",
+      "key": "burrow/adventure-gifts/v1/14-ba7acc56c0eba4f0.webp",
+      "sha256": "ba7acc56c0eba4f07c7e7ca8fa1c83d6da92a64c6087d4e1449cc93329ad0e7c",
+      "bytes": 29618,
+      "dialogueId": "DL-P11",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        10,
+        135,
+        590,
+        598
+      ]
     },
     {
       "id": "adventure_gift_182",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G22",
-      "name": "Chain Mug",
-      "category": "Cups",
+      "name": "Red Panda",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 182,
-      "file": "Cups/Chain Mug.webp",
-      "key": "burrow/adventure-gifts/v1/182-c3a9a9fecfeee84f.webp",
-      "sha256": "c3a9a9fecfeee84fef935790512f5d1bcef916c3e0daf104d934306e84ee32a3",
-      "bytes": 27776
+      "file": "03-Animal Statues/Red Panda.webp",
+      "key": "burrow/adventure-gifts/v1/15-1d8a5c1be333e802.webp",
+      "sha256": "1d8a5c1be333e802e4e7548144a74ff9e4a8aa913dbf4a663bceae37f68dccb5",
+      "bytes": 33638,
+      "dialogueId": "DL-P12",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        20,
+        58,
+        580,
+        598
+      ]
     },
     {
       "id": "adventure_gift_183",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G23",
-      "name": "Grape Mug",
-      "category": "Cups",
+      "name": "Cat Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 183,
-      "file": "Cups/Grape Mug.webp",
-      "key": "burrow/adventure-gifts/v1/183-609dcda21090fd3e.webp",
-      "sha256": "609dcda21090fd3e6e7c550d94548cca6faebbfc17dc379669cb24e07b3276c1",
-      "bytes": 30168
+      "file": "03-Animal Statues/Cat Statue.webp",
+      "key": "burrow/adventure-gifts/v1/1-80b16debeb96c7b1.webp",
+      "sha256": "80b16debeb96c7b1374ff39d5b9ae1b8cd568d66ce0ca2096e34956424fc6e91",
+      "bytes": 27706,
+      "dialogueId": "DL-P13",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        68,
+        58,
+        532,
+        598
+      ]
     },
     {
       "id": "adventure_gift_184",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G24",
-      "name": "Ginkgo Cup",
-      "category": "Cups",
+      "name": "Elephant Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 184,
-      "file": "Cups/Ginkgo Cup.webp",
-      "key": "burrow/adventure-gifts/v1/184-4c039a6e2eb8ac23.webp",
-      "sha256": "4c039a6e2eb8ac231addc66920f92816bfe770de64ba85ff73582530156542ab",
-      "bytes": 27582
+      "file": "03-Animal Statues/Elephant Statue.webp",
+      "key": "burrow/adventure-gifts/v1/2-219b00773d0ef491.webp",
+      "sha256": "219b00773d0ef4917ce63c613afe65d9653a9a323649c74d77feba4857d4145c",
+      "bytes": 28668,
+      "dialogueId": "DL-P14",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        36,
+        58,
+        563,
+        598
+      ]
     },
     {
       "id": "adventure_gift_185",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G25",
-      "name": "Rainbow Mug",
-      "category": "Cups",
+      "name": "Peacock Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 185,
-      "file": "Cups/Rainbow Mug.webp",
-      "key": "burrow/adventure-gifts/v1/185-078addc79af95a2c.webp",
-      "sha256": "078addc79af95a2c41de43a1b803666c6704ff48decbaeed2b788723da123ffd",
-      "bytes": 34198
+      "file": "03-Animal Statues/Peacock Statue.webp",
+      "key": "burrow/adventure-gifts/v1/25-964ddbbd32fd0bc5.webp",
+      "sha256": "964ddbbd32fd0bc5be8a3d5583a2303a3ebf8c4edcbc228702be66354aa0f9a6",
+      "bytes": 32340,
+      "dialogueId": "DL-P15",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        61,
+        58,
+        538,
+        598
+      ]
     },
     {
       "id": "adventure_gift_186",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G26",
-      "name": "Acorn Mug",
-      "category": "Cups",
+      "name": "Giraffe Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 186,
-      "file": "Cups/Acorn Mug.webp",
-      "key": "burrow/adventure-gifts/v1/186-45a588455dc73614.webp",
-      "sha256": "45a588455dc736148cee177c722ac1023b33a5e74f0f5e5c27d8c3075a1feb9c",
-      "bytes": 28556
+      "file": "03-Animal Statues/Giraffe Statue.webp",
+      "key": "burrow/adventure-gifts/v1/22-20f14fa2b161af71.webp",
+      "sha256": "20f14fa2b161af719b6a1c6b80b938a095666bddbcf039ce4463c19d8469ebaa",
+      "bytes": 23680,
+      "dialogueId": "DL-P16",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        103,
+        58,
+        497,
+        598
+      ]
     },
     {
       "id": "adventure_gift_187",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G27",
-      "name": "Scallop Mug",
-      "category": "Cups",
+      "name": "Squirrel Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 187,
-      "file": "Cups/Scallop Mug.webp",
-      "key": "burrow/adventure-gifts/v1/187-e3a8664fac4e2f0d.webp",
-      "sha256": "e3a8664fac4e2f0dbf4ac481d70f3eeece240da9e82b1cdfdc8e97f1263a5808",
-      "bytes": 29822
+      "file": "03-Animal Statues/Squirrel Statue.webp",
+      "key": "burrow/adventure-gifts/v1/11-11fac0f16551739e.webp",
+      "sha256": "11fac0f16551739e61f3dd3b3f89458a47bcc584522a0f82800f5f4b9127cdf7",
+      "bytes": 35596,
+      "dialogueId": "DL-P17",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        31,
+        58,
+        569,
+        598
+      ]
     },
     {
       "id": "adventure_gift_188",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G28",
-      "name": "Bow Mug",
-      "category": "Cups",
+      "name": "Penguin Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 188,
-      "file": "Cups/Bow Mug.webp",
-      "key": "burrow/adventure-gifts/v1/188-c827c7c046a8d2e0.webp",
-      "sha256": "c827c7c046a8d2e02844e6c27ee2681e9ef9f670d5dbd898343fb885cea798ae",
-      "bytes": 29774
+      "file": "03-Animal Statues/Penguin Statue.webp",
+      "key": "burrow/adventure-gifts/v1/6-3bf1f8caa89bff6c.webp",
+      "sha256": "3bf1f8caa89bff6cc094e383c54bf7e1528b244e32e063f50f811540ba87cf30",
+      "bytes": 23268,
+      "dialogueId": "DL-P18",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        62,
+        58,
+        537,
+        598
+      ]
     },
     {
       "id": "adventure_gift_189",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G29",
-      "name": "Whale Mug",
-      "category": "Cups",
+      "name": "Kangaroo Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 189,
-      "file": "Cups/Whale Mug.webp",
-      "key": "burrow/adventure-gifts/v1/189-b37f86fdc75904fe.webp",
-      "sha256": "b37f86fdc75904fe58490090850489987a4ce85f08263048b710fd522120734c",
-      "bytes": 28432
+      "file": "03-Animal Statues/Kangaroo Statue.webp",
+      "key": "burrow/adventure-gifts/v1/21-3a9870e070234ee3.webp",
+      "sha256": "3a9870e070234ee3814c9c439d051d4f7790aedd6222b760e91a2450fdf970e5",
+      "bytes": 23316,
+      "dialogueId": "DL-P19",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        98,
+        58,
+        501,
+        598
+      ]
     },
     {
       "id": "adventure_gift_190",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G30",
-      "name": "Lightning Mug",
-      "category": "Cups",
+      "name": "Chameleon Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 190,
-      "file": "Cups/Lightning Mug.webp",
-      "key": "burrow/adventure-gifts/v1/190-edeef1f53b86b603.webp",
-      "sha256": "edeef1f53b86b60397428177bc393e59a4edeaa209ad95508e8eb34f0c1393e9",
-      "bytes": 28164
+      "file": "03-Animal Statues/Chameleon Statue.webp",
+      "key": "burrow/adventure-gifts/v1/30-ad46a9949292e061.webp",
+      "sha256": "ad46a9949292e061c9362859d972caeec6e3a81b9673612e3efa0e35761ed24e",
+      "bytes": 32596,
+      "dialogueId": "DL-P20",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        10,
+        67,
+        590,
+        598
+      ]
     },
     {
       "id": "adventure_gift_191",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G31",
-      "name": "Floral Mug",
-      "category": "Cups",
+      "name": "Tapir Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 191,
-      "file": "Cups/Floral Mug.webp",
-      "key": "burrow/adventure-gifts/v1/191-63083134479328f5.webp",
-      "sha256": "63083134479328f57e7e24f103f98be1bc617377a09abae6afc6422c3c041f93",
-      "bytes": 28968
+      "file": "03-Animal Statues/Tapir Statue.webp",
+      "key": "burrow/adventure-gifts/v1/32-12b01ddab2b4ef83.webp",
+      "sha256": "12b01ddab2b4ef83feaa4bc5330aabe9c1bab3fc825532f60985b4b8bafa5266",
+      "bytes": 30584,
+      "dialogueId": "DL-P21",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        10,
+        108,
+        590,
+        598
+      ]
     },
     {
       "id": "adventure_gift_192",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G32",
-      "name": "Peach Mug",
-      "category": "Cups",
+      "name": "Horse Statue",
+      "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 192,
-      "file": "Cups/Peach Mug.webp",
-      "key": "burrow/adventure-gifts/v1/192-07711f107114f336.webp",
-      "sha256": "07711f107114f336664d4b4510655f409e0250bf8200d143f07ab9bd7e0686f3",
-      "bytes": 30624
+      "file": "03-Animal Statues/Horse Statue.webp",
+      "key": "burrow/adventure-gifts/v1/13-39b5f42cdd31f60f.webp",
+      "sha256": "39b5f42cdd31f60f1fc973f75cef409bfe9b0f23e96935abdfde488d6cf20ad8",
+      "bytes": 35944,
+      "dialogueId": "DL-P22",
+      "width": 600,
+      "height": 600,
+      "bounds": [
+        55,
+        58,
+        545,
+        598
+      ]
     }
-  ]
+  ],
+  "role": "木雕艺术家"
 }

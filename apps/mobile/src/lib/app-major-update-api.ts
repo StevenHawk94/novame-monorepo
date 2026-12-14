@@ -27,7 +27,7 @@ export interface MajorUpdateCatalogItem {
   tradable: boolean;
   tags: string[];
   asset: Record<string, unknown>;
-  metadata: { slot?: string; starter?: boolean; artOrdinal?: number; windowFrameKey?: string; giftCategory?: string; giftCategoryCode?: string; friendId?: string; catalogManaged?: boolean; limitedGroup?: string };
+  metadata: { slot?: string; starter?: boolean; artOrdinal?: number; windowFrameKey?: string; historicalGift?: boolean; giftCategory?: string; giftCategoryCode?: string; friendId?: string; catalogManaged?: boolean; limitedGroup?: string };
   is_placeholder: boolean;
 }
 
@@ -139,10 +139,10 @@ export interface MajorUpdateBootstrap {
   affectionUsage?: {localDate:string;used:number;limit:number;remaining:number;keys?:string[];pending?:number};
   adventureResult: { id: string; adventure_id?:string; result_type: 'item' | 'friend' | 'quiet'; item_id: string | null; friend_id: string | null; claim_status: string;
     metadata?: { encounterV2?: boolean; dialogueCompleted?: boolean; reaction?: string[]; response?: { choiceId: string };
-      dialogue?: { id: string; scene: string | null; lines: string[]; choices: { id: string; label: string; reaction: string[] }[]; outro: string | null };
+      dialogue?: { id: string; question?: string; scene: string | null; lines: string[]; choices: { id: string; label: string; reaction: string[] }[]; outro: string | null };
       giftSnapshot?: MajorUpdateCatalogItem; treasureSnapshot?: MajorUpdateCatalogItem | null; treasureReserved?: boolean; treasureClaimed?: boolean;
       treasureVersion?: number; treasureCoins?: number; treasureAwardCoins?: number; treasureAwardItemId?: string | null;
-      friendContent?: AdventureFriendContent | null; friendSnapshot?: { stable_id?: string; name: string; gender?: string; metadata?: { gender?: string } } | null;
+      friendContent?: AdventureFriendContent | null; friendSnapshot?: { stable_id?: string; name: string; gender?: string; metadata?: { gender?: string; adventureName?: string } } | null;
       itemSnapshot?: MajorUpdateCatalogItem | { title: string } | null; acceptedAt?: string; feedback?: string; declined?: boolean } } | null;
   rollout: { enabled: boolean; contentRevision: string };
   profile: {

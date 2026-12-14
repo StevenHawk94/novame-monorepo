@@ -1,7 +1,7 @@
 {
   "code": "KK",
   "id": "adventure_friend_kk",
-  "name": "Kiki",
+  "name": "Mr Meerkat",
   "gender": "he",
   "species": "Meerkat",
   "partner": "Moss (he) - 睡鼠",
@@ -20,38 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "A meerkat pops up from a burrow, scans the horizon, spots you, and waves with both arms.",
+      "scene": "Mr Meerkat’s sticker-covered suitcase rattles in time with his footsteps.",
       "lines": [
-        "HI!! Guess what!! I'm Kiki!",
-        "I know everyone in this part of the burrow. Except you. Which is thrilling. Hi!"
+        "Guess where I’ve been this time! Wait, we haven’t met.",
+        "I’m Mr Meerkat. World traveler. Okay, NOW guess."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Hi Kiki! I'm new.",
+          "label": "Somewhere with music?",
           "reaction": [
-            "New! Amazing! I love new! I'll introduce you to everybody. Maybe not all at once.",
-            "Maybe I'll start with the snack stand."
+            "Yes! Three nights of dancing and two maracas I can’t get to stop."
           ]
         },
         {
           "id": "b",
-          "label": "You seem energetic.",
+          "label": "The baggage claim?",
           "reaction": [
-            "I'm always like this! It's eighty-seven percent enthusiasm and thirteen percent snacks.",
-            "My favorite person says I run on pure sparkle."
+            "For six hours. How did you know the sad part first?"
           ]
         },
         {
           "id": "c",
-          "label": "That's a lot of people.",
+          "label": "Shake the suitcase.",
           "reaction": [
-            "It is! I collect friends. Like stamps, but they talk back.",
-            "And sometimes they give me food, which is a huge plus."
+            "Hey, you’ve got rhythm! We’re taking this act on the road."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_1"
     },
     {
       "id": "KK-02",
@@ -62,36 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Guess what!! I organized a party for twelve people.",
-        "Then I made a second party for the people who weren't invited to the first one. It's all fine."
+        "My partner met me at the station. I had so much to tell him I talked the whole way home.",
+        "Then I realized we were at the wrong house."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Twelve people? Impressive.",
+          "label": "Whose house?",
           "reaction": [
-            "Thank you!! I love a crowd. I feel like a lighthouse with snacks.",
-            "Everyone drifts toward the glow. And the cheese."
+            "A very nice couple’s. They asked how the trip was. So I started again."
           ]
         },
         {
           "id": "b",
-          "label": "A second party?!",
+          "label": "Did he notice?",
           "reaction": [
-            "A rescue party! No one should feel left out. It's my one rule.",
-            "Well, my one rule plus 'bring dessert.'"
+            "He’d been waiting three blocks to see when I’d catch on."
           ]
         },
         {
           "id": "c",
-          "label": "Did you have fun?",
+          "label": "Let me guess. Same door?",
           "reaction": [
-            "SO much fun! I talked for six hours straight. My voice is gone.",
-            "It's a badge of honor. A very squeaky badge."
+            "Different color, different street, enormous fountain out front. Great story, though."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_2"
     },
     {
       "id": "KK-03",
@@ -102,37 +100,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Okay, guess what!! I have a partner!",
-        "His name is Moss. He's a dormouse. He's shy. Very shy. He once spent a whole party hiding inside a teapot."
+        "My partner’s a quiet guy. I took him to my favorite street market.",
+        "Five minutes in, I found him behind a basket stall."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "A teapot?",
+          "label": "Buying a basket?",
           "reaction": [
-            "A teapot!",
-            "He said it was 'cozy and out of the way.' I loved it so much I brought him a snack through the spout."
+            "Hiding in the shade. I bought the basket out of politeness."
           ]
         },
         {
           "id": "b",
-          "label": "Opposites attract!",
+          "label": "Too many people?",
           "reaction": [
-            "Totally! I'm all noise and he's all quiet.",
-            "It's like a song with a drum and a whisper. It works. It really works."
+            "He said it sounded like every radio in the world was on."
           ]
         },
         {
           "id": "c",
-          "label": "How did you meet?",
+          "label": "Where were you?",
           "reaction": [
-            "At a party, obviously! I was the loud one by the cake.",
-            "He was the quiet one by the wall.",
-            "I asked if he wanted to share the cake. The rest is history."
+            "Leading a very small parade. I see the problem now."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_3"
     },
     {
       "id": "KK-04",
@@ -143,36 +139,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "We have a signal! If Moss needs a break, he taps his ear twice.",
-        "Then I know it's time to leave. Or to hand him a cookie. It's a two-way system."
+        "I listed quiet places for my partner. A hilltop, an empty beach, a little boat.",
+        "He noticed I’d booked them all for one afternoon."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's thoughtful.",
+          "label": "How far apart?",
           "reaction": [
-            "It's his invention, actually. He wasn't sure about telling me.",
-            "I said, 'tell me anything, forever.' He tapped his ear. I've never loved a signal more."
+            "There’s a ferry involved. And a fairly athletic donkey."
           ]
         },
         {
           "id": "b",
-          "label": "Two taps, then what?",
+          "label": "Give him the map.",
           "reaction": [
-            "We go outside. Or into a corner. Or he just holds my paw for a minute.",
-            "It's like hitting pause. Then we rejoin the party refreshed."
+            "He folded it into a pillow. Message received."
           ]
         },
         {
           "id": "c",
-          "label": "Does it always work?",
+          "label": "What’s the rush?",
           "reaction": [
-            "Almost always! Sometimes I get distracted and miss it. But Moss forgives me.",
-            "He taps again, louder. A tiny, gentle alarm."
+            "I keep thinking we’ll miss something. There’s so much to show him!"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_4"
     },
     {
       "id": "KK-05",
@@ -183,37 +178,35 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Okay, real talk. Well, real-ish.",
-        "How do you and your partner balance how much time you spend with other people versus alone together?",
-        "I love a crowd. Moss loves a corner. We're both trying."
+        "My partner wants a signal for when he needs a break in a crowd.",
+        "Something I’ll notice even in the middle of a parade."
       ],
+      "question": "What’s our signal?",
       "choices": [
         {
           "id": "a",
-          "label": "We plan both. Some social time, some quiet time.",
+          "label": "Two little hand squeezes.",
           "reaction": [
-            "Plan both. Oh, that's so smart. Like a menu. Social appetizer, quiet main course.",
-            "I'm going to put it on a chalkboard."
+            "Like a secret handshake! I can stay close enough for that."
           ]
         },
         {
           "id": "b",
-          "label": "We check in about our energy first.",
+          "label": "A tug on your backpack.",
           "reaction": [
-            "Energy check-ins! Love it. Like a battery meter. Moss would appreciate that.",
-            "I would too, because I never check my own."
+            "Smart. That thing’s practically an extra limb."
           ]
         },
         {
           "id": "c",
-          "label": "Honestly, we're still figuring it out.",
+          "label": "Just say “home.”",
           "reaction": [
-            "Same! It's a work in progress, like a very loud art project. We'll get there.",
-            "Probably after a snack."
+            "One word I can hear from any distance. I like it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_5"
     },
     {
       "id": "KK-06",
@@ -224,38 +217,34 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Guess what!! I threw Moss a surprise party.",
-        "Everyone yelled 'surprise.' Moss froze. He said 'thank you' in a very small voice and went to hide in the bathroom.",
-        "I realized I'd made a mistake. Then I went and sat outside the door. We just sat there. It was one of the best parties."
+        "At the fair, my partner squeezed my hand twice. Our signal for a break. I found us a bench. Ten minutes later I squeezed his."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so sweet.",
+          "label": "You needed a break?",
           "reaction": [
-            "It was. We had cake under the sink.",
-            "He told me, 'I love that you tried.' I told him, 'I love that you said so.' We were both crying a little."
+            "My feet did. The rest of me was in denial."
           ]
         },
         {
           "id": "b",
-          "label": "Oh no, the surprise party.",
+          "label": "Did he get it?",
           "reaction": [
-            "I know! Rookie error.",
-            "I thought, 'what's more loving than a party?' Turns out, a quiet night would've been.",
-            "But I think he appreciated the effort."
+            "He scooted over before the second squeeze."
           ]
         },
         {
           "id": "c",
-          "label": "At least you learned.",
+          "label": "How was the fair?",
           "reaction": [
-            "I did! No more surprise parties. Now I do small surprises.",
-            "Like leaving a tiny snack on his desk. He likes those. He keeps the wrappers."
+            "Couldn’t tell you who won the race. Could tell you every joke we made on that bench."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_6"
     },
     {
       "id": "KK-07",
@@ -264,41 +253,37 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Kiki sits down. No bouncing. No waving. Just sitting.",
+      "scene": "Mr Meerkat sits on a packed suitcase, goggles resting in his lap.",
       "lines": [
-        "Hey, can I tell you something? It's the quiet kind.",
-        "Sometimes I worry I'm too much for Moss. Like I'm a lot of light for someone who likes shade.",
-        "What if he's just being polite?"
+        "When I come home, I bring my partner half the planet.",
+        "I get nervous that if I show up with just me, he’ll be a little disappointed."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "He picked you for a reason.",
+          "label": "Who’s he looking for at arrivals?",
           "reaction": [
-            "I know. I think. I keep telling myself that.",
-            "I just want to be sure I'm not wearing him down. Maybe I should ask.",
-            "Maybe I will."
+            "Me. He’s always on his toes looking over everyone’s heads."
           ]
         },
         {
           "id": "b",
-          "label": "Have you asked him?",
+          "label": "What does he bring you?",
           "reaction": [
-            "Not exactly.",
-            "I asked if he was 'okay.' He said 'yes.' That's not the same as the real thing.",
-            "I'll try again, with fewer words."
+            "Both arms, usually. Oh. I see where you’re going."
           ]
         },
         {
           "id": "c",
-          "label": "Sit beside Kiki.",
+          "label": "Sit beside Mr Meerkat.",
           "reaction": [
-            "...Thanks. It's weirdly peaceful. I didn't know I could sit still. It's kind of nice.",
-            "Don't tell anyone I said that."
+            "Thanks. Funny how nice it is when nobody needs me to tell a story."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_7"
     },
     {
       "id": "KK-08",
@@ -309,38 +294,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "I asked Moss. The real question.",
-        "He said, 'You're the only person who makes the world feel safe enough to peek out of.'",
-        "I screamed. Quietly. Into a pillow."
+        "I asked my partner what he wanted from my next trip. He said, “A picture of you in it.”",
+        "Turns out I’ve sent him 300 photos of doors."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's beautiful.",
+          "label": "Why doors?",
           "reaction": [
-            "It was. I've been carrying that sentence around all week.",
-            "I'm like a squirrel with a very good acorn.",
-            "I keep touching my pocket to make sure it's still there."
+            "The knockers! The colors! The little... Okay, I hear it."
           ]
         },
         {
           "id": "b",
-          "label": "You screamed into a pillow?",
+          "label": "Give me your camera.",
           "reaction": [
-            "A tiny scream! A joyful one. Then I told Moss.",
-            "He laughed so hard he fell off the couch. A rare sound. I recorded it."
+            "Wait, let me stand by this door. Old habits."
           ]
         },
         {
           "id": "c",
-          "label": "Moss is wonderful.",
+          "label": "What did you send?",
           "reaction": [
-            "He really is. He's quiet, but when he speaks, it lands.",
-            "I used to think I'd fill every silence. Now I treasure his."
+            "A really blurry selfie. He made it his wallpaper in twelve seconds."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_8"
     },
     {
       "id": "KK-09",
@@ -351,37 +333,34 @@
       "type": "Companion",
       "scene": null,
       "lines": [
-        "We spent the whole day at home. Just us.",
-        "I didn't talk for the first hour. That's a record. Moss noticed and asked, 'are you okay?' I said, 'I'm just listening to you breathe.'",
-        "He turned pink. It was great."
+        "Help me pack for a tiny trip with my partner. One blanket, two sandwiches, no passport. Any guesses where we’re going?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's so tender.",
+          "label": "The backyard?",
           "reaction": [
-            "It was! There's something powerful about being quiet next to someone. I didn't need a crowd.",
-            "I just needed that hour."
+            "Close! The front steps. Better people-watching."
           ]
         },
         {
           "id": "b",
-          "label": "An hour of silence? That's huge.",
+          "label": "A picnic in bed?",
           "reaction": [
-            "It was a miracle! I was like a kettle on low. Eventually I whistled.",
-            "But for a while, I was calm. And Moss smiled."
+            "A strong contender if it rains. You’re good at this."
           ]
         },
         {
           "id": "c",
-          "label": "Smile and listen.",
+          "label": "Can I come?",
           "reaction": [
-            "Thank you for just letting me say it.",
-            "It was a surprisingly big feeling for such a quiet day. I'm still glowing."
+            "Of course! Make it three sandwiches. You get the step with the view."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_9"
     },
     {
       "id": "KK-10",
@@ -392,39 +371,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Guess what!! Ten visits!",
-        "Moss and I made a new rule. Every party, we get one 'pocket quiet' moment. We step out, share a snack, and recharge together.",
-        "It's the best rule we've ever made.",
-        "Okay, your turn. How are you and your partner doing? Tell me everything. Or just the good parts. Or just one thing."
+        "My partner and I spent the whole day on the front steps.",
+        "I saw him laugh so hard he dropped his sandwich. Best sight of the year."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "Five-star destination?",
           "reaction": [
-            "Learning together. That's the real romance, isn't it? Come to our next party.",
-            "We'll save you a seat. And a snack. And a pocket quiet moment."
+            "Six. I’ve already booked the same steps for next Sunday."
           ]
         },
         {
           "id": "b",
-          "label": "A little worn out, honestly.",
+          "label": "What made him laugh?",
           "reaction": [
-            "Worn out is a real thing. Come sit with me. I won't talk.",
-            "I'll just stand guard with you. Meerkats are good at that."
+            "I stood up to scout the horizon and walked into our own mailbox."
           ]
         },
         {
           "id": "c",
-          "label": "You've reminded me to listen more.",
+          "label": "Any souvenirs?",
           "reaction": [
-            "Oh! That means so much.",
-            "Okay, I'm going to be quiet for a whole minute to celebrate.",
-            "...Okay, that was ten seconds. Close enough."
+            "One picture. Both of us in it. Door’s in the background where it belongs."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_10"
     },
     {
       "id": "KK-P01",
@@ -435,28 +410,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Moss came to a party with me last night!",
-        "He stayed for two whole hours. He met three new people. He taught one of them how to fold paper hats. I almost cried into the dip."
+        "I took a boat ride through a city with streets made of water.",
+        "Gave directions to a duck."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a big deal.",
+          "label": "Did it listen?",
           "reaction": [
-            "It was HUGE! I held his paw the whole time and didn't make a single speech.",
-            "Okay, one tiny speech. But it was for the dip."
+            "Took the very first left. Excellent passenger."
           ]
         },
         {
           "id": "b",
-          "label": "Did he enjoy it?",
+          "label": "Why would a duck need help?",
           "reaction": [
-            "He said 'it was nice' and went to bed early. I'm taking that as a victory.",
-            "I'm framing the word 'nice.'"
+            "Tourists come in all shapes, my friend."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_11"
     },
     {
       "id": "KK-P02",
@@ -467,28 +442,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I tried a quiet picnic with Moss. Just us, a blanket, and two sandwiches.",
-        "I talked for the first ten minutes and then stopped. Moss said, 'I like hearing your voice.' I kept quiet anyway, to be nice."
+        "Tried to pack a baguette for the train. Had to buy it a window seat."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "He likes your voice.",
+          "label": "Did it enjoy the view?",
           "reaction": [
-            "He said it! Out loud! Do you know what that does to me?",
-            "I'm a puddle with a haircut. A very happy puddle."
+            "Briefly. I got hungry before the first tunnel."
           ]
         },
         {
           "id": "b",
-          "label": "How was the picnic?",
+          "label": "Split it in half.",
           "reaction": [
-            "Peaceful. And a little weird. And perfect. Moss fed me a grape. I almost proposed. Again.",
-            "I think I just really like grapes. And him. Mostly him."
+            "That would’ve saved me a ticket and a very awkward introduction."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_12"
     },
     {
       "id": "KK-P03",
@@ -499,28 +473,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I accidentally invited forty people to dinner for two.",
-        "I realized when the doorbell kept ringing. Moss just sighed, smiled, and handed me an apron."
+        "My partner made me promise I’d bring home ONE souvenir.",
+        "So I brought a nesting doll. I need a ruling."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's love.",
+          "label": "Counts as one.",
           "reaction": [
-            "It is. He didn't complain. We cooked for forty.",
-            "The soup was a disaster and a triumph. Everyone said it was 'a dish.' High praise."
+            "Thank you! If he asks, you’re my lawyer."
           ]
         },
         {
           "id": "b",
-          "label": "Forty people?!",
+          "label": "Open it.",
           "reaction": [
-            "I thought I said 'a few friends.' Apparently 'a few' means 'forty' in my voice.",
-            "Moss now writes the guest list. He's very good at it. Cruel but fair."
+            "Okay, that’s two. Three. Oh boy. Close it before we find out how much trouble I’m in."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_13"
     },
     {
       "id": "KK-P04",
@@ -531,29 +505,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Moss and I made a pillow fort. A real one. With a flag.",
-        "We stayed inside for three hours. I didn't talk to anyone else. It was the best date."
+        "I got lost in a town where every street had the same name. Best wrong turn of my life."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "A pillow fort date!",
+          "label": "What did you find?",
           "reaction": [
-            "It was! It's just us and the quiet.",
-            "I realized that being with Moss is a different kind of party.",
-            "A smaller one, with better snacks."
+            "A courtyard full of grandmas teaching people to dance."
           ]
         },
         {
           "id": "b",
-          "label": "What was on the flag?",
+          "label": "How’d you get back?",
           "reaction": [
-            "A drawing of two small animals holding hands. Moss drew it. It's rough but perfect.",
-            "We named the fort 'Nation of Two.'"
+            "Followed the music backward. And one very patient grandma."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_14"
     },
     {
       "id": "KK-P05",
@@ -564,28 +536,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "A friend asked Moss to give a speech at their wedding.",
-        "He said yes. Now he's panicking. I'm helping him practice. He told me, 'don't make it a duet.' So I'm just the audience."
+        "A street artist drew me in sixty seconds. I stood still for forty of them."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's brave.",
+          "label": "How’d it turn out?",
           "reaction": [
-            "It really is. He practices in front of a mirror, and I clap quietly.",
-            "He says my quiet clapping is 'weirdly supportive.' I'll take it."
+            "Two noses, three feet, excellent likeness."
           ]
         },
         {
           "id": "b",
-          "label": "You're a good coach.",
+          "label": "A personal record?",
           "reaction": [
-            "I'm learning to coach quietly. It's harder than loud coaching. But it feels like a superpower.",
-            "I'm very proud of him. Also nervous. For him."
+            "You bet. I got a little cramp in my curiosity."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_15"
     },
     {
       "id": "KK-P06",
@@ -596,29 +567,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Moss left me a note on the fridge: 'You're my favorite noise.'",
-        "I put it on a magnet. Then I put the magnet in my pocket. Then I read the note ten times. I'm fine. I'm okay."
+        "I tried to take a photo with a llama. It leaned in and ate the corner of my map."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's sweet.",
+          "label": "Where are you headed?",
           "reaction": [
-            "I'm still not fine. It's the smallest note and the biggest thing.",
-            "I felt it in my toes. I talked about it for an hour.",
-            "Moss pretended to be annoyed."
+            "Somewhere just south of the bite mark."
           ]
         },
         {
           "id": "b",
-          "label": "A noise? Interesting.",
+          "label": "Did you get the photo?",
           "reaction": [
-            "A noise! A loud, silly, happy noise. He says it's the best compliment he knows.",
-            "I think he's right. He's a poet in a very small coat."
+            "Best smile of the trip. Mostly teeth."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_16"
     },
     {
       "id": "KK-P07",
@@ -629,29 +598,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Moss tapped his ear twice at the party, and I noticed immediately.",
-        "We stepped outside. We shared a cookie under the stars. I felt like the best partner ever. Maybe the second best."
+        "My suitcase has so many stickers I can’t remember what color it is."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "You noticed fast.",
+          "label": "Check underneath.",
           "reaction": [
-            "I've been practicing! Moss says I'm getting better at reading him.",
-            "I used to bulldoze past the signal. Now I stop on a dime.",
-            "A very small dime."
+            "Oh! Yellow! I thought that was a sticker too."
           ]
         },
         {
           "id": "b",
-          "label": "Who's the best?",
+          "label": "How do you spot it?",
           "reaction": [
-            "Moss is. Obviously. He's the one who taught me to notice.",
-            "I'm just the one who gets the cookie."
+            "It’s the one everyone turns to look at when it starts rattling."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_17"
     },
     {
       "id": "KK-P08",
@@ -662,28 +629,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I spent a whole day without talking. Almost.",
-        "I whispered a few things. But mostly I drew pictures. Moss loved it. He says I'm 'quiet-adjacent.'"
+        "Halfway up the tower I saw a sign that said “Almost there.” That sign was a liar."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Quiet-adjacent is adorable.",
+          "label": "How much farther?",
           "reaction": [
-            "Thank you! It's a growing field. I'm a member. Moss gave me an honorary badge.",
-            "It says 'Quiet Enough.' I wear it with pride."
+            "Three more “Almost there” signs."
           ]
         },
         {
           "id": "b",
-          "label": "How did it feel?",
+          "label": "Worth it?",
           "reaction": [
-            "Surprisingly good. Like wearing a soft sweater inside my head.",
-            "I'm not sure I'll do it again, but I'd try. For Moss. And for the sweater."
+            "I could see the bakery from the top. I ran down."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_18"
     },
     {
       "id": "KK-P09",
@@ -694,28 +660,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember Moss in the teapot? He found a bigger teapot.",
-        "He's moved in. It's a small apartment. Very cozy. I visit with snacks."
+        "My partner put a little note in my backpack. “Our house is the green one.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "He's committed.",
+          "label": "Still worried you’ll get lost?",
           "reaction": [
-            "He really is! He's thrilled. He says it's the best house he's ever had.",
-            "I've been invited for tea. In a teapot. This is life."
+            "He drew arrows all the way from the station. With snack stops!"
           ]
         },
         {
           "id": "b",
-          "label": "A teapot house?!",
+          "label": "Which shade of green?",
           "reaction": [
-            "It's wonderfully weird. The spout is a window. The lid is a skylight. I'm very jealous.",
-            "I might ask for a tiny teacup house."
+            "See, this is why we’re friends. I asked the same thing."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_19"
     },
     {
       "id": "KK-P10",
@@ -726,30 +691,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The ear-tap signal? Moss uses it for me now, too.",
-        "When I get too loud, he taps once. It means 'volume, please.' I appreciate the system."
+        "My partner likes a break from the crowds. I found us a bench behind a fountain where the whole city goes soft."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's a good system.",
+          "label": "Take me there.",
           "reaction": [
-            "It's great! I never realized how much I needed a gentle reminder.",
-            "Moss does it with a smile. I don't take it personally.",
-            "I take it as a hug."
+            "Follow the pigeons, turn left at the splash. I saved you the dry half."
           ]
         },
         {
           "id": "b",
-          "label": "Role reversal!",
+          "label": "Did he like it?",
           "reaction": [
-            "It's fair! He taught me the signal.",
-            "I'm teaching him how to ask for what he wants. It's a trade.",
-            "Like love, but with taps."
+            "He squeezed my hand twice, let out a long sigh, and fell asleep on my shoulder."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_20"
     },
     {
       "id": "KK-P11",
@@ -760,28 +722,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "'Quiet Enough' badge update: Moss made me a second one.",
-        "It says 'Loud Enough.' He says I should wear both. One for each mood."
+        "My door photo collection has a new category. Doors with my face in the way."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's sweet.",
+          "label": "Your partner’s favorite?",
           "reaction": [
-            "I wear them both. One on each side. Sometimes people ask.",
-            "I say 'it's a long story.' It's a good story. I tell it too loudly."
+            "He printed one for the fridge. You can barely see the hinges."
           ]
         },
         {
           "id": "b",
-          "label": "Which badge do you wear more?",
+          "label": "Show me your best.",
           "reaction": [
-            "Loud, mostly. But I'm saving Quiet for special occasions.",
-            "Like when Moss and I are deciding where to put the couch. A quiet decision."
+            "This one. The door opened mid-shot and now I know a family of six."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_21"
     },
     {
       "id": "KK-P12",
@@ -792,29 +753,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I still think about the pocket-quiet rule.",
-        "We used it twice this week. It's like a secret superpower for parties. Two minutes, one snack, a deep breath."
+        "The front steps of my house made it into my travel journal. I gave them a whole two-page spread."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's smart.",
+          "label": "Local attractions?",
           "reaction": [
-            "Thanks! It's honestly the best thing we've done.",
-            "We didn't have to give up parties or quiet. We just built a little bridge.",
-            "I'm proud of our bridge."
+            "One dented mailbox and a world-class sandwich shop inside."
           ]
         },
         {
           "id": "b",
-          "label": "Does it work every time?",
+          "label": "Best time to visit?",
           "reaction": [
-            "Almost! Sometimes the bridge has traffic. Or someone puts a sandwich on it.",
-            "But we get there. And we always come back kinder."
+            "Just before my partner gets home. The welcome is incredible."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_22"
     },
     {
       "id": "KK-P13",
@@ -825,28 +784,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: Being loud and being quiet are both love languages."
+        "Getting lost counts as sightseeing if you look confident."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I like that.",
+          "label": "You must see a lot.",
           "reaction": [
-            "Me too! I'm learning to read Moss's quiet. It's like another language. I'm still a beginner.",
-            "But I'm fluent in snacks."
+            "I’ve seen the same fountain from nine directions."
           ]
         },
         {
           "id": "b",
-          "label": "Which is yours?",
+          "label": "I need a map.",
           "reaction": [
-            "Loud, obviously.",
-            "But Moss is teaching me that some of my loudness is love in a costume.",
-            "And some of it is just loud. Both are fine."
+            "You navigate. I’ll point out dogs in windows."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_23"
     },
     {
       "id": "KK-P14",
@@ -857,28 +815,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: A good partner doesn't make you smaller or louder. They make you the right size."
+        "The best travel food is whatever the person next to you is eating."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's beautiful.",
+          "label": "Ask for the name.",
           "reaction": [
-            "I made it up while chewing. It's one of my best.",
-            "Moss makes me a little calmer. I make him a little braver.",
-            "We're meeting in the middle."
+            "I did. The guy shook my paw and introduced himself. The meal’s still a mystery."
           ]
         },
         {
           "id": "b",
-          "label": "What's the right size?",
+          "label": "Order what they ordered.",
           "reaction": [
-            "I'm still figuring it out. I think it's 'a size that doesn't hurt.' Moss agrees.",
-            "He says, 'a size that fits in a teapot.'"
+            "That’s how I ended up with a birthday cake for twelve."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_24"
     },
     {
       "id": "KK-P15",
@@ -889,27 +846,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: Introverts and extroverts are the same species, just different fonts."
+        "It’s okay to unpack three weeks after you get home."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's funny.",
+          "label": "That’s just storage.",
           "reaction": [
-            "I thought of it in the shower! It's true, though.",
-            "Same love, same fears, same need for snacks. Moss is in lowercase. I'm in all caps."
+            "Exactly! Portable drawers with little wheels."
           ]
         },
         {
           "id": "b",
-          "label": "Different fonts?",
+          "label": "I unpack immediately.",
           "reaction": [
-            "Yes! Like handwriting and a billboard. Both readable. One has more volume. I won't say which.",
-            "Moss will say I'm the billboard. He's right."
+            "Teach me. Start with the part where you open the bag."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_25"
     },
     {
       "id": "KK-P16",
@@ -920,29 +877,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "How does your partner like to recharge?",
-        "I'm making a list for Moss. For his birthday."
+        "You and your partner get a free weekend. Who picks the destination?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They like long baths.",
+          "label": "I’m the planner.",
           "reaction": [
-            "A bath! That's a good one. Quiet, warm, private.",
-            "I'll draw Moss a bath and put a tiny rubber duck in it. He'll love it.",
-            "He'll pretend not to."
+            "Can I see your itinerary? I love picking out lunch in a city I’ve never been to."
           ]
         },
         {
           "id": "b",
-          "label": "They read in silence.",
+          "label": "We flip a coin.",
           "reaction": [
-            "Reading in silence. Moss does that too. I think I'll sit with him and just read.",
-            "It'll be the loudest thing I've ever done. I'll be quiet and nervous."
+            "Heads, mountains. Tails, ocean. Lands on its edge, snacks."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_26"
     },
     {
       "id": "KK-P17",
@@ -953,28 +908,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "Do you and your partner ever argue about how much to do on weekends?",
-        "Moss wants to stay home. I want to go to six places."
+        "What do you send your person when you’re away?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Yeah, all the time.",
+          "label": "Pictures of my day.",
           "reaction": [
-            "Same! It's a classic. We compromise by going to one place and then coming home early.",
-            "It's a bargain. A cozy one. With less walking."
+            "Even the boring bits? My partner loves seeing my hotel breakfast."
           ]
         },
         {
           "id": "b",
-          "label": "We usually find a middle.",
+          "label": "Voice messages.",
           "reaction": [
-            "A middle. That's what we're building. A small middle with a blanket and a snack.",
-            "I think we're getting better at it."
+            "I like hearing a whole city humming behind one familiar voice."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_27"
     },
     {
       "id": "KK-P18",
@@ -985,28 +939,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's one thing your partner does that helps you feel calm?",
-        "Moss does this thing where he just hands me tea. No words. It fixes me."
+        "When you travel with your partner, who gets the window seat?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They hold my hand.",
+          "label": "We take turns.",
           "reaction": [
-            "Hand-holding is the best. Moss's paw is tiny and warm. It's like holding a little hug.",
-            "I think I could survive anything with that."
+            "Swap at the halfway point. Fair skies for everyone."
           ]
         },
         {
           "id": "b",
-          "label": "They breathe slowly next to me.",
+          "label": "We both want it.",
           "reaction": [
-            "Oh, that's gorgeous. A slow breath is contagious. Moss does it. I try to match.",
-            "I usually lose. But I'm gaining something."
+            "Take a train. Seats facing each other. Two windows, excellent footsie potential."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_28"
     },
     {
       "id": "KK-P19",
@@ -1015,30 +968,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Kiki sits perfectly still beside you, for once, and stares at the horizon.",
+      "scene": "A tiny train rolls out of the tunnel with a single empty carriage.",
       "lines": [
-        "I'm doing a quiet minute. It's a new thing.",
-        "Moss says it's like meditating, but with less guilt. Do you want to join me?"
+        "I know that whistle. Nobody’s run this route in years."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Sit with Kiki.",
+          "label": "All aboard!",
           "reaction": [
-            "...Okay. This is nice. I can hear my own thoughts. They're surprisingly polite.",
-            "Thank you for sitting with me. Don't tell anyone I'm calm."
+            "Tickets, please! Oh, you’ve got the first-class grin. That’ll do."
           ]
         },
         {
           "id": "b",
-          "label": "Sure, I'll try.",
+          "label": "Where does it go?",
           "reaction": [
-            "Great! One, two, three... okay I lost count. But the effort counts.",
-            "I'm very proud of us. We're being quiet together. On purpose."
+            "Around the old orchard and straight back here. My kind of loop."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_29"
     },
     {
       "id": "KK-P20",
@@ -1047,30 +999,92 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Moss pokes his head out of a tiny teapot, lifts the lid, and waves shyly.",
+      "scene": "A postcard slips from an old guidebook. The stamp is faded.",
       "lines": [
-        "Hi. I'm Moss.",
-        "Kiki talks about you a lot. In a good way. Thanks for being kind to them."
+        "Wait. I mailed this postcard to myself when I was little."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Kiki's great.",
+          "label": "Read it out loud.",
           "reaction": [
-            "They are. A lot, but great. I'm very lucky. I just don't always say it.",
-            "I say it with tea."
+            "“Dear future me, did we see the ocean?” Oh, little guy. So many times."
           ]
         },
         {
           "id": "b",
-          "label": "It's nice to meet you, Moss.",
+          "label": "Write back.",
           "reaction": [
-            "It's nice to meet you too. I'm... trying not to hide. Okay, I'm a little hidden.",
-            "But I'm glad you're here. Kiki's very happy you came."
+            "“Pack your goggles. You’re going to love it.” Can I borrow a stamp?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_30"
+    },
+    {
+      "id": "KK-P21",
+      "friendId": "adventure_friend_kk",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "I volunteered to be a lookout on a hike.",
+        "Turns out I stand up every ten seconds anyway."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Spot anything?",
+          "reaction": [
+            "A hawk, a rain cloud, and three people pretending they don’t need a break."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Take a seat.",
+          "reaction": [
+            "Okay. Just let me check what’s over that ridge first."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_31"
+    },
+    {
+      "id": "KK-P22",
+      "friendId": "adventure_friend_kk",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "What’s the first thing you do when you see your partner after a trip?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Run straight into a hug.",
+          "reaction": [
+            "Full speed, bags everywhere. That’s the good stuff."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Stand there smiling.",
+          "reaction": [
+            "That second where your brain goes, “Oh. You’re real.” I know it."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_32"
     }
   ],
   "gifts": [
@@ -1078,417 +1092,706 @@
       "id": "adventure_gift_1",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G01",
-      "name": "Cat Statue",
-      "category": "Animal Statues",
+      "name": "Maracas",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 1,
-      "file": "Animal Statues/Cat Statue.webp",
-      "key": "burrow/adventure-gifts/v1/1-80b16debeb96c7b1.webp",
-      "sha256": "80b16debeb96c7b1374ff39d5b9ae1b8cd568d66ce0ca2096e34956424fc6e91",
-      "bytes": 27706
+      "file": "15-Souvenirs/15-87-Maracas.webp",
+      "key": "burrow/adventure-gifts/v1/1-1908c052951c249f.webp",
+      "sha256": "1908c052951c249f08e7d316a95be7f8a4a70154b6b0e0383234ea10beb7fc60",
+      "bytes": 28910,
+      "dialogueId": "KK-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        89,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_2",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G02",
-      "name": "Elephant Statue",
-      "category": "Animal Statues",
+      "name": "Sugar Skull",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 2,
-      "file": "Animal Statues/Elephant Statue.webp",
-      "key": "burrow/adventure-gifts/v1/2-219b00773d0ef491.webp",
-      "sha256": "219b00773d0ef4917ce63c613afe65d9653a9a323649c74d77feba4857d4145c",
-      "bytes": 28668
+      "file": "15-Souvenirs/15-48-Sugar-Skull.webp",
+      "key": "burrow/adventure-gifts/v1/2-f2050e34061dc49a.webp",
+      "sha256": "f2050e34061dc49a187680613145b91c5e7e3824bbe44abac3bedacc70fe6f26",
+      "bytes": 24284,
+      "dialogueId": "KK-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        18,
+        76,
+        237,
+        320
+      ]
     },
     {
       "id": "adventure_gift_3",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G03",
-      "name": "Bear Statue",
-      "category": "Animal Statues",
+      "name": "Bolga Basket",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 3,
-      "file": "Animal Statues/Bear Statue.webp",
-      "key": "burrow/adventure-gifts/v1/3-303e17fab4761200.webp",
-      "sha256": "303e17fab4761200eae8465cb5e7905409d7b16ca8515578588dcb96d4eb88b1",
-      "bytes": 24170
+      "file": "15-Souvenirs/15-84-Bolga-Basket.webp",
+      "key": "burrow/adventure-gifts/v1/3-91a5a286ca42383d.webp",
+      "sha256": "91a5a286ca42383d9dee95b9b54c8cd8eee2c3f22db1c36a794e2aaf022618a8",
+      "bytes": 24630,
+      "dialogueId": "KK-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        12,
+        76,
+        243,
+        320
+      ]
     },
     {
       "id": "adventure_gift_4",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G04",
-      "name": "Deer Statue",
-      "category": "Animal Statues",
+      "name": "Wau Bulan",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 4,
-      "file": "Animal Statues/Deer Statue.webp",
-      "key": "burrow/adventure-gifts/v1/4-5750fb17dd04909d.webp",
-      "sha256": "5750fb17dd04909ddacabba4895bf211da4e7dd71e18f1a8656167425bf81f9b",
-      "bytes": 31556
+      "file": "15-Souvenirs/15-79-Wau-Bulan.webp",
+      "key": "burrow/adventure-gifts/v1/4-b6d611c0dd33f55f.webp",
+      "sha256": "b6d611c0dd33f55f4f387cd3b18624aeaf220e5a63aa356843fd2f87a12f59db",
+      "bytes": 23952,
+      "dialogueId": "KK-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        9,
+        75,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_5",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G05",
-      "name": "Owl Statue",
-      "category": "Animal Statues",
+      "name": "Royal Guard",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 5,
-      "file": "Animal Statues/Owl Statue.webp",
-      "key": "burrow/adventure-gifts/v1/5-87b7e42f2967e22b.webp",
-      "sha256": "87b7e42f2967e22b6197ca9d03b901f4330bda11e32e5e065f7cd525e3429920",
-      "bytes": 24358
+      "file": "15-Souvenirs/15-04-Royal-Guard.webp",
+      "key": "burrow/adventure-gifts/v1/5-456cb1aa158964ba.webp",
+      "sha256": "456cb1aa158964ba25cf24c92bc405c014132c2211195329eb0fd6c86907b68c",
+      "bytes": 14634,
+      "dialogueId": "KK-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        49,
+        76,
+        206,
+        320
+      ]
     },
     {
       "id": "adventure_gift_6",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G06",
-      "name": "Penguin Statue",
-      "category": "Animal Statues",
+      "name": "Tuk Tuk",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 6,
-      "file": "Animal Statues/Penguin Statue.webp",
-      "key": "burrow/adventure-gifts/v1/6-3bf1f8caa89bff6c.webp",
-      "sha256": "3bf1f8caa89bff6cc094e383c54bf7e1528b244e32e063f50f811540ba87cf30",
-      "bytes": 23268
+      "file": "15-Souvenirs/15-24-Tuk-Tuk.webp",
+      "key": "burrow/adventure-gifts/v1/6-be3661f20409a0aa.webp",
+      "sha256": "be3661f20409a0aa1cc9332dadd8e2144a345d5907c027e898e82a1023d845d9",
+      "bytes": 16528,
+      "dialogueId": "KK-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        110,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_7",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G07",
-      "name": "Swan Statue",
-      "category": "Animal Statues",
+      "name": "Daruma",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 7,
-      "file": "Animal Statues/Swan Statue.webp",
-      "key": "burrow/adventure-gifts/v1/7-a85461aabcc5c4a0.webp",
-      "sha256": "a85461aabcc5c4a0d55877e5081df98df2341a792def88384eeeb0aa247665da",
-      "bytes": 30880
+      "file": "15-Souvenirs/15-25-Daruma.webp",
+      "key": "burrow/adventure-gifts/v1/7-c6f58ace590e3945.webp",
+      "sha256": "c6f58ace590e3945dca60d01ab5aa68396504772722b5c8e5dbbdb051e694f7d",
+      "bytes": 18518,
+      "dialogueId": "KK-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        10,
+        77,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_8",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G08",
-      "name": "Flamingo Statue",
-      "category": "Animal Statues",
+      "name": "Kokeshi",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 8,
-      "file": "Animal Statues/Flamingo Statue.webp",
-      "key": "burrow/adventure-gifts/v1/8-d962ec4dc22fb93b.webp",
-      "sha256": "d962ec4dc22fb93b1280c62c533d8356310987d189c02c0827e7840bd40da765",
-      "bytes": 31988
+      "file": "15-Souvenirs/15-03-Kokeshi.webp",
+      "key": "burrow/adventure-gifts/v1/8-82a5f71a95b62e84.webp",
+      "sha256": "82a5f71a95b62e848558b7c537f205c85e22176e9da1bbde37e3b12a79f7b1d4",
+      "bytes": 21998,
+      "dialogueId": "KK-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        42,
+        76,
+        213,
+        320
+      ]
     },
     {
       "id": "adventure_gift_9",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G09",
-      "name": "Turtle Statue",
-      "category": "Animal Statues",
+      "name": "Lemon Plate",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 9,
-      "file": "Animal Statues/Turtle Statue.webp",
-      "key": "burrow/adventure-gifts/v1/9-efc23a4bdff5166e.webp",
-      "sha256": "efc23a4bdff5166ed3b9e7dde7231c77fa91abf7973a8cd1348c957adb88bd29",
-      "bytes": 26558
+      "file": "15-Souvenirs/15-83-Lemon-Plate.webp",
+      "key": "burrow/adventure-gifts/v1/9-c15e742f912d075a.webp",
+      "sha256": "c15e742f912d075a34e099011f819aa782611fdb1e27531f4bde8a22abbfce6d",
+      "bytes": 29022,
+      "dialogueId": "KK-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        10,
+        76,
+        245,
+        320
+      ]
     },
     {
       "id": "adventure_gift_10",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G10",
-      "name": "Seal Statue",
-      "category": "Animal Statues",
+      "name": "Dala Horse",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 10,
-      "file": "Animal Statues/Seal Statue.webp",
-      "key": "burrow/adventure-gifts/v1/10-02cb875ab65d2a8b.webp",
-      "sha256": "02cb875ab65d2a8bdf658941ec91433dc75e61eb362c1166b72506ef5e9e4243",
-      "bytes": 27518
+      "file": "15-Souvenirs/15-34-Dala-Horse.webp",
+      "key": "burrow/adventure-gifts/v1/10-84b444caa4a0400d.webp",
+      "sha256": "84b444caa4a0400d28658cfc345e671b5687787985692b4c2529737a34e11e27",
+      "bytes": 29834,
+      "dialogueId": "KK-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        13,
+        75,
+        242,
+        320
+      ]
     },
     {
       "id": "adventure_gift_11",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G11",
-      "name": "Squirrel Statue",
-      "category": "Animal Statues",
+      "name": "Gondola",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 11,
-      "file": "Animal Statues/Squirrel Statue.webp",
-      "key": "burrow/adventure-gifts/v1/11-11fac0f16551739e.webp",
-      "sha256": "11fac0f16551739e61f3dd3b3f89458a47bcc584522a0f82800f5f4b9127cdf7",
-      "bytes": 35596
+      "file": "15-Souvenirs/15-23-Gondola.webp",
+      "key": "burrow/adventure-gifts/v1/11-a970bb6344d76c03.webp",
+      "sha256": "a970bb6344d76c0384127d746163e779e6ab3765b0d53b06c9e6f9cdd44f54d5",
+      "bytes": 29172,
+      "dialogueId": "KK-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        97,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_12",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G12",
-      "name": "Hedgehog Statue",
-      "category": "Animal Statues",
+      "name": "Baguettes",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 12,
-      "file": "Animal Statues/Hedgehog Statue.webp",
-      "key": "burrow/adventure-gifts/v1/12-c11fc8f080c38b6f.webp",
-      "sha256": "c11fc8f080c38b6f8cf3599d4854687f2b36c8481d6227a9c28e1ca497db54ea",
-      "bytes": 28628
+      "file": "15-Souvenirs/15-02-Baguettes.webp",
+      "key": "burrow/adventure-gifts/v1/12-1211b133df9689b7.webp",
+      "sha256": "1211b133df9689b75aa1348713e9e36798f26b2986a20ccab9328d51c39ef8bd",
+      "bytes": 21452,
+      "dialogueId": "KK-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        37,
+        76,
+        218,
+        320
+      ]
     },
     {
       "id": "adventure_gift_13",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G13",
-      "name": "Horse Statue",
-      "category": "Animal Statues",
+      "name": "Matryoshka",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 13,
-      "file": "Animal Statues/Horse Statue.webp",
-      "key": "burrow/adventure-gifts/v1/13-39b5f42cdd31f60f.webp",
-      "sha256": "39b5f42cdd31f60f1fc973f75cef409bfe9b0f23e96935abdfde488d6cf20ad8",
-      "bytes": 35944
+      "file": "15-Souvenirs/15-26-Matryoshka.webp",
+      "key": "burrow/adventure-gifts/v1/13-bfb91ff5024eae71.webp",
+      "sha256": "bfb91ff5024eae71dc79b8f79dc0c74a901ffebcecf3fb0e96ef70259224f69f",
+      "bytes": 18838,
+      "dialogueId": "KK-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        37,
+        77,
+        219,
+        320
+      ]
     },
     {
       "id": "adventure_gift_14",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G14",
-      "name": "Rhino Statue",
-      "category": "Animal Statues",
+      "name": "Carnival",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 14,
-      "file": "Animal Statues/Rhino Statue.webp",
-      "key": "burrow/adventure-gifts/v1/14-ba7acc56c0eba4f0.webp",
-      "sha256": "ba7acc56c0eba4f07c7e7ca8fa1c83d6da92a64c6087d4e1449cc93329ad0e7c",
-      "bytes": 29618
+      "file": "15-Souvenirs/15-16-Carnival.webp",
+      "key": "burrow/adventure-gifts/v1/14-d8eb85e1fc1658c6.webp",
+      "sha256": "d8eb85e1fc1658c6c887d10fd84aaefbc5e3482dff5b70b608da8f2fa4d88eb6",
+      "bytes": 24792,
+      "dialogueId": "KK-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        93,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_15",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G15",
-      "name": "Red Panda",
-      "category": "Animal Statues",
+      "name": "Mask",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 15,
-      "file": "Animal Statues/Red Panda.webp",
-      "key": "burrow/adventure-gifts/v1/15-1d8a5c1be333e802.webp",
-      "sha256": "1d8a5c1be333e802e4e7548144a74ff9e4a8aa913dbf4a663bceae37f68dccb5",
-      "bytes": 33638
+      "file": "15-Souvenirs/15-23-Mask.webp",
+      "key": "burrow/adventure-gifts/v1/15-a14bf57b22eb6100.webp",
+      "sha256": "a14bf57b22eb610013f6b653201839be6a8291605fe310739d1cafaafe506f34",
+      "bytes": 21734,
+      "dialogueId": "KK-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        14,
+        75,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_16",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G16",
-      "name": "Toucan Statue",
-      "category": "Animal Statues",
+      "name": "Llama",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 16,
-      "file": "Animal Statues/Toucan Statue.webp",
-      "key": "burrow/adventure-gifts/v1/16-f0f1e15c971c29ce.webp",
-      "sha256": "f0f1e15c971c29ced3f82371fbcfe06a5f382645c5c181b069770a71e8969d9a",
-      "bytes": 29352
+      "file": "15-Souvenirs/15-49-Llama.webp",
+      "key": "burrow/adventure-gifts/v1/16-c73f3be6d1282371.webp",
+      "sha256": "c73f3be6d12823717247b509eda4403af706874bed53ca1f7712b41c4835251c",
+      "bytes": 28726,
+      "dialogueId": "KK-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        21,
+        75,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_17",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G17",
-      "name": "Rabbit Statue",
-      "category": "Animal Statues",
+      "name": "Lucky Cat",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 17,
-      "file": "Animal Statues/Rabbit Statue.webp",
-      "key": "burrow/adventure-gifts/v1/17-f6c3804d06d63116.webp",
-      "sha256": "f6c3804d06d63116150d0175fe272ff60450eb0a83138c7b927d5a06bba5e723",
-      "bytes": 20880
+      "file": "15-Souvenirs/15-12-Lucky-Cat.webp",
+      "key": "burrow/adventure-gifts/v1/17-ece405c2ed3b9e87.webp",
+      "sha256": "ece405c2ed3b9e87bd84c24b3a1c7a45c007f5f2af4ce4b0adfbe389899307c7",
+      "bytes": 26044,
+      "dialogueId": "KK-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        27,
+        76,
+        228,
+        320
+      ]
     },
     {
       "id": "adventure_gift_18",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G18",
-      "name": "Fox Statue",
-      "category": "Animal Statues",
+      "name": "Pharaoh",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 18,
-      "file": "Animal Statues/Fox Statue.webp",
-      "key": "burrow/adventure-gifts/v1/18-021fb868908c603e.webp",
-      "sha256": "021fb868908c603ebdca4b5b270a2cd5dfa71c0c7e9409b6d0c4c3812bdad789",
-      "bytes": 27026
+      "file": "15-Souvenirs/15-09-Pharaoh.webp",
+      "key": "burrow/adventure-gifts/v1/18-d693e3891b02b456.webp",
+      "sha256": "d693e3891b02b45647761e90131d05b73255066e33589898cbba008461bd14c3",
+      "bytes": 29952,
+      "dialogueId": "KK-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        25,
+        76,
+        230,
+        320
+      ]
     },
     {
       "id": "adventure_gift_19",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G19",
-      "name": "Koala Statue",
-      "category": "Animal Statues",
+      "name": "Barcelos Rooster",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 19,
-      "file": "Animal Statues/Koala Statue.webp",
-      "key": "burrow/adventure-gifts/v1/19-7c0c3abee7aa4481.webp",
-      "sha256": "7c0c3abee7aa44810815731d63a0df7580d7b957a71f494f9d17b273393c8846",
-      "bytes": 25902
+      "file": "15-Souvenirs/15-33-Barcelos-Rooster.webp",
+      "key": "burrow/adventure-gifts/v1/19-0ba6a1e9350f7967.webp",
+      "sha256": "0ba6a1e9350f7967592da6603c9ac5f5a3f07bba1a9a699af728afb34321eeb0",
+      "bytes": 28264,
+      "dialogueId": "KK-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        32,
+        75,
+        223,
+        320
+      ]
     },
     {
       "id": "adventure_gift_20",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G20",
-      "name": "Hippo Statue",
-      "category": "Animal Statues",
+      "name": "Bohemian Glass",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 20,
-      "file": "Animal Statues/Hippo Statue.webp",
-      "key": "burrow/adventure-gifts/v1/20-be617e18d3c8f934.webp",
-      "sha256": "be617e18d3c8f93454ff26c0b2651eb9f0ac42015e7d61656686f5953f09dcdf",
-      "bytes": 28384
+      "file": "15-Souvenirs/15-70-Bohemian-Glass.webp",
+      "key": "burrow/adventure-gifts/v1/20-56ab8b37d566e9fb.webp",
+      "sha256": "56ab8b37d566e9fb512aedaf8619442129c810dcb83c68ff1e68d77ef728da14",
+      "bytes": 28262,
+      "dialogueId": "KK-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        33,
+        76,
+        223,
+        320
+      ]
     },
     {
       "id": "adventure_gift_21",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G21",
-      "name": "Kangaroo Statue",
-      "category": "Animal Statues",
+      "name": "Amphora",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 21,
-      "file": "Animal Statues/Kangaroo Statue.webp",
-      "key": "burrow/adventure-gifts/v1/21-3a9870e070234ee3.webp",
-      "sha256": "3a9870e070234ee3814c9c439d051d4f7790aedd6222b760e91a2450fdf970e5",
-      "bytes": 23316
+      "file": "15-Souvenirs/15-08-Amphora.webp",
+      "key": "burrow/adventure-gifts/v1/21-ce46769ca867d822.webp",
+      "sha256": "ce46769ca867d822e169aa2484e260988712f8e921417d49f337823a3c43bbf6",
+      "bytes": 27912,
+      "dialogueId": "KK-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        28,
+        76,
+        228,
+        320
+      ]
     },
     {
       "id": "adventure_gift_22",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G22",
-      "name": "Giraffe Statue",
-      "category": "Animal Statues",
+      "name": "Perfume",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 22,
-      "file": "Animal Statues/Giraffe Statue.webp",
-      "key": "burrow/adventure-gifts/v1/22-20f14fa2b161af71.webp",
-      "sha256": "20f14fa2b161af719b6a1c6b80b938a095666bddbcf039ce4463c19d8469ebaa",
-      "bytes": 23680
+      "file": "15-Souvenirs/15-11-Perfume.webp",
+      "key": "burrow/adventure-gifts/v1/22-26528f47447978d8.webp",
+      "sha256": "26528f47447978d890a4c6bfba9103ddeff1cf4e9f5e70fd152cc5e7ab1e87a0",
+      "bytes": 18996,
+      "dialogueId": "KK-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        29,
+        75,
+        227,
+        320
+      ]
     },
     {
       "id": "adventure_gift_23",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G23",
-      "name": "Raccoon Statue",
-      "category": "Animal Statues",
+      "name": "Harp",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 23,
-      "file": "Animal Statues/Raccoon Statue.webp",
-      "key": "burrow/adventure-gifts/v1/23-43631370674d88cf.webp",
-      "sha256": "43631370674d88cf1b574eade0d3ec074e72d2b75c26b6d7c79d954a2fcf3b17",
-      "bytes": 29224
+      "file": "15-Souvenirs/15-36-Harp.webp",
+      "key": "burrow/adventure-gifts/v1/23-56c5e0166b374862.webp",
+      "sha256": "56c5e0166b374862f605e6e2d03265eab639d1a4e73474921b135d2987e8e779",
+      "bytes": 22962,
+      "dialogueId": "KK-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        24,
+        75,
+        232,
+        320
+      ]
     },
     {
       "id": "adventure_gift_24",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G24",
-      "name": "Otter Statue",
-      "category": "Animal Statues",
+      "name": "Stein",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 24,
-      "file": "Animal Statues/Otter Statue.webp",
-      "key": "burrow/adventure-gifts/v1/24-3517af378e11ef68.webp",
-      "sha256": "3517af378e11ef68cfb6b10a9da758bfbf8355834c06fb0c5e55d48288af01fb",
-      "bytes": 22316
+      "file": "15-Souvenirs/15-19-Stein.webp",
+      "key": "burrow/adventure-gifts/v1/24-d000f5ed925a9e9b.webp",
+      "sha256": "d000f5ed925a9e9b1cd4afa11a3b8a4afd12a606b38e39afc2b317b8a8bfad75",
+      "bytes": 23566,
+      "dialogueId": "KK-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        24,
+        75,
+        231,
+        320
+      ]
     },
     {
       "id": "adventure_gift_25",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G25",
-      "name": "Peacock Statue",
-      "category": "Animal Statues",
+      "name": "Bagpipes",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 25,
-      "file": "Animal Statues/Peacock Statue.webp",
-      "key": "burrow/adventure-gifts/v1/25-964ddbbd32fd0bc5.webp",
-      "sha256": "964ddbbd32fd0bc5be8a3d5583a2303a3ebf8c4edcbc228702be66354aa0f9a6",
-      "bytes": 32340
+      "file": "15-Souvenirs/15-37-Bagpipes.webp",
+      "key": "burrow/adventure-gifts/v1/25-4194bbdd95efe4a1.webp",
+      "sha256": "4194bbdd95efe4a13812f5f781fdd6da661324e1fc0b7d212d4d588d7675e907",
+      "bytes": 29480,
+      "dialogueId": "KK-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        75,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_26",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G26",
-      "name": "Duck Statue",
-      "category": "Animal Statues",
+      "name": "Guitar",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 26,
-      "file": "Animal Statues/Duck Statue.webp",
-      "key": "burrow/adventure-gifts/v1/26-ac065e40d89020b2.webp",
-      "sha256": "ac065e40d89020b262879dab2bbef9f6328c398502a8ec4c50234d2fae3a2a59",
-      "bytes": 29028
+      "file": "15-Souvenirs/15-27-Guitar.webp",
+      "key": "burrow/adventure-gifts/v1/26-0175e0f30d4db53c.webp",
+      "sha256": "0175e0f30d4db53ce28d62a1b53967ba692a954425675288edaa1828f3400209",
+      "bytes": 29464,
+      "dialogueId": "KK-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        40,
+        77,
+        216,
+        320
+      ]
     },
     {
       "id": "adventure_gift_27",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G27",
-      "name": "Pelican Statue",
-      "category": "Animal Statues",
+      "name": "Morin Khuur",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 27,
-      "file": "Animal Statues/Pelican Statue.webp",
-      "key": "burrow/adventure-gifts/v1/27-f38ca4c054be81a7.webp",
-      "sha256": "f38ca4c054be81a76dec0f4211c262078bc35694ebff758ed64c077812b76f9d",
-      "bytes": 29672
+      "file": "15-Souvenirs/15-80-Morin-Khuur.webp",
+      "key": "burrow/adventure-gifts/v1/27-6680ca8408616ea4.webp",
+      "sha256": "6680ca8408616ea46ea1e345466c16e41b2decd014309b0157d7c3d904b15191",
+      "bytes": 19562,
+      "dialogueId": "KK-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        51,
+        75,
+        205,
+        320
+      ]
     },
     {
       "id": "adventure_gift_28",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G28",
-      "name": "Rooster Statue",
-      "category": "Animal Statues",
+      "name": "Djembe",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 28,
-      "file": "Animal Statues/Rooster Statue.webp",
-      "key": "burrow/adventure-gifts/v1/28-30fd273769adca3b.webp",
-      "sha256": "30fd273769adca3b2490d3994cda65f1e3667dc3a191278f6901e63f4942577e",
-      "bytes": 38442
+      "file": "15-Souvenirs/15-85-Djembe.webp",
+      "key": "burrow/adventure-gifts/v1/28-c5f2b687eb0456ad.webp",
+      "sha256": "c5f2b687eb0456adc0de8960c83263193c9aeafce0287853b40c1508eaa90e21",
+      "bytes": 28450,
+      "dialogueId": "KK-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        38,
+        76,
+        217,
+        320
+      ]
     },
     {
       "id": "adventure_gift_29",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G29",
-      "name": "Frog Statue",
-      "category": "Animal Statues",
+      "name": "Lantern",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 29,
-      "file": "Animal Statues/Frog Statue.webp",
-      "key": "burrow/adventure-gifts/v1/29-42f7beed77a2c494.webp",
-      "sha256": "42f7beed77a2c4948039943d4d63236de474a5f82ec96e39abe3392fed29c7e9",
-      "bytes": 29234
+      "file": "15-Souvenirs/15-38-Lantern.webp",
+      "key": "burrow/adventure-gifts/v1/29-965c19ea91379715.webp",
+      "sha256": "965c19ea9137971588d4a970d8dfce7d39ba79e9b8bd47484801ba8f50778b9a",
+      "bytes": 25682,
+      "dialogueId": "KK-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        47,
+        75,
+        209,
+        320
+      ]
     },
     {
       "id": "adventure_gift_30",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G30",
-      "name": "Chameleon Statue",
-      "category": "Animal Statues",
+      "name": "Tyrolean Hat",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 30,
-      "file": "Animal Statues/Chameleon Statue.webp",
-      "key": "burrow/adventure-gifts/v1/30-ad46a9949292e061.webp",
-      "sha256": "ad46a9949292e061c9362859d972caeec6e3a81b9673612e3efa0e35761ed24e",
-      "bytes": 32596
+      "file": "15-Souvenirs/15-75-Tyrolean-Hat.webp",
+      "key": "burrow/adventure-gifts/v1/30-e7f57b06694aead6.webp",
+      "sha256": "e7f57b06694aead6d4ac1b9a7ebc2effcccd15c59193c0a597bfcea9fca24b8f",
+      "bytes": 18800,
+      "dialogueId": "KK-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        7,
+        91,
+        249,
+        320
+      ]
     },
     {
       "id": "adventure_gift_31",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G31",
-      "name": "Armadillo Statue",
-      "category": "Animal Statues",
+      "name": "Barong",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 31,
-      "file": "Animal Statues/Armadillo Statue.webp",
-      "key": "burrow/adventure-gifts/v1/31-1eb512a5cfde6716.webp",
-      "sha256": "1eb512a5cfde67162c6feafab129ca1466b116182f8f2d5fe51631e61fcbe121",
-      "bytes": 28748
+      "file": "15-Souvenirs/15-78-Barong.webp",
+      "key": "burrow/adventure-gifts/v1/31-4fa2c084aa1502fe.webp",
+      "sha256": "4fa2c084aa1502fe56b215e2f9e0c91af90ec2454cb61ec70c76cee1d50eaefb",
+      "bytes": 29692,
+      "dialogueId": "KK-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        12,
+        75,
+        244,
+        320
+      ]
     },
     {
       "id": "adventure_gift_32",
       "friendId": "adventure_friend_kk",
       "giftId": "KK-G32",
-      "name": "Tapir Statue",
-      "category": "Animal Statues",
+      "name": "Dallah",
+      "category": "Souvenirs",
       "categoryCode": "C01",
       "sourceId": 32,
-      "file": "Animal Statues/Tapir Statue.webp",
-      "key": "burrow/adventure-gifts/v1/32-12b01ddab2b4ef83.webp",
-      "sha256": "12b01ddab2b4ef83feaa4bc5330aabe9c1bab3fc825532f60985b4b8bafa5266",
-      "bytes": 30584
+      "file": "15-Souvenirs/15-41-Dallah.webp",
+      "key": "burrow/adventure-gifts/v1/32-b7909c7a4225c788.webp",
+      "sha256": "b7909c7a4225c78840fe271786b362fb64369eed7737a8ff70845e541ffe96ed",
+      "bytes": 18148,
+      "dialogueId": "KK-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        32,
+        75,
+        224,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "环球旅行家"
 }

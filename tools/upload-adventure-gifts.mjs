@@ -9,7 +9,7 @@ const { S3Client, HeadObjectCommand, PutObjectCommand } = require('@aws-sdk/clie
 createRequire(require.resolve('next/package.json'))('@next/env').loadEnvConfig(path.join(root, 'apps/admin'), false, { info: () => {}, error: console.error });
 const allGifts = fs.readdirSync(path.join(root,'apps/api/src/data/adventure-friends')).flatMap(file =>
   JSON.parse(fs.readFileSync(path.join(root,'apps/api/src/data/adventure-friends',file))).gifts);
-if (allGifts.length !== 483 || new Set(allGifts.map(g => g.id)).size !== 483) throw Error('Unexpected gift manifest');
+if (allGifts.length !== 480 || new Set(allGifts.map(g => g.id)).size !== 480) throw Error('Unexpected gift manifest');
 const friend = process.argv.find(arg => arg.startsWith('--friend='))?.slice(9);
 if (friend && !/^[A-Z]{2}$/.test(friend)) throw Error('Invalid friend code');
 const gifts = friend ? allGifts.filter(g => g.friendId === `adventure_friend_${friend.toLowerCase()}`) : allGifts;

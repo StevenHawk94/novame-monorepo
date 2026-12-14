@@ -51,7 +51,11 @@ test('typing keeps draft, immediate Save queues without waiting and only own ans
  await s.find(tree,'Write your answer').props.onPress();tree=s.render();s.find(tree,'Your journal answer').props.onChangeText('My saved words');tree=s.render();
  assert.equal(s.drafts.get('today').body,'My saved words');s.find(tree,'Save journal answer').props.onPress();tree=s.render();
  assert.ok(!nodes(tree).some(n=>typeof n.props?.children==='string'&&/on this device|syncing quietly/i.test(n.props.children)));
- assert.equal(s.saved.length,1);assert.deepEqual(s.toasts,['Saved']);assert.ok(s.find(tree,'Edit your answer'));assert.equal(s.gestures.at(-1),true);
+ assert.equal(s.saved.length,1);assert.deepEqual(s.toasts,['Saved']);
+ const button=s.find(tree,'Edit saved answer');
+ assert.ok(nodes(button).some(n=>n.props?.children==='Edit Answer'));
+ assert.ok(!nodes(tree).some(n=>n.props?.children==='Saved'));
+ assert.ok(s.find(tree,'Edit your answer'));assert.equal(s.gestures.at(-1),true);
  s.find(tree,'Back').props.onPress();s.find(tree,'Back').props.onPress();assert.deepEqual(s.routes,['back']);s.h.unmount();
 });
 test('editing can leave in one Back; draft retained and missing navigation stack has safe fallback',async()=>{

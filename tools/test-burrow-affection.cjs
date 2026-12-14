@@ -21,7 +21,8 @@ test('all six Affection icons use the replacement WebPs with exact filename casi
   assert.doesNotMatch(hub,/MissYouIcon|react-native-svg/,'legacy SVG must not override the new Miss You icon');
 });
 
-function harness(type = 'kiss', initialAppState = 'active') {
+const stroke = load('apps/mobile/src/lib/affection-stroke.ts');
+function harness(type = 'kiss', initialAppState = 'active', reduced = false) {
   const h = hooks(), time = clock(), calls = [], hapticCalls = [], springs = [];
   let handlers, appListener, tick, focused = true, status = 'ready', done = 0;
   const app = { currentState: initialAppState, addEventListener: (_name, fn) => {
@@ -43,13 +44,14 @@ function harness(type = 'kiss', initialAppState = 'active') {
     parallel: () => ({ start() {}, stop() {} }),
   };
   const motion = require('./motion-test-utils.cjs').motionHarness(h,time);
-  const { AffectionGesture, HEART_TRACE_POINTS, kissArtScale, cuddleFill, hugArtPose } = load('apps/mobile/src/components/burrow/affection-gesture.tsx', {
+  const { AffectionGesture, kissArtScale, cuddleFill, hugArtPose } = load('apps/mobile/src/components/burrow/affection-gesture.tsx', {
     './burrow-image':{Image:'Image'},
+    '@/lib/affection-stroke':stroke,
     './affection-touch-art':{SpiceFire:'SpiceFire',KissLips:'KissLips'},
     '@/lib/affection-touch-art':load('apps/mobile/src/lib/affection-touch-art.ts'),
     '../../../assets/burrow-webp/affection page icons/finger.webp':'finger.webp',
     './affection-sent-visual':{AffectionSentVisual:function AffectionSentVisual(){}},
-    'react-native-reanimated':motion.reanimated,
+    'react-native-reanimated':{...motion.reanimated,useReducedMotion:()=>reduced},
     react: { ...h.react, useMemo: fn => fn() },
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': {
@@ -82,10 +84,10 @@ function harness(type = 'kiss', initialAppState = 'active') {
   const labels = {
     hug: 'Press and hold until the hearts meet', spicy: 'Tap 10 times', cuddle: 'Sway the heart left and right',
     gratitude: 'Pinch two fingers in and hold', kiss: 'Spread two fingers apart and hold',
-    miss_you: 'Draw in one stroke from the dot.',
+    miss_you: 'Draw freely in one stroke',
   };
   return {
-    calls, hapticCalls, springs, motion, heartPoints: HEART_TRACE_POINTS, kissArtScale, cuddleFill, hugArtPose, render, done: () => done, setStatus(value) { status = value; }, handlers: () => handlers,
+    calls, hapticCalls, springs, motion, kissArtScale, cuddleFill, hugArtPose, render, done: () => done, setStatus(value) { status = value; }, handlers: () => handlers,
     advance(ms) {
       while (ms > 0) {
         const step = Math.min(40, ms);
@@ -129,7 +131,7 @@ test('each card keeps its heading, instruction and footer visible', () => {
     spicy: ['Turn up the heat', 'Tap 10 times', 'Sends on the 10th tap'],
     cuddle: ['Fill the heart', 'Sway the heart left and right', 'Sends on the 10th swipe'],
     gratitude: ['Grow the heart', 'Pinch two fingers in and hold', 'Hold for 3 seconds'],
-    miss_you: ['Draw a heart', 'Draw in one stroke from the dot.', 'Lift your finger to send'],
+    miss_you: ['Draw a heart', 'Draw freely in one stroke', 'Lift your finger to send'],
   };
   for (const [type, captions] of Object.entries(copy)) {
     const h = harness(type);
@@ -182,7 +184,7 @@ test('all six first-use demos share supplied finger.webp, preserving aspect and 
   const file='apps/mobile/src/components/burrow/affection-gesture.tsx',source=fs.readFileSync(file,'utf8');
   const asset=source.match(/const GESTURE_FINGER=require\('([^']+)'\)/)[1];
   assert.ok(fs.existsSync(path.resolve(path.dirname(file),asset)));
-  const hand=source.slice(source.indexOf('function Finger('),source.indexOf('// Start the contour'));
+  const hand=source.slice(source.indexOf('function Finger('),source.indexOf('const HEART_D ='));
   assert.match(hand,/<Image source=\{GESTURE_FINGER\}/);assert.match(hand,/contentFit="contain"/);
   assert.match(hand,/width:76,height:114/);assert.equal(76/114,200/300);
   assert.match(hand,/scaleX:flip\?-1:1/);assert.doesNotMatch(hand,/<Path|<Ellipse|<Svg/);
@@ -435,18 +437,64 @@ test('kiss resets if fingers release early and stays inside the artwork bounds',
   assert.ok(150 - 105 * h.kissArtScale(1) >= 18);
 });
 
+// A hand-drawn outline with a higher right lobe and a gap at the tip.
+const freeHeart=[[168,215],[109,178],[66,121],[61,95],[74,68],[100,54],[125,60],
+ [146,85],[161,61],[184,40],[209,39],[232,62],[237,99],[210,144],[181,187]];
+const finger=([locationX,locationY],count=1)=>({nativeEvent:{locationX,locationY,touches:Array(count).fill({})}});
+function draw(h,points){
+ h.handlers().onPanResponderGrant(finger(points[0]));
+ for(const p of points.slice(1))h.handlers().onPanResponderMove(finger(p),{dx:0});
+}
 test('Miss You sends only after a one-stroke heart is finished and lifted', () => {
-  const h = harness('miss_you'); h.render();
-  h.handlers().onPanResponderGrant({ nativeEvent: { touches: [{}] } });
-  for (const [x, y] of h.heartPoints) {
-    h.handlers().onPanResponderMove({ nativeEvent: { touches: [{}], locationX: x * 300, locationY: y * 250 } }, { dx: 0 });
-  }
-  assert.equal(h.calls.length, 0);
+ for (const points of [freeHeart,[...freeHeart].reverse(),freeHeart.slice(7).concat(freeHeart.slice(0,7)).map(([x,y])=>[x*.5+6,y*.4+60])]){
+  const h=harness('miss_you');h.render();
+  draw(h,points);h.advance(4000);assert.equal(h.calls.length,0);
+  h.handlers().onPanResponderRelease(finger(points.at(-1),0));
+  h.advance(1200);assert.equal(h.calls.length,0);
   h.handlers().onPanResponderRelease();
-  h.advance(80);
-  assert.equal(h.calls.length, 1);
-  assert.equal(h.calls[0].pathPoints, h.heartPoints.length);
-  assert.ok(h.hapticCalls.filter(value => value === 'selection').length >= 10);
+  h.advance(359);assert.equal(h.calls.length,0);
+  h.advance(1);assert.equal(h.calls.length,1);
+  assert.equal(h.calls[0].pathPoints,points.length);
+  assert.equal(h.hapticCalls.filter(x=>x==='success').length,1);
+  if(points===freeHeart)assert.ok(h.hapticCalls.filter(x=>x==='selection').length>=10);
+  h.unmount();
+ }
+});
+test('Miss You rejects incidental touches, lines, cancelled and multi-touch gestures, then accepts a fresh stroke',()=>{
+ const h=harness('miss_you');h.render();
+ for(const points of [[[100,80]],Array(19).fill([69,45]),Array.from({length:14},(_,i)=>[i*12,i*12]),freeHeart.slice(0,9)]){
+  draw(h,points);h.handlers().onPanResponderRelease();h.advance(2000);assert.equal(h.calls.length,0);
+ }
+ draw(h,freeHeart);h.handlers().onPanResponderTerminate();h.advance(2000);
+ draw(h,freeHeart);h.handlers().onPanResponderStart(finger([120,130],2));h.handlers().onPanResponderRelease();h.advance(2000);
+ assert.equal(h.calls.length,0);
+ draw(h,freeHeart);h.handlers().onPanResponderRelease();h.advance(2000);assert.equal(h.calls.length,1);
+ h.unmount();
+});
+test('Miss You cancels replay on background, blur or unmount, and skips the replay under reduced motion',()=>{
+ for(const event of ['background','blur','unmount']){
+  const h=harness('miss_you');h.render();draw(h,freeHeart);h.handlers().onPanResponderRelease();
+  h.advance(600);h[event]();h.advance(2000);assert.equal(h.calls.length,0);
+  if(event!=='unmount')h.unmount();
+ }
+ const h=harness('miss_you','active',true);h.render();draw(h,freeHeart);
+ h.handlers().onPanResponderRelease();h.advance(80);assert.equal(h.calls.length,1);h.unmount();
+});
+test('real pad coordinates drive the pen and replay, with the existing heart popping at the end',()=>{
+ for(const [width,height] of [[280,165],[300,250],[390,420]]){
+  const scale=Math.min(width/300,height/250),path=stroke.emptyStroke();
+  for(const [x,y] of freeHeart){
+   const live=stroke.sampleStroke(path,{width,height},width/2+(x-150)*scale,height/2+(y-125)*scale);
+   assert.deepEqual([live.x,live.y],[x,y]);
+   assert.ok(live.d.endsWith(x+' '+y));
+  }
+  const ink=stroke.prepareHeartReplay(path);
+  assert.equal(ink.d,path.d);
+  const start=stroke.heartPose(ink,0),end=stroke.heartPose(ink,1200/1560);
+  assert.deepEqual([start.x,start.y],freeHeart[0]);assert.deepEqual([end.x,end.y],freeHeart.at(-1));
+  assert.equal(start.scale,0);assert.ok(stroke.heartPose(ink,1416/1560).scale>1);
+  assert.equal(stroke.heartPose(ink,1).scale,1);
+ }
 });
 
 test('actual gesture retains one full-card prepared Sent layer across transit and measures the real icon slot',()=>{

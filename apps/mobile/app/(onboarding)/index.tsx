@@ -74,7 +74,8 @@ export default function OnboardingScreen() {
   const finishingRef = useRef(false);
   const [welcome,setWelcome]=useState<ReturnType<typeof verifiedWelcome>>(null);
   const finishRef = useRef<(verified?: boolean) => Promise<void>>(async () => {});
-  const purchasedConnectShown=useRef(false);
+  const purchaseHandled=useRef(false);
+  const boundAccount=useRef<{owner:string;epoch:number}|null>(null);
   const restoredExistingAccount=useRef(false);
   const purchaseExpected = useRef(false);
   const restoreNavigation = useRef<(() => void) | null>(null);
@@ -240,7 +241,10 @@ export default function OnboardingScreen() {
         const ok = await ensureSession();
         const { data } = await supabase.auth.getSession();
         const user=data.session?.user;
-        if(ok && user && user.id===sessionUserId())bindGuestSelections(user.id,user.is_anonymous===true);
+        if(ok && user && user.id===sessionUserId()){
+          boundAccount.current=user.is_anonymous===false?{owner:user.id,epoch:sessionEpoch()}:null;
+          bindGuestSelections(user.id,user.is_anonymous===true);
+        }
         return ok ? user?.id ?? null : null;
       } finally { setTimeout(endAnonymousOnboardingAuthHandoff, 2_000); }
     })();
@@ -442,13 +446,17 @@ export default function OnboardingScreen() {
     else if (!linking) showAccountSafety(undefined, finishPurchasedOnboarding);
   }
   async function finish(verifiedPurchase = false) {
-    // Store verification owns the entitlement. Optional account connection is
-    // the immediate next page; completion/Home work belongs AFTER it closes.
-    if(verifiedPurchase){
-      if(finishingRef.current||purchasedConnectShown.current)return;
-      purchasedConnectShown.current=true;setIdx(FLOW.length);return;
-    }
-    if (finishingRef.current || purchasing || restoring) return;
+    if (finishingRef.current) return;
+    if (verifiedPurchase) {
+      if (purchaseHandled.current) return;
+      purchaseHandled.current = true;
+      // Reuse the account checked during setup. Never make guests wait for
+      // a new network request between Welcome and Connect.
+      if (!boundAccount.current || !welcomeCurrent(boundAccount.current)) {
+        setIdx(FLOW.length);
+        return;
+      }
+    } else if (purchasing || restoring) return;
     finishingRef.current = true; setFinishing(true); void haptics.medium();
     let leaving=false;
     try {

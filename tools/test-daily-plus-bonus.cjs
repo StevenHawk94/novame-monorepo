@@ -139,7 +139,8 @@ test('welcome dismissal waits for an eligible daily read, never overlaps the car
 
 test('shared Plus waits for Home, a verified seat and tier, then yields to the regular bonus exactly once per pair',async()=>{
  const data={profile:{id:'a'},partner:{id:'b',display_name:'Sam'},pairVersion:'v1',pairAccessVerified:true,hasPlus:true};
- const disk=new Map(),requests=[],h=hooks();
+ const disk=new Map(),requests=[],h=hooks(),prompts=[];
+ let afterBonus;
  let epoch=1,slot,buyer=null,seat={asMember:{ownerName:'Sam'}};
  const {SharedPlusGate}=load('apps/mobile/src/components/paywall/shared-plus-gate.tsx',{
   react:new Proxy({},{get:(_,key)=>activeHooks.react[key]}),'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},
@@ -150,12 +151,13 @@ test('shared Plus waits for Home, a verified seat and tier, then yields to the r
   '@/lib/storage':{storage:{getString:k=>disk.get(k),set:(k,v)=>disk.set(k,v)}},
   '@/shared/storage/keys':{kSharedPlusWelcome:{keyFor:k=>k}},
   '@/lib/plus-welcome-flow':{subscribePlusHandoff(){},plusHandoff:()=>buyer},
+  './plus-account-safety':{promptPlusAccountSafety:(owner,current)=>prompts.push({owner,current})},
   '@/lib/modal-coordinator':{requestModalSlot:(_,s)=>slot=s,releaseModalSlot:()=>slot=null,ownsModalSlot:s=>s===slot,useActiveModalSlot(){}},
   '@/lib/overlay-presence':{registerOverlay:()=>()=>{}},'../layout/app-modal':{AppModal:'Modal'},'./plus-welcome':{PlusWelcome:'Welcome'},
   '@/lib/touch-notes':{syncNotes:async()=>requests.push('touch')},'@/lib/press-pass':{notifyPressChanged:()=>requests.push('press')},
  });
  let activeHooks=h;
- const parent=enabled=>h.render(()=>SharedPlusGate({data,enabled,children:'bonus'}));
+ const parent=enabled=>h.render(()=>SharedPlusGate({data,enabled,children:cb=>{afterBonus=cb;return 'bonus';}}));
  // Mount each keyed check as an independent Home lifecycle.
  function mount(){
    const c=hooks();
@@ -168,8 +170,13 @@ test('shared Plus waits for Home, a verified seat and tier, then yields to the r
  const tree=first.render(true);
  assert.equal(tree.type,'Modal');assert.equal(tree.props.children.props.sharedBy,'Sam');
  assert.deepEqual(requests.sort(),['press','seat','tier','touch']);
- tree.props.children.props.onDone();assert.equal(first.render(true),'bonus');first.unmount();
- const again=mount();assert.equal(again.render(true),'bonus');again.unmount();
+ tree.props.children.props.onDone();tree.props.onRequestClose();assert.equal(first.render(true),'bonus');
+ assert.equal(prompts.length,0);
+ afterBonus();afterBonus();assert.equal(prompts.length,1);assert.equal(prompts[0].owner,'a');
+ assert.equal(prompts[0].current(),true);
+ data.pairVersion='new';assert.equal(prompts[0].current(),false);data.pairVersion='v1';
+ first.unmount();assert.equal(prompts[0].current(),false);
+ const again=mount();assert.equal(again.render(true),'bonus');assert.equal(afterBonus,undefined);again.unmount();
  data.pairVersion='v2';const stale=mount();stale.render(true);epoch++;await flush();
  assert.equal(stale.render(true),null);stale.unmount();
  seat={asOwner:{claimed:true}};const owner=mount();owner.render(true);await flush();
@@ -178,4 +185,19 @@ test('shared Plus waits for Home, a verified seat and tier, then yields to the r
  retry.render(false);seat={asMember:{ownerName:'Sam'}};retry.render(true);await flush();retry.render(true);
  assert.equal(retry.render(true).type,'Modal');retry.unmount();
  activeHooks=h;buyer={};assert.equal(parent(true).props.children,'bonus');h.unmount();
+});
+
+test('shared seat retains the Home wallet and prompts only after the claim fade or a skipped bonus',()=>{
+ for(const claimed of [true,false]){
+  const x=harness();let ends=0;
+  Object.assign(x.props,{enabled:false,onHomeSettled:()=>ends++});
+  x.props.bonus.claimed=claimed;
+  x.render();assert.equal(ends,0);
+  x.props.enabled=true;x.render();
+  if(!claimed){
+   x.tap();x.render();x.time.advance(700);x.render();assert.equal(ends,0);
+   x.time.advance(300);x.render();
+  }
+  assert.equal(ends,1);x.h.unmount();
+ }
 });

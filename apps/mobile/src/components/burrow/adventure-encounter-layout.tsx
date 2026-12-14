@@ -2,14 +2,14 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { adventureEncounterLayout } from '@/lib/adventure-encounter-layout';
+import { adventureEncounterLayout, guestRoomStage } from '@/lib/adventure-encounter-layout';
 import { burrowFriendArt, burrowFriendArtGeometry } from '@/lib/burrow-ui-assets';
 import { Image } from './burrow-image';
 import { AdventureReveal } from './adventure-reveal';
 import Animated, { cancelAnimation, ReduceMotion, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { BURROW_MOTION } from '@/lib/burrow-motion';
 import {friendPanelBudget,friendTextSizing,type FriendTextPage} from '@/lib/friend-text-layout';
-import {FriendTextContext,FriendTextMeasure} from './friend-text-panel';
+import {FriendTextContext,FriendTextMeasure,type FriendTextFit} from './friend-text-panel';
 
 /** The same retained stage for invitation, dialogue and choices. Only the
  * panel's contents change; its size and the character's scale do not. */
@@ -21,7 +21,9 @@ export function AdventureEncounterLayout({ friendName, heading, answered = false
   const [measured, setMeasured] = useState<{ width: number; height: number } | null>(null);
   const width = measured?.width ?? window.width;
   const height = measured?.height ?? Math.max(1, window.height - insets.top - 42 - insets.bottom - 16);
-  const panelWidth=width-(visitMode?0:12),columnWidth=Math.min(560,panelWidth*.8);
+  const room=visitMode?guestRoomStage(width,height,insets):null;
+  const inset=room?.panelInset??6;
+  const columnWidth=Math.min(560,(width-2*inset)*.8);
   const sizing=friendTextSizing(columnWidth,height,window.fontScale);
   // Visit welcome/waiting is measured separately. Its larger heading/badge
   // must not shrink an already-correct dialogue/choice in this conversation.
@@ -30,17 +32,23 @@ export function AdventureEncounterLayout({ friendName, heading, answered = false
   const showingWelcome=!!welcomePages.length&&(visitMode==='invite'||pages.length===1);
   const commonSignature=JSON.stringify([commonPages,columnWidth,height,window.fontScale]);
   const welcomeSignature=JSON.stringify([welcomePages,columnWidth,height,window.fontScale]);
-  type Fit={key:string;size:number;panelHeight:number;hintHeight:number;heights:Record<string,number>};
+  type Fit=FriendTextFit & {key:string};
   const [commonFit,setFit]=useState<Fit|null>(null),[welcomeFit,setWelcomeFit]=useState<Fit|null>(null);
-  const signature=showingWelcome?welcomeSignature:commonSignature,fit=showingWelcome?welcomeFit:commonFit;
-  const ready=!pages.length||fit?.key===signature;
-  const panelHeight=fit?.key===signature?fit.panelHeight:friendPanelBudget(height).base;
-  const panelMode=visitMode==='invite'?'visit-invite':visitMode==='quiet'?'visit-quiet':'dialogue';
-  const layout = adventureEncounterLayout(width, height, burrowFriendArtGeometry(friendName), answered,panelMode,panelHeight);
+  // Measure both before revealing either. Let each keep its own font size,
+  // but lock the larger space requirement for the entire visit.
+  const common=commonFit?.key===commonSignature?commonFit:null;
+  const welcome=welcomeFit?.key===welcomeSignature?welcomeFit:null;
+  const fit=showingWelcome?welcome:common;
+  const ready=!pages.length||(!!common&&(!welcomePages.length||!!welcome));
+  const budget=friendPanelBudget(height);
+  const panelHeight=room?Math.min(budget.max,Math.max(Math.min(budget.base,room.preferredHeight),
+    common?.required??0,welcome?.required??0)):common?.panelHeight??budget.base;
+  const bounds=burrowFriendArtGeometry(friendName);
   const art = burrowFriendArt(friendName, true);
-  const replyLayout = adventureEncounterLayout(width, height, burrowFriendArtGeometry(friendName), true,panelMode,panelHeight);
+  const replyLayout = adventureEncounterLayout(width,height,bounds,true,room??'dialogue',panelHeight);
   const greeting = burrowFriendArt(friendName, false);
-  const greetingLayout = adventureEncounterLayout(width, height, burrowFriendArtGeometry(friendName), false,panelMode,panelHeight);
+  const greetingLayout = adventureEncounterLayout(width,height,bounds,false,room??'dialogue',panelHeight);
+  const layout=answered?replyLayout:greetingLayout;
   const pose = useSharedValue(answered ? 1 : 0);
   useEffect(() => {
     pose.value = withTiming(answered ? 1 : 0, {duration:BURROW_MOTION.dialogue,reduceMotion:ReduceMotion.System});
@@ -61,11 +69,11 @@ export function AdventureEncounterLayout({ friendName, heading, answered = false
     {!visitMode&&<AdventureReveal style={[s.headingPosition,{left:(width-columnWidth)/2,width:columnWidth}]}><Text accessibilityRole="header" adjustsFontSizeToFit numberOfLines={2} minimumFontScale={.8} maxFontSizeMultiplier={1.2} style={s.heading}>
       {heading ?? (friendName ? `You meet ${friendName}` : 'Adventure complete')}
     </Text></AdventureReveal>}
-    <AdventureReveal delay={180} style={[s.card,visitMode&&s.visitCard, { height: layout.panelHeight },visitMode&&{maxHeight:height}]}>
+    {ready&&<AdventureReveal delay={180} style={[s.card,{left:inset,right:inset,height:layout.panelHeight,bottom:layout.panelBottom}]}>
       <FriendTextContext.Provider value={{size:fit?.size??sizing.size,width:columnWidth,height:panelHeight,hintHeight:fit?.hintHeight??44,maxFontSizeMultiplier:sizing.maxFontSizeMultiplier,heights:fit?.heights??{}}}>
         {ready&&children}
       </FriendTextContext.Provider>
-    </AdventureReveal>
+    </AdventureReveal>}
     {commonPages.length>0&&<FriendTextMeasure pages={commonPages} width={columnWidth} height={height} fontScale={window.fontScale}
       onReady={next=>setFit({key:commonSignature,...next})}/>}
     {welcomePages.length>0&&<FriendTextMeasure pages={welcomePages} width={columnWidth} height={height} fontScale={window.fontScale}
@@ -78,7 +86,6 @@ const s = StyleSheet.create({
   headingPosition: { position: 'absolute', top: 16 },
   heading: { fontSize: 20, lineHeight: 28,
     fontWeight: '700', color: '#FFF9EF', textAlign: 'center' },
-  card: { position: 'absolute', left: 6, right: 6, bottom: 0, borderRadius: 26,
+  card: { position: 'absolute', borderRadius: 26,
     backgroundColor: '#FFF8EC', borderBottomWidth: 5, borderBottomColor: '#D99B66', overflow: 'hidden' },
-  visitCard:{left:0,right:0},
 });

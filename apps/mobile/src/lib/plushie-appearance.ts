@@ -38,7 +38,7 @@ let previewQueue: Promise<unknown> = Promise.resolve();
 export function usePlushieAppearance<T extends BurrowArtAsset | null | undefined>(asset: T, ownerId: string | undefined, toyId: string | undefined, tone: number | null, preview = false, active = true): T {
   const mask = useMemo(() => skinMask(toyId), [toyId]);
   const scope = ownerId && mask ? `${ownerId}:${toyId}` : undefined;
-  const [prepared, setPrepared] = useState<{ scope: string; uri: string }>();
+  const [prepared, setPrepared] = useState<{ scope: string; uri: string; revision: string }>();
   const cached = useMemo(() => {
     if ((active || preview) && scope && asset && mask?.exposed && tone !== null) {
       const { cachedPlushieCostume } = require('./plushie-costume') as typeof import('./plushie-costume');
@@ -47,8 +47,9 @@ export function usePlushieAppearance<T extends BurrowArtAsset | null | undefined
   }, [active, asset, mask, preview, scope, tone]);
   useEffect(() => {
     if (!scope || !asset || !mask?.exposed || tone === null) { setPrepared(undefined); return; }
+    const revision = mask.revision + ':' + tone;
     if (cached) {
-      setPrepared(previous => previous?.scope === scope && previous.uri === cached ? previous : { scope, uri: cached });
+      setPrepared(previous => previous?.scope === scope && previous.uri === cached ? previous : { scope, uri: cached, revision });
       return;
     }
     let current = true;
@@ -58,7 +59,7 @@ export function usePlushieAppearance<T extends BurrowArtAsset | null | undefined
       const { preparePlushieCostume } = await import('./plushie-costume');
       if (!current) return;
       const uri = await preparePlushieCostume(asset, mask, tone);
-      if (current) setPrepared(previous => previous?.scope === scope && previous.uri === uri ? previous : { scope, uri });
+      if (current) setPrepared(previous => previous?.scope === scope && previous.uri === uri ? previous : { scope, uri, revision });
     };
     const work = (preview ? previewQueue.then(prepare) : prepare()).catch(() => {
       // Keep the previously drawn costume and the saved intent. A later
@@ -69,22 +70,34 @@ export function usePlushieAppearance<T extends BurrowArtAsset | null | undefined
   }, [active, asset, cached, mask, preview, scope, tone]);
   const uri = tone === null || !mask?.exposed ? undefined :
     cached ?? (scope && prepared?.scope === scope ? prepared.uri : undefined);
-  return useMemo(() => asset && scope ? { ...asset, source: uri ? { uri } : asset.source, softFaceEdge: true } : asset, [asset, uri, scope]);
+  // Home already prepares the base artwork. Warm the selected shade in the
+  // same native cache for the next page, never the full collection or a face.
+  useEffect(() => {
+    if (!active || preview || !uri) return;
+    const {prepareBurrowImage} = require('./prepared-burrow-images') as typeof import('./prepared-burrow-images');
+    void prepareBurrowImage({uri}, 1024).catch(() => {});
+  }, [active, preview, uri]);
+  // Identify the pixels actually resolved, including the previous shade while
+  // a new one is pending. The live editor and its saved PNG share a revision.
+  const costumeRevision = uri ? (cached ? mask!.revision + ':' + tone : prepared?.revision) : undefined;
+  return useMemo(() => asset && scope ? { ...asset, source: uri ? { uri } : asset.source, softFaceEdge: true, costumeRevision } : asset, [asset, uri, scope, costumeRevision]);
 }
 
 /** An open editor can hand Skia its image directly. Other surfaces retain the
  * file-backed resolver for native image views and future app launches. */
-export function useLivePlushieCostume(asset: BurrowArtAsset, toyId: string | undefined, tone: number | null, enabled: boolean) {
+export function useLivePlushieCostume(asset: BurrowArtAsset, toyId: string | undefined, tone: number | null, enabled: boolean, editing = true) {
   type Renderer = Awaited<ReturnType<typeof import('./plushie-costume').plushieCostumeRenderer>>;
   const mask = useMemo(() => skinMask(toyId), [toyId]);
   const [ready, setReady] = useState<{revision:string; render:Renderer}>();
   useEffect(() => {
-    if (!enabled || !mask?.exposed) return;
+    // Normal play uses the same predecoded outfit as Home. Only start a
+    // renderer for editing, then keep it through the asynchronous file save.
+    if (!enabled || !editing || !mask?.exposed) return;
     let current = true;
     void import('./plushie-costume').then(module => module.plushieCostumeRenderer(asset, mask))
       .then(render => { if (current) setReady({ revision:mask.revision, render }); }).catch(() => {});
     return () => { current = false; };
-  }, [asset, enabled, mask]);
+  }, [asset, enabled, editing, mask]);
   return useMemo(() => {
     if (!enabled || tone === null || !mask || !ready || ready.revision !== mask.revision) return;
     try { return { revision:mask.revision + ':' + tone, image:ready.render(PLUSHIE_SKIN_TONES[tone]) }; }

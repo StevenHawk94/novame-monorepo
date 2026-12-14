@@ -44,3 +44,16 @@ test('migration 257 restores both real writers, matching receipts, old journeys 
   await db.exec(migration);assert.deepEqual((await db.query('select to_jsonb(a) value from adventures a where id=$1',[before.id])).rows[0].value,before);
  }finally{await db.close();}
 });
+
+test('short optimistic timing needs both independent QA hosts and stops at the deadline',()=>{
+ const api='https://burrow-api-qa.vercel.app',db='https://gutuvsmuyxspgeaqgajh.supabase.co';
+ const until=Date.parse('2026-12-18T08:00:00Z');
+ for(const [host,url,now,fast] of [[api,db,until-1,true],[api,db,until,false],['',db,until-1,false],[api,'',until-1,false]]){
+  const duration=load('apps/mobile/src/lib/adventure-duration.ts',{},{
+   process:{env:{EXPO_PUBLIC_API_URL:host,EXPO_PUBLIC_SUPABASE_URL:url}},
+   Date:{now:()=>now,parse:Date.parse}
+  });
+  assert.equal(duration.adventureDurationMs(true),fast?20000:10800000);
+  assert.equal(duration.adventureDurationMs(false),fast?20000:21600000);
+ }
+});

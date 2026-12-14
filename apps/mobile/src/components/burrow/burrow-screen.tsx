@@ -541,9 +541,9 @@ export function BurrowScreen({section,roomType='home',initialCategory,asTab=fals
     </View>
     {section==='home'&&data&&<SharedPlusGate data={data}
       enabled={focused&&!homeEntering&&!busy&&!toyOpen&&!inboxOpen&&!letterOpen&&!careKind&&!selected&&!frameSheetOpen&&!nappingOpen}>
-      <DailyPlusBonus key={`${data.profile.id}:${data.localDate}`} userId={data.profile.id}
+      {onSettled=><DailyPlusBonus onHomeSettled={onSettled} key={`${data.profile.id}:${data.localDate}`} userId={data.profile.id}
       bonus={data.dailyPlusBonus} localDate={data.localDate} balance={data.wallet.balance} anchor={walletAnchor}
-      enabled={focused&&bonusDayCurrent&&!homeEntering&&!busy&&!toyOpen&&!inboxOpen&&!letterOpen&&!careKind&&!selected&&!frameSheetOpen&&!nappingOpen}/>
+      enabled={focused&&bonusDayCurrent&&!homeEntering&&!busy&&!toyOpen&&!inboxOpen&&!letterOpen&&!careKind&&!selected&&!frameSheetOpen&&!nappingOpen}/>}
     </SharedPlusGate>}
     {section==='home'&&focused&&nappingOpen&&<AdventureNappingDialog onClose={()=>setNappingOpen(false)}/>}
     <ScreenOverlay visible={toyOpen&&!!data} transparent onRequestClose={()=>setToyOpen(false)}>

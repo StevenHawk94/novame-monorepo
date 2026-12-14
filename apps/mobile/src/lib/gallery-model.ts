@@ -1,6 +1,28 @@
 export type GalleryDates = Record<string,string|{label:string;day:string}>;
 export type Exhibit = {id:string;source:'frame'|'recap'|'import'|'handoff';taken:string;published:string;width:number;height:number};
-export const compliments = ['Cute!', 'Lovely!', 'Beautiful!', 'Adorable!', 'Gorgeous!', 'Precious!', 'So sweet!', 'Love it!', 'Perfect!', 'Too cute!'];
+export const compliments = [
+ 'Cute!', 'Lovely!', 'Beautiful!', 'Adorable!', 'Gorgeous!', 'Precious!', 'So sweet!', 'Love it!', 'Perfect!', 'Too cute!',
+ 'Aww! 🥹', 'My fave!', 'Frame it!', 'Dreamy!', 'Pure joy!', 'So cozy!', 'Wow! ✨', 'Cuties!', 'Magic!', 'Big smiles!',
+ 'More pics!', 'Say cheese!', 'Lovebirds!', 'Heart eyes!', 'Blushing!', 'Swoon! 💘', 'A keeper!', 'So happy!', 'Ooh! 💖', 'Lucky you!',
+ 'Forever 💕', 'Big hugs!', 'Love this!', 'Stunning!', 'Tiny joys!', 'My heart!', 'Best day!', 'Mwah! 💋', '🥰', '💗💗',
+];
+
+export function createVisitorPhrases(random=Math.random){
+ let deck:string[]=[],last:string|undefined;
+ return ()=>{
+  if(!deck.length){
+   deck=[...compliments];
+   for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(random()*(i+1));
+    [deck[i],deck[j]]=[deck[j],deck[i]];
+   }
+   const end=deck.length-1;
+   if(deck[end]===last)[deck[0],deck[end]]=[deck[end],deck[0]];
+  }
+  last=deck.pop()!;
+  return last;
+ };
+}
 // 15 visitors, one complete cast per 11 screens. Strides are coprime to 15.
 const visitorCounts=[2,1,1,2,1,1,2,1,1,2,1];
 export function galleryAudience(page:number,photos:number,seed:number){
@@ -8,7 +30,7 @@ export function galleryAudience(page:number,photos:number,seed:number){
  const count=!photos?0:page===0&&photos<=3?1:visitorCounts[slot];
  const start=slot+Math.ceil(slot/3);
  const stride=[1,4,7,2,8,11,13,14][seed%8];
- return {bench:page>0,walkEvery:page===0?10000:0,
+ return {bench:page>0,walkEvery:10000,
   cast:Array.from({length:count},(_,i)=>(seed+(start+i)*stride)%15)};
 }
 export function captureDay(exif:Record<string,unknown>|null|undefined) {

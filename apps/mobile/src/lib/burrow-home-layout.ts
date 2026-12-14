@@ -74,8 +74,14 @@ const DECOR_REFERENCE_CANVASES: Record<string, readonly [number, number, number]
   rugs: [800, 43, 763], cushions: [800, 58, 746], ladders: [600, 120, 499],
   tables: [500, 44, 456], vases: [500, 74, 427],
 };
-export function homeAnchoredBox(asset: { width: number; height: number; bounds: readonly [number, number, number, number]; surfaceAnchor?: readonly [number, number] }, placement: HomeArtPlacement, scale: number) {
+export function homeAnchoredBox(asset: { shelfArt?: boolean; shelfDrop?: number; width: number; height: number; bounds: readonly [number, number, number, number]; surfaceAnchor?: readonly [number, number] }, placement: HomeArtPlacement, scale: number) {
   const [left, top, right, bottom] = asset.bounds;
+  // V4 uses the opaque footprint. Bound enlargement of thin silhouettes.
+  if (placement.category==='shelf_decor' && asset.shelfArt) {
+    const ratio=Math.min(placement.visibleWidth/(right-left), 124/(bottom-top), placement.visibleWidth*1.2/asset.width);
+    return {position:'absolute' as const, left:(placement.x+placement.visibleWidth/2-(left+right)*ratio/2)*scale,
+      top:(placement.anchorY+(asset.shelfDrop??0)-bottom*ratio)*scale, width:asset.width*ratio*scale, height:asset.height*ratio*scale};
+  }
   const reference = placement.canvasWidth == null ? DECOR_REFERENCE_CANVASES[placement.category] : undefined;
   const canvasWidth = placement.canvasWidth ?? (reference ? reference[0] * placement.visibleWidth / (reference[2] - reference[1]) : undefined);
   const ratio = canvasWidth == null ? placement.visibleWidth / (right - left) : canvasWidth / asset.width;

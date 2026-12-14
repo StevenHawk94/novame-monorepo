@@ -94,7 +94,7 @@ export default function RoomInteractionScreen(){
   const equippedToy=burrowArtForItem(slots.couple_doll,'couple_dolls')??BURROW_ART.couple_dolls[0];
   const styleOwner=kind==='toy'&&targetAllowed&&plushieSkinEnabled(ownerId,toyId)?ownerId:undefined;
   const skinTone=usePlushieSkinTone(styleOwner);
-  const liveCostume=useLivePlushieCostume(equippedToy,toyId,skinTone,!!LocalizedToy&&!!styleOwner&&ownToy);
+  const liveCostume=useLivePlushieCostume(equippedToy,toyId,skinTone,!!LocalizedToy&&!!styleOwner&&ownToy,skinToneOpen);
   const toy=usePlushieAppearance(equippedToy,styleOwner,toyId,skinTone,false,!skinToneOpen||!liveCostume);
   const [celebration,setCelebration]=useState<{scope:string}|null>(null);
   const arrangement=useMemo(()=>flowerArrangementFor(slots),[slots]);
@@ -203,16 +203,16 @@ export default function RoomInteractionScreen(){
           catch{showBurrowToast('Could not save the skin tone on this device.');}
         }}/>
       </View>}
-      <View key={`${careScope}:${toyId}`} testID="plushie-play-area" pointerEvents="box-none" style={[styles.toyStage,stageStyle]}>
+      <View key={careScope} testID="plushie-play-area" pointerEvents="box-none" style={[styles.toyStage,stageStyle]}>
       {/* An empty face is a photo-entry preview, never a live toy controller.
           Both Skia and native fallback therefore stay still: no rub, pull,
           particles, haptics or task/rating recording before a local photo. */}
       {!ownToy||!toyPhoto?<DollPhotoPreview asset={toy} photo={toyPhoto} room style={toyViewport} artStyle={artStyle}
         costumeLayer={liveCostume&&CostumeLayer&&<CostumeLayer costume={liveCostume} width={artStyle.width} height={artStyle.height}/>}
-        onEditPhoto={openToyPhotoChoice} label={ownToy?'Add plushie photo':`Change ${partnerName}'s plushie photo`}/>:LocalizedToy?<LocalizedToy key={slots.couple_doll?.stable_id} liveCostume={liveCostume} asset={toy} photo={toyPhoto} size={size} artStyle={artStyle}
+        onEditPhoto={openToyPhotoChoice} label={ownToy?'Add plushie photo':`Change ${partnerName}'s plushie photo`}/>:LocalizedToy?<LocalizedToy room liveCostume={liveCostume} asset={toy} photo={toyPhoto} size={size} artStyle={artStyle}
         containerStyle={controlsContainer} actionsStyle={actionsStyle} costumeIdentity={styleOwner?toyId:undefined}
         onInteract={()=>recordToy()} showActions={!!toyPhoto} heartMode="daily" textureScope={`room-photo:${toyPhoto?.ownerId}:${toyPhoto?.toyId}`} interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>
-        :<InteractiveDoll key={slots.couple_doll?.stable_id} asset={toy} photo={toyPhoto} style={toyViewport} artStyle={artStyle}
+        :<InteractiveDoll room asset={toy} photo={toyPhoto} style={toyViewport} artStyle={artStyle}
          containerStyle={controlsContainer} actionsStyle={actionsStyle}
          onInteract={()=>recordToy()} showActions={!!toyPhoto} heartEffects anchorPulls interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>}
       </View>

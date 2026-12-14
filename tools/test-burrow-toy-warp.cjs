@@ -134,6 +134,7 @@ test('Canvas handoff waits for a registered native surface and completed first p
   let resourceHooks=hooks();let resources=nodes(render()).filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource');
   activeHooks=resourceHooks;resourceHooks.render(()=>resources[0].type(resources[0].props));activeHooks=h;render();let tree=render();const surface=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas');assert.ok(surface);
   const shaderTree=renderCanvas(surface),nativeCanvas=nodes(shaderTree).find(n=>n.type==='Canvas');
+  assert.equal(shaderTree.props.style.opacity,0,'the pending canvas cannot darken the native outline');
   assert.ok(nativeCanvas);assert.equal(nativeCanvas.props.onSize,undefined);assert.equal(nativeCanvas.props.ref,canvasRef);
   assert.equal(nodes(shaderTree).some(n=>typeof n.type==='function'&&n.type.name==='ToyHeart'),false,'body shader viewport cannot clip the separate particles');
   const particles=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyHeartLayer');assert.ok(particles);
@@ -163,6 +164,7 @@ test('Canvas handoff waits for a registered native surface and completed first p
   registered=true;frame();assert.equal(captures,1);assert.ok(visibleNative(render()),'registered surface still needs completed paint');
   let disposed=0;capture.resolve({dispose:()=>disposed++});await flush();assert.equal(disposed,1);
   assert.equal(visibleNative(render()),false);
+  assert.equal(renderCanvas(nodes(render()).find(n=>n.type?.name==='ToyCanvas')).props.style.opacity,1);
   // A changed costume must retain its native view again, even when an old
   // Canvas layout callback arrives after the new render.
   asset.source=2;tree=render();resourceHooks.unmount();resourceHooks=hooks();resources=nodes(tree).filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource');activeHooks=resourceHooks;resourceHooks.render(()=>resources[0].type(resources[0].props));activeHooks=h;render();tree=render();assert.equal(compositions,2);
@@ -287,13 +289,14 @@ test('shader compiles and actual pixels show whole-body 30% squash with a fixed 
 });
 
 test('photo revision decode cannot poison a new texture key with an old face; current target retains its last valid texture until replacement',()=>{
- const h=hooks(),jsx=(type,props,key)=>({type,props,key}),nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
+ let h=hooks();
+ const jsx=(type,props,key)=>({type,props,key}),nodes=x=>Array.isArray(x)?x.flatMap(nodes):x&&typeof x==='object'?[x,...nodes(x.props?.children)]:[];
  let photo={id:'A',updatedAt:'one',ownerId:'me',toyId:'bunny'},uri='file:///A.jpg',compositions=[],lastFace;
  const costume={tag:'costume'},faceA={tag:'A',width:()=>512,height:()=>512},faceB={...faceA,tag:'B'};
  const asset={source:7,width:512,height:512,bounds:[100,0,400,500],photoBounds:[155,136,357,319]};
  const canvas={clear(){},scale(){},save(){},restore(){},drawImageRect:image=>lastFace=image.tag,drawImage(){}};
  const api=load('apps/mobile/src/components/burrow/localized-toy.tsx',{
- react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',StyleSheet:{flatten:x=>x}},
+ react:new Proxy({},{get:(_,key)=>h.react[key]}),'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',StyleSheet:{flatten:x=>x}},
  '@react-navigation/native':{useIsFocused:()=>true},'@shopify/react-native-skia':{Skia:{RuntimeEffect:{Make:()=>({})},Path:{MakeFromSVGString:()=>null},Color:x=>x,Paint:()=>({}),Surface:{Make:()=>({getCanvas:()=>canvas,flush(){},makeImageSnapshot:()=>{const v={tag:lastFace,makeNonTextureImage(){return this;}};compositions.push(v);return v;}})}},useImage:()=>null},
  'react-native-gesture-handler':{GestureDetector:'Gesture'},'react-native-reanimated':{},'./burrow-image':{resolveBurrowImageSource:x=>x},'@/lib/burrow-doll-face':{dollFaceBounds:a=>a.photoBounds},'@/lib/plushie-face-mask':{plushieFaceMask:()=>null},
  '@/lib/session-lifecycle':{sessionEpoch:()=>1,subscribeSessionIdentity(){}},'@/lib/burrow-toy-warp':warp,'@/lib/squishy-toy-motion':m,'@/lib/use-squishy-toy':{useSquishyToy:()=>({})},'@/lib/use-room-photo-uri':{useRoomPhotoUri:()=>uri},'./interactive-doll':{NativeDollSurface:'Native'},'./squishy-toy-controls':{SquishyToyControls:'Controls'}});
@@ -312,4 +315,12 @@ test('photo revision decode cannot poison a new texture key with an old face; cu
  render();assert.equal(compositions.length,2);
  photo={...photo,ownerId:'another-owner'};tree=render();assert.equal(tree.some(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas'),false,'a different owner cannot borrow the retained texture');
  resource.props.onReady('face',resource.props.token,faceB);render();assert.equal(compositions.length,2,'late previous-owner decode cannot publish');h.unmount();
+ photo={...photo,ownerId:'me'};
+ for(let visit=0;visit<3;visit++){
+   h.unmount();h=hooks();tree=render();
+   assert.equal(tree.find(n=>n.type?.name==='ToyCanvas').props.texture,compositions[1],'the first render has the confirmed composite');
+   assert.equal(tree.some(n=>n.type?.name==='ToyImageResource'),false,'warm entry does not start any Skia decoders');
+   render();assert.equal(compositions.length,2);
+ }
+ h.unmount();
 });

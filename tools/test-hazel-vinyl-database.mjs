@@ -4,7 +4,8 @@ import {createRequire} from 'node:module';
 import {test} from 'node:test';
 const {PGlite}=createRequire(import.meta.url)(process.env.PGLITE_MODULE);
 const source=fs.readFileSync('supabase/migrations/20261020000252_hazel_vinyl_gifts.sql','utf8');
-const gifts=JSON.parse(fs.readFileSync('apps/api/src/data/adventure-friends/HZ.json')).gifts;
+// Migration 252 predates V4. Keep its reference catalogue pinned to that release.
+const gifts=JSON.parse(fs.readFileSync('tools/fixtures/adventure-hazel-252.json','utf8'));
 async function fixture(){
  const db=new PGlite();
  await db.exec(`create table catalog_items(stable_id text primary key,title text,asset jsonb,metadata jsonb,tags text[],updated_at timestamptz default now(),price int default 0,status text default 'active');

@@ -17,7 +17,7 @@ import {registerOverlay} from '@/lib/overlay-presence';
 import {sessionEpoch,sessionUserId} from '@/lib/session-lifecycle';
 import {BURROW_MOTION} from '@/lib/burrow-motion';
 type Receipt=Awaited<ReturnType<typeof claimDailyPlusBonus>>;
-type Props={bonus?:DailyPlusBonusState;localDate:string;balance?:number;anchor:HomeWalletAnchor|null;enabled:boolean;onPostPurchaseEnd?:()=>void};
+type Props={bonus?:DailyPlusBonusState;localDate:string;balance?:number;anchor:HomeWalletAnchor|null;enabled:boolean;onPostPurchaseEnd?:()=>void;onHomeSettled?:()=>void};
 export function DailyPlusBonus({userId,...props}:Props&{userId:string}){
  const [foreground,setForeground]=useState(AppState.currentState==='active');
  const handoff=useSyncExternalStore(subscribePlusHandoff,plusHandoff,plusHandoff);
@@ -34,7 +34,7 @@ export function DailyPlusBonus({userId,...props}:Props&{userId:string}){
 }
 /** Only the popup lives here. Wallet, particles, counter and monetary intent
  * belong to the SAME app-wide mechanism used by every other reward. */
-export function DailyPlusBonusPresentation({bonus,localDate,anchor,enabled,onClaim,onRefresh,onPostPurchaseEnd}:Props&{onClaim:(day:string)=>Promise<Receipt>;onRefresh:()=>void}){
+export function DailyPlusBonusPresentation({bonus,localDate,anchor,enabled,onClaim,onRefresh,onPostPurchaseEnd,onHomeSettled}:Props&{onClaim:(day:string)=>Promise<Receipt>;onRefresh:()=>void}){
  const [phase,setPhase]=useState<'ready'|'flying'|'closing'|'done'>('ready'),[error,setError]=useState<string|null>(null);
  const reveal=useSharedValue(0),origin=useRef<View>(null),point=useRef<{x:number;y:number}|null>(null);
  const alive=useRef(true),locked=useRef(false),owner=useRef({}).current;
@@ -42,8 +42,10 @@ export function DailyPlusBonusPresentation({bonus,localDate,anchor,enabled,onCla
  const available=dailyPlusBonusAvailable(bonus,localDate),slot=`daily-plus:${bonus?.key}`;
  // Away from Home the existing wallet portal supplies the global destination.
  useEffect(()=>{
-  if(onPostPurchaseEnd&&(phase==='done'||(phase==='ready'&&!available)))onPostPurchaseEnd();
- },[onPostPurchaseEnd,phase,available]);
+  if(phase!=='done'&&(phase!=='ready'||available))return;
+  onPostPurchaseEnd?.();
+  if(enabled)onHomeSettled?.();
+ },[onPostPurchaseEnd,onHomeSettled,enabled,phase,available]);
  const requested=enabled&&(!!anchor||!!onPostPurchaseEnd)&&phase!=='done'&&(available||phase==='flying'||phase==='closing');
  useEffect(()=>{if(requested)requestModalSlot('claim',slot);else releaseModalSlot('claim',slot);return()=>releaseModalSlot('claim',slot);},[requested,slot]);
  const visible=requested&&ownsModalSlot(slot);

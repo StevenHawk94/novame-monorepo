@@ -73,3 +73,18 @@ test('all 391 current selections share the same local art in Tap Your Day and Mo
   const sprite = fs.readFileSync(path.join(root, 'apps/mobile/src/components/ui/item-sprite.tsx'), 'utf8');
   assert.doesNotMatch(sprite, /tap-day-icon-layout|tapDayIconSize/); // Moments sizes are unchanged.
 });
+
+for(const OS of ['ios','android'])test(OS+' Recap decodes only bundled art, reuses the result and falls back on failure',async()=>{
+  const calls=[],ref={width:96};
+  const {warmTapDayIcons,TapDayIcon}=load('apps/mobile/src/components/ui/tap-day-icon.tsx',{
+    'expo-image':{Image:'Image'},'react-native':{Platform:{OS}},'react/jsx-runtime':{jsx,jsxs:jsx},
+    '@/lib/tap-day-icon-layout':layout,'@/lib/tap-day-images.g':{TAP_DAY_IMAGES:{a:1,b:2}},
+    '@/lib/native-image-decoder':{decodeNativeImage:async(asset,options)=>{
+      calls.push(asset);assert.equal(options.maxWidth,96);if(asset===2)throw Error();return ref;
+    }},
+  });
+  await Promise.all([warmTapDayIcons(['a','a','missing','b']),warmTapDayIcons(['a'])]);
+  assert.deepEqual(calls,[1,2]);
+  assert.equal(TapDayIcon({itemId:'a'}).props.source,ref);
+  assert.equal(TapDayIcon({itemId:'b'}).props.source,2);
+});

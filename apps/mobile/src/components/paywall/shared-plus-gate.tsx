@@ -12,23 +12,33 @@ import {requestModalSlot,releaseModalSlot,ownsModalSlot,useActiveModalSlot} from
 import {registerOverlay} from '@/lib/overlay-presence';
 import {AppModal} from '../layout/app-modal';
 import {PlusWelcome} from './plus-welcome';
+import {promptPlusAccountSafety} from './plus-account-safety';
+
+type BonusContent = (onSettled?:()=>void)=>ReactNode;
 
 // Only the authority-confirmed room can enable features. The seat lookup
 // identifies the source for the celebration and never grants a subscription.
-export function SharedPlusGate({data,enabled,children}:{data:MajorUpdateBootstrap;enabled:boolean;children:ReactNode}){
+export function SharedPlusGate({data,enabled,children}:{data:MajorUpdateBootstrap;enabled:boolean;children:BonusContent}){
   const buyer=useSyncExternalStore(subscribePlusHandoff,plusHandoff,plusHandoff);
   const owner=data.profile.id,partner=data.partner?.id,pair=data.pairVersion;
   const scope=owner+':'+partner+':'+pair;
   const eligible=!!partner&&!!pair&&data.pairAccessVerified===true;
-  if(!eligible||buyer)return <>{children}</>;
+  if(!eligible||buyer)return <>{children()}</>;
   return <CheckSeat key={scope+':'+data.hasPlus} scope={scope} plus={data.hasPlus} enabled={enabled}>{children}</CheckSeat>;
 }
 
-function CheckSeat({scope,plus,enabled,children}:{scope:string;plus:boolean;enabled:boolean;children:ReactNode}){
+function CheckSeat({scope,plus,enabled,children}:{scope:string;plus:boolean;enabled:boolean;children:BonusContent}){
   const key=kSharedPlusWelcome.keyFor(scope);
   const [phase,setPhase]=useState<'check'|'show'|'done'|'deferred'>(()=>plus&&storage.getString(key)!=='seen'?'check':'done');
   const [active,setActive]=useState(AppState.currentState==='active');
   const overlay=useRef({}).current;
+  const seatCheck=useRef<(()=>boolean)|null>(null);
+  const [afterBonus,setAfterBonus]=useState<(()=>void)|undefined>(undefined);
+  const homeReady=useRef(false);
+  useLayoutEffect(()=>{
+    homeReady.current=active&&enabled;
+    return ()=>{homeReady.current=false;};
+  },[active,enabled]);
   const slot='shared-plus:'+scope;
   useActiveModalSlot();
   useEffect(()=>{
@@ -48,7 +58,7 @@ function CheckSeat({scope,plus,enabled,children}:{scope:string;plus:boolean;enab
     let live=true;
     const current=()=>{
       const {data,pairInvalidated}=getBurrowSnapshot();
-      return owner===sessionUserId()&&epoch===sessionEpoch()&&!pairInvalidated&&data?.hasPlus&&data.pairAccessVerified
+      return owner===sessionUserId()&&epoch===sessionEpoch()&&!pairInvalidated&&data?.profile.id===owner&&data.hasPlus&&data.pairAccessVerified===true
         &&scope===owner+':'+data.partner?.id+':'+data.pairVersion;
     };
     const valid=()=>live&&current();
@@ -61,6 +71,7 @@ function CheckSeat({scope,plus,enabled,children}:{scope:string;plus:boolean;enab
       if(confirmed.tier!=='plus'){setPhase('deferred');return;}
       void import('@/lib/touch-notes').then(m=>{if(current())return m.syncNotes();}).catch(()=>{});
       void import('@/lib/press-pass').then(m=>{if(current())m.notifyPressChanged(owner);}).catch(()=>{});
+      seatCheck.current=current;
       setPhase('show');
     }).catch(()=>{if(valid())setPhase('deferred');});
     return ()=>{live=false;clearTimeout(timeout);};
@@ -73,9 +84,21 @@ function CheckSeat({scope,plus,enabled,children}:{scope:string;plus:boolean;enab
   },[requested,slot]);
   const visible=requested&&ownsModalSlot(slot);
   useLayoutEffect(()=>visible?registerOverlay(overlay):undefined,[visible,overlay]);
-  if(phase==='done'||phase==='deferred')return children;
+  if(phase==='done'||phase==='deferred')return children(afterBonus);
   if(!visible)return null;
   const done=()=>{
+    const current=seatCheck.current,owner=sessionUserId();
+    if(!current)return;
+    seatCheck.current=null;
+    if(!owner||!current()){setPhase('deferred');return;}
+    const eligible=()=>homeReady.current&&current();
+    let handled=false;
+    const onSettled=()=>{
+      if(handled||!eligible())return;
+      handled=true;
+      promptPlusAccountSafety(owner,eligible);
+    };
+    setAfterBonus(()=>onSettled);
     try{storage.set(key,'seen');}catch{console.warn('[plus] shared welcome deferred');}
     setPhase('done');
   };

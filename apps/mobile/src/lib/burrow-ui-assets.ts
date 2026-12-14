@@ -1,3 +1,4 @@
+import welcome from './adventure-friend-welcome.json';
 import friendBounds from './adventure-friend-bounds.json';
 import type { FriendGeometry } from './adventure-encounter-layout';
 
@@ -100,6 +101,7 @@ export const BURROW_FRIEND_ART: Record<string, readonly [number, number]> = {
   "Twig": [require("../../assets/burrow-webp/adventure-page/Mouse_02_Variant1.webp"), require("../../assets/burrow-webp/adventure-page/Mouse_03_Variant2.webp")],
 };
 const legacyFriends: Record<string,string> = {"Miss Armadillo":"Dillon","Miss Forg":"Fenn","Miss Frog":"Fenn","Pip":"Fenn","Mr Badger":"Duchess","Mr Hedgehog":"Pickles","Mr Mole":"Mr Mole","Mr Pocket Gopher":"Biscuit","Mr Prairie Dog":"Kiki","Mr Wombat":"Bruno","Mrs Aardvark":"Arlo","Mrs Meerkat":"Kiki","Mrs Owl":"Oswin"};
+for (const [name,profile] of Object.entries(welcome)) legacyFriends[name]=profile.artName;
 export function burrowFriendArt(name: string | null | undefined, answered = false) {
   if (!name) return undefined;
   return (BURROW_FRIEND_ART[name] ?? BURROW_FRIEND_ART[legacyFriends[name]])?.[answered ? 1 : 0];

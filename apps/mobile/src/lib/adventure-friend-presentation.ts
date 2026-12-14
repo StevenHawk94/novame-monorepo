@@ -1,6 +1,8 @@
 import type { MajorUpdateBootstrap } from './app-major-update-api';
 import {adventureFriendGender} from './adventure-friend-identity';
 
+import welcome from './adventure-friend-welcome.json';
+
 const RETURNING_HEADINGS = [
   '[name] is hanging around.',
   '[name] just popped out of the dirt.',
@@ -26,7 +28,7 @@ export type AdventureFriendPresentation = {
 export function adventureFriendPresentation(data: MajorUpdateBootstrap, random = Math.random): AdventureFriendPresentation {
   const result = data.adventureResult, snapshot = result?.metadata?.friendSnapshot;
   const friendId = result?.friend_id ?? snapshot?.stable_id;
-  const friendName = snapshot?.name ?? data.friends?.find(friend => friend.stable_id === friendId)?.name ?? 'Your friend';
+  const friendName = snapshot?.metadata?.adventureName ?? snapshot?.name ?? data.friends?.find(friend => friend.stable_id === friendId)?.name ?? 'Your friend';
   const discoveredPreviously = !!friendId && !!data.profile?.id && !!data.discoveries?.some(discovery =>
     discovery.user_id === data.profile.id && discovery.friend_id === friendId
     && discovery.source_adventure_id !== data.activeAdventure?.id);
@@ -34,12 +36,15 @@ export function adventureFriendPresentation(data: MajorUpdateBootstrap, random =
   const completedPreviously = !!friendId && !!data.adventureCollection?.progress?.some(progress =>
     progress.friend_id === friendId && progress.completed > 0);
   const isNewFriend = !discoveredPreviously && !completedPreviously;
+  const copy = friendId && friendId.startsWith('adventure_friend_') && Object.hasOwn(welcome,friendName)
+    ? welcome[friendName as keyof typeof welcome] : undefined;
+  const headings=copy?.returning ?? RETURNING_HEADINGS;
   const gender = adventureFriendGender(snapshot,data.friends?.find(friend=>friend.stable_id===friendId),friendId,friendName);
   return {
     isNewFriend,
     friendName,
-    heading: isNewFriend ? 'You met a new friend!' : RETURNING_HEADINGS[Math.floor(random() * RETURNING_HEADINGS.length)].replace('[name]', friendName),
-    introduction: `You ran into ${friendName} down in the burrow.`,
+    heading: isNewFriend ? (copy?.heading ?? 'You met a new friend!') : headings[Math.floor(random() * headings.length)].replace('[name]', friendName),
+    introduction: copy?.introduction ?? `You ran into ${friendName} down in the burrow.`,
     talkLabel: gender === 'she' ? 'Talk to her' : gender === 'he' ? 'Talk to him' : 'Talk',
   };
 }

@@ -133,7 +133,9 @@ function ToyCanvas({state,texture,left,top,width,height,scale,onPainted,painted}
     });};
     verify();return()=>{live=false;cancelAnimationFrame(frame);};
   },[painted,focused,foreground,width,height,texture,onPainted,canvas]);
-  return <View pointerEvents="none" style={{position:'absolute',left,top,width,height}}>
+  // The native underlay stays visible until the frame is confirmed. Showing
+  // both layers at once doubles the soft outline and moving face for a frame.
+  return <View pointerEvents="none" collapsable={false} style={{position:'absolute',left,top,width,height,opacity:painted?1:0}}>
       <Canvas ref={canvas} style={{width,height}}>
         <Fill><Shader source={warpEffect!} uniforms={uniforms}><ImageShader image={texture} fit="fill" rect={{x:0,y:0,width,height}}/></Shader></Fill>
       </Canvas>
@@ -160,15 +162,15 @@ export function CostumeLayer({costume,width,height}:{costume:import('@/lib/plush
   return <Canvas pointerEvents="none" style={{width,height}}><CanvasImage image={costume.image} x={0} y={0} width={width} height={height} fit="fill"/></Canvas>;
 }
 
-export function LocalizedToy({asset,liveCostume,photo,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,textureScope,costumeIdentity,fillStage=false,onStageLayout,
+export function LocalizedToy({asset,liveCostume,photo,room=false,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,textureScope,costumeIdentity,fillStage=false,onStageLayout,
  quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,suppressTouchParticles=false,retainTexture=true,actionsStyle,containerStyle,heartMode,heartViewport,heartResume,inputVersion,customTouchHaptics,anchorPulls=true}:{
-  asset:BurrowArtAsset;liveCostume?:import('@/lib/plushie-appearance').LivePlushieCostume;photo?:DollPhoto;size:number;artStyle:StyleProp<ViewStyle>;action?:DollAction;
+  asset:BurrowArtAsset & {costumeRevision?:string};liveCostume?:import('@/lib/plushie-appearance').LivePlushieCostume;photo?:DollPhoto;size:number;artStyle:StyleProp<ViewStyle>;action?:DollAction;
   onInteract:()=>void;onControllerReady?:(handle:ToyMotionHandle|null)=>void;
   showActions?:boolean;
   fillStage?:boolean;
   onStageLayout?:(height:number)=>void;
   interactionScope?:string;
-  textureScope?:string;
+  textureScope?:string;room?:boolean;
   costumeIdentity?:string;
   anchorPulls?:boolean;inputVersion?:TouchVersion;customTouchHaptics?:boolean;quality?:TouchQuality;onInput?:(batch:TouchEvent[],requestedAt?:number)=>void;inputStart?:SharedValue<number>;inputDuration?:number;
   inputOffset?:SharedValue<number>;actionsStyle?:StyleProp<ViewStyle>;containerStyle?:StyleProp<ViewStyle>;
@@ -191,7 +193,8 @@ export function LocalizedToy({asset,liveCostume,photo,size,artStyle,action,onInt
   },[]);
   const costume=liveCostume?.image??(decoded.costume?.token===costumeToken?decoded.costume.image:null);
   const face=decoded.face?.token===faceToken?decoded.face.image:null;
-  const key=`squishy-v5-face-mask:${target}:${asset.width}:${asset.height}:${faceBounds.join(',')}:${padding}:${faceToken}${costumeIdentity?`:${costumeToken}`:''}`;
+  const appearance=liveCostume?.revision??asset.costumeRevision??costumeToken;
+  const key=`squishy-v5-face-mask:${target}:${asset.width}:${asset.height}:${faceBounds.join(',')}:${padding}:${faceToken}${costumeIdentity?`:${appearance}`:''}`;
   const [texture,setTexture]=useState<Texture|null>(()=>{
     const image=retainTexture?textureCache.get(key):null;return image?{key,target,image}:null;
   });
@@ -218,22 +221,27 @@ export function LocalizedToy({asset,liveCostume,photo,size,artStyle,action,onInt
 
   useEffect(()=>{
     if(quality!=='full'){setTexture(null);return;}
-    const cached=retainTexture?textureCache.get(key):null;if(cached){setTexture({key,target,image:cached});return;}
+    if(readyTexture){
+      setTexture(current=>current?.key===key&&current.image===readyTexture?current:{key,target,image:readyTexture});
+      return;
+    }
     if(!costume||(photo&&(!photoUri||!face)))return;
     const composite=composeTexture(costume,photo?face:null,asset,padding);
     if(!composite){setUnavailableKey(key);return;}
     if(retainTexture)textureCache.set(key,composite);
     if(textureCache.size>4){const old=textureCache.keys().next().value!;textureCache.delete(old);}
     setTexture({key,target,image:composite});
-  },[key,target,costume,face,photoUri,asset,padding,!!photo,quality,retainTexture]);
+  },[key,target,costume,face,photoUri,asset,padding,!!photo,quality,retainTexture,readyTexture]);
 
   const stage=<GestureDetector gesture={gesture}><View collapsable={false} style={{width:size,height:size,alignSelf:'center',overflow:'visible'}}>
-    {quality==='full'&&!liveCostume&&source!=null&&<ToyImageResource key={`costume:${costumeToken}`} source={source} token={costumeToken} kind="costume" onReady={acceptImage}/>}
-    {quality==='full'&&photoUri&&<ToyImageResource key={`face:${faceToken}`} source={photoUri} token={faceToken} kind="face" onReady={acceptImage}/>}
+    {/* A warm remount needs neither decoder. Keep already mounted resources
+        stable across local-to-server receipts that adopt the same file. */}
+    {quality==='full'&&!liveCostume&&source!=null&&(!readyTexture||decoded.costume?.token===costumeToken)&&<ToyImageResource key={`costume:${costumeToken}`} source={source} token={costumeToken} kind="costume" onReady={acceptImage}/>}
+    {quality==='full'&&photoUri&&(!readyTexture||decoded.face?.token===faceToken)&&<ToyImageResource key={`face:${faceToken}`} source={photoUri} token={faceToken} kind="face" onReady={acceptImage}/>}
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{opacity:warpUnavailable||!renderTexture||paintedKey!==paintKey?1:0}]}>
       {/* Cold ordinary play uses the same fixed anchor as the local shader.
           A whole-body pull here would snap back when the canvas is painted. */}
-      <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} costumeLayer={liveCostume&&<CostumeLayer costume={liveCostume} width={artWidth} height={asset.height*scale}/>} padding={padding} anchorPulls={anchorPulls}/>
+      <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} room={room} costumeLayer={liveCostume&&<CostumeLayer costume={liveCostume} width={artWidth} height={asset.height*scale}/>} padding={padding} anchorPulls={anchorPulls}/>
     </View>
     {!warpUnavailable&&renderTexture&&<ToyCanvas state={state} texture={renderTexture}
       left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale} onPainted={onPainted} painted={paintedKey===paintKey}/>}

@@ -1,7 +1,7 @@
 {
   "code": "OS",
   "id": "adventure_friend_os",
-  "name": "Oswin",
+  "name": "Mr Owl",
   "gender": "he",
   "species": "Owl",
   "partner": "Juno (she)",
@@ -20,39 +20,37 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "Oswin blinks slowly at you from a low branch of roots.",
+      "scene": "Mr Owl holds a little brass switch up to your ear.",
       "lines": [
-        "You're awake. Good. Nobody's awake at this hour.",
-        "Okay, hear me out. Juno said 'fine' at dinner. Just 'fine'.",
-        "I've replayed it thirty-one times."
+        "Evening. I’m Mr Owl. I make lamps.",
+        "Would you listen to this switch? I’m trying to make a click that won’t wake anyone."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Did they say it nicely?",
+          "label": "I heard nothing.",
           "reaction": [
-            "...Honestly? Yes. Very nicely.",
-            "I think my brain is the problem."
+            "Excellent. Or terrible. I haven’t pressed it yet."
           ]
         },
         {
           "id": "b",
-          "label": "Maybe ask them?",
+          "label": "Click it yourself.",
           "reaction": [
-            "Ask? Out loud? Like a creature?",
-            "Hm. Okay. Tomorrow. Maybe."
+            "Soft as a biscuit breaking. We’re getting close."
           ]
         },
         {
           "id": "c",
-          "label": "Sit down next to Oswin.",
+          "label": "Whisper “click.”",
           "reaction": [
-            "Oh. You're staying.",
-            "That helps more than you'd think."
+            "That was you. Good ear, remember?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_241"
     },
     {
       "id": "OS-02",
@@ -63,37 +61,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "You came back! It's still dark. Perfect.",
-        "I asked Juno about the 'fine.' She said, 'I was tired. And the soup was fine.'",
-        "The SOUP. I analyzed the soup for six hours."
+        "My partner goes to bed just as I get to work.",
+        "Last night she said, “Don’t stay up too late.” I’ve been up all night thinking about it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "The soup was fine.",
+          "label": "A little ironic.",
           "reaction": [
-            "Yes. It was. It was a fine soup.",
-            "I should apologize to the soup."
+            "I saw the irony around three. Kept me up another hour."
           ]
         },
         {
           "id": "b",
-          "label": "Sounds like a relief.",
+          "label": "Was she worried?",
           "reaction": [
-            "It is. A huge one. Also kind of embarrassing.",
-            "Juno laughed so hard she hiccuped."
+            "Quite possibly. I tend to hear punctuation that isn’t there."
           ]
         },
         {
           "id": "c",
-          "label": "Laugh softly.",
+          "label": "Get some sleep.",
           "reaction": [
-            "Go ahead. I'd laugh too, if I weren't so tired.",
-            "Soup is a mystery. Lesson learned."
+            "Very persuasive. Say it again, a little slower."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_242"
     },
     {
       "id": "OS-03",
@@ -102,39 +98,36 @@
       "seq": 3,
       "familiarity": "Acquaintance",
       "type": "Statement",
-      "scene": "Oswin is surrounded by small scribbled notes, looking guilty.",
+      "scene": "Mr Owl’s notebook contains a very precise drawing of a pillow.",
       "lines": [
-        "Okay, hear me out. I made a chart of Juno's text replies.",
-        "Short reply on Monday. Long reply on Tuesday. Emoji on Wednesday.",
-        "I know it's too much. It's just... it's data."
+        "I tried reading in bed. My partner turned over every time I turned a page. I timed it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What does the chart say?",
+          "label": "Maybe she’s reading too.",
           "reaction": [
-            "That Juno is a person with moods. Shocking.",
-            "Also that Wednesdays are the best. Emojis everywhere."
+            "Upside down? Interesting. She is rather talented."
           ]
         },
         {
           "id": "b",
-          "label": "Maybe retire the chart?",
+          "label": "Quieter pages?",
           "reaction": [
-            "Hm. Retire. Dignity. Maybe a gentle ending.",
-            "I'll keep one page. For sentimental reasons."
+            "I tried turning two at once. Lost an entire suspect."
           ]
         },
         {
           "id": "c",
-          "label": "Pat his wing.",
+          "label": "Show me the notebook.",
           "reaction": [
-            "Thank you. That helps more than the chart ever did.",
-            "I'm going to hug this feeling for a while."
+            "That line there is a snore. That one was me dropping the pen."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_243"
     },
     {
       "id": "OS-04",
@@ -145,37 +138,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "Juno told me, 'You think too loud.' Not mean. Just fond.",
-        "I've been thinking about it for three days.",
-        "Is thinking too loud a bad thing? Or is that just me?"
+        "I made a reading lamp with a shade so narrow it lights exactly one sentence.",
+        "My partner called it “ambitious.”"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "It sounds fond to me.",
+          "label": "What are you reading?",
           "reaction": [
-            "Fond. Yes. That's what I'm choosing.",
-            "Fond and loud. Like a happy fire alarm."
+            "A mystery. Very slowly. Everyone’s still alive."
           ]
         },
         {
           "id": "b",
-          "label": "Maybe a little of both.",
+          "label": "Can you widen the beam?",
           "reaction": [
-            "Yeah. Both. I contain multitudes. Mostly worries.",
-            "I'll try to think a little softer. For Juno."
+            "Yes. I’m negotiating for a paragraph."
           ]
         },
         {
           "id": "c",
-          "label": "Smile and shrug.",
+          "label": "She’s teasing you.",
           "reaction": [
-            "Smile and shrug. A wise approach.",
-            "I'm going to try that. Right now. ...It's hard."
+            "I know. Well. I know now."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_244"
     },
     {
       "id": "OS-05",
@@ -186,36 +177,34 @@
       "type": "Ask",
       "scene": null,
       "lines": [
-        "Honest question. When your partner goes quiet, do you ask what's wrong, or give them space?",
-        "I always do the wrong one."
+        "My partner left a bookmark on my workbench. It’s a little moon with two eyes still open."
       ],
+      "question": "What do you think it means?",
       "choices": [
         {
           "id": "a",
-          "label": "I ask, softly.",
+          "label": "Come to bed.",
           "reaction": [
-            "Softly. Okay. Mine is more like an interrogation.",
-            "I'll practice. 'Hey. You okay?' See? Soft."
+            "A perfectly reasonable translation. Brief, too."
           ]
         },
         {
           "id": "b",
-          "label": "I give space first.",
+          "label": "She misses you.",
           "reaction": [
-            "Space. Hm. That feels so hard when my brain is loud.",
-            "But maybe space is a way of saying 'I trust you.'"
+            "Oh. I hadn’t considered that the empty side of the bed might be loud."
           ]
         },
         {
           "id": "c",
-          "label": "Honestly, I'm still figuring it out.",
+          "label": "Ask the artist.",
           "reaction": [
-            "Oh thank goodness. So is everyone.",
-            "I feel a hundred percent less alone."
+            "An interview. Excellent. I’ll put down the magnifying glass."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_245"
     },
     {
       "id": "OS-06",
@@ -224,39 +213,37 @@
       "seq": 6,
       "familiarity": "Friend",
       "type": "Statement",
-      "scene": "Oswin is humming a tune that doesn't quite finish.",
+      "scene": "Mr Owl turns a paper moon over. Two names are written on the back.",
       "lines": [
-        "Juno and I stayed up all night talking. Not about anything. Just talking.",
-        "At four a.m., she said, 'I like how your brain works.'",
-        "I didn't overthink it. For a full minute."
+        "I asked my partner about the moon bookmark.",
+        "She said, “I miss the end of the story.” I thought she meant the book."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "A full minute!",
+          "label": "What did she mean?",
           "reaction": [
-            "A WHOLE minute. A record. I'm going to cry.",
-            "Then I overthought the minute. But still."
+            "The bit where we talk about our day until one of us drifts off."
           ]
         },
         {
           "id": "b",
-          "label": "That's so sweet.",
+          "label": "Did you finish the book?",
           "reaction": [
-            "It is. She said it like it was obvious. Like water is wet.",
-            "I keep it in my feathers."
+            "No. Somehow the conversation was more interesting."
           ]
         },
         {
           "id": "c",
-          "label": "Yawn in solidarity.",
+          "label": "Who falls asleep first?",
           "reaction": [
-            "Ha! Sleepy club. We're the best club.",
-            "The owls and the owl-adjacent."
+            "Usually her. Once me, halfway through my own sentence."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_246"
     },
     {
       "id": "OS-07",
@@ -265,39 +252,37 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Oswin lowers his voice, though no one is around.",
+      "scene": "Mr Owl folds his wings over an unlit lamp.",
       "lines": [
-        "Can I confess something? It's a quiet one.",
-        "Sometimes I think Juno deserves someone calmer. Someone who doesn't spiral at night.",
-        "And then I spiral about that. It's a whole spiral."
+        "I keep trying to make myself quieter.",
+        "I’m starting to wonder if I’ve made myself scarce."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Juno chose you.",
+          "label": "There’s a difference.",
           "reaction": [
-            "...She did. On purpose. With full knowledge of the spirals.",
-            "That's actually kind of beautiful."
+            "Yes. A quiet room can still have two people in it."
           ]
         },
         {
           "id": "b",
-          "label": "Have you told Juno?",
+          "label": "What do you miss?",
           "reaction": [
-            "A little. She said, 'I like your spirals. They're cozy.'",
-            "Cozy spirals. I can live with that."
+            "My partner’s terrible guesses about how the book ends. She suspects every gardener."
           ]
         },
         {
           "id": "c",
-          "label": "Stay quiet and listen.",
+          "label": "Keep him company.",
           "reaction": [
-            "Thank you. I think I needed to say it out loud.",
-            "Out loud, it sounds smaller. Funny how that works."
+            "There. That’s the feeling I’ve been trying to build a lamp for."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_247"
     },
     {
       "id": "OS-08",
@@ -308,37 +293,35 @@
       "type": "Statement",
       "scene": null,
       "lines": [
-        "We made a rule. If I start spiraling, Juno says 'moth.'",
-        "It's our safe word. Because I like moths. And because it's funny.",
-        "She said it last night. I laughed so hard I stopped spiraling."
+        "I closed the workshop early. My partner and I read one chapter out loud.",
+        "She did all the voices, including the grandfather clock."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Moth is perfect.",
+          "label": "How did that sound?",
           "reaction": [
-            "It is! Moths are underrated. Soft, quiet, love the light.",
-            "Kind of like us."
+            "Rather judgmental for a clock."
           ]
         },
         {
           "id": "b",
-          "label": "Does it always work?",
+          "label": "Who’s the suspect?",
           "reaction": [
-            "Not always. But it helps me remember to breathe.",
-            "Sometimes I say it to myself. Moth. Okay. Moth."
+            "The gardener. He hasn’t even appeared yet."
           ]
         },
         {
           "id": "c",
-          "label": "Whisper 'moth.'",
+          "label": "Another chapter tonight?",
           "reaction": [
-            "Oh no. I'm calm. How dare you.",
-            "Do it again. ...Never mind. I'm good."
+            "Already promised. I’ve reserved the part of the squeaky gate."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_248"
     },
     {
       "id": "OS-09",
@@ -347,39 +330,37 @@
       "seq": 9,
       "familiarity": "Best Friend",
       "type": "Companion",
-      "scene": "Oswin spreads his wings slightly, making room for you to sit under them.",
+      "scene": "Mr Owl slides a book into the circle of light between you.",
       "lines": [
-        "No topic tonight. I just want company.",
-        "Juno's asleep. The tunnel is quiet. My brain is only at fifty percent.",
-        "Stay for a bit?"
+        "I’ve saved you a page. The detective’s about to reveal who did it.",
+        "You can see the name from there, can’t you?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Of course.",
+          "label": "“It was the gardener.”",
           "reaction": [
-            "Thanks. Not everyone likes the dark.",
-            "I like that you do. Or at least pretend to."
+            "Good heavens. My partner guessed that on page one. I’ll never hear the end of it."
           ]
         },
         {
           "id": "b",
-          "label": "Look at the dark with Oswin.",
+          "label": "Read it in a spooky voice.",
           "reaction": [
-            "See? It's not scary. It's just... soft.",
-            "Juno says the dark is a blanket. I steal that."
+            "“The gaaaardener.” Oh, very good. My feathers stood up in sequence."
           ]
         },
         {
           "id": "c",
-          "label": "Hum quietly.",
+          "label": "Let’s wait for your partner.",
           "reaction": [
-            "Is that a lullaby? It's nice.",
-            "Keep going. I won't overthink it. ...Okay, a little."
+            "I see a G. She’ll want to read this herself."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_249"
     },
     {
       "id": "OS-10",
@@ -390,38 +371,35 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "Ten times. I counted. Then I recounted. Still ten.",
-        "Juno said, 'You're making a friend. I'm proud of you.' I didn't overthink it. Much.",
-        "Okay, hear me out. I like you. Plainly.",
-        "Your turn. How are you and your partner doing? Honest."
+        "My new lamp has room for two readers. I thought about adding a timer.",
+        "Decided to let the first yawn do the job."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We're good. Still learning.",
+          "label": "What if nobody yawns?",
           "reaction": [
-            "Still learning. Same. Always.",
-            "Come by sometime. Juno makes night tea. I make worries."
+            "Then it’s a very good book."
           ]
         },
         {
           "id": "b",
-          "label": "We had a rough week, honestly.",
+          "label": "Yawn on purpose.",
           "reaction": [
-            "Rough weeks are loud for me. I'm sorry.",
-            "If it helps, say 'moth.' It's yours now."
+            "And that concludes tonight’s demonstration."
           ]
         },
         {
           "id": "c",
-          "label": "Better since I talked it out.",
+          "label": "Where do I sit?",
           "reaction": [
-            "Talking it out. Out loud. With a mouth.",
-            "Look at us. Growing like moss at midnight."
+            "Right here. My partner and I saved you the middle cushion."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_250"
     },
     {
       "id": "OS-P01",
@@ -432,29 +410,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Juno left me on 'read' for ten minutes. I made a plan for the worst.",
-        "She was just cooking. Her phone was upside down."
+        "A moth came in to return a lamp. Apparently it was too attractive."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Ten minutes is nothing.",
+          "label": "How long did he stay?",
           "reaction": [
-            "I know. I KNOW. But my brain doesn't.",
-            "Juno sent a heart and a soup photo. I calmed down."
+            "Two hours. Three if you count the porch."
           ]
         },
         {
           "id": "b",
-          "label": "Phones are weird.",
+          "label": "Offer a dimmer.",
           "reaction": [
-            "They really are. Tiny anxiety boxes.",
-            "I put mine in a drawer. For eight whole minutes.",
-            "Juno gave me a gold star for surviving."
+            "He’s circling the idea."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_251"
     },
     {
       "id": "OS-P02",
@@ -465,30 +441,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We went on a midnight walk. Juno held my wing the whole time.",
-        "I forgot to count my worries. For half an hour."
+        "I tried working a day shift. Someone called lunch a break. I thought it was bedtime."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That sounds lovely.",
+          "label": "How was the sun?",
           "reaction": [
-            "It was. The stars were doing a lot.",
-            "I'm keeping that walk forever.",
-            "Juno held my wing like it was no big deal. It was."
+            "Unnecessarily direct."
           ]
         },
         {
           "id": "b",
-          "label": "Half an hour is good.",
+          "label": "Take a nap.",
           "reaction": [
-            "It's my personal best. Unofficially.",
-            "Juno gave me a medal. Made of acorn caps.",
-            "Juno pinned the medal to my feather. I cried a bit."
+            "Excellent suggestion. Please wake me sometime after everyone leaves."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_252"
     },
     {
       "id": "OS-P03",
@@ -499,30 +472,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I tried to plan a surprise for Juno. Three backup plans. Four backups for the backups.",
-        "It rained. Plan seventeen. We ate crackers under a leaf."
+        "I made a lamp that looks like a pumpkin. Miss Squirrel tried to weigh it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Crackers under a leaf!",
+          "label": "How much per pound?",
           "reaction": [
-            "Peak romance. Rain on the leaf. Juno laughing.",
-            "I forgot every plan. It was perfect.",
-            "Juno said it was the best date she'd ever had."
+            "She offered me half a basket of pears."
           ]
         },
         {
           "id": "b",
-          "label": "Plans can be too much.",
+          "label": "Did she notice the cord?",
           "reaction": [
-            "Yes. Plans are fine. Leaves are better.",
-            "I'm trying to pack one plan, not twenty.",
-            "Juno now suggests one plan, one backup, one snack."
+            "She said it had an unusually long stem."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_253"
     },
     {
       "id": "OS-P04",
@@ -533,30 +503,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Juno asked if I'm happy. I said 'yes' but my face did something weird.",
-        "I explained. She laughed. Then she said, 'Me too.'"
+        "My glasses slip off when I bend over tiny screws. So now I look up at the screws."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Happy faces are weird.",
+          "label": "Upside down?",
           "reaction": [
-            "Mine looks like a surprised pillow.",
-            "Juno says it's the best face I have.",
-            "Juno takes a photo of it every time."
+            "Under the workbench. Rather restful down here."
           ]
         },
         {
           "id": "b",
-          "label": "That's sweet.",
+          "label": "Need me to hold anything?",
           "reaction": [
-            "It is. Quiet, easy sweet.",
-            "I'll replay it. But in a good way.",
-            "I whispered 'me too' back. She fell asleep smiling."
+            "The glasses, please. The screws have already made their escape."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_254"
     },
     {
       "id": "OS-P05",
@@ -567,30 +534,28 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I accidentally said 'love you' to a delivery moth.",
-        "I was tired. The moth was polite about it."
+        "Someone ordered a light for finding things in the dark.",
+        "Specifically, the other light switch."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Did Juno find out?",
+          "label": "A night-light?",
           "reaction": [
-            "Yes. She put it on a banner. 'Moth Lover.'",
-            "It's hanging in our burrow now.",
-            "The moth wasn't mad. Just very confused."
+            "With a small arrow. A surprisingly satisfying project."
           ]
         },
         {
           "id": "b",
-          "label": "Moths are loveable.",
+          "label": "Just move the switch.",
           "reaction": [
-            "They are! The moth wrote back. A small thank-you.",
-            "I think we're friends now.",
-            "I leave a tiny lamp for it now, out of respect."
+            "An elegant solution. I do hope the customer never meets you."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_255"
     },
     {
       "id": "OS-P06",
@@ -601,30 +566,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "We tried a 'no overthinking' day. Rules: no analysis, no replays.",
-        "I lasted until lunch. Juno lasted until bedtime. She's better at this."
+        "I found a firefly asleep in my lantern. I’ve taken over its shift."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Lunch is a good start.",
+          "label": "What’s the signal?",
           "reaction": [
-            "Lunch is a strong start. Next time, lunch plus snacks.",
-            "I'll be a professional non-thinker by winter.",
-            "Dinner next time. Then maybe the whole weekend."
+            "Two short flashes. I hope I haven’t just proposed."
           ]
         },
         {
           "id": "b",
-          "label": "Juno's amazing.",
+          "label": "Do you pay overtime?",
           "reaction": [
-            "She really is. She didn't even gloat.",
-            "She gave me a cookie for effort.",
-            "She said I'm allowed to try again tomorrow."
+            "In dew. Very competitive rates."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_256"
     },
     {
       "id": "OS-P07",
@@ -635,30 +597,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I bought Juno a book. Then spent three days wondering if it was the right book.",
-        "She loved it. She's on chapter nine already."
+        "My partner says I have a voice for bedtime stories. She’s never heard me finish one."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Right book, right time.",
+          "label": "That’s a good review.",
           "reaction": [
-            "I think so. Thank goodness.",
-            "She read me a paragraph. I forgot to worry.",
-            "She underlined a line for me. I'm saving it."
+            "Five stars, all closed eyes."
           ]
         },
         {
           "id": "b",
-          "label": "You did great.",
+          "label": "Try the ending first.",
           "reaction": [
-            "Thank you. I'll tell my brain you said that.",
-            "It might not believe you. But it'll try.",
-            "Juno rolled her eyes. Fondly. I counted it."
+            "“And they lived...” Oh dear. You’re yawning already."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_257"
     },
     {
       "id": "OS-P08",
@@ -669,30 +628,27 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "Juno asked me to stop saying sorry for everything.",
-        "I said, 'Sorry.' Then we both burst out laughing."
+        "I put a lamp by the tunnel bend. Now everyone slows down to look at the wall."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Classic.",
+          "label": "What’s there?",
           "reaction": [
-            "I'm a sorry machine. A very polite owl.",
-            "We made a jar. Every sorry costs a cookie.",
-            "Juno now says 'sorry' back to mock me. Lovingly."
+            "Little drawings in chalk. They were there all along."
           ]
         },
         {
           "id": "b",
-          "label": "Sorry for what?",
+          "label": "Did you add one?",
           "reaction": [
-            "Everything. The weather. The moon.",
-            "I'm working on it.",
-            "We settled on one sorry a day. The rest is hugs."
+            "A moon about the size of my thumb. Easy to miss."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_258"
     },
     {
       "id": "OS-P09",
@@ -703,30 +659,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember the soup? Juno made it again.",
-        "I tasted it very calmly. And said, 'Fine.' She gasped."
+        "I perfected the silent switch. Now I make a little click with my beak out of habit."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Revenge of the soup.",
+          "label": "You miss the noise.",
           "reaction": [
-            "A joke! A joke at last! My first, I think.",
-            "She laughed so hard she hiccuped again.",
-            "She's asked me to make it on Sundays. I accepted."
+            "A sound should have a proper retirement."
           ]
         },
         {
           "id": "b",
-          "label": "Fine soup forever.",
+          "label": "Click back.",
           "reaction": [
-            "The best 'fine' of my life.",
-            "We named the recipe 'Fine Soup.' It's on the wall.",
-            "It's our private joke now. Soup, but ironic."
+            "Well. That’s the first conversation I’ve had in switch."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_259"
     },
     {
       "id": "OS-P10",
@@ -737,30 +690,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "The chart? Juno found it. She framed it.",
-        "It's in the hallway. 'Oswin's Data Era.'"
+        "My partner suspects the gardener in every mystery we read. She suspects him again. We’re reading a cookbook."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's adorable.",
+          "label": "Motive?",
           "reaction": [
-            "She said it shows I care. Which is true.",
-            "I'm trying to be less scientific about love.",
-            "Under it she wrote: 'Oswin, still our favorite scientist.'"
+            "Something to do with missing thyme."
           ]
         },
         {
           "id": "b",
-          "label": "Hang it proudly.",
+          "label": "Was she right?",
           "reaction": [
-            "I will. Next to the soup photo.",
-            "A museum of my silliness.",
-            "Visitors stop to read it. I blush every time."
+            "The parsley did look nervous."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_260"
     },
     {
       "id": "OS-P11",
@@ -771,30 +721,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I said 'moth' to myself during a spiral. It worked.",
-        "I laughed alone in the dark like a lunatic."
+        "The moon bookmark my partner made me has two tiny bite marks. Someone fell asleep holding it in their beak."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Moth magic.",
+          "label": "Someone?",
           "reaction": [
-            "It's the best word in the world.",
-            "Juno is thrilled. She taught me well.",
-            "I whispered it so many times. It's my lucky word."
+            "A respected local craftsman. Let’s leave it there."
           ]
         },
         {
           "id": "b",
-          "label": "Laughing alone is okay.",
+          "label": "Does it still work?",
           "reaction": [
-            "It is. At night, especially.",
-            "The dark doesn't judge.",
-            "Juno heard me. She laughed, then whispered it back."
+            "Better. It grips the page."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_261"
     },
     {
       "id": "OS-P12",
@@ -805,30 +752,27 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "Remember my four a.m. talks with Juno? We did another.",
-        "This time I was the one who said, 'I like how your brain works.'"
+        "I made a lamp that lights just one sentence at a time. Tried it on a poem. The entire thing fit."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Full circle.",
+          "label": "Read it.",
           "reaction": [
-            "Yes. A circle with a moth in the middle.",
-            "Juno went silent. Then said 'Thank you.' Perfect.",
-            "We stared at the ceiling after. It felt right."
+            "“Your side of the bed is warm again.” That’s it."
           ]
         },
         {
           "id": "b",
-          "label": "That's lovely.",
+          "label": "Did you write it?",
           "reaction": [
-            "I think so too. Small, quiet, honest.",
-            "I held that sentence the whole next day.",
-            "It didn't need decorating. Just quiet and honesty."
+            "With some help from the lamp."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_262"
     },
     {
       "id": "OS-P13",
@@ -839,30 +783,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: you can't think your way out of a feeling.",
-        "You can only sit with it. Like a stubborn cat."
+        "The best light in the house comes from an open refrigerator at midnight."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "That's wise.",
+          "label": "Hungry again?",
           "reaction": [
-            "It took me years. And a very patient Juno.",
-            "Cats help. Cats are good.",
-            "Juno says feelings are weather. I carry an umbrella now."
+            "Professionally curious. Also, yes."
           ]
         },
         {
           "id": "b",
-          "label": "I overthink too.",
+          "label": "Too bright for me.",
           "reaction": [
-            "Welcome. Pull up a root.",
-            "We'll overthink together. In harmony.",
-            "We sat for an hour. The feeling eventually wandered off."
+            "Try standing behind someone taller. My partner taught me that trick."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_263"
     },
     {
       "id": "OS-P14",
@@ -873,29 +814,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: 'we need to talk' is the scariest phrase.",
-        "Say 'I want to share something' instead. Much softer."
+        "I trust a crooked lampshade. Someone’s been reading under it."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Totally agree.",
+          "label": "Mine’s perfectly straight.",
           "reaction": [
-            "Right? It's like a drum roll for doom.",
-            "Try 'got a minute for a feeling?' Cute and clear."
+            "You’re a careful reader. Or an excellent duster."
           ]
         },
         {
           "id": "b",
-          "label": "What if it's serious?",
+          "label": "Mine’s practically sideways.",
           "reaction": [
-            "Then it's still better soft.",
-            "Serious doesn't mean harsh.",
-            "Gentle doesn't mean unimportant. It means safe to hear."
+            "A page-turner, I take it."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_264"
     },
     {
       "id": "OS-P15",
@@ -906,30 +845,27 @@
       "type": "HotTake",
       "scene": null,
       "lines": [
-        "Hot take: love at 3 a.m. is the realest love.",
-        "No one's performing. No filters. Just two tired creatures."
+        "Sunrise is a fine time to end a day."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "3 a.m. is magic.",
+          "label": "You mean start one?",
           "reaction": [
-            "It really is. Honest hour.",
-            "Something about the dark makes people brave.",
-            "Even the moths are quiet then. It's lovely."
+            "We work opposite shifts, you and I."
           ]
         },
         {
           "id": "b",
-          "label": "I prefer mornings.",
+          "label": "Finally, someone gets it.",
           "reaction": [
-            "Mornings are fine. Mornings are cheerful.",
-            "But I'll take your honesty at any hour.",
-            "Morning me is a different bird. Equally anxious, with coffee."
+            "Breakfast together, then. We needn’t discuss which meal it is."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_265"
     },
     {
       "id": "OS-P16",
@@ -940,30 +876,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What do you and your partner do when you can't sleep?",
-        "I'm collecting ideas. Juno snores."
+        "One lamp, two shades. My partner reads under one. I doze under the other. What happens when only one of you is sleepy?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "We talk in the dark.",
+          "label": "Stay on the call.",
           "reaction": [
-            "Dark talks are the best. I'm so jealous.",
-            "Do you whisper? I whisper.",
-            "Whispers feel like secrets. I'd trade a month of sleep for them."
+            "Ah, the soft little sounds of someone still there. I like that."
           ]
         },
         {
           "id": "b",
-          "label": "We cuddle.",
+          "label": "Steal the whole bed.",
           "reaction": [
-            "Cuddling. Yes. Excellent plan.",
-            "My wings are good for that. Warm, slightly dusty.",
-            "Wings are warm, if dusty. Juno never complains."
+            "An ambitious move for someone half asleep. Do you negotiate for pillows too?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_266"
     },
     {
       "id": "OS-P17",
@@ -974,30 +907,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "How do you tell your partner you need a minute? Without making it a thing?",
-        "I always make it a thing."
+        "What do you and your partner talk about after the lights go out?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I just say it plainly.",
+          "label": "Our plans.",
           "reaction": [
-            "Plainly. Wow. Radical.",
-            "I'll try: 'Hey, I need a minute.' Hm. Doable.",
-            "I'll try it at dinner, probably with a nervous cough."
+            "Whole houses get built in the dark that way."
           ]
         },
         {
           "id": "b",
-          "label": "We have a signal.",
+          "label": "Absolute nonsense.",
           "reaction": [
-            "A signal! Like a lamp? A hum?",
-            "Oh, I love that. Moth. Always moth.",
-            "A little lamp on the shelf means 'not now, but I love you.'"
+            "The best conversations rarely survive daylight."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_267"
     },
     {
       "id": "OS-P18",
@@ -1008,30 +938,27 @@
       "type": "AskBack",
       "scene": null,
       "lines": [
-        "What's the smallest thing your partner did that made you feel safe?",
-        "The tiny stuff matters most to me."
+        "When you and your partner read in bed, who gets the lamp?"
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "They left a light on.",
+          "label": "Mine.",
           "reaction": [
-            "Leaving a light on. Oh. That's the best.",
-            "Juno does that. I almost cry every time.",
-            "Juno leaves a moth-shaped lamp on. I tear up every time."
+            "Then you’re in charge of the last little click."
           ]
         },
         {
           "id": "b",
-          "label": "They said 'I'm here.'",
+          "label": "We share one.",
           "reaction": [
-            "'I'm here.' Simple. Strong.",
-            "It's the best sentence in the world.",
-            "It's the sentence I replay when my brain gets loud."
+            "A diplomatic arrangement. How long are the negotiations?"
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_268"
     },
     {
       "id": "OS-P19",
@@ -1040,33 +967,29 @@
       "seq": 19,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Oswin is perched very high, wings spread wide. For once, the room is bright.",
+      "scene": "A tiny round face peers through the crescent of a hanging lamp.",
       "lines": [
-        "Okay. I want you to see something.",
-        "I've stopped making charts. Completely. I threw the last one away.",
-        "I feel lighter. I think Juno would be proud."
+        "Did you see that? The moon blinked."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "I'm proud too.",
+          "label": "Blink back.",
           "reaction": [
-            "Thank you. That means more than a chart.",
-            "I'm going to carry that around. Quietly.",
-            "I'll tell Juno tonight. She'll cry, then make cocoa."
+            "Twice. Ah, my niece. She’s learning to wink."
           ]
         },
         {
           "id": "b",
-          "label": "Take a deep breath with Oswin.",
+          "label": "Is that another owl?",
           "reaction": [
-            "In. Out. Moth.",
-            "Okay. We did it. It's quiet in here.",
-            "I even slept. Eleven minutes. A real nap."
+            "A very small one with a very late bedtime."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_269"
     },
     {
       "id": "OS-P20",
@@ -1075,33 +998,91 @@
       "seq": 20,
       "familiarity": "Old Friend",
       "type": "Rare",
-      "scene": "Oswin is holding a tiny letter and looks both scared and happy.",
+      "scene": "A ribbon of moonlight slips through a crack and crosses Mr Owl’s workbench.",
       "lines": [
-        "Juno wrote me a letter. I haven't opened it. For three days.",
-        "I'm scared that if I read it, it'll be over. The feeling.",
-        "Or it'll be better than I imagined. And that's scary too."
+        "I haven’t lit a single lamp."
       ],
+      "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Open it together.",
+          "label": "Turn out your pockets.",
           "reaction": [
-            "Okay. Together. Slowly. ...'Dear Oswin, you overthink, and I adore it.'",
-            "...That's all it says. That's everything.",
-            "It's folded in four, like a tiny map home."
+            "Empty. Even my emergency star is still asleep."
           ]
         },
         {
           "id": "b",
-          "label": "Wait until you're ready.",
+          "label": "Follow the light.",
           "reaction": [
-            "Ready. I'm never ready. But maybe tonight.",
-            "Thank you for waiting with me.",
-            "I'll read it when the moon is out. For luck."
+            "Right to the book my partner and I share. We’ve been given another chapter."
           ]
         }
       ],
-      "outro": null
+      "outro": null,
+      "giftId": "adventure_gift_270"
+    },
+    {
+      "id": "OS-P21",
+      "friendId": "adventure_friend_os",
+      "phase": "Pool",
+      "seq": 21,
+      "familiarity": "Old Friend",
+      "type": "Update",
+      "scene": null,
+      "lines": [
+        "I sneezed while sketching a straight line. It’s a spiral lamp now."
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Happy accident.",
+          "reaction": [
+            "My most popular designs start with dust."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "Bless you.",
+          "reaction": [
+            "Thank you. Stand back. I may be designing another."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_271"
+    },
+    {
+      "id": "OS-P22",
+      "friendId": "adventure_friend_os",
+      "phase": "Pool",
+      "seq": 22,
+      "familiarity": "Old Friend",
+      "type": "AskBack",
+      "scene": null,
+      "lines": [
+        "When you can’t sleep, do you wake your person?"
+      ],
+      "question": "What would you say?",
+      "choices": [
+        {
+          "id": "a",
+          "label": "Only if it’s important.",
+          "reaction": [
+            "A bad dream counts, in my house."
+          ]
+        },
+        {
+          "id": "b",
+          "label": "I let them sleep.",
+          "reaction": [
+            "There’s a certain comfort in listening to someone breathe."
+          ]
+        }
+      ],
+      "outro": null,
+      "giftId": "adventure_gift_272"
     }
   ],
   "gifts": [
@@ -1109,417 +1090,706 @@
       "id": "adventure_gift_241",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G01",
-      "name": "Candy Lamp",
+      "name": "Desk Lamp",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 241,
-      "file": "Lamps/Candy Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/241-2625704ade166069.webp",
-      "sha256": "2625704ade166069f1e8165d5dd9cdefd941189fb7e6a9522e44d94dd9251e4d",
-      "bytes": 29034
+      "file": "07-Lamps/08-04-Desk-Lamp.webp",
+      "key": "burrow/adventure-gifts/v1/241-2f17f062e584d6ef.webp",
+      "sha256": "2f17f062e584d6efceb6de7b008b47f42b4604707fee35161f01b6035e52e5db",
+      "bytes": 19976,
+      "dialogueId": "OS-01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        30,
+        77,
+        226,
+        320
+      ]
     },
     {
       "id": "adventure_gift_242",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G02",
-      "name": "Daisy Lamp",
+      "name": "Moon Star",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 242,
-      "file": "Lamps/Daisy Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/242-9a669961595cde49.webp",
-      "sha256": "9a669961595cde496a9c1ec7d56c1db61e9a641a0c44d9c036b16120756301da",
-      "bytes": 29402
+      "file": "07-Lamps/08-03-Moon-Star.webp",
+      "key": "burrow/adventure-gifts/v1/242-0b94285a20bde75b.webp",
+      "sha256": "0b94285a20bde75b8fc7d60f86eb1ab3215b285d1c12845b8c957ed5a23fd4ad",
+      "bytes": 23342,
+      "dialogueId": "OS-02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        25,
+        77,
+        231,
+        320
+      ]
     },
     {
       "id": "adventure_gift_243",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G03",
-      "name": "Ripple Lamp",
+      "name": "Banker",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 243,
-      "file": "Lamps/Ripple Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/243-d2a8a1c2b0149083.webp",
-      "sha256": "d2a8a1c2b01490834023ab9ddd26c35dc4b75129080d6d912cc884a35bcdfe59",
-      "bytes": 24364
+      "file": "07-Lamps/08-05-Banker.webp",
+      "key": "burrow/adventure-gifts/v1/243-f2f9ca1cf8de277c.webp",
+      "sha256": "f2f9ca1cf8de277c7e9756856f20f4a8ec8e6c7c8def58ede76ea0b6a0dd097e",
+      "bytes": 23206,
+      "dialogueId": "OS-03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        88,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_244",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G04",
-      "name": "Heart Lamp",
+      "name": "Edison",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 244,
-      "file": "Lamps/Heart Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/244-99b48ba811473fbd.webp",
-      "sha256": "99b48ba811473fbd26f5afcd39e25099af9ffc8282074c8421fcce1136183758",
-      "bytes": 28482
+      "file": "07-Lamps/08-16-Edison.webp",
+      "key": "burrow/adventure-gifts/v1/244-ad3515972cfce4a5.webp",
+      "sha256": "ad3515972cfce4a561878e034022a7f140f554ccbf2de1358d3d00e407f77eab",
+      "bytes": 21004,
+      "dialogueId": "OS-04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        54,
+        76,
+        201,
+        320
+      ]
     },
     {
       "id": "adventure_gift_245",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G05",
-      "name": "Checker Lamp",
+      "name": "Paper Globe",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 245,
-      "file": "Lamps/Checker Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/245-94b27b6f1d3636f7.webp",
-      "sha256": "94b27b6f1d3636f7df05ae00b9393d4e8ff0f5b2284938533ba90f53cdfb4987",
-      "bytes": 27760
+      "file": "07-Lamps/08-18-Paper-Globe.webp",
+      "key": "burrow/adventure-gifts/v1/245-8b75ee2a711dd966.webp",
+      "sha256": "8b75ee2a711dd96667ed3bbe9757921c1ce8785c325eed0340e0f4fd6ae6f3c1",
+      "bytes": 13632,
+      "dialogueId": "OS-05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        21,
+        76,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_246",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G06",
-      "name": "Diamond Lamp",
+      "name": "Spiral",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 246,
-      "file": "Lamps/Diamond Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/246-4dda8063a794b119.webp",
-      "sha256": "4dda8063a794b119188fece8236e32c894c87a473d9056ee0e44b2453052d099",
-      "bytes": 21610
+      "file": "07-Lamps/08-30-Spiral.webp",
+      "key": "burrow/adventure-gifts/v1/246-e6a456b85a622e0e.webp",
+      "sha256": "e6a456b85a622e0e41895cc453e5a8a8d4a2a94d629cc4b3bdb22e9e0d8a4e0d",
+      "bytes": 11272,
+      "dialogueId": "OS-06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        43,
+        76,
+        213,
+        320
+      ]
     },
     {
       "id": "adventure_gift_247",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G07",
-      "name": "Wave Lamp",
+      "name": "Oil Lamp",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 247,
-      "file": "Lamps/Wave Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/247-30ac4b687bc87c1a.webp",
-      "sha256": "30ac4b687bc87c1a284037653812c37d178cae69c91fcf3295c36c1f18da0bb9",
-      "bytes": 29502
+      "file": "07-Lamps/08-09-Oil-Lamp.webp",
+      "key": "burrow/adventure-gifts/v1/247-a9dd93ebe006073f.webp",
+      "sha256": "a9dd93ebe006073f3f865d5ef38c911ee7b3d3c4c9c8f0c391f0693816486bd8",
+      "bytes": 20042,
+      "dialogueId": "OS-07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        57,
+        76,
+        198,
+        320
+      ]
     },
     {
       "id": "adventure_gift_248",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G08",
-      "name": "Bubble Lamp",
+      "name": "Pleated",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 248,
-      "file": "Lamps/Bubble Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/248-49d910e6dbb2761f.webp",
-      "sha256": "49d910e6dbb2761f5643b9914324b74bb2f9e0ec3337163941be361570359c3c",
-      "bytes": 24564
+      "file": "07-Lamps/08-01-Pleated.webp",
+      "key": "burrow/adventure-gifts/v1/248-2bd7569bca3eef4d.webp",
+      "sha256": "2bd7569bca3eef4de720780c4429e5587f408a63332d288e850d0465e76dd629",
+      "bytes": 25838,
+      "dialogueId": "OS-08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        23,
+        77,
+        232,
+        320
+      ]
     },
     {
       "id": "adventure_gift_249",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G09",
-      "name": "Strawberry Lamp",
+      "name": "Victorian",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 249,
-      "file": "Lamps/Strawberry Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/249-0108777ed6b98e2e.webp",
-      "sha256": "0108777ed6b98e2ef8c635c5fa986d57cee5cff0e4b719c48bae5bb18cac3da8",
-      "bytes": 28256
+      "file": "07-Lamps/08-10-Victorian.webp",
+      "key": "burrow/adventure-gifts/v1/249-36a06b8510ddf6e3.webp",
+      "sha256": "36a06b8510ddf6e3497864cf1a5e82b21179d9196e1c82dd468809612bf43bf8",
+      "bytes": 19032,
+      "dialogueId": "OS-09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        50,
+        77,
+        206,
+        320
+      ]
     },
     {
       "id": "adventure_gift_250",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G10",
-      "name": "Moon Lamp",
+      "name": "Trio",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 250,
-      "file": "Lamps/Moon Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/250-ec8692258a0b6d8f.webp",
-      "sha256": "ec8692258a0b6d8f68cb38bca46d30bd4fd0dc5869b45437bc7b9f772fcf0776",
-      "bytes": 26662
+      "file": "07-Lamps/08-17-Trio.webp",
+      "key": "burrow/adventure-gifts/v1/250-78054019e876d4cc.webp",
+      "sha256": "78054019e876d4cc4159863f52739a8a879460b8948cd76098b4c1a84913c138",
+      "bytes": 11770,
+      "dialogueId": "OS-10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        29,
+        76,
+        227,
+        320
+      ]
     },
     {
       "id": "adventure_gift_251",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G11",
-      "name": "Zigzag Lamp",
+      "name": "Lava",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 251,
-      "file": "Lamps/Zigzag Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/251-5e9f85ede941c130.webp",
-      "sha256": "5e9f85ede941c1305d07933f7fec6b4c2d92abe0234ead7e079d4052633cde9b",
-      "bytes": 28460
+      "file": "07-Lamps/08-15-Lava.webp",
+      "key": "burrow/adventure-gifts/v1/251-7c0b34ece71ed761.webp",
+      "sha256": "7c0b34ece71ed761e647b45f7871ee03245d8d5ed7c3597ec4721c1ae5298d2a",
+      "bytes": 18266,
+      "dialogueId": "OS-P01",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        64,
+        77,
+        191,
+        320
+      ]
     },
     {
       "id": "adventure_gift_252",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G12",
-      "name": "Cloud Lamp",
+      "name": "Cobalt Disc",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 252,
-      "file": "Lamps/Cloud Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/252-2ce82f1abf6e4398.webp",
-      "sha256": "2ce82f1abf6e43980385877494a9b071b0f37fae432cb22e6ceb9ee370616949",
-      "bytes": 24428
+      "file": "07-Lamps/08-22-Cobalt-Disc.webp",
+      "key": "burrow/adventure-gifts/v1/252-a597b1f119e93c04.webp",
+      "sha256": "a597b1f119e93c049329808c64b6e49b29aeedf65cea3ce1c23aa0f1091029ec",
+      "bytes": 12402,
+      "dialogueId": "OS-P02",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        76,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_253",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G13",
-      "name": "Confetti Lamp",
+      "name": "Pumpkin",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 253,
-      "file": "Lamps/Confetti Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/253-9bcc11cc6a953a89.webp",
-      "sha256": "9bcc11cc6a953a895f402e4a416c84e8e4d04b557ed72dce266c33276ecd6a6a",
-      "bytes": 28320
+      "file": "07-Lamps/08-31-Pumpkin.webp",
+      "key": "burrow/adventure-gifts/v1/253-7c73590c04de1117.webp",
+      "sha256": "7c73590c04de1117d29614bf7f337d71da00c475543f959cc55464bd5913e7d1",
+      "bytes": 14870,
+      "dialogueId": "OS-P03",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        10,
+        77,
+        246,
+        320
+      ]
     },
     {
       "id": "adventure_gift_254",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G14",
-      "name": "Petal Lamp",
+      "name": "Tripod",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 254,
-      "file": "Lamps/Petal Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/254-e6947883c80c8f6b.webp",
-      "sha256": "e6947883c80c8f6b84336cb07685fb0d3f0bd26ff5bfe72e1fe5c95369376ec9",
-      "bytes": 30076
+      "file": "07-Lamps/08-08-Tripod.webp",
+      "key": "burrow/adventure-gifts/v1/254-9ec28492dd101ead.webp",
+      "sha256": "9ec28492dd101eadc448b4bf12898d7a59de608bd032818ed95b45454725c8a7",
+      "bytes": 28356,
+      "dialogueId": "OS-P04",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        25,
+        77,
+        230,
+        320
+      ]
     },
     {
       "id": "adventure_gift_255",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G15",
-      "name": "Sunflower Lamp",
+      "name": "Retro Dome",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 255,
-      "file": "Lamps/Sunflower Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/255-51da331231fabcc5.webp",
-      "sha256": "51da331231fabcc545db7ba8d890052095bdf924d1a4f80fec4083d0459cff95",
-      "bytes": 28764
+      "file": "07-Lamps/08-07-Retro-Dome.webp",
+      "key": "burrow/adventure-gifts/v1/255-128bf22f07be06f9.webp",
+      "sha256": "128bf22f07be06f92b5d32446a515d7b0fbb888ffe59aba6eef219be4de840bb",
+      "bytes": 21868,
+      "dialogueId": "OS-P05",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        77,
+        236,
+        320
+      ]
     },
     {
       "id": "adventure_gift_256",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G16",
-      "name": "Love Lamp",
+      "name": "Camp Lantern",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 256,
-      "file": "Lamps/Love Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/256-52a4c69f424223cd.webp",
-      "sha256": "52a4c69f424223cd8c48012f7deef28fe360184fb115cc7f32cf625499d40088",
-      "bytes": 27268
+      "file": "07-Lamps/08-02-Camp-Lantern.webp",
+      "key": "burrow/adventure-gifts/v1/256-2b620e08d2ac5265.webp",
+      "sha256": "2b620e08d2ac526554107b28eacd57f4b4730c5f1ab515eee6b594589cc85170",
+      "bytes": 25776,
+      "dialogueId": "OS-P06",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        54,
+        77,
+        201,
+        320
+      ]
     },
     {
       "id": "adventure_gift_257",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G17",
-      "name": "Striped Lamp",
+      "name": "Porcelain",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 257,
-      "file": "Lamps/Striped Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/257-49d80d64abea57f7.webp",
-      "sha256": "49d80d64abea57f7470521fc716a393f01ca8982a65d2eee7e375c804df2b539",
-      "bytes": 25208
+      "file": "07-Lamps/08-06-Porcelain.webp",
+      "key": "burrow/adventure-gifts/v1/257-dd1802249f50cc7b.webp",
+      "sha256": "dd1802249f50cc7ba3b72bf40fc9f2c7650a616fa866c1ab834c32754372e672",
+      "bytes": 28226,
+      "dialogueId": "OS-P07",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        36,
+        77,
+        219,
+        320
+      ]
     },
     {
       "id": "adventure_gift_258",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G18",
-      "name": "Gingham Lamp",
+      "name": "Mosaic",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 258,
-      "file": "Lamps/Gingham Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/258-3c1e2016c8891633.webp",
-      "sha256": "3c1e2016c88916338da651dcc93e94e0cee502dca0b37d71f85af9f3ef3c9ba5",
-      "bytes": 25640
+      "file": "07-Lamps/08-26-Mosaic.webp",
+      "key": "burrow/adventure-gifts/v1/258-568a01b43b6f201a.webp",
+      "sha256": "568a01b43b6f201a95962c1d52500a9cd03390be8509b0d4b9ce643093450405",
+      "bytes": 18432,
+      "dialogueId": "OS-P08",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        27,
+        76,
+        229,
+        320
+      ]
     },
     {
       "id": "adventure_gift_259",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G19",
-      "name": "Polka Lamp",
+      "name": "Bauhaus",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 259,
-      "file": "Lamps/Polka Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/259-f4d3b8d085b9a39c.webp",
-      "sha256": "f4d3b8d085b9a39cdbbb5fe78f2f8fb1fec1d88f016852fc856a7193e28ec311",
-      "bytes": 20690
+      "file": "07-Lamps/08-27-Bauhaus.webp",
+      "key": "burrow/adventure-gifts/v1/259-024eb41dd28bbf86.webp",
+      "sha256": "024eb41dd28bbf86edbd524494a8502117f6ed7806f4df2d89e3a3fabbfc1da3",
+      "bytes": 10140,
+      "dialogueId": "OS-P09",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        28,
+        76,
+        228,
+        320
+      ]
     },
     {
       "id": "adventure_gift_260",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G20",
-      "name": "Arch Lamp",
+      "name": "Shoji",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 260,
-      "file": "Lamps/Arch Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/260-5170a0d55e4025d7.webp",
-      "sha256": "5170a0d55e4025d72b143ad0787eef09c223d59a9d397a13ed9816af6f75e3cf",
-      "bytes": 24370
+      "file": "07-Lamps/08-14-Shoji.webp",
+      "key": "burrow/adventure-gifts/v1/260-4b5e3725aa0d49c6.webp",
+      "sha256": "4b5e3725aa0d49c6a2c773c297e34a81c659f58e3e735b8371c759fffaff5268",
+      "bytes": 24706,
+      "dialogueId": "OS-P10",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        26,
+        77,
+        229,
+        320
+      ]
     },
     {
       "id": "adventure_gift_261",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G21",
-      "name": "Botanical Lamp",
+      "name": "Amber Cut",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 261,
-      "file": "Lamps/Botanical Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/261-473b920cd288a76e.webp",
-      "sha256": "473b920cd288a76e4a6935cb9a260ffc60bfb71d479aaba0b6a9de7d91d08fa9",
-      "bytes": 27422
+      "file": "07-Lamps/08-24-Amber-Cut.webp",
+      "key": "burrow/adventure-gifts/v1/261-af5a3c8027cf3a10.webp",
+      "sha256": "af5a3c8027cf3a10fd195410cf870dafc533486f32caad6b3abdd0bdaa6f0760",
+      "bytes": 11750,
+      "dialogueId": "OS-P11",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        30,
+        76,
+        226,
+        320
+      ]
     },
     {
       "id": "adventure_gift_262",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G22",
-      "name": "Chevron Lamp",
+      "name": "Rose Fringe",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 262,
-      "file": "Lamps/Chevron Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/262-9c5684dc27a26133.webp",
-      "sha256": "9c5684dc27a2613303fc3e21f9ef2fe6c8f9847cdb997475fc07cbcd0188665f",
-      "bytes": 24968
+      "file": "07-Lamps/08-20-Rose-Fringe.webp",
+      "key": "burrow/adventure-gifts/v1/262-0e6f040e45954550.webp",
+      "sha256": "0e6f040e4595455071338aa36d77d337dc3907c71456513fef2cca751c86d046",
+      "bytes": 12828,
+      "dialogueId": "OS-P12",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        26,
+        76,
+        230,
+        320
+      ]
     },
     {
       "id": "adventure_gift_263",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G23",
-      "name": "Scallop Lamp",
+      "name": "Art Deco",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 263,
-      "file": "Lamps/Scallop Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/263-b958e8a91cbc5b72.webp",
-      "sha256": "b958e8a91cbc5b728eceb0fb8c875298f87e98e46e21d2e07778c1876e2e28df",
-      "bytes": 30418
+      "file": "07-Lamps/08-19-Art-Deco.webp",
+      "key": "burrow/adventure-gifts/v1/263-60c863715bd9e9b3.webp",
+      "sha256": "60c863715bd9e9b310acdb110b49bf3a563f5d95864555fbe972e1bc566b019e",
+      "bytes": 15672,
+      "dialogueId": "OS-P13",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        15,
+        76,
+        240,
+        320
+      ]
     },
     {
       "id": "adventure_gift_264",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G24",
-      "name": "Circle Lamp",
+      "name": "Olive Ring",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 264,
-      "file": "Lamps/Circle Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/264-fe0f7010b393a2cb.webp",
-      "sha256": "fe0f7010b393a2cb9e8e1820ba99d7a83e0f308457989e5a77e3df026a004dc4",
-      "bytes": 24620
+      "file": "07-Lamps/08-23-Olive-Ring.webp",
+      "key": "burrow/adventure-gifts/v1/264-3d783256ebecb807.webp",
+      "sha256": "3d783256ebecb80720832346f4ab5e921ed32011f44ad9697c90c82d9d078709",
+      "bytes": 12268,
+      "dialogueId": "OS-P14",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        24,
+        77,
+        231,
+        320
+      ]
     },
     {
       "id": "adventure_gift_265",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G25",
-      "name": "Harlequin Lamp",
+      "name": "Ribbed",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 265,
-      "file": "Lamps/Harlequin Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/265-3f02b39718f2f2e8.webp",
-      "sha256": "3f02b39718f2f2e897bd2925c5c4c50510216206d4645e7467a7192ec4051660",
-      "bytes": 25288
+      "file": "07-Lamps/08-28-Ribbed.webp",
+      "key": "burrow/adventure-gifts/v1/265-f3adcd9e703ebd79.webp",
+      "sha256": "f3adcd9e703ebd794251dda1d2ad5fd0ca1f2ff0aef35a32e1ad2c78b3c78384",
+      "bytes": 8508,
+      "dialogueId": "OS-P15",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        48,
+        76,
+        207,
+        320
+      ]
     },
     {
       "id": "adventure_gift_266",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G26",
-      "name": "Monochrome Lamp",
+      "name": "Twin Shade",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 266,
-      "file": "Lamps/Monochrome Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/266-46a6ca2fedee3e83.webp",
-      "sha256": "46a6ca2fedee3e831519dde9f6eca39acf58ee42ef6d23a5c1950ecfdfcc68a7",
-      "bytes": 18772
+      "file": "07-Lamps/08-29-Twin-Shade.webp",
+      "key": "burrow/adventure-gifts/v1/266-7693a35182cd7b31.webp",
+      "sha256": "7693a35182cd7b311154060fbfedeb8e7f48957e72d82158464f0b9d562bb43a",
+      "bytes": 12362,
+      "dialogueId": "OS-P16",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        8,
+        98,
+        248,
+        320
+      ]
     },
     {
       "id": "adventure_gift_267",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G27",
-      "name": "Floral Lamp",
+      "name": "Marrakech",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 267,
-      "file": "Lamps/Floral Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/267-591293861a75fe8e.webp",
-      "sha256": "591293861a75fe8ed499bbd47c9acba12764637a45981f712064fe4c73530051",
-      "bytes": 28010
+      "file": "07-Lamps/08-11-Marrakech.webp",
+      "key": "burrow/adventure-gifts/v1/267-1c1ef8736d6e9907.webp",
+      "sha256": "1c1ef8736d6e9907a302051b979a1755a9078219d4de43439fecc0893779a154",
+      "bytes": 29230,
+      "dialogueId": "OS-P17",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        44,
+        77,
+        211,
+        320
+      ]
     },
     {
       "id": "adventure_gift_268",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G28",
-      "name": "Crown Lamp",
+      "name": "Arch",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 268,
-      "file": "Lamps/Crown Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/268-c706f113fd849e0f.webp",
-      "sha256": "c706f113fd849e0fbc8b64e50e8116bca0318c97c41ae9ec9dbe1c51bb9710a4",
-      "bytes": 26386
+      "file": "07-Lamps/08-21-Arch.webp",
+      "key": "burrow/adventure-gifts/v1/268-ab16a6b16a9a7d9c.webp",
+      "sha256": "ab16a6b16a9a7d9ca6c2bae5ec124ccf709315fbccc599c425339680058521eb",
+      "bytes": 13324,
+      "dialogueId": "OS-P18",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        17,
+        76,
+        238,
+        320
+      ]
     },
     {
       "id": "adventure_gift_269",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G29",
-      "name": "Forest Lamp",
+      "name": "Fir Tree",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 269,
-      "file": "Lamps/Forest Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/269-a4fdb48a3b8a3059.webp",
-      "sha256": "a4fdb48a3b8a3059885110b0ef90591338000aeef27475cec0c5f15484848615",
-      "bytes": 24672
+      "file": "07-Lamps/08-32-Fir-Tree.webp",
+      "key": "burrow/adventure-gifts/v1/269-55d5a76e7d8f787a.webp",
+      "sha256": "55d5a76e7d8f787aca854f579fdc9cf60178e91e985944aa656097f7352559b5",
+      "bytes": 27500,
+      "dialogueId": "OS-P19",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        20,
+        77,
+        235,
+        320
+      ]
     },
     {
       "id": "adventure_gift_270",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G30",
-      "name": "Star Lamp",
+      "name": "Stained Glass",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 270,
-      "file": "Lamps/Star Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/270-a83a2d27426ca0e4.webp",
-      "sha256": "a83a2d27426ca0e4222359b61cd17395c40a7acc8c59959a77df67f422dafae4",
-      "bytes": 27854
+      "file": "07-Lamps/08-13-Stained-Glass.webp",
+      "key": "burrow/adventure-gifts/v1/270-466572c6fb8a61d5.webp",
+      "sha256": "466572c6fb8a61d547c5bb1b1b4a3edd52763f19a11f7a5e04a97c557ca7d333",
+      "bytes": 16956,
+      "dialogueId": "OS-P20",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        15,
+        77,
+        241,
+        320
+      ]
     },
     {
       "id": "adventure_gift_271",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G31",
-      "name": "Crescent Lamp",
+      "name": "Wire Cage",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 271,
-      "file": "Lamps/Crescent Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/271-16feaa7f7bacc35a.webp",
-      "sha256": "16feaa7f7bacc35a8acf145088e4482d51f91fb35d44044d8c401fd1786975dc",
-      "bytes": 22404
+      "file": "07-Lamps/08-25-Wire-Cage.webp",
+      "key": "burrow/adventure-gifts/v1/271-61cd094c3172b24e.webp",
+      "sha256": "61cd094c3172b24e2dab7f7da1297b8ed4f721b6319623e0c4764697d92297a7",
+      "bytes": 16616,
+      "dialogueId": "OS-P21",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        47,
+        76,
+        209,
+        320
+      ]
     },
     {
       "id": "adventure_gift_272",
       "friendId": "adventure_friend_os",
       "giftId": "OS-G32",
-      "name": "Leaf Lamp",
+      "name": "Red Lantern",
       "category": "Lamps",
       "categoryCode": "C08",
       "sourceId": 272,
-      "file": "Lamps/Leaf Lamp.webp",
-      "key": "burrow/adventure-gifts/v1/272-80dbe07ac085a497.webp",
-      "sha256": "80dbe07ac085a497eb29a2d62f76bebe508f419bcc5f38c7a710837beea01eda",
-      "bytes": 24284
+      "file": "07-Lamps/08-12-Red-Lantern.webp",
+      "key": "burrow/adventure-gifts/v1/272-ba60ff667a69ef9d.webp",
+      "sha256": "ba60ff667a69ef9da5620dd1d573f949997bdb797c74f948601fb7853a20729f",
+      "bytes": 25290,
+      "dialogueId": "OS-P22",
+      "width": 256,
+      "height": 320,
+      "bounds": [
+        32,
+        77,
+        224,
+        320
+      ]
     }
-  ]
+  ],
+  "role": "深夜灯具工匠"
 }
