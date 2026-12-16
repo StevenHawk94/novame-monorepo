@@ -116,6 +116,7 @@ function load(file, imports = {}, globals = {}) {
       if(['./adventure-friend-identity','@/lib/adventure-friend-identity'].includes(name))return load('apps/mobile/src/lib/adventure-friend-identity.ts');
       if(name==='./generated/retired-shop-ids.json')return require('../apps/mobile/src/lib/generated/retired-shop-ids.json');
       if(name==='./adventure-friend-welcome.json')return require('../apps/mobile/src/lib/adventure-friend-welcome.json');
+      if(name==='./friend-visit-welcome.json')return require('../apps/mobile/src/lib/friend-visit-welcome.json');
       if(name==='./adventure-friend-identities.json')return require('../apps/mobile/src/lib/adventure-friend-identities.json');
       if(['./friend-text-layout','@/lib/friend-text-layout','./friend-visit-presentation','@/lib/friend-visit-presentation'].includes(name))return load('apps/mobile/src/lib/'+name.split('/').at(-1)+'.ts');
       if(['./adventure-friend-bounds.json','./adventure-friend-body-anchors.json'].includes(name))return require('../apps/mobile/src/lib/'+name.slice(2));

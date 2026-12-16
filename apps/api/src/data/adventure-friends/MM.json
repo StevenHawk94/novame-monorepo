@@ -20,7 +20,7 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "A yellow helmet pokes through the dirt between your feet.",
+      "scene": "A headlamp glints between your feet. Up pops a red hat.",
       "lines": [
         "Hm. You’re on my roof. I’m Mr Mole. Miner. Welcome to the second floor."
       ],
@@ -147,7 +147,7 @@
           "id": "a",
           "label": "Still treasure.",
           "reaction": [
-            "Yeah. Took it home in the good pocket."
+            "Yeah. Carried it home in both hands."
           ]
         },
         {
@@ -564,7 +564,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "My wife sewed another pocket on my overalls. Said it’s for things that aren’t rocks."
+        "My wife gave me a little box. Said it’s for things that aren’t rocks."
       ],
       "question": "What would you say?",
       "choices": [
@@ -1090,7 +1090,7 @@
       "id": "adventure_gift_273",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G01",
-      "name": "Blue Agate",
+      "name": "Blue Agate Geode",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 273,
@@ -1156,7 +1156,7 @@
       "id": "adventure_gift_276",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G04",
-      "name": "Gold Rutile",
+      "name": "Rutilated Quartz",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 276,
@@ -1266,7 +1266,7 @@
       "id": "adventure_gift_281",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G09",
-      "name": "Lapis",
+      "name": "Lapis Lazuli",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 281,
@@ -1332,7 +1332,7 @@
       "id": "adventure_gift_284",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G12",
-      "name": "Tiger Eye",
+      "name": "Tiger's Eye Stone",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 284,
@@ -1420,7 +1420,7 @@
       "id": "adventure_gift_288",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G16",
-      "name": "Desert Rose",
+      "name": "Desert Rose Crystal",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 288,
@@ -1706,7 +1706,7 @@
       "id": "adventure_gift_301",
       "friendId": "adventure_friend_mm",
       "giftId": "MM-G29",
-      "name": "Snow Obsidian",
+      "name": "Snowflake Obsidian",
       "category": "Minerals",
       "categoryCode": "C09",
       "sourceId": 301,

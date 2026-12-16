@@ -251,7 +251,7 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Mr Armadillo’s apron covers most of the bench.",
+      "scene": "Mr Armadillo spreads a cloth over most of the workbench.",
       "lines": [
         "I hate showing unfinished work. Someone once laughed at a piece I cared about.",
         "Now I tuck everything away when the door opens."
@@ -594,15 +594,15 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "My friend drew a little face on my apron pocket. Every time I bend over it frowns."
+        "My friend drew a face on my toolbox. Every time I lift the lid, it yawns."
       ],
       "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Stand up straight.",
+          "label": "Let it nap.",
           "reaction": [
-            "It’s smiling. Sneaky."
+            "I shut the lid. Now I think I hear snoring."
           ]
         },
         {
@@ -1549,7 +1549,7 @@
       "id": "adventure_gift_182",
       "friendId": "adventure_friend_dl",
       "giftId": "DL-G22",
-      "name": "Red Panda",
+      "name": "Red Panda Statue",
       "category": "Animal Statues",
       "categoryCode": "C06",
       "sourceId": 182,

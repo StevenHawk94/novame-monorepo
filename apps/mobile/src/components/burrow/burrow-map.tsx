@@ -17,6 +17,7 @@ import {
   BURROW_ROOM_ART, BURROW_ROOM_ICON, BURROW_ROOM_LABEL, burrowRoomIconShadow,
 } from '@/lib/burrow-map-model';
 import { useBurrowEnvironment } from '@/lib/use-burrow-environment';
+import {useTameBadge} from '@/lib/tame-together';
 import { UpdateBadge } from './update-badge';
 import {PlushieTouchBadge} from './plushie-touch-badge';
 
@@ -30,6 +31,7 @@ function DoodleRoomBadge({size,scale}:{size:number;scale:number}){
   return <UpdateBadge count={count} size={size} style={{right:20*scale,top:24*scale}}/>;
 }
 
+function TameBadge({size,scale}:{size:number;scale:number}){return <UpdateBadge count={useTameBadge()?1:0} size={size} style={{right:20*scale,top:24*scale}}/>;}
 function PressPassBadge({size,scale}:{size:number;scale:number}){const state=usePressState();return <UpdateBadge count={pressAttention(state)?1:0} size={size} style={{right:20*scale,top:24*scale}}/>;}
 
 function DateIdeasBadge({ size, scale }: { size: number; scale: number }) {
@@ -88,7 +90,7 @@ export function BurrowMap({ onRoom, visiting, badges, now, timeZone, roomIds,par
         <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.75} maxFontSizeMultiplier={1.15}
           style={[styles.title, { fontSize: 24 * scale, lineHeight: 31 * scale }]}>{room.title}</Text>
       </View>
-      {room.id==='press_pass'?<PressPassBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='date_ideas'?<DateIdeasBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='doodle_room'?<DoodleRoomBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='partner_room'&&partnerId?<PlushieTouchBadge base={badges?.[room.id]??0} size={Math.max(22,48*scale)} style={{right:20*scale,top:24*scale}}/>:
+      {room.id==='rage_room'?<TameBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='press_pass'?<PressPassBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='date_ideas'?<DateIdeasBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='doodle_room'?<DoodleRoomBadge size={Math.max(22,48*scale)} scale={scale}/>:room.id==='partner_room'&&partnerId?<PlushieTouchBadge base={badges?.[room.id]??0} size={Math.max(22,48*scale)} style={{right:20*scale,top:24*scale}}/>:
        <UpdateBadge count={badges?.[room.id] ?? (room.id === 'friends_room' && visiting ? 1 : 0)} size={Math.max(22, 48 * scale)} style={{right:20*scale,top:24*scale}} />}
     </Pressable>)}
     {layout.lights.map((light, index) => <Image key={`light-${index}`} source={BURROW_MAP_ART.light}

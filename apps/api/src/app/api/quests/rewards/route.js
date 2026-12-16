@@ -103,7 +103,7 @@ export async function GET(request) {
       rotationKey==='good_vibe'
         ? ['good_vibe','Send a Good Vibe','/(main)/(tabs)/friends']
         : rotationKey==='tame_enemy'
-          ? ['tame_enemy','Tame your inner enemy','/(main)/tame-enemy']
+          ? ['tame_enemy','Tame a monster together','/(main)/tame-enemy']
           : rotationKey==='small_win'
             ? ['small_win','Celebrate a small win','/(main)/quiet-wins']
             : ['new_perspective','Check a new perspective','/(main)/new-lens'],
@@ -116,7 +116,7 @@ export async function GET(request) {
       specialState({key:'memory_items',title:'Collect Memory Items',subtitle:'Keep reflecting and create more memories.',count:totals.memory_items,step:20}),
       specialState({key:'cases_finished',title:'Sync Up Cases Finished',subtitle:'Finish cases together in Bunny Court.',count:totals.cases_finished,step:5}),
       specialState({key:'small_wins',title:'Collect Small Wins',subtitle:'Keep noticing the little things that count.',count:totals.small_wins,step:5}),
-      specialState({key:'tame_enemy',title:'Inner Enemy Teamed',subtitle:'Keep teaming up with your inner enemies.',count:totals.tame_enemy,step:5}),
+      specialState({key:'tame_enemy',title:'Tame Together',subtitle:'Tame monsters with your partner.',count:totals.tame_enemy,step:5}),
       specialState({key:'good_vibes',title:'Send Good Vibes',subtitle:'Send a little encouragement their way.',count:totals.good_vibes,step:5}),
       specialState({key:'scenes_unlocked',title:'Scenes Unlocked',subtitle:'Collect every available place for your bunny.',count:totals.scenes_unlocked,step:2,available:catalogReady?Math.max(catalog.scenes,Number(totals.scenes_unlocked)||0):null}),
       specialState({key:'outfits_unlocked',title:'Outfits Unlocked',subtitle:'Build your bunny wardrobe one look at a time.',count:totals.outfits_unlocked,step:2,available:catalogReady?Math.max(catalog.outfits,Number(totals.outfits_unlocked)||0):null}),

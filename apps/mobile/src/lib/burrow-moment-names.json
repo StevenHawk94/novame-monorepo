@@ -71,6 +71,14 @@
     "our_story_09": "Cozy Moments",
     "our_story_10": "Relationship Milestones"
   },
+  "together": {
+    "together_ot": "Overthinking",
+    "together_ld": "Long Distance",
+    "together_nr": "Need Reassurance",
+    "together_lb": "Life Gets Busy",
+    "together_dt": "Dry Texting",
+    "together_fb": "Fear of Burdening"
+  },
   "monsters": {
     "the_swallower": "People-Pleasing",
     "overthinking": "Overthinking",

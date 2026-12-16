@@ -9,21 +9,28 @@ const nodes = tree => typeof tree==='function'?nodes(tree({pressed:false})):Arra
   : tree && typeof tree === 'object' ? [tree, ...nodes(tree.type===QuestAction?QuestAction(tree.props):tree.props?.children)] : [];
 const textContent = node => Array.isArray(node.props?.children) ? node.props.children.join('') : node.props?.children;
 
-test('Quest banner is bundled, uncropped at 9:6, and joins a full-bleed solid #6a321c page',async()=>{
+test('Quest banner is bundled, uncropped at 9:6, and joins a full-bleed solid #71351e page',async()=>{
   const fs=require('node:fs'),h=hooks();
+  let viewportWidth=390;
   const {QuestBoard,QuestBanner}=load('apps/mobile/src/components/burrow/quest-board.tsx',{
     './quest-progress':{QuestProgress:'QuestProgress'},
     '@/lib/coin-reward-store':{setNextCoinRewardOrigin(){}},
     './quest-claim-confetti':{QuestClaimConfetti:'QuestClaimConfetti'},
-    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Pressable',StyleSheet:{create:v=>v}},
+    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Pressable',useWindowDimensions:()=>({width:viewportWidth}),StyleSheet:{create:v=>v,absoluteFillObject:{position:'absolute',left:0,right:0,top:0,bottom:0}}},
     './burrow-image':{Image:'Image'},'@/lib/burrow-ui-assets':{BURROW_QUEST_BANNER:'bundled-banner',BURROW_QUEST_ICONS:{}},
   });
   const tree=h.render(()=>QuestBoard({data:{profile:{id:'me'},localDate:'2026-10-09',quests:{quests:[]},specialQuests:[],inventory:[],discoveries:[]},
     busy:false,onGo(){},onClaim:async()=>0,onSpecialClaim:async()=>0,onSpecialGo(){}}));
-  assert.equal(tree.props.style.backgroundColor,'#6a321c');
+  assert.equal(tree.props.style.backgroundColor,'#71351e');
   assert.equal(tree.props.children[0].type,QuestBanner,'the banner is first in the scrollable quest board');
   const banner=QuestBanner();
-  assert.equal(banner.props.source,'bundled-banner');assert.equal(banner.props.contentFit,'contain');
+  const [art,copy]=banner.props.children;
+  assert.equal(art.props.source,'bundled-banner');assert.equal(art.props.contentFit,'contain');
+  assert.equal(art.props.accessible,false);
+  assert.deepEqual(art.props.style,{position:'absolute',left:0,right:0,top:0,bottom:0});
+  assert.equal(copy.props.style.position,'absolute');
+  assert.equal(copy.props.style.left,'5.2%');
+  assert.equal(copy.props.style.width,'50%');
   assert.deepEqual(JSON.parse(JSON.stringify(banner.props.style)),{width:'100%',aspectRatio:9/6,flexShrink:0});
   const content=tree.props.children[1];
   assert.equal(content.props.style.paddingTop,16,'preserve the original banner-to-list gap');
@@ -38,6 +45,15 @@ test('Quest banner is bundled, uncropped at 9:6, and joins a full-bleed solid #6
   }
   assert.equal(tree.props.style.gap,undefined,'no extra gap between banner and quest content');
   for(const width of [320,360,393,430,560]) {
+    viewportWidth=width;
+    const title=QuestBanner().props.children[1].props.children;
+    assert.equal(title.props.children,'Complete Quests\nand Earn Coins');
+    assert.equal(title.props.accessibilityRole,'header');
+    assert.equal(title.props.numberOfLines,2);
+    const style=Object.assign({},...title.props.style);
+    assert.equal(style.color,'#FFFFFF');
+    assert.equal(style.fontSize,width*0.052);
+    assert.equal(style.lineHeight,width*0.074);
     const height=width/banner.props.style.aspectRatio;
     assert.equal(height,width*6/9,'banner height follows its original 9:6 canvas');
     assert.equal(height+content.props.style.paddingTop-height,16,'the list follows the taller banner without overlap');
@@ -47,10 +63,13 @@ test('Quest banner is bundled, uncropped at 9:6, and joins a full-bleed solid #6
   assert.ok(fs.existsSync('apps/mobile/assets/burrow-webp/Quest-Page-Banner.webp'));
   const sharp=require('node:module').createRequire(require.resolve('next/package.json',{paths:[require('node:path').resolve('apps/api')]}))('sharp');
   const metadata=await sharp('apps/mobile/assets/burrow-webp/Quest-Page-Banner.webp').metadata();
+  const bottom=await sharp('apps/mobile/assets/burrow-webp/Quest-Page-Banner.webp')
+    .extract({left:0,top:metadata.height-1,width:metadata.width,height:1}).removeAlpha().raw().toBuffer();
+  assert.equal(bottom.toString('hex'),tree.props.style.backgroundColor.slice(1).repeat(metadata.width),'match every bottom pixel');
   assert.equal(metadata.width/metadata.height,banner.props.style.aspectRatio,'layout matches the updated bundled artwork');
   const screen=fs.readFileSync('apps/mobile/src/components/burrow/burrow-screen.tsx','utf8');
   assert.match(screen,/burrowFlatSurface\(section,adventureLogged\)/);
-  assert.equal(load('apps/mobile/src/lib/burrow-surface.ts').burrowFlatSurface('quests',false),'#6a321c');
+  assert.equal(load('apps/mobile/src/lib/burrow-surface.ts').burrowFlatSurface('quests',false),'#71351e');
   assert.match(screen,/section!=='quests'&&.*?<Image source=\{background\}/);
   assert.match(screen,/section==='quests'\?s\.mapContent:s\.content/);
   h.unmount();

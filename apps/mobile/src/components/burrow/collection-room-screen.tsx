@@ -101,7 +101,7 @@ const CollectionCard = memo(function CollectionCard({ entry, tab, cardWidth, own
       router.push({ pathname: '/(main)/burrow-detail', params: { section: 'decorate', category: entry.item.category, ownedOnly: '1', itemId: entry.id, ownerId } } as Href);
     }} style={[s.card, !entry.found && s.lockedCard, { width: cardWidth, minHeight: cardWidth + (tab === 'gifts' ? 48 : 20) }]}>
     <CollectionArt ownerId={ownerId} entry={entry} tab={tab} size={cardWidth - 12}/>
-    {(entry.found || tab !== 'items') && <Text numberOfLines={entry.found ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.cardTitle, tab === 'friends' && s.friendTitle,
+    {(entry.found || tab !== 'items') && <Text numberOfLines={!entry.found ? 1 : tab === 'gifts' ? 3 : 2} adjustsFontSizeToFit minimumFontScale={0.8} style={[s.cardTitle, tab === 'friends' && s.friendTitle,
       !entry.found && tab === 'gifts' && { fontSize: Math.min(11, (cardWidth - 12) / 6.5) }]}>{entry.found ? entry.title : tab === 'friends' ? 'Locked' : 'Undiscovered'}</Text>}
     {entry.found && tab === 'gifts' && <Text numberOfLines={2} style={s.origin}>{entry.origin}</Text>}
   </Pressable>;

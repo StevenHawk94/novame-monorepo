@@ -65,6 +65,9 @@ test('lightweight Moment name lookup stays identical to real game titles and cur
  const monsterSource=fs.readFileSync('packages/domain/src/release-room.ts','utf8').split('export type ReleaseMonsterId')[0];
  assert.deepEqual(names.monsters,Object.fromEntries([...monsterSource.matchAll(/\{id:'([^']+)',name:'([^']+)'/g)].map(m=>[m[1],m[2]])));
  assert.equal(Object.keys(names.monsters).length,8);
+ const topics=require('../apps/mobile/src/lib/tame-topics.json');
+ assert.deepEqual(names.together,Object.fromEntries(topics.map(t=>['together_'+t.code.toLowerCase(),t.name])));
+ assert.equal(momentDescription(row('rage_room_completed',{monsterId:'together_ot'}),'me','Sam'),'You and Sam tamed "Overthinking" together');
 });
 test('care Moments distinguish helper, recipient and self-care on both devices',()=>{
  for(const [need,verb,noun] of [['food','fed','bunny'],['water','watered','flower']]){

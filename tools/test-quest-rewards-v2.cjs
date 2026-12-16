@@ -16,7 +16,7 @@ test('Quests tab is the requested product-action reward board', () => {
   assert.doesNotMatch(screen, /Weekly Goal|themesForScope|checkTask/);
   for (const title of [
     'Finish a reflection', 'Finish a case to sync up', 'Send a Good Vibe',
-    'Tame your inner enemy', 'Celebrate a small win', 'Check a new perspective',
+    'Tame a monster together', 'Celebrate a small win', 'Check a new perspective',
   ]) assert.match(route, new RegExp(title));
   for (const key of [
     'memory_items', 'cases_finished', 'small_wins', 'tame_enemy',

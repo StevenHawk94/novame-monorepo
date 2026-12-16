@@ -14,8 +14,8 @@ import {AdventureEncounterLayout} from './adventure-encounter-layout';
 import {AdventureStageTransition} from './adventure-stage-transition';
 import {FriendTextPanel} from './friend-text-panel';
 import type {FriendTextPage} from '@/lib/friend-text-layout';
-import {friendVisitPresentation} from '@/lib/friend-visit-presentation';
-import {adventureFriendGender} from '@/lib/adventure-friend-identity';
+import {friendVisitPresentation,friendVisitWelcome} from '@/lib/friend-visit-presentation';
+import {adventureFriendGender,adventureFriendName} from '@/lib/adventure-friend-identity';
 import {BurrowBackButton} from './burrow-back-button';
 import {ROOM_TITLE_STYLE} from '@/lib/room-header-typography';
 
@@ -41,7 +41,9 @@ export function CoupleFriendVisitCard({data,runtime=friendVisitLocal}:{data:Majo
     return()=>clearTimeout(timer);
   },[visit?.id,visit?.expiresAt,data.serverNow]);
   const conversation=row?.frozen??row?.candidate;
-  const friend=data.friends.find(f=>f.stable_id===(conversation?.friendId??visit?.friend_id));
+  const friendId=conversation?.friendId??visit?.friend_id;
+  const friend=data.friends.find(f=>f.stable_id===friendId);
+  const friendName=friendId?adventureFriendName({stable_id:friendId,name:friend?.name??''})||undefined:undefined;
   const answered=!!row?.choiceId;
   const completed=!!row?.done&&!exiting.current||(!answered&&visit?.myCompleted);
   const currentVisit=visit?.id===id?visit:null;
@@ -72,10 +74,12 @@ export function CoupleFriendVisitCard({data,runtime=friendVisitLocal}:{data:Majo
   const stage=quiet?state:step<0?'invite':summary?'summary':choosing?'choices':`${answered?'reply':'intro'}:${step}`;
   const visitMode=quiet&&!waiting?'quiet':step<0&&!waiting?'invite':'dialogue';
   const dialogue=!quiet&&step>=0&&row?.status!=='rejected'&&!choosing;
-  const gender=adventureFriendGender(undefined,friend,conversation?.friendId??visit?.friend_id);
-  const invitePage:FriendTextPage={welcome:'visit',title:`${friend?.name??'A friend'} is here`,body:`${gender==='he'?'He':gender==='she'?'She':'They'} ${gender?'has':'have'} a little story to share.`,action:`Talk to ${friend?.name??'your visitor'}`};
+  const gender=adventureFriendGender(undefined,friend,friendId);
+  const invitePage:FriendTextPage={welcome:'visit',title:`${friendName??'A friend'} is here`,
+    body:friendVisitWelcome(friendId,id)??`${gender==='he'?'He':gender==='she'?'She':'They'} ${gender?'has':'have'} a little story to share.`,
+    action:`Talk to ${friendName??'your visitor'}`};
   const summaryCopy='Thank you for sharing a little moment together.';
-  const waitingPage:FriendTextPage={welcome:state==='waiting'?'visit-waiting':undefined,title:state==='syncing'?'Your reply is saved':`${friend?.name??'Your visitor'} is waiting`,
+  const waitingPage:FriendTextPage={welcome:state==='waiting'?'visit-waiting':undefined,title:state==='syncing'?'Your reply is saved':`${friendName??'Your visitor'} is waiting`,
     body:state==='syncing'?'Your reply is saved on this device and will sync when connected.':visit?.waitingCopy??`Waiting for ${data.partner?.display_name??'your partner'} to share a little moment.`,action:'Back to Burrow'};
   const quietPage:FriendTextPage=state==='prepare'?{title:'Your visitor is getting ready',body:'Your conversation is being prepared.',action:'Prepare conversation'}:
     {title:'No visitors right now',body:"We'll let you know when a friend stops by.",action:'Back to Burrow',graphic:true,align:'center'};
@@ -86,7 +90,7 @@ export function CoupleFriendVisitCard({data,runtime=friendVisitLocal}:{data:Majo
     <Image source={BURROW_BACKGROUNDS.friendsRoom} contentFit="cover" contentPosition="top"
       pointerEvents="none" transition={0} style={StyleSheet.absoluteFillObject}/>
     <View style={[s.content,{paddingTop:insets.top+42,paddingBottom:insets.bottom+16}]}>
-      <AdventureEncounterLayout friendName={friend?.name} answered={answered||waiting} visitMode={visitMode} pages={pages}>
+      <AdventureEncounterLayout friendName={friendName} answered={answered||waiting} visitMode={visitMode} pages={pages}>
         <AdventureStageTransition compact stageKey={stage}>
           {dialogue?<FriendDialogue key={`${answered?'reply':'intro'}:${step}`} onPress={summary?finish:advance}
             onVisible={answered&&step===0&&!summary?()=>runtime.rewardReady?.(id,owner):undefined}>{summary?summaryCopy:lines[step]}</FriendDialogue>:

@@ -1,487 +1,425 @@
 {
   "code": "FN",
-  "name": "Fenn",
+  "name": "Mr Frog",
   "friendId": "adventure_friend_fn",
   "waitingLines": [
-    "I can’t leave without seeing {partner}! What if it’s a SIGN?",
-    "I’ll just wait here for {partner}. Romantically. On your windowsill."
+    "I’ll save the fizziest sip for {partner}. Nobody breathe on it!",
+    "I’m practicing a very short toast for {partner}. It’s down to two pages."
   ],
   "questions": [
     {
       "id": "FN-V01",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn holds a glass of water up to the light, gazing through it dreamily.",
+      "scene": "Mr Frog catches a bubble on his nose.",
       "lines": [
-        "Imagine being so open your heart is visible."
+        "That one was shaped like a heart. Witnesses, please!"
       ],
-      "question": "Which frog has see-through skin on its belly?",
+      "question": "Which gas gives soda its fizz?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "The glass frog",
+          "label": "Carbon dioxide",
           "reply": [
-            "YES! You can see its heart beating!",
-            "Glass frogs have transparent bellies showing their organs.",
-            "Literally wearing their heart on their skin. Goals."
+            "Yes! A whole romance in a bubble."
           ]
         },
         {
           "id": "B",
-          "label": "The bullfrog",
+          "label": "Oxygen",
           "reply": [
-            "Too chunky for transparency!",
-            "It's the glass frog.",
-            "You can actually watch its heart beat. Iconic."
+            "That keeps me singing. Carbon dioxide makes the fizz."
           ]
         },
         {
           "id": "C",
-          "label": "The tree frog",
+          "label": "Helium",
           "reply": [
-            "Close, they're cousins!",
-            "The glass frog has the see-through belly.",
-            "Visible heart. The most romantic frog alive."
+            "That would be quite a voice. It’s carbon dioxide."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Glass frogs have translucent ventral skin.",
+      "factBasis": "碳酸饮料中的二氧化碳会逸出形成气泡。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V02",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn clutches his stomach and flutters around your room.",
+      "scene": "Mr Frog twirls a long spoon.",
       "lines": [
-        "Ribbit! I have butterflies! Real ones! Not real ones. Science ones!"
+        "My crush ordered a drink with a twist. I may have spun around."
       ],
-      "question": "What causes the 'butterflies in your stomach' feeling when you're nervous or crushing?",
+      "question": "What’s a citrus twist made from?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Actual tiny butterflies",
+          "label": "Seeds",
           "reply": [
-            "Ribbit! Imagine! No!",
-            "It's adrenaline shifting blood away from your stomach.",
-            "Your body treats crushes like a big event. Because they are."
+            "Save those for planting. A twist uses peel."
           ]
         },
         {
           "id": "B",
-          "label": "Eating too fast",
+          "label": "Juice",
           "reply": [
-            "Sometimes that too! But not this!",
-            "It's your stress response, sending blood away from your gut.",
-            "Nervous excitement. Heart racing. Stomach fluttering. Romance!"
+            "That’s the squeeze. The twist is peel."
           ]
         },
         {
           "id": "C",
-          "label": "Stress hormones like adrenaline shifting blood away from your gut",
+          "label": "Peel",
           "reply": [
-            "YES! Your body's fight-or-flight mode!",
-            "Adrenaline sends blood to your muscles, so your stomach feels fluttery.",
-            "It's a SIGN your body thinks love is an emergency. It kind of is."
+            "Exactly! A fragrant little curl."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Butterflies are linked to sympathetic arousal (adrenaline), diverting blood from the digestive tract.",
+      "factBasis": "饮品中的 citrus twist 是卷曲的柑橘果皮。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V03",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn blinks a flashlight on and off in a secret pattern.",
+      "scene": "Mr Frog pours a splash of syrup into a glass.",
       "lines": [
-        "That means 'I love you' in firefly. Probably."
+        "My recipe calls for one part syrup to four parts water."
       ],
-      "question": "Why do fireflies flash their lights?",
+      "question": "With two spoons of syrup, how many spoons of water do I need?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "To scare away birds",
+          "label": "Four",
           "reply": [
-            "They might warn predators too, but that's not the main thing.",
-            "The flashing is mostly how they find mates.",
-            "Each species has its own blinking pattern."
+            "Double both amounts. Eight spoons of water."
           ]
         },
         {
           "id": "B",
-          "label": "To find and attract mates",
+          "label": "Eight",
           "reply": [
-            "YES! Love lights!",
-            "Each species has its own flash pattern, like a love code.",
-            "Romance at night with built-in fairy lights. Swoon."
+            "Double the water too! You’re hired."
           ]
         },
         {
           "id": "C",
-          "label": "To read at night",
+          "label": "Six",
           "reply": [
-            "Ha! A tiny library!",
-            "It's how they find and attract mates.",
-            "Every flash says 'Hey cutie.' In firefly."
+            "Two times four gives eight. Stir with feeling!"
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Fireflies use species-specific flash patterns for courtship.",
+      "factBasis": "糖浆和水比例为 1 比 4，两勺糖浆配八勺水。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V04",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn stares at a photo of Lily and his pupils go huge.",
+      "scene": "Mr Frog shakes a jar of ice.",
       "lines": [
-        "My brain is doing something. Something chemical. It's LOVE."
+        "I wrote the menu in a hurry. My date circled “frozen water.”"
       ],
-      "question": "What happens in the brain when you're newly in love?",
+      "question": "What’s the name for ice turning into liquid water?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "The brain goes completely quiet",
+          "label": "Freezing",
           "reply": [
-            "Opposite! It's a party in there!",
-            "Early love activates reward areas powered by dopamine.",
-            "Love is literally a natural high. It's a SIGN."
+            "Other way around! It’s melting."
           ]
         },
         {
           "id": "B",
-          "label": "Reward areas light up with dopamine",
+          "label": "Melting",
           "reply": [
-            "YES! Love lights up the reward system!",
-            "Brain scans show early love activates dopamine-rich reward areas.",
-            "Lily is basically my dopamine. Is that romantic? It's romantic."
+            "Exactly what I did when she smiled."
           ]
         },
         {
           "id": "C",
-          "label": "You forget your own name",
+          "label": "Boiling",
           "reply": [
-            "Feels like it! But no.",
-            "Reward regions rich in dopamine become very active.",
-            "Brain scans proved it. Love is real chemistry."
+            "We’re still in the glass. It’s melting."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "fMRI (Fisher, Aron et al.) shows early romantic love activates dopamine-rich reward regions (VTA, caudate).",
+      "factBasis": "固态冰变成液态水称为融化。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V05",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn grabs your hands and does a slow little twirl with you.",
+      "scene": "Mr Frog draws a little comma on the window.",
       "lines": [
-        "It's about a morning dance. It's a SIGN."
+        "A remarkably accurate portrait of baby me."
       ],
-      "question": "What do seahorse couples do each morning?",
+      "question": "What do most baby frogs hatch as?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Do a greeting dance together",
+          "label": "Tadpoles",
           "reply": [
-            "YES! Every morning! A dance!",
-            "Seahorse partners greet each other with a little dance, sometimes changing color.",
-            "Lily and I started doing this. She's better than me."
+            "Yes! All tail and ambition."
           ]
         },
         {
           "id": "B",
-          "label": "Swim in opposite directions",
+          "label": "Caterpillars",
           "reply": [
-            "Ouch! No!",
-            "They do a morning greeting dance together.",
-            "Twirling, color changes, tail holding. Romance."
+            "Those grow into butterflies or moths. I was a tadpole."
           ]
         },
         {
           "id": "C",
-          "label": "Sleep in until noon",
+          "label": "Chicks",
           "reply": [
-            "Ha! Relatable. But no!",
-            "They meet each morning for a greeting dance.",
-            "Some even link tails. I'm crying."
+            "I was a tadpole. The singing came later."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Seahorse pairs perform daily greeting rituals.",
+      "factBasis": "大多数蛙类的幼体是蝌蚪。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V06",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn wraps a scarf around his neck and shivers dramatically.",
+      "scene": "Mr Frog hops from the rug to a puddle by the door.",
       "lines": [
-        "Winter is coming. Like my feelings."
+        "I’m equally at home at the pond and the punch bowl."
       ],
-      "question": "What can wood frogs do to survive winter?",
+      "question": "Which animal group includes frogs and salamanders?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Fly south with the birds",
+          "label": "Reptiles",
           "reply": [
-            "Frogs can't fly. Tragically.",
-            "They freeze almost solid and thaw out in spring.",
-            "Natural antifreeze protects their cells. Science romance."
+            "Our neighbors. We’re amphibians."
           ]
         },
         {
           "id": "B",
-          "label": "Knit a sweater",
+          "label": "Fish",
           "reply": [
-            "Ha! Cozy, but no.",
-            "They freeze almost solid and thaw in spring.",
-            "Their bodies make natural antifreeze to protect their cells."
+            "We start out looking similar. We’re amphibians."
           ]
         },
         {
           "id": "C",
-          "label": "Freeze solid, then thaw in spring",
+          "label": "Amphibians",
           "reply": [
-            "YES! It's wild!",
-            "Their hearts stop, they freeze, then thaw and hop away in spring.",
-            "Like love after a breakup. It always comes back."
+            "Amphibians! A gorgeous word to sing."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Wood frogs survive partial freezing and thaw in spring.",
+      "factBasis": "青蛙和蝾螈同属两栖动物。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V07",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn holds up a photo of a tiny round rodent couple snuggling.",
+      "scene": "Mr Frog balances a cherry on a lime.",
       "lines": [
-        "These are my favorite romantics after frogs. Prairie voles!"
+        "My red and yellow paints just met on the menu board."
       ],
-      "question": "Why are prairie voles famous in love research?",
+      "question": "What color do those paints usually make together?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They're the fastest runners",
+          "label": "Purple",
           "reply": [
-            "Not really known for speed!",
-            "They form lifelong pair bonds, unlike most rodents.",
-            "Scientists learned a lot about bonding hormones from them."
+            "That needs blue. Red and yellow make orange."
           ]
         },
         {
           "id": "B",
-          "label": "They change color when in love",
+          "label": "Green",
           "reply": [
-            "Ribbit! I wish! No!",
-            "They form strong, often lifelong pair bonds.",
-            "They're used to study oxytocin and vasopressin. Love science."
+            "Save the green for lime. This mix makes orange."
           ]
         },
         {
           "id": "C",
-          "label": "They form strong lifelong pair bonds",
+          "label": "Orange",
           "reply": [
-            "YES! Little lovebirds, but voles!",
-            "They pair up for life, and scientists study them to understand bonding hormones.",
-            "Oxytocin heroes. I aspire to be a vole."
+            "Orange! I’ll call it Sunset for Two."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Prairie voles are socially monogamous and a model for pair-bonding neurobiology (oxytocin/vasopressin).",
+      "factBasis": "传统颜料调色中红色与黄色混合得到橙色。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V08",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn crawls through your yard on his hands and knees, searching the clover.",
+      "scene": "Mr Frog leans over a glass of lemonade.",
       "lines": [
-        "I'm looking for a sign. A four-leaf sign. Very rare."
+        "I added sugar. Stirred. It vanished. A mystery!"
       ],
-      "question": "About how rare is a four-leaf clover?",
+      "question": "What happened when the sugar spread through the water as individual molecules?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "1 in 4",
+          "label": "It evaporated",
           "reply": [
-            "Too common! Not a sign at all!",
-            "It's roughly 1 in 5,000 to 10,000 clovers.",
-            "Rare enough to feel magical."
+            "It’s still in the drink. It dissolved."
           ]
         },
         {
           "id": "B",
-          "label": "Roughly 1 in 5,000 to 10,000",
+          "label": "It dissolved",
           "reply": [
-            "YES! Very rare! A real SIGN!",
-            "Most clovers have three leaves. Four is a rare genetic quirk.",
-            "If you find one, it's basically the universe winking at you."
+            "Yes! Still sweet, now invisible."
           ]
         },
         {
           "id": "C",
-          "label": "They don't exist",
+          "label": "It froze",
           "reply": [
-            "They exist! I've found three! Signs!",
-            "About 1 in 5,000 to 10,000 clovers have four leaves.",
-            "Keep searching. It's worth it."
+            "No ice here. It dissolved."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Estimates commonly cite ~1 in 5,000–10,000 white clovers as four-leaved.",
+      "factBasis": "糖分子分散在水中形成溶液，这个过程叫溶解。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V09",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn flaps his arms frantically, trying to hover in place. He fails.",
+      "scene": "Mr Frog whispers the start of a love poem.",
       "lines": [
-        "These little birds can do something even I can't. And I'm a frog."
+        "Moon, spoon... I need one more word."
       ],
-      "question": "What can hummingbirds do that no other birds can?",
+      "question": "Which word rhymes with moon?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Fly backwards",
+          "label": "June",
           "reply": [
-            "YES! Backward flying!",
-            "Hummingbirds can hover, fly backward, and even briefly upside down.",
-            "Imagine flying backward into someone's arms. Romantic AND efficient."
+            "June! A whole month of material!"
           ]
         },
         {
           "id": "B",
-          "label": "Swim underwater",
+          "label": "Sun",
           "reply": [
-            "Ribbit, that's my job!",
-            "Hummingbirds are the only birds that can truly fly backward.",
-            "Wings beating dozens of times a second. Tiny powerhouses."
+            "Close in the sky. June rhymes with moon."
           ]
         },
         {
           "id": "C",
-          "label": "Sleep while flying",
+          "label": "Star",
           "reply": [
-            "Some birds can! But not this one!",
-            "Hummingbirds are the only birds that can fly backward.",
-            "They hover like tiny helicopters. Precious."
+            "Lovely imagery. June gives me the rhyme."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Hummingbirds can hover and fly backward, unique among birds.",
+      "factBasis": "June 和 moon 的韵尾相同。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V10",
       "friendId": "adventure_friend_fn",
       "type": "Trivia",
-      "scene": "Fenn stares into the eyes of a puppy in a photo, smiling dreamily.",
+      "scene": "Mr Frog unfolds a napkin with a tiny heart on it.",
       "lines": [
-        "Love isn't just for frogs. It's for dogs too. And their humans."
+        "We met on May 12. I’m planning a little surprise every month."
       ],
-      "question": "What happens when dogs and their owners gaze into each other's eyes?",
+      "question": "When’s our first monthly celebration?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "The dog gets sleepy",
+          "label": "May 13",
           "reply": [
-            "Maybe! But that's not the finding!",
-            "Mutual gazing increased oxytocin in both dog and owner.",
-            "Bonding through eyes. Pure romance."
+            "That’s the next day. June 12 is a month later."
           ]
         },
         {
           "id": "B",
-          "label": "Both get a boost of oxytocin, the bonding hormone",
+          "label": "June 12",
           "reply": [
-            "YES! Love hormone for both!",
-            "A study found mutual gazing raised oxytocin in dogs and their owners.",
-            "Eye contact equals love. It's a SIGN. For everyone."
+            "Yes! Oh no. I need flowers!"
           ]
         },
         {
           "id": "C",
-          "label": "The owner sneezes",
+          "label": "July 12",
           "reply": [
-            "Allergies! But no!",
-            "Both dog and owner showed a boost in oxytocin.",
-            "Your dog loves you scientifically."
+            "That’s month two! June 12 comes first."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Nagasawa et al. (2015): owner–dog mutual gaze increased oxytocin in both.",
+      "factBasis": "5 月 12 日的一个月后为 6 月 12 日。",
       "coupleReplies": {}
     },
     {
       "id": "FN-V11",
       "friendId": "adventure_friend_fn",
       "type": "Preference",
-      "scene": "Fenn collapses onto your couch with both hands over his heart.",
+      "scene": "Mr Frog lifts two glasses to the light.",
       "lines": [
-        "Brace your heart. Love stories. Mine was love at first sight. Obviously."
+        "Our straws crossed. It’s a SIGN. Possibly of a small table."
       ],
-      "question": "Your love story: love at first sight, or friends first?",
+      "question": "How do you pick a drink for two?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Love at first sight",
+          "label": "Share one favorite",
           "reply": [
-            "Love at first sight! Fireworks! Violins!",
-            "Zing. I knew it the moment Lily croaked hello."
+            "Two straws, one destiny!"
           ]
         },
         {
           "id": "B",
-          "label": "Friends first",
+          "label": "Order two and trade",
           "reply": [
-            "Friends first. Oh, that's so sweet.",
-            "Best friend turned love. My favorite plot."
+            "Double the suspense!"
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Love at first sight for both of you! It's a SIGN!",
-          "{partner} saw you and you saw them and the universe just... clicked.",
-          "I'm crying. Ribbit. Sorry. Crying."
+          "Two votes for “Share one favorite”!",
+          "That settles it. One big glass!"
         ],
         "A:B": [
-          "Friends first for you. {partner} says love at first sight.",
-          "They were head over heels on day one. You were just being friendly.",
-          "They've been patient this whole time. Give them a big hug."
+          "{partner} picked “Share one favorite.” You went for “Order two and trade”!",
+          "Two drinks with one favorite in common. Brilliant!"
         ],
         "B:A": [
-          "Love at first sight for you. {partner} says friends first.",
-          "So you were in love from day one, and they took the scenic route.",
-          "Plot twist: you were waiting for them to catch up. Romantic!"
+          "{partner} picked “Order two and trade.” You went for “Share one favorite”!",
+          "Two drinks with one favorite in common. Brilliant!"
         ],
         "B:B": [
-          "Friends first for both of you. Slow burn magic.",
-          "So you and {partner} were best friends who slowly fell. Movie plot.",
-          "The best love stories start with 'we were just friends.'"
+          "Two votes for “Order two and trade”!",
+          "A perfectly coordinated taste test!"
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "FN-V12",
       "friendId": "adventure_friend_fn",
       "type": "Preference",
-      "scene": "Fenn holds up a ukulele with one string. He strums it. It's bad.",
+      "scene": "Mr Frog unfolds a long scroll.",
       "lines": [
-        "Ribbit! Sorry. Excited. Grand gestures. I'm practicing one."
+        "My crush asked for a short toast. Define short."
       ],
-      "question": "Grand gesture: a public serenade, or a private candlelit picnic?",
+      "question": "Which would make you blush in a good way?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Public serenade",
+          "label": "A big public toast",
           "reply": [
-            "Public serenade! Bold! Iconic! Terrifying!",
-            "Strangers clapping. Partner blushing. Perfect."
+            "I’ll warm up my voice!"
           ]
         },
         {
           "id": "B",
-          "label": "Private picnic",
+          "label": "A private whisper",
           "reply": [
-            "Private picnic. Candles, cheese, whispers.",
-            "Intimate. Classy. Swoon."
+            "Right. Indoor ribbit."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Public serenade for both of you! Showstoppers!",
-          "Honestly, {partner} and you would serenade each other in the middle of a mall.",
-          "Bring a tambourine. For backup."
+          "Two votes for “A big public toast”!",
+          "A standing ovation for both of you!"
         ],
         "A:B": [
-          "Private picnic for you. {partner} wants a public serenade.",
-          "They want the spotlight. You want the candlelight.",
-          "Let them sing at your picnic. Just you, them, and the moon."
+          "You chose “A private whisper.” {partner} went with “A big public toast.”",
+          "I’d check with the guest of honor before finding a microphone."
         ],
         "B:A": [
-          "Public serenade for you. {partner} wants a private picnic.",
-          "You'll sing in a crowd. They'll want to hide behind a basket.",
-          "Serenade them AT the picnic. Private concert. Audience of one."
+          "You chose “A big public toast.” {partner} went with “A private whisper.”",
+          "I’d check with the guest of honor before finding a microphone."
         ],
         "B:B": [
-          "Private picnic for both of you. Intimate love.",
-          "I can picture it: you and {partner} would light candles in a secret meadow.",
-          "Just watch for ants. They crash every picnic."
+          "You and {partner} both picked “A private whisper.”",
+          "Just loud enough for two hearts."
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "FN-V13",
       "friendId": "adventure_friend_fn",
       "type": "Preference",
-      "scene": "Fenn points at the sky, then the window, then the pond outside, overwhelmed.",
+      "scene": "Mr Frog sets a bottle beside a flower.",
       "lines": [
-        "Oh my lily pads. Dream date. I have too many ideas."
+        "I’m bottling a first date. Help me name the flavor."
       ],
-      "question": "Dream date: under the stars, dancing in the rain, or by the water?",
+      "question": "Which flavor feels like falling for someone?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Under the stars",
+          "label": "Fizzy lime",
           "reply": [
-            "Under the stars! Constellations as witnesses!",
-            "I'd name a star after Lily. I did. It's unofficial."
+            "Those little sparks!"
           ]
         },
         {
           "id": "B",
-          "label": "Dancing in the rain",
+          "label": "Sweet peach",
           "reply": [
-            "Dancing in the rain! Movie scene!",
-            "Wet hair, big smiles, zero regrets."
+            "Soft and sunny."
           ]
         },
         {
           "id": "C",
-          "label": "By the water",
+          "label": "Spicy ginger",
           "reply": [
-            "By the water! My home turf!",
-            "Ripples, reflections, and a gentle breeze."
+            "Oh! A plot twist!"
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Stars for both of you! It's a SIGN!",
-          "Lie on a blanket with {partner} and count the stars.",
-          "Wish on a shooting star. Wish for each other. Done."
+          "You and {partner} both picked “Fizzy lime.”",
+          "Two electric hearts in one bottle!"
         ],
         "A:B": [
-          "Rain for you. {partner} wants to stargaze.",
-          "Dance in the rain until it clears. Then look up.",
-          "The stars come out just for you two."
+          "{partner} picked “Fizzy lime.” You went for “Sweet peach”!",
+          "Peach with a squeeze of lime. Love at first sip!"
         ],
         "A:C": [
-          "Water for you. {partner} wants the stars.",
-          "Find a lake with an open sky.",
-          "Reflections and constellations. A cosmic date."
+          "{partner} picked “Fizzy lime.” You went for “Spicy ginger”!",
+          "Ginger lime! A very lively first date."
         ],
         "B:A": [
-          "Stars for you. {partner} wants to dance in the rain.",
-          "Wait for the rain to stop. Then stargaze in wet clothes.",
-          "It's a SIGN of commitment."
+          "{partner} picked “Sweet peach.” You went for “Fizzy lime”!",
+          "Peach with a squeeze of lime. Love at first sip!"
         ],
         "B:B": [
-          "Rain for both of you! Movie couple!",
-          "Pretty sure you and {partner} will splash in puddles while everyone else runs for cover.",
-          "Umbrellas are for people without romance."
+          "Two votes for “Sweet peach”!",
+          "A peach duet!"
         ],
         "B:C": [
-          "Water for you. {partner} wants to dance in the rain.",
-          "Rain on a lake. The prettiest sound.",
-          "Splash, dance, kiss. Repeat."
+          "{partner} picked “Sweet peach.” You went for “Spicy ginger”!",
+          "Peach with a ginger kick. That’s going on the menu."
         ],
         "C:A": [
-          "Stars for you. {partner} wants to be by the water.",
-          "A lake at night. Stars reflected in the water.",
-          "Double the stars. Double the romance."
+          "{partner} picked “Spicy ginger.” You went for “Fizzy lime”!",
+          "Ginger lime! A very lively first date."
         ],
         "C:B": [
-          "Rain for you. {partner} wants to be by the water.",
-          "Dance in the rain by a lake. Water everywhere.",
-          "Very wet. Very romantic. Very froggy."
+          "{partner} picked “Spicy ginger.” You went for “Sweet peach”!",
+          "Peach with a ginger kick. That’s going on the menu."
         ],
         "C:C": [
-          "Water for both of you! Pond people!",
-          "Picture it: {partner} and you by a lake at sunset. Postcard material.",
-          "Skip stones. Make wishes. I'll provide the frogs."
+          "Two votes for “Spicy ginger”!",
+          "Double ginger. Hold on tight!"
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "FN-V14",
       "friendId": "adventure_friend_fn",
       "type": "Preference",
-      "scene": "Fenn writes 'Month 47' on your calendar in glitter pen.",
+      "scene": "Mr Frog circles a date in pink.",
       "lines": [
-        "Listen. LISTEN. Anniversaries. I celebrate them monthly. Lily thinks I'm extra."
+        "Our first walk deserves a holiday. Possibly a parade."
       ],
-      "question": "Anniversaries: celebrate the monthly ones too, or just the yearly one?",
+      "question": "Which little milestone would you celebrate?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Monthly too",
+          "label": "First conversation",
           "reply": [
-            "Monthly too! YES! Every month is a gift!",
-            "Twelve chances a year to be cheesy."
+            "I remember every syllable."
           ]
         },
         {
           "id": "B",
-          "label": "Just yearly",
+          "label": "First date",
           "reply": [
-            "Just yearly. Save the magic.",
-            "One big day. Very special."
+            "I kept the receipt."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Monthly celebrations for both of you! Extra couple!",
-          "{partner} and you probably have a cupcake every month.",
-          "It's a SIGN you're both as extra as me. I love it."
+          "Two votes for “First conversation”!",
+          "Two storytellers! Reenact the opening line."
         ],
         "A:B": [
-          "Yearly for you. {partner} wants monthly too.",
-          "They'll show up with a cupcake every month. Brace yourself.",
-          "Let them. Eat the cupcake. Say thank you. It's love."
+          "{partner} picked “First conversation.” You went for “First date”!",
+          "Two milestones. I volunteer to cater both."
         ],
         "B:A": [
-          "Monthly for you. {partner} prefers just yearly.",
-          "They'll be surprised every month. You'll be delighted.",
-          "Keep monthly ones tiny. A note. A cookie. Not a parade."
+          "{partner} picked “First date.” You went for “First conversation”!",
+          "Two milestones. I volunteer to cater both."
         ],
         "B:B": [
-          "Yearly for both of you. Classic and meaningful.",
-          "So you and {partner} make one day a year really count.",
-          "Big, beautiful, once a year. Like a comet."
+          "Two votes for “First date”!",
+          "Time for a date about your date!"
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "FN-V15",
       "friendId": "adventure_friend_fn",
       "type": "Preference",
-      "scene": "Fenn finds a heart-shaped pebble and gasps loudly.",
+      "scene": "Mr Frog points to two ripples meeting.",
       "lines": [
-        "Ribbit. Do you see what I see? It's a SIGN."
+        "They met exactly where we met. What are the odds?"
       ],
-      "question": "Do you believe in signs?",
+      "question": "How do you feel about romantic coincidences?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Absolutely",
+          "label": "It’s a sign",
           "reply": [
-            "Absolutely! Welcome to my world!",
-            "Heart-shaped clouds, matching songs. Signs everywhere."
+            "FINALLY. Someone sees it!"
           ]
         },
         {
           "id": "B",
-          "label": "Not really",
+          "label": "It’s a fun accident",
           "reply": [
-            "Not really. Grounded. Practical.",
-            "Maybe the signs will find you anyway."
+            "Still a lovely splash."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both believe in signs! It's a SIGN!",
-          "Honestly, {partner} and you probably screenshot every lucky coincidence.",
-          "Cosmic couple. I'm adopting you both."
+          "Two votes for “It’s a sign”!",
+          "I knew you two would see the magic!"
         ],
         "A:B": [
-          "You don't believe. {partner} totally does.",
-          "They'll see signs everywhere. You'll see coincidences.",
-          "Let them have it. Their joy is the real sign."
+          "{partner} picked “It’s a sign.” You went for “It’s a fun accident”!",
+          "One sees fate and one sees luck. Both saw the ripples."
         ],
         "B:A": [
-          "You believe. {partner} doesn't.",
-          "You'll point out heart-shaped clouds. They'll say 'it's a cloud.'",
-          "Keep pointing. One day they'll see it."
+          "{partner} picked “It’s a fun accident.” You went for “It’s a sign”!",
+          "One sees fate and one sees luck. Both saw the ripples."
         ],
         "B:B": [
-          "Neither of you believes in signs. Practical love.",
-          "I can picture it: you and {partner} don't need signs. You chose each other.",
-          "Honestly, that's the biggest sign of all."
+          "You and {partner} both picked “It’s a fun accident.”",
+          "Two happy skeptics! I’ll put the confetti away."
         ]
       }
     },
@@ -769,35 +673,32 @@
       "id": "FN-V16",
       "friendId": "adventure_friend_fn",
       "type": "Guess",
-      "scene": "Fenn stares into your eyes intensely. Then blushes and looks away.",
+      "scene": "Mr Frog twirls a straw like a baton.",
       "lines": [
-        "Don't laugh. First impressions."
+        "I’m writing a song. My date gets the first listen."
       ],
-      "question": "What did your partner notice first about you?",
-      "selfQuestion": "What did you notice first about your partner?",
+      "question": "How would your partner react to a serenade?",
+      "selfQuestion": "How would you react to a serenade?",
       "choices": [
         {
           "id": "A",
-          "label": "The smile",
+          "label": "Sing along",
           "reply": [
-            "The smile! Heart-melting.",
-            "One smile and it's over."
+            "I need a second verse!"
           ]
         },
         {
           "id": "B",
-          "label": "The laugh",
+          "label": "Hide behind a menu",
           "reply": [
-            "The laugh! Musical!",
-            "A laugh you can't forget."
+            "I have a very large one."
           ]
         },
         {
           "id": "C",
-          "label": "The outfit",
+          "label": "Record the whole thing",
           "reply": [
-            "The outfit! Fashion romance.",
-            "Love at first fit."
+            "My good side, please."
           ]
         }
       ],
@@ -807,49 +708,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "The smile, and {partner} knew it!",
-          "They've always known your smile had power over them.",
-          "It's a SIGN. Smile at them right now."
+          "“Sing along” was exactly what {partner} guessed!",
+          "Finally! Someone for the high notes!"
         ],
         "A:B": [
-          "It was the laugh for you. {partner} guessed the smile.",
-          "They think it was the smile. It was the sound.",
-          "Laugh together. Prove it."
+          "You chose “Hide behind a menu.” {partner} guessed “Sing along.”",
+          "Maybe start with a quiet duet."
         ],
         "A:C": [
-          "It was the outfit for you. {partner} guessed the smile.",
-          "They think you fell for their smile. You fell for their jacket.",
-          "Honest. Fashion matters. It's a SIGN."
+          "The prediction from {partner} was “Sing along.” Your pick? “Record the whole thing”!",
+          "A duet with a recording crew!"
         ],
         "B:A": [
-          "It was the smile for you. {partner} guessed the laugh.",
-          "They think it was the laugh. It was the smile.",
-          "Tell them. Watch them smile again."
+          "You chose “Sing along.” {partner} guessed “Hide behind a menu.”",
+          "Maybe start with a quiet duet."
         ],
         "B:B": [
-          "The laugh, and {partner} knew it!",
-          "They know your laugh is your secret weapon.",
-          "Laugh at their next joke. Even the bad ones."
+          "A perfect guess from {partner}! “Hide behind a menu”!",
+          "I’ll provide the largest menu in town."
         ],
         "B:C": [
-          "It was the outfit for you. {partner} guessed the laugh.",
-          "They think you heard them first. You saw them first.",
-          "Wear that outfit on your next date."
+          "The prediction from {partner} was “Hide behind a menu.” Your pick? “Record the whole thing”!",
+          "Check before hitting record. Some songs are just for two."
         ],
         "C:A": [
-          "It was the smile for you. {partner} guessed the outfit.",
-          "They think you noticed the clothes. You noticed the face.",
-          "Tell them their outfit was nice, but the smile won."
+          "The prediction from {partner} was “Record the whole thing.” Your pick? “Sing along”!",
+          "A duet with a recording crew!"
         ],
         "C:B": [
-          "It was the laugh for you. {partner} guessed the outfit.",
-          "They think it was the fashion. It was the giggle.",
-          "Laughing in a cute outfit. Combo."
+          "The prediction from {partner} was “Record the whole thing.” Your pick? “Hide behind a menu”!",
+          "Check before hitting record. Some songs are just for two."
         ],
         "C:C": [
-          "The outfit, and {partner} knew it!",
-          "They know they dressed to impress that day.",
-          "Wear it again on your anniversary. Full circle."
+          "A perfect guess from {partner}! “Record the whole thing”!",
+          "Save me a copy if the singer says yes!"
         ]
       }
     },
@@ -857,27 +749,25 @@
       "id": "FN-V17",
       "friendId": "adventure_friend_fn",
       "type": "Guess",
-      "scene": "Fenn leans close and whispers, 'Are you a pond? Because I'm drowning.'",
+      "scene": "Mr Frog catches a falling petal.",
       "lines": [
-        "Okay. Deep breath. Pickup lines."
+        "My first line was “Do you come to this pond often?”"
       ],
-      "question": "How does your partner react to a cheesy pickup line?",
-      "selfQuestion": "How do you react to a cheesy pickup line?",
+      "question": "How would your partner react to a cheesy pickup line?",
+      "selfQuestion": "How would you react to a cheesy pickup line?",
       "choices": [
         {
           "id": "A",
-          "label": "Groans, but blushes",
+          "label": "Laugh out loud",
           "reply": [
-            "Groans but blushes! Classic!",
-            "Pretends to hate it. Secretly loves it."
+            "That’s how she got me."
           ]
         },
         {
           "id": "B",
-          "label": "Fires one right back",
+          "label": "Reply with a worse one",
           "reply": [
-            "Fires one right back! A worthy opponent!",
-            "Pickup line battle. Nobody wins. Everyone giggles."
+            "I demand a sample."
           ]
         }
       ],
@@ -887,24 +777,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Groan-and-blush, and {partner} knew it!",
-          "They know your eye-roll always ends in a smile.",
-          "Keep the cheesy lines coming. It's a love language."
+          "A perfect guess from {partner}! “Laugh out loud”!",
+          "Laughter! The finest review a line can get."
         ],
         "A:B": [
-          "You fire one back. {partner} expected a blushing groan.",
-          "They thought you'd melt. You came back swinging.",
-          "Your comeback game is strong. Respect."
+          "The prediction from {partner} was “Laugh out loud.” Your pick? “Reply with a worse one”!",
+          "A bad line and a good laugh go beautifully together."
         ],
         "B:A": [
-          "You groan and blush. {partner} expected you to fire back.",
-          "They're ready for battle. You're just pink.",
-          "Fire one back next time. Shock them."
+          "The prediction from {partner} was “Reply with a worse one.” Your pick? “Laugh out loud”!",
+          "A bad line and a good laugh go beautifully together."
         ],
         "B:B": [
-          "Firing one right back, and {partner} knew it!",
-          "Pickup line duels are your thing.",
-          "It's a SIGN you're both ridiculous. Perfect match."
+          "A perfect guess from {partner}! “Reply with a worse one”!",
+          "Two terrible lines make a magnificent duet!"
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "FN-V18",
       "friendId": "adventure_friend_fn",
       "type": "Guess",
-      "scene": "Fenn sniffles into a tissue, holding a rom-com DVD.",
+      "scene": "Mr Frog pulls a picnic cloth from his bag.",
       "lines": [
-        "Oh, this one's good. Rom-com endings. They destroy me."
+        "The forecast says rain. The pond says romance."
       ],
-      "question": "How does your partner react to a rom-com ending?",
-      "selfQuestion": "How do you react to a rom-com ending?",
+      "question": "What would your partner do if a date got rained on?",
+      "selfQuestion": "What would you do if a date got rained on?",
       "choices": [
         {
           "id": "A",
-          "label": "Cries every single time",
+          "label": "Dance in it",
           "reply": [
-            "Cries every time! A true romantic!",
-            "Tissues on standby. Always."
+            "I’ll bring the rhythm!"
           ]
         },
         {
           "id": "B",
-          "label": "Rolls eyes, secretly loved it",
+          "label": "Find a cozy café",
           "reply": [
-            "Eye-roll, secret love. Classic!",
-            "Too cool to cry. Too soft to hate it."
+            "Two seats by the window."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You cry every time, and {partner} knew it!",
-          "They hand you tissues before the airport scene.",
-          "Cry proudly. I do. Every time."
+          "A perfect guess from {partner}! “Dance in it”!",
+          "I’ll bring a waterproof playlist!"
         ],
         "A:B": [
-          "You roll your eyes. {partner} expected tears.",
-          "They're ready with tissues. You're judging the plot.",
-          "Next time, cry a little. For them."
+          "The prediction from {partner} was “Dance in it.” Your pick? “Find a cozy café”!",
+          "A dash through the rain to a café. Cinematic!"
         ],
         "B:A": [
-          "You cry every time. {partner} expected an eye-roll.",
-          "They thought you were too cool. You're a puddle.",
-          "Show them your tears. It's a SIGN of a big heart."
+          "The prediction from {partner} was “Find a cozy café.” Your pick? “Dance in it”!",
+          "A dash through the rain to a café. Cinematic!"
         ],
         "B:B": [
-          "The eye-roll, and {partner} knew it!",
-          "They know you secretly loved it.",
-          "They saw you smile. You can't hide."
+          "“Find a cozy café” was exactly what {partner} guessed!",
+          "I know a table with a view of the rain."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "FN-V19",
       "friendId": "adventure_friend_fn",
       "type": "Guess",
-      "scene": "Fenn kisses the air, then blows another kiss toward the window.",
+      "scene": "Mr Frog presses his palms together.",
       "lines": [
-        "I'm emotional already. Rituals. I have 14."
+        "I found a shooting star. I had three seconds to decide."
       ],
-      "question": "Which daily ritual would your partner never skip?",
-      "selfQuestion": "Which daily ritual would you never skip?",
+      "question": "What would your partner wish for?",
+      "selfQuestion": "What would you wish for?",
       "choices": [
         {
           "id": "A",
-          "label": "Goodnight kiss",
+          "label": "A trip together",
           "reply": [
-            "Goodnight kiss! Every single night!",
-            "Sleep doesn't count without it."
+            "I vote for a waterfall."
           ]
         },
         {
           "id": "B",
-          "label": "Morning 'good morning' text",
+          "label": "More time together",
           "reply": [
-            "Good morning text! Sunrise love!",
-            "First thing they think of: you."
+            "An extra hour at sunset!"
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Goodnight kiss, and {partner} knew it!",
-          "They know no night ends without one.",
-          "Never skip. It's a SIGN of forever."
+          "“A trip together” was exactly what {partner} guessed!",
+          "Somebody has been listening to your travel dreams!"
         ],
         "A:B": [
-          "Morning text for you. {partner} guessed a goodnight kiss.",
-          "They think it's the kiss. It's the text.",
-          "Kiss them tonight anyway. Bonus love."
+          "The prediction from {partner} was “A trip together.” Your pick? “More time together”!",
+          "A trip with a very late checkout sounds perfect."
         ],
         "B:A": [
-          "Goodnight kiss for you. {partner} guessed a morning text.",
-          "They think mornings matter. You think nights matter.",
-          "Do both. Text at sunrise. Kiss at moonrise."
+          "The prediction from {partner} was “More time together.” Your pick? “A trip together”!",
+          "A trip with a very late checkout sounds perfect."
         ],
         "B:B": [
-          "Good morning text, and {partner} knew it!",
-          "Their phone lights up with your love every morning.",
-          "Sunrise and you. Perfect start."
+          "A perfect guess from {partner}! “More time together”!",
+          "One more hour. What a wish!"
         ]
       }
     },
@@ -1022,27 +896,25 @@
       "id": "FN-V20",
       "friendId": "adventure_friend_fn",
       "type": "Guess",
-      "scene": "Fenn gasps and points at the window. 'A shooting star!' It was a plane.",
+      "scene": "Mr Frog straightens a napkin folded like a lily.",
       "lines": [
-        "Ribbit, ribbit. Wishes!"
+        "My date spotted it before she saw the menu."
       ],
-      "question": "If your partner saw a shooting star, what would they wish for?",
-      "selfQuestion": "If you saw a shooting star, what would you wish for?",
+      "question": "What would your partner notice first at a romantic dinner?",
+      "selfQuestion": "What would you notice first at a romantic dinner?",
       "choices": [
         {
           "id": "A",
-          "label": "Something for you two",
+          "label": "The music",
           "reply": [
-            "Something for you two. Aww!",
-            "Their wish is about you. Swoon."
+            "I made a playlist!"
           ]
         },
         {
           "id": "B",
-          "label": "Unlimited snacks",
+          "label": "The food",
           "reply": [
-            "Unlimited snacks! Honest!",
-            "Priorities. Respect."
+            "A heart-shaped ravioli awaits."
           ]
         }
       ],
@@ -1052,24 +924,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Something for you two, and {partner} knew it!",
-          "They know your wishes always include them.",
-          "It's a SIGN. Forever and ever."
+          "A perfect guess from {partner}! “The music”!",
+          "I spent all night on track one. Worth it!"
         ],
         "A:B": [
-          "Unlimited snacks. {partner} thought you'd wish for you two.",
-          "They're touched. Then confused. Then hungry.",
-          "Share your wish snacks. Romance saved."
+          "You chose “The food.” {partner} guessed “The music.”",
+          "Dinner needs a soundtrack. I insist."
         ],
         "B:A": [
-          "Something for you two. {partner} guessed unlimited snacks.",
-          "They thought you'd wish for snacks. You wished for them.",
-          "Tell them. They'll melt like chocolate."
+          "You chose “The music.” {partner} guessed “The food.”",
+          "Dinner needs a soundtrack. I insist."
         ],
         "B:B": [
-          "Unlimited snacks, and {partner} knew it!",
-          "They know your heart, and your stomach.",
-          "Share the snacks. That's love."
+          "A perfect guess from {partner}! “The food”!",
+          "The heart-shaped ravioli has an audience!"
         ]
       }
     }

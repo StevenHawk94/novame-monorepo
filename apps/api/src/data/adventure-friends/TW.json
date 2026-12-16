@@ -535,22 +535,22 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "The guy I’m dating works at the berry stand. He said my apron smells like home. I nearly put it in a little frame."
+        "The guy I’m dating works at the berry stand. He said my candle smells like home. I nearly melted."
       ],
       "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What about washing it?",
+          "label": "What scent was it?",
           "reaction": [
-            "I know. I stood by the sink for a long time."
+            "Strawberry. I’ve been smiling at the label all morning."
           ]
         },
         {
           "id": "b",
           "label": "What did you say back?",
           "reaction": [
-            "“You can borrow it.” Then I had to stand on a stool to tie it."
+            "“You can take it home.” Then I gave him the whole box."
           ]
         }
       ],
@@ -1033,7 +1033,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I wore a bow to bed. Woke up gift-wrapped in my own tail."
+        "I dreamed I was wrapping presents. Woke up gift-wrapped in my own tail."
       ],
       "question": "What would you say?",
       "choices": [

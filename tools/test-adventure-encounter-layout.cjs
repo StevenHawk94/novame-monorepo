@@ -61,7 +61,7 @@ test('panel scales with screen height rather than current invitation/text/choice
   assert.match(source, /<FriendDialogue/, 'both friend flows share one centered prose/hint group');
 });
 
-test('the entire cast has equal visible height and torso centring without cropping arms or tails',()=>{
+test('the entire cast has equal visible height and centred anchors without cropping arms or tails',()=>{
   assert.equal(model.FRIEND_MIN_GAP,10);
   const anchors=require('../apps/mobile/src/lib/adventure-friend-body-anchors.json');
   for(const width of [320,390,430])for(const height of [380,520,700,900]){
@@ -117,12 +117,14 @@ test('metadata covers each bundled friend pair and legacy names resolve to the s
   assert.equal(api.burrowFriendArtGeometry('Mr Hedgehog'), bounds.Pickles);
   assert.equal(api.burrowFriendArtGeometry('Miss Armadillo'), bounds.Dillon);
 });
-test('both fox poses centre the dress instead of the tail in Adventure and Guest Room',()=>{
+test('both Miss Fox poses keep half the shift from dress to foot centring in Adventure and Guest Room',()=>{
  for(const w of [320,375,390,430]){
   const room=model.guestRoomStage(w,700,{top:47,bottom:34});
   for(const stage of ['dialogue',room])for(const answered of [false,true]){
    const l=model.adventureEncounterLayout(w,700,bounds.Juniper,answered,stage);
-   near(l.image.left+496*l.image.width/768,w/2);
+   const scale=l.image.width/768,footMidpoint=(327+385)/2;
+   const dressLeft=w/2-496*scale,footLeft=w/2-footMidpoint*scale;
+   near(l.image.left,(dressLeft+footLeft)/2);
   }
  }
 });

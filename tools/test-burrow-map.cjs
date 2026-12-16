@@ -138,6 +138,7 @@ test('map UI places labels inside pills, uses seasonal banner, and every room is
   assert.equal(icons.doodle_room, 'doodle-room.webp');
   const { BurrowMap } = load('apps/mobile/src/components/burrow/burrow-map.tsx', {
     '@react-navigation/native': { useIsFocused: () => true },
+    '@/lib/tame-together':{useTameBadge:()=>false},
     '@/lib/press-pass': {usePressState:()=>null,pressAttention:()=>false},
     '@/lib/date-ideas': { useDateIdeas: () => null, useDateIdeasPair: () => null, dateIdeasAttention: () => true },
     '@/lib/doodle-room': { useDoodleHistory: () => null, useDoodleScope: () => null },
@@ -286,6 +287,7 @@ test('map heads follow current account identity, ignore stale partners and prese
  let mine='biscuit',identity;
  const {BurrowMap}=load('apps/mobile/src/components/burrow/burrow-map.tsx',{
   '@react-navigation/native': { useIsFocused: () => true },
+  '@/lib/tame-together':{useTameBadge:()=>false},
   '@/lib/press-pass': {usePressState:()=>null,pressAttention:()=>false},
     '@/lib/date-ideas': { useDateIdeas: () => null, useDateIdeasPair: () => null, dateIdeasAttention: () => false },
   '@/lib/doodle-room': { useDoodleHistory: () => null, useDoodleScope: () => null },

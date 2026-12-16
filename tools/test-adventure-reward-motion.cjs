@@ -32,10 +32,26 @@ test('reward starts inside the chest, rises continuously and is fully airborne b
   assert.equal(glow(M.burstStart),0);assert.equal(glow(M.burstEnd),1);
   assert.ok(glow((M.burstStart+M.burstEnd)/2)>.49&&glow((M.burstStart+M.burstEnd)/2)<.51);
 });
+test('only the named gift introduction moves down by 5% of the screen and uses 25 pt',()=>{
+ for(const [width,height] of [[320,568],[390,844],[430,932]]){
+  const x=rewardHarness({variant:'gift',width,height});
+  const layout=motionModel.adventureGiftLayout(width,height,20,0);
+  for(const [name,shift,font] of [['Mr Mole',.05,25],[null,0,27]]){
+   x.props.friendName=name;
+   const intro=x.render().find(n=>n.type==='Reveal'&&n.props.children?.type==='Text');
+   const top=Object.assign({},...intro.props.style).top;
+   assert.equal(top,layout.titleTop+height*shift);
+   assert.equal(Object.assign({},...intro.props.children.props.style).fontSize,font);
+   assert.ok(top+68<layout.centerY-layout.boxSize/2);
+  }
+  x.h.unmount();
+ }
+});
 for(const variant of ['treasure','gift'])test(`${variant}: the rendered reward follows the same box-to-card flight and three rebounds`,()=>{
   const x=rewardHarness({variant});x.render();
   const get=()=>x.render().find(n=>n.props.testID==='adventure-reward-product');
-  const rise=variant==='gift'?motionModel.adventureGiftLayout(390,844,20,0).boxCenterY-motionModel.adventureGiftLayout(390,844,20,0).centerY:layout.adventureTreasureLayout(390,844).rewardRise;
+  const rise=variant==='gift'?motionModel.adventureGiftLayout(390,844,20,0).rewardRise:layout.adventureTreasureLayout(390,844).rewardRise;
+  assert.ok(rise>0);
   for(const p of [M.revealStart,M.revealStart+.02,...motionModel.REWARD_REVEAL_KEYFRAMES.map(f=>f[0]),1]){
     x.motion.values[0].current=p;
     const style=get().props.style.at(-1),expected=motionModel.rewardRevealFrame(p,rise);
@@ -51,6 +67,14 @@ for(const variant of ['treasure','gift'])test(`${variant}: bare product stays ce
   const rect=product.props.style[1],burst=tree.find(n=>n.type==='Sunburst').props;
   assert.equal(rect.left+rect.width/2,burst.centerX);assert.equal(rect.top+rect.height/2,burst.centerY);
   const art=nodes(product).find(n=>n.type==='Image'&&n.props.source==='lamp');
+  if(variant==='gift'){
+    const box=tree.find(n=>n.props.accessibilityLabel==='Open gift box').props.style[1];
+    assert.equal(box.top+box.height/2,burst.centerY);
+    assert.equal(box.left+box.width/2,burst.centerX);
+    const image=art.props.style[1];
+    // The fixture has a vertical centre at 350/600 of the transparent image.
+    assert.ok(Math.abs(rect.top+18+image.top+350*image.height/600-burst.centerY)<1e-6);
+  }
   assert.equal(art.props.contentFit,'contain');assert.equal(art.props.style[1].width,rect.width-36,'removing the white frame must not enlarge the product');
   const heading=()=>x.render().find(n=>n.props.testID==='adventure-reward-heading').props.style.at(-1);
   assert.ok(M.revealPeak<M.burstStart&&M.burstEnd<M.textStart);
@@ -68,6 +92,24 @@ for(const variant of ['treasure','gift'])test(`${variant}: bare product stays ce
     assert.equal(x.render().find(n=>n.props.testID==='adventure-reward-name').props.style.at(-1).opacity,1,'both lines share the same fade');
   }
   x.h.unmount();
+});
+test('all friend gifts align their visible bounds to the burst without cropping or resizing',()=>{
+  const path='apps/api/src/data/adventure-friends/';
+  const gifts=fs.readdirSync(path).filter(f=>f.endsWith('.json')).flatMap(f=>JSON.parse(fs.readFileSync(path+f)).gifts);
+  assert.equal(gifts.length,480);
+  for(const [w,h] of [[320,568],[375,667],[390,844],[430,932]]){
+    const gift=motionModel.adventureGiftLayout(w,h,20,0),size=gift.cardSize-36;
+    for(const art of gifts){
+      const [l,t,r,b]=art.bounds;
+      const rect=layout.adventureRewardArtLayout(art,size,'gift');
+      const canvas=layout.adventureRewardArtLayout(art,size);
+      assert.equal(rect.width,canvas.width);assert.equal(rect.height,canvas.height);
+      const x=p=>rect.left+p*rect.width/art.width,y=p=>rect.top+p*rect.height/art.height;
+      assert.ok(Math.abs(x((l+r)/2)-size/2)<1e-6,art.id);
+      assert.ok(Math.abs(y((t+b)/2)-size/2)<1e-6,art.id);
+      assert.ok(x(l)>=-1e-6 && y(t)>=-1e-6 && x(r)<=size+1e-6 && y(b)<=size+1e-6,art.id);
+    }
+  }
 });
 test('settlement copy fade is smooth, bounded and cannot overtake the sunburst',()=>{
   const opacity=motionModel.rewardTextOpacity;
@@ -300,7 +342,12 @@ test('native reveal preserves live content and cannot expose controls from a can
 test('current reward background and entrance primitives remain; the digging page is immediately visible inside its existing stage transition',()=>{
   assert.ok(fs.existsSync('apps/mobile/assets/burrow-webp/adventure finish-bg.webp.webp'));
   assert.match(fs.readFileSync('apps/mobile/src/lib/burrow-art-assets.ts','utf8'),/adventure finish-bg\.webp\.webp/);
-  for(const f of ['entry','record-completion','encounter-layout','reward-screen'])assert.match(fs.readFileSync(`apps/mobile/src/components/burrow/adventure-${f}.tsx`,'utf8'),/AdventureReveal/);
+  // AdventureReady now renders the entrance. adventure-entry only exports the rules dialog.
+  const screen=fs.readFileSync('apps/mobile/src/components/burrow/burrow-screen.tsx','utf8');
+  assert.match(screen,/import { AdventureReady } from '.\/adventure-record-completion'/);
+  assert.match(screen,/if\(adventureLogged\)return <AdventureReady/);
+  assert.match(screen,/AdventureStageTransition stageKey=\{adventureLogged\?'ready':'entry'\}/);
+  for(const f of ['record-completion','encounter-layout','reward-screen'])assert.match(fs.readFileSync(`apps/mobile/src/components/burrow/adventure-${f}.tsx`,'utf8'),/AdventureReveal/);
   // Friend text now owns its reveal through the approved shared panel.
   assert.match(fs.readFileSync('apps/mobile/src/components/burrow/adventure-encounter-card.tsx','utf8'),/FriendTextPanel/);
   assert.match(fs.readFileSync('apps/mobile/src/components/burrow/friend-text-panel.tsx','utf8'),/AdventureReveal/);

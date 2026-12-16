@@ -29,7 +29,7 @@ const productTypes:Record<string,string>={outfits:'Outfit',wallpapers:'Wallpaper
   cushions:'Cushion',tables:'Table',rugs:'Rug',vases:'Flower',flower_vases:'Vase',lamps:'Floor Lamp',windows:'Window',
   cabinets:'Cabinet',music_players:'Music Player',frames:'Photo Frame',dresser_plants:'Kettle',
   light_strings:'String Lights',ladders:'Ladder',shelves:'Floating Shelf',shelf_decor:'Decoration',our_room:'Room'};
-const gameNames:Record<string,string>=names.games,monsterNames:Record<string,string>=names.monsters;
+const gameNames:Record<string,string>=names.games,monsterNames:Record<string,string>={...names.monsters,...names.together};
 
 function gameName(value: string | undefined) {
   if (!value) return 'a game';
@@ -60,7 +60,9 @@ export function momentDescription(row: HistoryRow, selfId: string, partnerName: 
       const count = Math.max(1, Number(row.payload.count) || 1);
       return `${actor} squished ${self ? `${partnerName}'s` : 'your'} plushie ${count} ${count === 1 ? 'time' : 'times'}`;
     }
-    case 'rage': return `${actor} tamed "${monsterNames[row.payload.monsterId] ?? row.payload.monsterName ?? 'a monster'}"`;
+    case 'rage':
+      if(row.payload.monsterId?.startsWith('together_'))return `You and ${partnerName} tamed "${monsterNames[row.payload.monsterId]??'a monster'}" together`;
+      return `${actor} tamed "${monsterNames[row.payload.monsterId] ?? row.payload.monsterName ?? 'a monster'}"`;
     case 'gift': {
       const item=catalog.find(item=>item.stable_id===row.payload.itemId);
       const title=row.payload.productName||item?.title;

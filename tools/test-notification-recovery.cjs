@@ -3,11 +3,11 @@ const {load}=require('./lifecycle-test-utils.cjs');
 const copy=load('apps/api/src/lib/system-notification-copy.mjs');
 function fixture({type='plushie_touch',attempts=0,devices=1,answer,prepareFailure}={}){
  const now=new Date().toISOString(),tables={notification_outbox:[{id:'event',recipient_user_id:'A',event_type:type,payload:{messageId:'message',roundId:'round',pairVersion:'pair'},status:'pending',attempts,created_at:now,next_attempt_at:now}],
-  device_push_tokens:Array.from({length:devices},(_,i)=>({id:'d'+i,user_id:'A',expo_push_token:'ExpoPushToken[device'+i+']',enabled:true,notification_version:3,date_ideas_version:1,press_pass_version:1,plushie_touch_version:3,adventure_version:5})),notification_push_deliveries:[]};
+  device_push_tokens:Array.from({length:devices},(_,i)=>({id:'d'+i,user_id:'A',expo_push_token:'ExpoPushToken[device'+i+']',enabled:true,notification_version:3,date_ideas_version:1,press_pass_version:1,tame_version:1,plushie_touch_version:3,adventure_version:5})),notification_push_deliveries:[]};
  const sends=[],calls=[];
  const db={rpc:async(name,args)=>{calls.push([name,args]);
   if(name==='prepare_system_notification_batch_v2'&&args.p_kind===prepareFailure)return{error:Error('statement timeout')};
-  if(name==='date_ideas_push_context_v1'||name==='press_pass_push_context_v1')return{data:{allowed:true,partnerName:'Partner'}};
+  if(name==='tame_push_context_v1'||name==='date_ideas_push_context_v1'||name==='press_pass_push_context_v1')return{data:{allowed:true,partnerName:'Partner'}};
   if(name==='system_notification_context_v1')return{data:{allowed:true,touchVersion:3,partnerName:'Partner',preferencesConfigured:true}};
   if(name==='apply_notification_push_receipt_v1'){
    const q=tables.notification_outbox.find(x=>x.id===args.p_outbox),d=tables.notification_push_deliveries.find(x=>x.outbox_id===args.p_outbox&&x.device_id===args.p_device&&x.ticket_id===args.p_ticket&&x.status==='accepted');

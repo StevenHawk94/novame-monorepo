@@ -1,4 +1,5 @@
 import {PlusBonusHandoff} from '@/components/paywall/plus-bonus-handoff';
+import {TameGate} from '@/components/burrow/tame-gate';
 import {PressPassGate} from '@/components/burrow/press-pass-gate';
 import {DoodleInvitationBanner} from '@/components/burrow/doodle-invitation-banner';
 import {GIFT_ROOM_BACKGROUND} from '@/lib/burrow-map-model';
@@ -176,7 +177,7 @@ export default function MainLayout() {
         <OfficialRatingGate />
         <BurrowMusicGate />
         <AdventureArrivalGate />
-        {majorUpdate&&<><PressPassGate/><GalleryReceiveGate /></>}
+        {majorUpdate&&<><PressPassGate/><TameGate/><GalleryReceiveGate /></>}
         <SurpriseArrivalGate />
         <BurrowSyncGate />
         {majorUpdate&&<DoodleInvitationBanner/>}

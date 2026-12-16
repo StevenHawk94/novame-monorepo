@@ -1,487 +1,425 @@
 {
   "code": "TB",
-  "name": "Tobias",
+  "name": "Mr Tortoise",
   "friendId": "adventure_friend_tb",
   "waitingLines": [
-    "I’ll wait for {partner}. No rush. I’ve got all the time in the world. Literally.",
-    "Saving a seat for {partner}. I’m comfortable. Very comfortable. No rush."
+    "I’ll save the next chapter for {partner}. We have time for a little tea.",
+    "No rush. I’ll draw this shell for {partner}. One spiral at a time."
   ],
   "questions": [
     {
       "id": "TB-V01",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias pulls out a small photo of a very old tortoise.",
+      "scene": "Mr Tortoise rests a stone on the table.",
       "lines": [
-        "He's a hero of mine. Old friend. No rush."
+        "The animal left. Its footstep stayed."
       ],
-      "question": "Who is Jonathan the tortoise?",
+      "question": "What do we call a fossilized footprint?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "The oldest known living land animal",
+          "label": "A trace fossil",
           "reply": [
-            "Correct. A legend.",
-            "Jonathan is a giant tortoise believed to have hatched around 1832.",
-            "He's lived through so much. Still eats his greens."
+            "Quite so. A record of a moment."
           ]
         },
         {
           "id": "B",
-          "label": "A famous racing tortoise",
+          "label": "A body fossil",
           "reply": [
-            "Racing? Oh, no. He walks.",
-            "He's believed to be the oldest living land animal.",
-            "Hatched around 1832. Still going. No rush."
+            "That would be part of the animal. A print is a trace fossil."
           ]
         },
         {
           "id": "C",
-          "label": "A tortoise who starred in movies",
+          "label": "A gemstone",
           "reply": [
-            "Not quite. Although he's famous.",
-            "He's the oldest known living land animal.",
-            "Nearly two centuries old. Puts my slow pace in perspective."
+            "It’s a trace fossil. Precious to me."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Jonathan, a Seychelles giant tortoise, is the oldest known living land animal (hatched c. 1832).",
+      "factBasis": "足迹化石属于遗迹化石。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V02",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias gazes at a photo of a golden aspen forest, utterly peaceful.",
+      "scene": "Mr Tortoise unwraps a honey-colored pebble.",
       "lines": [
-        "That whole forest might be one tree. No rush. Let it sink in."
+        "There’s an insect inside. A very long journey for a very small passenger."
       ],
-      "question": "What's special about Pando, a grove of aspen trees in Utah?",
+      "question": "What is amber made of?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It's made of fake plastic trees",
+          "label": "Frozen honey",
           "reply": [
-            "Oh, no. Very real. Very old.",
-            "It's a single organism with one shared root system.",
-            "Possibly thousands of years old. A patient giant."
+            "A lovely color match. It’s fossilized resin."
           ]
         },
         {
           "id": "B",
-          "label": "The trees walk around slowly",
+          "label": "Melted sand",
           "reply": [
-            "Like me? Lovely thought. No.",
-            "It's one organism connected by a single root system.",
-            "One of the heaviest living things on Earth. Quietly."
+            "It began as tree resin. Now it’s amber."
           ]
         },
         {
           "id": "C",
-          "label": "It's one single organism sharing one root system",
+          "label": "Fossilized tree resin",
           "reply": [
-            "Correct. One giant family under the soil.",
-            "Tens of thousands of trunks all grow from the same roots.",
-            "Connected underground, like old friends. I find that very moving."
+            "Yes. The tree kept a little piece of its day."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Pando is a clonal colony of quaking aspen sharing one root system.",
+      "factBasis": "琥珀由古代树脂形成。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V03",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias gestures to a fuzzy green plant hanging from your ceiling.",
+      "scene": "Mr Tortoise turns a page in a museum book.",
       "lines": [
-        "Another slow friend. I admire him. No rush."
+        "We’ve made a new sign for the fossil hall."
       ],
-      "question": "What grows on a sloth's fur because it moves so slowly?",
+      "question": "What’s the study of ancient life through fossils called?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Flowers",
+          "label": "Astronomy",
           "reply": [
-            "How lovely. Not quite.",
-            "It's algae, giving sloths a green tint.",
-            "Camouflage by being patient. I respect that."
+            "That looks to the stars. Fossils belong to paleontology."
           ]
         },
         {
           "id": "B",
-          "label": "Moss",
+          "label": "Meteorology",
           "reply": [
-            "Close. It's actually algae.",
-            "Algae grows in their fur and tints it green.",
-            "A whole ecosystem on one sleepy animal."
+            "That studies weather. I study paleontology."
           ]
         },
         {
           "id": "C",
-          "label": "Algae",
+          "label": "Paleontology",
           "reply": [
-            "Correct. A tiny garden.",
-            "Sloth fur can host algae, which gives it a greenish tint.",
-            "Helps them blend in with the trees. Slow and stylish."
+            "Indeed. My favorite long word."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Sloth fur hosts algae (and other organisms).",
+      "factBasis": "古生物学通过化石等证据研究古代生命。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V04",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "A butterfly lands on Tobias's foot. He doesn't move. For a very, very long time.",
+      "scene": "Mr Tortoise places two drawings one above the other.",
       "lines": [
-        "She's tasting me. That's how they taste. No rush. I'll wait."
+        "These rock layers have never been overturned or disturbed."
       ],
-      "question": "How do butterflies taste things?",
+      "question": "Which sedimentary layer was deposited first?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "With their wings",
+          "label": "The upper layer",
           "reply": [
-            "A pretty idea. Not quite.",
-            "They taste with sensors on their feet.",
-            "So landing is tasting. Very efficient lunch planning."
+            "The lower one came first. Then the upper."
           ]
         },
         {
           "id": "B",
-          "label": "With sensors on their feet",
+          "label": "The lower layer",
           "reply": [
-            "Correct. Toes for tasting.",
-            "Butterflies taste plants by standing on them.",
-            "Imagine tasting your salad by stepping in it. Marlow said no."
+            "Yes. The older story starts below."
           ]
         },
         {
           "id": "C",
-          "label": "They can't taste at all",
+          "label": "Both at once",
           "reply": [
-            "Oh, they can. Just differently.",
-            "Their taste sensors are on their feet.",
-            "Very curious feet. Respect."
+            "One settled on the other. The lower came first."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Butterflies have taste receptors (chemoreceptors) on their feet.",
+      "factBasis": "未翻转且未受扰动的沉积岩层通常下老上新。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V05",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias looks at a bamboo stalk on your shelf with deep respect.",
+      "scene": "Mr Tortoise taps his shell gently.",
       "lines": [
-        "Patience is a plant, sometimes."
+        "I bring my roof to every museum appointment."
       ],
-      "question": "How often do some bamboo species flower?",
+      "question": "Which animal group includes tortoises?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Once every 100 years or more",
+          "label": "Reptiles",
           "reply": [
-            "Correct. Remarkable.",
-            "Some species flower all at the same time, decades apart.",
-            "That's my kind of timeline."
+            "Quite right. A family with a long history."
           ]
         },
         {
           "id": "B",
-          "label": "Every spring",
+          "label": "Amphibians",
           "reply": [
-            "Oh, much rarer than that.",
-            "Some bamboo species flower only once every 100 years or more.",
-            "And often all at once, across the world. Synchronized patience."
+            "Those include frogs. I’m a reptile."
           ]
         },
         {
           "id": "C",
-          "label": "Never",
+          "label": "Mammals",
           "reply": [
-            "They do. Just very rarely.",
-            "Some bamboo flowers only once every 100+ years.",
-            "Worth waiting for. Like Marlow saying yes."
+            "Reptile, actually. An easy one to remember now."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Some bamboo species (e.g., Phyllostachys bambusoides) flower at ~120-year intervals.",
+      "factBasis": "陆龟属于爬行动物。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V06",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias peeks into a hole in your garden, delighted.",
+      "scene": "Mr Tortoise stops beside a sketch of a pond.",
       "lines": [
-        "Being a good neighbor matters. No rush."
+        "I prefer to admire the water from here."
       ],
-      "question": "How many other species can use a gopher tortoise's burrow?",
+      "question": "Where do tortoises generally live?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Just one, the tortoise",
+          "label": "In the open ocean",
           "reply": [
-            "Oh, it's much more crowded than that.",
-            "Over 350 species use gopher tortoise burrows.",
-            "Frogs, snakes, mice, owls. A whole apartment complex."
+            "Sea turtles swim there. Tortoises live on land."
           ]
         },
         {
           "id": "B",
-          "label": "Over 350",
+          "label": "On land",
           "reply": [
-            "Correct. Wonderful.",
-            "Gopher tortoise burrows shelter more than 350 other species.",
-            "Generous hosts. Marlow says I'm the same with snacks."
+            "Indeed. A good path suits me."
           ]
         },
         {
           "id": "C",
-          "label": "About 10",
+          "label": "Under lake water",
           "reply": [
-            "More than that. Many more.",
-            "Over 350 species have been found using them.",
-            "The best landlord in the forest. No rent."
+            "I keep my feet on land."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Gopher tortoise burrows are used by 350+ other species.",
+      "factBasis": "陆龟以陆地生活为主。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V07",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias writes 'thank you' on a tiny note and slides it across the table, very slowly.",
+      "scene": "Mr Tortoise sets a feather next to a fossil cast.",
       "lines": [
-        "Marlow and I do this. Small thanks. Every day. For years."
+        "A little visitor flew into the dinosaur hall. Fitting, really."
       ],
-      "question": "What does research suggest about expressing gratitude to a partner?",
+      "question": "Which living animals are descendants of theropod dinosaurs?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It helps couples feel more connected and committed",
+          "label": "Birds",
           "reply": [
-            "Correct. Gratitude is glue.",
-            "Feeling appreciated makes both partners more invested in each other.",
-            "Small thanks. Every day. That's the whole secret."
+            "Yes. A sparrow belongs in the family album."
           ]
         },
         {
           "id": "B",
-          "label": "It makes partners take you for granted",
+          "label": "Bats",
           "reply": [
-            "Oh, no. The opposite.",
-            "Gratitude is linked to feeling closer and more committed.",
-            "Say thank you. Slowly. Mean it."
+            "Bats are mammals. Birds are living dinosaurs."
           ]
         },
         {
           "id": "C",
-          "label": "It only matters on anniversaries",
+          "label": "Butterflies",
           "reply": [
-            "Every ordinary day counts.",
-            "Regular gratitude helps couples stay connected.",
-            "Tiny thanks pile up into something big."
+            "Those are insects. The answer is birds."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Algoe et al.: expressing gratitude predicts relationship maintenance and connection.",
+      "factBasis": "鸟类起源于兽脚类恐龙。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V08",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias admires a spiky agave plant on your windowsill.",
+      "scene": "Mr Tortoise traces a spiral on an old shell.",
       "lines": [
-        "About waiting for something big. No rush."
+        "My wife drew this shape in her first letter."
       ],
-      "question": "Why is the agave sometimes called a 'century plant'?",
+      "question": "Which shape winds around a center while moving farther out?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It grows exactly 100 leaves",
+          "label": "A circle",
           "reply": [
-            "Clever guess. Not it.",
-            "It can take decades to bloom, then flowers once.",
-            "Not quite a century, but a very long wait."
+            "A circle keeps its distance. A spiral winds outward."
           ]
         },
         {
           "id": "B",
-          "label": "It lives for exactly 100 years",
+          "label": "A triangle",
           "reply": [
-            "Close in spirit. Not exactly.",
-            "It blooms once after many years, then usually dies.",
-            "One big moment. Worth the wait."
+            "Three corners there. Here we have a spiral."
           ]
         },
         {
           "id": "C",
-          "label": "It takes decades to bloom, then blooms once",
+          "label": "A spiral",
           "reply": [
-            "Correct. Beautiful.",
-            "It grows for decades, then sends up one giant flower stalk.",
-            "Patient, then spectacular. My ideal life plan."
+            "Yes. You can follow it a long way."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Agave americana ('century plant') blooms once after 10–30+ years.",
+      "factBasis": "螺线绕中心旋转且半径变化。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V09",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias slowly chews a slice of watermelon. Juice drips. He is unbothered.",
+      "scene": "Mr Tortoise unties a bundle of letters.",
       "lines": [
-        "Very refreshing. Mostly water. Like me after a bath. No rush."
+        "I wrote one every month for three years. I took my time."
       ],
-      "question": "About how much of a watermelon is water?",
+      "question": "How many letters did I write?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "About 10%",
+          "label": "24",
           "reply": [
-            "Oh, much juicier than that.",
-            "Watermelon is about 92% water.",
-            "It's practically a drink you can chew."
+            "That’s two years. Three makes thirty-six."
           ]
         },
         {
           "id": "B",
-          "label": "About 92%",
+          "label": "36",
           "reply": [
-            "Correct. Almost all water.",
-            "That's why it's so refreshing on hot days.",
-            "Best eaten slowly, in the shade, with someone you love."
+            "Thirty-six. She kept the envelopes too."
           ]
         },
         {
           "id": "C",
-          "label": "About 50%",
+          "label": "30",
           "reply": [
-            "More. Much more.",
-            "It's roughly 92% water.",
-            "Nature's slow-sipping snack."
+            "Twelve each year. Thirty-six all told."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Watermelon is ~92% water.",
+      "factBasis": "12 × 3 ＝ 36 封。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V10",
       "friendId": "adventure_friend_tb",
       "type": "Trivia",
-      "scene": "Tobias watches a chicken peck around the yard with deep respect.",
+      "scene": "Mr Tortoise turns a calendar toward you.",
       "lines": [
-        "That's a dinosaur. A small one. I knew it all along. Slowly."
+        "My wife and I deliver our letters every Thursday."
       ],
-      "question": "Which living animals are actually dinosaurs?",
+      "question": "Three days after Thursday, what day is it?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Crocodiles",
+          "label": "Saturday",
           "reply": [
-            "Close cousins. Not dinosaurs themselves.",
-            "The real living dinosaurs are birds.",
-            "They evolved from small, feathered dinosaurs long ago."
+            "One more sunrise. Sunday."
           ]
         },
         {
           "id": "B",
-          "label": "Birds",
+          "label": "Sunday",
           "reply": [
-            "Correct. Birds are dinosaurs.",
-            "They descend from small feathered dinosaurs.",
-            "So that chicken is a distant cousin of T. rex. Treat it with respect."
+            "Sunday. A fine day to start a draft."
           ]
         },
         {
           "id": "C",
-          "label": "Tortoises",
+          "label": "Monday",
           "reply": [
-            "Oh, flattering. But no.",
-            "Birds are the living dinosaurs.",
-            "I'm old. Not that old."
+            "Friday, Saturday, Sunday. There we are."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Birds are living theropod dinosaurs.",
+      "factBasis": "从周四往后数三天为周日。",
       "coupleReplies": {}
     },
     {
       "id": "TB-V11",
       "friendId": "adventure_friend_tb",
       "type": "Preference",
-      "scene": "Tobias takes a very slow sip of tea.",
+      "scene": "Mr Tortoise places an old envelope beside a fossil.",
       "lines": [
-        "I chased Marlow for three years. Slowly. Very slowly."
+        "I took three years to ask my wife out. The fossil took longer."
       ],
-      "question": "Your love story pace: slow burn, or whirlwind?",
+      "question": "What feels like a lovely beginning?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Slow burn",
+          "label": "A slow friendship",
           "reply": [
-            "Slow burn. Oh, the best kind.",
-            "Warm, steady, built to last."
+            "Plenty of time for roots."
           ]
         },
         {
           "id": "B",
-          "label": "Whirlwind",
+          "label": "An instant spark",
           "reply": [
-            "Whirlwind. Oh, my. Exciting.",
-            "Hold on to your hat."
+            "Lightning has its charms."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Slow burn for both of you. No rush, indeed.",
-          "So you and {partner} took your time. And look at you now.",
-          "Savor it. Every step."
+          "You’ve both settled on “A slow friendship.”",
+          "You both enjoy a long first chapter."
         ],
         "A:B": [
-          "Whirlwind for you. {partner} says slow burn.",
-          "You were already in love. They were still saying 'let's see.'",
-          "Patience paid off. For both of you."
+          "{partner} chose “A slow friendship”, and you chose “An instant spark.”",
+          "A spark can last through a very long friendship."
         ],
         "B:A": [
-          "Slow burn for you. {partner} says whirlwind.",
-          "They were spinning. You were... considering.",
-          "Funny how both of you ended up in the same place."
+          "{partner} chose “An instant spark”, and you chose “A slow friendship.”",
+          "A spark can last through a very long friendship."
         ],
         "B:B": [
-          "Whirlwind for both of you. Oh, my.",
-          "I can just picture it: {partner} and you said 'I love you' in week two.",
-          "Dizzying. Wonderful. Hold hands so you don't fall."
+          "You’ve both settled on “An instant spark.”",
+          "Two sparks. How bright that must have been."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "TB-V12",
       "friendId": "adventure_friend_tb",
       "type": "Preference",
-      "scene": "Tobias gazes out the window at a lazy sunrise.",
+      "scene": "Mr Tortoise passes you a postcard.",
       "lines": [
-        "Mornings are my favorite. They come every day. No rush."
+        "We write each other Thursday letters. The postbox is the kitchen table."
       ],
-      "question": "Sunday morning: sleep in, or an early walk?",
+      "question": "Which would you rather receive?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Sleep in",
+          "label": "A letter by hand",
           "reply": [
-            "Sleep in. Wise.",
-            "Sleep is a skill. You're a master."
+            "Ink remembers the pauses."
           ]
         },
         {
           "id": "B",
-          "label": "Early walk",
+          "label": "A recorded message",
           "reply": [
-            "Early walk. Oh, energy.",
-            "Dew on the grass. Birds saying hello."
+            "A voice is a keepsake too."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Sleep in, both of you. Perfect.",
-          "Honestly, you and {partner} wake up when you wake up. No alarms.",
-          "Pancakes at noon. My kind of Sunday."
+          "You’ve both settled on “A letter by hand.”",
+          "Two pens at the table this Thursday."
         ],
         "A:B": [
-          "You walk early. {partner} sleeps in.",
-          "Bring them coffee when you get back. Gently wake them.",
-          "A sunrise for you. A warm cup for them."
+          "You chose “A recorded message.” {partner} went with “A letter by hand.”",
+          "A letter read aloud would be a fine keepsake."
         ],
         "B:A": [
-          "You sleep in. {partner} walks early.",
-          "They'll be back with croissants before you open your eyes.",
-          "That's a wonderful arrangement, really."
+          "You chose “A letter by hand.” {partner} went with “A recorded message.”",
+          "A letter read aloud would be a fine keepsake."
         ],
         "B:B": [
-          "Early walks, both of you. Wonderful.",
-          "Something tells me {partner} and you greet the sunrise together.",
-          "Bring warm drinks. Walk slowly. Very slowly."
+          "You and {partner} both picked “A recorded message.”",
+          "You can both hear the smile again."
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "TB-V13",
       "friendId": "adventure_friend_tb",
       "type": "Preference",
-      "scene": "Tobias opens a dusty box full of keepsakes, one item at a time.",
+      "scene": "Mr Tortoise unpacks a little museum box.",
       "lines": [
-        "I keep everything. Marlow's first note. A leaf from our first walk."
+        "There’s room here for one memory of a lovely trip."
       ],
-      "question": "Favorite keepsake: old photos, old letters, or a playlist of 'our songs'?",
+      "question": "Which would you save?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Old photos",
+          "label": "A photograph",
           "reply": [
-            "Old photos. Time in a frame.",
-            "Faces and moments, kept still."
+            "An instant, carefully kept."
           ]
         },
         {
           "id": "B",
-          "label": "Old letters",
+          "label": "A ticket stub",
           "reply": [
-            "Old letters. Ink and heart.",
-            "Words that waited to be reread."
+            "Date and place. Excellent evidence."
           ]
         },
         {
           "id": "C",
-          "label": "A playlist of 'our songs'",
+          "label": "A song",
           "reply": [
-            "A playlist. Melodies remember.",
-            "One song, one memory."
+            "Close your eyes and you’re there."
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Photos for both of you. Lovely.",
-          "Make an album with {partner}. One page a year.",
-          "Fill it slowly. No rush."
+          "You and {partner} both picked “A photograph.”",
+          "Two views of one day."
         ],
         "A:B": [
-          "Letters for you. {partner} loves photos.",
-          "Tuck one small photo inside every letter you write them.",
-          "A keepsake inside a keepsake. Very efficient sentiment."
+          "{partner} chose “A photograph”, and you chose “A ticket stub.”",
+          "Slip the ticket behind the photograph."
         ],
         "A:C": [
-          "Playlist for you. {partner} loves photos.",
-          "Put on your songs and flip through the albums together.",
-          "A soundtrack for every memory. Take your time. Every page."
+          "{partner} chose “A photograph”, and you chose “A song.”",
+          "Play the song while you turn the pages."
         ],
         "B:A": [
-          "Photos for you. {partner} treasures letters.",
-          "Write a little caption on the back of each photo. Now it's both.",
-          "Marlow does this. Her captions are funnier than the photos."
+          "{partner} chose “A ticket stub”, and you chose “A photograph.”",
+          "Slip the ticket behind the photograph."
         ],
         "B:B": [
-          "Letters for both of you. Beautiful.",
-          "You and {partner} probably have a ribbon-tied stack somewhere.",
-          "Write a new one. Add it to the pile."
+          "You’ve both settled on “A ticket stub.”",
+          "A pair of tickets belongs together."
         ],
         "B:C": [
-          "Playlist for you. {partner} keeps the letters.",
-          "Read their letters out loud while your songs play softly.",
-          "That's a perfect evening. Slow. Warm. No rush at all."
+          "{partner} chose “A ticket stub”, and you chose “A song.”",
+          "A concert ticket can keep a song company."
         ],
         "C:A": [
-          "Photos for you. {partner} keeps the playlist.",
-          "Make a slideshow and set it to 'your songs.'",
-          "Watch it on a rainy evening. Bring tissues. Several."
+          "{partner} chose “A song”, and you chose “A photograph.”",
+          "Play the song while you turn the pages."
         ],
         "C:B": [
-          "Letters for you. {partner} loves a playlist.",
-          "Handwrite the one lyric that always reminds you of them.",
-          "They'll hear that song differently forever. That's the plan."
+          "{partner} chose “A song”, and you chose “A ticket stub.”",
+          "A concert ticket can keep a song company."
         ],
         "C:C": [
-          "Playlists for both of you. Musical hearts.",
-          "So {partner} and you probably have a song for every season.",
-          "Play it on a long drive. Hold hands."
+          "You’ve both settled on “A song.”",
+          "I wonder if you’re humming the same tune."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "TB-V14",
       "friendId": "adventure_friend_tb",
       "type": "Preference",
-      "scene": "Tobias turns a small wrapped gift over and over, slowly.",
+      "scene": "Mr Tortoise studies a fading path on a map.",
       "lines": [
-        "Gifts. I take weeks to choose them. Marlow says it's worth it. No rush."
+        "My wife and I walk this path every spring. We take longer now."
       ],
-      "question": "Gifts: something useful, or something sentimental?",
+      "question": "Which tradition appeals to you?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Something useful",
+          "label": "Return to one place",
           "reply": [
-            "Useful. Practical love.",
-            "A gift you'll use every day."
+            "You notice the smallest changes."
           ]
         },
         {
           "id": "B",
-          "label": "Something sentimental",
+          "label": "Find a new place each year",
           "reply": [
-            "Sentimental. Oh, tender.",
-            "A gift you'll keep forever."
+            "A growing atlas."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Useful gifts for both of you. Practical hearts.",
-          "{partner} gives you a good umbrella. You give them warm socks.",
-          "Love you can use."
+          "You’ve both settled on “Return to one place.”",
+          "The path will get to know you both."
         ],
         "A:B": [
-          "Sentimental for you. {partner} likes useful.",
-          "Engrave something they'll use every single day.",
-          "A mug with your words on it. They'll think of you every sip."
+          "{partner} chose “Return to one place”, and you chose “Find a new place each year.”",
+          "Start at the familiar gate and try a new turn."
         ],
         "B:A": [
-          "Useful for you. {partner} loves sentimental.",
-          "Give them something practical and tuck a handwritten note inside.",
-          "An umbrella that says 'I'll keep you dry.' Practical poetry."
+          "{partner} chose “Find a new place each year”, and you chose “Return to one place.”",
+          "Start at the familiar gate and try a new turn."
         ],
         "B:B": [
-          "Sentimental gifts for both of you.",
-          "I can just picture it: you and {partner} have a drawer full of meaningful little things.",
-          "Keep every one. Even the tiny ones."
+          "You’ve both settled on “Find a new place each year.”",
+          "Two explorers with a calendar full of firsts."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "TB-V15",
       "friendId": "adventure_friend_tb",
       "type": "Preference",
-      "scene": "Tobias pours two cups of tea and sets one across from him.",
+      "scene": "Mr Tortoise sets down an hourglass.",
       "lines": [
-        "Small rituals are big things. No rush."
+        "I use this to time the tea. Conversation takes as long as it takes."
       ],
-      "question": "A ritual you'd keep forever: morning coffee together, or an evening walk?",
+      "question": "How would you spend an unhurried afternoon?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Morning coffee together",
+          "label": "Tea and conversation",
           "reply": [
-            "Morning coffee. Lovely start.",
-            "Two cups. One conversation."
+            "I’ll warm the pot."
           ]
         },
         {
           "id": "B",
-          "label": "An evening walk",
+          "label": "A long walk",
           "reply": [
-            "Evening walk. Lovely end.",
-            "Streetlights, quiet talks, slow steps."
+            "My favorite speed."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Morning coffee for both of you.",
-          "Every day starts with {partner} across the table.",
-          "Forty years from now, same cups. Same love."
+          "You’ve both settled on “Tea and conversation.”",
+          "A pot for two. No closing bell."
         ],
         "A:B": [
-          "Evening walk for you. {partner} wants morning coffee.",
-          "Start with coffee. End with a walk.",
-          "A whole day held between two little rituals."
+          "{partner} chose “Tea and conversation”, and you chose “A long walk.”",
+          "A walk to a tea shop is a fine compromise."
         ],
         "B:A": [
-          "Morning coffee for you. {partner} wants evening walks.",
-          "Coffee at dawn. Walk at dusk. Bookends of the day.",
-          "Two rituals. Twice the love."
+          "{partner} chose “A long walk”, and you chose “Tea and conversation.”",
+          "A walk to a tea shop is a fine compromise."
         ],
         "B:B": [
-          "Evening walks for both of you.",
-          "Honestly, {partner} and you will know every tree in the neighborhood.",
-          "Slow steps. Long talks. Perfect."
+          "You and {partner} both picked “A long walk.”",
+          "Two sets of footprints with nowhere to hurry."
         ]
       }
     },
@@ -769,35 +673,32 @@
       "id": "TB-V16",
       "friendId": "adventure_friend_tb",
       "type": "Guess",
-      "scene": "Tobias ponders slowly, tapping two claws together.",
+      "scene": "Mr Tortoise turns a worn envelope over.",
       "lines": [
-        "I took three years to ask Marlow out. I'm still deciding if that was too fast."
+        "My wife knew I liked her before I worked it out myself."
       ],
-      "question": "How does your partner make big decisions?",
-      "selfQuestion": "How do you make big decisions?",
+      "question": "What would your partner remember most about your early days?",
+      "selfQuestion": "What would you remember most about your early days?",
       "choices": [
         {
           "id": "A",
-          "label": "Quickly, on instinct",
+          "label": "The first conversation",
           "reply": [
-            "Quickly, on instinct. Remarkable.",
-            "I once took a week to pick a lettuce."
+            "Words can stay a long while."
           ]
         },
         {
           "id": "B",
-          "label": "Takes a week",
+          "label": "The first outing",
           "reply": [
-            "Takes a week. A kindred spirit.",
-            "Time is the best advisor. And it's free."
+            "I remember the weather."
           ]
         },
         {
           "id": "C",
-          "label": "Asks everyone they know",
+          "label": "The first inside joke",
           "reply": [
-            "Asks everyone. Very democratic.",
-            "The group chat votes. The heart decides."
+            "Some jokes improve with age."
           ]
         }
       ],
@@ -807,49 +708,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Quick on instinct, and {partner} knew it.",
-          "They know you decide before they've finished asking the question.",
-          "I find that thrilling. From a safe distance."
+          "“The first conversation” was exactly what {partner} guessed!",
+          "Some words have a very long life."
         ],
         "A:B": [
-          "You take a week. {partner} guessed instant instinct.",
-          "They're tapping their foot on day two. You're on day two of seven.",
-          "Tell them 'no rush' in advance. It's my favorite phrase."
+          "You chose “The first outing.” {partner} guessed “The first conversation.”",
+          "A first outing gives a conversation a setting."
         ],
         "A:C": [
-          "You ask everyone. {partner} thought you'd just go with your gut.",
-          "They don't know about the five friends you texted.",
-          "Add them to the poll. First. Before your aunt."
+          "{partner} expected “The first conversation.” Your answer was “The first inside joke.”",
+          "An old joke can bring back a whole conversation."
         ],
         "B:A": [
-          "You decide fast. {partner} guessed you'd take a week.",
-          "They're patiently waiting while you've already bought the thing.",
-          "Tell them gently. They were preparing to be patient."
+          "You chose “The first conversation.” {partner} guessed “The first outing.”",
+          "A first outing gives a conversation a setting."
         ],
         "B:B": [
-          "A full week, and {partner} knew it.",
-          "They've learned to ask on Monday and expect an answer next Monday.",
-          "That's not slowness. That's craftsmanship."
+          "{partner} remembered well. “The first outing” is right.",
+          "A whole day can live in one place."
         ],
         "B:C": [
-          "You ask everyone. {partner} thought you'd quietly mull it over.",
-          "They imagine you thinking alone. You're in four group chats.",
-          "Next time, ask them first. Their vote should count double."
+          "{partner} expected “The first outing.” Your answer was “The first inside joke.”",
+          "A funny moment can put a place on your map."
         ],
         "C:A": [
-          "You decide fast. {partner} guessed you'd poll everyone.",
-          "They're expecting a group chat survey. You just... chose.",
-          "Bold. Very un-tortoise. I respect it from afar."
+          "{partner} expected “The first inside joke.” Your answer was “The first conversation.”",
+          "An old joke can bring back a whole conversation."
         ],
         "C:B": [
-          "You take a week. {partner} guessed you'd ask everyone.",
-          "They think you're consulting friends. You're consulting the ceiling.",
-          "Quiet thinking is still thinking. Marlow taught me to say it out loud."
+          "{partner} expected “The first inside joke.” Your answer was “The first outing.”",
+          "A funny moment can put a place on your map."
         ],
         "C:C": [
-          "Polling everyone, and {partner} knew it.",
-          "They know your group chat has opinions on your couch, your haircut, and them.",
-          "Wise. Many voices. Just make sure theirs counts double."
+          "{partner} remembered well. “The first inside joke” is right.",
+          "A joke makes a fine little time capsule."
         ]
       }
     },
@@ -857,27 +749,25 @@
       "id": "TB-V17",
       "friendId": "adventure_friend_tb",
       "type": "Guess",
-      "scene": "Tobias settles into an imaginary line, perfectly content. He could stay here for years.",
+      "scene": "Mr Tortoise opens a map of the fossil hall.",
       "lines": [
-        "Waiting is an art form. I'm a master. Ask anyone. Slowly."
+        "I know where my wife will stop. The little shell near the exit."
       ],
-      "question": "While waiting in a long line, what does your partner do?",
-      "selfQuestion": "While waiting in a long line, what do you do?",
+      "question": "What would your partner do at a museum?",
+      "selfQuestion": "What would you do at a museum?",
       "choices": [
         {
           "id": "A",
-          "label": "Chats with strangers",
+          "label": "Read every label",
           "reply": [
-            "Chats with strangers. A friend-maker.",
-            "By the front of the line, they're invited to a wedding."
+            "I wrote a few long ones."
           ]
         },
         {
           "id": "B",
-          "label": "People-watches quietly",
+          "label": "Head for one favorite",
           "reply": [
-            "People-watches quietly. A fine pastime.",
-            "Every line is a small theater."
+            "I like a purposeful visit."
           ]
         }
       ],
@@ -887,24 +777,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Chatting with strangers, and {partner} knew it.",
-          "They know you'll know the life story of the person ahead by the time you order.",
-          "Charming. Exhausting to watch. But charming."
+          "{partner} remembered well. “Read every label” is right.",
+          "I’ll ask the museum to stay open."
         ],
         "A:B": [
-          "You people-watch. {partner} expected you to chat everyone up.",
-          "They're waiting for small talk. You're silently narrating a documentary.",
-          "Whisper your theories to them. Best line date ever."
+          "{partner} expected “Read every label.” Your answer was “Head for one favorite.”",
+          "Meet at the favorite exhibit after a little browsing."
         ],
         "B:A": [
-          "You chat. {partner} expected you to quietly people-watch.",
-          "Plot twist: you're the social one. They've misjudged you for years.",
-          "Introduce them to your new line friends. All of them."
+          "{partner} expected “Head for one favorite.” Your answer was “Read every label.”",
+          "Meet at the favorite exhibit after a little browsing."
         ],
         "B:B": [
-          "People-watching, and {partner} knew it.",
-          "They know you're inventing quiet backstories for everyone in line.",
-          "'He's a retired pirate.' Yes. Same hobby. Welcome."
+          "{partner} remembered well. “Head for one favorite” is right.",
+          "A favorite exhibit is an old friend."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "TB-V18",
       "friendId": "adventure_friend_tb",
       "type": "Guess",
-      "scene": "Tobias lights a small candle. It takes him a while. He's proud when it works.",
+      "scene": "Mr Tortoise runs a claw along a fossil track.",
       "lines": [
-        "Romance lives in the small things. Most things do."
+        "Some journeys leave very neat clues."
       ],
-      "question": "What would your partner call the most romantic gesture?",
-      "selfQuestion": "What would you call the most romantic gesture?",
+      "question": "How would your partner make a big decision?",
+      "selfQuestion": "How would you make a big decision?",
       "choices": [
         {
           "id": "A",
-          "label": "A handwritten note",
+          "label": "Take time to compare",
           "reply": [
-            "A handwritten note. Ink and heart.",
-            "Something they can keep in a drawer forever."
+            "I sometimes make a little chart."
           ]
         },
         {
           "id": "B",
-          "label": "Remembering a tiny detail",
+          "label": "Follow a gut feeling",
           "reply": [
-            "Remembering a tiny detail. Oh, yes.",
-            "How they take their tea. Which side they sleep on."
+            "Instinct has a long history."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "A handwritten note, and {partner} knew it.",
-          "They know paper and ink mean everything to you.",
-          "Write them one tonight. Slowly. Mean every word."
+          "{partner} remembered well. “Take time to compare” is right.",
+          "I’d give that choice a little table of its own."
         ],
         "A:B": [
-          "Details move you. {partner} guessed a handwritten note.",
-          "They're writing paragraphs. You just want them to remember your favorite mug.",
-          "Tell them one detail you love that they remember. They'll glow."
+          "{partner} expected “Take time to compare.” Your answer was “Follow a gut feeling.”",
+          "A first feeling can wait through a careful look."
         ],
         "B:A": [
-          "A note moves you. {partner} guessed tiny details.",
-          "They've been memorizing your coffee order. You've wanted a letter.",
-          "Ask for one. Or write them a note about the details. Combo."
+          "{partner} expected “Follow a gut feeling.” Your answer was “Take time to compare.”",
+          "A first feeling can wait through a careful look."
         ],
         "B:B": [
-          "Tiny details, and {partner} knew it.",
-          "They know you melt when they remember the little things.",
-          "Marlow remembers I like my lettuce slightly wilted. I nearly proposed."
+          "“Follow a gut feeling” was exactly what {partner} guessed!",
+          "Sometimes you know before the list is finished."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "TB-V19",
       "friendId": "adventure_friend_tb",
       "type": "Guess",
-      "scene": "Tobias chuckles softly, remembering something from long ago. Possibly last week.",
+      "scene": "Mr Tortoise pulls two chairs closer.",
       "lines": [
-        "It took me a long time to realize I liked Marlow. About a year. Then two more to say it."
+        "We waited an hour for a train once. An excellent hour."
       ],
-      "question": "How long did it take your partner to realize they liked you?",
-      "selfQuestion": "How long did it take you to realize you liked your partner?",
+      "question": "What would your partner do during a long wait?",
+      "selfQuestion": "What would you do during a long wait?",
       "choices": [
         {
           "id": "A",
-          "label": "Right away",
+          "label": "Make up stories",
           "reply": [
-            "Right away. Oh, how lovely.",
-            "One look and they were done for."
+            "I once invented a whole village."
           ]
         },
         {
           "id": "B",
-          "label": "Embarrassingly long",
+          "label": "Enjoy the silence",
           "reply": [
-            "Embarrassingly long. Oh, my people.",
-            "The heart knew. The brain needed a memo."
+            "A rare little gift."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Right away, and {partner} knew it.",
-          "They knew you were smitten from the very first hello.",
-          "Lovely. Simple. Some hearts just know. Mine needed a calendar."
+          "“Make up stories” was exactly what {partner} guessed!",
+          "We’ve time for the whole story."
         ],
         "A:B": [
-          "It took you ages. {partner} thought it was instant.",
-          "They thought you fell immediately. You were still... processing.",
-          "No rush. You got there. That's what matters."
+          "{partner} expected “Make up stories.” Your answer was “Enjoy the silence.”",
+          "A quiet interval leaves space for a good ending."
         ],
         "B:A": [
-          "You knew right away. {partner} thought it took you ages.",
-          "They think they had to win you over. You were already won.",
-          "Tell them. They'll smile for a week. Maybe two."
+          "{partner} expected “Enjoy the silence.” Your answer was “Make up stories.”",
+          "A quiet interval leaves space for a good ending."
         ],
         "B:B": [
-          "Embarrassingly long, and {partner} knew it.",
-          "They watched you slowly figure it out. Patiently. Possibly with popcorn.",
-          "Worth the wait. Slow-cooked love tastes best."
+          "{partner} remembered well. “Enjoy the silence” is right.",
+          "An hour can be lovely without a word."
         ]
       }
     },
@@ -1022,27 +896,25 @@
       "id": "TB-V20",
       "friendId": "adventure_friend_tb",
       "type": "Guess",
-      "scene": "Tobias watches the sun rise through your curtains. He has been watching since 4 a.m.",
+      "scene": "Mr Tortoise unfolds a drawing of a tiny shell.",
       "lines": [
-        "Mornings. My favorite. They come every day, and I'm grateful every time."
+        "My wife found the original on our third walk. I still have it."
       ],
-      "question": "How does your partner start a slow morning?",
-      "selfQuestion": "How do you start a slow morning?",
+      "question": "Which anniversary gift would your partner treasure most?",
+      "selfQuestion": "Which anniversary gift would you treasure most?",
       "choices": [
         {
           "id": "A",
-          "label": "Up with the sun",
+          "label": "Something useful",
           "reply": [
-            "Up with the sun. A fellow early riser.",
-            "Birds and them, the first ones awake."
+            "I still use her pencil case."
           ]
         },
         {
           "id": "B",
-          "label": "Snoozes five times",
+          "label": "Something with a story",
           "reply": [
-            "Snoozes five times. Very human.",
-            "Five more minutes, times five."
+            "I can tell you about this shell."
           ]
         }
       ],
@@ -1052,24 +924,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Up with the sun, and {partner} knew it.",
-          "They know you're greeting the day while they're still dreaming.",
-          "Make them tea. Leave it by the bed. Quietly."
+          "{partner} remembered well. “Something useful” is right.",
+          "There’s affection in daily use."
         ],
         "A:B": [
-          "You snooze. {partner} guessed you'd be up with the sun.",
-          "They imagined a sunrise person. They got a pillow person.",
-          "Snooze one less time this week. A small gift for them."
+          "You chose “Something with a story.” {partner} guessed “Something useful.”",
+          "An everyday object from a special place can do both."
         ],
         "B:A": [
-          "Up with the sun for you. {partner} guessed snoozing.",
-          "They think you're asleep. You've been up for hours, watering plants.",
-          "Bring them breakfast. Prove it."
+          "You chose “Something useful.” {partner} guessed “Something with a story.”",
+          "An everyday object from a special place can do both."
         ],
         "B:B": [
-          "Five snoozes, and {partner} knew it.",
-          "They know the alarm is more of a suggestion to you.",
-          "Sleep is precious. Snooze with dignity. No rush."
+          "{partner} remembered well. “Something with a story” is right.",
+          "I’d love to hear the story someday."
         ]
       }
     }

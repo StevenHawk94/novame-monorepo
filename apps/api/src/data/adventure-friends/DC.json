@@ -20,7 +20,7 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "Mrs Badger drapes a checkered jacket over a spare chair.",
+      "scene": "Mrs Badger pulls out a chair. Steam curls up from her mug.",
       "lines": [
         "Come in, honey. I’m Mrs Badger. I run the café.",
         "I’ve got a talking end of the counter and a quiet end. Where shall I put you?"
@@ -535,7 +535,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "My new apron has so many pockets I lost a teaspoon for an entire shift."
+        "I lost a teaspoon in the tip jar for an entire shift."
       ],
       "question": "What would you say?",
       "choices": [
@@ -543,12 +543,12 @@
           "id": "a",
           "label": "Any other treasures?",
           "reaction": [
-            "Three tips, a button, and a very warm mint."
+            "Three coins, a button, and a very sticky mint."
           ]
         },
         {
           "id": "b",
-          "label": "Try a little dance.",
+          "label": "Give the jar a shake.",
           "reaction": [
             "There it goes! You’ve invented cutlery percussion."
           ]

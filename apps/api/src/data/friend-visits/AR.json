@@ -1,495 +1,432 @@
 {
   "code": "AR",
-  "name": "Arlo",
+  "name": "Mr Aardvark",
   "friendId": "adventure_friend_ar",
   "waitingLines": [
-    "Small thing, but I’d really like to say hi to {partner} before I go. Cracker?",
-    "Small thing, but I saved {partner} the best cracker. I’m guarding it till they’re back."
+    "I’ll keep an eye on this caterpillar till {partner} arrives. Just one eye. It’s very slow.",
+    "I saved a page for {partner}. And a cracker to keep the page flat."
   ],
   "questions": [
     {
       "id": "AR-V01",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo shuffles in, sniffing your floorboards like they owe him money.",
+      "scene": "Mr Aardvark opens his field guide upside down.",
       "lines": [
-        "Small thing, but I brought a quiz. And crackers. Mostly crackers. Okay, question!"
+        "Small thing, but my butterfly’s wearing a little sleeping bag."
       ],
-      "question": "What does the name 'aardvark' mean?",
+      "question": "What’s the pupal stage of a butterfly called?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Ant vacuum",
+          "label": "Larva",
           "reply": [
-            "Honestly accurate. Not the answer though.",
-            "It means 'earth pig,' from Afrikaans.",
-            "We're not pigs. We're just enthusiastic about dirt."
+            "That’s the caterpillar. Next comes the chrysalis."
           ]
         },
         {
           "id": "B",
-          "label": "Earth pig",
+          "label": "Chrysalis",
           "reply": [
-            "Yes! Earth pig. Pia calls me that when I hog the blanket.",
-            "It comes from Afrikaans: 'aarde' means earth, 'vark' means pig.",
-            "Not a pig, by the way. Just digs like one. Eats like one too."
+            "Exactly. I’ll give it a quiet page."
           ]
         },
         {
           "id": "C",
-          "label": "Snout king",
+          "label": "Egg",
           "reply": [
-            "I'll take it as a compliment! But no.",
-            "It means 'earth pig' in Afrikaans.",
-            "Pia says snout king is my royal title now. No take-backs."
+            "Earlier still! The pupa’s a chrysalis."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "'Aardvark' = 'earth pig' (Afrikaans).",
+      "factBasis": "蛹是蝴蝶从幼虫发育为成虫前的阶段。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V02",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo holds up a red coffee cherry from a plant, squinting.",
+      "scene": "Mr Aardvark draws a ladybug the size of a plate.",
       "lines": [
-        "Small thing, but this is where coffee comes from. I didn't know."
+        "My partner says I’ve given it two legs too many."
       ],
-      "question": "What are coffee beans, actually?",
+      "question": "How many legs does an adult ladybug have?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "The seeds inside a cherry-like fruit",
+          "label": "Six",
           "reply": [
-            "Yes! Coffee beans are seeds!",
-            "They grow inside red 'coffee cherries,' usually two per fruit.",
-            "Pia's morning mood depends on a fruit seed. Respect the seed."
+            "Six! Hand me the eraser."
           ]
         },
         {
           "id": "B",
-          "label": "Beans from a bean plant, like green beans",
+          "label": "Eight",
           "reply": [
-            "Nope! Not related to green beans!",
-            "They're seeds inside a red, cherry-like fruit.",
-            "The fruit is edible too. Sweet, even."
+            "That would suit a spider. Six for our beetle."
           ]
         },
         {
           "id": "C",
-          "label": "Tree roots",
+          "label": "Four",
           "reply": [
-            "Ha! No!",
-            "Coffee beans are seeds inside a red coffee cherry.",
-            "Pia would be very upset if coffee were roots."
+            "Two more. Six tiny shoes in all."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Coffee beans are seeds of the coffee cherry (Coffea fruit).",
+      "factBasis": "瓢虫是昆虫，成虫有三对足。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V03",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo picks up a building block from your shelf and studies it.",
+      "scene": "Mr Aardvark passes you a drawing of a leaf.",
       "lines": [
-        "This one is weird. Very weird."
+        "I drew it at twice its size. Had to start a second page."
       ],
-      "question": "Which animal makes cube-shaped poop?",
+      "question": "The drawing is 12 cm long. How long was the leaf?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Penguin",
+          "label": "24 cm",
           "reply": [
-            "Penguins are elegant! No cubes!",
-            "It's the wombat. Their poop comes out cube-shaped.",
-            "Their intestines have stretchy and stiff sections that form the corners."
+            "I enlarged it. Half of twelve is six."
           ]
         },
         {
           "id": "B",
-          "label": "Giraffe",
+          "label": "10 cm",
           "reply": [
-            "Ha! Imagine dropping that from that height.",
-            "It's the wombat! Cubes!",
-            "They use the cubes to mark territory, and cubes don't roll away. Genius."
+            "Divide twelve by two. Six centimeters."
           ]
         },
         {
           "id": "C",
-          "label": "Wombat",
+          "label": "6 cm",
           "reply": [
-            "YES. Wombat cubes! Nature's dice!",
-            "Their intestines shape it into cubes as it dries.",
-            "They stack them to mark territory. Pia wants me to stop telling this at dinner."
+            "Right! Pocket size after all."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Wombats produce cube-shaped feces.",
+      "factBasis": "实际长度等于图上长度除以放大倍数，12 ÷ 2 ＝ 6。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V04",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo boops your nose with his paw, then looks at the paw.",
+      "scene": "Mr Aardvark squints at a speck on his notebook.",
       "lines": [
-        "Small thing, but dogs have a special ID system. Right there on their nose."
+        "It just waved. Or I’ve been out too long."
       ],
-      "question": "What's unique about a dog's nose print?",
+      "question": "Which tool makes small details look bigger?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It changes color with the weather",
+          "label": "A compass",
           "reply": [
-            "Ha! Mood nose! No!",
-            "Every dog's nose print has a unique pattern.",
-            "Like fingerprints, but cuter and wetter."
+            "That gives directions. Try the magnifying glass."
           ]
         },
         {
           "id": "B",
-          "label": "Its pattern is unique, like a fingerprint",
+          "label": "A magnifying glass",
           "reply": [
-            "Yes! Unique nose prints!",
-            "Each dog's nose has its own pattern of ridges and bumps.",
-            "Some places even use them for identification. Boop ID."
+            "Oh! A very polite mite."
           ]
         },
         {
           "id": "C",
-          "label": "All dogs have the same nose print",
+          "label": "A ruler",
           "reply": [
-            "Nope! Every dog's is different!",
-            "Nose prints are unique, like fingerprints.",
-            "Boop with confidence. Each boop is unique."
+            "Good for length. A magnifying glass lets us see its face."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Dog nose prints have unique ridge patterns, comparable to fingerprints.",
+      "factBasis": "放大镜帮助看清细节，指南针指方向，直尺量长度。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V05",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo puts his ear to the ground, eyes wide.",
+      "scene": "Mr Aardvark sniffs a tiny hole in the floor.",
       "lines": [
-        "Small thing, but this happens only every 13 or 17 years."
+        "I found supper once by following a smell under a log."
       ],
-      "question": "What do periodical cicadas do between their emergences?",
+      "question": "What do aardvarks scoop up with their sticky tongues?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Migrate south for the winter",
+          "label": "Grass seeds",
           "reply": [
-            "No flying south! They stay put. Underground.",
-            "Periodical cicadas spend 13 or 17 years underground feeding on root sap.",
-            "Then they all come up at once. Huge, loud party."
+            "Seeds would stick too. We’re after ants and termites."
           ]
         },
         {
           "id": "B",
-          "label": "Live underground, sipping tree roots, for 13 or 17 years",
+          "label": "Ants and termites",
           "reply": [
-            "Yes! Long underground lives!",
-            "They drink sap from tree roots, then emerge all at once.",
-            "Billions sometimes. It's like a surprise party that took 17 years to plan."
+            "You know the menu!"
           ]
         },
         {
           "id": "C",
-          "label": "Sleep in tree branches",
+          "label": "Pine needles",
           "reply": [
-            "Nope, they're underground the whole time!",
-            "13 or 17 years below ground, sipping root sap.",
-            "Then they all pop up at once and sing their hearts out."
+            "Ouch. I prefer ants and termites."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Periodical cicadas live underground 13 or 17 years feeding on xylem from roots.",
+      "factBasis": "土豚用长而黏的舌头取食蚂蚁和白蚁。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V06",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo sticks his tongue out, very far, then quickly pulls it back in. Embarrassed.",
+      "scene": "Mr Aardvark yawns at a picture of sunrise.",
       "lines": [
-        "Don't be weird about this."
+        "My workday’s ending just as yours begins."
       ],
-      "question": "About how long can an aardvark's tongue get?",
+      "question": "What does nocturnal mean?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "About 12 inches",
+          "label": "Active at night",
           "reply": [
-            "Yep! Basically a ruler!",
-            "Around 30 centimeters, long and sticky for scooping termites.",
-            "Pia once asked me to grab the remote with it. I did. We don't talk about it."
+            "Precisely. Moonlight is my office light."
           ]
         },
         {
           "id": "B",
-          "label": "About 2 inches",
+          "label": "Active at noon",
           "reply": [
-            "Ha! Cute. Way longer.",
-            "Aardvark tongues can reach around 12 inches.",
-            "Perfect for slurping termites. Terrible for kissing. Pia disagrees."
+            "That’s my bedtime. Nocturnal means active at night."
           ]
         },
         {
           "id": "C",
-          "label": "About 6 feet",
+          "label": "Active all day",
           "reply": [
-            "Okay, that's a garden hose, not a tongue!",
-            "It's around 12 inches. Still very long!",
-            "Long enough to slurp tens of thousands of termites in a night."
+            "I’d need a nap. It means active at night."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Aardvark tongues reach ~30 cm (about 12 in).",
+      "factBasis": "Nocturnal 指主要在夜间活动。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V07",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo eats bamboo-flavored crackers very slowly, one after another.",
+      "scene": "Mr Aardvark offers you a slightly damp field guide.",
       "lines": [
-        "Small thing, but pandas would beat me in a snack contest."
+        "A raindrop landed on the word “rain.” I took it personally."
       ],
-      "question": "About how many hours a day can giant pandas spend eating?",
+      "question": "When a puddle evaporates, what does its water become?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "About 1 hour",
+          "label": "Ice",
           "reply": [
-            "Way more! Way, way more!",
-            "Pandas can eat 10 to 16 hours a day.",
-            "Bamboo isn't very nutritious, so they eat constantly."
+            "That’s freezing. Evaporation makes water vapor."
           ]
         },
         {
           "id": "B",
-          "label": "They don't eat at all",
+          "label": "Sand",
           "reply": [
-            "A panda on a diet? Never!",
-            "They eat 10 to 16 hours a day.",
-            "Bamboo all day. The ultimate snack schedule."
+            "The sand stays behind. Water becomes vapor."
           ]
         },
         {
           "id": "C",
-          "label": "About 10 to 16 hours",
+          "label": "Water vapor",
           "reply": [
-            "Yes! Most of the day!",
-            "Bamboo has few nutrients, so pandas eat a LOT of it.",
-            "They're basically professional snackers. Goals."
+            "Right. My notes are drying as we speak."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Giant pandas spend roughly 10–16 hours a day feeding.",
+      "factBasis": "蒸发使液态水变成水蒸气。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V08",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo spots a photo of two prairie dogs touching faces on your wall.",
+      "scene": "Mr Aardvark holds up a blurry photograph.",
       "lines": [
-        "This is the cutest greeting ever."
+        "I stood perfectly still. The dragonfly had other plans."
       ],
-      "question": "How do prairie dogs greet family members?",
+      "question": "What does a camera’s shutter speed control?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They high-five",
+          "label": "Lens color",
           "reply": [
-            "Ha! Love it. Not it.",
-            "They touch teeth and noses, like a little kiss.",
-            "It helps them recognize their own family members."
+            "It sets exposure time. The blue was all dragonfly."
           ]
         },
         {
           "id": "B",
-          "label": "They ignore each other",
+          "label": "Photo dimensions",
           "reply": [
-            "Nope! Super social!",
-            "They greet with a 'kiss,' touching teeth.",
-            "Family recognition. Very wholesome."
+            "It controls exposure time. My blur came in every size."
           ]
         },
         {
           "id": "C",
-          "label": "They touch teeth, like a little kiss",
+          "label": "Exposure time",
           "reply": [
-            "Yes! A prairie dog kiss!",
-            "They press their mouths together to recognize family.",
-            "Pia and I tried. It was mostly nose. Still cute."
+            "Yes! A shorter exposure might catch those wings."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Prairie dogs greet relatives with 'greet kisses' (touching teeth).",
+      "factBasis": "快门速度控制曝光时间。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V09",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo fans himself with a paper plate.",
+      "scene": "Mr Aardvark counts crumbs on two napkins.",
       "lines": [
-        "Termites are smarter than my thermostat."
+        "My partner brought eighteen crackers. I packed three equal bags."
       ],
-      "question": "How do some termite mounds stay cool in hot weather?",
+      "question": "How many crackers went in each bag?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "The termites flap their wings constantly",
+          "label": "Nine",
           "reply": [
-            "Ha! Exhausting! No.",
-            "The mound's tunnels and chimneys move air around.",
-            "Natural ventilation. Engineers took notes."
+            "Nine would fill two bags. Six fills each of three."
           ]
         },
         {
           "id": "B",
-          "label": "Tunnels and chimneys move air through the mound",
+          "label": "Six",
           "reply": [
-            "Yes! Natural air conditioning!",
-            "Air flows through chimneys and tunnels, helping keep the nest comfortable.",
-            "Architects have even copied the idea for buildings. Termites: honored."
+            "Correct. I’m carrying the third bag for a friend. You."
           ]
         },
         {
           "id": "C",
-          "label": "They put ice in the middle",
+          "label": "Three",
           "reply": [
-            "Where would they get ice?!",
-            "The mound is built with air channels that help control temperature.",
-            "It's basically a breathing building."
+            "Three bags, six in each. Shall we open one?"
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Termite mounds use passive ventilation; inspired Eastgate Centre design.",
+      "factBasis": "18 ÷ 3 ＝ 6。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V10",
       "friendId": "adventure_friend_ar",
       "type": "Trivia",
-      "scene": "Arlo grabs your hand, then lets go, very shy.",
+      "scene": "Mr Aardvark turns a notebook toward you.",
       "lines": [
-        "Small thing, but this is the cutest fact ever."
+        "My partner drew our first picnic spot on the map. I added the ants."
       ],
-      "question": "What do sea otters sometimes do while they sleep?",
+      "question": "Which compass direction is opposite southwest?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Hold hands so they don't drift apart",
+          "label": "Northeast",
           "reply": [
-            "YES. I'm crying. They hold hands.",
-            "Sea otters often hold paws or wrap in kelp so they don't float away.",
-            "Pia and I tried it. Our burrow doesn't have currents. Still nice."
+            "Right. The ants and I are headed that way."
           ]
         },
         {
           "id": "B",
-          "label": "Sleep on the beach in a pile",
+          "label": "Northwest",
           "reply": [
-            "Nope! They sleep in the water.",
-            "They hold paws so they don't drift apart.",
-            "Sometimes they wrap themselves in kelp too. Ocean blankets."
+            "East as well as north. Northeast!"
           ]
         },
         {
           "id": "C",
-          "label": "Snore really loudly",
+          "label": "Southeast",
           "reply": [
-            "Maybe! But that's not the fact.",
-            "Sea otters hold hands so they don't drift apart.",
-            "Love that keeps you anchored. Literally."
+            "Reverse both parts. Northeast gets us home."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Sea otters sometimes hold paws or wrap in kelp while resting.",
+      "factBasis": "西南的反方向为东北。",
       "coupleReplies": {}
     },
     {
       "id": "AR-V11",
       "friendId": "adventure_friend_ar",
       "type": "Preference",
-      "scene": "Arlo eyes your toothbrush cup with deep suspicion.",
+      "scene": "Mr Aardvark opens his guide to domestic wildlife.",
       "lines": [
-        "This matters to me. A lot."
+        "My partner and I have identified three kinds of morning people."
       ],
-      "question": "Toothpaste: squeeze from the middle, from the end, or roll it up?",
+      "question": "Which one are you before breakfast?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "From the middle",
+          "label": "Silent observer",
           "reply": [
-            "A middle squeezer! No judgment.",
-            "Okay, a tiny bit of judgment. Pia does it too."
+            "I’ll just nod, then."
           ]
         },
         {
           "id": "B",
-          "label": "From the end",
+          "label": "Full of stories",
           "reply": [
-            "From the end. Neat and tidy, I respect it.",
-            "The tube is calm. The tube feels safe."
+            "At last! I have notes."
           ]
         },
         {
           "id": "C",
-          "label": "Roll it up",
+          "label": "On the hunt for food",
           "reply": [
-            "Rolled up?! You're an artist.",
-            "Pia would like to meet you. Professionally."
+            "I know a promising cupboard."
           ]
         }
       ],
@@ -499,49 +436,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "So you and {partner} are both middle squeezers! That's lovely.",
-          "No tube wars in your house. Just chaos, shared equally.",
-          "Honestly, that's what love is."
+          "You both went with “Silent observer.”",
+          "Two owls sharing a very quiet branch."
         ],
         "A:B": [
-          "Neat and tidy from the end. I respect it.",
-          "But {partner} might still squeeze from the middle. Don't fight, okay?",
-          "Think of their messy tube as a love note. A squished one."
+          "I’ve noted “Silent observer” for {partner} and “Full of stories” for you.",
+          "Every storyteller needs a listener still waking up."
         ],
         "A:C": [
-          "Rolled up, so fancy.",
-          "{partner} squeezes from the middle. An artist and a rebel!",
-          "Be gentle when you fix it every morning. It's love maintenance."
+          "You chose “On the hunt for food.” {partner} went with “Silent observer.”",
+          "A quiet hunt. The toast won’t hear you coming."
         ],
         "B:A": [
-          "A middle squeezer, no judgment.",
-          "But {partner} squeezes from the end. Tiny tube war ahead.",
-          "Buy two tubes. Trust me. It saved my relationship."
+          "I’ve noted “Full of stories” for {partner} and “Silent observer” for you.",
+          "Every storyteller needs a listener still waking up."
         ],
         "B:B": [
-          "You both squeeze from the end! A tidy household.",
-          "The tube in your bathroom is living its best life with {partner}.",
-          "Pia and I could never. We've tried. Twice."
+          "You both went with “Full of stories.”",
+          "Two dawn choruses! Who gets the first breath?"
         ],
         "B:C": [
-          "You roll it up. {partner} squeezes from the end.",
-          "Two tidy approaches. That's a strong team.",
-          "Just don't swap tubes by accident. It'll confuse everyone."
+          "I’ve noted “Full of stories” for {partner} and “On the hunt for food” for you.",
+          "One tells the story while the other finds breakfast."
         ],
         "C:A": [
-          "Middle squeezer! Rebel energy.",
-          "But {partner} rolls it up like a pro.",
-          "Let them fix the tube. You bring the snacks. Fair trade."
+          "You chose “Silent observer.” {partner} went with “On the hunt for food.”",
+          "A quiet hunt. The toast won’t hear you coming."
         ],
         "C:B": [
-          "From the end, so neat.",
-          "{partner} rolls it up. You're both tidy people. Rare!",
-          "Different technique, same energy. Tube-approved couple."
+          "I’ve noted “On the hunt for food” for {partner} and “Full of stories” for you.",
+          "One tells the story while the other finds breakfast."
         ],
         "C:C": [
-          "You both roll it up! Gallery-worthy bathroom.",
-          "Honestly, {partner} and you probably fold towels into swans too.",
-          "Pia and I are officially jealous. Teach us."
+          "You and {partner} both picked “On the hunt for food.”",
+          "A joint expedition to the fridge!"
         ]
       }
     },
@@ -549,27 +477,25 @@
       "id": "AR-V12",
       "friendId": "adventure_friend_ar",
       "type": "Preference",
-      "scene": "Arlo notices your window cracked open and sniffs the breeze.",
+      "scene": "Mr Aardvark dusts soil off a sketch.",
       "lines": [
-        "Pia and I fight about this every single night."
+        "My partner draws every vein in a leaf. I write down who we met under it."
       ],
-      "question": "Bedroom window at night: open a crack, or sealed shut?",
+      "question": "How would you keep a nature diary together?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Open a crack",
+          "label": "Sketch the view",
           "reply": [
-            "Brave! Fresh air and a cold nose.",
-            "Pia would sleep with the window open in a snowstorm."
+            "I’ll sit very still."
           ]
         },
         {
           "id": "B",
-          "label": "Sealed shut",
+          "label": "Write little stories",
           "reply": [
-            "Cozy fortress mode. Respect.",
-            "A sealed burrow is a happy burrow."
+            "I know a beetle with a past."
           ]
         }
       ],
@@ -579,24 +505,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both sleep with a crack open! Matching cold noses.",
-          "Nobody negotiates the window in your house. {partner} and you just agree.",
-          "Must be nice. Pia and I have a treaty."
+          "You both went with “Sketch the view.”",
+          "Two artists! Trade pages at sunset."
         ],
         "A:B": [
-          "Sealed shut for you. Cozy fortress.",
-          "But {partner} wants fresh air. Classic Pia-and-me energy.",
-          "Half-open window, extra blanket for you. Done. You're welcome."
+          "You chose “Write little stories.” {partner} went with “Sketch the view.”",
+          "A field guide with illustrations and stories. My favorite kind."
         ],
         "B:A": [
-          "A crack of fresh air for you. Brave!",
-          "But {partner} wants it sealed shut. Cold nose versus warm blanket.",
-          "Try a tiny crack and an extra blanket on their side. Peace achieved."
+          "You chose “Sketch the view.” {partner} went with “Write little stories.”",
+          "A field guide with illustrations and stories. My favorite kind."
         ],
         "B:B": [
-          "You both like it sealed shut! A warm little fortress.",
-          "I can picture it: {partner} and you sleep like toasty burritos. No drafts allowed.",
-          "Sweet dreams, you two. Very jealous."
+          "You and {partner} both picked “Write little stories.”",
+          "A book with two narrators. I’d read that."
         ]
       }
     },
@@ -604,27 +526,25 @@
       "id": "AR-V13",
       "friendId": "adventure_friend_ar",
       "type": "Preference",
-      "scene": "Arlo looks at your couch, then out the window, torn.",
+      "scene": "Mr Aardvark offers a cracker broken neatly in half.",
       "lines": [
-        "Small thing, but this is a big decision."
+        "We had a tiny kitchen argument. Even the ants left."
       ],
-      "question": "Perfect lazy day: stay in all day, or a picnic outside?",
+      "question": "What helps you reconnect after a silly spat?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Stay in all day",
+          "label": "A peace snack",
           "reply": [
-            "Blanket fort life. I'm already there.",
-            "Snacks within arm's reach. No shoes required."
+            "I recommend the crunchy kind."
           ]
         },
         {
           "id": "B",
-          "label": "Picnic outside",
+          "label": "A ridiculous joke",
           "reply": [
-            "Fresh air and cracker crumbs!",
-            "Ants as guests. They'll bring friends."
+            "I have a terrible one about an ant."
           ]
         }
       ],
@@ -634,24 +554,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Stay-in day for both of you! Blankets, snacks, zero plans.",
-          "{partner} and you don't leave the couch. That's an order.",
-          "Honestly the best kind of date."
+          "You and {partner} both picked “A peace snack.”",
+          "Two peace offerings! That’s practically a picnic."
         ],
         "A:B": [
-          "Picnic for you. Yay sunshine!",
-          "But {partner} wants to stay in the blanket fort. Classic.",
-          "Take the blanket outside and nap in the sun. Both win."
+          "I’ve noted “A peace snack” for {partner} and “A ridiculous joke” for you.",
+          "A snack and a punch line. Swallow first, please."
         ],
         "B:A": [
-          "Stay in for you. Blanket fort time.",
-          "But {partner} wants a picnic. Hmm.",
-          "Picnic in the living room. Crumbs included. Everyone's happy."
+          "I’ve noted “A ridiculous joke” for {partner} and “A peace snack” for you.",
+          "A snack and a punch line. Swallow first, please."
         ],
         "B:B": [
-          "Picnic for both of you! Fresh air date locked in.",
-          "Lowkey, you and {partner} probably have a picnic blanket ready by the door.",
-          "Pack crackers. Pack extra crackers. Ants are coming."
+          "You both went with “A ridiculous joke.”",
+          "I give it ten seconds before you both crack up."
         ]
       }
     },
@@ -659,35 +575,32 @@
       "id": "AR-V14",
       "friendId": "adventure_friend_ar",
       "type": "Preference",
-      "scene": "Arlo spots a sticky note on your fridge and smiles knowingly.",
+      "scene": "Mr Aardvark points at the window.",
       "lines": [
-        "Apologies are my specialty. I do a lot of them."
+        "My partner and I get one free hour outside today."
       ],
-      "question": "After a small fight, what feels best?",
+      "question": "Where would you spend yours?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A note",
+          "label": "A shady trail",
           "reply": [
-            "A note! Soft and sweet.",
-            "Written words can hug too."
+            "Mind the little feet under yours."
           ]
         },
         {
           "id": "B",
-          "label": "Saying it out loud",
+          "label": "Beside a pond",
           "reply": [
-            "Out loud. Brave. Face to face.",
-            "Hard to say, easy to feel."
+            "Look for dragonflies."
           ]
         },
         {
           "id": "C",
-          "label": "A snack first, words after",
+          "label": "A sunny patch of grass",
           "reply": [
-            "The snack rule! Genius.",
-            "A crunch before a big feeling."
+            "Save the ants a crumb."
           ]
         }
       ],
@@ -697,49 +610,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both pick notes! Tiny letter exchange.",
-          "{partner} and you probably have a drawer full of 'sorry' notes.",
-          "Keep them. Read them on anniversaries. Cry a little."
+          "You both went with “A shady trail.”",
+          "I’ll mark the coolest trail for two."
         ],
         "A:B": [
-          "Out loud for you. Brave!",
-          "But {partner} would rather get a note.",
-          "Say it, then leave a sticky note on their pillow. Double sorry."
+          "I’ve noted “A shady trail” for {partner} and “Beside a pond” for you.",
+          "The trail ends at the pond. Lucky you."
         ],
         "A:C": [
-          "Snack first, genius.",
-          "But {partner} would love a note.",
-          "Tuck the note under the snack plate. Crunch and read."
+          "I’ve noted “A shady trail” for {partner} and “A sunny patch of grass” for you.",
+          "A walk to a picnic spot sounds ideal."
         ],
         "B:A": [
-          "A note for you. Soft and sweet.",
-          "But {partner} needs to hear it out loud.",
-          "Write it, then read it to them. Both love languages covered."
+          "I’ve noted “Beside a pond” for {partner} and “A shady trail” for you.",
+          "The trail ends at the pond. Lucky you."
         ],
         "B:B": [
-          "You both say it out loud! Brave couple.",
-          "So you and {partner} just look each other in the eye and fix it.",
-          "That's rare. Pia and I need snacks first."
+          "You both went with “Beside a pond.”",
+          "Two reflections and a thousand ripples."
         ],
         "B:C": [
-          "A snack first for you. Smart.",
-          "{partner} wants to hear it out loud.",
-          "Snack, then talk. The full apology combo. Patent pending."
+          "You chose “A sunny patch of grass.” {partner} went with “Beside a pond.”",
+          "Find a sunny bank and let the ducks visit."
         ],
         "C:A": [
-          "A note for you. Nice.",
-          "But {partner} wants a snack first.",
-          "Tape the note to a cookie. Perfect delivery system."
+          "I’ve noted “A sunny patch of grass” for {partner} and “A shady trail” for you.",
+          "A walk to a picnic spot sounds ideal."
         ],
         "C:B": [
-          "Out loud for you. So brave.",
-          "{partner} wants a snack first. Honestly, snacks make words easier.",
-          "Bring a cracker. Then speak. Trust the process."
+          "You chose “Beside a pond.” {partner} went with “A sunny patch of grass.”",
+          "Find a sunny bank and let the ducks visit."
         ],
         "C:C": [
-          "Snack first, words after! You two follow the Arlo Rule.",
-          "Honestly, {partner} and you probably have a designated 'sorry snack.'",
-          "Pia and I are so proud of you."
+          "You and {partner} both picked “A sunny patch of grass.”",
+          "One blanket will cover that plan nicely."
         ]
       }
     },
@@ -747,27 +651,25 @@
       "id": "AR-V15",
       "friendId": "adventure_friend_ar",
       "type": "Preference",
-      "scene": "Arlo peeks into your kitchen, humming off-key.",
+      "scene": "Mr Aardvark looks fondly at a crooked drawing.",
       "lines": [
-        "Kitchens are where relationships are tested."
+        "My partner spotted a rare bird. I spotted her happy face."
       ],
-      "question": "Dinner at home: cook together, or one cooks and one cleans?",
+      "question": "What would you photograph first?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Cook together",
+          "label": "The bird",
           "reply": [
-            "Elbows and spoons! Chaos with kisses.",
-            "The soup might be bad. The night will be great."
+            "Proof! Very scientific."
           ]
         },
         {
           "id": "B",
-          "label": "One cooks, one cleans",
+          "label": "My partner’s reaction",
           "reply": [
-            "A well-oiled machine!",
-            "Efficient and secretly romantic."
+            "My favorite kind of field note."
           ]
         }
       ],
@@ -777,24 +679,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both want to cook together! Elbows, spoons, chaos.",
-          "Every dinner with {partner} is a date. Soup optional.",
-          "Pia and I tried. The smoke alarm joined us."
+          "You both went with “The bird.”",
+          "Two angles might settle what species it was."
         ],
         "A:B": [
-          "One cooks, one cleans for you. Efficient.",
-          "But {partner} wants to cook side by side.",
-          "Let them stir the soup while you set the table. Close enough."
+          "I’ve noted “The bird” for {partner} and “My partner’s reaction” for you.",
+          "One photo for the field guide and one for the fridge."
         ],
         "B:A": [
-          "Cook together for you. So cute.",
-          "But {partner} likes one cooks, one cleans.",
-          "Cook together, then split the dishes. Or bribe them with dessert."
+          "I’ve noted “My partner’s reaction” for {partner} and “The bird” for you.",
+          "One photo for the field guide and one for the fridge."
         ],
         "B:B": [
-          "You both like split duty. Well-oiled team.",
-          "I can picture it: {partner} and you never argue about who does what. Efficient love.",
-          "Somebody give you two a trophy."
+          "You and {partner} both picked “My partner’s reaction.”",
+          "You’d photograph each other taking photos. Wonderful."
         ]
       }
     },
@@ -802,35 +700,32 @@
       "id": "AR-V16",
       "friendId": "adventure_friend_ar",
       "type": "Guess",
-      "scene": "Arlo finds a party hat on your shelf and puts it on, very seriously.",
+      "scene": "Mr Aardvark cups his paws around a tiny light.",
       "lines": [
-        "Small thing, but this could go very wrong."
+        "A firefly just interrupted our walk. Best interruption all week."
       ],
-      "question": "If you threw your partner a surprise party, how would they react?",
-      "selfQuestion": "If your partner threw you a surprise party, how would you react?",
+      "question": "What would your partner do first?",
+      "selfQuestion": "What would you do first?",
       "choices": [
         {
           "id": "A",
-          "label": "Love it",
+          "label": "Watch quietly",
           "reply": [
-            "A party lover! Confetti everywhere.",
-            "They'll be glowing all night."
+            "Let’s give it a minute."
           ]
         },
         {
           "id": "B",
-          "label": "Hate it",
+          "label": "Get a photo",
           "reply": [
-            "Yikes, a quiet soul.",
-            "A surprise party is a gamble. Noted."
+            "I’d probably photograph my thumb."
           ]
         },
         {
           "id": "C",
-          "label": "Pretend to love it",
+          "label": "Call someone over",
           "reply": [
-            "The polite smile! I know it well.",
-            "Smiles outside, panic inside."
+            "I came as fast as I could."
           ]
         }
       ],
@@ -840,49 +735,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You'd love it, and {partner} called it!",
-          "They know you well. Start planning the confetti.",
-          "Pia threw me one. I cried. Happy tears."
+          "“Watch quietly” was exactly what {partner} guessed!",
+          "I’ll stand very still too."
         ],
         "A:B": [
-          "You'd hate it, but {partner} guessed you'd love it. Yikes!",
-          "There might be a surprise party in your future.",
-          "Tell them now. Before the balloons arrive."
+          "You chose “Get a photo.” {partner} guessed “Watch quietly.”",
+          "That glow was worth both watching and keeping."
         ],
         "A:C": [
-          "You'd pretend. But {partner} guessed you'd love it.",
-          "Your polite smile is very convincing. Too convincing.",
-          "Maybe tell them the truth gently. Over snacks."
+          "{partner} predicted “Watch quietly.” You went with “Call someone over.”",
+          "Someone has to point out what the quiet one spotted."
         ],
         "B:A": [
-          "You'd love it! But {partner} guessed you'd hate it.",
-          "They've been protecting you from parties for no reason.",
-          "Tell them you love surprises. Prepare for confetti."
+          "You chose “Watch quietly.” {partner} guessed “Get a photo.”",
+          "That glow was worth both watching and keeping."
         ],
         "B:B": [
-          "You'd hate it, and {partner} knew!",
-          "They read you perfectly. No parties, ever.",
-          "Surprise quiet dinner instead. Much safer."
+          "{partner} spotted it! “Get a photo.”",
+          "I hope that little light shows up in the photo."
         ],
         "B:C": [
-          "You'd pretend. But {partner} guessed you'd hate it.",
-          "They suspect more than you think.",
-          "Close enough. They'll probably plan something small."
+          "{partner} predicted “Get a photo.” You went with “Call someone over.”",
+          "An invitation and a photo. The little light gets an audience."
         ],
         "C:A": [
-          "You'd love it, but {partner} thought you'd just pretend.",
-          "Your real joy looked fake to them. Oops!",
-          "Tell them it's real. Then let them plan one."
+          "{partner} predicted “Call someone over.” You went with “Watch quietly.”",
+          "Someone has to point out what the quiet one spotted."
         ],
         "C:B": [
-          "You'd hate it. {partner} thought you'd pretend. So close!",
-          "They know you'd be polite. They just don't know how much you'd suffer.",
-          "Be honest. They'll plan a quiet dinner instead."
+          "{partner} predicted “Call someone over.” You went with “Get a photo.”",
+          "An invitation and a photo. The little light gets an audience."
         ],
         "C:C": [
-          "You'd pretend to love it, and {partner} guessed it! Busted.",
-          "They see right through your polite smile.",
-          "That's real love. Seeing through the smile."
+          "{partner} spotted it! “Call someone over.”",
+          "You called someone over, and they remembered."
         ]
       }
     },
@@ -890,27 +776,25 @@
       "id": "AR-V17",
       "friendId": "adventure_friend_ar",
       "type": "Guess",
-      "scene": "Arlo sniffs a glowing mushroom by your door, eyes wide.",
+      "scene": "Mr Aardvark pats his pockets for crumbs.",
       "lines": [
-        "This is a personality test."
+        "I took the last cracker. Then I found another one in my notebook."
       ],
-      "question": "Your partner finds a pretty glowing mushroom. What do they do?",
-      "selfQuestion": "You find a pretty glowing mushroom. What do you do?",
+      "question": "What would your partner do with the last cracker?",
+      "selfQuestion": "What would you do with the last cracker?",
       "choices": [
         {
           "id": "A",
-          "label": "Bring it home to share",
+          "label": "Break it in half",
           "reply": [
-            "A romantic! Glowing gifts are the best gifts.",
-            "Pia would cry."
+            "Very precise paws."
           ]
         },
         {
           "id": "B",
-          "label": "Tuck it away as a secret treasure",
+          "label": "Save it for later",
           "reply": [
-            "A collector! They have plans.",
-            "A secret mushroom museum is coming."
+            "I’d better label that pocket."
           ]
         }
       ],
@@ -920,24 +804,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You'd bring it home to share, and {partner} knew!",
-          "They know you share every shiny thing you find.",
-          "Glowing gifts for everyone."
+          "{partner} spotted it! “Break it in half.”",
+          "Even your crumbs are predictable. In a lovely way."
         ],
         "A:B": [
-          "You'd keep it as a treasure. {partner} guessed you'd share.",
-          "They're waiting for a glowing gift. It's in your drawer.",
-          "Let them admire it. Just for a minute. Then hide it again."
+          "{partner} predicted “Break it in half.” You went with “Save it for later.”",
+          "One cracker can wait and still be shared later."
         ],
         "B:A": [
-          "You'd bring it home to share. {partner} guessed you'd keep it.",
-          "They think you're a secret collector. You're a sharer!",
-          "Surprise them tonight with the glow."
+          "{partner} predicted “Save it for later.” You went with “Break it in half.”",
+          "One cracker can wait and still be shared later."
         ],
         "B:B": [
-          "You'd keep it as a treasure, and {partner} called it!",
-          "They know about the secret collection. They've seen the drawer.",
-          "The mushroom museum is officially open."
+          "{partner} spotted it! “Save it for later.”",
+          "I’m adding a chapter on winter stores."
         ]
       }
     },
@@ -945,35 +825,32 @@
       "id": "AR-V18",
       "friendId": "adventure_friend_ar",
       "type": "Guess",
-      "scene": "Arlo notices a blanket draped over your couch and nods slowly.",
+      "scene": "Mr Aardvark unrolls a map of the garden.",
       "lines": [
-        "Rough days happen. Pia had one yesterday. I brought crackers. It helped. Mostly."
+        "My partner caught me following a line of ants instead of our path."
       ],
-      "question": "After a rough day, what does your partner want?",
-      "selfQuestion": "After a rough day, what do you want?",
+      "question": "On a walk, what would your partner stop for?",
+      "selfQuestion": "On a walk, what would you stop for?",
       "choices": [
         {
           "id": "A",
-          "label": "Space and quiet",
+          "label": "A little animal",
           "reply": [
-            "Quiet mode. Understood.",
-            "Sometimes a closed door is a hug."
+            "I’ll bring the magnifier."
           ]
         },
         {
           "id": "B",
-          "label": "A big hug",
+          "label": "An interesting building",
           "reply": [
-            "A hugger! Arms ready.",
-            "Hugs fix half of everything."
+            "Good nesting spots up high."
           ]
         },
         {
           "id": "C",
-          "label": "A snack and a rant",
+          "label": "A tempting bakery",
           "reply": [
-            "Snack and rant combo. Classic.",
-            "Bring the good crackers."
+            "Fieldwork requires fuel."
           ]
         }
       ],
@@ -983,49 +860,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You want quiet, and {partner} knew!",
-          "That's real attention. They give you space before you ask.",
-          "Gold star for {partner}. Quiet gold star."
+          "{partner} spotted it! “A little animal.”",
+          "An animal lover leaves very distinctive tracks."
         ],
         "A:B": [
-          "You want a hug. {partner} guessed space.",
-          "They're giving you room when you want arms.",
-          "Ask for the hug out loud. They'll be so relieved."
+          "{partner} predicted “A little animal.” You went with “An interesting building.”",
+          "Try a swallow’s nest under an old roof."
         ],
         "A:C": [
-          "You want a snack and a rant. {partner} guessed space.",
-          "They're tiptoeing away. You're holding crackers and complaints.",
-          "Call them back. Hand them a cracker. Start ranting."
+          "{partner} predicted “A little animal.” You went with “A tempting bakery.”",
+          "Even the sparrows know the bakery."
         ],
         "B:A": [
-          "You want quiet. {partner} guessed a hug.",
-          "They're coming in with open arms. You need ten minutes alone.",
-          "Tell them: quiet first, hug later. A delayed hug still counts."
+          "{partner} predicted “An interesting building.” You went with “A little animal.”",
+          "Try a swallow’s nest under an old roof."
         ],
         "B:B": [
-          "You want a big hug, and {partner} knew it!",
-          "Their arms were already open before you walked in.",
-          "That's the dream, honestly."
+          "“An interesting building” was exactly what {partner} guessed!",
+          "Two good eyes for a roofline."
         ],
         "B:C": [
-          "You want a snack and a rant. {partner} guessed a hug.",
-          "They want to hold you. You want to vent.",
-          "Rant into the hug. Best of both."
+          "You chose “A tempting bakery.” {partner} guessed “An interesting building.”",
+          "A bakery in an old station would stop you both."
         ],
         "C:A": [
-          "You want quiet. {partner} guessed a snack and a rant.",
-          "They're ready to listen. You're ready to be silent.",
-          "Say 'quiet first, snacks later.' They'll get it."
+          "{partner} predicted “A tempting bakery.” You went with “A little animal.”",
+          "Even the sparrows know the bakery."
         ],
         "C:B": [
-          "You want a hug. {partner} guessed a snack and rant.",
-          "Close! Just add a hug to the snack.",
-          "Hug while ranting. Multitasking."
+          "You chose “An interesting building.” {partner} guessed “A tempting bakery.”",
+          "A bakery in an old station would stop you both."
         ],
         "C:C": [
-          "You want a snack and a rant, and {partner} guessed it!",
-          "They'll bring the crackers and nod at every complaint.",
-          "Pia and I do this every Tuesday."
+          "{partner} spotted it! “A tempting bakery.”",
+          "The scent of bread is a reliable compass."
         ]
       }
     },
@@ -1033,27 +901,25 @@
       "id": "AR-V19",
       "friendId": "adventure_friend_ar",
       "type": "Guess",
-      "scene": "Arlo eyes a single cookie on your counter. He doesn't move. Neither do you.",
+      "scene": "Mr Aardvark taps a raindrop off his nose.",
       "lines": [
-        "Small thing, but this one's life or death."
+        "Our picnic got wet. The sandwiches survived."
       ],
-      "question": "One cookie left. What would your partner do?",
-      "selfQuestion": "One cookie left. What would you do?",
+      "question": "What would your partner do if a picnic got rained out?",
+      "selfQuestion": "What would you do if a picnic got rained out?",
       "choices": [
         {
           "id": "A",
-          "label": "Offer it to the other one",
+          "label": "Eat on the floor",
           "reply": [
-            "Aww, a generous soul.",
-            "I'd cry at the cookie."
+            "Indoor ecology! I love it."
           ]
         },
         {
           "id": "B",
-          "label": "Eat it immediately",
+          "label": "Wait under a shelter",
           "reply": [
-            "Ruthless! A real cookie monster.",
-            "No regrets. Delicious."
+            "The rain sounds lovely on the roof."
           ]
         }
       ],
@@ -1063,24 +929,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You'd offer it, and {partner} knew it!",
-          "They know you'd give away the last cookie every time.",
-          "Bake two next time. Everyone gets one."
+          "“Eat on the floor” was exactly what {partner} guessed!",
+          "I’ll draw the indoor picnic in my guide."
         ],
         "A:B": [
-          "You'd eat it immediately. {partner} thought you'd share.",
-          "They believed in your generosity. Oops.",
-          "Next time, break it in half. Rebuild their trust."
+          "{partner} predicted “Eat on the floor.” You went with “Wait under a shelter.”",
+          "Two different roofs for the same sandwiches."
         ],
         "B:A": [
-          "You'd offer it. {partner} thought you'd eat it immediately.",
-          "They underestimated your sweetness.",
-          "Hand it over. Watch them melt. Like the chocolate chips."
+          "{partner} predicted “Wait under a shelter.” You went with “Eat on the floor.”",
+          "Two different roofs for the same sandwiches."
         ],
         "B:B": [
-          "You'd eat it immediately, and {partner} knew!",
-          "They've watched you inhale it before. No hesitation.",
-          "Respect. Cookies wait for no one."
+          "{partner} spotted it! “Wait under a shelter.”",
+          "The rain makes a fine canopy concert."
         ]
       }
     },
@@ -1088,27 +950,25 @@
       "id": "AR-V20",
       "friendId": "adventure_friend_ar",
       "type": "Guess",
-      "scene": "Arlo yawns very loudly, then looks at you like he's sorry.",
+      "scene": "Mr Aardvark marks a page with a pressed leaf.",
       "lines": [
-        "Sleep habits say everything. Everything."
+        "Small thing, but my partner left me a surprise in my guide."
       ],
-      "question": "How does your partner fall asleep?",
-      "selfQuestion": "How do you fall asleep?",
+      "question": "Where would your partner hide a tiny note?",
+      "selfQuestion": "Where would you hide a tiny note?",
       "choices": [
         {
           "id": "A",
-          "label": "Instantly, mid-sentence",
+          "label": "In a lunch bag",
           "reply": [
-            "Instantly! A sleep champion.",
-            "One second awake, next second gone."
+            "Check beneath the apple."
           ]
         },
         {
           "id": "B",
-          "label": "After scrolling for an hour",
+          "label": "Inside a book",
           "reply": [
-            "Scrolling for an hour. Relatable.",
-            "Just one more video. Then twelve more."
+            "Excellent use of a bookmark."
           ]
         }
       ],
@@ -1118,24 +978,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Instant sleeper, and {partner} knew!",
-          "They've watched you fall asleep mid-sentence. Many times.",
-          "Pia says I do it mid-word. Very efficient."
+          "{partner} spotted it! “In a lunch bag.”",
+          "I hope there’s a note under tomorrow’s apple."
         ],
         "A:B": [
-          "You scroll for an hour. {partner} thought you'd sleep instantly.",
-          "They're asleep. You're watching cooking videos.",
-          "Put the phone down. Or send them one in the morning."
+          "You chose “Inside a book.” {partner} guessed “In a lunch bag.”",
+          "A good book and a packed lunch. Check both next time."
         ],
         "B:A": [
-          "You fall asleep instantly. {partner} thought you'd scroll.",
-          "They didn't realize you're gone the second your head hits the pillow.",
-          "Lucky you. Maybe teach them the trick."
+          "You chose “In a lunch bag.” {partner} guessed “Inside a book.”",
+          "A good book and a packed lunch. Check both next time."
         ],
         "B:B": [
-          "Scrolling for an hour, and {partner} knew!",
-          "They've seen the glow of your phone at 1 a.m.",
-          "Respect. Just one more video, right?"
+          "{partner} spotted it! “Inside a book.”",
+          "Somebody’s been paying attention to your bookmarks."
         ]
       }
     }

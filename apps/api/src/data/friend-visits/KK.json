@@ -1,487 +1,425 @@
 {
   "code": "KK",
-  "name": "Kiki",
+  "name": "Mr Meerkat",
   "friendId": "adventure_friend_kk",
   "waitingLines": [
-    "GUESS WHAT!! I’m not leaving till I see {partner}!! I have SO much to tell them!!",
-    "Where’s {partner}?? I’ve been here two minutes and I already miss them!!"
+    "I’ll wait for {partner} right here. I can tell the short version in under an hour!",
+    "I saved {partner} a postcard. I’ll draw the bit the camera missed while I wait."
   ],
   "questions": [
     {
       "id": "KK-V01",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki bursts through your door, stands up tall on his hind legs, and scans the room like a security camera.",
+      "scene": "Mr Meerkat spreads a map across the rug.",
       "lines": [
-        "GUESS WHAT!! I'm on lookout duty! Also quiz duty! Multitasking!!"
+        "Guess what! Apparently the little tent on here isn’t a circus."
       ],
-      "question": "What job do meerkats take turns doing while the others eat?",
+      "question": "Where would you look up what a map symbol means?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Cooking dinner",
+          "label": "The scale",
           "reply": [
-            "Ha!! I wish! Moss would love a chef!",
-            "Nope, it's sentry duty: one stands watch while the others forage.",
-            "They even call out 'all clear' with little peeps. Tiny security guards!!"
+            "That tells us distance. The legend explains symbols."
           ]
         },
         {
           "id": "B",
-          "label": "DJ-ing the party",
+          "label": "The compass rose",
           "reply": [
-            "Okay, that would slap. But no!!",
-            "The real job is sentry duty. One meerkat keeps watch for danger.",
-            "They peep softly to say 'all good.' Best coworkers ever."
+            "That shows directions. We need the legend."
           ]
         },
         {
           "id": "C",
-          "label": "Standing guard as a sentry",
+          "label": "The legend",
           "reply": [
-            "YES!! Sentry duty! My favorite job!",
-            "One meerkat climbs up high and watches for danger while the group eats.",
-            "They make little 'all clear' peeps. I do that at parties too."
+            "Right! Campsite. I packed a clown nose for nothing."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Meerkats take turns as sentinels while others forage.",
+      "factBasis": "地图图例解释符号含义。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V02",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki bleats like a goat, then giggles at himself.",
+      "scene": "Mr Meerkat points to a line around a globe.",
       "lines": [
-        "GUESS WHAT!! Goats have accents! I'm not joking!"
+        "I crossed this twice and didn’t feel a bump!"
       ],
-      "question": "What did scientists find about young goats' calls?",
+      "question": "Which line divides Earth into northern and southern halves?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They can sing in harmony",
+          "label": "The prime meridian",
           "reply": [
-            "That would be iconic!! But no!",
-            "Their calls shift to sound like their social group's.",
-            "Goat accents. Real science. Best fact ever."
+            "That marks zero longitude. The equator splits north and south."
           ]
         },
         {
           "id": "B",
-          "label": "Their calls change to sound like their friends'",
+          "label": "The equator",
           "reply": [
-            "YES!! Goat accents!!",
-            "Young goats in the same group start to sound more alike.",
-            "Peer pressure but make it adorable. I'd have the loudest accent."
+            "Yes! I waved at both sides."
           ]
         },
         {
           "id": "C",
-          "label": "They only bleat at night",
+          "label": "The Arctic Circle",
           "reply": [
-            "Nope! They bleat all day!",
-            "Kid goats' calls become more similar to their group mates'.",
-            "Friends influence how they sound. Like me and my vocabulary."
+            "Too far north! The equator goes around the middle."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Briefer & McElligott (2012): pygmy goat kids' calls converge within social groups.",
+      "factBasis": "赤道将地球分为南北两半球。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V03",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki tiptoes, very quietly, which for him is still kind of loud.",
+      "scene": "Mr Meerkat rolls a toy bus along a map.",
       "lines": [
-        "This one's about Moss! He's a dormouse!"
+        "One centimeter here means five kilometers out there."
       ],
-      "question": "How long can a hazel dormouse hibernate?",
+      "question": "How far is a route measuring four centimeters?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Around six months or more",
+          "label": "20 kilometers",
           "reply": [
-            "YES!! Half the year!",
-            "Dormice can hibernate from autumn until spring.",
-            "I miss him SO much in winter. I text him anyway. He reads them in April."
+            "Four fives! I’ll pack two lunches."
           ]
         },
         {
           "id": "B",
-          "label": "About one week",
+          "label": "9 kilometers",
           "reply": [
-            "Ha!! Moss would be OFFENDED!",
-            "Hazel dormice can hibernate for around six months, sometimes more.",
-            "Half the year asleep. Moss calls it 'peak introvert.'"
+            "Multiply by five. Twenty kilometers!"
           ]
         },
         {
           "id": "C",
-          "label": "They never hibernate",
+          "label": "45 kilometers",
           "reply": [
-            "Oh, they absolutely do!!",
-            "Hazel dormice hibernate around six months, sometimes longer.",
-            "Their name may even come from an old word for 'sleepy.' Moss agrees."
+            "Only twenty. We can put one snack back."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Hazel dormice hibernate roughly Oct–Apr, around 6+ months.",
+      "factBasis": "4 × 5 ＝ 20 千米。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V04",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki tickles the air near your side, then laughs.",
+      "scene": "Mr Meerkat plants a postcard upright.",
       "lines": [
-        "Guess what!! Rats laugh!! When you tickle them!!"
+        "I watched the sun come up over the sea!"
       ],
-      "question": "What do rats do when they're tickled?",
+      "question": "Near the equinox, in which direction does the sun rise on the horizon?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Run away screaming",
+          "label": "West",
           "reply": [
-            "Nope!! They come back for more!",
-            "They make ultrasonic laughing sounds, too high for us to hear.",
-            "They even chase the tickling hand. Adorable."
+            "That’s sunset. Sunrise is east."
           ]
         },
         {
           "id": "B",
-          "label": "Make high-pitched 'laughing' squeaks",
+          "label": "East",
           "reply": [
-            "YES!! Rat giggles!!",
-            "They make ultrasonic chirps, and even seek more tickles.",
-            "Tickle fights are universal. I'm so happy."
+            "Yes! I was there with six sleepy strangers."
           ]
         },
         {
           "id": "C",
-          "label": "Fall asleep instantly",
+          "label": "South",
           "reply": [
-            "Ha!! No!!",
-            "They make high-pitched chirps, like laughter.",
-            "Scientists found they love being tickled. Same."
+            "Try east. Bring a blanket!"
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Panksepp's research: rats emit 50-kHz ultrasonic chirps when tickled and seek it out.",
+      "factBasis": "春分或秋分前后，太阳从接近正东的方向升起。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V05",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki whistles a little three-note tune, then points at himself.",
+      "scene": "Mr Meerkat stands perfectly still for once.",
       "lines": [
-        "That was my name! In whistle! Moss has his own whistle too. He never uses it."
+        "Somebody has to keep an eye out while everyone eats."
       ],
-      "question": "How do bottlenose dolphins call each other by name?",
+      "question": "What’s a meerkat on lookout duty called?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They use signature whistles",
+          "label": "A sentinel",
           "reply": [
-            "YES!! Each dolphin has its own whistle name!",
-            "Others can copy a dolphin's signature whistle to call it.",
-            "Name tags but make it music. I'm OBSESSED."
+            "That’s me! I take requests between shifts."
           ]
         },
         {
           "id": "B",
-          "label": "They splash in Morse code",
+          "label": "A pollinator",
           "reply": [
-            "Okay, that's genius, but no!",
-            "They use signature whistles that work like names.",
-            "Dolphins can copy a friend's whistle to call them. Iconic."
+            "That’s a flower visitor. I’m a sentinel."
           ]
         },
         {
           "id": "C",
-          "label": "They don't have names",
+          "label": "A passenger",
           "reply": [
-            "They totally do!!",
-            "Each dolphin develops a signature whistle, basically its name.",
-            "Others whistle it back to get their attention. Group chat goals."
+            "Only on the bus. Here I’m a sentinel."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Bottlenose dolphins use individual signature whistles that function like names.",
+      "factBasis": "猫鼬群中负责瞭望警戒的成员称为 sentinel。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V06",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki spots a tiny bug on your wall, then crouches like he's teaching a class.",
+      "scene": "Mr Meerkat shows you a photo of a sandy doorway.",
       "lines": [
-        "Guess what!! Meerkat school is in session!"
+        "My favorite hotel has rooms below ground."
       ],
-      "question": "How do adult meerkats teach pups to eat dangerous scorpions?",
+      "question": "Where do meerkats shelter from intense midday heat?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They draw diagrams in the sand",
+          "label": "In treetop nests",
           "reply": [
-            "Ha!! Adorable! Not real!",
-            "Adults bring pups dead or de-stung scorpions to practice on.",
-            "As pups get older, the scorpions get more 'real.' Level up!"
+            "We head down into burrows."
           ]
         },
         {
           "id": "B",
-          "label": "They don't. Pups figure it out alone",
+          "label": "On exposed rocks",
           "reply": [
-            "Nope! Meerkat parents are way more supportive!",
-            "Adults bring pups practice scorpions with the stinger removed.",
-            "Step by step. Very gentle parenting. Very Finch-approved."
+            "Too hot! Under the ground in burrows."
           ]
         },
         {
           "id": "C",
-          "label": "They bring practice scorpions with the stinger removed",
+          "label": "In burrows",
           "reply": [
-            "CORRECT!! Training wheels for snacks!",
-            "Adults bring dead or stingless scorpions first, then gradually harder ones.",
-            "Real teaching! Scientists actually studied this. Smart teachers!!"
+            "Yes! Cool rooms, excellent neighbors."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Meerkat helpers teach pups by providing disabled scorpions (McAuliffe & Thornton studies).",
+      "factBasis": "猫鼬能进入洞穴避开高温。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V07",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki grins at you. Then grins wider. Then waits for you to grin back.",
+      "scene": "Mr Meerkat returns with a postcard covered in tiny towers.",
       "lines": [
-        "Guess what!! You just smiled back! I KNEW it!"
+        "I climbed the Eiffel Tower and called my partner from the wrong end of the phone."
       ],
-      "question": "Why do people often smile back when someone smiles at them?",
+      "question": "Which city did I call from?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It's rude not to",
+          "label": "Rome",
           "reply": [
-            "Manners help! But there's more!",
-            "We automatically mimic facial expressions, often without noticing.",
-            "Smiles are basically emotional Wi-Fi."
+            "Rome gets the Colosseum. I was in Paris."
           ]
         },
         {
           "id": "B",
-          "label": "We naturally mimic others' facial expressions",
+          "label": "Paris",
           "reply": [
-            "YES!! Smiles are contagious!",
-            "People often copy expressions without thinking, helping us connect.",
-            "That's why I smile at everyone. Spreading the vibe!!"
+            "Paris! He got a lovely recording of the wind."
           ]
         },
         {
           "id": "C",
-          "label": "Smiling burns calories",
+          "label": "Madrid",
           "reply": [
-            "Ha!! If only!",
-            "It's because we naturally mimic others' facial expressions.",
-            "Copying smiles helps us bond. Science of good vibes."
+            "Another trip! This tower’s in Paris."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Facial mimicry: people spontaneously mimic observed expressions, including smiles.",
+      "factBasis": "埃菲尔铁塔位于法国巴黎。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V08",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki wiggles his whole body in a figure-eight on your rug.",
+      "scene": "Mr Meerkat holds his tiny painted horse up proudly.",
       "lines": [
-        "Guess what!! This dance is a MAP!"
+        "This souvenir’s cousins come from Dalarna."
       ],
-      "question": "What does a honeybee's 'waggle dance' do?",
+      "question": "Which country is the Dala horse from?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Celebrates a bee's birthday",
+          "label": "Spain",
           "reply": [
-            "Adorable!! But no!",
-            "It shows other bees where to find food.",
-            "The direction and duration of the waggle point to the flowers."
+            "A bit farther north. Sweden!"
           ]
         },
         {
           "id": "B",
-          "label": "Tells other bees where to find food",
+          "label": "Sweden",
           "reply": [
-            "YES!! A dance that gives directions!",
-            "The angle and length of the waggle show direction and distance to flowers.",
-            "Imagine giving directions through choreography. I'd never stop dancing."
+            "Sweden! This one rode home in my pocket."
           ]
         },
         {
           "id": "C",
-          "label": "Scares away wasps",
+          "label": "Greece",
           "reply": [
-            "Brave! But not it!",
-            "It tells hive-mates the direction and distance to food.",
-            "A whole dance-based map system. Bees are geniuses."
+            "No Trojan horse here. This one’s Swedish."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Honeybee waggle dance communicates direction and distance to food.",
+      "factBasis": "达拉木马源于瑞典达拉纳。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V09",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki fills your bathtub and sits in it, sighing dramatically, like a spa guest.",
+      "scene": "Mr Meerkat sits down beside a very full suitcase.",
       "lines": [
-        "Guess what!! Monkeys do this! In SNOW!"
+        "My partner wants one quiet hour after we arrive at 3:20."
       ],
-      "question": "What do some Japanese macaques do in winter?",
+      "question": "When can I start telling him absolutely everything?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Soak in natural hot springs",
+          "label": "4:20",
           "reply": [
-            "YES!! Monkey spa day!!",
-            "Some groups bathe in hot springs to stay warm in snowy winters.",
-            "Studies even suggest it lowers their stress. Self-care queens."
+            "Fantastic! I’ll spend the hour picking a first sentence."
           ]
         },
         {
           "id": "B",
-          "label": "Build snowmen",
+          "label": "3:40",
           "reply": [
-            "That would be the cutest!! No!",
-            "They soak in hot springs to stay warm.",
-            "Steamy baths in the snow. Peak luxury."
+            "That’s twenty minutes. He gets till 4:20."
           ]
         },
         {
           "id": "C",
-          "label": "Migrate to the beach",
+          "label": "4:00",
           "reply": [
-            "Ha!! Too far!",
-            "Some soak in natural hot springs in winter.",
-            "Snow monkeys with spa routines. I'm jealous."
+            "Another twenty minutes. 4:20 it is."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Some Japanese macaques bathe in hot springs in winter; linked to lower stress hormones.",
+      "factBasis": "下午 3 点 20 分加一小时为 4 点 20 分。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V10",
       "friendId": "adventure_friend_kk",
       "type": "Trivia",
-      "scene": "Kiki rolls a tiny ball across the floor and chases it, delighted.",
+      "scene": "Mr Meerkat pulls a photo strip from his bag.",
       "lines": [
-        "Guess what!! Bees PLAY! With BALLS! For FUN!"
+        "My partner asked for a picture with ME in it. I took it myself."
       ],
-      "question": "What did a study find bumblebees do with tiny balls?",
+      "question": "What do you call a photo you take of yourself?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Use them to build hives",
+          "label": "A panorama",
           "reply": [
-            "Nope!! Hives are wax!",
-            "They rolled them around with no reward, seemingly for fun.",
-            "Tiny bees, tiny balls, big joy."
+            "Wide view! My self-portrait’s a selfie."
           ]
         },
         {
           "id": "B",
-          "label": "Throw them at wasps",
+          "label": "A time-lapse",
           "reply": [
-            "Ha!! Bee dodgeball! No!",
-            "They just rolled them, with no food reward. Possibly play!",
-            "Even busy bees take breaks. Lesson learned."
+            "That’s a sequence. Mine’s a selfie."
           ]
         },
         {
           "id": "C",
-          "label": "Roll them around, apparently just for fun",
+          "label": "A selfie",
           "reply": [
-            "YES!! Bees playing!!",
-            "They rolled balls with no reward, and young bees did it most.",
-            "Play is for everyone. Even bees. I'm crying happy tears."
+            "Yep! One me, one mountain, half a thumb."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Dona et al. (2022): bumblebees rolled balls without reward, suggestive of play.",
+      "factBasis": "Selfie 指自拍照。",
       "coupleReplies": {}
     },
     {
       "id": "KK-V11",
       "friendId": "adventure_friend_kk",
       "type": "Preference",
-      "scene": "Kiki bounces on your couch holding two invitations: one glittery, one plain.",
+      "scene": "Mr Meerkat points to a pin on a map.",
       "lines": [
-        "GUESS WHAT!! It's Friday! Moss already said no."
+        "My partner wants a whole day without a schedule. I scheduled it!"
       ],
-      "question": "Friday night: a big party, or a cozy night in?",
+      "question": "How do you explore a new town?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A big party",
+          "label": "Follow a plan",
           "reply": [
-            "A big party!! YES!! My people!",
-            "Music! Snacks! Forty new best friends!"
+            "I’ll print the route!"
           ]
         },
         {
           "id": "B",
-          "label": "A cozy night in",
+          "label": "Wander around",
           "reply": [
-            "A cozy night in. Moss would adore you.",
-            "Blankets, a movie, and zero small talk. Honestly? Fair."
+            "I once found a parade that way."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Big party for both of you!! Unstoppable!",
-          "So you and {partner} probably leave the party with three new group chats.",
-          "Bring me next time. I'll bring confetti."
+          "You’re both going for “Follow a plan”!",
+          "Two planners! Compare maps before breakfast."
         ],
         "A:B": [
-          "Cozy night for you. {partner} wants the party.",
-          "Let them go for an hour. You keep the couch warm.",
-          "They'll come home with stories. You'll have the snacks ready. Team."
+          "I heard “Follow a plan” from {partner} and “Wander around” from you!",
+          "Pick a destination and get delightfully lost on the way."
         ],
         "B:A": [
-          "Party for you!! {partner} wants a cozy night in.",
-          "Moss and I have this exact fight every week.",
-          "Our fix: party till ten, then home for blankets. Works every time."
+          "I heard “Wander around” from {partner} and “Follow a plan” from you!",
+          "Pick a destination and get delightfully lost on the way."
         ],
         "B:B": [
-          "Cozy night in for both of you. Very Moss of you.",
-          "Honestly, {partner} and you on the couch, phones down, snacks up. Peaceful.",
-          "I'm not crying. I'm just loud about feelings."
+          "You’re both going for “Wander around”!",
+          "I’ll leave you two a blank map."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "KK-V12",
       "friendId": "adventure_friend_kk",
       "type": "Preference",
-      "scene": "Kiki flops dramatically after dancing, then immediately springs back up.",
+      "scene": "Mr Meerkat shows you a train ticket.",
       "lines": [
-        "Battery check!! Mine is at 200%!"
+        "My partner loves a window. I love meeting the snack cart."
       ],
-      "question": "After a big social event: fully charged, or totally drained?",
+      "question": "Which train seat would you pick?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Fully charged",
+          "label": "Window",
           "reply": [
-            "Fully charged!! Same!!",
-            "People are basically my phone charger."
+            "Wave at every cow for me."
           ]
         },
         {
           "id": "B",
-          "label": "Totally drained",
+          "label": "Aisle",
           "reply": [
-            "Totally drained. Valid! Moss is the same.",
-            "Social battery at 2%. Must lie down. Must not speak."
+            "Easy access to adventures."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Both fully charged!! Extrovert power couple!",
-          "I can picture it: you and {partner} go to an afterparty after the afterparty.",
-          "Sleep is optional. Fun is mandatory."
+          "You’re both going for “Window”!",
+          "Two windows, please. Opposite sides for twice the view!"
         ],
         "A:B": [
-          "You're drained. {partner} is fully charged.",
-          "They'll want to replay the whole night. You'll want a blanket burrito.",
-          "Let them talk while you lie down. Listening counts. Nodding counts."
+          "You chose “Aisle.” {partner} went with “Window.”",
+          "A perfect row for two. No coin toss!"
         ],
         "B:A": [
-          "You're fully charged. {partner} is totally drained.",
-          "You want to debrief every conversation. They want the void.",
-          "Give them one hour of quiet. THEN tell them all the gossip."
+          "You chose “Window.” {partner} went with “Aisle.”",
+          "A perfect row for two. No coin toss!"
         ],
         "B:B": [
-          "Both drained. Very understandable.",
-          "Pretty sure {partner} and you need a full day of silence after a wedding.",
-          "Honestly, a quiet Sunday together sounds perfect."
+          "You and {partner} both picked “Aisle.”",
+          "Two across the aisle. Room to stretch!"
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "KK-V13",
       "friendId": "adventure_friend_kk",
       "type": "Preference",
-      "scene": "Kiki practices a handshake on the coat rack.",
+      "scene": "Mr Meerkat empties a tiny souvenir pouch.",
       "lines": [
-        "Guess what!! New people!!"
+        "I promised I’d bring home one thing. I need a ruling."
       ],
-      "question": "At a party full of strangers, what do you do?",
+      "question": "What makes the best souvenir?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Say hi to everyone",
+          "label": "A local snack",
           "reply": [
-            "Say hi to everyone!! A legend!",
-            "Name tags? Who needs them. You remember everyone."
+            "I support edible luggage."
           ]
         },
         {
           "id": "B",
-          "label": "Stick to people I know",
+          "label": "A postcard",
           "reply": [
-            "Stick to people you know. Safe and smart.",
-            "Your circle, your comfort zone."
+            "Mail it to yourself!"
           ]
         },
         {
           "id": "C",
-          "label": "Befriend the host's pet",
+          "label": "Something handmade",
           "reply": [
-            "Befriend the pet. Moss's strategy exactly.",
-            "Pets don't ask 'so what do you do?'"
+            "Meet my tiny horse!"
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both say hi to everyone!! Party tornado couple!",
-          "Lowkey, you and {partner} probably know the host's cousin's roommate by the end.",
-          "Networking but make it fun."
+          "You and {partner} both picked “A local snack.”",
+          "Two snack hunters! Leave room in the bag."
         ],
         "A:B": [
-          "You stick to who you know. {partner} talks to everyone.",
-          "They'll keep bringing new people over to meet you.",
-          "Smile. Nod. Let them do the heavy lifting."
+          "I heard “A local snack” from {partner} and “A postcard” from you!",
+          "Send a postcard with a local recipe."
         ],
         "A:C": [
-          "You find the pet. {partner} greets everyone.",
-          "They're networking. You're making a lifelong friend with four paws.",
-          "Honestly, you'll have the better story tomorrow."
+          "I heard “A local snack” from {partner} and “Something handmade” from you!",
+          "A handmade bowl for those treats!"
         ],
         "B:A": [
-          "You say hi to everyone. {partner} sticks to familiar faces.",
-          "You're the social butterfly. They're the home base.",
-          "Bring new friends back to them. One at a time. Gently."
+          "I heard “A postcard” from {partner} and “A local snack” from you!",
+          "Send a postcard with a local recipe."
         ],
         "B:B": [
-          "You both stick to people you know. Cozy circle.",
-          "{partner} and you probably end up chatting in the same corner all night.",
-          "A two-person party within a party. Cute."
+          "You’re both going for “A postcard”!",
+          "Two messages from the same adventure."
         ],
         "B:C": [
-          "Pet for you. {partner} sticks to familiar faces.",
-          "They're with friends. You're with the dog. Everyone's safe.",
-          "Bring the dog to their circle. Instant icebreaker."
+          "I heard “A postcard” from {partner} and “Something handmade” from you!",
+          "Ask an artist for a hand-drawn postcard."
         ],
         "C:A": [
-          "You greet the whole room. {partner} finds the pet.",
-          "They'll be on the floor with the cat while you work the crowd.",
-          "Check in on them. And the cat. Both deserve attention."
+          "I heard “Something handmade” from {partner} and “A local snack” from you!",
+          "A handmade bowl for those treats!"
         ],
         "C:B": [
-          "Familiar people for you. {partner} befriends the pet.",
-          "You're in a cozy corner. They're under the table with the dog.",
-          "Join them. Pets are great listeners."
+          "I heard “Something handmade” from {partner} and “A postcard” from you!",
+          "Ask an artist for a hand-drawn postcard."
         ],
         "C:C": [
-          "You both go straight for the pet. Iconic.",
-          "So you and {partner} spend the whole party on the floor with a golden retriever.",
-          "Best party ever. No notes."
+          "You’re both going for “Something handmade”!",
+          "You’ll both love the workshop down the street."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "KK-V14",
       "friendId": "adventure_friend_kk",
       "type": "Preference",
-      "scene": "Kiki hides behind your door, then jumps out yelling 'SURPRISE!!'",
+      "scene": "Mr Meerkat checks the door halfway through a story.",
       "lines": [
-        "Birthday planning! Moss hates surprises!"
+        "My partner and I have a little signal for when he needs a break."
       ],
-      "question": "Birthday: surprise party, or a small dinner you planned yourself?",
+      "question": "How would you ask to leave a party?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Surprise party",
+          "label": "Use a secret signal",
           "reply": [
-            "Surprise party!! Confetti in your face! Love it!",
-            "Pure chaos. Pure love."
+            "Our code involves an eyebrow."
           ]
         },
         {
           "id": "B",
-          "label": "Small planned dinner",
+          "label": "Just say it",
           "reply": [
-            "Small planned dinner. Respect.",
-            "You choose the menu, the people, the vibe. Smart."
+            "I appreciate clear directions."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Surprise parties for both of you!! Chaos lovers!",
-          "Honestly, you and {partner} will spend every birthday trying to out-surprise each other.",
-          "Escalation is guaranteed. I'm here for it."
+          "You’re both going for “Use a secret signal”!",
+          "Two undercover agents! Agree on the signal first."
         ],
         "A:B": [
-          "Small dinner for you. {partner} wants a surprise party.",
-          "Careful. They're probably planning one for you RIGHT NOW.",
-          "Drop hints. Very clear hints. 'I don't want a party.' Repeatedly."
+          "I heard “Use a secret signal” from {partner} and “Just say it” from you!",
+          "A little signal followed by a quick check-in works."
         ],
         "B:A": [
-          "Surprise party for you!! {partner} wants a small dinner.",
-          "Throw them the dinner. Let them throw you the surprise.",
-          "Everyone gets the birthday they actually want. Wow, I'm good."
+          "I heard “Just say it” from {partner} and “Use a secret signal” from you!",
+          "A little signal followed by a quick check-in works."
         ],
         "B:B": [
-          "Small dinners for both of you. Thoughtful couple.",
-          "I can picture it: {partner} and you would rather have three close friends than thirty strangers.",
-          "Very mature. Very cozy. Very not me."
+          "You’re both going for “Just say it”!",
+          "Straight to the point and out the door!"
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "KK-V15",
       "friendId": "adventure_friend_kk",
       "type": "Preference",
-      "scene": "Kiki holds his phone up to his ear, then texts instead, then calls again.",
+      "scene": "Mr Meerkat waves a brochure for an island.",
       "lines": [
-        "I love phone calls! Moss doesn't!"
+        "We have a whole vacation day to ourselves."
       ],
-      "question": "Phone calls: love them, or please just text?",
+      "question": "What feels more like a holiday?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Love phone calls",
+          "label": "See everything",
           "reply": [
-            "Love calls!! Hearing voices is the best!",
-            "Why type when you can TALK?"
+            "Meet me at sunrise!"
           ]
         },
         {
           "id": "B",
-          "label": "Please just text",
+          "label": "Do very little",
           "reply": [
-            "Please just text. Totally fair.",
-            "Phone ringing = mild panic. Same for Moss."
+            "I can practice. Starting now."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both love calls!! Long chats forever!",
-          "Pretty sure you and {partner} have three-hour calls about nothing.",
-          "That's love. Also your phone bill."
+          "You’re both going for “See everything”!",
+          "You’ll both need good shoes and a second breakfast."
         ],
         "A:B": [
-          "You prefer text. {partner} loves calls.",
-          "They'll call. You'll stare at the phone. Classic.",
-          "Pick up once a week. They'll be thrilled. You'll survive."
+          "I heard “See everything” from {partner} and “Do very little” from you!",
+          "One outing and a long lazy afternoon could work."
         ],
         "B:A": [
-          "You love calls. {partner} prefers texts.",
-          "They'll see your name pop up and briefly panic.",
-          "Text first: 'can I call?' Tiny warning, big kindness."
+          "I heard “Do very little” from {partner} and “See everything” from you!",
+          "One outing and a long lazy afternoon could work."
         ],
         "B:B": [
-          "Both team text. Peaceful.",
-          "Lowkey, {partner} and you probably send voice notes only in emergencies.",
-          "Silence and emojis. Perfect communication."
+          "You and {partner} both picked “Do very little.”",
+          "Two hammocks coming right up!"
         ]
       }
     },
@@ -769,35 +673,32 @@
       "id": "KK-V16",
       "friendId": "adventure_friend_kk",
       "type": "Guess",
-      "scene": "Kiki stands on a chair, scanning the room like a lighthouse.",
+      "scene": "Mr Meerkat studies a tiny phrasebook.",
       "lines": [
-        "Guess what!! I'm the party detective now! I have a tiny notebook!"
+        "I learned to say “pastry” before “hello.” Priorities!"
       ],
-      "question": "One hour into a party, where do you find your partner?",
-      "selfQuestion": "One hour into a party, where are you?",
+      "question": "What would your partner learn first in a new language?",
+      "selfQuestion": "What would you learn first in a new language?",
       "choices": [
         {
           "id": "A",
-          "label": "Center of the dance floor",
+          "label": "How to order food",
           "reply": [
-            "Dance floor!! Main character energy!",
-            "Everyone's watching. Everyone's jealous."
+            "I’ll have two of those."
           ]
         },
         {
           "id": "B",
-          "label": "In the kitchen by the snacks",
+          "label": "How to greet people",
           "reply": [
-            "Kitchen snacks. Smart.",
-            "The kitchen is where the real party is."
+            "Instant friends!"
           ]
         },
         {
           "id": "C",
-          "label": "Quietly petting the host's cat",
+          "label": "How to find the station",
           "reply": [
-            "Petting the cat. Moss's favorite move.",
-            "Cats are the best introvert support."
+            "Always thinking ahead."
           ]
         }
       ],
@@ -807,49 +708,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Dance floor, and {partner} knew it!",
-          "They've seen you take over a dance floor before.",
-          "Just grab them for the slow song. Mandatory."
+          "“How to order food” was exactly what {partner} guessed!",
+          "Straight to the dumpling stall!"
         ],
         "A:B": [
-          "Kitchen snacks for you. {partner} pictured you dancing.",
-          "They're looking for you on the dance floor. You're eating dip.",
-          "Dance in the kitchen. Everyone wins."
+          "You chose “How to greet people.” {partner} guessed “How to order food.”",
+          "A friendly hello goes well with an order."
         ],
         "A:C": [
-          "Petting the cat. {partner} pictured you dancing.",
-          "They're looking at the dance floor. You're upstairs with a fluffball.",
-          "Moss would do the exact same. You two should hang out."
+          "{partner} guessed “How to order food.” Plot twist! You chose “How to find the station.”",
+          "A station bakery would cover both."
         ],
         "B:A": [
-          "You're on the dance floor. {partner} pictured you by the snacks.",
-          "Surprise!! You're out there dancing.",
-          "Grab a chip on your way to the next song."
+          "You chose “How to order food.” {partner} guessed “How to greet people.”",
+          "A friendly hello goes well with an order."
         ],
         "B:B": [
-          "Kitchen snacks, and {partner} knew it!",
-          "They know you'll be guarding the guacamole.",
-          "Save them a plate. That's love."
+          "{partner} saw that coming! “How to greet people”!",
+          "You’ll have a friend by the first corner!"
         ],
         "B:C": [
-          "Cat for you. {partner} pictured you by the snacks.",
-          "Okay but the cat is technically next to the snacks.",
-          "You're both kind of right. Bring the cat a treat."
+          "{partner} guessed “How to greet people.” Plot twist! You chose “How to find the station.”",
+          "Greet someone and ask the way. Perfect lesson!"
         ],
         "C:A": [
-          "Dance floor for you. {partner} pictured you with the cat.",
-          "They think you're shy. You're doing the worm.",
-          "Plot twist of the night. Iconic."
+          "{partner} guessed “How to find the station.” Plot twist! You chose “How to order food.”",
+          "A station bakery would cover both."
         ],
         "C:B": [
-          "Snacks for you. {partner} pictured you with the cat.",
-          "Close! You and the cat are both near the food.",
-          "Share the cheese. With the cat. Lightly."
+          "{partner} guessed “How to find the station.” Plot twist! You chose “How to greet people.”",
+          "Greet someone and ask the way. Perfect lesson!"
         ],
         "C:C": [
-          "Petting the cat, and {partner} knew it!",
-          "They know you'd rather chat with a cat than a crowd.",
-          "Respect. Cats are elite company."
+          "{partner} saw that coming! “How to find the station”!",
+          "We might actually catch our train!"
         ]
       }
     },
@@ -857,27 +749,25 @@
       "id": "KK-V17",
       "friendId": "adventure_friend_kk",
       "type": "Guess",
-      "scene": "Kiki makes very intense eye contact, then tilts his head at the door.",
+      "scene": "Mr Meerkat opens a photo of a full dance floor.",
       "lines": [
-        "That's my 'let's go' face!"
+        "My partner met one person. I met the drummer’s whole family."
       ],
-      "question": "How does your partner signal they're ready to leave a party?",
-      "selfQuestion": "How do you signal you're ready to leave a party?",
+      "question": "At a party, what would your partner do?",
+      "selfQuestion": "At a party, what would you do?",
       "choices": [
         {
           "id": "A",
-          "label": "Subtle secret eye contact",
+          "label": "Work the room",
           "reply": [
-            "Secret eye contact. Spy couple!",
-            "One look. Mission understood."
+            "I’ll make introductions!"
           ]
         },
         {
           "id": "B",
-          "label": "Announces it to the whole room",
+          "label": "Find one good conversation",
           "reply": [
-            "Announces it loudly. Honest!",
-            "'I'M TIRED, BYE EVERYONE.'"
+            "That can last all night."
           ]
         }
       ],
@@ -887,24 +777,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Secret eye contact, and {partner} knew!",
-          "Your one look means 'please get me out of here.' They get it instantly.",
-          "Spy-level communication. I'm impressed."
+          "{partner} saw that coming! “Work the room”!",
+          "I bet you know the drummer’s family too!"
         ],
         "A:B": [
-          "You announce it loudly. {partner} expected subtle eye contact.",
-          "They're waiting for your secret signal. You just yelled 'BYE.'",
-          "Efficient. Slightly chaotic. Very effective."
+          "{partner} guessed “Work the room.” Plot twist! You chose “Find one good conversation.”",
+          "One good conversation can start with a dozen hellos."
         ],
         "B:A": [
-          "You use secret eye contact. {partner} expected an announcement.",
-          "They might miss your subtle look.",
-          "Upgrade to a gentle tug on their sleeve."
+          "{partner} guessed “Find one good conversation.” Plot twist! You chose “Work the room.”",
+          "One good conversation can start with a dozen hellos."
         ],
         "B:B": [
-          "Loud announcement, and {partner} knew!",
-          "Everyone at the party now knows you're leaving.",
-          "Honesty is a gift. A loud gift."
+          "{partner} saw that coming! “Find one good conversation”!",
+          "One good story can fill a whole evening."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "KK-V18",
       "friendId": "adventure_friend_kk",
       "type": "Guess",
-      "scene": "Kiki pretends to sleep for exactly three seconds, then pops up.",
+      "scene": "Mr Meerkat pulls out a map folded into a ball.",
       "lines": [
-        "That's how long I can nap! Moss naps for hours!"
+        "I called it a shortcut. We saw the same goat twice."
       ],
-      "question": "After a busy week, how does your partner recharge?",
-      "selfQuestion": "After a busy week, how do you recharge?",
+      "question": "What would your partner do after a wrong turn?",
+      "selfQuestion": "What would you do after a wrong turn?",
       "choices": [
         {
           "id": "A",
-          "label": "A long solo nap",
+          "label": "Ask a local",
           "reply": [
-            "Long solo nap. Moss approves!",
-            "Silence, pillows, zero alarms."
+            "Even the goat looked helpful."
           ]
         },
         {
           "id": "B",
-          "label": "Brunch with friends",
+          "label": "Check the map",
           "reply": [
-            "Brunch with friends!! Social recharge!",
-            "Mimosas and gossip. Ideal!"
+            "I’ll unfold it. Somehow."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Long nap, and {partner} knew!",
-          "They tiptoe around the house while you sleep. True love.",
-          "Snore proudly. They'll pretend it's cute. It is."
+          "{partner} saw that coming! “Ask a local”!",
+          "A new friend and directions in one stop!"
         ],
         "A:B": [
-          "Brunch for you. {partner} expected a nap.",
-          "They're tiptoeing around the house. You're out with friends.",
-          "Text them a pic of the pancakes. Bring one home."
+          "{partner} guessed “Ask a local.” Plot twist! You chose “Check the map.”",
+          "Ask someone to point on the map. Then thank the goat."
         ],
         "B:A": [
-          "You nap. {partner} expected you at brunch.",
-          "They imagined you with friends. You're under a blanket.",
-          "Hang a 'do not disturb' sign. They'll understand."
+          "{partner} guessed “Check the map.” Plot twist! You chose “Ask a local.”",
+          "Ask someone to point on the map. Then thank the goat."
         ],
         "B:B": [
-          "Brunch with friends, and {partner} knew!",
-          "They know your social battery fills up with pancakes and gossip.",
-          "Bring them back a muffin. Mandatory."
+          "“Check the map” was exactly what {partner} guessed!",
+          "I’ll hand you the map before we meet that goat again."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "KK-V19",
       "friendId": "adventure_friend_kk",
       "type": "Guess",
-      "scene": "Kiki squeezes into the middle of a group photo frame on your shelf.",
+      "scene": "Mr Meerkat yawns midway through a travel story.",
       "lines": [
-        "Guess what!! Picture time! Moss always hides!"
+        "One day home and I still feel like I’m moving."
       ],
-      "question": "Where is your partner in a group photo?",
-      "selfQuestion": "Where are you in a group photo?",
+      "question": "What would your partner do after a long trip?",
+      "selfQuestion": "What would you do after a long trip?",
       "choices": [
         {
           "id": "A",
-          "label": "Front row, peace sign",
+          "label": "Unpack straight away",
           "reply": [
-            "Front row!! Peace sign! Iconic!",
-            "Main character in every pic."
+            "That’s legal?"
           ]
         },
         {
           "id": "B",
-          "label": "Half hidden behind someone",
+          "label": "Collapse on the bed",
           "reply": [
-            "Half hidden. Mysterious.",
-            "Just one eyebrow visible."
+            "Save a corner for me."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Front row, peace sign, and {partner} knew it!",
-          "Every group photo has you, center, mid-pose.",
-          "You're the moment. Always."
+          "“Unpack straight away” was exactly what {partner} guessed!",
+          "I’ve never seen an empty suitcase on day one!"
         ],
         "A:B": [
-          "You're half hidden. {partner} pictured you front row.",
-          "They thought you'd be posing. You're behind someone's hat.",
-          "Next time, give them one peace sign. For them."
+          "{partner} guessed “Unpack straight away.” Plot twist! You chose “Collapse on the bed.”",
+          "A nap won’t unpack a suitcase, but it might help."
         ],
         "B:A": [
-          "You're front and center. {partner} pictured you hiding.",
-          "They'll be scanning the back row. You're doing a peace sign up front.",
-          "Steal the spot next to them. Photo-bomb with love."
+          "{partner} guessed “Collapse on the bed.” Plot twist! You chose “Unpack straight away.”",
+          "A nap won’t unpack a suitcase, but it might help."
         ],
         "B:B": [
-          "Half hidden, and {partner} knew it!",
-          "They've zoomed in to find you behind someone's shoulder.",
-          "Eyebrow-only cameo. Very exclusive. Very you."
+          "{partner} saw that coming! “Collapse on the bed”!",
+          "Pillows before souvenirs. I get it!"
         ]
       }
     },
@@ -1022,27 +896,25 @@
       "id": "KK-V20",
       "friendId": "adventure_friend_kk",
       "type": "Guess",
-      "scene": "Kiki holds up his phone, about to text a big announcement, finger hovering.",
+      "scene": "Mr Meerkat holds out a picture of two doorsteps.",
       "lines": [
-        "GUESS WHAT!! I have news! The news is this question!"
+        "Best part of this trip? Coming home to my partner."
       ],
-      "question": "When your partner has big news, who hears it first?",
-      "selfQuestion": "When you have big news, who hears it first?",
+      "question": "What would your partner share first after a trip?",
+      "selfQuestion": "What would you share first after a trip?",
       "choices": [
         {
           "id": "A",
-          "label": "Partner first, always",
+          "label": "A favorite photo",
           "reply": [
-            "Partner first. Sweet.",
-            "Inner circle of two."
+            "I’ll clear my afternoon."
           ]
         },
         {
           "id": "B",
-          "label": "The group chat, all at once",
+          "label": "A little gift",
           "reply": [
-            "Group chat! Everyone at once!",
-            "Efficient. Loud. Iconic."
+            "Is it wrapped? Can I shake it?"
           ]
         }
       ],
@@ -1052,24 +924,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Partner first, and {partner} knew it!",
-          "They know they're your first call. Every time.",
-          "That's a VIP spot. Treasure it."
+          "{partner} saw that coming! “A favorite photo”!",
+          "I’ve cleared my afternoon for the slideshow!"
         ],
         "A:B": [
-          "Group chat for you. {partner} expected to hear first.",
-          "Oops. They found out with everyone else.",
-          "Next time, text them one minute earlier. Huge difference."
+          "You chose “A little gift.” {partner} guessed “A favorite photo.”",
+          "A photo of where the gift came from would tell the whole story."
         ],
         "B:A": [
-          "Partner first for you. {partner} expected the group chat.",
-          "They didn't realize they're your first call.",
-          "Tell them. They'll be secretly thrilled."
+          "You chose “A favorite photo.” {partner} guessed “A little gift.”",
+          "A photo of where the gift came from would tell the whole story."
         ],
         "B:B": [
-          "Group chat, and {partner} knew it!",
-          "They know your news goes out to everyone at once.",
-          "Efficient. Still, save them a personal text."
+          "{partner} saw that coming! “A little gift”!",
+          "I hope you kept the wrapping from the market!"
         ]
       }
     }

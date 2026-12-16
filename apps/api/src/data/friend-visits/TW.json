@@ -1,487 +1,425 @@
 {
   "code": "TW",
-  "name": "Twig",
+  "name": "Miss Mouse",
   "friendId": "adventure_friend_tw",
   "waitingLines": [
-    "Is {partner} coming back soon? Not that I’m waiting. I’m totally waiting. Nice weather.",
-    "Okay so I’ll just sit here quietly until {partner} gets home. Quietly. Mostly quietly."
+    "I’ll wait for {partner}. Do you think “Hello” sounds too rehearsed? Hello. Hello.",
+    "I’m choosing a scent for {partner}. Peach? Rain? Peach after rain! I’ll wait here."
   ],
   "questions": [
     {
       "id": "TW-V01",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig scurries in at top speed, hits your rug, slides, and pretends that was the plan.",
+      "scene": "Miss Mouse shows you a candle with a crooked little thread.",
       "lines": [
-        "Hi hi hi okay so I was humming earlier and it made me think of a quiz. Nice weather."
+        "It’s leaning toward me. We’re friends now."
       ],
-      "question": "Male mice do something surprising to impress a mate. What is it?",
+      "question": "What’s the string in the center of a candle called?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Bring her cheese",
+          "label": "A stem",
           "reply": [
-            "Cute, very cartoon, but no.",
-            "Male mice sing ultrasonic love songs, way too high for humans to hear.",
-            "Real-life mice are basically secret boy bands."
+            "Stems are for flowers. This little thread’s a wick."
           ]
         },
         {
           "id": "B",
-          "label": "Sing high-pitched love songs",
+          "label": "A wick",
           "reply": [
-            "YES. Mice sing! Ultrasonic serenades, too high for you to hear.",
-            "Male mice sing complex songs to court females.",
-            "If Sage could hear me sing... wait no, never mind. Nice weather."
+            "Yes! Wick. I nearly named it Walter."
           ]
         },
         {
           "id": "C",
-          "label": "Do a little dance",
+          "label": "A fuse",
           "reply": [
-            "Okay, I would pay to see that.",
-            "They actually sing: ultrasonic songs humans can't hear.",
-            "Tiny love ballads happening in your walls right now. You're welcome."
+            "It’s a wick. Much calmer word."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Male mice produce ultrasonic courtship songs.",
+      "factBasis": "Wick 指烛芯。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V02",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig unrolls a list titled '36 Questions' and immediately rolls it back up.",
+      "scene": "Miss Mouse holds a drawing of a candle near her face.",
       "lines": [
-        "This is research. For a friend. The friend is me."
+        "I sketched the little pool at the top. It looks like a heart. Probably."
       ],
-      "question": "Psychologists created a set of 36 questions designed to do what?",
+      "question": "What makes solid candle wax turn liquid near a flame?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Help strangers feel close quickly",
+          "label": "Heat",
           "reply": [
-            "Yes!! Strangers asking deep questions in turns!",
-            "The study found pairs felt surprisingly close afterward.",
-            "Should I ask Sage all 36? Is that too many? It's too many. Nice weather."
+            "Yes! I go a bit melty too when he smiles."
           ]
         },
         {
           "id": "B",
-          "label": "Test if someone is lying",
+          "label": "Sound",
           "reply": [
-            "No, that's a different, scarier test.",
-            "They're questions that help two people build closeness fast.",
-            "Taking turns opening up, a little more each round. So brave."
+            "Even when I chatter, it takes heat."
           ]
         },
         {
           "id": "C",
-          "label": "Pick the perfect pizza topping",
+          "label": "Moonlight",
           "reply": [
-            "I'd answer those instantly. Pineapple. Sorry.",
-            "It's a set designed to build closeness between strangers.",
-            "Questions get deeper slowly. Like my crush. Slowly. Deeper."
+            "Lovely idea. It’s heat that melts the wax."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Aron et al. (1997) developed 36 questions to generate interpersonal closeness.",
+      "factBasis": "蜡受热熔化。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V03",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig touches a little potted plant and it folds its leaves shut. She gasps.",
+      "scene": "Miss Mouse takes a deep breath over a tiny bottle.",
       "lines": [
-        "IT'S SHY. IT'S LIKE ME."
+        "I want the first whiff to smell like peeling an orange."
       ],
-      "question": "Why does the 'sensitive plant' (Mimosa) fold up when touched?",
+      "question": "Which of these is a citrus scent?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It's allergic to fingers",
+          "label": "Cedar",
           "reply": [
-            "Haha! No.",
-            "It folds to protect itself, maybe to scare off hungry bugs.",
-            "Water rushes out of special cells, so the leaves collapse in seconds."
+            "That’s woody. Bergamot is citrus."
           ]
         },
         {
           "id": "B",
-          "label": "It's falling asleep",
+          "label": "Lavender",
           "reply": [
-            "Aww, nap plant. Close, but no.",
-            "It's a defense move, triggered by touch.",
-            "Water shifts in its cells, so the leaves fold in seconds."
+            "That’s floral. Bergamot is our citrus."
           ]
         },
         {
           "id": "C",
-          "label": "A quick defense reaction",
+          "label": "Bergamot",
           "reply": [
-            "Correct! A defense move!",
-            "Touch triggers water to rush out of cells, so leaves fold fast.",
-            "Same thing happens to me when Sage says hi. Instant fold."
+            "Yes! A little sunshine at the door."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Mimosa pudica folds leaves rapidly when touched, likely as defense.",
+      "factBasis": "佛手柑属于柑橘类。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V04",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig tilts her head left, then right, then left again, practicing something.",
+      "scene": "Miss Mouse smells a strip of paper, then another.",
       "lines": [
-        "Purely hypothetical tilting. Unrelated to any future plans."
+        "The first scent arrives, says hi, disappears. Very relatable."
       ],
-      "question": "When people kiss, which way do most tilt their heads?",
+      "question": "What do perfumers call the first notes you smell?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "To the left",
+          "label": "Base notes",
           "reply": [
-            "Some do! But most tilt right.",
-            "A study found about two-thirds of people tilt their heads right.",
-            "Lefties exist. They're the rebels of kissing."
+            "Those linger. Top notes say hello first."
           ]
         },
         {
           "id": "B",
-          "label": "Straight on, no tilt",
+          "label": "Footnotes",
           "reply": [
-            "Bonk. That's noses colliding.",
-            "Most people tilt right, about two out of three.",
-            "Straight on is how you headbutt. Romantically, maybe."
+            "Those live on pages. Top notes come first."
           ]
         },
         {
           "id": "C",
-          "label": "To the right",
+          "label": "Top notes",
           "reply": [
-            "Yes! About two out of three people tilt right!",
-            "Scientists literally watched couples kissing in public to find this out.",
-            "Okay so I should tilt right. Noted. Not for anything. Nice weather."
+            "Yes. I’m working on staying for the rest."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Güntürkün (2003) observed ~2/3 of kissing couples turn heads to the right.",
+      "factBasis": "前调是闻香时最先感受到的气味。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V05",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig picks up a smooth pebble from your garden and holds it like treasure.",
+      "scene": "Miss Mouse twitches her nose at a narrow gap.",
       "lines": [
-        "This is perfect. This is so perfect. For... no reason."
+        "I always know when the shelf is too close. Usually."
       ],
-      "question": "What do gentoo penguins give potential mates?",
+      "question": "What helps a mouse feel nearby objects in the dark?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Small fish",
+          "label": "Wing tips",
           "reply": [
-            "Snacks are romantic, but no.",
-            "Gentoo penguins give pebbles to their crushes.",
-            "Pebbles build their nests. It's literally a 'let's build a home' gift."
+            "No wings here. Whiskers do the job."
           ]
         },
         {
           "id": "B",
-          "label": "Pebbles",
+          "label": "Whiskers",
           "reply": [
-            "YES. Pebbles. I'm crying.",
-            "A good pebble helps build a nest, so it's a big deal.",
-            "Should I give Sage a pebble? Is that weird? Nice weather."
+            "Yes! Little feelers. Mine are working overtime."
           ]
         },
         {
           "id": "C",
-          "label": "Seashells",
+          "label": "A beak",
           "reply": [
-            "Pretty, but no.",
-            "They give pebbles. Nest-building gifts.",
-            "A pebble from a penguin is basically a promise ring."
+            "Whiskers. Unless I’ve turned into a bird?"
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Gentoo penguins offer pebbles to mates during courtship.",
+      "factBasis": "小鼠可以用胡须感知附近障碍物。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V06",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig wraps her tail around a pen and lifts it, wobbling dramatically.",
+      "scene": "Miss Mouse nibbles a corner of her pencil.",
       "lines": [
-        "Look look look. Okay I dropped it."
+        "Oh! Sorry. Occupational hazard of being me."
       ],
-      "question": "What can a harvest mouse do with its tail?",
+      "question": "Which group of mammals includes mice?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Grab onto grass stalks, like a fifth hand",
+          "label": "Rodents",
           "reply": [
-            "YES. A tail that grabs things!",
-            "Harvest mice wrap their tails around stems to climb and balance.",
-            "I tried. I dropped the pen. Still proud."
+            "Yes! A family of enthusiastic nibblers."
           ]
         },
         {
           "id": "B",
-          "label": "Use it to send Morse code",
+          "label": "Primates",
           "reply": [
-            "Ha! That would solve all my texting problems.",
-            "Harvest mice use their tails to grip grass stems while climbing.",
-            "Basically a fifth hand. Very handy. Sorry. Pun."
+            "Those include humans. I’m a rodent."
           ]
         },
         {
           "id": "C",
-          "label": "Nothing, it's just decoration",
+          "label": "Marsupials",
           "reply": [
-            "Rude to tails everywhere.",
-            "Harvest mice can grip grass stalks with their tails.",
-            "It helps them balance way up on wobbly stems."
+            "I’d love a pouch. I’m a rodent."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Harvest mice have prehensile tails.",
+      "factBasis": "小鼠属于啮齿类。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V07",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig 'accidentally' walks past your window. Then again. Then again.",
+      "scene": "Miss Mouse opens a jar labeled “Sunday Baking.”",
       "lines": [
-        "Totally random. Very random. Science says this works, actually."
+        "I thought vanilla grew on a tree. Then I saw the flowers."
       ],
-      "question": "What's the 'mere exposure effect'?",
+      "question": "Vanilla comes from a kind of what plant?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "You get sunburned if you stay outside",
+          "label": "Pine tree",
           "reply": [
-            "That's just exposure. Mere sunburn.",
-            "It's about liking people and things more after seeing them often.",
-            "Familiar feels safe, and safe feels nice."
+            "It’s an orchid. I was imagining trees too."
           ]
         },
         {
           "id": "B",
-          "label": "We tend to like things more the more often we see them",
+          "label": "Orchid",
           "reply": [
-            "YES. Familiarity breeds fondness!",
-            "Repeated exposure tends to make things feel more likable.",
-            "This is why I walk past Sage's café daily. It's SCIENCE."
+            "An orchid! Now I need a prettier label."
           ]
         },
         {
           "id": "C",
-          "label": "Seeing something too much makes you hate it",
+          "label": "Rose bush",
           "reply": [
-            "Sometimes! But usually the opposite.",
-            "Repeated exposure tends to increase liking.",
-            "Up to a point. I'll keep my walk-bys to twice a day."
+            "Vanilla comes from an orchid. Roses get their own jar."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Zajonc's mere-exposure effect: repeated exposure increases liking.",
+      "factBasis": "香草荚来自兰科植物。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V08",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig arranges blue buttons on your table in a perfect line.",
+      "scene": "Miss Mouse lines up tiny sample bottles.",
       "lines": [
-        "Decorating! For a bird reason!"
+        "Three flower scents. Two fruit scents. One of each per pair."
       ],
-      "question": "How does a male bowerbird try to attract a mate?",
+      "question": "How many different flower-and-fruit pairs can I make?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Builds and decorates a fancy display",
+          "label": "Six",
           "reply": [
-            "YES. Interior design for love!",
-            "Males build bowers and decorate with colorful objects, often blue ones.",
-            "Some even arrange items by size. Main character behavior."
+            "Six! I’ll need six names. Oh dear."
           ]
         },
         {
           "id": "B",
-          "label": "Sings opera",
+          "label": "Five",
           "reply": [
-            "Dramatic! Not the answer!",
-            "They build and decorate fancy structures called bowers.",
-            "Shiny objects, flowers, berries. Total aesthetic."
+            "Each flower gets two fruits to choose from. Six pairs."
           ]
         },
         {
           "id": "C",
-          "label": "Writes a love letter",
+          "label": "Nine",
           "reply": [
-            "Okay, I'd faint.",
-            "They build a bower and decorate it with colorful treasures.",
-            "Blue is a favorite for some species. Taste."
+            "Three times two. Six! I counted twice."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Male bowerbirds build and decorate bowers to attract females.",
+      "factBasis": "三种花香和两种果香两两组合，3 × 2 ＝ 6。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V09",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig waves her arms and wiggles, doing a strange little dance.",
+      "scene": "Miss Mouse pulls a note from under a candle.",
       "lines": [
-        "This is how spiders flirt. I've been practicing. Don't watch."
+        "My crush wrote “meet me at 13:00.” I’ve read it nine times."
       ],
-      "question": "How do male peacock spiders try to impress a mate?",
+      "question": "What time is 13:00 on a 12-hour clock?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Bring her a fly with a bow on it",
+          "label": "1 a.m.",
           "reply": [
-            "Cute! Not real!",
-            "They lift a colorful flap on their abdomen and dance.",
-            "Tiny, colorful, bold. Everything I'm not."
+            "That’s the middle of the night. It’s one p.m."
           ]
         },
         {
           "id": "B",
-          "label": "Spin a heart-shaped web",
+          "label": "3 p.m.",
           "reply": [
-            "Omg that would be adorable. No.",
-            "They show off a colorful flap and do a little dance.",
-            "Some are smaller than a grain of rice. Big moves, tiny body."
+            "Two hours earlier! One p.m."
           ]
         },
         {
           "id": "C",
-          "label": "Raise a colorful flap and dance",
+          "label": "1 p.m.",
           "reply": [
-            "YES!! A tiny rainbow dance!",
-            "They lift a bright, colorful fan and wave their legs in a dance.",
-            "If I danced for Sage, would he... no. Nice weather."
+            "Yes! I can be there at noon. Eleven?"
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Male peacock spiders (Maratus) display colorful abdominal flaps and dance.",
+      "factBasis": "24 小时制 13 点对应下午 1 点。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V10",
       "friendId": "adventure_friend_tw",
       "type": "Trivia",
-      "scene": "Twig turns to face the window, then turns to face you, then back again.",
+      "scene": "Miss Mouse hides a card behind her back.",
       "lines": [
-        "I'm following the sun. And you. And the sun."
+        "I wrote “scent” instead of “sent.” I was thinking about work. And my crush."
       ],
-      "question": "What do young sunflowers do during the day?",
+      "question": "Which word sounds like “scent” in English?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Stand completely still",
+          "label": "Scene",
           "reply": [
-            "Nope! They move!",
-            "Young sunflowers turn to follow the sun across the sky.",
-            "Then they reset overnight. Like a crush reset."
+            "Cent sounds exactly like scent. Scene ends differently."
           ]
         },
         {
           "id": "B",
-          "label": "Follow the sun across the sky",
+          "label": "Cent",
           "reply": [
-            "Correct! Sun-tracking babies!",
-            "Young sunflowers turn east to west, then reset overnight.",
-            "Grown-up flowers mostly face east. Committed. Respect."
+            "Yes! Three ways to confuse myself."
           ]
         },
         {
           "id": "C",
-          "label": "Close up like a book",
+          "label": "Scan",
           "reply": [
-            "Aww, no.",
-            "Young sunflowers follow the sun all day.",
-            "Then they reset at night to face east again."
+            "Try cent. My spelling’s having a big day."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Young sunflowers track the sun (heliotropism); mature heads mostly face east.",
+      "factBasis": "Cent 和 scent 在英语中同音。",
       "coupleReplies": {}
     },
     {
       "id": "TW-V11",
       "friendId": "adventure_friend_tw",
       "type": "Preference",
-      "scene": "Twig fans herself with a napkin. Her cheeks are very pink.",
+      "scene": "Miss Mouse holds a tiny bottle with both paws.",
       "lines": [
-        "Hypothetically, if someone, anyone, wanted to confess... Nice weather. Anyway."
+        "The guy I like said my candle smelled like home. I said “nice weather.” Indoors."
       ],
-      "question": "Confessing a crush: in person, or by text?",
+      "question": "Which scent feels most like home to you?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "In person",
+          "label": "Something baking",
           "reply": [
-            "In person?? With your actual face?? Legend.",
-            "I'd make eye contact for one second and then evaporate."
+            "Warm bread! I can make that."
           ]
         },
         {
           "id": "B",
-          "label": "By text",
+          "label": "Fresh laundry",
           "reply": [
-            "By text. Safe. Editable. Smart.",
-            "You can rewrite it 40 times and nobody has to know. Not that I do that."
+            "I love the sunny part."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "In person for both of you. A courage couple.",
-          "So you and {partner} looked each other in the eye and SAID it?",
-          "Okay I need a full replay. Slow motion. Please."
+          "Wait, you both picked “Something baking”!",
+          "Two votes for the kitchen. I’ll try vanilla."
         ],
         "A:B": [
-          "By text for you. {partner} wants it in person.",
-          "They want eye contact. You want the backspace key.",
-          "Text it, then show up with snacks. Best of both. Stealing this."
+          "{partner} went for “Something baking” and you picked “Fresh laundry.”",
+          "Clean sheets and breakfast in bed. I’m naming that one Sunday."
         ],
         "B:A": [
-          "In person for you. {partner} would rather text it.",
-          "So you'd say it out loud, and they'd reply later with 'same' and a heart?",
-          "Honestly? That's my dream scenario. Writing it down."
+          "{partner} went for “Fresh laundry” and you picked “Something baking.”",
+          "Clean sheets and breakfast in bed. I’m naming that one Sunday."
         ],
         "B:B": [
-          "By text for both of you. Typing champions.",
-          "I bet you and {partner} both stared at 'typing...' for ten full minutes.",
-          "That's my plan too. I have 14 drafts. It's fine."
+          "Wait, you both picked “Fresh laundry”!",
+          "You both want the smell of a sunny washday."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "TW-V12",
       "friendId": "adventure_friend_tw",
       "type": "Preference",
-      "scene": "Twig peeks around your door like she just happened to be passing by. For the third time.",
+      "scene": "Miss Mouse rereads a three-word note.",
       "lines": [
-        "Total coincidence that I'm here. Total."
+        "I could tell my crush in person. Or I could type it, panic, type it again."
       ],
-      "question": "Making the first move: ask them out directly, or 'accidentally' keep running into them?",
+      "question": "How would you tell someone you like them?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Ask directly",
+          "label": "Say it in person",
           "reply": [
-            "Directly?! A hero walks among us.",
-            "No plan B, no hiding behind plants. Wow."
+            "I’ll practice on the mirror."
           ]
         },
         {
           "id": "B",
-          "label": "'Accidentally' run into them",
+          "label": "Write a message",
           "reply": [
-            "Strategic run-ins. My entire life strategy.",
-            "I know Sage's coffee schedule. For... unrelated reasons."
+            "I have seventeen drafts."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both go direct. No games. Very healthy. Very scary.",
-          "Neither you nor {partner} would survive my method.",
-          "Can one of you write me a script? Bullet points are fine."
+          "Wait, you both picked “Say it in person”!",
+          "Two brave faces. I want the whole story."
         ],
         "A:B": [
-          "You'd plan the run-ins. {partner} would just ask.",
-          "You'd be hiding behind a plant while they walk up and say hi.",
-          "Let them do it. Accept graciously. Pretend you weren't hiding."
+          "You chose “Write a message.” {partner} went with “Say it in person.”",
+          "Write it down and bring it along. In case words run away."
         ],
         "B:A": [
-          "You'd ask directly. {partner} would rather 'run into' you.",
-          "So while they're memorizing your schedule, you just say 'coffee?'",
-          "Efficient. Brutal. Romantic. I'm taking notes."
+          "You chose “Say it in person.” {partner} went with “Write a message.”",
+          "Write it down and bring it along. In case words run away."
         ],
         "B:B": [
-          "Strategic run-ins for both of you. Masterminds.",
-          "Honestly, you and {partner} 'bumped into' each other for how many months?",
-          "I see you. I am you. Nice weather."
+          "You and {partner} both picked “Write a message.”",
+          "I hope you both hit send!"
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "TW-V13",
       "friendId": "adventure_friend_tw",
       "type": "Preference",
-      "scene": "Twig clutches a tiny notebook full of crossed-out lines.",
+      "scene": "Miss Mouse ties three ribbons into a knot.",
       "lines": [
-        "Okay hypothetical gift for a hypothetical crush. Help. Fast."
+        "I’m choosing a tiny gift. Nothing dramatic. Why am I sweating?"
       ],
-      "question": "The perfect 'I like you' gift?",
+      "question": "What would you give a crush?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A playlist",
+          "label": "A homemade treat",
           "reply": [
-            "A playlist. Every song is a secret clue.",
-            "Track seven says what you can't. Track eight says it louder."
+            "I can make those little stars."
           ]
         },
         {
           "id": "B",
-          "label": "A handwritten note",
+          "label": "A song recommendation",
           "reply": [
-            "A handwritten note?! So brave.",
-            "Your handwriting is basically your heart, but in ink."
+            "How obvious can the title be?"
           ]
         },
         {
           "id": "C",
-          "label": "Their favorite snack",
+          "label": "A little flower",
           "reply": [
-            "Their favorite snack. Sneaky and smart.",
-            "It says 'I pay attention to you.' Without saying it."
+            "I’ll look up what it means. Twice."
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Playlist for both of you. Music nerds in love.",
-          "I can picture it: you and {partner} speak entirely in song lyrics.",
-          "Please tell me there's a shared playlist with a cheesy name."
+          "You and {partner} both picked “A homemade treat.”",
+          "Two bakers! Trade the good corners."
         ],
         "A:B": [
-          "Note for you. {partner} would rather get a playlist.",
-          "So they'd want feelings in song form, and you'd want them in ink.",
-          "Write the lyrics of their favorite song by hand. Combo achieved."
+          "{partner} went for “A homemade treat” and you picked “A song recommendation.”",
+          "A baking soundtrack! I’m already humming."
         ],
         "A:C": [
-          "Snacks for you. {partner} prefers a playlist.",
-          "Snacks and songs. That's a whole date honestly.",
-          "Picnic, headphones, done. I'm so jealous."
+          "{partner} went for “A homemade treat” and you picked “A little flower.”",
+          "A flower tied to a little box of treats."
         ],
         "B:A": [
-          "Playlist for you. {partner} would rather get a note.",
-          "Easy fix: write one line for every song.",
-          "Track list with tiny love notes. I'm sweating. That's so good."
+          "{partner} went for “A song recommendation” and you picked “A homemade treat.”",
+          "A baking soundtrack! I’m already humming."
         ],
         "B:B": [
-          "Handwritten notes for both of you. My heart.",
-          "I bet you and {partner} keep each other's notes in a box somewhere.",
-          "Don't answer. Just let me imagine it. Thank you."
+          "Wait, you both picked “A song recommendation”!",
+          "Two songs make the start of a playlist."
         ],
         "B:C": [
-          "Snacks for you. {partner} wants a handwritten note.",
-          "Write 'I like you' on the snack bag in marker.",
-          "Low effort, high impact. I'm writing this down. Wait. For no one."
+          "{partner} went for “A song recommendation” and you picked “A little flower.”",
+          "A flower with a song tucked into the card."
         ],
         "C:A": [
-          "Playlist for you. {partner} wants their favorite snack.",
-          "Make a playlist called 'songs to eat chips to.'",
-          "Gift both. Watch them crunch and smile."
+          "{partner} went for “A little flower” and you picked “A homemade treat.”",
+          "A flower tied to a little box of treats."
         ],
         "C:B": [
-          "Note for you. {partner} wants snacks.",
-          "Tape the note to their favorite snack. Romance AND protein.",
-          "They'll read it mid-bite. Perfect timing."
+          "{partner} went for “A little flower” and you picked “A song recommendation.”",
+          "A flower with a song tucked into the card."
         ],
         "C:C": [
-          "Favorite snack for both of you. Practical lovers.",
-          "Pretty sure you and {partner} show affection by knowing each other's chip flavor.",
-          "That's real intimacy. Don't let anyone tell you otherwise."
+          "Wait, you both picked “A little flower”!",
+          "I see two flowers sharing a jar."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "TW-V14",
       "friendId": "adventure_friend_tw",
       "type": "Preference",
-      "scene": "Twig's phone buzzes. Her group chat is named 'SAGE WATCH 2026'. She flips the phone over.",
+      "scene": "Miss Mouse hides behind a scent card.",
       "lines": [
-        "That's a book club. A plant book club."
+        "My friends figured it out. Apparently I say my crush’s name a lot."
       ],
-      "question": "Back when you had a crush: did you tell your friends everything, or keep it secret?",
+      "question": "Who hears about your crush first?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Told everyone",
+          "label": "A close friend",
           "reply": [
-            "Told everyone. Group chat had a whole investigation.",
-            "Screenshots, timelines, astrology charts. The works."
+            "I need a friend who can whisper."
           ]
         },
         {
           "id": "B",
-          "label": "Kept it secret",
+          "label": "Nobody for a while",
           "reply": [
-            "Kept it secret. Mysterious. Unbothered.",
-            "How?? I can't even keep a secret from my reflection."
+            "I tell my candles. They’re discreet."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both told everyone. Your friends knew before you two did.",
-          "Somewhere there's a group chat about you and {partner} with 400 unread messages.",
-          "Honestly, your friends deserve credit at the wedding."
+          "Wait, you both picked “A close friend”!",
+          "Two confidants keeping a very sweet secret."
         ],
         "A:B": [
-          "You kept it secret. {partner} told literally everyone.",
-          "Their group chat has screenshots of you. Analyzed. Color-coded.",
-          "Ask to see it. Brace yourself. It's going to be adorable."
+          "{partner} went for “A close friend” and you picked “Nobody for a while.”",
+          "A good friend knows which parts to keep quiet."
         ],
         "B:A": [
-          "You told everyone. {partner} kept it secret.",
-          "Your friends knew everything. Their friends knew nothing.",
-          "Ask their friends now. Watch them find out on replay."
+          "{partner} went for “Nobody for a while” and you picked “A close friend.”",
+          "A good friend knows which parts to keep quiet."
         ],
         "B:B": [
-          "You both kept it secret. Ninja crushes.",
-          "Nobody knew? Not even one friend? You and {partner} are spies.",
-          "Teach me your ways. My face tells everyone everything."
+          "Wait, you both picked “Nobody for a while”!",
+          "Two very good secret keepers."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "TW-V15",
       "friendId": "adventure_friend_tw",
       "type": "Preference",
-      "scene": "Twig stares out your window. Fidgets. Stares again.",
+      "scene": "Miss Mouse takes a very careful breath.",
       "lines": [
-        "...Nice weather. Sorry, that's my default."
+        "I need a first sentence that has nothing to do with the weather."
       ],
-      "question": "Nervous small talk go-to: the weather, or random fun facts?",
+      "question": "What starts a good conversation?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "The weather",
+          "label": "A genuine question",
           "reply": [
-            "The weather. Iconic. My people.",
-            "'Nice weather' has gotten me through every awkward moment ever."
+            "I could ask about his day."
           ]
         },
         {
           "id": "B",
-          "label": "Random fun facts",
+          "label": "A funny little story",
           "reply": [
-            "Fun facts. Weird, cute, memorable.",
-            "Nothing breaks tension like 'did you know otters hold hands?'"
+            "I did spill wax on my shopping list."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Weather talk for both of you. My kind of couple.",
-          "Lowkey, you and {partner} probably bonded over a suspicious cloud.",
-          "Sunny with a chance of love. Sorry. I had to."
+          "Wait, you both picked “A genuine question”!",
+          "You’d both come with questions. Remember to answer!"
         ],
         "A:B": [
-          "Fun facts for you. {partner} defaults to weather.",
-          "You're over here talking wombats. They're commenting on humidity.",
-          "Somehow it works. Two nervous systems, one love story."
+          "{partner} went for “A genuine question” and you picked “A funny little story.”",
+          "A little question can open a very funny story."
         ],
         "B:A": [
-          "Weather for you. {partner} panics in fun facts.",
-          "They say 'snails can sleep for three years,' you say 'cloudy today.'",
-          "That's a nervous duet. Honestly charming."
+          "{partner} went for “A funny little story” and you picked “A genuine question.”",
+          "A little question can open a very funny story."
         ],
         "B:B": [
-          "Fun facts for both of you. Nerd romance.",
-          "I bet you and {partner} flirted entirely through trivia.",
-          "Octopuses have three hearts. Imagine having three hearts for someone."
+          "You and {partner} both picked “A funny little story.”",
+          "Two stories. I hope somebody remembers to breathe."
         ]
       }
     },
@@ -769,35 +673,32 @@
       "id": "TW-V16",
       "friendId": "adventure_friend_tw",
       "type": "Guess",
-      "scene": "Twig giggles way too loud at nothing, then slaps a paw over her mouth.",
+      "scene": "Miss Mouse looks at the same message for the fourth time.",
       "lines": [
-        "Nervous laugh. Ignore it."
+        "I’m checking the punctuation. Obviously."
       ],
-      "question": "Back when your partner had a crush on you, what gave it away?",
-      "selfQuestion": "Back when you had a crush on your partner, what gave it away?",
+      "question": "What would your partner do with a sweet old text?",
+      "selfQuestion": "What would you do with a sweet old text?",
       "choices": [
         {
           "id": "A",
-          "label": "Laughing at every single joke",
+          "label": "Read it again",
           "reply": [
-            "Laughing at every joke. Even the bad ones. Especially the bad ones.",
-            "That's not humor. That's love."
+            "I know every comma."
           ]
         },
         {
           "id": "B",
-          "label": "'Accidentally' showing up everywhere",
+          "label": "Save a screenshot",
           "reply": [
-            "'Accidentally' everywhere. Coincidence? I think not.",
-            "Respect. That takes logistics."
+            "I have a folder. A small folder."
           ]
         },
         {
           "id": "C",
-          "label": "Staring, then panicking",
+          "label": "Reply all over again",
           "reply": [
-            "Staring, then panicking. That's my whole situation.",
-            "Eye contact, then full-body chaos."
+            "Another little heart, maybe?"
           ]
         }
       ],
@@ -807,49 +708,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You laughed at every joke, and {partner} clocked it.",
-          "They knew their jokes weren't that funny. They noticed.",
-          "Laughing at bad puns is a love language. I said what I said."
+          "“Read it again” was exactly what {partner} guessed!",
+          "One more read. Okay, two."
         ],
         "A:B": [
-          "You showed up everywhere. {partner} thought it was the laughing.",
-          "They have no idea you planned those 'random' meetings.",
-          "Tell them. Watch them replay every coincidence. Iconic."
+          "You chose “Save a screenshot.” {partner} guessed “Read it again.”",
+          "A screenshot is perfect for rereading."
         ],
         "A:C": [
-          "Staring then panicking for you. {partner} thought it was the laughing.",
-          "They missed the staring? How? You were probably so loud about it.",
-          "Tell them about the panicked looking-away. They'll melt."
+          "I wrote down “Read it again” for {partner}’s guess. You picked “Reply all over again”!",
+          "Reading it again might bring back the words to answer it."
         ],
         "B:A": [
-          "You laughed at everything. {partner} thought it was your 'coincidences.'",
-          "So they noticed your schedule but not your fake laughing? Lucky.",
-          "Confess the laughing now. They'll be so smug."
+          "You chose “Read it again.” {partner} guessed “Save a screenshot.”",
+          "A screenshot is perfect for rereading."
         ],
         "B:B": [
-          "You kept 'accidentally' showing up, and {partner} knew all along.",
-          "Your coincidences had a suspiciously good schedule.",
-          "And they still let you think it was smooth. That's love."
+          "{partner} guessed “Save a screenshot” on the first try!",
+          "I bet that folder has a very innocent name."
         ],
         "B:C": [
-          "Staring then panicking for you. {partner} remembers you always 'being around.'",
-          "They noticed you nearby, but not you looking at them.",
-          "Next date: stare, panic, then tell them. Full circle."
+          "I wrote down “Save a screenshot” for {partner}’s guess. You picked “Reply all over again”!",
+          "Save the first note and the new reply together."
         ],
         "C:A": [
-          "You laughed at everything. {partner} noticed the staring instead.",
-          "So you were laughing AND staring. Double obvious.",
-          "Honestly you were not subtle at all. I love that for you."
+          "I wrote down “Reply all over again” for {partner}’s guess. You picked “Read it again”!",
+          "Reading it again might bring back the words to answer it."
         ],
         "C:B": [
-          "You showed up everywhere. {partner} remembers the staring.",
-          "So they caught your eyes but missed your master plan.",
-          "Secret mission: still classified. Nice weather."
+          "I wrote down “Reply all over again” for {partner}’s guess. You picked “Save a screenshot”!",
+          "Save the first note and the new reply together."
         ],
         "C:C": [
-          "Staring then panicking, and {partner} caught every single one.",
-          "They watched you look away so fast you almost fell.",
-          "Reassuring, honestly. If you two made it, maybe I can too."
+          "{partner} guessed “Reply all over again” on the first try!",
+          "An old message gets a new ending!"
         ]
       }
     },
@@ -857,27 +749,25 @@
       "id": "TW-V17",
       "friendId": "adventure_friend_tw",
       "type": "Guess",
-      "scene": "Twig spins once, slips on your rug, and grabs the table to stay up.",
+      "scene": "Miss Mouse holds up a candle without a name.",
       "lines": [
-        "I'm a terrible dancer. That was a preview."
+        "I want a name that sounds like the two of us. Hypothetically."
       ],
-      "question": "If your partner had to slow-dance in public, what would happen?",
-      "selfQuestion": "If you had to slow-dance in public, what would happen?",
+      "question": "What sort of name would your partner give a shared candle?",
+      "selfQuestion": "What sort of name would you give a shared candle?",
       "choices": [
         {
           "id": "A",
-          "label": "Total smooth operator",
+          "label": "An inside joke",
           "reply": [
-            "Smooth operator? Movie scene unlocked.",
-            "Spin, dip, the crowd applauds, I faint."
+            "Please explain it. Unless it’s private."
           ]
         },
         {
           "id": "B",
-          "label": "Steps on toes, laughs it off",
+          "label": "A favorite place",
           "reply": [
-            "Steps on toes, laughs it off. The cutest version.",
-            "Honestly better than smooth. More real."
+            "A whole trip in a jar."
           ]
         }
       ],
@@ -887,24 +777,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You're smooth, and {partner} already knew.",
-          "They've seen the kitchen twirls. They know your secret talent.",
-          "Next party, you lead. They hold on and look impressed."
+          "{partner} guessed “An inside joke” on the first try!",
+          "I won’t ask for the joke. I really want to, though."
         ],
         "A:B": [
-          "You'd step on toes. {partner} imagined you gliding.",
-          "Their expectations: ballroom. Reality: bumper cars.",
-          "Laugh through it. Somehow it'll be even more romantic."
+          "I wrote down “An inside joke” for {partner}’s guess. You picked “A favorite place”!",
+          "A funny name for a favorite place might work."
         ],
         "B:A": [
-          "You'd be smooth. {partner} expected stepped-on toes.",
-          "They underestimated you. Surprise twirl incoming.",
-          "Dip them dramatically. Watch their face. Report back to me."
+          "I wrote down “A favorite place” for {partner}’s guess. You picked “An inside joke”!",
+          "A funny name for a favorite place might work."
         ],
         "B:B": [
-          "Toes get stepped on, and {partner} already knew.",
-          "They've accepted their feet are a sacrifice for love.",
-          "Laugh-dancing is the best dancing. Ask anyone. Ask me."
+          "{partner} guessed “A favorite place” on the first try!",
+          "A place you can visit just by opening the lid."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "TW-V18",
       "friendId": "adventure_friend_tw",
       "type": "Guess",
-      "scene": "Twig scrolls way up in an old chat, then locks her phone very fast.",
+      "scene": "Miss Mouse twists a ribbon around one finger.",
       "lines": [
-        "I wasn't rereading anything. Phones just scroll by themselves."
+        "I nearly waved at my crush. I waved at a lamppost."
       ],
-      "question": "Does your partner reread old texts from your early dating days?",
-      "selfQuestion": "Do you reread old texts from your early dating days?",
+      "question": "What would your partner do after an awkward moment?",
+      "selfQuestion": "What would you do after an awkward moment?",
       "choices": [
         {
           "id": "A",
-          "label": "Yes, all the time",
+          "label": "Laugh about it",
           "reply": [
-            "Yes, all the time. Sentimental queen behavior.",
-            "There's probably a screenshot folder labeled with a heart."
+            "I’m getting there."
           ]
         },
         {
           "id": "B",
-          "label": "Never, that's chaos",
+          "label": "Change the subject",
           "reply": [
-            "Never. Lives in the present. So healthy.",
-            "Teach me. I've reread one 'haha' from Sage 90 times."
+            "So. Nice weather."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You reread them all the time, and {partner} knew.",
-          "They've caught you smiling at your phone at 1 a.m. They know.",
-          "Read your favorite out loud. Watch them cringe and melt."
+          "{partner} guessed “Laugh about it” on the first try!",
+          "A giggle fixes an awful lot."
         ],
         "A:B": [
-          "You never reread them. {partner} imagined you scrolling and smiling.",
-          "They think you're more sentimental than you are. Cute.",
-          "Try it once. You'll cringe. You'll smile. Worth it."
+          "I wrote down “Laugh about it” for {partner}’s guess. You picked “Change the subject”!",
+          "Laugh once and move on to the weather. Tried and tested."
         ],
         "B:A": [
-          "You reread them. {partner} thought you never would.",
-          "Secret softie exposed. Your sentimental side has been found.",
-          "Send them a screenshot from the very first week. Chaos and love."
+          "I wrote down “Change the subject” for {partner}’s guess. You picked “Laugh about it”!",
+          "Laugh once and move on to the weather. Tried and tested."
         ],
         "B:B": [
-          "Never, and {partner} knew it.",
-          "They know you live in the now. Very zen. Very not me.",
-          "Maybe they're secretly the one with the screenshot folder."
+          "“Change the subject” was exactly what {partner} guessed!",
+          "Nice weather. See? It works."
         ]
       }
     },
@@ -967,35 +847,32 @@
       "id": "TW-V19",
       "friendId": "adventure_friend_tw",
       "type": "Guess",
-      "scene": "Twig scribbles in her notebook, crosses it out, scribbles more, crosses that out too.",
+      "scene": "Miss Mouse presses a folded poem flat.",
       "lines": [
-        "I'm writing a poem. For a cloud. A specific cloud."
+        "It’s a poem. I’ve hidden my crush’s name in it. Too much?"
       ],
-      "question": "If your partner wrote you a love poem, what would it be like?",
-      "selfQuestion": "If you wrote your partner a love poem, what would it be like?",
+      "question": "What kind of love poem would your partner write?",
+      "selfQuestion": "What kind of love poem would you write?",
       "choices": [
         {
           "id": "A",
-          "label": "Deep and dramatic",
+          "label": "Sweet and simple",
           "reply": [
-            "Deep and dramatic. Tissue warning.",
-            "Moonlight, longing, seven stanzas."
+            "Three words could do it."
           ]
         },
         {
           "id": "B",
-          "label": "Funny and full of rhymes",
+          "label": "Funny and playful",
           "reply": [
-            "Funny with rhymes. Love that.",
-            "'You're my honey, you're so funny.' Classic."
+            "I’d keep the funny rhyme."
           ]
         },
         {
           "id": "C",
-          "label": "Three words long",
+          "label": "Full of big feelings",
           "reply": [
-            "Three words long. Efficient poet.",
-            "Short, sharp, devastating."
+            "I need a bigger page."
           ]
         }
       ],
@@ -1005,49 +882,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Deep and dramatic, and {partner} expected nothing less.",
-          "They already know you'd write three pages about their eyebrows.",
-          "Frame it. Read it on every anniversary."
+          "“Sweet and simple” was exactly what {partner} guessed!",
+          "A little line to keep in a pocket."
         ],
         "A:B": [
-          "Funny rhymes for you. {partner} expected drama.",
-          "They're ready to cry. You hand them a limerick.",
-          "Honestly, laughing is romantic too. Ask any comedian's partner."
+          "I wrote down “Sweet and simple” for {partner}’s guess. You picked “Funny and playful”!",
+          "A small rhyme can be funny and sweet."
         ],
         "A:C": [
-          "Three words for you. {partner} expected drama.",
-          "They were ready for an epic. You drop three words and leave.",
-          "Mic drop. Legendary poet energy."
+          "You chose “Full of big feelings.” {partner} guessed “Sweet and simple.”",
+          "Big feelings fit in small words too."
         ],
         "B:A": [
-          "Deep and dramatic for you. {partner} expected silly rhymes.",
-          "They're ready to giggle. You hand them seven stanzas of feelings.",
-          "They'll be crying by stanza two. Bring tissues."
+          "I wrote down “Funny and playful” for {partner}’s guess. You picked “Sweet and simple”!",
+          "A small rhyme can be funny and sweet."
         ],
         "B:B": [
-          "Funny rhymes, and {partner} called it.",
-          "They're already bracing for 'roses are red, you're my bread.'",
-          "Honestly, rhyme-based love is underrated."
+          "{partner} guessed “Funny and playful” on the first try!",
+          "I hope there’s a truly terrible rhyme."
         ],
         "B:C": [
-          "Three words for you. {partner} expected funny rhymes.",
-          "They wanted 'moon' and 'June.' You gave them pure sincerity.",
-          "Somehow that's even more devastating. In a good way."
+          "I wrote down “Funny and playful” for {partner}’s guess. You picked “Full of big feelings”!",
+          "A silly rhyme can hide a very big feeling."
         ],
         "C:A": [
-          "Deep and dramatic for you. {partner} expected three words.",
-          "They think you're short and sweet. Surprise, you're a novelist.",
-          "Make the last line just three words. Twist ending."
+          "You chose “Sweet and simple.” {partner} guessed “Full of big feelings.”",
+          "Big feelings fit in small words too."
         ],
         "C:B": [
-          "Funny rhymes for you. {partner} expected three words.",
-          "They're expecting a short line. You bring a whole rap.",
-          "Bonus content. They'll memorize it."
+          "I wrote down “Full of big feelings” for {partner}’s guess. You picked “Funny and playful”!",
+          "A silly rhyme can hide a very big feeling."
         ],
         "C:C": [
-          "Three words, and {partner} knew it.",
-          "They know you'd say everything in a single line.",
-          "And it would hit harder than any epic poem. Unfair."
+          "{partner} guessed “Full of big feelings” on the first try!",
+          "I’ll bring extra paper. And possibly tissues."
         ]
       }
     },
@@ -1055,27 +923,25 @@
       "id": "TW-V20",
       "friendId": "adventure_friend_tw",
       "type": "Guess",
-      "scene": "Twig closes her eyes and puckers, then opens them, horrified that you saw.",
+      "scene": "Miss Mouse shows you a candle wrapped in paper.",
       "lines": [
-        "I was stretching my face. Face yoga. It's a thing!"
+        "I made this for someone. I’m rehearsing the handoff."
       ],
-      "question": "How would your partner react to a surprise kiss?",
-      "selfQuestion": "How would you react to a surprise kiss?",
+      "question": "How would your partner open a handmade gift?",
+      "selfQuestion": "How would you open a handmade gift?",
       "choices": [
         {
           "id": "A",
-          "label": "Melts instantly",
+          "label": "Slowly save the wrapping",
           "reply": [
-            "Melts instantly. A puddle. A soft puddle.",
-            "Knees gone. Brain gone. Smile stays."
+            "Oh good. I spent ages on that bow."
           ]
         },
         {
           "id": "B",
-          "label": "Acts shocked, then kisses back",
+          "label": "Tear right in",
           "reply": [
-            "Fake shock, then kisses back. Main character move.",
-            "Dramatic gasp, then romance."
+            "That excited? Oh!"
           ]
         }
       ],
@@ -1085,24 +951,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You'd melt instantly, and {partner} knew.",
-          "They know you're a marshmallow pretending to be a person.",
-          "Surprise them back sometime. Turnabout is cute."
+          "{partner} guessed “Slowly save the wrapping” on the first try!",
+          "All that ribbon practice paid off!"
         ],
         "A:B": [
-          "You'd act shocked first. {partner} expected you to melt.",
-          "They'll think they messed up. Then you kiss back. Twist.",
-          "Don't leave them hanging too long. Three seconds max."
+          "You chose “Tear right in.” {partner} guessed “Slowly save the wrapping.”",
+          "Take a picture of the bow before the excitement wins."
         ],
         "B:A": [
-          "You'd melt. {partner} expected fake shock first.",
-          "They're ready for drama. You just turn into soup.",
-          "That's even better. Seriously. Nice weather."
+          "You chose “Slowly save the wrapping.” {partner} guessed “Tear right in.”",
+          "Take a picture of the bow before the excitement wins."
         ],
         "B:B": [
-          "Fake shock then kiss back, and {partner} knew.",
-          "They're expecting the gasp. They secretly live for it.",
-          "The drama is part of the charm. Never stop."
+          "{partner} guessed “Tear right in” on the first try!",
+          "I’ll take that as a very enthusiastic review."
         ]
       }
     }

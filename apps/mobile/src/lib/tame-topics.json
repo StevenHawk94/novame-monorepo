@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Overthinking",
+    "key": "Lantern",
+    "color": "#ffdf95",
+    "lip": "#e4ae5f",
+    "question": "Did one little thing send your mind into a spiral?",
+    "monster": "Overthinking",
+    "feeling": "is overthinking",
+    "action": "put their mind at ease",
+    "tip": "A little clarity and reassurance can go a long way.",
+    "code": "OT"
+  },
+  {
+    "name": "Long Distance",
+    "key": "Root",
+    "color": "#ffc8be",
+    "lip": "#dc8f91",
+    "question": "Wishing you could be in their arms right now?",
+    "monster": "Distance",
+    "feeling": "misses you",
+    "action": "make the distance feel a little smaller",
+    "tip": "A few sweet words can make the distance feel smaller.",
+    "code": "LD"
+  },
+  {
+    "name": "Need Reassurance",
+    "key": "Tin",
+    "color": "#b9e6dc",
+    "lip": "#75b8b5",
+    "question": "Need a little reminder of how much you mean to them?",
+    "monster": "Doubt",
+    "feeling": "needs a little reassurance",
+    "action": "remind them how loved they are",
+    "tip": "Remind them what makes them special to you.",
+    "code": "NR"
+  },
+  {
+    "name": "Life Gets Busy",
+    "key": "Reed",
+    "color": "#d4e6a8",
+    "lip": "#a2bb7b",
+    "question": "Been missing some quality time together lately?",
+    "monster": "Busy",
+    "feeling": "misses spending time with you",
+    "action": "find a little time for just the two of you",
+    "tip": "Even a few minutes of your full attention can mean a lot.",
+    "code": "LB"
+  },
+  {
+    "name": "Dry Texting",
+    "key": "Teacup",
+    "color": "#d4caf6",
+    "lip": "#9e91d1",
+    "question": "Have their replies felt a little colder than usual?",
+    "monster": "Dry Texting",
+    "feeling": "misses your sweet texts",
+    "action": "bring some warmth back to your texts",
+    "tip": "Show a little warmth and ask about their day.",
+    "code": "DT"
+  },
+  {
+    "name": "Fear of Burdening",
+    "key": "Cork",
+    "color": "#ffc8a0",
+    "lip": "#df9771",
+    "question": "Want to talk, but worried you might be bothering them?",
+    "monster": "Worry",
+    "feeling": "has something on their mind",
+    "action": "show them you’re here to listen",
+    "tip": "Let them know they can come to you, even on hard days.",
+    "code": "FB"
+  }
+]

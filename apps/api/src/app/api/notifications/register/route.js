@@ -12,7 +12,7 @@ export async function POST(request) {
     const bearer = (request.headers.get('authorization') || '').replace(/^Bearer\s+/i, '').trim()
     const verified = await verifyToken(bearer)
     if (!verified) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
-    const { userId, token, platform,notificationVersion,dailyReminderEnabled,adventureVersion,plushieTouchVersion,dateIdeasVersion,pressPassVersion } = await request.json()
+    const { userId, token, platform,notificationVersion,dailyReminderEnabled,adventureVersion,plushieTouchVersion,dateIdeasVersion,pressPassVersion,tameVersion } = await request.json()
     if (verified.id !== userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     if (!validToken(token) || !['ios', 'android'].includes(platform)) {
       return NextResponse.json({ error: 'invalid_registration' }, { status: 400 })
@@ -33,7 +33,9 @@ export async function POST(request) {
       plushie_touch_version:[1,2,3,4,5,6,7].includes(plushieTouchVersion)?plushieTouchVersion:0,
     }
     const upsert = (record) => client.from('device_push_tokens').upsert(record, { onConflict: 'expo_push_token' })
-    let { error } = await upsert({ ...entry, date_ideas_version: dateIdeasVersion === 1 ? 1 : 0, press_pass_version: pressPassVersion === 1 ? 1 : 0 })
+    let { error } = await upsert({...entry,tame_version:tameVersion===1?1:0,date_ideas_version:dateIdeasVersion===1?1:0,press_pass_version:pressPassVersion===1?1:0})
+    if(error?.code==='PGRST204'&&/tame_version|press_pass_version|date_ideas_version/.test(error.message))
+      ({error}=await upsert({ ...entry, date_ideas_version: dateIdeasVersion === 1 ? 1 : 0, press_pass_version: pressPassVersion === 1 ? 1 : 0 }))
     if (error?.code === 'PGRST204' && error.message?.includes('press_pass_version'))
       ({ error } = await upsert({ ...entry, date_ideas_version: dateIdeasVersion === 1 ? 1 : 0 }))
     // During rollback the preceding schema still registers all existing notification routes.

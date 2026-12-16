@@ -3,485 +3,423 @@
   "name": "Mr Mole",
   "friendId": "adventure_friend_mm",
   "waitingLines": [
-    "Hm. Comfy chair. I’ll stay till {partner}’s back. Haven’t said hi yet.",
-    "Hm. Mabel says don’t leave before greeting everyone. So. Waiting for {partner}."
+    "Hm. I’ll smooth this stone for {partner} while I wait.",
+    "Saved {partner} a seat. Fixed the wobble, too. I’ve got time."
   ],
   "questions": [
     {
       "id": "MM-V01",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole slides a blurry photo across the table. It's a nose. A very weird nose.",
+      "scene": "Mr Mole sets a purple crystal on the table.",
       "lines": [
-        "Hm. My cousin. Don't stare. Okay, stare a little."
+        "Hm. My wife held it up to the window. Whole room went quiet."
       ],
-      "question": "The star-nosed mole holds a world record. For what?",
+      "question": "Amethyst is a purple variety of what mineral?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Fastest eater of any mammal",
+          "label": "Quartz",
           "reply": [
-            "Hm. Correct. Blink and lunch is over.",
-            "His 22 nose tentacles find and gulp food in about a quarter second.",
-            "Mabel calls him 'the vacuum.' Not to his face."
+            "Quartz. She picked the best bit."
           ]
         },
         {
           "id": "B",
-          "label": "Loudest sneeze",
+          "label": "Salt",
           "reply": [
-            "Hm. With that nose? Fair guess.",
-            "It's actually the fastest-eating mammal. Snack gone in about a quarter second.",
-            "Those 22 nose tentacles move faster than you can blink."
+            "Quartz, actually. Salt’s in the other jar."
           ]
         },
         {
           "id": "C",
-          "label": "Longest nap",
+          "label": "Gold",
           "reply": [
-            "Hm. That's my record, not his.",
-            "He's the fastest eater of any mammal. A bite takes about a quarter second.",
-            "Family dinners are short. Very short."
+            "Quartz. Worth keeping anyway."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "The star-nosed mole is the fastest-eating mammal (~1/4 second per item); its star has 22 appendages.",
+      "factBasis": "紫水晶属于石英。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V02",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole sniffs the air by your open window, very slowly, eyes closed.",
+      "scene": "Mr Mole holds two stones up to the light.",
       "lines": [
-        "Hm. Rain's coming. I can smell it. So can you, probably."
+        "Same shape. Different scratch marks."
       ],
-      "question": "That lovely 'smell of rain' on dry ground mostly comes from what?",
+      "question": "What does the Mohs scale measure?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Clouds rubbing together",
+          "label": "Weight",
           "reply": [
-            "Hm. Clouds don't rub. They hover.",
-            "It's mostly geosmin, made by soil bacteria, launched up by raindrops.",
-            "We can smell tiny amounts of it. Built-in rain alarm."
+            "Scale for scratches. Hardness."
           ]
         },
         {
           "id": "B",
-          "label": "Worms celebrating",
+          "label": "Temperature",
           "reply": [
-            "Hm. They do celebrate. Not the smell, though.",
-            "It's geosmin from soil bacteria, tossed into the air by raindrops.",
-            "That earthy smell even has a name: petrichor."
+            "Hardness. How easily a mineral scratches."
           ]
         },
         {
           "id": "C",
-          "label": "Soil bacteria releasing a compound called geosmin",
+          "label": "Mineral hardness",
           "reply": [
-            "Hm. Correct. Bacteria. Romantic, isn't it.",
-            "Rain kicks geosmin into the air, and human noses are incredibly sensitive to it.",
-            "The smell even has a name: petrichor. Mabel's favorite word."
+            "Hm. Resistance to scratching. Good eye."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Petrichor's earthy note is largely geosmin from soil microbes; humans detect it at very low concentrations.",
+      "factBasis": "莫氏硬度衡量矿物抵抗划伤的能力。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V03",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "A worm pokes out of your plant pot. Mr Mole tips his hat to it.",
+      "scene": "Mr Mole draws a line along the wall.",
       "lines": [
-        "Hm. Respect the worm. It has more heart than you."
+        "New tunnel. Want it level."
       ],
-      "question": "How many heart-like pumps does an earthworm have?",
+      "question": "What moves inside a spirit level to show tilt?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "One, like everybody else",
+          "label": "A magnet",
           "reply": [
-            "Hm. Reasonable. Also wrong.",
-            "Earthworms have five heart-like arches pumping blood.",
-            "Five hearts and still no drama. Admirable."
+            "A bubble. Small thing. Big job."
           ]
         },
         {
           "id": "B",
-          "label": "Five",
+          "label": "An air bubble",
           "reply": [
-            "Hm. Correct. Five little pumps.",
-            "They're called aortic arches, wrapped around the front of the worm.",
-            "Five hearts. Still can't say 'I love you.' Relatable."
+            "Right. Keep it between the marks."
           ]
         },
         {
           "id": "C",
-          "label": "Zero. Cold-hearted",
+          "label": "A clock hand",
           "reply": [
-            "Hm. Harsh on my coworker.",
-            "They've got five heart-like pumps. More than any of us.",
-            "Lots of heart. Very little brain. Honestly, peaceful."
+            "No clock. Watch the bubble."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Earthworms have five pairs of aortic arches, often called 'hearts'.",
+      "factBasis": "气泡水平仪用气泡位置指示倾斜程度。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V04",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole taps the ground with his paw and listens, impressed.",
+      "scene": "Mr Mole unfolds a map with a single straight line.",
       "lines": [
-        "Hm. Biggest living thing I know of. It's underground. Of course."
+        "Dug three meters before lunch. Four after. Same direction."
       ],
-      "question": "One of the largest living organisms on Earth is a...?",
+      "question": "How far did I dig today?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Blue whale",
+          "label": "12 meters",
           "reply": [
-            "Hm. Big. Not biggest by area.",
-            "A honey fungus in Oregon spreads underground across about 2,000+ acres.",
-            "Mostly hidden threads in the soil. Very mole of it."
+            "Add them. Seven meters."
           ]
         },
         {
           "id": "B",
-          "label": "Giant honey fungus underground in Oregon",
+          "label": "7 meters",
           "reply": [
-            "Hm. Correct. A mushroom the size of a town.",
-            "Its threads spread across roughly 2,000+ acres of forest soil.",
-            "Possibly thousands of years old. Quiet achiever. My hero."
+            "Seven. Good day."
           ]
         },
         {
           "id": "C",
-          "label": "Giant sequoia tree",
+          "label": "1 meter",
           "reply": [
-            "Hm. Tall. Impressive. Not the winner by area.",
-            "A honey fungus in Oregon covers about 2,000+ acres underground.",
-            "You walk over it and never know. Like most good things."
+            "Kept going forward. Seven meters."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "An Armillaria ostoyae individual in Oregon's Malheur National Forest spans ~2,385 acres.",
+      "factBasis": "同向挖掘，3 ＋ 4 ＝ 7 米。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V05",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole presses one ear to the ground, listening to something you can't hear.",
+      "scene": "Mr Mole spreads his paws on the table.",
       "lines": [
-        "Hm. The trees are gossiping again."
+        "Hm. Built for work."
       ],
-      "question": "Underground, many trees are linked together by what?",
+      "question": "Which part of a mole is shaped like a spade for digging?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Fungus threads that share nutrients",
+          "label": "Front paws",
           "reply": [
-            "Hm. Correct. Fungus is the real networker.",
-            "Fungal threads wrap roots and help move water and nutrients between trees.",
-            "Nicknamed the wood wide web. No password needed."
+            "Right. A pair of shovels."
           ]
         },
         {
           "id": "B",
-          "label": "Secret tunnels dug by moles",
+          "label": "Ears",
           "reply": [
-            "Hm. I wish I got the credit.",
-            "It's fungi. Their threads link roots and pass nutrients around.",
-            "People call it the 'wood wide web.' Trees with a group chat."
+            "Front paws. Keeps the ears clean."
           ]
         },
         {
           "id": "C",
-          "label": "Root Wi-Fi with actual bars",
+          "label": "Tail",
           "reply": [
-            "Hm. Close, honestly. Still wrong.",
-            "It's fungus threads linking roots, nicknamed the wood wide web.",
-            "No signal bars. Just mushrooms doing logistics."
+            "I lead with my front paws."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Mycorrhizal fungal networks connect tree roots and move nutrients ('wood wide web').",
+      "factBasis": "鼹鼠的前爪呈铲状，适合挖掘。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V06",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole opens his lunchbox. Something inside wiggles. He closes it very calmly.",
+      "scene": "Mr Mole listens at a flowerpot.",
       "lines": [
-        "Hm. Don't worry about it. Actually, quiz about it."
+        "Something’s moving down there."
       ],
-      "question": "Some moles keep a pantry of live earthworms. How do they stop them escaping?",
+      "question": "Which of these is a common meal for a European mole?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A tiny fridge",
+          "label": "Acorns",
           "reply": [
-            "Hm. No outlets down here. Sadly.",
-            "They bite the worm's head so it's paralyzed but still fresh.",
-            "Hundreds stored at once. A pantry with a pulse."
+            "Earthworms. Acorns are hard on the teeth."
           ]
         },
         {
           "id": "B",
-          "label": "Asking them nicely to stay",
+          "label": "Pinecones",
           "reply": [
-            "Hm. Worms don't respect manners.",
-            "Moles bite the head to paralyze them, so they keep for later.",
-            "The original meal prep. No containers, no dishes."
+            "Earthworms. Less crunch."
           ]
         },
         {
           "id": "C",
-          "label": "A bite that paralyzes them",
+          "label": "Earthworms",
           "reply": [
-            "Hm. Correct. Grim, but efficient.",
-            "A bite to the head means the worm stays alive but can't crawl off.",
-            "Some larders hold hundreds. Meal prep king."
+            "Right. This one gets a pass."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Moles bite earthworms' heads to immobilize them and store them alive in larders.",
+      "factBasis": "蚯蚓是欧洲鼹鼠常见的食物。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V07",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole sets down a photo of a little seabird with an orange beak.",
+      "scene": "Mr Mole taps the wall and waits.",
       "lines": [
-        "Hm. Fellow tunnel person. Different neighborhood."
+        "Hear that? Somebody sounds just like me."
       ],
-      "question": "What's special about where Atlantic puffins nest?",
+      "question": "What makes an echo?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They nest on floating ice",
+          "label": "Reflected light",
           "reply": [
-            "Hm. Cold. No.",
-            "They dig burrows in cliffs and often reuse them with the same partner.",
-            "Seabirds with tunnels. Respect."
+            "That’s for seeing. Sound bounces back here."
           ]
         },
         {
           "id": "B",
-          "label": "They borrow other birds' nests every year",
+          "label": "Gravity",
           "reply": [
-            "Hm. Rude. No.",
-            "Puffins dig their own burrows, often returning to the same one with the same mate.",
-            "Commitment, with a front door."
+            "Sound reflecting. Comes right back."
           ]
         },
         {
           "id": "C",
-          "label": "They dig burrows and often return to the same one with the same mate",
+          "label": "Reflected sound",
           "reply": [
-            "Hm. Correct. Same burrow. Same partner. Year after year.",
-            "Puffins dig underground nests on cliff tops.",
-            "Mabel and I approve. Strongly."
+            "Right. Seems I’m good company."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Atlantic puffins nest in burrows and often reuse them with the same mate across years.",
+      "factBasis": "回声来自声音的反射。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V08",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole sits beside you on the couch. Not too close. Then a little closer.",
+      "scene": "Mr Mole studies a pencil that seems bent in a glass.",
       "lines": [
-        "Hm. Mabel and I sit like this. Science says something about it."
+        "Pulled it out. Straight again."
       ],
-      "question": "When romantic partners sit close together, what can happen to their bodies?",
+      "question": "What makes a pencil look bent at the water’s surface?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They both get hungry at the same moment",
+          "label": "Rust",
           "reply": [
-            "Hm. That's just dinnertime.",
-            "Studies found partners' breathing and heart rhythms can sync up.",
-            "Bodies in step. No talking required. My favorite kind of communication."
+            "No rust. Refraction bends the light."
           ]
         },
         {
           "id": "B",
-          "label": "Their breathing and heart rhythms can start to sync",
+          "label": "Refraction",
           "reply": [
-            "Hm. Correct. Studies found couples' heart rhythms and breathing can sync up.",
-            "Being near your person literally tunes your body to them.",
-            "Twenty years. Mabel and I probably hum in harmony now."
+            "Light changes direction. Pencil’s fine."
           ]
         },
         {
           "id": "C",
-          "label": "Nothing. Bodies don't care",
+          "label": "Magnetism",
           "reply": [
-            "Hm. Bodies care more than mouths do.",
-            "Partners' heart rhythms and breathing can sync when they're together.",
-            "Love is a quiet duet. Hm."
+            "Light bends at the surface. Refraction."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Studies (e.g., UC Davis 2012) observed physiological synchrony (breathing, heart rate) between romantic partners.",
+      "factBasis": "光经过水和空气的界面发生折射。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V09",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole pulls a purple carrot out of the soil and holds it up.",
+      "scene": "Mr Mole measures a patch of sunlight.",
       "lines": [
-        "Hm. Not dyed. Not broken. Original."
+        "My wife wants a square window. Got 160 centimeters of trim for the whole rim."
       ],
-      "question": "What color were most cultivated carrots before orange became popular?",
+      "question": "How wide is each side of the square?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Purple or yellow",
+          "label": "40 cm",
           "reply": [
-            "Hm. Correct. Purple and yellow carrots came first.",
-            "Orange carrots became widespread later, especially through Dutch growers.",
-            "Mabel says purple ones taste fancier. She's right. Don't tell her."
+            "Exactly. Four equal sides."
           ]
         },
         {
           "id": "B",
-          "label": "Bright blue",
+          "label": "20 cm",
           "reply": [
-            "Hm. Blue food makes me nervous.",
-            "Early carrots were mostly purple or yellow.",
-            "Orange took over later. Carrots had a rebrand."
+            "Forty. Same on every side."
           ]
         },
         {
           "id": "C",
-          "label": "Always orange",
+          "label": "80 cm",
           "reply": [
-            "Hm. History disagrees.",
-            "Early cultivated carrots were mostly purple or yellow.",
-            "Orange became popular later. Even vegetables have eras."
+            "Forty each. Eighty covers two."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Early domesticated carrots were mainly purple and yellow; orange cultivars were popularized in the 17th-century Netherlands.",
+      "factBasis": "正方形边长等于周长除以四，160 ÷ 4 ＝ 40 厘米。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V10",
       "friendId": "adventure_friend_mm",
       "type": "Trivia",
-      "scene": "Mr Mole points at a beach photo, then at a tiny drawing of a turtle hatchling.",
+      "scene": "Mr Mole turns a smooth pebble over in his paw.",
       "lines": [
-        "Hm. Long trip home. Very long."
+        "I leave one on my wife’s sill every anniversary. Twenty so far."
       ],
-      "question": "Where do many female sea turtles return to lay their eggs?",
+      "question": "How many decades is twenty years?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Whichever beach has the best snacks",
+          "label": "One",
           "reply": [
-            "Hm. Practical. Not it.",
-            "Many return to the beach region where they hatched, decades later.",
-            "Magnetic navigation. No maps. Very impressive."
+            "One’s ten years. We’ve had two."
           ]
         },
         {
           "id": "B",
-          "label": "The same beach region where they hatched",
+          "label": "Two",
           "reply": [
-            "Hm. Correct. Decades later. Same beach.",
-            "They likely navigate using Earth's magnetic field.",
-            "Coming home after a long time away. Mabel cried at this one."
+            "Two. Still looking for better stones."
           ]
         },
         {
           "id": "C",
-          "label": "A different ocean every time",
+          "label": "Four",
           "reply": [
-            "Hm. Too much travel.",
-            "Many return to the region where they hatched.",
-            "Sometimes decades later. That's commitment to a place."
+            "Ten years each. Two decades."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Many sea turtles show natal homing, likely using geomagnetic cues.",
+      "factBasis": "英文 decade 表示十年，二十年共两个十年。",
       "coupleReplies": {}
     },
     {
       "id": "MM-V11",
       "friendId": "adventure_friend_mm",
       "type": "Preference",
-      "scene": "Mr Mole fiddles with a small trowel, avoiding eye contact.",
+      "scene": "Mr Mole sets a pebble beside your cup.",
       "lines": [
-        "Hm. Personal question. Don't make it weird."
+        "My wife likes things I find on the way home."
       ],
-      "question": "Saying 'I love you': out loud, or through actions?",
+      "question": "Which small gift would you keep?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Out loud",
+          "label": "A stone from a walk",
           "reply": [
-            "Hm. Out loud. Brave.",
-            "I said it once in 2006. Mabel wrote down the date."
+            "This one’s smooth."
           ]
         },
         {
           "id": "B",
-          "label": "Through actions",
+          "label": "A handwritten note",
           "reply": [
-            "Hm. Actions. My people.",
-            "Twenty years. Twenty windows. Zero speeches."
+            "I’m working on those."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both say it out loud. Hm. Loud house.",
-          "{partner} says it, you say it back. Very efficient.",
-          "Mabel would cry. Happy crying."
+          "“A stone from a walk.” Both of you.",
+          "Two pockets full of stones. Good."
         ],
         "A:B": [
-          "Actions for you. {partner} likes hearing it out loud.",
-          "Hm. Mabel's the same. I learned to say it on Sundays.",
-          "Fix the shelf, then say the words. Double points."
+          "{partner} picked “A stone from a walk.” You picked “A handwritten note.”",
+          "A stone holds a note down nicely."
         ],
         "B:A": [
-          "You say it out loud. {partner} shows it instead.",
-          "So when they refill your water without asking? That's a whole love letter.",
-          "Read the actions. Say the words. Balanced."
+          "{partner} picked “A handwritten note.” You picked “A stone from a walk.”",
+          "A stone holds a note down nicely."
         ],
         "B:B": [
-          "Both of you, actions over words. Hm. Respect.",
-          "Your home must be full of fixed hinges and warm tea.",
-          "Still. Say it to {partner} once a year. For safety."
+          "“A handwritten note.” Both of you.",
+          "Two notes. Same drawer, maybe."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "MM-V12",
       "friendId": "adventure_friend_mm",
       "type": "Preference",
-      "scene": "Mr Mole taps a wobbly shelf on your wall. It wobbles more.",
+      "scene": "Mr Mole studies a patch of wall.",
       "lines": [
-        "Hm. Who built this. Never mind."
+        "I dig my wife a window every anniversary. Need a view for this one."
       ],
-      "question": "Home repair day: DIY it together, or hire a pro?",
+      "question": "What would you like to see when you wake up?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "DIY it together",
+          "label": "Trees",
           "reply": [
-            "Hm. DIY. You, a toolbox, and hope.",
-            "I dug every window myself. Mabel only cried twice."
+            "Good shade."
           ]
         },
         {
           "id": "B",
-          "label": "Hire a pro",
+          "label": "Open sky",
           "reply": [
-            "Hm. Hire a pro. Wise.",
-            "Fewer fights about which way the screw turns."
+            "Room for sunrise."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Both pick DIY. Hm. Bold.",
-          "Buy extra screws. And extra patience for {partner}.",
-          "Crooked shelves hold the best memories."
+          "“Trees.” Both of you.",
+          "Trees it is. I’ll aim for the old oak."
         ],
         "A:B": [
-          "You'd hire a pro. {partner} wants to grab the drill.",
-          "Hm. Let them try. Keep the pro's number on the fridge.",
-          "Mabel calls this 'supervising.' I call it love."
+          "You chose “Open sky.” {partner} went with “Trees.”",
+          "High branches. Plenty of sky between them."
         ],
         "B:A": [
-          "You want to DIY. {partner} wants to call someone.",
-          "Hm. Classic standoff. Try one small shelf first.",
-          "If it wobbles, call the pro. No shame."
+          "You chose “Trees.” {partner} went with “Open sky.”",
+          "High branches. Plenty of sky between them."
         ],
         "B:B": [
-          "You both hire a pro. Hm. Peaceful household.",
-          "No 'you're holding it wrong' fights with {partner}. Ever.",
-          "Spend the saved energy on snacks."
+          "You and {partner} both picked “Open sky.”",
+          "Clear sky for both of you."
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "MM-V13",
       "friendId": "adventure_friend_mm",
       "type": "Preference",
-      "scene": "Mr Mole squints at your window and measures it with his paw.",
+      "scene": "Mr Mole leans on the doorframe.",
       "lines": [
-        "Hm. I dig windows. Professionally. Romantically."
+        "My wife said she had a hard day. I put the kettle on."
       ],
-      "question": "Dream window view: a garden, the night sky, or a rainy street?",
+      "question": "What feels most like being cared for?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A garden",
+          "label": "A task done for me",
           "reply": [
-            "Hm. A garden. Classic.",
-            "Mabel's first window faced her tomatoes. She talks to them daily."
+            "I fixed a hinge yesterday."
           ]
         },
         {
           "id": "B",
-          "label": "The night sky",
+          "label": "Hearing kind words",
           "reply": [
-            "Hm. Night sky. Romantic.",
-            "Hard to dig toward. Worth it."
+            "I practice in the tunnel."
           ]
         },
         {
           "id": "C",
-          "label": "A rainy street",
+          "label": "Sitting close",
           "reply": [
-            "Hm. Rainy street. Moody.",
-            "Good for sitting. Good for not talking."
+            "I can do that."
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "A garden for both of you. Hm. Easy.",
-          "Grow tomatoes with {partner}. Name them. Mabel did.",
-          "Don't get attached. They become sauce."
+          "You and {partner} both picked “A task done for me.”",
+          "Two quiet helpers. Check what’s left to do."
         ],
         "A:B": [
-          "Night sky for you. {partner} picked the garden.",
-          "Hm. Plant flowers that bloom at night. Moonflowers exist.",
-          "Garden for them. Stars for you. One window."
+          "{partner} picked “A task done for me.” You picked “Hearing kind words.”",
+          "Do the small job. Say why."
         ],
         "A:C": [
-          "Rainy street for you. {partner} wants a garden.",
-          "Hm. Rainy garden. Both happy. Worms happiest.",
-          "My coworkers thank you both."
+          "{partner} picked “A task done for me.” You picked “Sitting close.”",
+          "Finish the dishes and sit a while."
         ],
         "B:A": [
-          "You want a garden. {partner} wants the night sky.",
-          "Hm. Easy fix. Garden window by day, roof window by night.",
-          "I dug Mabel both. It took two anniversaries."
+          "{partner} picked “Hearing kind words.” You picked “A task done for me.”",
+          "Do the small job. Say why."
         ],
         "B:B": [
-          "Both pick the night sky. Hm. Stargazers.",
-          "Put the bed under it. Fall asleep counting stars with {partner}.",
-          "Mabel counts stars. I count Mabel. Hm. Too much?"
+          "“Hearing kind words.” Both of you.",
+          "You both like to hear it said."
         ],
         "B:C": [
-          "You love rain. {partner} loves stars.",
-          "Hm. Get one big window. Let the sky pick the mood.",
-          "Rain one night, stars the next. Nobody loses."
+          "{partner} picked “Hearing kind words.” You picked “Sitting close.”",
+          "Kind words travel fine across a small gap."
         ],
         "C:A": [
-          "Garden for you, rainy street for {partner}.",
-          "Hm. Rain waters the garden. Same team, technically.",
-          "Watch it rain on the flowers together."
+          "{partner} picked “Sitting close.” You picked “A task done for me.”",
+          "Finish the dishes and sit a while."
         ],
         "C:B": [
-          "You want stars. {partner} wants rain.",
-          "Hm. Unlucky. Clouds block stars. Weather picks favorites.",
-          "Rainy nights for {partner}, clear nights for you. Shared custody."
+          "{partner} picked “Sitting close.” You picked “Hearing kind words.”",
+          "Kind words travel fine across a small gap."
         ],
         "C:C": [
-          "Rainy street for both. Hm. Cozy weirdos.",
-          "Tea, blanket, rain sounds, {partner}. No talking needed.",
-          "Best date. Zero effort. My kind."
+          "“Sitting close.” Both of you.",
+          "I’ll move the chairs together."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "MM-V14",
       "friendId": "adventure_friend_mm",
       "type": "Preference",
-      "scene": "Mr Mole sets two bowls of stew on your table and sits. Silently.",
+      "scene": "Mr Mole examines an old key.",
       "lines": [
-        "Hm. ...Hm."
+        "Twenty years. Still like going home the same way."
       ],
-      "question": "Dinner for two: comfy silence, or nonstop chatting?",
+      "question": "How do you like an anniversary?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Comfy silence",
+          "label": "Repeat a tradition",
           "reply": [
-            "Hm. Silence. My love language.",
-            "Mabel and I once didn't talk for an entire stew. Best dinner."
+            "I know the spot."
           ]
         },
         {
           "id": "B",
-          "label": "Nonstop chatting",
+          "label": "Make a new memory",
           "reply": [
-            "Hm. Chatting. Lively.",
-            "Mabel tells stories. I nod. It's a system."
+            "A new tunnel, then."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Both pick comfy silence. Hm. Rare skill.",
-          "Some couples need to talk. You and {partner} just pass the salt.",
-          "That's peak comfort. Trust me."
+          "“Repeat a tradition.” Both of you.",
+          "Keep the old date. Same place."
         ],
         "A:B": [
-          "You want to chat. {partner} wants quiet.",
-          "Hm. Talk through the main course. Silence for dessert.",
-          "Pudding should be eaten in peace anyway."
+          "{partner} picked “Repeat a tradition.” You picked “Make a new memory.”",
+          "A new view from a familiar place."
         ],
         "B:A": [
-          "You like quiet. {partner} likes to chat.",
-          "Hm. Be the nodder. It's a respected position.",
-          "Toss in 'really?' every few minutes. Works for me."
+          "{partner} picked “Make a new memory.” You picked “Repeat a tradition.”",
+          "A new view from a familiar place."
         ],
         "B:B": [
-          "Both pick nonstop chatting. Hm. Loud table.",
-          "Hm. you and {partner} never finish soup while it's hot, do you.",
-          "Microwave it. Keep talking."
+          "“Make a new memory.” Both of you.",
+          "Two votes for somewhere new."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "MM-V15",
       "friendId": "adventure_friend_mm",
       "type": "Preference",
-      "scene": "Mr Mole pulls out a tiny calendar with one date circled. Hard.",
+      "scene": "Mr Mole looks at a cracked cup.",
       "lines": [
-        "Hm. Anniversary talk. My specialty. Quietly."
+        "My wife likes this one. I understand."
       ],
-      "question": "Anniversaries: a big celebration, or the same quiet tradition every year?",
+      "question": "What do you do with a broken keepsake?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A big celebration",
+          "label": "Repair it",
           "reply": [
-            "Hm. Big. Balloons. Noise.",
-            "I'd hide under the table. But good for you."
+            "I’ve got glue."
           ]
         },
         {
           "id": "B",
-          "label": "A quiet tradition",
+          "label": "Save a piece",
           "reply": [
-            "Hm. Same tradition every year. Correct answer.",
-            "Twenty years. Twenty windows. Never once boring."
+            "Small things keep well."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Both want big celebrations. Hm. Party couple.",
-          "Invite everyone. Make {partner} give a speech.",
-          "I would leave early. You won't."
+          "“Repair it.” Both of you.",
+          "Four careful hands. That helps."
         ],
         "A:B": [
-          "You love a quiet tradition. {partner} wants it big.",
-          "Hm. Let them throw the party. You sneak in the ritual.",
-          "A toast for two, mid-party. Mabel likes that."
+          "{partner} picked “Repair it.” You picked “Save a piece.”",
+          "Save the piece. Decide about repairs later."
         ],
         "B:A": [
-          "You want a big party. {partner} wants the quiet tradition.",
-          "Hm. Do the tradition at sunrise. Party at night.",
-          "Two celebrations. Twice the cake."
+          "{partner} picked “Save a piece.” You picked “Repair it.”",
+          "Save the piece. Decide about repairs later."
         ],
         "B:B": [
-          "You both want a quiet tradition. Hm. Perfect.",
-          "Same spot, same meal with {partner}, every year. That's a love story.",
-          "Mabel calls ours 'window day.' Find yours."
+          "You and {partner} both picked “Save a piece.”",
+          "You both know a little piece can be enough."
         ]
       }
     },
@@ -769,27 +673,25 @@
       "id": "MM-V16",
       "friendId": "adventure_friend_mm",
       "type": "Guess",
-      "scene": "Mr Mole kneels by your sink, listening to a drip with deep concern.",
+      "scene": "Mr Mole tilts his head toward a squeak.",
       "lines": [
-        "Hm. That drip. It's mocking us."
+        "That hinge again. Hm."
       ],
-      "question": "When something breaks at home, what does your partner do?",
-      "selfQuestion": "When something breaks at home, what do you do?",
+      "question": "What would your partner do about a squeaky door?",
+      "selfQuestion": "What would you do about a squeaky door?",
       "choices": [
         {
           "id": "A",
-          "label": "Fixes it (eventually)",
+          "label": "Fix it today",
           "reply": [
-            "Hm. 'Eventually.' Love that word.",
-            "My gutter's been 'almost fixed' since spring."
+            "I’ll fetch the oil."
           ]
         },
         {
           "id": "B",
-          "label": "Calls for help right away",
+          "label": "Get used to the sound",
           "reply": [
-            "Hm. Calls for help. Efficient.",
-            "Nothing wrong with knowing your limits."
+            "Could give it a name."
           ]
         }
       ],
@@ -799,24 +701,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You fix it yourself, and {partner} knew it. Hm.",
-          "They've watched you mutter at a broken drawer before.",
-          "'Eventually' is a valid timeline."
+          "“Fix it today” was exactly what {partner} guessed!",
+          "I’ll lend you the oil."
         ],
         "A:B": [
-          "You'd call for help. {partner} pictured you with a wrench.",
-          "Hm. They believe in you more than your skills do.",
-          "Call the pro. Keep the wrench as decoration."
+          "You chose “Get used to the sound.” {partner} guessed “Fix it today.”",
+          "Might be worth fixing before it learns a second tune."
         ],
         "B:A": [
-          "You'd fix it yourself. {partner} thought you'd call someone.",
-          "Hm. Underestimated. Go get the toolbox.",
-          "Let them watch. Quietly impressed is a love language."
+          "You chose “Fix it today.” {partner} guessed “Get used to the sound.”",
+          "Might be worth fixing before it learns a second tune."
         ],
         "B:B": [
-          "Help on speed dial, and {partner} called it. Hm.",
-          "No pretending to understand pipes. Healthy.",
-          "Mole wisdom: wet floors don't care about pride."
+          "Hm. {partner} guessed right. “Get used to the sound.”",
+          "Hm. Part of the house now."
         ]
       }
     },
@@ -824,35 +722,32 @@
       "id": "MM-V17",
       "friendId": "adventure_friend_mm",
       "type": "Guess",
-      "scene": "Mr Mole quietly slides the last cookie toward you, then looks away.",
+      "scene": "Mr Mole turns a crystal toward the light.",
       "lines": [
-        "Hm. That wasn't anything. Moving on."
+        "My wife knows when I mean “I love you.” Even on quiet days."
       ],
-      "question": "Which tiny thing does your partner do that secretly means 'I love you'?",
-      "selfQuestion": "Which tiny thing do you do that secretly means 'I love you'?",
+      "question": "How would your partner say it without words?",
+      "selfQuestion": "How would you say it without words?",
       "choices": [
         {
           "id": "A",
-          "label": "Saves the last bite",
+          "label": "Save the last bite",
           "reply": [
-            "Hm. The last bite. Real sacrifice.",
-            "Mabel gives me hers. I pretend I didn't notice. I noticed."
+            "Especially the corner."
           ]
         },
         {
           "id": "B",
-          "label": "Warms up the bed first",
+          "label": "Warm up the bed",
           "reply": [
-            "Hm. Bed warming. Underrated.",
-            "Cold sheets are a crime. They're a hero."
+            "Mighty good in winter."
           ]
         },
         {
           "id": "C",
-          "label": "Texts 'home safe?'",
+          "label": "Carry the heavy bag",
           "reply": [
-            "Hm. 'Home safe?' Short. Strong.",
-            "Two words that carry all the other words."
+            "Hand it here."
           ]
         }
       ],
@@ -862,49 +757,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "The last bite, and {partner} saw it coming. Hm.",
-          "They noticed every fry you've ever given up.",
-          "That's real love. Food love."
+          "Hm. {partner} guessed right. “Save the last bite.”",
+          "Somebody noticed the last bite."
         ],
         "A:B": [
-          "You warm the bed. {partner} guessed the last bite.",
-          "Hm. They think the mattress is just naturally cozy.",
-          "Leave a note on the pillow. 'This was me.'"
+          "{partner} guessed “Save the last bite.” You said “Warm up the bed.”",
+          "Warm bed. Little snack. Hm. Good evening."
         ],
         "A:C": [
-          "You send 'home safe?' {partner} guessed the last bite.",
-          "Hm. They think your love language is fries. It's also texts.",
-          "Do both. Text from the table. Pass the fries."
+          "{partner} guessed “Save the last bite.” You said “Carry the heavy bag.”",
+          "Carry the groceries. Save the best bite."
         ],
         "B:A": [
-          "You give up the last bite. {partner} guessed bed warming.",
-          "Hm. They missed all the fries you sacrificed.",
-          "Next time, slide it over slowly. Make eye contact."
+          "{partner} guessed “Warm up the bed.” You said “Save the last bite.”",
+          "Warm bed. Little snack. Hm. Good evening."
         ],
         "B:B": [
-          "Warming the bed, and {partner} knew. Hm.",
-          "They clocked the warm sheets. Every single time.",
-          "Human heater. Respected profession."
+          "Hm. {partner} guessed right. “Warm up the bed.”",
+          "Warm feet. Good work."
         ],
         "B:C": [
-          "'Home safe?' is your love note. {partner} guessed bed warming.",
-          "Hm. They're giving the blanket your credit.",
-          "Fine. Warm the bed too. Overachiever."
+          "{partner} guessed “Warm up the bed.” You said “Carry the heavy bag.”",
+          "A lighter walk and a warmer bed. Both count."
         ],
         "C:A": [
-          "Last bite for you. {partner} guessed the 'home safe?' text.",
-          "Hm. They're reading your texts, not your plate.",
-          "Text 'saved you the last bite.' Both covered."
+          "{partner} guessed “Carry the heavy bag.” You said “Save the last bite.”",
+          "Carry the groceries. Save the best bite."
         ],
         "C:B": [
-          "Bed warming is your move. {partner} guessed the texts.",
-          "Hm. Your best work, completely uncredited. Classic.",
-          "Text them: 'Bed's warm.' Now they'll know."
+          "{partner} guessed “Carry the heavy bag.” You said “Warm up the bed.”",
+          "A lighter walk and a warmer bed. Both count."
         ],
         "C:C": [
-          "'Home safe?' texts, and {partner} knew. Hm.",
-          "Short texts. Huge meaning. They get it.",
-          "Mabel texts me that. From the next room."
+          "“Carry the heavy bag” was exactly what {partner} guessed!",
+          "Somebody noticed the weight you took."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "MM-V18",
       "friendId": "adventure_friend_mm",
       "type": "Guess",
-      "scene": "A spider strolls across your ceiling. Mr Mole watches it, unbothered.",
+      "scene": "Mr Mole points to a doorway.",
       "lines": [
-        "Hm. Roommate. Doesn't pay rent."
+        "When my wife gets home I listen for four little notes."
       ],
-      "question": "There's a spider in the house. What does your partner do?",
-      "selfQuestion": "There's a spider in the house. What do you do?",
+      "question": "What would your partner do on getting home?",
+      "selfQuestion": "What would you do on getting home?",
       "choices": [
         {
           "id": "A",
-          "label": "Gently carries it outside",
+          "label": "Call out a greeting",
           "reply": [
-            "Hm. Spider escort. Gentle soul.",
-            "Mabel does this. She names them first."
+            "I know that sound."
           ]
         },
         {
           "id": "B",
-          "label": "Calls for backup",
+          "label": "Go in for a quiet hello",
           "reply": [
-            "Hm. Backup. Smart. Spiders are fast.",
-            "No shame. I scream too. Quietly."
+            "Soft steps."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Spider escort, and {partner} knew. Hm.",
-          "Cup, paper, calm face, out the door.",
-          "That spider tells all its friends about you."
+          "Hm. {partner} guessed right. “Call out a greeting.”",
+          "Bet they know the sound of your key too."
         ],
         "A:B": [
-          "You'd call for backup. {partner} thought you were the brave one.",
-          "Hm. Your secret's out.",
-          "Good news: now they know to come running."
+          "{partner} guessed “Call out a greeting.” You said “Go in for a quiet hello.”",
+          "A hello works from either end of the hall."
         ],
         "B:A": [
-          "You'd walk the spider out. {partner} thought you'd yell for help.",
-          "Hm. They don't know you're the spider whisperer.",
-          "Show them next time. Very casually."
+          "{partner} guessed “Go in for a quiet hello.” You said “Call out a greeting.”",
+          "A hello works from either end of the hall."
         ],
         "B:B": [
-          "Calling for backup, and {partner} knew it. Hm.",
-          "They already know their role: spider bodyguard.",
-          "Teamwork. One screams, one carries."
+          "“Go in for a quiet hello” was exactly what {partner} guessed!",
+          "Quiet steps. Still heard."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "MM-V19",
       "friendId": "adventure_friend_mm",
       "type": "Guess",
-      "scene": "Mr Mole lies flat on your rug and stares at the ceiling. Peacefully.",
+      "scene": "Mr Mole checks the light on a stone.",
       "lines": [
-        "Hm. Sunday energy. Let's discuss."
+        "Sunday. No digging till noon."
       ],
-      "question": "Lazy Sunday. What does your partner actually want to do?",
-      "selfQuestion": "Lazy Sunday. What do you actually want to do?",
+      "question": "What would your partner pick for a slow morning?",
+      "selfQuestion": "What would you pick for a slow morning?",
       "choices": [
         {
           "id": "A",
-          "label": "Fix a few things around the house",
+          "label": "Breakfast together",
           "reply": [
-            "Hm. Productive Sunday. Suspicious.",
-            "Mabel calls it 'puttering.' I respect it."
+            "I make toast."
           ]
         },
         {
           "id": "B",
-          "label": "Absolutely nothing",
+          "label": "A little extra sleep",
           "reply": [
-            "Hm. Nothing. A noble goal.",
-            "Sundays were made for staring at ceilings."
+            "I’ll keep it quiet."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Fixing stuff, and {partner} knew. Hm.",
-          "They've seen you 'relax' while holding a screwdriver.",
-          "Let them nap nearby. You putter."
+          "“Breakfast together” was exactly what {partner} guessed!",
+          "I’ll set out two plates."
         ],
         "A:B": [
-          "You want to do nothing. {partner} thought you'd be fixing things.",
-          "Hm. Busted. The tools stay in the drawer.",
-          "Tell them gently: Sunday is a no-hammer zone."
+          "{partner} guessed “Breakfast together.” You said “A little extra sleep.”",
+          "Toast keeps. Let the sleepy one sleep."
         ],
         "B:A": [
-          "You'd want to fix stuff. {partner} thought you'd do nothing.",
-          "Hm. Surprise handyman. Plot twist.",
-          "Fix one thing, then do nothing together. Fair trade."
+          "{partner} guessed “A little extra sleep.” You said “Breakfast together.”",
+          "Toast keeps. Let the sleepy one sleep."
         ],
         "B:B": [
-          "Absolutely nothing, and {partner} knew. Hm.",
-          "Pajamas. No plans. No guilt.",
-          "Perfect Sunday. Mole approved."
+          "Hm. {partner} guessed right. “A little extra sleep.”",
+          "I’ll leave the hammer downstairs."
         ]
       }
     },
@@ -1022,27 +896,25 @@
       "id": "MM-V20",
       "friendId": "adventure_friend_mm",
       "type": "Guess",
-      "scene": "Mr Mole shows you a small window he dug for Mabel. He looks very proud. Says nothing.",
+      "scene": "Mr Mole looks down at his paws.",
       "lines": [
-        "Hm. About being proud. Quietly."
+        "My wife showed someone the window. I heard every word."
       ],
-      "question": "When your partner is secretly proud of you, what do they do?",
-      "selfQuestion": "When you're secretly proud of your partner, what do you do?",
+      "question": "How would your partner show pride in a partner’s achievement?",
+      "selfQuestion": "How would you show pride in a partner’s achievement?",
       "choices": [
         {
           "id": "A",
-          "label": "Tells everyone",
+          "label": "Tell everyone",
           "reply": [
-            "Hm. A hype person. Loud love.",
-            "Mabel tells the whole tunnel when I fix a window."
+            "I might blush."
           ]
         },
         {
           "id": "B",
-          "label": "Says 'hm, nice' and smiles",
+          "label": "Tell me in private",
           "reply": [
-            "Hm. 'Hm, nice.' My entire vocabulary.",
-            "Means more than it sounds. Trust me."
+            "Those words stay."
           ]
         }
       ],
@@ -1052,24 +924,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You tell everyone, and {partner} knew. Hm.",
-          "Your group chat has heard about them. Many times.",
-          "Keep going. They act embarrassed. They're not."
+          "Hm. {partner} guessed right. “Tell everyone.”",
+          "Good news travels fast in your tunnel."
         ],
         "A:B": [
-          "Just 'hm, nice' from you. {partner} imagined a whole parade.",
-          "Hm. Lower their expectations or raise your volume.",
-          "Tell one person. Out loud. Where they can hear."
+          "You chose “Tell me in private.” {partner} guessed “Tell everyone.”",
+          "Ask before telling the whole tunnel. Some things are ours."
         ],
         "B:A": [
-          "You tell everyone. {partner} thought you'd just say 'hm, nice.'",
-          "Hm. They have no idea about your bragging.",
-          "Forward them one hype text. Let them see."
+          "You chose “Tell everyone.” {partner} guessed “Tell me in private.”",
+          "Ask before telling the whole tunnel. Some things are ours."
         ],
         "B:B": [
-          "'Hm, nice' and a smile, and {partner} knew. Hm.",
-          "They read that tiny smile like a full speech.",
-          "Mole-level communication. I'm proud. Hm. Nice."
+          "Hm. {partner} guessed right. “Tell me in private.”",
+          "Just the two of you. Good."
         ]
       }
     }

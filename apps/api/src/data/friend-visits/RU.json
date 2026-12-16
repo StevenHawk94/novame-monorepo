@@ -1,487 +1,425 @@
 {
   "code": "RU",
-  "name": "Rue",
+  "name": "Miss Wolf",
   "friendId": "adventure_friend_ru",
   "waitingLines": [
-    "I’m good. ...Just waiting on {partner}. Not like I care. ...I care a little.",
-    "I’ll stick around till {partner}’s back. Got nowhere to be. ...Are you okay?"
+    "I’ll wait for {partner}. The snow in here takes a while to settle anyway.",
+    "There’s room by the fire for {partner}. I’ll keep it going."
   ],
   "questions": [
     {
       "id": "RU-V01",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue leans in your doorway, arms crossed. A tiny smile tries to escape. She stops it.",
+      "scene": "Miss Wolf studies a flake in her snow globe.",
       "lines": [
-        "I'm good. ...Are you? Cool. Quiz. Keep up."
+        "My spell got the corners wrong."
       ],
-      "question": "Why do wolves howl?",
+      "question": "How many arms does a classic star-shaped snow crystal have?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Because they're sad",
+          "label": "Five",
           "reply": [
-            "Not always. Sometimes it's just 'hey.'",
-            "Howls are mostly for communication and finding the pack.",
-            "Happy howls exist. I don't do them. Often."
+            "Six. I made that mistake too."
           ]
         },
         {
           "id": "B",
-          "label": "To communicate and find their pack",
+          "label": "Six",
           "reply": [
-            "Correct. Good ears.",
-            "Howls help wolves find each other and mark territory over long distances.",
-            "Sky says my howl sounds like 'come home.' ...Whatever."
+            "Six. Back to the drawing board."
           ]
         },
         {
           "id": "C",
-          "label": "At the moon, obviously",
+          "label": "Eight",
           "reply": [
-            "Movie myth. The moon's not involved.",
-            "Wolves howl to find each other and talk across distance.",
-            "We just tilt our heads up. Sound carries better."
+            "Six is plenty. Trust me."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Wolves howl to communicate, assemble the pack, and mark territory.",
+      "factBasis": "常见星状雪晶有六个分支。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V02",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue looks at a photo of a snow leopard and almost smiles. Almost.",
+      "scene": "Miss Wolf tilts a glass sphere.",
       "lines": [
-        "I'm good. ...This one's quiet. Like me. Respect."
+        "No spell this time. Just sunshine after rain."
       ],
-      "question": "What can't snow leopards do, unlike lions and tigers?",
+      "question": "What acts like tiny prisms in a natural rainbow?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Roar",
+          "label": "Water droplets",
           "reply": [
-            "Correct. No roar.",
-            "They chuff, hiss, and mew, but their throats can't make a true roar.",
-            "Quiet but deadly. Honestly? Goals."
+            "Right. Nature gets the credit."
           ]
         },
         {
           "id": "B",
-          "label": "Climb",
+          "label": "Bird feathers",
           "reply": [
-            "They climb mountains for fun. Literally.",
-            "The thing they can't do is roar.",
-            "Instead they make a soft 'chuff.' Very low-key. I respect it."
+            "It’s water droplets in the air."
           ]
         },
         {
           "id": "C",
-          "label": "Jump",
+          "label": "Grains of sand",
           "reply": [
-            "They jump like it's nothing. Several times their body length.",
-            "What they can't do is roar.",
-            "Silent mountain cats. No drama. Just results."
+            "Raindrops. Light bends and reflects inside."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Snow leopards cannot roar due to larynx anatomy.",
+      "factBasis": "阳光在空气中的水滴内发生折射、反射和色散。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V03",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue holds a mug of something warm, sipping slowly.",
+      "scene": "Miss Wolf holds a paw near the wall.",
       "lines": [
-        "Sharing question. Hard for me."
+        "Watch the dark shape. There’s only one light in here."
       ],
-      "question": "What do vampire bats do for roost-mates who missed a meal?",
+      "question": "What makes a shadow on the wall?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Ignore them",
+          "label": "A cold draft",
           "reply": [
-            "Nope. They help.",
-            "They share regurgitated blood with hungry roost-mates.",
-            "Bats who share get help later. Trust, but make it bats."
+            "Blocked light. The draft was me."
           ]
         },
         {
           "id": "B",
-          "label": "Teach them to hunt better",
+          "label": "Sound bouncing back",
           "reply": [
-            "Not quite.",
-            "They share food directly, by regurgitating blood.",
-            "Friends who share, get shared with. It's a system."
+            "That’s an echo. A shadow needs blocked light."
           ]
         },
         {
           "id": "C",
-          "label": "Share regurgitated blood with them",
+          "label": "Something blocking light",
           "reply": [
-            "Correct. Gross. Kind.",
-            "Bats share meals with roost-mates who couldn't feed, and those friends return the favor.",
-            "Relying on others to survive. ...I'm learning."
+            "Yes. My cheapest trick."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Vampire bats share regurgitated blood with roost-mates; reciprocity is observed.",
+      "factBasis": "光线被遮挡便会形成阴影。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V04",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue squints at a zebra photo for a long time.",
+      "scene": "Miss Wolf turns a silver moon charm over.",
       "lines": [
-        "I'm good. ...Trying to find two the same. Can't."
+        "The sky looks empty tonight. My globe says it’s a new moon."
       ],
-      "question": "What's unique about zebra stripes?",
+      "question": "Which side of the Moon faces us around new moon?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They're all identical",
+          "label": "The fully sunlit side",
           "reply": [
-            "Nope. They just look it from far away.",
-            "Each zebra's stripe pattern is unique.",
-            "Blending in and standing out. At the same time."
+            "That’s full moon. We see the dark side now."
           ]
         },
         {
           "id": "B",
-          "label": "They change every morning",
+          "label": "An evenly half-lit side",
           "reply": [
-            "Ha. That'd be exhausting.",
-            "Each zebra's pattern is unique and stays for life.",
-            "Some foals even recognize mom by her stripes."
+            "That’s a quarter moon. The near side is mostly dark now."
           ]
         },
         {
           "id": "C",
-          "label": "Every zebra's pattern is one of a kind",
+          "label": "The mostly dark side",
           "reply": [
-            "Correct. Like fingerprints.",
-            "No two zebras share the exact same stripes.",
-            "Same herd, different stripes. Individuality. I like that."
+            "Right. The light’s on the far side."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Zebra stripe patterns are unique to individuals.",
+      "factBasis": "新月时，月球朝向地球的一面大多未被太阳照亮。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V05",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue looks up at a flock of birds outside, watching closely.",
+      "scene": "Miss Wolf pauses at a distant howl.",
       "lines": [
-        "I'm good. ...Teamwork question. Ugh. Fine."
+        "Someone’s checking in."
       ],
-      "question": "Why do geese fly in a V formation?",
+      "question": "Which wolf call can travel long distances to reach the pack?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Because V stands for 'victory'",
+          "label": "A quiet whimper",
           "reply": [
-            "Cute. Wrong.",
-            "It saves energy. Birds take turns leading.",
-            "Rotating the lead means nobody burns out."
+            "A howl carries farther."
           ]
         },
         {
           "id": "B",
-          "label": "To save energy, taking turns at the front",
+          "label": "A howl",
           "reply": [
-            "Correct. Teamwork.",
-            "Birds behind ride the lead bird's air currents, and the lead role rotates.",
-            "Even the strongest one can't lead forever. ...I hate that I relate."
+            "Yes. Saves a long walk."
           ]
         },
         {
           "id": "C",
-          "label": "To look cool in photos",
+          "label": "A soft pant",
           "reply": [
-            "They do look cool. Not the reason.",
-            "The V helps them save energy, and they swap leaders.",
-            "Teamwork wins long distances."
+            "Hard to hear from here. A howl works."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Geese fly in V formation for aerodynamic efficiency, rotating the lead.",
+      "factBasis": "狼可以用嚎叫远距离交流。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V06",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue raises one eyebrow, clearly debunking something in her head.",
+      "scene": "Miss Wolf draws paw prints in a ring.",
       "lines": [
-        "This one annoys me. Every documentary gets it wrong."
+        "Even I like a familiar voice on the way home."
       ],
-      "question": "Is the 'alpha wolf' fighting for dominance how wild packs work?",
+      "question": "What’s a typical wild wolf pack mainly made up of?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "No, wild packs are families led by parents",
+          "label": "A family",
           "reply": [
-            "Correct. Myth busted.",
-            "The 'alpha' idea came from captive wolves, not wild families.",
-            "Even the scientist who popularized it later corrected it. Respect."
+            "Right. Complicated dinners included."
           ]
         },
         {
           "id": "B",
-          "label": "Yes, wolves battle for the top spot",
+          "label": "Only unrelated adults",
           "reply": [
-            "Nope. Popular myth.",
-            "That idea came from studying unrelated wolves in captivity.",
-            "In the wild, packs are just families. Parents lead. That's it."
+            "Usually a family, often parents and offspring."
           ]
         },
         {
           "id": "C",
-          "label": "Only on Tuesdays",
+          "label": "Only pups",
           "reply": [
-            "Ha. ...Funny. No.",
-            "Wild packs are families led by the parents.",
-            "The alpha myth came from captive wolves."
+            "Pups have company. A pack’s usually a family."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "The 'alpha' dominance concept came from captive studies; wild packs are families (Mech later corrected it).",
+      "factBasis": "典型野生狼群以家族为基础。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V07",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue shadowboxes once, very fast, then pretends she didn't.",
+      "scene": "Miss Wolf lets a snow globe come to rest.",
       "lines": [
-        "I'm good. ...This shrimp could beat me. I've accepted it."
+        "My spell makes ten flakes every minute for five minutes."
       ],
-      "question": "What's special about a mantis shrimp's punch?",
+      "question": "How many flakes did I make?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It's slow but very polite",
+          "label": "Fifteen",
           "reply": [
-            "Opposite. Very rude. Very fast.",
-            "Its strike is among the fastest in nature.",
-            "It can crack aquarium glass. Aquariums hate this guy."
+            "Multiply. Fifty flakes."
           ]
         },
         {
           "id": "B",
-          "label": "It's one of the fastest strikes in the animal world",
+          "label": "Fifty",
           "reply": [
-            "Correct. Absurdly fast.",
-            "Its club can smash snail shells and even crack aquarium glass.",
-            "Small. Colorful. Will fight you. My spirit animal."
+            "Fifty. One landed in my tea."
           ]
         },
         {
           "id": "C",
-          "label": "It only punches when it's sad",
+          "label": "Five hundred",
           "reply": [
-            "Ha. It punches whenever it wants.",
-            "It's one of the fastest strikes in nature.",
-            "Shells, glass, your confidence. All cracked."
+            "Fifty. I’d need a bigger globe for that."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Mantis shrimp strikes are among the fastest in nature and can crack aquarium glass.",
+      "factBasis": "每分钟十片，五分钟共五十片。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V08",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue holds up a mushroom and narrows her eyes at it.",
+      "scene": "Miss Wolf shows you a card with a word on it.",
       "lines": [
-        "I'm good. ...Mushrooms are weird. Hear this."
+        "My favorite trick works even if you read it backward."
       ],
-      "question": "Genetically, mushrooms are more closely related to...?",
+      "question": "Which word reads the same both ways?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Animals",
+          "label": "Level",
           "reply": [
-            "Correct. Wild, right?",
-            "Fungi split from the animal branch later than from plants.",
-            "I'm related to a mushroom. Don't tell Sky. He'll make it a nickname."
+            "Exactly. A palindrome."
           ]
         },
         {
           "id": "B",
-          "label": "Plants",
+          "label": "Magic",
           "reply": [
-            "Everyone guesses that. Wrong.",
-            "Fungi are actually closer relatives of animals than plants.",
-            "So that mushroom is technically more my cousin than a tree is. Ugh."
+            "Try level. Same letters both ways."
           ]
         },
         {
           "id": "C",
-          "label": "Rocks",
+          "label": "Spell",
           "reply": [
-            "Ha. No. Rocks aren't alive. Usually.",
-            "Fungi are more closely related to animals than to plants.",
-            "Mushroom, you're family now. Unfortunately."
+            "Level works. Spell gets messy."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Fungi are more closely related to animals than plants (Opisthokonta).",
+      "factBasis": "Level 的字母顺序正反一致。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V09",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue laughs at something on her phone, then quickly makes her face neutral again.",
+      "scene": "Miss Wolf checks a compass at the window.",
       "lines": [
-        "I'm good. ...Saw a meme. Sky sent it. Whatever."
+        "The guy I like walked me home. I took the longer path."
       ],
-      "question": "What do studies suggest about couples who laugh together?",
+      "question": "I faced north and turned left. Which way did we go?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They take each other less seriously",
+          "label": "East",
           "reply": [
-            "Nope. The opposite, kind of.",
-            "Shared laughter is linked to feeling closer and more supported.",
-            "Laughing together is serious business. Ironically."
+            "Left from north is west."
           ]
         },
         {
           "id": "B",
-          "label": "It makes no difference",
+          "label": "South",
           "reply": [
-            "It does. Science said so.",
-            "Couples who laugh together tend to feel closer.",
-            "Send the dumb meme. It counts."
+            "That takes a half turn. We went west."
           ]
         },
         {
           "id": "C",
-          "label": "They tend to feel closer and more supported",
+          "label": "West",
           "reply": [
-            "Correct. Shared laughter helps.",
-            "Couples who laugh together report feeling closer and more satisfied.",
-            "Sky makes me laugh. Don't tell him. He'll get cocky."
+            "West. Good view of the sunset."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Kurtz & Algoe (2015): shared laughter associated with relationship closeness/satisfaction.",
+      "factBasis": "面朝北方左转九十度即朝西。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V10",
       "friendId": "adventure_friend_ru",
       "type": "Trivia",
-      "scene": "Rue dabs green paste on a cracker, bites it, and blinks very fast.",
+      "scene": "Miss Wolf sets two warm mugs beside the globe.",
       "lines": [
-        "I'm good. ...I'm good. That was not real wasabi."
+        "I usually do this part alone. My crush brought the second mug."
       ],
-      "question": "Most 'wasabi' served outside Japan is actually what?",
+      "question": "Which word means doing something together?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Pure grated wasabi root",
+          "label": "Solitude",
           "reply": [
-            "Rarely. Real wasabi is pricey.",
-            "Most is horseradish, mustard, and green coloring.",
-            "Real wasabi is notoriously hard to grow. Fussy plant."
+            "That’s time alone. Cooperation is working together."
           ]
         },
         {
           "id": "B",
-          "label": "Horseradish with green coloring",
+          "label": "Cooperation",
           "reply": [
-            "Correct. Imposter paste.",
-            "Real wasabi root is rare and expensive, so horseradish fills in.",
-            "Things aren't always what they say they are. Lesson."
+            "Right. I’m getting the hang of it."
           ]
         },
         {
           "id": "C",
-          "label": "Mashed avocado with chili",
+          "label": "Competition",
           "reply": [
-            "That's just spicy guacamole.",
-            "It's usually horseradish and mustard, colored green.",
-            "Trust no green paste. Ever."
+            "Cooperation. Though I’d win the other one."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Most 'wasabi' outside Japan is horseradish/mustard with coloring.",
+      "factBasis": "Cooperation 指一起协作。",
       "coupleReplies": {}
     },
     {
       "id": "RU-V11",
       "friendId": "adventure_friend_ru",
       "type": "Preference",
-      "scene": "Rue leans on your wall. She looks like she doesn't care. She cares.",
+      "scene": "Miss Wolf sets a globe on the sill.",
       "lines": [
-        "Independence talk. My favorite topic. Kind of. Don't read into it."
+        "Some days I let the snow settle on its own."
       ],
-      "question": "Weekends: some solo time, or always together?",
+      "question": "How do you recharge?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Some solo time",
+          "label": "Time by myself",
           "reply": [
-            "Solo time. Same.",
-            "Space keeps me me."
+            "I know a quiet hill."
           ]
         },
         {
           "id": "B",
-          "label": "Always together",
+          "label": "Company I trust",
           "reply": [
-            "Always together? Huh. That's... sweet.",
-            "Not me. But sweet."
+            "Choose carefully."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Solo time for both of you. Good.",
-          "So you and {partner} trust each other enough to roam.",
-          "Then you come back with stories. That's the best part."
+          "“Time by myself.” You agree.",
+          "Two independent weather systems. Good."
         ],
         "A:B": [
-          "Always together for you. {partner} wants some solo time.",
-          "They're not leaving you. They're recharging. Different thing.",
-          "Give them one solo afternoon. They'll come back softer."
+          "{partner} chose “Time by myself.” You prefer “Company I trust.”",
+          "Ask before joining someone’s quiet time."
         ],
         "B:A": [
-          "Solo time for you. {partner} wants always together.",
-          "They'll want Saturday plans. You'll want a solo hike.",
-          "Morning alone, afternoon together. Sky and I do that. It works."
+          "{partner} chose “Company I trust.” You prefer “Time by myself.”",
+          "Ask before joining someone’s quiet time."
         ],
         "B:B": [
-          "Always together for both of you. Huh. Cute.",
-          "Honestly, {partner} and you are a pack of two. Inseparable.",
-          "I'd get claustrophobic. You two make it look nice. Annoying."
+          "“Company I trust.” You agree.",
+          "You both like a familiar presence."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "RU-V12",
       "friendId": "adventure_friend_ru",
       "type": "Preference",
-      "scene": "Rue checks her phone. Puts it away. Checks it again.",
+      "scene": "Miss Wolf turns an unlit lantern in her hands.",
       "lines": [
-        "Texting rules. Sky texts too much. I like it. Don't tell him."
+        "The guy I like offered to help with the lantern. I almost said no out of habit."
       ],
-      "question": "Staying in touch: a daily text, or only when there's news?",
+      "question": "When do you welcome help?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A daily text",
+          "label": "Right from the start",
           "reply": [
-            "Daily text. Alright. I get it.",
-            "A tiny 'hey' that says 'still here.'"
+            "Sensible. I’m learning."
           ]
         },
         {
           "id": "B",
-          "label": "Only when there's news",
+          "label": "After I’ve tried alone",
           "reply": [
-            "Only when there's news. Same.",
-            "No need to over-text."
+            "I know that one."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Daily text for both of you. Alright, cute.",
-          "I can picture it: you and {partner} send one 'you good?' a day. Minimum.",
-          "Simple. Steady. I could get used to it. Maybe."
+          "“Right from the start.” You agree.",
+          "Two open invitations to lend a hand."
         ],
         "A:B": [
-          "Only news for you. {partner} likes a daily text.",
-          "They're checking their phone. Waiting. For anything.",
-          "Send a one-word text. 'Good.' That's all. It counts."
+          "You chose “After I’ve tried alone.” {partner} went with “Right from the start.”",
+          "Offer once. Let the other person choose when."
         ],
         "B:A": [
-          "Daily text for you. {partner} only texts with news.",
-          "You'll send 'hey.' They'll reply in three days with 'bought a plant.'",
-          "Send yours anyway. They read them. They smile."
+          "You chose “Right from the start.” {partner} went with “After I’ve tried alone.”",
+          "Offer once. Let the other person choose when."
         ],
         "B:B": [
-          "Only news for both of you. Efficient.",
-          "Pretty sure you and {partner} trust the silence. Silence means all good.",
-          "Honestly? Peaceful. Respect."
+          "You and {partner} both picked “After I’ve tried alone.”",
+          "You both want a first try."
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "RU-V13",
       "friendId": "adventure_friend_ru",
       "type": "Preference",
-      "scene": "Rue sharpens a pencil with a pocket knife. Unbothered. Mostly.",
+      "scene": "Miss Wolf draws a star in the mist.",
       "lines": [
-        "I'm good. ...Recharging question. I have a method."
+        "I could send a sign across town. Or a message, I suppose."
       ],
-      "question": "To recharge: alone time, friends, or a long run?",
+      "question": "Which check-in feels best?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Alone time",
+          "label": "A daily hello",
           "reply": [
-            "Alone time. Same.",
-            "Quiet is power."
+            "A small reliable spell."
           ]
         },
         {
           "id": "B",
-          "label": "Friends",
+          "label": "A photo from my day",
           "reply": [
-            "Friends. Okay. Social.",
-            "A pack helps. ...Sometimes."
+            "A glimpse through a window."
           ]
         },
         {
           "id": "C",
-          "label": "A long run",
+          "label": "A longer catch-up",
           "reply": [
-            "A long run. Obviously.",
-            "Miles fix most things."
+            "Save the good stories."
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Alone time for both of you. Respect.",
-          "Lowkey, {partner} and you probably recharge in separate rooms. Happily.",
-          "Then reunite fully charged. Efficient."
+          "You and {partner} both picked “A daily hello.”",
+          "Two daily signals. Simple."
         ],
         "A:B": [
-          "Friends for you. {partner} needs alone time.",
-          "You'll want to go out. They'll want the couch.",
-          "Invite a friend over. Let them hide in the bedroom. Peace."
+          "{partner} chose “A daily hello.” You prefer “A photo from my day.”",
+          "A photo can say good morning."
         ],
         "A:C": [
-          "A run for you. {partner} needs alone time.",
-          "Run solo. They rest solo. Then meet.",
-          "Best kind of together. Apart first."
+          "{partner} chose “A daily hello.” You prefer “A longer catch-up.”",
+          "A quick hello can hold a place for a longer talk."
         ],
         "B:A": [
-          "Alone time for you. {partner} needs friends.",
-          "They'll be out. You'll be in. Fine.",
-          "Meet up after. Swap stories."
+          "{partner} chose “A photo from my day.” You prefer “A daily hello.”",
+          "A photo can say good morning."
         ],
         "B:B": [
-          "Friends for both of you. Social pack.",
-          "You and {partner} recharge with a crowd. I'd need a nap after.",
-          "But good for you. Seriously."
+          "“A photo from my day.” You agree.",
+          "You’ll each get a little window into the day."
         ],
         "B:C": [
-          "A run for you. {partner} needs friends.",
-          "Run to the party. Arrive sweaty. Iconic.",
-          "Or run in the morning, friends at night."
+          "{partner} chose “A photo from my day.” You prefer “A longer catch-up.”",
+          "Keep the photo for story time."
         ],
         "C:A": [
-          "Alone time for you. {partner} goes for a run.",
-          "They run. You rest. Both recharging. Both quiet.",
-          "Close enough. Same energy."
+          "{partner} chose “A longer catch-up.” You prefer “A daily hello.”",
+          "A quick hello can hold a place for a longer talk."
         ],
         "C:B": [
-          "Friends for you. {partner} goes for a run.",
-          "Run with friends. Everyone wins. Mostly them.",
-          "Or meet at the finish line with snacks."
+          "{partner} chose “A longer catch-up.” You prefer “A photo from my day.”",
+          "Keep the photo for story time."
         ],
         "C:C": [
-          "Long runs for both of you. Respect.",
-          "So {partner} and you probably run side by side without talking.",
-          "Best kind of conversation."
+          "“A longer catch-up.” You agree.",
+          "Two stories by one fire."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "RU-V14",
       "friendId": "adventure_friend_ru",
       "type": "Preference",
-      "scene": "Rue struggles to open a jar. She doesn't ask for help. She keeps struggling.",
+      "scene": "Miss Wolf holds her globe very still.",
       "lines": [
-        "I've got it. I've got it. Okay."
+        "My crush asked whether I wanted advice. I appreciated the question."
       ],
-      "question": "When you need help: ask right away, or try alone first?",
+      "question": "What helps when you’re stuck?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Ask right away",
+          "label": "Ideas to try",
           "reply": [
-            "Ask right away. Smart. Healthy.",
-            "No shame in it. ...I'm working on that."
+            "We can test one."
           ]
         },
         {
           "id": "B",
-          "label": "Try alone first",
+          "label": "Someone to hear me out",
           "reply": [
-            "Try alone first. Same.",
-            "Proving I can. Every time."
+            "Go on."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Ask right away for both of you. Great.",
-          "Honestly, you and {partner} just say 'can you help?' Easy.",
-          "Teach me. I'm still on the jar."
+          "“Ideas to try.” You agree.",
+          "Two problem solvers. One idea at a time."
         ],
         "A:B": [
-          "Try alone first for you. {partner} asks right away.",
-          "They'll hand you the jar. You'll want to do it yourself.",
-          "Let them help once. ...It's nice. Sky taught me."
+          "{partner} chose “Ideas to try.” You prefer “Someone to hear me out.”",
+          "Listen first. Ask if an idea would help."
         ],
         "B:A": [
-          "Ask right away for you. {partner} tries alone first.",
-          "Offer help gently. Don't grab the jar.",
-          "Let them try. Then say 'want me to?' Quietly."
+          "{partner} chose “Someone to hear me out.” You prefer “Ideas to try.”",
+          "Listen first. Ask if an idea would help."
         ],
         "B:B": [
-          "Try alone first for both of you. Same.",
-          "I can picture it: {partner} and you will struggle with the jar for ten minutes. Side by side.",
-          "Just pass it over eventually. Please."
+          "“Someone to hear me out.” You agree.",
+          "You both want room to finish speaking."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "RU-V15",
       "friendId": "adventure_friend_ru",
       "type": "Preference",
-      "scene": "Rue unfolds a paper map, upside down, then flips it.",
+      "scene": "Miss Wolf studies two paths in the snow.",
       "lines": [
-        "I know where we are. Mostly."
+        "One leads home. The other buys us ten minutes."
       ],
-      "question": "Lost while driving: ask for directions, or figure it out yourself?",
+      "question": "Which way would you walk together?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Ask for directions",
+          "label": "The short way",
           "reply": [
-            "Ask for directions. Efficient.",
-            "Less time lost. More time snacking."
+            "There’s warmth at the end."
           ]
         },
         {
           "id": "B",
-          "label": "Figure it out",
+          "label": "The long way",
           "reply": [
-            "Figure it out. Same.",
-            "Pride is a GPS."
+            "We took that one."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Ask for directions for both of you. Smart.",
-          "Pretty sure you and {partner} will never circle the same roundabout four times.",
-          "Respect. Practical. Sky and I once drove an hour the wrong way. Proudly."
+          "“The short way.” You agree.",
+          "Two votes for getting home soon."
         ],
         "A:B": [
-          "You figure it out. {partner} asks for directions.",
-          "They'll pull over. You'll sigh.",
-          "Let them ask. Arrive on time. Pride intact. Mostly."
+          "{partner} chose “The short way.” You prefer “The long way.”",
+          "An extra minute at the door might suit you both."
         ],
         "B:A": [
-          "You ask for directions. {partner} wants to figure it out.",
-          "They'll say 'I know where we are.' They don't.",
-          "Ask quietly. Let them think it was their idea."
+          "{partner} chose “The long way.” You prefer “The short way.”",
+          "An extra minute at the door might suit you both."
         ],
         "B:B": [
-          "Figure it out for both of you. Stubborn duo.",
-          "Lowkey, {partner} and you will drive in circles for an hour. Together.",
-          "At least the playlist is good."
+          "You and {partner} both picked “The long way.”",
+          "You both found a little extra time."
         ]
       }
     },
@@ -769,35 +673,32 @@
       "id": "RU-V16",
       "friendId": "adventure_friend_ru",
       "type": "Guess",
-      "scene": "Rue narrows her eyes at you, calculating something.",
+      "scene": "Miss Wolf folds a note in half.",
       "lines": [
-        "I'm good. ...Stress question. I don't get stressed. Much."
+        "“I’m good.” Two words. Several meanings."
       ],
-      "question": "When stressed, what does your partner do?",
-      "selfQuestion": "When you're stressed, what do you do?",
+      "question": "What would your partner say when a little overwhelmed?",
+      "selfQuestion": "What would you say when a little overwhelmed?",
       "choices": [
         {
           "id": "A",
-          "label": "Pulls away",
+          "label": "I need a minute",
           "reply": [
-            "Pulls away. Same.",
-            "Distance feels safe."
+            "Clear. I like it."
           ]
         },
         {
           "id": "B",
-          "label": "Leans in",
+          "label": "I’m okay for now",
           "reply": [
-            "Leans in. Huh. Okay.",
-            "Closeness helps them."
+            "I’ve used that one."
           ]
         },
         {
           "id": "C",
-          "label": "Cleans everything",
+          "label": "Can you stay?",
           "reply": [
-            "Cleans everything. Scrub therapy.",
-            "Shiny counters, calm brain."
+            "That takes some nerve."
           ]
         }
       ],
@@ -807,49 +708,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Pulling away, and {partner} knew it.",
-          "They know your silence isn't about them.",
-          "Still. Tell them once in a while. Sky likes that."
+          "“I need a minute” was exactly what {partner} guessed!",
+          "A minute is easy to give."
         ],
         "A:B": [
-          "You lean in. {partner} expected you to pull away.",
-          "They're giving you space. You want closeness.",
-          "Say it. 'Stay.' One word. Works."
+          "You chose “I’m okay for now.” {partner} guessed “I need a minute.”",
+          "A little room now, a check-in later."
         ],
         "A:C": [
-          "You clean everything. {partner} expected you to pull away.",
-          "They're giving you space. You're scrubbing the oven.",
-          "Let them help. Or just let them watch. It's a show."
+          "The guess was “I need a minute” from {partner}. You chose “Can you stay?”",
+          "You can stay nearby without crowding."
         ],
         "B:A": [
-          "You pull away. {partner} expected you to lean in.",
-          "They're opening their arms. You're closing the door.",
-          "Tell them it's not about them. It's just how you process."
+          "You chose “I need a minute.” {partner} guessed “I’m okay for now.”",
+          "A little room now, a check-in later."
         ],
         "B:B": [
-          "Leaning in, and {partner} knew it.",
-          "They know you need closeness when things get heavy.",
-          "Lucky. That's harder than it looks."
+          "{partner} knew. “I’m okay for now.”",
+          "Sometimes “for now” matters."
         ],
         "B:C": [
-          "You clean everything. {partner} expected you to lean in.",
-          "They want a hug. You want the floors spotless.",
-          "Hug them with rubber gloves on. Compromise."
+          "The guess was “I’m okay for now” from {partner}. You chose “Can you stay?”",
+          "An offer to stay leaves the choice open."
         ],
         "C:A": [
-          "You pull away. {partner} expected cleaning.",
-          "They're waiting for scrubbing sounds. You've gone quiet.",
-          "Say 'I need space.' They'll understand."
+          "The guess was “Can you stay?” from {partner}. You chose “I need a minute.”",
+          "You can stay nearby without crowding."
         ],
         "C:B": [
-          "You lean in. {partner} expected cleaning.",
-          "They're handing you a sponge. You want a hug.",
-          "Hug first. Clean later. Maybe never."
+          "The guess was “Can you stay?” from {partner}. You chose “I’m okay for now.”",
+          "An offer to stay leaves the choice open."
         ],
         "C:C": [
-          "Cleaning everything, and {partner} knew it.",
-          "They know a spotless kitchen means a stressful week.",
-          "Help them scrub. Or bring snacks."
+          "{partner} knew. “Can you stay?”",
+          "A small request. A big one, really."
         ]
       }
     },
@@ -857,27 +749,25 @@
       "id": "RU-V17",
       "friendId": "adventure_friend_ru",
       "type": "Guess",
-      "scene": "Rue folds her arms, watching you closely.",
+      "scene": "Miss Wolf warms her paws around a mug.",
       "lines": [
-        "Funny question coming. Ironic, given who's asking."
+        "The guy I like remembered how I take it. I didn’t ask."
       ],
-      "question": "When someone asks your partner 'you okay?', what do they say?",
-      "selfQuestion": "When someone asks you 'you okay?', what do you say?",
+      "question": "How would your partner look after a partner quietly?",
+      "selfQuestion": "How would you look after a partner quietly?",
       "choices": [
         {
           "id": "A",
-          "label": "'I'm good.' (They're not.)",
+          "label": "Bring a favorite drink",
           "reply": [
-            "'I'm good.' Classic. That's me.",
-            "Everyone's 'good.' Nobody's good."
+            "That works."
           ]
         },
         {
           "id": "B",
-          "label": "The honest truth",
+          "label": "Handle a chore",
           "reply": [
-            "The honest truth. Brave.",
-            "Rare. Respect."
+            "One less thing."
           ]
         }
       ],
@@ -887,24 +777,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "'I'm good,' and {partner} sees right through it.",
-          "They know 'I'm good' means 'ask again later.'",
-          "Sky does that. Asks twice. It works. Annoyingly."
+          "{partner} knew. “Bring a favorite drink.”",
+          "A familiar cup can say a lot."
         ],
         "A:B": [
-          "You're honest. {partner} expected 'I'm good.'",
-          "They were ready to decode an 'I'm good.' You just told them the truth.",
-          "That's trust. It feels weird. Then it feels really good."
+          "The guess was “Bring a favorite drink” from {partner}. You chose “Handle a chore.”",
+          "A warm drink and an empty sink. Good magic."
         ],
         "B:A": [
-          "You say 'I'm good.' {partner} thought you'd be honest.",
-          "They're taking 'good' at face value. Uh oh.",
-          "Say one real thing next time. Just one."
+          "The guess was “Handle a chore” from {partner}. You chose “Bring a favorite drink.”",
+          "A warm drink and an empty sink. Good magic."
         ],
         "B:B": [
-          "The honest truth, and {partner} knew it.",
-          "They know you'll just tell them. No code.",
-          "Keep that. It's rare. Trust me."
+          "{partner} knew. “Handle a chore.”",
+          "The quiet work got noticed."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "RU-V18",
       "friendId": "adventure_friend_ru",
       "type": "Guess",
-      "scene": "Rue sneezes, then glares at you like you caused it.",
+      "scene": "Miss Wolf watches snow settle in the glass.",
       "lines": [
-        "I'm not sick."
+        "I sent my crush a picture of the moon. He understood."
       ],
-      "question": "When your partner gets sick, how do they act?",
-      "selfQuestion": "When you get sick, how do you act?",
+      "question": "How would your partner say “I miss you”?",
+      "selfQuestion": "How would you say “I miss you”?",
       "choices": [
         {
           "id": "A",
-          "label": "'I'm fine,' refuses all help",
+          "label": "Say it directly",
           "reply": [
-            "Refuses help. Same.",
-            "'I'm fine,' while sneezing."
+            "Braver than me."
           ]
         },
         {
           "id": "B",
-          "label": "Wants to be babied",
+          "label": "Send something familiar",
           "reply": [
-            "Wants to be babied. Honest.",
-            "Soup. Blankets. Attention."
+            "A small signal."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Refusing help, and {partner} knew it.",
-          "They'll leave soup by the door. Silently.",
-          "That's how you handle a lone wolf. Respect."
+          "{partner} knew. “Say it directly.”",
+          "No code needed."
         ],
         "A:B": [
-          "You want babying. {partner} thought you'd refuse help.",
-          "They're giving you space. You want a blanket burrito.",
-          "Ask for soup. They'll be thrilled."
+          "The guess was “Say it directly” from {partner}. You chose “Send something familiar.”",
+          "A familiar picture can carry those words."
         ],
         "B:A": [
-          "You refuse help. {partner} thought you'd want babying.",
-          "They're bringing soup. You're pretending you're fine.",
-          "Take the soup. Just the soup. That's a start."
+          "The guess was “Send something familiar” from {partner}. You chose “Say it directly.”",
+          "A familiar picture can carry those words."
         ],
         "B:B": [
-          "Wanting to be babied, and {partner} knew it.",
-          "They've got the soup and the blanket ready.",
-          "Let them. It's nice. ...I think."
+          "“Send something familiar” was exactly what {partner} guessed!",
+          "Somebody learned your signals."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "RU-V19",
       "friendId": "adventure_friend_ru",
       "type": "Guess",
-      "scene": "Rue pretends to check her nails, avoiding your eyes.",
+      "scene": "Miss Wolf turns a page in a spell book.",
       "lines": [
-        "I'm good. ...Missing someone question. Ugh."
+        "One spell needs two people. Inconvenient. Useful."
       ],
-      "question": "How does your partner say 'I missed you'?",
-      "selfQuestion": "How do you say 'I missed you'?",
+      "question": "What would your partner do with a difficult task?",
+      "selfQuestion": "What would you do with a difficult task?",
       "choices": [
         {
           "id": "A",
-          "label": "A long hug",
+          "label": "Ask for help early",
           "reply": [
-            "A long hug. Huh. Sweet.",
-            "Arms say it. No words needed."
+            "More time to get it right."
           ]
         },
         {
           "id": "B",
-          "label": "Pretends they didn't",
+          "label": "Try alone first",
           "reply": [
-            "Pretends they didn't. Same.",
-            "'Oh, you were gone?'"
+            "I understand."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "A long hug, and {partner} knew it.",
-          "They know you'll squeeze them for a full minute.",
-          "...That's nice. Don't tell anyone I said that."
+          "“Ask for help early” was exactly what {partner} guessed!",
+          "A second pair of hands helps."
         ],
         "A:B": [
-          "You pretend you didn't miss them. {partner} expected a hug.",
-          "They're waiting with open arms. You're 'busy.'",
-          "Hug them. Just once. Then go back to pretending."
+          "The guess was “Ask for help early” from {partner}. You chose “Try alone first.”",
+          "Leave the offer open. That’s enough."
         ],
         "B:A": [
-          "You hug long. {partner} thought you'd play it cool.",
-          "Surprise. Softie revealed.",
-          "They'll love it. Hug them extra long next time."
+          "The guess was “Try alone first” from {partner}. You chose “Ask for help early.”",
+          "Leave the offer open. That’s enough."
         ],
         "B:B": [
-          "Pretending you didn't, and {partner} knew it.",
-          "They see you trying not to smile when they walk in.",
-          "You're not fooling anyone. Sky says the same about me."
+          "{partner} knew. “Try alone first.”",
+          "I’ll wait nearby."
         ]
       }
     },
@@ -1022,27 +896,25 @@
       "id": "RU-V20",
       "friendId": "adventure_friend_ru",
       "type": "Guess",
-      "scene": "Rue fixes your wobbly chair leg without being asked, then shrugs.",
+      "scene": "Miss Wolf looks toward a window full of stars.",
       "lines": [
-        "Taking care of people. Not my thing. Obviously."
+        "A night with no plans. Rare."
       ],
-      "question": "How does your partner take care of you?",
-      "selfQuestion": "How do you take care of your partner?",
+      "question": "Where would your partner go for a little peace?",
+      "selfQuestion": "Where would you go for a little peace?",
       "choices": [
         {
           "id": "A",
-          "label": "Fixes practical stuff",
+          "label": "Somewhere outside",
           "reply": [
-            "Fixes stuff. Practical love.",
-            "Squeaky door? Gone. Leaky faucet? Fixed."
+            "I know a ridge."
           ]
         },
         {
           "id": "B",
-          "label": "Shows up with food",
+          "label": "A quiet room",
           "reply": [
-            "Shows up with food. Classic.",
-            "Love is a warm meal."
+            "I’ll dim the light."
           ]
         }
       ],
@@ -1052,24 +924,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Fixing things, and {partner} knew it.",
-          "They know a fixed shelf is your 'I love you.'",
-          "Same. I fix stuff for Sky. He knows what it means."
+          "{partner} knew. “Somewhere outside.”",
+          "Fresh air. Good choice."
         ],
         "A:B": [
-          "You bring food. {partner} thought you'd fix stuff.",
-          "They're expecting a toolbox. You arrive with lasagna.",
-          "Better surprise, honestly. Way better."
+          "You chose “A quiet room.” {partner} guessed “Somewhere outside.”",
+          "An open window might be a start."
         ],
         "B:A": [
-          "You fix stuff. {partner} thought you'd bring food.",
-          "They're waiting for soup. You're fixing the faucet.",
-          "Tell them the faucet is a love letter. Plumbing romance."
+          "You chose “Somewhere outside.” {partner} guessed “A quiet room.”",
+          "An open window might be a start."
         ],
         "B:B": [
-          "Showing up with food, and {partner} knew it.",
-          "They know dinner on the doorstep means you care.",
-          "Food is love. No argument."
+          "{partner} knew. “A quiet room.”",
+          "A closed door can be kind."
         ]
       }
     }

@@ -41,10 +41,11 @@ export function AdventureRewardScreen({ variant, title, item, coins=0, friendNam
   const treasure = adventureTreasureLayout(size.width, size.height);
   const gift = adventureGiftLayout(size.width, size.height, insets.top, insets.bottom);
   const isGift = variant === 'gift', emptyGift = isGift && !item;
+  const namedGift = isGift && !emptyGift && !!friendName;
   const cardSize = isGift ? gift.cardSize : treasure.rewardSize, cardTop = isGift ? gift.cardTop : treasure.rewardTop;
   const isCoins=!isGift&&(coins===50||coins===100);
   const art = isCoins ? ADVENTURE_COIN_ART : item ? burrowArtForItem(item) : undefined;
-  const artRect = art ? adventureRewardArtLayout(art, cardSize - 36) : null;
+  const artRect = art ? adventureRewardArtLayout(art, cardSize - 36, isGift ? 'gift' : 'canvas') : null;
   const revealed = phase !== 'idle', opened = phase === 'opened';
   const disabled = busy || claiming || phase === 'opening';
   const finishOpening = () => { if (mounted.current) setPhase('opened'); };
@@ -82,7 +83,7 @@ export function AdventureRewardScreen({ variant, title, item, coins=0, friendNam
   const intro = useAnimatedStyle(() => ({ opacity: 1 - ramp(progress.value, .04, .24) }));
   const prizeHeading = useAnimatedStyle(() => ({ opacity: rewardTextOpacity(progress.value) }));
   const reward = useAnimatedStyle(() => {
-    const frame = rewardRevealFrame(progress.value, isGift ? gift.boxCenterY - (cardTop + cardSize / 2) : treasure.rewardRise);
+    const frame = rewardRevealFrame(progress.value, isGift ? gift.rewardRise : treasure.rewardRise);
     return { opacity: frame.opacity, transform: [{ translateY: frame.translateY }, { scale: frame.scale }] };
   });
   const boxMotion = useAnimatedStyle(() => {
@@ -103,7 +104,9 @@ export function AdventureRewardScreen({ variant, title, item, coins=0, friendNam
     <View style={s.root}>
       <AdventureSunburst width={size.width} height={size.height} centerX={size.width / 2} centerY={cardTop + cardSize / 2} progress={progress} active={active} reduced={reduced}/>
       <Animated.View pointerEvents="none" accessibilityElementsHidden={revealed} importantForAccessibility={revealed ? 'no-hide-descendants' : 'auto'} style={[StyleSheet.absoluteFillObject, intro]}>
-        {isGift ? <AdventureReveal delay={M.headingDelay} style={[s.giftIntro, { top: gift.titleTop }]}><Text style={s.giftHeading}>{emptyGift ? 'Welcome home' : friendName ? `You receive a gift from\n${friendName}` : 'A little gift for you'}</Text></AdventureReveal> : <>
+        {isGift ? <AdventureReveal delay={M.headingDelay} style={[s.giftIntro, { top: gift.titleTop + (namedGift ? size.height * .05 : 0) }]}>
+          <Text style={[s.giftHeading, namedGift && s.namedGiftHeading]}>{emptyGift ? 'Welcome home' : friendName ? `You receive a gift from\n${friendName}` : 'A little gift for you'}</Text>
+        </AdventureReveal> : <>
           <AdventureReveal style={[s.tagRow, { top: treasure.tagTop }]}><Text style={s.spark}>✦</Text><Text style={s.tag}>ADVENTURE COMPLETE</Text><Text style={s.spark}>✦</Text></AdventureReveal>
           <AdventureReveal delay={M.panelDelay} style={[s.treasureTitle, { top: treasure.titleTop }]}><Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.7} style={[s.title, { fontSize: Math.min(44, size.width * .105) }]}>A treasure chest!</Text></AdventureReveal>
           <AdventureReveal delay={240} style={[s.subtitle, { top: treasure.subtitleTop }]}><Text style={s.subtitleText}>You found something deep below.</Text></AdventureReveal>
@@ -121,14 +124,14 @@ export function AdventureRewardScreen({ variant, title, item, coins=0, friendNam
       </Animated.View>}
       {!isGift&&(!!item||isCoins)&&<Animated.View testID="adventure-reward-name" pointerEvents="none" accessibilityElementsHidden={!opened} importantForAccessibility={opened ? 'auto' : 'no-hide-descendants'} style={[s.giftPrize,{top:treasure.nameTop},prizeHeading]}><Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={.8} style={s.productName}>{title}</Text></Animated.View>}
       {isGift ? emptyGift ? <Text style={[s.empty, { top: gift.centerY }]}>{title}</Text> : <>
-        <Pressable accessibilityRole="button" accessibilityLabel="Open gift box" disabled={revealed || disabled} onPress={open} accessibilityElementsHidden={revealed} importantForAccessibility={revealed ? 'no-hide-descendants' : 'auto'} style={[s.boxTarget, { left: (size.width - gift.boxSize) / 2, top: gift.boxCenterY - gift.boxSize / 2, width: gift.boxSize, height: gift.boxSize }]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Open gift box" disabled={revealed || disabled} onPress={open} accessibilityElementsHidden={revealed} importantForAccessibility={revealed ? 'no-hide-descendants' : 'auto'} style={[s.boxTarget, { left: (size.width - gift.boxSize) / 2, top: gift.centerY - gift.boxSize / 2, width: gift.boxSize, height: gift.boxSize }]}>
           <Animated.View pointerEvents="none" style={[s.fill, boxMotion]}>
             <Animated.View style={[s.absoluteFill, giftBase]}><AdventureGiftBox layer="base"/></Animated.View>
             <Animated.View style={[s.absoluteFill, giftLid]}><AdventureGiftBox layer="lid"/></Animated.View>
           </Animated.View>
         </Pressable>
         <Animated.View testID="adventure-reward-heading" pointerEvents="none" accessibilityElementsHidden={!opened} importantForAccessibility={opened ? 'auto' : 'no-hide-descendants'} style={[s.giftPrize, { top: gift.headingTop }, prizeHeading]}><Text style={s.giftHeading}>You receive</Text></Animated.View>
-        <Animated.View testID="adventure-reward-name" pointerEvents="none" accessibilityElementsHidden={!opened} importantForAccessibility={opened ? 'auto' : 'no-hide-descendants'} style={[s.giftPrize, { top: gift.prizeTop }, prizeHeading]}><Text style={s.giftName}>{title}</Text></Animated.View>
+        <Animated.View testID="adventure-reward-name" pointerEvents="none" accessibilityElementsHidden={!opened} importantForAccessibility={opened ? 'auto' : 'no-hide-descendants'} style={[s.giftPrize, { top: gift.prizeTop }, prizeHeading]}><Text numberOfLines={2} adjustsFontSizeToFit minimumFontScale={.8} style={s.giftName}>{title}</Text></Animated.View>
       </> : <View pointerEvents="none" accessible={false} style={[s.boxTarget, treasure.chestTarget]}>
         <Animated.View style={[s.fill, boxMotion]}>
           <View style={[s.frontClip, treasure.chestFrontClip]}>
@@ -157,5 +160,6 @@ const s = StyleSheet.create({
   reward:{position:'absolute',padding:18,alignItems:'center',justifyContent:'center'},item:{width:'100%',height:'100%',overflow:'hidden'},itemTitle:{fontSize:19,fontWeight:'800',color:'#532A17',textAlign:'center'},boxTarget:{position:'absolute'},
   productName:{fontSize:17,lineHeight:23,color:'#FFF9EF',fontWeight:'700',textAlign:'center'},
   footer:{position:'absolute',left:24,right:24,gap:14},note:{color:'#FFF1DA',fontSize:16,textAlign:'center',fontWeight:'600'},error:{color:'#FFF5DE',fontSize:15,textAlign:'center',backgroundColor:'#7B351E',borderRadius:12,padding:8},button:{backgroundColor:'#FFF5E7',paddingVertical:14,borderRadius:32,alignItems:'center',justifyContent:'center'},label:{color:'#BD5331',fontSize:24,fontWeight:'800'},claimLabel:{position:'absolute'},
+  namedGiftHeading:{fontSize:25,lineHeight:34},
   giftIntro:{position:'absolute',left:24,right:24},giftHeading:{fontSize:27,lineHeight:36,fontWeight:'800',color:'#FFF9EF',textAlign:'center'},giftPrize:{position:'absolute',left:24,right:24,gap:18},giftName:{fontSize:23,lineHeight:31,color:'#FFF9EF',fontWeight:'700',textAlign:'center'},giftButton:{backgroundColor:'#FFC64A',borderRadius:22,borderBottomWidth:4,borderBottomColor:'#D99B66'},giftButtonText:{color:'#553019',fontSize:23,fontWeight:'800'},empty:{position:'absolute',left:30,right:30,color:'#FFF9EF',fontSize:22,lineHeight:30,textAlign:'center'},pressed:{transform:[{translateY:3}],opacity:.85},busy:{opacity:.6},
 });

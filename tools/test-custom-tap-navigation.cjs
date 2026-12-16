@@ -195,6 +195,7 @@ test('Menu/settings and current Adventure inputs retain edge back; old aliases h
   const { default: MainLayout } = load('apps/mobile/app/(main)/_layout.tsx', {
     '@/components/paywall/plus-bonus-handoff':{PlusBonusHandoff:'PlusBonusHandoff'},
     '@/components/burrow/doodle-invitation-banner':{DoodleInvitationBanner:'DoodleInvitationBanner'},
+    '@/components/burrow/tame-gate':{TameGate:'TameGate'},
     '@/components/burrow/press-pass-gate':{PressPassGate:'PressPassGate'},
     '@/components/burrow/gallery-receive-gate':{GalleryReceiveGate:'GalleryReceiveGate'},
     '@/lib/burrow-map-model':load('apps/mobile/src/lib/burrow-map-model.ts'),

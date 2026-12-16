@@ -45,6 +45,41 @@ async function fixture(){
   };
   return {db,q,rpc,A,B,C,docs,version,add};
 }
+test('V4 preserves the original visit and delivers the reviewed own and ordered followup answers',async()=>{
+ const h=await fixture();try{
+  const old=await h.add('MM-V01');
+  const frozen=await h.rpc('prepare_friend_visit_v3',[h.A,old,h.version]);
+  await h.db.exec(migration('20261214000392_guest_room_v4'));
+  const reopened=await h.rpc('prepare_friend_visit_v3',[h.A,old,h.version]);
+  assert.ok(Date.parse(reopened.serverNow)>=Date.parse(frozen.serverNow));
+  assert.deepEqual(reopened,{...frozen,serverNow:reopened.serverNow});
+  await h.q('update friend_visit_instances_v2 set ended_at=now() where id=$1',[old]);
+  for(const [i,k] of ['MM-V02','BC-V11','AR-V16'].entries()){
+   const q=h.docs.flatMap(d=>d.questions).find(x=>x.id===k);
+   const id=await h.add(k,'2030-01-'+(10+i));
+   const a=await h.rpc('prepare_friend_visit_v3',[h.A,id,h.version]);
+   assert.equal(a.question,q.question);
+   assert.deepEqual(a.lines,q.lines);
+   assert.equal(a.scene,q.scene);
+   const picked=q.choices.at(-1).id;
+   for(const [index,c] of a.choices.entries()){
+    assert.deepEqual(c.feedback,q.choices[index].reply);
+    assert.equal(c.label,q.choices[index].label);
+    assert.equal(c.reward,q.correctOption&&q.correctOption!==c.id?5:10);
+   }
+   await h.rpc('respond_friend_visit_v3',[h.A,id,a.sessionId,h.version,picked]);
+   const b=await h.rpc('prepare_friend_visit_v3',[h.B,id,h.version]);
+   assert.equal(b.question,q.selfQuestion??q.question);
+   for(const [index,c] of b.choices.entries()){
+    const expected=q.type==='Trivia'?q.choices[index].reply:q.coupleReplies[picked+':'+c.id];
+    assert.deepEqual(c.feedback,expected.map(line=>line.replaceAll('{partner}','Alex')));
+   }
+   const reply=await h.rpc('respond_friend_visit_v3',[h.B,id,b.sessionId,h.version,'A']);
+   assert.deepEqual(reply.feedback,b.choices[0].feedback);
+   assert.equal(reply.reward,b.choices[0].reward);
+  }
+ }finally{await h.db.close();}
+});
 test('workbook coins, every matrix, permissions and redacted views',async()=>{
  const h=await fixture();try{
   assert.equal((await h.q('select count(*)::int n from friend_visit_questions_v2'))[0].n,300);
@@ -170,6 +205,7 @@ test('concurrent initiators keep own replies; Trivia never reveals/computes part
 });
 test('four friends cover every day: weekly <=2, never adjacent, categories rotate without reuse, pending stays; exhaust stops',async()=>{
  const h=await fixture();try{
+  await h.db.exec(migration('20261214000392_guest_room_v4'));
   for(const code of ['MM','JN','PK','TW'])await h.q('insert into user_friend_discoveries(user_id,friend_id,source_adventure_id,interaction_completed_at) values($1,$2,gen_random_uuid(),now())',[h.A,`adventure_friend_${code.toLowerCase()}`]);
   const first=await h.rpc('schedule_friend_visit_v2',[h.A,'2030-01-07']);assert.ok(first);
   assert.equal(await h.rpc('schedule_friend_visit_v2',[h.B,'2030-01-20']),first,'unanswered never expires or replaced');
@@ -188,6 +224,7 @@ test('four friends cover every day: weekly <=2, never adjacent, categories rotat
     const d=new Date(v.visit_date);d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));const key=d.toISOString().slice(0,10)+v.friend_id;
     weeks.set(key,(weeks.get(key)||0)+1);assert.ok(weeks.get(key)<=2);
     const before=last.get(v.friend_id);if(before&&before.n<15)assert.equal(v.kind,{Trivia:'Preference',Preference:'Guess',Guess:'Trivia'}[before.kind]);
+    if(!before||before.n>=15)assert.equal(v.kind,'Trivia');
     last.set(v.friend_id,{n:(before?.n||0)+1,kind:v.kind});previous=v;
   }
   assert.equal(new Set(visits.map(v=>v.question_id)).size,80);

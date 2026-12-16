@@ -164,7 +164,7 @@ async function registerRemoteNotification(
       notificationVersion:3,
       adventureVersion:5,
       dateIdeasVersion:1,
-      pressPassVersion:1,
+      pressPassVersion:1,tameVersion:1,
       plushieTouchVersion:7,
       dailyReminderEnabled:preference.enabled,
     });

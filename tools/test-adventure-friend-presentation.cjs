@@ -3,6 +3,30 @@ const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,hooks}=require('./lifecycle-test-utils.cjs');
 const presentation=load('apps/mobile/src/lib/adventure-friend-presentation.ts');
 const {adventureFriendPresentation}=presentation;
+test('the cast uses its current art for introductions and does not repeat costume cues on return',()=>{
+ const welcome=require('../apps/mobile/src/lib/adventure-friend-welcome.json');
+ const cast=require('../apps/mobile/src/lib/adventure-friend-identities.json');
+ assert.equal(cast.length,15);
+ for(const {id,name} of cast){
+  const code=id.split('_').at(-1).toUpperCase();
+  const {dialogues}=require('../apps/api/src/data/adventure-friends/'+code+'.json');
+  const {questions,waitingLines}=require('../apps/api/src/data/friend-visits/'+code+'.json');
+  const profile=welcome[name];
+  assert.equal(dialogues.length,32);
+  assert.equal(questions.length,20);
+  assert.doesNotMatch(profile.returning.join(' '),/\b(hat|helmet|overalls|goggles|glasses|vest|scarf|jacket|boots)\b/i,name);
+  // BC-V09 uses two loose timepieces for the approved time-zone puzzle.
+  // No other scene or line should describe the retired two-watch outfit.
+  const scripts=JSON.stringify([profile,dialogues,questions.map(q=>
+   q.id==='BC-V09'&&q.scene==='Miss Groundhog balances two watches in one paw.'?{...q,scene:null}:q
+  ),waitingLines]);
+  assert.doesNotMatch(scripts,/\b(yellow helmet|straw hat|top hat|two watches|round glasses)\b/i,name);
+  if(code==='MM'){
+   assert.match(dialogues.find(d=>d.id==='MM-01').scene,/red hat/i);
+   assert.doesNotMatch(scripts,/\b(helmet|overalls)\b/i);
+  }
+ }
+});
 const jsx=(type,props)=>({type,props});
 const nodes=tree=>Array.isArray(tree)?tree.flatMap(nodes):tree&&typeof tree==='object'
   ?typeof tree.type==='function'?nodes(tree.type(tree.props)):tree.type==='Modal'&&!tree.props.visible?[]:[tree,...nodes(tree.props?.children)]:[];

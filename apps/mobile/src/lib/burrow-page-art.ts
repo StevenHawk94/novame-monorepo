@@ -7,7 +7,7 @@ import { decorationOptions } from './burrow-collection-options';
 import { BURROW_SHOP_CATEGORIES } from './burrow-shop-categories';
 import {getAppViewport} from './app-viewport';
 import { gameRoomInitialRows } from './game-room-layout';
-export type PreparedPage = 'shop' | 'game' | 'surprise' | 'release' | 'affection' | 'adventure' | 'journal';
+export type PreparedPage = 'shop' | 'game' | 'surprise' | 'together' | 'release' | 'affection' | 'adventure' | 'journal';
 const ready = new Set<string>();
 const pending = new Map<string, Promise<void>>();
 function sources(kind: PreparedPage, data: MajorUpdateBootstrap) {
@@ -20,6 +20,10 @@ function sources(kind: PreparedPage, data: MajorUpdateBootstrap) {
   }
   if(kind==='surprise')return [...require('./surprise-frame-assets').SURPRISE_FRAME_OPTIONS.slice(0,9).map((frame:{source:number})=>frame.source),
     require('../../assets/burrow-webp/surprise-room/how.webp')];
+  if(kind==='together'){
+    const {sprites}=require('./tame-artwork') as typeof import('./tame-artwork');
+    return Object.values(sprites).flat();
+  }
   if(kind==='release')return [require('../../assets/burrow-webp/monster-bg.webp'),
     ...Object.values(require('./monster-images').MONSTER_ART as Record<string,{normal:number;hit:number}>).flatMap(art=>[art.normal,art.hit])];
   if(kind==='game'){

@@ -20,16 +20,16 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "Mr Bear turns out one pocket. A shower of crumbs follows.",
+      "scene": "Mr Bear takes a bite of a cookie. A shower of crumbs follows.",
       "lines": [
         "Hi! I’m Mr Bear. Welcome to my snack shop!",
-        "If I say “last one,” I mean on the shelf. There’s a whole situation in my pockets."
+        "If I say “last one,” I mean on the shelf. I’ve got a whole box right here."
       ],
       "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "What’s in the other one?",
+          "label": "What’s in the box?",
           "reaction": [
             "Inventory. Personal inventory."
           ]
@@ -38,7 +38,7 @@
           "id": "b",
           "label": "I’ll take the crumbs.",
           "reaction": [
-            "Oh, a connoisseur! That’s where all the good salt lives."
+            "Oh, a connoisseur! That’s where all the chocolate chips hide."
           ]
         },
         {
@@ -240,7 +240,7 @@
           "id": "c",
           "label": "Who got the crumbs?",
           "reaction": [
-            "The guy with the crumb pockets, baby!"
+            "Me! I’ve got a little spoon just for crumbs."
           ]
         }
       ],
@@ -396,7 +396,7 @@
           "id": "c",
           "label": "You’ll be a great dad.",
           "reaction": [
-            "I’m gonna tuck that sentence in my pocket. The clean one."
+            "Could you say that again? I want to remember exactly how it sounds."
           ]
         }
       ],
@@ -444,15 +444,15 @@
       "scene": null,
       "lines": [
         "I hid some cookies somewhere I’d never think to look.",
-        "Then I heard a crinkle. From inside my own pocket."
+        "Then I heard a crinkle. Right under my pillow."
       ],
       "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "Step away from the pocket.",
+          "label": "Step away from the bed.",
           "reaction": [
-            "I’m trying! It keeps coming with me!"
+            "I’m trying! The cookies keep calling me back!"
           ]
         },
         {
@@ -739,7 +739,7 @@
         },
         {
           "id": "b",
-          "label": "Check your pockets.",
+          "label": "Check the snack drawer.",
           "reaction": [
             "Found a ruler-shaped gap in a chocolate bar. Interesting."
           ]
@@ -1095,7 +1095,7 @@
       "id": "adventure_gift_401",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G01",
-      "name": "Potato Crisps",
+      "name": "Sweet Potato Crisps",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 401,
@@ -1117,7 +1117,7 @@
       "id": "adventure_gift_402",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G02",
-      "name": "Peach Hearts",
+      "name": "Peach Heart Candies",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 402,
@@ -1205,7 +1205,7 @@
       "id": "adventure_gift_406",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G06",
-      "name": "Sandwich Cookies",
+      "name": "Cream Cookies",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 406,
@@ -1227,7 +1227,7 @@
       "id": "adventure_gift_407",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G07",
-      "name": "Onigiri",
+      "name": "Onigiri Rice Ball",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 407,
@@ -1249,7 +1249,7 @@
       "id": "adventure_gift_408",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G08",
-      "name": "Pretzel",
+      "name": "Pretzels",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 408,
@@ -1359,7 +1359,7 @@
       "id": "adventure_gift_413",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G13",
-      "name": "Taiyaki",
+      "name": "Taiyaki Cake",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 413,
@@ -1447,7 +1447,7 @@
       "id": "adventure_gift_417",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G17",
-      "name": "Donut",
+      "name": "Donuts",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 417,
@@ -1513,7 +1513,7 @@
       "id": "adventure_gift_420",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G20",
-      "name": "Cupcake",
+      "name": "Cupcakes",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 420,
@@ -1535,7 +1535,7 @@
       "id": "adventure_gift_421",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G21",
-      "name": "Tomato Basil",
+      "name": "Tomato Basil Crackers",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 421,
@@ -1579,7 +1579,7 @@
       "id": "adventure_gift_423",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G23",
-      "name": "Cherry Pop",
+      "name": "Cherry Popcorn",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 423,
@@ -1601,7 +1601,7 @@
       "id": "adventure_gift_424",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G24",
-      "name": "Waffle",
+      "name": "Waffles",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 424,
@@ -1623,7 +1623,7 @@
       "id": "adventure_gift_425",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G25",
-      "name": "Caramel Comets",
+      "name": "Caramel Popcorn",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 425,
@@ -1645,7 +1645,7 @@
       "id": "adventure_gift_426",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G26",
-      "name": "Salt Pretzels",
+      "name": "Sea Salt Pretzels",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 426,
@@ -1667,7 +1667,7 @@
       "id": "adventure_gift_427",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G27",
-      "name": "Coconut Snowballs",
+      "name": "Coconut Bites",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 427,
@@ -1733,7 +1733,7 @@
       "id": "adventure_gift_430",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G30",
-      "name": "Shortcake",
+      "name": "Strawberry Shortcake",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 430,
@@ -1755,7 +1755,7 @@
       "id": "adventure_gift_431",
       "friendId": "adventure_friend_br",
       "giftId": "BR-G31",
-      "name": "Gingerbread",
+      "name": "Gingerbread Cookie",
       "category": "Snacks",
       "categoryCode": "C13",
       "sourceId": 431,

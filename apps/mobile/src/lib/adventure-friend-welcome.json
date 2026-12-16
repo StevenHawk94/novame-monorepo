@@ -5,12 +5,12 @@
     "returning": [
       "Mr Aardvark’s notebook is open to a fresh page.",
       "Mr Aardvark is following a tiny trail.",
-      "Mr Aardvark has a leaf stuck to his hat.",
+      "Mr Aardvark has a hunch about those wings.",
       "Mr Aardvark waves you closer for a look.",
       "Mr Aardvark is sniffing the breeze.",
       "Mr Aardvark saved you a seat on a log.",
       "Mr Aardvark is sketching in the margin.",
-      "Mr Aardvark lowers his magnifying glass."
+      "Mr Aardvark offers you a closer look."
     ],
     "heading": "You met a new friend!",
     "title": "Let’s be friends"
@@ -19,10 +19,10 @@
     "artName": "Biscuit",
     "introduction": "Miss Groundhog needs a witness for an alarm test.",
     "returning": [
-      "Miss Groundhog is winding a clock in her pajamas.",
+      "Miss Groundhog is up before the alarm.",
       "Miss Groundhog checks her gold watch.",
       "Miss Groundhog has a spare minute for you.",
-      "Miss Groundhog straightens her tall hat.",
+      "Miss Groundhog taps out a little rhythm.",
       "Miss Groundhog is counting under her breath.",
       "Miss Groundhog saved a place at her bench.",
       "Miss Groundhog waves you in right on cue.",
@@ -36,9 +36,9 @@
     "introduction": "Mr Bear saved you a snack. Come quick.",
     "returning": [
       "Mr Bear is brushing crumbs off the welcome mat.",
-      "Mr Bear’s got crumbs in his pocket.",
+      "Mr Bear’s saving you the first bite.",
       "Mr Bear waves from the snack shelf.",
-      "Mr Bear is guarding a paper bag.",
+      "Mr Bear is guarding the last cookie.",
       "Mr Bear found an extra chair.",
       "Mr Bear’s grin fills the doorway.",
       "Mr Bear has a snack question for you.",
@@ -55,7 +55,7 @@
       "Mrs Badger is warming a cup.",
       "Mrs Badger waves from the counter.",
       "Mrs Badger has a minute to listen.",
-      "Mrs Badger is straightening her lapels.",
+      "Mrs Badger is letting the tea steep.",
       "Mrs Badger pulled out a chair for you.",
       "Mrs Badger is humming over the dishes.",
       "Mrs Badger gives you a knowing smile."
@@ -73,7 +73,7 @@
       "Mr Armadillo is comparing two bits of wood.",
       "Mr Armadillo slides a stool your way.",
       "Mr Armadillo’s humming under his breath.",
-      "Mr Armadillo has a curl of wood on his nose.",
+      "Mr Armadillo has a new carving to show you.",
       "Mr Armadillo nods from his workbench."
     ],
     "heading": "You met a new friend!",
@@ -83,11 +83,11 @@
     "artName": "Fenn",
     "introduction": "Mr Frog needs a judge for his latest flavor experiment.",
     "returning": [
-      "Mr Frog’s shirt is louder than usual.",
+      "Mr Frog has a very fizzy idea.",
       "Mr Frog waves a bottle in the air.",
       "Mr Frog saved you a seat in the shade.",
       "Mr Frog is counting bubbles.",
-      "Mr Frog has a new shirt to show you.",
+      "Mr Frog wants you to guess the flavor.",
       "Mr Frog hops over with a big grin.",
       "Mr Frog is rehearsing a toast.",
       "Mr Frog’s waving from the pond."
@@ -100,13 +100,13 @@
     "introduction": "Miss Squirrel could use a hand at the orchard.",
     "returning": [
       "Miss Squirrel is counting again. Her tail’s not helping.",
-      "Miss Squirrel has a basket on each arm.",
-      "Miss Squirrel’s hat just moved.",
+      "Miss Squirrel saved the crispest apple.",
+      "Miss Squirrel heard a rustle nearby.",
       "Miss Squirrel saved you a shady spot.",
-      "Miss Squirrel is checking her pockets.",
+      "Miss Squirrel is taking a snack break.",
       "Miss Squirrel waves from a low branch.",
       "Miss Squirrel scoots over on the fence.",
-      "Miss Squirrel’s tail is full of leaves."
+      "Miss Squirrel has news from the orchard."
     ],
     "heading": "You met a new friend!",
     "title": "Let’s be friends"
@@ -116,11 +116,11 @@
     "introduction": "Miss Fox has a styling emergency. It involves you.",
     "returning": [
       "Miss Fox’s using a puddle as a mirror.",
-      "Miss Fox tilts her beret just so.",
+      "Miss Fox has her entrance all planned.",
       "Miss Fox has a mirror to share.",
       "Miss Fox’s tail gives her away.",
       "Miss Fox saved you a front-row seat.",
-      "Miss Fox is fixing a stubborn bow.",
+      "Miss Fox wants your honest opinion.",
       "Miss Fox’s bag is surprisingly noisy.",
       "Miss Fox spots you and strikes a pose."
     ],
@@ -129,13 +129,13 @@
   },
   "Mr Meerkat": {
     "artName": "Kiki",
-    "introduction": "Mr Meerkat’s suitcase is making a noise. He can explain.",
+    "introduction": "Mr Meerkat’s backpack is making a noise. He can explain.",
     "returning": [
       "Mr Meerkat’s back. One foot’s still out the door.",
       "Mr Meerkat pops up for a better view.",
       "Mr Meerkat has a map upside down.",
-      "Mr Meerkat’s goggles are on crooked.",
-      "Mr Meerkat makes room on his suitcase.",
+      "Mr Meerkat has a tiny horse to show you.",
+      "Mr Meerkat is already planning the next trip.",
       "Mr Meerkat waves from the crossroads.",
       "Mr Meerkat spots you from a mile away.",
       "Mr Meerkat has a travel story for you."
@@ -149,12 +149,12 @@
     "returning": [
       "Mr Mole’s headlamp just blinked twice.",
       "Mr Mole dusts off a rock for you.",
-      "Mr Mole’s overalls are full of dirt.",
+      "Mr Mole found a glint in the dirt.",
       "Mr Mole taps a little hello.",
       "Mr Mole is following a sparkle.",
       "Mr Mole has a question for you.",
       "Mr Mole waves from a fresh tunnel.",
-      "Mr Mole is grinning under his helmet."
+      "Mr Mole is grinning over a crystal."
     ],
     "heading": "You met a new friend!",
     "title": "Let’s be friends"
@@ -165,11 +165,11 @@
     "returning": [
       "There’s a little light under Mr Owl’s door.",
       "Mr Owl lifts a lantern in greeting.",
-      "Mr Owl has a star on his sleeve.",
+      "Mr Owl is following a flicker of light.",
       "Mr Owl is adjusting a lampshade.",
       "Mr Owl turns down the glow for you.",
       "Mr Owl has a book open on his knee.",
-      "Mr Owl blinks behind round glasses.",
+      "Mr Owl blinks sleepily.",
       "Mr Owl saved you a spot by the light."
     ],
     "heading": "You met a new friend!",
@@ -181,7 +181,7 @@
     "returning": [
       "Miss Hedgehog is making room on the windowsill.",
       "Miss Hedgehog waves from behind a pot.",
-      "Miss Hedgehog has soil on her cheek.",
+      "Miss Hedgehog is admiring a new leaf.",
       "Miss Hedgehog saved a patch of sun for you.",
       "Miss Hedgehog is counting new leaves.",
       "Miss Hedgehog puts down her tiny shovel.",
@@ -193,12 +193,12 @@
   },
   "Miss Wolf": {
     "artName": "Rue",
-    "introduction": "Miss Wolf insists the snow in her pocket is under control.",
+    "introduction": "Miss Wolf insists the snow in her globe is under control.",
     "returning": [
-      "Miss Wolf’s cloak is snowing a little.",
+      "Miss Wolf’s globe is snowing again.",
       "Miss Wolf is trying to hide a smile.",
-      "Miss Wolf’s star pin catches the light.",
-      "Miss Wolf makes room under her cloak.",
+      "Miss Wolf catches a glint of starlight.",
+      "Miss Wolf invites you a little closer.",
       "Miss Wolf is watching a tiny snowfall.",
       "Miss Wolf glances up as you approach.",
       "Miss Wolf is tracing circles in the air.",
@@ -212,12 +212,12 @@
     "introduction": "Mr Tortoise has a fossil and a very short story. Allegedly.",
     "returning": [
       "Mr Tortoise has made it to the next bench.",
-      "Mr Tortoise has a story tucked in his satchel.",
-      "Mr Tortoise is polishing his glasses.",
+      "Mr Tortoise remembers another story.",
+      "Mr Tortoise is studying a spiral.",
       "Mr Tortoise pats the bench beside him.",
       "Mr Tortoise is halfway through a thought.",
       "Mr Tortoise has his field notes out.",
-      "Mr Tortoise waves you over with his cane.",
+      "Mr Tortoise waves you over.",
       "Mr Tortoise is taking the scenic route."
     ],
     "heading": "You met a new friend!",
@@ -228,11 +228,11 @@
     "introduction": "Miss Mouse would like to borrow your nose for a minute.",
     "returning": [
       "Miss Mouse is practicing a very short sentence.",
-      "Miss Mouse is tying a very tiny bow.",
-      "Miss Mouse makes space beside her apron.",
+      "Miss Mouse has a new scent to share.",
+      "Miss Mouse makes space beside her candle.",
       "Miss Mouse’s whiskers twitch in the breeze.",
-      "Miss Mouse has a pocketful of petals.",
-      "Miss Mouse is waving with both paws.",
+      "Miss Mouse has been gathering petals.",
+      "Miss Mouse lifts her candle in greeting.",
       "Miss Mouse saves you the first sniff.",
       "Miss Mouse peeks out from behind a jar."
     ],

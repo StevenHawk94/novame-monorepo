@@ -61,7 +61,8 @@ export function adventureSunburstRadius(width: number, height: number, centerY: 
 export function adventureGiftLayout(width: number, height: number, top: number, bottom: number) {
   const cardSize = Math.min(width * .36, height * .21), centerY = height * .47;
   return { cardSize, centerY, cardTop: centerY - cardSize / 2,
-    boxSize: Math.min(width * .48, height * .29), boxCenterY: height * .50,
+    // Launch from inside the box, then rebound around its shared centre.
+    boxSize: Math.min(width * .48, height * .29), rewardRise: height * .03,
     titleTop: Math.max(top + 42, height * .115),
     headingTop: Math.max(top + 42, centerY - cardSize / 2 - 72),
     prizeTop: centerY + cardSize * .65 + 22,

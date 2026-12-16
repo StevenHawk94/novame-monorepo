@@ -25,6 +25,8 @@ export function prioritizeSystemNotification(data:NotificationOpenData|null|unde
     if(typeof data.sessionId!=='string')return;
     const [{gameSession},{cacheGameSession},{reconcileLocalGame}]=await Promise.all([import('./burrow-game-room-api'),import('./burrow-game-room-cache'),import('./burrow-game-local')]);
     const value=await gameSession(data.sessionId);if(current())cacheGameSession(reconcileLocalGame(value,scope),Date.now(),scope);
+   }else if(data.type==='tame_update'){
+    const room=await import('./tame-together');if(current())room.syncTame();
    }else if(data.type==='press_pass_nudge'){
     const room=await import('./press-pass');if(current())await room.refreshPress();
    }else if(data.type==='date_ideas_invite'||data.type==='date_ideas_result'){

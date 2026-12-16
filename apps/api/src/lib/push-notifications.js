@@ -50,7 +50,7 @@ export async function drainPushNotificationOutbox(db,limit=50,{newestFirst=false
    const dateIdeas=['date_ideas_invite','date_ideas_result'].includes(row.event_type)
    const studio=row.event_type==='surprise_received'&&row.payload?.studio===true
    const note7=row.event_type==='plushie_touch'&&row.payload?.note7===true
-   const context=note7?await db.rpc('touch7_push',{u:row.recipient_user_id,p:row.payload,q:row.created_at}):pressPass?await db.rpc('press_pass_push_context_v1',{p_user:row.recipient_user_id,p_payload:{...row.payload,_queuedAt:row.created_at}}):studio?await db.rpc('studio_push_context',{p_user:row.recipient_user_id,p_payload:row.payload}):dateIdeas?await db.rpc('date_ideas_push_context_v1',{p_user:row.recipient_user_id,p_type:row.event_type,p_payload:{...row.payload,_queuedAt:row.created_at}}):liveTouch?await db.rpc('touch_live_push_context_v6',{
+   const context=row.event_type==='tame_update'?await db.rpc('tame_push_context_v1',{u:row.recipient_user_id,p:row.payload,queued:row.created_at}):note7?await db.rpc('touch7_push',{u:row.recipient_user_id,p:row.payload,q:row.created_at}):pressPass?await db.rpc('press_pass_push_context_v1',{p_user:row.recipient_user_id,p_payload:{...row.payload,_queuedAt:row.created_at}}):studio?await db.rpc('studio_push_context',{p_user:row.recipient_user_id,p_payload:row.payload}):dateIdeas?await db.rpc('date_ideas_push_context_v1',{p_user:row.recipient_user_id,p_type:row.event_type,p_payload:{...row.payload,_queuedAt:row.created_at}}):liveTouch?await db.rpc('touch_live_push_context_v6',{
     p_user:row.recipient_user_id,p_id:row.payload.messageId,p_pair:row.payload.pairVersion,p_queued:row.created_at,
    }):await db.rpc('system_notification_context_v1',{p_user:row.recipient_user_id,p_type:row.event_type,p_payload:{...row.payload,_queuedAt:row.created_at}})
    if(context.error)throw context.error
@@ -66,6 +66,7 @@ export async function drainPushNotificationOutbox(db,limit=50,{newestFirst=false
    if(['gift_received','adventure_completed','partner_daily_moment'].includes(row.event_type))query=query.gte('notification_version',3)
    else if(!['game_ready','game_invite'].includes(row.event_type))query=query.gte('notification_version',2)
    if(row.event_type==='adventure_reminder'&&!context.data.preferencesConfigured)query=query.eq('adventure_reminder_enabled',true)
+   if(row.event_type==='tame_update')query=query.gte('tame_version',1)
    if(pressPass)query=query.gte('press_pass_version',1)
    if(dateIdeas)query=query.gte('date_ideas_version',1)
    if(row.event_type==='adventure_invite')query=query.gte('adventure_version',5)

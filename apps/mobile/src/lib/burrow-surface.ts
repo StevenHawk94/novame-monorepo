@@ -3,6 +3,8 @@ import type { ViewStyle } from 'react-native';
 export const BURROW_PAGE_COLORS = ['#793D29','#B85B35','#D6834B'] as const;
 export const ADVENTURE_PROGRESS_COLORS = ['#2C0D00','#360E02','#2C0D00'] as const;
 export const ADVENTURE_RETURN_COLORS = ['#FFC343','#FFBC32'] as const;
+// Opaque bottom row of Quest-Page-Banner.webp, checked against the decoded asset.
+export const QUEST_BACKGROUND = '#71351e';
 export const ADVENTURE_LOG_BACKGROUND = '#5e2c1c';
 
 /** Native edge resistance/rebound; no JS gesture loop or refresh on the map. */
@@ -24,7 +26,7 @@ export function nativeVerticalGradientStyle(colors: readonly [string,string,...s
 
 export function burrowFlatSurface(section:string,adventureEntry:boolean) {
   if(adventureEntry)return ADVENTURE_LOG_BACKGROUND;
-  if(section==='quests')return '#6a321c';
+  if(section==='quests')return QUEST_BACKGROUND;
   if(section==='burrow')return '#572b1a';
   // HomeArtScene fills its entire viewport with an opaque image + mask.
   // Do not draw an invisible full-screen gradient underneath that artwork.

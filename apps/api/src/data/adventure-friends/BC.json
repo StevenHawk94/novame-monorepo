@@ -20,7 +20,7 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "Miss Groundhog wakes up mid-wave as a red alarm clock rings.",
+      "scene": "A whole shelf of alarm clocks goes off. Miss Groundhog wakes up mid-wave.",
       "lines": [
         "I’m Miss Groundhog. I fix clocks.",
         "I have 37 clocks and still oversleep."
@@ -31,14 +31,14 @@
           "id": "a",
           "label": "You slept through all 37?",
           "reaction": [
-            "I dreamed I was conducting an orchestra. That red one had a solo."
+            "I dreamed I was conducting an orchestra. The loud one had a solo."
           ]
         },
         {
           "id": "b",
           "label": "Make it 38.",
           "reaction": [
-            "I’m going the other way. Take the red one. Thirty-six. Progress."
+            "I’m going the other way. Take one home. Thirty-six. Progress."
           ]
         },
         {
@@ -350,7 +350,7 @@
           "id": "b",
           "label": "Point down the track.",
           "reaction": [
-            "There! That’s his train. Oh, my hat’s on backward."
+            "There! That’s his train. Oh, I’m waving at the engine."
           ]
         },
         {
@@ -760,7 +760,7 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I tried to time another hug. My partner quietly turned my watch around on my wrist."
+        "I tried to time another hug. My partner quietly turned my watch facedown."
       ],
       "question": "What would you say?",
       "choices": [
@@ -768,7 +768,7 @@
           "id": "a",
           "label": "Smart move.",
           "reaction": [
-            "He even did up the clasp. Very thorough."
+            "He even started humming so I couldn’t hear it tick."
           ]
         },
         {
@@ -1039,7 +1039,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I wore my top hat to bed to save time this morning. I have some results to report."
+        "I set my alarm ten minutes early to get a head start. I have some results to report."
       ],
       "question": "What would you say?",
       "choices": [
@@ -1047,14 +1047,14 @@
           "id": "a",
           "label": "How much did you save?",
           "reaction": [
-            "Four seconds, minus twenty minutes reshaping the brim."
+            "I gained ten minutes. Spent eleven deciding whether to get up."
           ]
         },
         {
           "id": "b",
-          "label": "How’s the pillow?",
+          "label": "And the alarm?",
           "reaction": [
-            "Impressed. Quite literally."
+            "Still ringing. I thought we’d agreed to take the morning off."
           ]
         }
       ],
@@ -1098,7 +1098,7 @@
       "id": "adventure_gift_97",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G01",
-      "name": "Alarm",
+      "name": "Alarm Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 97,
@@ -1120,7 +1120,7 @@
       "id": "adventure_gift_98",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G02",
-      "name": "Midnight",
+      "name": "Midnight Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 98,
@@ -1142,7 +1142,7 @@
       "id": "adventure_gift_99",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G03",
-      "name": "Apple",
+      "name": "Apple Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 99,
@@ -1164,7 +1164,7 @@
       "id": "adventure_gift_100",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G04",
-      "name": "Diner",
+      "name": "Diner Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 100,
@@ -1186,7 +1186,7 @@
       "id": "adventure_gift_101",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G05",
-      "name": "Carriage",
+      "name": "Carriage Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 101,
@@ -1208,7 +1208,7 @@
       "id": "adventure_gift_102",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G06",
-      "name": "Octagon",
+      "name": "Octagon Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 102,
@@ -1230,7 +1230,7 @@
       "id": "adventure_gift_103",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G07",
-      "name": "Station",
+      "name": "Station Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 103,
@@ -1252,7 +1252,7 @@
       "id": "adventure_gift_104",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G08",
-      "name": "Balloon",
+      "name": "Balloon Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 104,
@@ -1274,7 +1274,7 @@
       "id": "adventure_gift_105",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G09",
-      "name": "Porthole",
+      "name": "Porthole Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 105,
@@ -1296,7 +1296,7 @@
       "id": "adventure_gift_106",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G10",
-      "name": "Valentine",
+      "name": "Valentine Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 106,
@@ -1318,7 +1318,7 @@
       "id": "adventure_gift_107",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G11",
-      "name": "Cuckoo",
+      "name": "Cuckoo Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 107,
@@ -1340,7 +1340,7 @@
       "id": "adventure_gift_108",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G12",
-      "name": "Copper",
+      "name": "Copper Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 108,
@@ -1362,7 +1362,7 @@
       "id": "adventure_gift_109",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G13",
-      "name": "Easter",
+      "name": "Easter Egg Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 109,
@@ -1384,7 +1384,7 @@
       "id": "adventure_gift_110",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G14",
-      "name": "Black Forest",
+      "name": "Black Forest Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 110,
@@ -1406,7 +1406,7 @@
       "id": "adventure_gift_111",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G15",
-      "name": "Delft",
+      "name": "Delft Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 111,
@@ -1428,7 +1428,7 @@
       "id": "adventure_gift_112",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G16",
-      "name": "Victorian",
+      "name": "Victorian Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 112,
@@ -1450,7 +1450,7 @@
       "id": "adventure_gift_113",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G17",
-      "name": "Rainbow",
+      "name": "Rainbow Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 113,
@@ -1472,7 +1472,7 @@
       "id": "adventure_gift_114",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G18",
-      "name": "Acorn",
+      "name": "Acorn Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 114,
@@ -1494,7 +1494,7 @@
       "id": "adventure_gift_115",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G19",
-      "name": "Rocket",
+      "name": "Rocket Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 115,
@@ -1516,7 +1516,7 @@
       "id": "adventure_gift_116",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G20",
-      "name": "Lyre",
+      "name": "Lyre Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 116,
@@ -1538,7 +1538,7 @@
       "id": "adventure_gift_117",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G21",
-      "name": "Pendulum",
+      "name": "Pendulum Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 117,
@@ -1560,7 +1560,7 @@
       "id": "adventure_gift_118",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G22",
-      "name": "Tripod",
+      "name": "Tripod Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 118,
@@ -1582,7 +1582,7 @@
       "id": "adventure_gift_119",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G23",
-      "name": "Rose Deco",
+      "name": "Rose Deco Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 119,
@@ -1604,7 +1604,7 @@
       "id": "adventure_gift_120",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G24",
-      "name": "Olive",
+      "name": "Olive Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 120,
@@ -1626,7 +1626,7 @@
       "id": "adventure_gift_121",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G25",
-      "name": "Grandfather",
+      "name": "Grandfather Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 121,
@@ -1648,7 +1648,7 @@
       "id": "adventure_gift_122",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G26",
-      "name": "Cathedral",
+      "name": "Cathedral Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 122,
@@ -1670,7 +1670,7 @@
       "id": "adventure_gift_123",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G27",
-      "name": "Lighthouse",
+      "name": "Lighthouse Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 123,
@@ -1692,7 +1692,7 @@
       "id": "adventure_gift_124",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G28",
-      "name": "Portico",
+      "name": "Portico Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 124,
@@ -1714,7 +1714,7 @@
       "id": "adventure_gift_125",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G29",
-      "name": "Pumpkin",
+      "name": "Pumpkin Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 125,
@@ -1736,7 +1736,7 @@
       "id": "adventure_gift_126",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G30",
-      "name": "Anchor",
+      "name": "Anchor Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 126,
@@ -1758,7 +1758,7 @@
       "id": "adventure_gift_127",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G31",
-      "name": "Holly",
+      "name": "Holly Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 127,
@@ -1780,7 +1780,7 @@
       "id": "adventure_gift_128",
       "friendId": "adventure_friend_bc",
       "giftId": "BC-G32",
-      "name": "Christmas",
+      "name": "Christmas Tree Clock",
       "category": "Clocks",
       "categoryCode": "C04",
       "sourceId": 128,

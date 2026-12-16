@@ -30,6 +30,18 @@ assert {str(p.relative_to(assets)) for p in assets.rglob('*.webp')}=={v[7].split
 previous = [json.loads(subprocess.check_output(['git','show',f'2f40198c7283284ad782e6099869a041af7a2a6a:{base}/{code}.json'],cwd=root))
             for code in sorted({k[:2] for k in mapping})]
 keys = {g['sha256']:g['key'] for f in previous for g in f['gifts']}
+# File stems are asset identifiers, not necessarily readable gift names.
+# Only carry editorial names forward for the exact same design and slot.
+current = {p.stem:json.loads(p.read_text()) for p in (root/base).glob('*.json')}
+published = [g for f in current.values() for g in f['gifts']]
+# The original V4 workbook predates the approved two-pose copy review (391).
+# Rebuilding its gifts must not put the original descriptions back. A new
+# workbook still supplies its own story and needs a new review.
+original_v4 = hashlib.sha256(Path(sys.argv[1]).read_bytes()).hexdigest() == 'dffa81e27dd011d53864d0ea10f5689cc37dae8e39a3c071acc68a15698679fb'
+if original_v4:
+    current_profiles = json.loads((lib/'adventure-friend-welcome.json').read_text())
+published += json.loads((root/base.parent/'adventure-legacy-gifts.json').read_text())
+titles = {(g['id'],g['sha256']):g['name'] for g in published}
 profiles, legacy, identities, content = {}, [], [], []
 for f in previous:
     code = f['code']
@@ -46,6 +58,8 @@ for f in previous:
     if code=='AR':
         legacy=old[32:]
         assert [x['giftId'] for x in legacy]==['AR-G33','AR-G34','AR-G35']
+        for g in legacy:
+            g['name']=titles.get((g['id'],g['sha256']),g['name'])
     f['gifts'], f['dialogues'] = [], []
     for n,slot in enumerate(old[:32]):
         pool=n>=10
@@ -76,9 +90,20 @@ for f in previous:
             assert bounds
         title=re.sub(r'^(?:\d+|A|US|Candle|Mug)-\d+-','',Path(file).stem).replace('-',' ')
         if file.startswith(('Candle-','Mug-')): title+=' '+file.split('-')[0]
+        title=titles.get((slot['id'],digest),title)
         obj=keys.get(digest,f"burrow/adventure-gifts/v1/{slot['sourceId']}-{digest[:16]}.webp")
         f['gifts'].append(dict(slot,dialogueId=key,name=title,category=category,file=rel,key=obj,
             sha256=digest,bytes=len(raw),width=im.width,height=im.height,bounds=bounds))
+    if original_v4 and current[code]['name']==name and name in current_profiles:
+        for field in ('introduction','returning'):
+            profiles[name][field]=current_profiles[name][field]
+        reviewed=unique(current[code]['dialogues'],'id')
+        for dialogue in f['dialogues']:
+            prior=reviewed[dialogue['id']]
+            assert prior['friendId']==dialogue['friendId']
+            assert [c['id'] for c in prior['choices']]==[c['id'] for c in dialogue['choices']]
+            for field in ('scene','lines','choices'):
+                dialogue[field]=prior[field]
     content.append(f)
 assert len(profiles)==15 and len(legacy)==3
 all_gifts=[g for f in content for g in f['gifts']]

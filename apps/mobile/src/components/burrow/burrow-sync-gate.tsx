@@ -149,6 +149,7 @@ export function BurrowSyncGate() {
               void import('@/lib/studio-gifts').then(m=>m.syncStudio(scope)).catch(()=>{});
             }
           })
+          .on('broadcast',{event:'tame_changed'},()=>{void import('@/lib/tame-together').then(m=>m.notifyTameChanged(session.userId));})
           .on('broadcast',{event:'press_pass_changed'},()=>{void import('@/lib/press-pass').then(m=>m.notifyPressChanged(session.userId));})
           .on('broadcast',{event:'date_ideas_changed'},()=>{void import('@/lib/date-ideas').then(m=>m.notifyDateIdeasChanged(session.userId));})
           .on('broadcast',{event:'doodle_invitation'},()=>notifyDoodleInvitation(session.userId))
@@ -157,7 +158,7 @@ export function BurrowSyncGate() {
           .on('broadcast',{event:'plushie_touch_live_batch'},({payload})=>{
             if(typeof payload?.id==='string')notifyPlushieTouchSignal(session.userId,payload.id);
           })
-          .subscribe(status=>{if(status==='SUBSCRIBED'){onStatus(true);notifyDoodleInvitation(session.userId);notifyPlushieTouchSignal(session.userId);void import('@/lib/press-pass').then(m=>m.notifyPressChanged(session.userId));}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))onStatus(false);});
+          .subscribe(status=>{if(status==='SUBSCRIBED'){onStatus(true);void import('@/lib/tame-together').then(m=>m.notifyTameChanged(session.userId));notifyDoodleInvitation(session.userId);notifyPlushieTouchSignal(session.userId);void import('@/lib/press-pass').then(m=>m.notifyPressChanged(session.userId));}else if(['CHANNEL_ERROR','TIMED_OUT','CLOSED'].includes(status))onStatus(false);});
         return {close:async()=>{await supabase.removeChannel(channel);}};
       },
       invalidatePair:()=>{invalidateBurrowPair({retainSolo:true,revalidate:true});invalidatePairingCache();},

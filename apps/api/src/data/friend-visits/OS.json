@@ -1,487 +1,425 @@
 {
   "code": "OS",
-  "name": "Oswin",
+  "name": "Mr Owl",
   "friendId": "adventure_friend_os",
   "waitingLines": [
-    "Okay, hear me out. I’ll wait for {partner}. Unless that’s weird. Is it weird? I’ll wait.",
-    "I rehearsed my ‘hi {partner}’ three times. I’m ready. Just waiting now."
+    "I’ll leave a light on for {partner}. Is this too bright? I’ll try the other one.",
+    "While we wait for {partner}, could you listen to this switch? Just once. Maybe twice."
   ],
   "questions": [
     {
       "id": "OS-V01",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin glides in, lands on your lamp, and stares at the room for slightly too long.",
+      "scene": "Mr Owl cups a hand around a little lamp.",
       "lines": [
-        "Okay, hear me out. I rehearsed this quiz four times. In the mirror. At 3 a.m."
+        "Okay, hear me out. The box lists six numbers. I want the brightness."
       ],
-      "question": "About how far can an owl turn its head?",
+      "question": "Which unit tells me how much visible light a bulb gives off?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A full 360 degrees",
+          "label": "Watts",
           "reply": [
-            "Close, but owls aren't horror movie props.",
-            "It's about 270 degrees, thanks to extra neck vertebrae.",
-            "Still enough to see behind me. Constantly. Anxiously."
+            "Watts measure power. Lumens tell me light output."
           ]
         },
         {
           "id": "B",
-          "label": "Only 90 degrees",
+          "label": "Hours",
           "reply": [
-            "That would really limit my overthinking.",
-            "It's about 270 degrees. Owls have 14 neck vertebrae.",
-            "Humans have seven. Owls have double the neck. Double the worry."
+            "That’s for lifespan. I need lumens."
           ]
         },
         {
           "id": "C",
-          "label": "About 270 degrees",
+          "label": "Lumens",
           "reply": [
-            "Correct. Three-quarters of a circle. Great for looking back on my mistakes.",
-            "Extra neck bones and special blood vessels make it possible.",
-            "Juno says I could look over my shoulder and still worry about what's ahead."
+            "Yes. I can stop reading the box now."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Owls can rotate their heads ~270°; they have 14 cervical vertebrae.",
+      "factBasis": "流明表示光通量，瓦特表示功率。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V02",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin hears a low humming in the night outside and tilts his head.",
+      "scene": "Mr Owl sets a mirror behind his lantern.",
       "lines": [
-        "Okay, hear me out. Giraffes might be humming right now."
+        "My workshop just acquired a second lamp for free."
       ],
-      "question": "What did researchers discover giraffes do at night?",
+      "question": "What’s light bouncing off a mirror called?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Sing loud opera",
+          "label": "Absorption",
           "reply": [
-            "Dramatic. Not accurate.",
-            "They hum at night, in a low tone.",
-            "The reason is still a mystery. I love a mystery."
+            "That takes light in. Reflection sends it back."
           ]
         },
         {
           "id": "B",
-          "label": "Hum at a very low pitch",
+          "label": "Reflection",
           "reply": [
-            "Correct. Night humming.",
-            "Researchers recorded giraffes humming at night, though no one is sure why yet.",
-            "Maybe they're overthinking too. Same, giraffe. Same."
+            "Right. And there’s a second me to worry about it."
           ]
         },
         {
           "id": "C",
-          "label": "Sleep standing on one leg",
+          "label": "Evaporation",
           "reply": [
-            "That's flamingos.",
-            "Giraffes have been recorded humming at night.",
-            "Nobody knows why. Possibly existential humming."
+            "Water does that. Light reflects."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Baotic et al. (2015) recorded giraffes producing low-frequency hums at night.",
+      "factBasis": "镜面让光发生反射。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V03",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin turns off your lights, then points at a faintly glowing log in the corner.",
+      "scene": "Mr Owl turns a glass prism in the sun.",
       "lines": [
-        "I brought this. It glows. I've been staring at it since midnight."
+        "I meant to make a white lamp. I seem to have made seven."
       ],
-      "question": "What makes some rotting wood glow in the dark?",
+      "question": "What can a prism separate white light into?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Fireflies stuck inside",
+          "label": "Musical notes",
           "reply": [
-            "Poor fireflies. But no.",
-            "It's glowing fungi, called foxfire.",
-            "The glow comes from a chemical reaction in the fungus."
+            "I’d love a singing lamp. It’s a spectrum of colors."
           ]
         },
         {
           "id": "B",
-          "label": "Glowing fungi",
+          "label": "A spectrum of colors",
           "reply": [
-            "Correct. It's called foxfire.",
-            "Certain fungi produce a soft green bioluminescent glow.",
-            "Nature's night-light. Perfect for 3 a.m. thoughts."
+            "Beautiful. Now I have to choose one."
           ]
         },
         {
           "id": "C",
-          "label": "Moonlight trapped in the bark",
+          "label": "Radio waves",
           "reply": [
-            "Poetic. Wrong.",
-            "Some fungi glow, a phenomenon called foxfire.",
-            "It's bioluminescence. Like fireflies, but mushrooms."
+            "Visible colors, actually. A whole spectrum."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Foxfire is bioluminescence from fungi on decaying wood.",
+      "factBasis": "棱镜可以把白光分散成不同颜色。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V04",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin stares at an octopus documentary on your TV, wide-eyed.",
+      "scene": "Mr Owl switches off a tiny model lamp.",
       "lines": [
-        "This creature has blue blood. And I thought I was dramatic."
+        "I built a gap into the circuit on purpose."
       ],
-      "question": "Why is an octopus's blood blue?",
+      "question": "What happens to the current in a simple circuit when its switch opens?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It uses copper, not iron, to carry oxygen",
+          "label": "It stops",
           "reply": [
-            "Correct. Copper-based blood.",
-            "Their blood uses hemocyanin, which contains copper and turns blue with oxygen.",
-            "Plus three hearts. Overachiever."
+            "Yes. Even electricity takes a break."
           ]
         },
         {
           "id": "B",
-          "label": "They drink blue water",
+          "label": "It doubles",
           "reply": [
-            "Creative. No.",
-            "It's because their blood carries oxygen with copper.",
-            "Hemocyanin. Very fancy."
+            "The gap stops the current."
           ]
         },
         {
           "id": "C",
-          "label": "They're cold",
+          "label": "It reverses",
           "reply": [
-            "Cold-blooded joke. Ha. No.",
-            "Copper-based hemocyanin makes their blood blue.",
-            "Three hearts, blue blood. Very aristocratic."
+            "The gap stops it. No path through."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Octopus blood uses copper-based hemocyanin, which is blue when oxygenated.",
+      "factBasis": "简单串联电路中开关断开时电流中断。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V05",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin gazes at a pale flower by your window that just opened.",
+      "scene": "Mr Owl glides in behind you and coughs politely.",
       "lines": [
-        "Night bloomers are my people. We open up after dark. Emotionally, too."
+        "I keep startling people. I even tried humming."
       ],
-      "question": "When do moonflowers usually bloom?",
+      "question": "What helps a barn owl fly so quietly?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "At noon",
+          "label": "Heavy feet",
           "reply": [
-            "Too much sun for them. And me.",
-            "They bloom in the evening and close in the morning.",
-            "Night flowers for night creatures."
+            "It’s the feathers on our wings."
           ]
         },
         {
           "id": "B",
-          "label": "Only during thunderstorms",
+          "label": "A short beak",
           "reply": [
-            "Dramatic. Not true.",
-            "Moonflowers open in the evening.",
-            "Their pale petals glow in the moonlight. Very romantic."
+            "Wing feathers soften the sound."
           ]
         },
         {
           "id": "C",
-          "label": "At night",
+          "label": "Special wing feathers",
           "reply": [
-            "Correct. Fellow night owl.",
-            "Moonflowers open in the evening and close in the morning sun.",
-            "Night-blooming flowers often attract moths. My safe word. Coincidence?"
+            "Yes. If only I could fit them to my clock."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Moonflowers (Ipomoea alba) bloom at night.",
+      "factBasis": "仓鸮翅膀上的特殊羽毛有助于安静飞行。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V06",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin flies across your room without a single sound. You don't even notice until he's beside you.",
+      "scene": "Mr Owl nudges a drawing across the table.",
       "lines": [
-        "Sorry. Habit. Silent entrances. I forget other people have heartbeats."
+        "Someone asked what’s in an owl pellet. I hope you’ve eaten."
       ],
-      "question": "Why can owls fly so quietly?",
+      "question": "Which items might you find in a barn owl pellet?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They flap very slowly and politely",
+          "label": "Whole acorns",
           "reply": [
-            "Polite, yes. But that's not it.",
-            "The secret is soft, fringed feathers that muffle airflow.",
-            "Engineers even study them for quieter fans."
+            "Fur and bones from prey are more likely."
           ]
         },
         {
           "id": "B",
-          "label": "They hold their breath while flying",
+          "label": "Flower petals",
           "reply": [
-            "I'd faint. Honestly, I'd overthink fainting.",
-            "It's the soft, fringed feathers that muffle airflow.",
-            "Nature's noise cancellation. Better than headphones."
+            "Fur and bones. Less pretty, I admit."
           ]
         },
         {
           "id": "C",
-          "label": "Soft fringed feathers break up the sound",
+          "label": "Fur and tiny bones",
           "reply": [
-            "Exactly. You're quiet-smart too.",
-            "Velvety, comb-edged feathers break up the airflow noise.",
-            "Juno says I'm silent everywhere except in my own head."
+            "Right. A record of dinner."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Owl feathers' serrated edges and velvety surfaces reduce flight noise.",
+      "factBasis": "仓鸮吐出的食丸中可以发现毛和小骨头。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V07",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin wrinkles his beak at a photo of a giant red flower.",
+      "scene": "Mr Owl draws a crescent on the fogged window.",
       "lines": [
-        "This flower smells like rotting meat. On purpose. Bold strategy."
+        "The moon’s doing beautifully without a single wire."
       ],
-      "question": "Why does the corpse flower smell like rotting meat?",
+      "question": "Where does moonlight come from?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "To scare away humans",
+          "label": "A flame on the Moon",
           "reply": [
-            "It works on me. Not the reason.",
-            "The smell attracts carrion flies and beetles for pollination.",
-            "It's also huge. One of the largest flowers. Show-off."
+            "Sunlight bounces off its surface."
           ]
         },
         {
           "id": "B",
-          "label": "To attract flies and beetles that pollinate it",
+          "label": "Reflected sunlight",
           "reply": [
-            "Correct. Smelly strategy.",
-            "The stench draws pollinators that normally visit dead animals.",
-            "It blooms rarely, sometimes only every several years. Dramatic and rare."
+            "Exactly. I could learn something about borrowing light."
           ]
         },
         {
           "id": "C",
-          "label": "Because it's sick",
+          "label": "Streetlights",
           "reply": [
-            "Healthy. Just smelly.",
-            "It attracts pollinators like flies and beetles.",
-            "Gross, but efficient."
+            "We can’t take credit. It reflects sunlight."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Amorphophallus titanum's odor attracts carrion beetles and flesh flies.",
+      "factBasis": "月光主要来自反射的太阳光。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V08",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin flaps once, hovers, then lands, looking thoughtful.",
+      "scene": "Mr Owl studies a note covered in question marks.",
       "lines": [
-        "I've rewritten this question six times. Seven. Seven times."
+        "I started thinking at 11:50 p.m. It’s 12:15 a.m. now."
       ],
-      "question": "Which mammals can truly fly?",
+      "question": "How long have I been thinking?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Bats",
+          "label": "25 minutes",
           "reply": [
-            "Correct. The only mammals with true powered flight.",
-            "Flying squirrels just glide. Bats actually flap.",
-            "Fellow night flyer. We wave at each other."
+            "Only twenty-five? Excellent. Terrifying."
           ]
         },
         {
           "id": "B",
-          "label": "Flying squirrels",
+          "label": "35 minutes",
           "reply": [
-            "Close, but they glide, not fly.",
-            "Bats are the only mammals with true powered flight.",
-            "Hazel would be offended. Gliding is still impressive."
+            "Ten to midnight and fifteen after. Twenty-five."
           ]
         },
         {
           "id": "C",
-          "label": "Sugar gliders",
+          "label": "15 minutes",
           "reply": [
-            "They glide. Gracefully. But don't fly.",
-            "Bats are the only mammals capable of true flight.",
-            "Gliders are cool too. Just gravity-assisted."
+            "Plus ten before midnight. Twenty-five."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Bats are the only mammals capable of true powered flight.",
+      "factBasis": "午夜前十分钟加午夜后十五分钟。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V09",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin stares at a starfish photo, deep in thought.",
+      "scene": "Mr Owl holds up a bookmark shaped like a moon.",
       "lines": [
-        "Okay, hear me out. This creature has no brain. And it's fine. I'm jealous."
+        "My partner read twelve pages each night for a week."
       ],
-      "question": "Do starfish have brains?",
+      "question": "How many pages did we get through together?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Yes, five tiny brains",
+          "label": "72",
           "reply": [
-            "Close in spirit. No.",
-            "Starfish have no brain, just a nerve network.",
-            "Five arms, zero brains, zero worries."
+            "That’s six nights. Seven makes eighty-four."
           ]
         },
         {
           "id": "B",
-          "label": "No, they have no central brain",
+          "label": "84",
           "reply": [
-            "Correct. No brain. No overthinking.",
-            "They use a network of nerves instead.",
-            "Imagine never replaying a conversation. Never. Wow."
+            "Yes. I remember the sound of every page turning."
           ]
         },
         {
           "id": "C",
-          "label": "Yes, one giant brain",
+          "label": "96",
           "reply": [
-            "That would be ironic. No.",
-            "Starfish have no central brain.",
-            "They still do fine. Inspiring. Upsetting."
+            "One night too many. Eighty-four."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Sea stars lack a centralized brain; they have a decentralized nerve net.",
+      "factBasis": "12 × 7 ＝ 84 页。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V10",
       "friendId": "adventure_friend_os",
       "type": "Trivia",
-      "scene": "Oswin holds up a daisy, staring at its center for a long time.",
+      "scene": "Mr Owl shows you a draft of a goodnight message.",
       "lines": [
-        "This is actually hundreds of flowers. I've been thinking about this for hours."
+        "My partner says the last three dots make it sound mysterious."
       ],
-      "question": "What's surprising about a daisy?",
+      "question": "What’s the punctuation mark made of three dots called?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Each 'flower' is actually many tiny flowers",
+          "label": "An ellipsis",
           "reply": [
-            "Correct. A flower crowd.",
-            "The center and each 'petal' are separate tiny flowers.",
-            "A whole community pretending to be one. Very relatable."
+            "Right. I’ll save it for the sequel."
           ]
         },
         {
           "id": "B",
-          "label": "It closes when you look at it",
+          "label": "An apostrophe",
           "reply": [
-            "Shy flower. Not daisies.",
-            "A daisy head is made of many tiny flowers.",
-            "Dozens to hundreds. Group project, flower edition."
+            "That’s one little mark. Three dots make an ellipsis."
           ]
         },
         {
           "id": "C",
-          "label": "It glows in the dark",
+          "label": "A comma",
           "reply": [
-            "That would be nice. No.",
-            "Each daisy 'flower' is actually many tiny flowers.",
-            "The center ones and the petal ones. Teamwork."
+            "Shorter pause. These three dots make an ellipsis."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Daisies are composite flowers (capitula) of many disc and ray florets.",
+      "factBasis": "连续三个点表示省略号。",
       "coupleReplies": {}
     },
     {
       "id": "OS-V11",
       "friendId": "adventure_friend_os",
       "type": "Preference",
-      "scene": "Oswin paces on your windowsill, mouthing words to himself.",
+      "scene": "Mr Owl turns his lamp down a fraction.",
       "lines": [
-        "Bear with me. I made a pros and cons list for breakfast. Toast won. Barely."
+        "My partner can read anywhere. I need the exact right glow."
       ],
-      "question": "Big decision: sleep on it, or decide right now?",
+      "question": "What light do you like for a late chat?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Sleep on it",
+          "label": "Low and warm",
           "reply": [
-            "Sleep on it. Wise. Pillow-tested decisions.",
-            "Though I usually just stay awake thinking about it."
+            "I’ve got just the bulb."
           ]
         },
         {
           "id": "B",
-          "label": "Decide right now",
+          "label": "Bright and clear",
           "reply": [
-            "Decide right now? Brave. Fearless. Terrifying.",
-            "I'd need a minute. Or a week."
+            "Good for reading expressions."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both sleep on it. Relief.",
-          "So {partner} and you will never rush into anything, and that's lovely.",
-          "Just don't both stay awake overthinking. One of you should actually sleep."
+          "You agreed on “Low and warm.”",
+          "Two votes for the amber setting."
         ],
         "A:B": [
-          "You decide right now. {partner} sleeps on it.",
-          "You've already chosen. They're still thinking. Possibly forever.",
-          "Give them until morning. Then gently say 'well?'"
+          "{partner} preferred “Low and warm.” You went with “Bright and clear.”",
+          "A dimmer switch has just earned its keep."
         ],
         "B:A": [
-          "You sleep on it. {partner} decides right now.",
-          "They'll have picked a couch while you're still dreaming about fabric.",
-          "Agree on a 24-hour rule. Quick enough for them, slow enough for you."
+          "{partner} preferred “Bright and clear.” You went with “Low and warm.”",
+          "A dimmer switch has just earned its keep."
         ],
         "B:B": [
-          "You both decide right now. Whoa. Fearless.",
-          "Honestly, you and {partner} are quick as a hoot. I'm in awe.",
-          "Teach me. Actually, don't. I'd overthink the lesson."
+          "You agreed on “Bright and clear.”",
+          "You both want to see every smile."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "OS-V12",
       "friendId": "adventure_friend_os",
       "type": "Preference",
-      "scene": "Oswin stares at his phone. He's typed a message. Deleted it. Typed it again.",
+      "scene": "Mr Owl folds a scrap of paper.",
       "lines": [
-        "It's 2 a.m. somewhere. I've written a message. Okay, hear me out."
+        "I thought of the perfect reply. Six hours late."
       ],
-      "question": "2 a.m. thought: send the text, or save it as a draft?",
+      "question": "What would you do with a midnight thought?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Send it",
+          "label": "Send a message",
           "reply": [
-            "Send it? Wow. Brave and honest.",
-            "2 a.m. you has courage that daytime you lacks."
+            "I’ll mute the little ping."
           ]
         },
         {
           "id": "B",
-          "label": "Save as draft",
+          "label": "Save it for morning",
           "reply": [
-            "Save as draft. Relatable. Very relatable.",
-            "Drafts are safe little feelings in a drawer."
+            "My drafts have drafts."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both send it. No secrets.",
-          "Honesty at 2 a.m. from you and {partner}. Beautiful chaos.",
-          "Just make sure someone's awake to read it."
+          "You agreed on “Send a message.”",
+          "A late correspondence is about to begin."
         ],
         "A:B": [
-          "You save it. {partner} sends it.",
-          "Their 2 a.m. texts will arrive. Your drafts will wait.",
-          "Show them one of your drafts. In daylight. It'll mean a lot."
+          "You chose “Save it for morning.” {partner} went with “Send a message.”",
+          "A scheduled message could do both jobs."
         ],
         "B:A": [
-          "You send it. {partner} saves it as a draft.",
-          "They'll wake up to your 2 a.m. honesty. And have feelings.",
-          "Add 'no pressure to reply!' They'll still overthink. But less."
+          "You chose “Send a message.” {partner} went with “Save it for morning.”",
+          "A scheduled message could do both jobs."
         ],
         "B:B": [
-          "You both save it as a draft. Same.",
-          "A drawer of unsent feelings for you and {partner}.",
-          "Maybe swap drafts once a year. Like a time capsule."
+          "You and {partner} both picked “Save it for morning.”",
+          "You can both sleep on it."
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "OS-V13",
       "friendId": "adventure_friend_os",
       "type": "Preference",
-      "scene": "Oswin ruffles his feathers, clearly worried about something imaginary.",
+      "scene": "Mr Owl sets a notebook next to the lamp.",
       "lines": [
-        "When I worry, I reorganize my feathers. Alphabetically. What about you two?"
+        "I’m trying to give my worries a closing time."
       ],
-      "question": "When you're worried: talk it out, write it out, or walk it out?",
+      "question": "What helps you sort out a worry?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Talk it out",
+          "label": "Talk it through",
           "reply": [
-            "Talk it out. Healthy. I'm impressed.",
-            "Words untangle knots."
+            "I’ll listen."
           ]
         },
         {
           "id": "B",
-          "label": "Write it out",
+          "label": "Write it down",
           "reply": [
-            "Write it out. Yes. Same.",
-            "Paper listens without interrupting."
+            "Paper never interrupts."
           ]
         },
         {
           "id": "C",
-          "label": "Walk it out",
+          "label": "Take a walk",
           "reply": [
-            "Walk it out. Very efficient.",
-            "Feet move, worries shrink."
+            "I know a quiet route."
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both talk it out. Great teamwork.",
-          "Two voices, one solution. {partner} is your sounding board.",
-          "Juno and I talk until 4 a.m. Healthy? Mostly."
+          "You and {partner} both picked “Talk it through.”",
+          "Two voices. Give each other a turn."
         ],
         "A:B": [
-          "You write it out. {partner} talks it out.",
-          "Read them your page aloud. They'll love it.",
-          "Your notebook and their voice. A team."
+          "{partner} preferred “Talk it through.” You went with “Write it down.”",
+          "One of you could read a line aloud."
         ],
         "A:C": [
-          "You walk it out. {partner} talks it out.",
-          "Walk while they talk. Perfect pairing.",
-          "A listening walk. Very therapeutic."
+          "{partner} preferred “Talk it through.” You went with “Take a walk.”",
+          "A walking conversation, then."
         ],
         "B:A": [
-          "You talk it out. {partner} writes it out.",
-          "Ask them to share a page. Then talk about it.",
-          "Words on paper, words out loud. Double processing."
+          "{partner} preferred “Write it down.” You went with “Talk it through.”",
+          "One of you could read a line aloud."
         ],
         "B:B": [
-          "You both write it out. Lovely.",
-          "I can picture it: you and {partner} could swap notebooks and feel less alone.",
-          "Journals are therapy with no appointments."
+          "You agreed on “Write it down.”",
+          "Two pages can meet when you’re ready."
         ],
         "B:C": [
-          "You walk it out. {partner} writes it out.",
-          "Walk to a café. Let them write. You watch the street.",
-          "Two coping styles, one cozy afternoon."
+          "{partner} preferred “Write it down.” You went with “Take a walk.”",
+          "A notebook fits in a pocket."
         ],
         "C:A": [
-          "You talk it out. {partner} walks it out.",
-          "Walk and talk together. Two birds, one stroll.",
-          "Movement helps the words come out anyway."
+          "{partner} preferred “Take a walk.” You went with “Talk it through.”",
+          "A walking conversation, then."
         ],
         "C:B": [
-          "You write it out. {partner} walks it out.",
-          "Write while they walk. Then swap notes.",
-          "Or bring your notebook on the walk. Pause on a bench."
+          "{partner} preferred “Take a walk.” You went with “Write it down.”",
+          "A notebook fits in a pocket."
         ],
         "C:C": [
-          "You both walk it out. Synchronized worrying.",
-          "Pretty sure {partner} and you have a 'worry route' around the neighborhood.",
-          "Walking side by side. Very healing."
+          "You agreed on “Take a walk.”",
+          "Company on the night shift!"
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "OS-V14",
       "friendId": "adventure_friend_os",
       "type": "Preference",
-      "scene": "Oswin whispers 'moth,' then looks around, embarrassed.",
+      "scene": "Mr Owl adjusts a lamp with two heads.",
       "lines": [
-        "That's our safe word. Juno's and mine. For arguments. It works. Weirdly well."
+        "My partner likes reading late. I like knowing she’s there."
       ],
-      "question": "Mid-argument pause: a silly safe word, or a calm 10-minute break?",
+      "question": "Which would you rather do side by side?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Silly safe word",
+          "label": "Read separate books",
           "reply": [
-            "A silly safe word. Yes. Mine is 'moth.'",
-            "It makes everyone laugh and reset."
+            "I built a lamp for this."
           ]
         },
         {
           "id": "B",
-          "label": "Calm 10-minute break",
+          "label": "Read aloud",
           "reply": [
-            "A calm break. Very wise.",
-            "Fresh air before hard words."
+            "Will you do the voices?"
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both pick a silly safe word.",
-          "Choose one with {partner}. Not 'moth.' That's taken.",
-          "Laughing mid-argument is underrated."
+          "You agreed on “Read separate books.”",
+          "Both lamp heads get to shine."
         ],
         "A:B": [
-          "Calm break for you. {partner} wants a silly safe word.",
-          "Let them say the word. Then take your ten minutes.",
-          "Their word, your break. Fair compromise."
+          "{partner} preferred “Read separate books.” You went with “Read aloud.”",
+          "One quiet chapter and a favorite passage aloud."
         ],
         "B:A": [
-          "Safe word for you. {partner} prefers a calm break.",
-          "Say the safe word, THEN take the break.",
-          "Laugh first, breathe second."
+          "{partner} preferred “Read aloud.” You went with “Read separate books.”",
+          "One quiet chapter and a favorite passage aloud."
         ],
         "B:B": [
-          "You both pick a calm break.",
-          "Ten minutes apart, then back to {partner} with clearer heads.",
-          "Mature. Very mature. I'm jealous."
+          "You agreed on “Read aloud.”",
+          "Trade chapters when someone yawns."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "OS-V15",
       "friendId": "adventure_friend_os",
       "type": "Preference",
-      "scene": "Oswin yawns, then checks whether yawning was rude.",
+      "scene": "Mr Owl shows you two identical sketches.",
       "lines": [
-        "It's late. My brain is loud. Let's make it louder."
+        "I’ve spent an hour deciding which switch looks friendlier."
       ],
-      "question": "Late-night mode: deep talks, or silly memes?",
+      "question": "How do you make a small decision?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Deep talks",
+          "label": "Trust the first choice",
           "reply": [
-            "Deep talks. Oh, I'm in.",
-            "The best truths come out at midnight."
+            "That would free up my evening."
           ]
         },
         {
           "id": "B",
-          "label": "Silly memes",
+          "label": "Sleep on it",
           "reply": [
-            "Silly memes. Perfect.",
-            "Laughter heals overthinking."
+            "My specialty. In theory."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both love deep talks.",
-          "Stay up with {partner} and let the big questions bloom.",
-          "Like 'what are we?' and 'do fish get thirsty?' Both important."
+          "You agreed on “Trust the first choice.”",
+          "First instincts all round. Quick work."
         ],
         "A:B": [
-          "Memes for you. {partner} wants deep talks.",
-          "Send a meme about existentialism. Both covered.",
-          "Then answer their deep question. Just one."
+          "{partner} preferred “Trust the first choice.” You went with “Sleep on it.”",
+          "Try the first choice tonight. Check it tomorrow."
         ],
         "B:A": [
-          "Deep talks for you. {partner} wants memes.",
-          "Start with a meme. Then sneak in a deep question.",
-          "Meme to the meaning of life pipeline."
+          "{partner} preferred “Sleep on it.” You went with “Trust the first choice.”",
+          "Try the first choice tonight. Check it tomorrow."
         ],
         "B:B": [
-          "You both love silly memes.",
-          "Send {partner} the worst one you can find. Tonight.",
-          "Laughter at 1 a.m. is a love language."
+          "You and {partner} both picked “Sleep on it.”",
+          "You’ve both granted yourselves another night."
         ]
       }
     },
@@ -769,35 +673,32 @@
       "id": "OS-V16",
       "friendId": "adventure_friend_os",
       "type": "Guess",
-      "scene": "Oswin squints at you, studying your face like it's a puzzle.",
+      "scene": "Mr Owl lays a tiny moon bookmark on the table.",
       "lines": [
-        "Hoo. Okay. I'm a certified overthinker. This is my area."
+        "My partner left this beside my lamp. I finally put the work away."
       ],
-      "question": "What does your partner overthink the most?",
-      "selfQuestion": "What do you overthink the most?",
+      "question": "What would your partner do when sleep won’t come?",
+      "selfQuestion": "What would you do when sleep won’t come?",
       "choices": [
         {
           "id": "A",
-          "label": "Texts",
+          "label": "Read another chapter",
           "reply": [
-            "Texts. Punctuation panic is real.",
-            "'Was that period aggressive?'"
+            "I’ll angle the light down."
           ]
         },
         {
           "id": "B",
-          "label": "Plans",
+          "label": "Think through tomorrow",
           "reply": [
-            "Plans. Spreadsheets of feelings.",
-            "Plan A, B, C, D."
+            "I’ve planned entire Thursdays."
           ]
         },
         {
           "id": "C",
-          "label": "Something they said three days ago",
+          "label": "Reach for a cuddle",
           "reply": [
-            "Something from three days ago. That's me.",
-            "The replay machine runs all night."
+            "That’s a lovely quiet question."
           ]
         }
       ],
@@ -807,49 +708,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Texts, and {partner} guessed it.",
-          "They know you agonize over every 'ok.' vs 'okay!'",
-          "Send them a text without editing. Just once."
+          "“Read another chapter” was exactly what {partner} guessed!",
+          "I’ll leave the reading lamp within reach."
         ],
         "A:B": [
-          "You overthink plans. {partner} guessed texts.",
-          "They see you agonize over messages. It's really the calendar.",
-          "Plan one thing. Text 'done.' Breathe."
+          "You chose “Think through tomorrow.” {partner} guessed “Read another chapter.”",
+          "A chapter can give tomorrow a rest."
         ],
         "A:C": [
-          "You replay old conversations. {partner} guessed texts.",
-          "They see the typing. They don't see the replay.",
-          "Tell them. 'I'm still thinking about Tuesday.' They'll get it."
+          "{partner} had a theory. “Read another chapter.” Your answer was “Reach for a cuddle.”",
+          "Room for a book and a shoulder."
         ],
         "B:A": [
-          "You overthink texts. {partner} guessed plans.",
-          "They don't see your punctuation spiral. Lucky them.",
-          "Tell them about the period panic. They'll laugh."
+          "You chose “Read another chapter.” {partner} guessed “Think through tomorrow.”",
+          "A chapter can give tomorrow a rest."
         ],
         "B:B": [
-          "Plans, and {partner} guessed it.",
-          "They know you have seventeen backup plans.",
-          "Let them pick one. Just one. Breathe."
+          "“Think through tomorrow.” Exactly what {partner} guessed.",
+          "My brain starts tomorrow early too."
         ],
         "B:C": [
-          "You replay old conversations. {partner} guessed plans.",
-          "They think you're planning. You're reliving.",
-          "Ask them about it. They probably don't even remember."
+          "{partner} had a theory. “Think through tomorrow.” Your answer was “Reach for a cuddle.”",
+          "Maybe tomorrow can wait through a hug."
         ],
         "C:A": [
-          "You overthink texts. {partner} guessed old conversations.",
-          "Close. It's the texts about the old conversations.",
-          "Send 'no pressure, just overthinking.' It helps."
+          "{partner} had a theory. “Reach for a cuddle.” Your answer was “Read another chapter.”",
+          "Room for a book and a shoulder."
         ],
         "C:B": [
-          "You overthink plans. {partner} guessed old conversations.",
-          "Your brain is in the future. They think it's in the past.",
-          "Plan a cozy debrief. Covers both."
+          "{partner} had a theory. “Reach for a cuddle.” Your answer was “Think through tomorrow.”",
+          "Maybe tomorrow can wait through a hug."
         ],
         "C:C": [
-          "Something from three days ago, and {partner} knew it.",
-          "They've caught you replaying a conversation at 2 a.m.",
-          "Tell them. They probably forgot it. In a good way."
+          "“Reach for a cuddle.” Exactly what {partner} guessed.",
+          "Sometimes the shortest route to sleep is a little closer."
         ]
       }
     },
@@ -857,27 +749,25 @@
       "id": "OS-V17",
       "friendId": "adventure_friend_os",
       "type": "Guess",
-      "scene": "Oswin glances out the window at the moon, wide awake.",
+      "scene": "Mr Owl stares at a very short message.",
       "lines": [
-        "Insomnia talk. I'm extremely qualified. Sadly."
+        "“Okay.” With a period. I have theories."
       ],
-      "question": "When your partner can't sleep, what do they do?",
-      "selfQuestion": "When you can't sleep, what do you do?",
+      "question": "What would your partner read into that text?",
+      "selfQuestion": "What would you read into that text?",
       "choices": [
         {
           "id": "A",
-          "label": "Scroll their phone",
+          "label": "Nothing unusual",
           "reply": [
-            "Scroll the phone. Blue light buddies.",
-            "The glow of regrets and cat videos."
+            "Deliciously simple."
           ]
         },
         {
           "id": "B",
-          "label": "Whisper 'are you awake?'",
+          "label": "A possible change of mood",
           "reply": [
-            "Whisper 'are you awake?' Brave.",
-            "Hoping for company at 3 a.m."
+            "That thought visited me too."
           ]
         }
       ],
@@ -887,24 +777,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Scrolling, and {partner} knew it.",
-          "They've seen the phone glow under the blanket.",
-          "Share a cat video. Then both try to sleep."
+          "“Nothing unusual.” Exactly what {partner} guessed.",
+          "One word can just be one word. I’ll write that down."
         ],
         "A:B": [
-          "You whisper 'are you awake?' {partner} thought you'd scroll.",
-          "Surprise! They didn't know you wanted company.",
-          "They'll answer next time. Probably groggy. Still sweet."
+          "{partner} had a theory. “Nothing unusual.” Your answer was “A possible change of mood.”",
+          "A gentle check-in beats my twelve theories."
         ],
         "B:A": [
-          "You scroll. {partner} thought you'd whisper to them.",
-          "They're waiting for your whisper. You're watching reels.",
-          "Wake them up once. They'd like the company."
+          "{partner} had a theory. “A possible change of mood.” Your answer was “Nothing unusual.”",
+          "A gentle check-in beats my twelve theories."
         ],
         "B:B": [
-          "Whispering 'are you awake?', and {partner} knew it.",
-          "They've been woken up many, many times.",
-          "They still answer. That's love."
+          "“A possible change of mood.” Exactly what {partner} guessed.",
+          "A quick check-in might save a long night."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "OS-V18",
       "friendId": "adventure_friend_os",
       "type": "Guess",
-      "scene": "Oswin dips his head shyly when you compliment his feathers.",
+      "scene": "Mr Owl blinks at a thank-you card.",
       "lines": [
-        "Compliments make me weird. Please don't give me one right now. Or do. No. Yes."
+        "I rehearsed a reply to a compliment. Then I said “lamp.”"
       ],
-      "question": "How does your partner react to a compliment?",
-      "selfQuestion": "How do you react to a compliment?",
+      "question": "How would your partner take a compliment?",
+      "selfQuestion": "How would you take a compliment?",
       "choices": [
         {
           "id": "A",
-          "label": "Says 'thank you'",
+          "label": "Say thanks and smile",
           "reply": [
-            "Says thank you. Healthy. Mature.",
-            "Accepting kindness is a skill."
+            "A complete sentence. Impressive."
           ]
         },
         {
           "id": "B",
-          "label": "Deflects with a joke",
+          "label": "Deflect with a joke",
           "reply": [
-            "Deflects with a joke. Relatable.",
-            "Humor shield, activated."
+            "I do have material."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Thank you, and {partner} knew it.",
-          "They know you can take a compliment without combusting. Impressive.",
-          "Keep accepting love. I'm practicing. I'm at 'thanks, I guess.'"
+          "“Say thanks and smile.” Exactly what {partner} guessed.",
+          "I’m borrowing that smile next time."
         ],
         "A:B": [
-          "You deflect with a joke. {partner} expected a 'thank you.'",
-          "They're waiting for you to accept it.",
-          "Say thank you after the joke. Two-step."
+          "{partner} had a theory. “Say thanks and smile.” Your answer was “Deflect with a joke.”",
+          "Even a joke can carry a shy thank-you."
         ],
         "B:A": [
-          "You say thank you. {partner} expected a joke.",
-          "They're ready for comedy. You just accept it.",
-          "They'll be so pleased. Accept more often."
+          "{partner} had a theory. “Deflect with a joke.” Your answer was “Say thanks and smile.”",
+          "Even a joke can carry a shy thank-you."
         ],
         "B:B": [
-          "A joke, and {partner} knew it.",
-          "They know every compliment gets a punchline.",
-          "They still hear the blush behind the joke."
+          "“Deflect with a joke” was exactly what {partner} guessed!",
+          "Humor makes a lovely little shield."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "OS-V19",
       "friendId": "adventure_friend_os",
       "type": "Guess",
-      "scene": "Oswin flaps his wings once, then freezes, as if surprised by his own movement.",
+      "scene": "Mr Owl examines a lamp with an unexpected tilt.",
       "lines": [
-        "Sudden plan changes. I have feelings. Several. In a spreadsheet."
+        "The design changed. I’m letting that sentence settle."
       ],
-      "question": "If plans suddenly change, how does your partner react?",
-      "selfQuestion": "If plans suddenly change, how do you react?",
+      "question": "What would your partner do if evening plans changed?",
+      "selfQuestion": "What would you do if evening plans changed?",
       "choices": [
         {
           "id": "A",
-          "label": "Rolls with it",
+          "label": "Make a backup plan",
           "reply": [
-            "Rolls with it. Impressive.",
-            "A bendy soul."
+            "Plan B has a nice ring."
           ]
         },
         {
           "id": "B",
-          "label": "Needs a minute to recalibrate",
+          "label": "Enjoy the free time",
           "reply": [
-            "Needs a minute. Same.",
-            "Brain reboot required."
+            "An unscheduled evening. Imagine."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Rolling with it, and {partner} knew it.",
-          "They know you're the chill one. Unbothered. A rare bird.",
-          "Teach me. Slowly. I'll take notes. Then overthink the notes."
+          "“Make a backup plan” was exactly what {partner} guessed!",
+          "I have a spare copy of Plan B."
         ],
         "A:B": [
-          "You need a minute. {partner} thought you'd roll with it.",
-          "They're already on Plan B. You're still processing Plan A.",
-          "Say 'one sec.' It's okay. Really."
+          "{partner} had a theory. “Make a backup plan.” Your answer was “Enjoy the free time.”",
+          "Leave a little empty space in the backup plan."
         ],
         "B:A": [
-          "You roll with it. {partner} thought you'd need a minute.",
-          "They're tiptoeing around you. You're already on Plan B.",
-          "Tell them you're fine. Actually fine. Not owl-fine."
+          "{partner} had a theory. “Enjoy the free time.” Your answer was “Make a backup plan.”",
+          "Leave a little empty space in the backup plan."
         ],
         "B:B": [
-          "Needing a minute, and {partner} knew it.",
-          "They know to give you a moment before Plan B.",
-          "Reboot time is self-care."
+          "“Enjoy the free time.” Exactly what {partner} guessed.",
+          "I’m leaving that evening blank in my book."
         ]
       }
     },
@@ -1022,27 +896,25 @@
       "id": "OS-V20",
       "friendId": "adventure_friend_os",
       "type": "Guess",
-      "scene": "Oswin sits very still, then slowly turns to look at you.",
+      "scene": "Mr Owl traces two circles of light.",
       "lines": [
-        "Okay, hear me out. A big one. Reassurance."
+        "Sometimes I need my partner to say we’re okay. Sometimes she just stays."
       ],
-      "question": "When your partner needs reassurance, what do they do?",
-      "selfQuestion": "When you need reassurance, what do you do?",
+      "question": "What reassurance would your partner want most?",
+      "selfQuestion": "What reassurance would you want most?",
       "choices": [
         {
           "id": "A",
-          "label": "Asks directly",
+          "label": "A clear answer",
           "reply": [
-            "Asks directly. Brave. Clear.",
-            "No guessing games."
+            "I like a full sentence."
           ]
         },
         {
           "id": "B",
-          "label": "Drops a tiny hint",
+          "label": "Quiet company",
           "reply": [
-            "Drops a tiny hint. The owl way.",
-            "Very subtle. Very me."
+            "I’ll leave the lamp on."
           ]
         }
       ],
@@ -1052,24 +924,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Asking directly, and {partner} knew it.",
-          "They know you'll just say 'do you still like me?'",
-          "Healthy. Clear. I'm in awe."
+          "“A clear answer.” Exactly what {partner} guessed.",
+          "I like hearing the whole sentence too."
         ],
         "A:B": [
-          "You drop hints. {partner} expected you to ask directly.",
-          "They're waiting for words. You're sending signals.",
-          "Make the hint bigger. Or just ask. Juno taught me that."
+          "You chose “Quiet company.” {partner} guessed “A clear answer.”",
+          "Say it once, then stay awhile."
         ],
         "B:A": [
-          "You ask directly. {partner} expected hints.",
-          "They're out here decoding clues. You just say it.",
-          "Less detective work for them. They're probably relieved."
+          "You chose “A clear answer.” {partner} guessed “Quiet company.”",
+          "Say it once, then stay awhile."
         ],
         "B:B": [
-          "Dropping a hint, and {partner} decoded it.",
-          "They know your 'I'm fine' means 'reassure me, please.'",
-          "Impressive translation skills."
+          "“Quiet company.” Exactly what {partner} guessed.",
+          "There’s a lot of comfort in an extra light left on."
         ]
       }
     }

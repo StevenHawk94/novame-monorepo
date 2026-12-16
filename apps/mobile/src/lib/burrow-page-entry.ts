@@ -175,7 +175,8 @@ export function openPreparedBurrow(href: Href) {
   const result=(typeof href==='string'?params?.get('result'):href.params?.result)==='1';
   const interaction=typeof href==='string'?params?.get('kind'):href.params?.kind;
   const compose=(typeof href==='string'?params?.get('compose'):href.params?.compose)==='1';
-  enterBurrowPage({ intent:JSON.stringify(href),kind: path === '/(main)/tame-enemy' ? 'release' : path === '/(main)/game-room' ? 'game'
+  const legacyBattle=typeof href==='string'?params?.get('monsterId'):href.params?.monsterId;
+  enterBurrowPage({ intent:JSON.stringify(href),kind: path === '/(main)/tame-enemy' ? (legacyBattle?'release':'private') : path === '/(main)/game-room' ? 'game'
     : path === '/(main)/surprise-room' ? 'surprise' : section==='friends_room'?'visit':section==='memories_room'?'journal'
     :section==='adventure'?'adventure':interaction==='letter'&&!compose?'letter':'page', sessionId:sessionId??resumeSessionId, history,result }, () => router.push(href));
 }

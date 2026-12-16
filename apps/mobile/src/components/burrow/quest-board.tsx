@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
+import { useAppViewport } from '@/lib/app-viewport';
+import { QUEST_BACKGROUND } from '@/lib/burrow-surface';
 import { Image } from './burrow-image';
 import type { MajorUpdateBootstrap, MajorUpdateQuest } from '@/lib/app-major-update-api';
 import { BURROW_QUEST_BANNER, BURROW_QUEST_ICONS } from '@/lib/burrow-ui-assets';
@@ -34,7 +36,16 @@ const specialOrder = ['items_collected', 'adventures_completed', 'friends_met', 
 
 /** Full-width artwork scrolls together with the quest list. */
 export function QuestBanner() {
-  return <Image source={BURROW_QUEST_BANNER} contentFit="contain" accessibilityLabel="Finish quests and earn coins" style={styles.banner}/>;
+  const { width } = useAppViewport();
+  return <View style={styles.banner}>
+    <Image source={BURROW_QUEST_BANNER} contentFit="contain" accessible={false} style={StyleSheet.absoluteFillObject}/>
+    <View style={styles.bannerCopy}>
+      <Text accessibilityRole="header" numberOfLines={2} adjustsFontSizeToFit maxFontSizeMultiplier={1.08}
+        style={[styles.bannerTitle, { fontSize: width * 0.052, lineHeight: width * 0.074 }]}>
+        {'Complete Quests\nand Earn Coins'}
+      </Text>
+    </View>
+  </View>;
 }
 
 export function QuestBoard({ data, busy, onGo, onClaim, onSpecialClaim }: {
@@ -163,8 +174,10 @@ export function QuestBoard({ data, busy, onGo, onClaim, onSpecialClaim }: {
 }
 
 const styles = StyleSheet.create({
-  board: { backgroundColor: '#6a321c', paddingBottom: 30 },
+  board: { backgroundColor: QUEST_BACKGROUND, paddingBottom: 30 },
   banner: { width: '100%', aspectRatio: 9 / 6, flexShrink: 0 },
+  bannerCopy: { position: 'absolute', left: '5.2%', width: '50%', top: 0, bottom: '8%', justifyContent: 'center' },
+  bannerTitle: { color: '#FFFFFF', fontWeight: '800', textAlign: 'left', includeFontPadding: false },
   questContent: { paddingHorizontal: 18, paddingTop: 16, gap: 13 },
   heading: { color: '#FFF8EC', fontSize: 24, fontWeight: '800', marginLeft: 5, marginBottom: 3 },
   specialHeading: { marginTop: 20 },

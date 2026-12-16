@@ -1,487 +1,425 @@
 {
   "code": "HZ",
-  "name": "Hazel",
+  "name": "Miss Squirrel",
   "friendId": "adventure_friend_hz",
   "waitingLines": [
-    "Okay, so, I’ve blocked out the next hour to wait for {partner}. It’s in my planner.",
-    "Okay, so, I reorganized your shelf while waiting for {partner}. You’re welcome."
+    "I penciled in a snack break with {partner}. I’ll wait here with the apples.",
+    "One apple for you, one for {partner}, one for... where did I put mine?"
   ],
   "questions": [
     {
       "id": "HZ-V01",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel bursts in with a clipboard, three pens behind her ear, and acorn crumbs on her cheek.",
+      "scene": "Miss Squirrel holds a blossom under her nose.",
       "lines": [
-        "Okay, so, I have a question. Color-coded. Laminated. Let's go."
+        "Okay, so, this is where next fall’s pies begin."
       ],
-      "question": "What happens to many of the nuts squirrels bury and then forget?",
+      "question": "What do bees carry between apple blossoms to help pollination?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They grow into new trees",
+          "label": "Pollen",
           "reply": [
-            "YES. We're accidental gardeners!",
-            "Forgotten acorns and nuts sprout, so squirrels help forests spread.",
-            "My 'forgetfulness' is a public service. Please tell Walnut."
+            "Tiny yellow deliveries! No paperwork!"
           ]
         },
         {
           "id": "B",
-          "label": "They rot and disappear",
+          "label": "Apple seeds",
           "reply": [
-            "Some do! But that's not the plot twist.",
-            "Lots of forgotten nuts sprout and grow into brand-new trees.",
-            "Squirrels accidentally plant forests. Biggest flex in nature."
+            "Seeds come later. Bees carry pollen."
           ]
         },
         {
           "id": "C",
-          "label": "Other squirrels steal every single one",
+          "label": "Tree bark",
           "reply": [
-            "Theft does happen. Rude. I keep a list.",
-            "But plenty of forgotten nuts grow into new trees.",
-            "So every lost snack is a tiny tree in disguise."
+            "Bark stays on the tree. Pollen travels."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Squirrels' uneaten cached nuts can germinate, aiding tree dispersal.",
+      "factBasis": "蜜蜂能在苹果花之间传递花粉。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V02",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel holds up a single lotus seed like a priceless gem.",
+      "scene": "Miss Squirrel drops a small apple into a bowl.",
       "lines": [
-        "Okay, so, talk about long-term storage. This beats my pantry."
+        "I’m organizing the harvest by swimming ability."
       ],
-      "question": "About how old was the oldest lotus seed that still sprouted?",
+      "question": "Why do most fresh apples float in water?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "About 13 years old",
+          "label": "Magnetic stems",
           "reply": [
-            "Way older! Like, history-book older.",
-            "A sacred lotus seed around 1,300 years old was successfully sprouted.",
-            "Patience. Tough shell. Great storage."
+            "No magnets. Air spaces help them float."
           ]
         },
         {
           "id": "B",
-          "label": "About 13 days old",
+          "label": "Waterproof seeds",
           "reply": [
-            "That's just a regular seed, babe.",
-            "An ancient lotus seed about 1,300 years old still sprouted.",
-            "Talk about waiting for the right moment."
+            "It’s air inside the flesh that helps."
           ]
         },
         {
           "id": "C",
-          "label": "About 1,300 years old",
+          "label": "Air spaces inside",
           "reply": [
-            "YES. Okay, so, 1,300 years. In storage. Then sprouted.",
-            "Scientists germinated ancient sacred lotus seeds from a dried lakebed.",
-            "Best shelf life ever. I'm rethinking my expiration labels."
+            "Right! Tiny pockets make them less dense than water."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Sacred lotus seeds ~1,300 years old from China were germinated (Shen-Miller et al.).",
+      "factBasis": "苹果中的空气间隙降低了平均密度。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V03",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel pins a photo of a tree full of tiny holes onto your fridge, very reverently.",
+      "scene": "Miss Squirrel sketches a tree with two labels.",
       "lines": [
-        "This is my vision board. Storage goals."
+        "I want a new tree that grows exactly this variety of apple."
       ],
-      "question": "What does an acorn woodpecker do with its acorns?",
+      "question": "What do orchard growers commonly do to copy a favorite apple variety?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Throws them at squirrels",
+          "label": "Plant any apple seed",
           "reply": [
-            "Honestly? Possible. But no.",
-            "They drill holes in trees and store one acorn per hole.",
-            "Some trees hold tens of thousands. My dream pantry."
+            "Seeds can surprise us. Graft a shoot instead."
           ]
         },
         {
           "id": "B",
-          "label": "Eats them all immediately",
+          "label": "Paint the trunk",
           "reply": [
-            "No planning?! Chaos!",
-            "They drill holes and store acorns in special 'granary' trees.",
-            "Every acorn gets its own hole. Peak organization."
+            "Good for labels. Grafting copies the variety."
           ]
         },
         {
           "id": "C",
-          "label": "Drills holes and stores one acorn in each",
+          "label": "Graft a shoot",
           "reply": [
-            "YES. A whole granary tree!",
-            "They drill thousands of holes and wedge one acorn into each.",
-            "One acorn, one hole. Organized. Labeled. Beautiful. I'm emotional."
+            "Yes! The shoot keeps the variety."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Acorn woodpeckers store acorns in individually drilled holes in granary trees.",
+      "factBasis": "嫁接用于保持原有苹果品种的特性。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V04",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel shows you a video of ants carrying leaf pieces in a long line.",
+      "scene": "Miss Squirrel rolls a barrel across the room.",
       "lines": [
-        "Okay, so, they're not eating those leaves. They're farming. With them."
+        "Seventy-two apples. Nine to a basket. I’ve labeled everything."
       ],
-      "question": "What do leafcutter ants do with the leaves they carry?",
+      "question": "How many full baskets will I have?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Build tiny umbrellas",
+          "label": "Seven",
           "reply": [
-            "Okay, so, cute. Wrong.",
-            "They use the leaves to grow fungus gardens for food.",
-            "Agriculture before humans. Show-offs."
+            "One more basket. Eight times nine is seventy-two."
           ]
         },
         {
           "id": "B",
-          "label": "Use them to grow fungus gardens they eat",
+          "label": "Eight",
           "reply": [
-            "YES. Okay, so, ants are farmers!",
-            "They chew leaves into compost to grow a special fungus, then eat the fungus.",
-            "Underground farms with job roles. My dream spreadsheet."
+            "I made eight labels! And eight spares."
           ]
         },
         {
           "id": "C",
-          "label": "Eat them right away",
+          "label": "Nine",
           "reply": [
-            "Okay, so, they can't digest them well.",
-            "They feed the leaves to fungus gardens, then eat the fungus.",
-            "Farmers. With very organized teams."
+            "Swap the numbers. Eight baskets of nine."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Leafcutter ants cultivate fungus on harvested leaf material.",
+      "factBasis": "72 ÷ 9 ＝ 8。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V05",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel unrolls a map covered in thousands of tiny dots.",
+      "scene": "Miss Squirrel checks a branch outside your window.",
       "lines": [
-        "Memory question. I'm VERY competitive about this one."
+        "My cousin can run along that branch without wobbling."
       ],
-      "question": "About how many seed stashes can a Clark's nutcracker bird remember?",
+      "question": "What helps a gray squirrel balance on branches?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Thousands",
+          "label": "Its bushy tail",
           "reply": [
-            "YES. Thousands!",
-            "They hide seeds in thousands of spots and find many again months later.",
-            "Living spreadsheet. A bird after my own heart."
+            "Like a little counterweight!"
           ]
         },
         {
           "id": "B",
-          "label": "About ten",
+          "label": "Its whiskers",
           "reply": [
-            "Way, way more!",
-            "Clark's nutcrackers remember thousands of hiding spots.",
-            "Months later, under snow, they still find many of them."
+            "Useful for feeling things. The tail helps balance."
           ]
         },
         {
           "id": "C",
-          "label": "None, they just guess",
+          "label": "Its front teeth",
           "reply": [
-            "That's my method. Not theirs.",
-            "They can remember thousands of seed stashes.",
-            "Elite memory. I'm a little jealous. Okay, a lot."
+            "Excellent for nuts. Tail for balance."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Clark's nutcrackers cache seeds in thousands of sites and recall many of them.",
+      "factBasis": "灰松鼠的尾巴帮助它保持平衡。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V06",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel turns off your lights and clicks on a tiny purple flashlight.",
+      "scene": "Miss Squirrel unfolds a very crowded map.",
       "lines": [
-        "Spooky science time!"
+        "Every cross is a snack. Some have become trees."
       ],
-      "question": "What surprising thing do flying squirrels do under UV light?",
+      "question": "What can happen to a buried acorn a squirrel forgets?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Turn invisible",
+          "label": "It grows into a pine",
           "reply": [
-            "Imagine! But no.",
-            "They actually glow pink under ultraviolet light.",
-            "Scientists found it by accident. Best accident ever."
+            "Acorns grow into oaks. Pines have cones."
           ]
         },
         {
           "id": "B",
-          "label": "Glow pink",
+          "label": "It sprouts into an oak",
           "reply": [
-            "YES. Pink!! I'm obsessed.",
-            "North American flying squirrels glow pink under UV light.",
-            "Nobody knows exactly why yet. Mysterious, sparkly queens."
+            "Free landscaping! Technically planned."
           ]
         },
         {
           "id": "C",
-          "label": "Glow green like a glow stick",
+          "label": "It becomes a mushroom",
           "reply": [
-            "Close! Wrong color.",
-            "They glow pink under UV. Hot pink fluff.",
-            "Discovered by accident with a UV flashlight. Very rave."
+            "It can sprout into an oak. I’ve lost a lot of lunches."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "North American flying squirrels fluoresce pink under UV light.",
+      "factBasis": "被埋下的橡子有机会萌发为橡树。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V07",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel pats an imaginary pocket under her arm.",
+      "scene": "Miss Squirrel sorts fruit into two bowls.",
       "lines": [
-        "Okay, so, sea otters have a storage system. I'm jealous."
+        "My partner wants a fruit with a single big stone inside."
       ],
-      "question": "Where do sea otters keep their favorite rock?",
+      "question": "Which one goes in his lunch?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "In a pocket of loose skin under their arm",
+          "label": "A peach",
           "reply": [
-            "YES. A built-in pocket! Okay, so, iconic.",
-            "They store food and a favorite rock to crack shellfish open.",
-            "Some keep the same rock for a long time. A beloved tool."
+            "Perfect. I’ll add a napkin. Three napkins."
           ]
         },
         {
           "id": "B",
-          "label": "They bury it on the beach",
+          "label": "A grape",
           "reply": [
-            "Okay, so, then they'd lose it. Like me with keys.",
-            "They keep it in a loose skin pocket under their forearm.",
-            "Pocket plus tool. Organized otter."
+            "Peaches have that big pit. Grapes don’t."
           ]
         },
         {
           "id": "C",
-          "label": "They hold it in their mouth all day",
+          "label": "An orange",
           "reply": [
-            "Okay, so, then how would they eat?",
-            "There's a loose skin pouch under each forearm for food and rocks.",
-            "A natural fanny pack. I need one."
+            "He wants a peach. Much less peeling."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Sea otters have loose skin pouches under forelegs for storing food and tools.",
+      "factBasis": "桃是核果，有一个坚硬的果核。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V08",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel dumps a huge pile of acorns on your table, then places one lonely acorn next to it.",
+      "scene": "Miss Squirrel points at a pie cooling on the sill.",
       "lines": [
-        "See the difference? Big years and small years."
+        "We cut it into eight equal slices. Two are gone. Investigation pending."
       ],
-      "question": "What's a 'mast year' for oak trees?",
+      "question": "What fraction did we eat?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A year they don't grow at all",
+          "label": "One half",
           "reply": [
-            "The opposite, actually!",
-            "A mast year is when oaks drop way more acorns than usual.",
-            "Squirrel Christmas. I make a chart every time."
+            "Two out of eight is a quarter."
           ]
         },
         {
           "id": "B",
-          "label": "A year they grow sideways",
+          "label": "One eighth",
           "reply": [
-            "Trees aren't THAT chaotic.",
-            "It's when oaks produce a huge acorn crop all at once.",
-            "Lots of trees do it together. Very coordinated. Very group project."
+            "That’s one slice. Two make a quarter."
           ]
         },
         {
           "id": "C",
-          "label": "A year they drop way more acorns than usual",
+          "label": "One quarter",
           "reply": [
-            "YES. Acorn jackpot!",
-            "Oaks across an area produce a huge crop at the same time.",
-            "Walnut and I stock up. I have a color code for this."
+            "Exactly! I’ll update the pie chart."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Mast years: synchronized heavy seed production in oaks.",
+      "factBasis": "2 ÷ 8 ＝ 四分之一。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V09",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel drops an apple into a bowl of water. It bobs up immediately.",
+      "scene": "Miss Squirrel arranges labels for a shared pantry.",
       "lines": [
-        "Okay, so, it floats! I tested four apples. And a pear. The pear sank."
+        "We agreed on alphabetical order. Then my partner bought apricots."
       ],
-      "question": "Why do apples float in water?",
+      "question": "Which label goes first alphabetically?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "They're coated in wax",
+          "label": "Apricot",
           "reply": [
-            "Okay, so, wax doesn't make things float.",
-            "Apples are about 25% air, so they're less dense than water.",
-            "Built-in pool floatie."
+            "Compare the third letters. Apple comes first."
           ]
         },
         {
           "id": "B",
-          "label": "They're about a quarter air",
+          "label": "Apple",
           "reply": [
-            "YES. About 25% air! Okay, so, natural floaties.",
-            "Air pockets between cells make them less dense than water.",
-            "Hence bobbing for apples. Very scientific party game."
+            "Apple before apricot! That shelf is safe."
           ]
         },
         {
           "id": "C",
-          "label": "They're secretly hollow",
+          "label": "Pear",
           "reply": [
-            "Okay, so, not hollow. Just airy.",
-            "Around a quarter of an apple's volume is air.",
-            "Less dense than water. Up it goes."
+            "Apple wins. Pear gets the end seat."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Apples are roughly 20–25% air by volume and float.",
+      "factBasis": "Apple 与 apricot 比到第三个字母，p 在 r 前。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V10",
       "friendId": "adventure_friend_hz",
       "type": "Trivia",
-      "scene": "Hazel asks you to hold her clipboard. Then smiles like she won something.",
+      "scene": "Miss Squirrel offers you a key with a leaf on it.",
       "lines": [
-        "Okay, so, you just did me a favor. Now you like me more. Science."
+        "Our new kitchen is three meters by four. We want a rug over the whole floor."
       ],
-      "question": "What's the 'Ben Franklin effect'?",
+      "question": "How much area does the rectangular rug need to cover?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Flying a kite in a storm",
+          "label": "7 square meters",
           "reply": [
-            "Okay, so, that's a different Franklin story.",
-            "It's when doing someone a favor makes you like them more.",
-            "Ask your partner for small favors. It's a love hack."
+            "Multiply three by four. Twelve square meters."
           ]
         },
         {
           "id": "B",
-          "label": "Doing someone a favor can make you like them more",
+          "label": "12 square meters",
           "reply": [
-            "YES. Okay, so, asking for help builds connection!",
-            "Franklin wrote about borrowing a rival's book and becoming friends.",
-            "I ask Walnut to help assemble furniture. Strategic. Romantic."
+            "Exactly. Now to pick a pattern. I have sixty."
           ]
         },
         {
           "id": "C",
-          "label": "Saving money makes you happy",
+          "label": "14 square meters",
           "reply": [
-            "Okay, so, 'a penny saved' is also him, but no.",
-            "Doing a favor for someone can increase how much you like them.",
-            "Small asks, big closeness."
+            "Fourteen meters goes around the edge. Twelve square meters covers it."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "The Ben Franklin effect: doing someone a favor can increase liking for them.",
+      "factBasis": "面积为长乘宽，3 × 4 ＝ 12 平方米。",
       "coupleReplies": {}
     },
     {
       "id": "HZ-V11",
       "friendId": "adventure_friend_hz",
       "type": "Preference",
-      "scene": "Hazel unrolls a chore chart that reaches the floor. And keeps going.",
+      "scene": "Miss Squirrel puts down a basket with two labels.",
       "lines": [
-        "Okay, so, Walnut and I just moved in. I made a chart. He made a face."
+        "One says “ours.” The other says “do we need two peelers?”"
       ],
-      "question": "Splitting chores: a detailed chart, or just vibe it out?",
+      "question": "How would you organize a shared kitchen?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Detailed chart",
+          "label": "Label every shelf",
           "reply": [
-            "A chart?! You're my soulmate.",
-            "Color-coded. Laminated. Stickers when done."
+            "I’ve got stickers!"
           ]
         },
         {
           "id": "B",
-          "label": "Just vibe it",
+          "label": "Find places as we go",
           "reply": [
-            "Just vibe it. That genuinely scares me.",
-            "But respect. Free spirits keep the world balanced."
+            "An evolving system. Interesting."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Charts for both of you. Power couple energy.",
-          "I bet you and {partner} have a shared calendar with matching emojis.",
-          "Send me your template. Please. I'm begging. I'll trade acorns."
+          "I’ve got two checks next to “Label every shelf.”",
+          "You’ll both know exactly where the oats are."
         ],
         "A:B": [
-          "Vibes for you. {partner} wants a chart.",
-          "Fair warning: they're probably color-coding you right now.",
-          "Let them. Then claim the fun chores before the chart goes live."
+          "My list says “Label every shelf” for {partner} and “Find places as we go” for you.",
+          "Label the essentials and let the spoons choose."
         ],
         "B:A": [
-          "Chart for you. {partner} would rather vibe it out.",
-          "Give them three tasks. Big font. Absolutely no color legend.",
-          "Let them check one box. Watch them get hooked. It's a gateway."
+          "My list says “Find places as we go” for {partner} and “Label every shelf” for you.",
+          "Label the essentials and let the spoons choose."
         ],
         "B:B": [
-          "You both just vibe it. Wow. How.",
-          "So you and {partner} just... wash dishes when they're dirty? Without a system?",
-          "Teach me slowly. I need to take notes on this."
+          "I’ve got two checks next to “Find places as we go.”",
+          "You can discover the kitchen together."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "HZ-V12",
       "friendId": "adventure_friend_hz",
       "type": "Preference",
-      "scene": "Hazel waves a grocery list that's double-sided and sorted by aisle.",
+      "scene": "Miss Squirrel opens a crumpled shopping list.",
       "lines": [
-        "It's alphabetized within each aisle. Don't laugh."
+        "We went out for apples. We came home with a bookshelf."
       ],
-      "question": "Grocery shopping: strict list, or wander and grab?",
+      "question": "What’s your shopping style?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Strict list",
+          "label": "Stick to a list",
           "reply": [
-            "Strict list. In and out in 14 minutes. Love.",
-            "Budget intact. Dignity intact."
+            "That was my intention."
           ]
         },
         {
           "id": "B",
-          "label": "Wander and grab",
+          "label": "Follow the bargains",
           "reply": [
-            "Wander and grab. Adventure mode.",
-            "Suddenly you own three kinds of cheese and a candle."
+            "That shelf WAS half price."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Strict lists for both of you. Efficient love.",
-          "So you and {partner} probably split the list and race each other.",
-          "Grocery speedrun. Honestly, date idea."
+          "I’ve got two checks next to “Stick to a list.”",
+          "Two lists. Cross-check them before leaving!"
         ],
         "A:B": [
-          "Wander for you. {partner} brings the list.",
-          "They hold the list. You hold the surprise cheese.",
-          "That's balance. Delicious, slightly-over-budget balance."
+          "You chose “Follow the bargains.” {partner} went with “Stick to a list.”",
+          "One list with room for a surprise bargain."
         ],
         "B:A": [
-          "List for you. {partner} wants to wander.",
-          "You'll finish in ten minutes. They'll still be in the snack aisle, inspired.",
-          "Give them one 'free pick' per trip. Treat budget. Everyone's happy."
+          "You chose “Stick to a list.” {partner} went with “Follow the bargains.”",
+          "One list with room for a surprise bargain."
         ],
         "B:B": [
-          "Wanderers, both of you. Snack chaos.",
-          "Honestly, you and {partner} came in for milk and left with a plant and four dips.",
-          "Honestly? That's the fun part. Keep wandering."
+          "You and {partner} both picked “Follow the bargains.”",
+          "A pair of bargain hunters! Hide the cart."
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "HZ-V13",
       "friendId": "adventure_friend_hz",
       "type": "Preference",
-      "scene": "Hazel holds up three paint swatches and looks deeply overwhelmed.",
+      "scene": "Miss Squirrel checks three boxes on a chart.",
       "lines": [
-        "I have seven Pinterest boards. They're fighting."
+        "My partner asked which room we should tackle first. I said yes."
       ],
-      "question": "Moving in together: which room do you decorate first?",
+      "question": "Which space would you unpack first?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Bedroom",
+          "label": "Kitchen",
           "reply": [
-            "Bedroom. Sleep is a priority. Correct.",
-            "Good sheets, soft lights, done."
+            "Excellent. Snacks secured."
           ]
         },
         {
           "id": "B",
-          "label": "Kitchen",
+          "label": "Bedroom",
           "reply": [
-            "Kitchen. Snacks are a priority. Also correct.",
-            "Spice rack first. Personality second."
+            "Fresh sheets first."
           ]
         },
         {
           "id": "C",
           "label": "Living room",
           "reply": [
-            "Living room. Hosting energy.",
-            "Couch first, guest list second."
+            "Somewhere to sit!"
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Bedroom for both of you. A nap-first couple.",
-          "I can picture it: you and {partner} agree that comfort comes before everything.",
-          "Fluffy pillows forever. I approve this budget line."
+          "You and {partner} both picked “Kitchen.”",
+          "You’ll both have plates by lunchtime."
         ],
         "A:B": [
-          "Kitchen for you. {partner} wants the bedroom.",
-          "Snacks versus sleep. The eternal debate.",
-          "Snacks in bed. Crumbs are a small price for peace."
+          "My list says “Kitchen” for {partner} and “Bedroom” for you.",
+          "Split up and you can eat before bed."
         ],
         "A:C": [
-          "Living room for you. {partner} wants the bedroom.",
-          "You want people over. They want to never leave bed.",
-          "Host early, kick everyone out by nine. Everyone wins."
+          "My list says “Kitchen” for {partner} and “Living room” for you.",
+          "A sofa picnic till the kitchen’s ready."
         ],
         "B:A": [
-          "Bedroom for you. {partner} wants the kitchen first.",
-          "Easy compromise: breakfast in bed.",
-          "Both rooms, one plan. I'm proud of this solution."
+          "My list says “Bedroom” for {partner} and “Kitchen” for you.",
+          "Split up and you can eat before bed."
         ],
         "B:B": [
-          "Kitchen for both of you. Food is love.",
-          "Pretty sure you and {partner} would build your whole home around the snack shelf.",
-          "Honestly, the best homes smell like garlic."
+          "I’ve got two checks next to “Bedroom.”",
+          "A soft landing for both of you."
         ],
         "B:C": [
-          "Living room for you. {partner} wants the kitchen.",
-          "So you'll host, and they'll feed everyone. A team.",
-          "Movie nights, sorted. I'll take popcorn duty."
+          "My list says “Bedroom” for {partner} and “Living room” for you.",
+          "Two soft places to collapse. Smart."
         ],
         "C:A": [
-          "Bedroom for you. {partner} wants the living room.",
-          "You want rest. They want guests. Classic split.",
-          "Do the bedroom first, then host a housewarming. In that order."
+          "My list says “Living room” for {partner} and “Kitchen” for you.",
+          "A sofa picnic till the kitchen’s ready."
         ],
         "C:B": [
-          "Kitchen for you. {partner} wants the living room.",
-          "That's basically a dinner party already.",
-          "Cook in one room, eat in the other. Invite me. Kidding. Unless?"
+          "My list says “Living room” for {partner} and “Bedroom” for you.",
+          "Two soft places to collapse. Smart."
         ],
         "C:C": [
-          "Living room for both of you. Host mode.",
-          "Lowkey, you and {partner} want the couch ready before the bed is even built.",
-          "Game nights incoming. Invite me. I'll bring a scoreboard."
+          "I’ve got two checks next to “Living room.”",
+          "A shared sofa before sunset."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "HZ-V14",
       "friendId": "adventure_friend_hz",
       "type": "Preference",
-      "scene": "Hazel opens a spreadsheet titled 'OUR MONEY (draft 6)'. Draft 6.",
+      "scene": "Miss Squirrel holds out a slightly bruised apple.",
       "lines": [
-        "Money talk. Calm. Breathing."
+        "We both saved the last apple for each other. For a week."
       ],
-      "question": "Paying for shared stuff: one shared account, or split every bill?",
+      "question": "What’s your last-piece rule?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "One shared account",
+          "label": "Ask first",
           "reply": [
-            "Shared account. Team mode. Big trust.",
-            "One pot. One plan. No receipts drama."
+            "Adding that to the fridge."
           ]
         },
         {
           "id": "B",
-          "label": "Split every bill",
+          "label": "Split it automatically",
           "reply": [
-            "Split every bill. Clear and fair.",
-            "My spreadsheet just blushed."
+            "Two halves. Done."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Shared account for both of you. Fully merged.",
-          "That's a big step for you and {partner}. Proud of you two.",
-          "Remember to set a snack budget. Very important."
+          "I’ve got two checks next to “Ask first.”",
+          "Please ask before the apple wrinkles!"
         ],
         "A:B": [
-          "You'd split bills. {partner} wants a shared account.",
-          "They're ready to merge. You need a minute. Valid.",
-          "Start with one shared fund. Like 'date nights.' Fun money first."
+          "My list says “Ask first” for {partner} and “Split it automatically” for you.",
+          "Ask once about splitting and make it a house rule."
         ],
         "B:A": [
-          "You'd go joint. {partner} prefers splitting bills.",
-          "Try a shared account just for rent and groceries.",
-          "Small merge first. Big merge later. Very healthy."
+          "My list says “Split it automatically” for {partner} and “Ask first” for you.",
+          "Ask once about splitting and make it a house rule."
         ],
         "B:B": [
-          "Split every bill, both of you. Clean and fair.",
-          "You and {partner} have zero 'who paid for what' drama.",
-          "My spreadsheet salutes you. It's wearing a tiny hat."
+          "I’ve got two checks next to “Split it automatically.”",
+          "One neat cut and everyone’s happy."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "HZ-V15",
       "friendId": "adventure_friend_hz",
       "type": "Preference",
-      "scene": "Hazel holds a feather duster in one paw and a vacuum in the other.",
+      "scene": "Miss Squirrel waves a chore chart.",
       "lines": [
-        "Walnut and I disagree on this. I'm right."
+        "My partner keeps drawing tiny stars next to my name. Distracting. Lovely."
       ],
-      "question": "Cleaning: a little bit every day, or one big Sunday clean?",
+      "question": "How do you share chores?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A little every day",
+          "label": "Keep regular jobs",
           "reply": [
-            "A little every day. Never overwhelmed. Iconic.",
-            "Five minutes a day keeps the chaos away."
+            "I know every tree by name."
           ]
         },
         {
           "id": "B",
-          "label": "One big Sunday clean",
+          "label": "Swap each week",
           "reply": [
-            "Big Sunday clean. Power hour.",
-            "Playlist on, mess gone, smug all evening."
+            "Nobody’s stuck with bins."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Little-every-day for both of you. Spotless.",
-          "So you and {partner} have never seen a pile in your lives.",
-          "Please come explain this to Walnut. Slowly."
+          "I’ve got two checks next to “Keep regular jobs.”",
+          "A permanent team! I’ll print badges."
         ],
         "A:B": [
-          "Sunday clean for you. {partner} tidies every day.",
-          "They'll handle the little stuff. You bring the big Sunday energy.",
-          "Honestly a perfect system. I'm writing it down."
+          "My list says “Keep regular jobs” for {partner} and “Swap each week” for you.",
+          "Keep one favorite job and rotate the rest."
         ],
         "B:A": [
-          "You tidy daily. {partner} saves it all for Sunday.",
-          "You'll pick things up while they pile things up. Hmm.",
-          "Agree on one zone that stays clean always. The rest can wait."
+          "My list says “Swap each week” for {partner} and “Keep regular jobs” for you.",
+          "Keep one favorite job and rotate the rest."
         ],
         "B:B": [
-          "Sunday clean for both of you. Cleaning party.",
-          "Honestly, you and {partner} blast music and scrub like it's a concert.",
-          "Fun AND productive. Who knew."
+          "You and {partner} both picked “Swap each week.”",
+          "Two names and a rotating calendar."
         ]
       }
     },
@@ -769,27 +673,25 @@
       "id": "HZ-V16",
       "friendId": "adventure_friend_hz",
       "type": "Guess",
-      "scene": "Hazel opens your junk drawer, gasps quietly, and closes it again.",
+      "scene": "Miss Squirrel sticks a label on a drawer.",
       "lines": [
-        "No judgment. Some judgment."
+        "My partner’s “miscellaneous” drawer contains a spoon and an entire kite."
       ],
-      "question": "What does your partner's 'organized' drawer actually look like?",
-      "selfQuestion": "What does your 'organized' drawer actually look like?",
+      "question": "What would your partner keep in a junk drawer?",
+      "selfQuestion": "What would you keep in a junk drawer?",
       "choices": [
         {
           "id": "A",
-          "label": "Labeled perfection",
+          "label": "Neatly sorted boxes",
           "reply": [
-            "Labeled perfection? Marry them again.",
-            "Label maker owners are rare and precious."
+            "A drawer within a drawer!"
           ]
         },
         {
           "id": "B",
-          "label": "Total chaos with a lid",
+          "label": "A glorious tangle",
           "reply": [
-            "Chaos with a lid. Relatable.",
-            "Batteries, rubber bands, and three mystery keys."
+            "I’ll bring string. Wait, no."
           ]
         }
       ],
@@ -799,24 +701,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Labeled perfection, and {partner} knew it.",
-          "They've watched you label the label maker.",
-          "I'm so jealous. Can I see it? Can I touch it?"
+          "“Neatly sorted boxes” was exactly what {partner} guessed!",
+          "I’ll send you my favorite drawer dividers."
         ],
         "A:B": [
-          "Chaos with a lid. {partner} believed in your organization.",
-          "They're going to open it and lose faith.",
-          "Hide it. Or let me help. I'm already reaching for labels."
+          "You chose “A glorious tangle.” {partner} guessed “Neatly sorted boxes.”",
+          "Little boxes can hold big mysteries."
         ],
         "B:A": [
-          "Your drawer is perfect. {partner} expected chaos.",
-          "They underestimated your inner organizer.",
-          "Open it dramatically in front of them. Let them gasp."
+          "You chose “Neatly sorted boxes.” {partner} guessed “A glorious tangle.”",
+          "Little boxes can hold big mysteries."
         ],
         "B:B": [
-          "Chaos with a lid, and {partner} knew it.",
-          "They've opened it once. Quietly closed it. Never spoke of it.",
-          "At least it closes. That's something."
+          "{partner} got “A glorious tangle” exactly right!",
+          "I bet you can still find the scissors."
         ]
       }
     },
@@ -824,35 +722,32 @@
       "id": "HZ-V17",
       "friendId": "adventure_friend_hz",
       "type": "Guess",
-      "scene": "Hazel holds up a cracked mug and looks at it lovingly.",
+      "scene": "Miss Squirrel unfolds a packing list.",
       "lines": [
-        "Sentimental clutter question. I have a box of 'important' bottle caps."
+        "We’re leaving tomorrow. I started packing last Tuesday."
       ],
-      "question": "When moving, what would your partner refuse to throw away?",
-      "selfQuestion": "When moving, what would you refuse to throw away?",
+      "question": "When would your partner pack for a weekend away?",
+      "selfQuestion": "When would you pack for a weekend away?",
       "choices": [
         {
           "id": "A",
-          "label": "Old concert tickets",
+          "label": "Days ahead",
           "reply": [
-            "Concert tickets. A memory keeper.",
-            "Proof they were there, screaming lyrics."
+            "I found my people."
           ]
         },
         {
           "id": "B",
-          "label": "A broken but beloved mug",
+          "label": "The night before",
           "reply": [
-            "The broken mug. Emotional support ceramic.",
-            "It doesn't hold coffee. It holds feelings."
+            "An evening project."
           ]
         },
         {
           "id": "C",
-          "label": "A suspicious amount of cables",
+          "label": "Right before leaving",
           "reply": [
-            "The cables. Classic.",
-            "For devices that haven't existed since 2014."
+            "I’m sweating."
           ]
         }
       ],
@@ -862,49 +757,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Concert tickets, and {partner} knew it.",
-          "They've seen the shoebox. They respect the shoebox.",
-          "Frame your favorites. Wall of memories."
+          "{partner} got “Days ahead” exactly right!",
+          "I’ll add a box for double-checking."
         ],
         "A:B": [
-          "The mug for you. {partner} guessed tickets.",
-          "They think it's all about concerts. It's about that one mug.",
-          "Tell them the mug's origin story. It deserves to be heard."
+          "I’ve got “Days ahead” under {partner}’s guess and “The night before” under your answer.",
+          "A head start leaves time for a night check."
         ],
         "A:C": [
-          "Cables for you. {partner} guessed tickets.",
-          "They think you're sentimental. You're just 'prepared.'",
-          "For what? Nobody knows. Not even you."
+          "I’ve got “Days ahead” under {partner}’s guess and “Right before leaving” under your answer.",
+          "Someone can keep a spare toothbrush ready."
         ],
         "B:A": [
-          "Tickets for you. {partner} guessed the mug.",
-          "They think you're sentimental about dishes. You're sentimental about nights out.",
-          "Show them the ticket box. Tell one story per ticket."
+          "I’ve got “The night before” under {partner}’s guess and “Days ahead” under your answer.",
+          "A head start leaves time for a night check."
         ],
         "B:B": [
-          "The broken mug, and {partner} knew it.",
-          "They've watched you rescue it from the trash twice.",
-          "Turn it into a plant pot. Second life, same love."
+          "{partner} got “The night before” exactly right!",
+          "That leaves one whole evening for socks."
         ],
         "B:C": [
-          "Cables for you. {partner} guessed the mug.",
-          "They think you keep things for feelings. You keep them 'just in case.'",
-          "Label the cable box. At least make the chaos official."
+          "I’ve got “The night before” under {partner}’s guess and “Right before leaving” under your answer.",
+          "Set out the bag tonight and zip it in the morning."
         ],
         "C:A": [
-          "Tickets for you. {partner} guessed cables.",
-          "They think you hoard tech. You hoard memories.",
-          "Very different. Much cuter."
+          "I’ve got “Right before leaving” under {partner}’s guess and “Days ahead” under your answer.",
+          "Someone can keep a spare toothbrush ready."
         ],
         "C:B": [
-          "The mug for you. {partner} guessed cables.",
-          "They have no idea about your emotional mug bond.",
-          "Introduce them properly. Mug, meet {partner}."
+          "I’ve got “Right before leaving” under {partner}’s guess and “The night before” under your answer.",
+          "Set out the bag tonight and zip it in the morning."
         ],
         "C:C": [
-          "The cable box, and {partner} knew it.",
-          "They fear the box. Everyone fears the box.",
-          "Just toss one cable. One. As a treat."
+          "“Right before leaving” was exactly what {partner} guessed!",
+          "Okay, so, I’ll stand by with a spare bag."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "HZ-V18",
       "friendId": "adventure_friend_hz",
       "type": "Guess",
-      "scene": "Hazel reorganizes your dishwasher, then steps back like it's an art piece.",
+      "scene": "Miss Squirrel studies an empty fruit bowl.",
       "lines": [
-        "There IS a right way."
+        "We have twelve apples and now my partner wants pie."
       ],
-      "question": "How does your partner load the dishwasher?",
-      "selfQuestion": "How do you load the dishwasher?",
+      "question": "What would your partner do with extra apples?",
+      "selfQuestion": "What would you do with extra apples?",
       "choices": [
         {
           "id": "A",
-          "label": "Tetris-level precision",
+          "label": "Bake something",
           "reply": [
-            "Tetris precision. A rare genius.",
-            "Every plate facing the same direction. Chills."
+            "Can I lick the spoon?"
           ]
         },
         {
           "id": "B",
-          "label": "Throw it in and pray",
+          "label": "Give some away",
           "reply": [
-            "Throw it in and pray. Brave.",
-            "Somehow it still comes out clean. Mostly."
+            "I’ve got bags."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Tetris precision, and {partner} knew.",
-          "They've caught you secretly reloading their dishes.",
-          "Gently stop. Or teach them. Kindly. With diagrams."
+          "{partner} got “Bake something” exactly right!",
+          "Save me a slice, please."
         ],
         "A:B": [
-          "Throw and pray for you. {partner} guessed precision.",
-          "They believed in you. They thought you were a Tetris person.",
-          "Next time, close the door fast. Hide the evidence."
+          "I’ve got “Bake something” under {partner}’s guess and “Give some away” under your answer.",
+          "A pie makes a lovely delivery."
         ],
         "B:A": [
-          "Precision for you. {partner} guessed throw and pray.",
-          "They have no idea about your plate-alignment skills.",
-          "Do a full demo. They'll never unsee the beauty."
+          "I’ve got “Give some away” under {partner}’s guess and “Bake something” under your answer.",
+          "A pie makes a lovely delivery."
         ],
         "B:B": [
-          "Throw and pray, and {partner} knew it.",
-          "They've made peace with the bowl on the top rack sideways.",
-          "Honestly, the dishwasher believes in you."
+          "“Give some away” was exactly what {partner} guessed!",
+          "I’ll help carry the baskets."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "HZ-V19",
       "friendId": "adventure_friend_hz",
       "type": "Guess",
-      "scene": "Hazel holds a three-page packing list for a two-day trip.",
+      "scene": "Miss Squirrel sketches a very full car.",
       "lines": [
-        "It's thorough. It has a table of contents."
+        "I said “only essentials.” My partner brought a talking lamp."
       ],
-      "question": "How does your partner pack for a weekend trip?",
-      "selfQuestion": "How do you pack for a weekend trip?",
+      "question": "What would your partner refuse to leave behind in a move?",
+      "selfQuestion": "What would you refuse to leave behind in a move?",
       "choices": [
         {
           "id": "A",
-          "label": "Two days early, with a checklist",
+          "label": "An old keepsake",
           "reply": [
-            "Early with a checklist. My hero.",
-            "Socks counted. Twice."
+            "One careful box for that."
           ]
         },
         {
           "id": "B",
-          "label": "Ten minutes before, forgets socks",
+          "label": "A favorite chair",
           "reply": [
-            "Ten minutes before. Chaos.",
-            "Socks? Who needs socks?"
+            "Okay, measuring the door."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Early checklist, and {partner} knew.",
-          "They've seen your list. Maybe they're on it.",
-          "Pack theirs too. It's an act of love."
+          "“An old keepsake” was exactly what {partner} guessed!",
+          "Some things are worth a little extra wrapping."
         ],
         "A:B": [
-          "Last-minute for you. {partner} thought you'd have a checklist.",
-          "They believed in you. Sock-less, you've let them down.",
-          "Socks first next time. Always. Write it on your hand."
+          "I’ve got “An old keepsake” under {partner}’s guess and “A favorite chair” under your answer.",
+          "Put the keepsake on the chair. Now it’s one trip."
         ],
         "B:A": [
-          "Early checklist for you. {partner} expected last-minute chaos.",
-          "They're about to be shocked by your preparedness.",
-          "Hand them your list. Watch them get emotional."
+          "I’ve got “A favorite chair” under {partner}’s guess and “An old keepsake” under your answer.",
+          "Put the keepsake on the chair. Now it’s one trip."
         ],
         "B:B": [
-          "Last-minute chaos, and {partner} knew.",
-          "They secretly pack extra socks for you. Every trip.",
-          "That's love. Sock-shaped love."
+          "{partner} got “A favorite chair” exactly right!",
+          "We’re measuring the door twice."
         ]
       }
     },
@@ -1022,27 +896,25 @@
       "id": "HZ-V20",
       "friendId": "adventure_friend_hz",
       "type": "Guess",
-      "scene": "Hazel finally sits still on your couch. For about four seconds.",
+      "scene": "Miss Squirrel holds up two keys.",
       "lines": [
-        "Calm question for once. Saturday mornings."
+        "First free morning in the new place! I penciled in doing nothing."
       ],
-      "question": "What's your partner's ideal Saturday morning at home?",
-      "selfQuestion": "What's your ideal Saturday morning at home?",
+      "question": "How would your partner spend a free morning at home?",
+      "selfQuestion": "How would you spend a free morning at home?",
       "choices": [
         {
           "id": "A",
-          "label": "Farmers market and errands",
+          "label": "Start a project",
           "reply": [
-            "Farmers market and errands. Productive queen.",
-            "Berries, tote bag, to-do list."
+            "I have a cabinet idea."
           ]
         },
         {
           "id": "B",
-          "label": "Pancakes and pajamas till noon",
+          "label": "Sleep in",
           "reply": [
-            "Pancakes and pajamas. Sacred.",
-            "No plans. Just syrup."
+            "Quietly erasing the schedule."
           ]
         }
       ],
@@ -1052,24 +924,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Farmers market, and {partner} knew it.",
-          "They know you like a productive morning. With a tote bag.",
-          "Grab them a peach. Love language."
+          "{partner} got “Start a project” exactly right!",
+          "Shall I bring the plans?"
         ],
         "A:B": [
-          "Pancakes for you. {partner} thought you'd be at the market.",
-          "They imagined you productive. You chose pajamas.",
-          "Market next week. Syrup now. Priorities."
+          "You chose “Sleep in.” {partner} guessed “Start a project.”",
+          "Maybe save the noisy projects until noon."
         ],
         "B:A": [
-          "Farmers market for you. {partner} thought you'd sleep in.",
-          "Surprise! You're up and buying zucchini.",
-          "Bring pancakes home after. Everyone wins."
+          "You chose “Start a project.” {partner} guessed “Sleep in.”",
+          "Maybe save the noisy projects until noon."
         ],
         "B:B": [
-          "Pancakes and pajamas, and {partner} knew it.",
-          "They know slow mornings are your religion.",
-          "Extra syrup. Non-negotiable."
+          "{partner} got “Sleep in” exactly right!",
+          "I’ll postpone the noisy jobs."
         ]
       }
     }

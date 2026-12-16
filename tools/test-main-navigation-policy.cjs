@@ -27,7 +27,7 @@ function layout(platform='ios') {
   // including per-route functions, without mounting cameras/session gates.
   for(const [path,name] of [['paywall/plus-bonus-handoff','PlusBonusHandoff'],['rating/official-rating-gate','OfficialRatingGate'],['main/home-entry-gate','HomeEntryGate'],['burrow/burrow-environment-gate','BurrowEnvironmentGate'],
     ['ui/android-compact-typography','AndroidCompactTypographyProvider'],['main/android-page-back-boundary','AndroidPageBackBoundary'],['burrow/burrow-music','BurrowMusicGate'],
-    ['burrow/press-pass-gate','PressPassGate'],['burrow/gallery-receive-gate','GalleryReceiveGate'],['burrow/adventure-arrival-gate','AdventureArrivalGate'],['burrow/burrow-sync-gate','BurrowSyncGate'],['burrow/game-sync-gate','GameSyncGate'],['burrow/surprise-arrival-gate','SurpriseArrivalGate'],['burrow/burrow-page-entry-overlay','BurrowPageEntryOverlay']])
+    ['burrow/tame-gate','TameGate'],['burrow/press-pass-gate','PressPassGate'],['burrow/gallery-receive-gate','GalleryReceiveGate'],['burrow/adventure-arrival-gate','AdventureArrivalGate'],['burrow/burrow-sync-gate','BurrowSyncGate'],['burrow/game-sync-gate','GameSyncGate'],['burrow/surprise-arrival-gate','SurpriseArrivalGate'],['burrow/burrow-page-entry-overlay','BurrowPageEntryOverlay']])
     imports[`@/components/${path}`]={[name]:name};
   const tree=load('apps/mobile/app/(main)/_layout.tsx',imports).default();
   const all=nodes(tree),stack=all.find(node=>node.type===imports['expo-router'].Stack);

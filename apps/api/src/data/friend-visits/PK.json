@@ -1,487 +1,425 @@
 {
   "code": "PK",
-  "name": "Pickles",
+  "name": "Miss Hedgehog",
   "friendId": "adventure_friend_pk",
   "waitingLines": [
-    "I’m NOT staying just to see {partner}. I’m just... resting. Okay, I’m staying.",
-    "Tell {partner} I’m here. Not because I missed them. I’m FINE."
+    "I’m waiting for {partner} because the plant insisted. It’s very persuasive.",
+    "I’ll keep this cutting warm for {partner}. Yes, I made it a tiny blanket."
   ],
   "questions": [
     {
       "id": "PK-V01",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles sniffs your candle, then suddenly starts licking her own back. Then stops.",
+      "scene": "Miss Hedgehog guards a plump little plant.",
       "lines": [
-        "Don't. Look. At me. It's a hedgehog thing."
+        "No poking. Those leaves are busy."
       ],
-      "question": "When hedgehogs find a new smell, they sometimes do what?",
+      "question": "What do succulents store in their fleshy tissues?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Sneeze three times for good luck",
+          "label": "Sand",
           "reply": [
-            "Cute. Not real. I wish it was.",
-            "They actually make frothy spit and lick it onto their spines.",
-            "It's called self-anointing. Scientists are still confused."
+            "Water. The sand stays in the pot."
           ]
         },
         {
           "id": "B",
-          "label": "Foam at the mouth and lick it onto their spines",
+          "label": "Water",
           "reply": [
-            "Yes. It's called self-anointing. It's NORMAL.",
-            "Nobody knows exactly why. Maybe scent camouflage.",
-            "Basil saw me do it on our second date. He stayed. Hero."
+            "Exactly. A very cute reservoir."
           ]
         },
         {
           "id": "C",
-          "label": "Write it down in a diary",
+          "label": "Sunbeams",
           "reply": [
-            "I DO have a diary. Not the point.",
-            "They self-anoint: froth up spit and spread it on their spines.",
-            "Very weird. Very hedgehog. Zero explanation."
+            "It uses sunlight. It stores water."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Hedgehogs self-anoint, spreading frothy saliva on their spines.",
+      "factBasis": "多肉植物能在肥厚的组织中储存水分。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V02",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles pokes a Venus flytrap on your windowsill. It doesn't close. She pokes it again. SNAP.",
+      "scene": "Miss Hedgehog turns a cactus pot a quarter turn.",
       "lines": [
-        "It WAITED. It counted. That's so me."
+        "My little guy has an unconventional idea of foliage."
       ],
-      "question": "How does a Venus flytrap avoid snapping shut on raindrops?",
+      "question": "What are cactus spines generally modified from?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It can see the bug with tiny eyes",
+          "label": "Roots",
           "reply": [
-            "Plants with eyes? Terrifying. No.",
-            "It counts touches. Two in a short window triggers the snap.",
-            "No eyes. Just math. And snacks."
+            "Roots are downstairs. Spines come from leaves."
           ]
         },
         {
           "id": "B",
-          "label": "It waits for two touches in a short time",
+          "label": "Leaves",
           "reply": [
-            "Correct! It literally counts!",
-            "Two hair triggers touched within about 20 seconds, then SNAP.",
-            "One touch could be nothing. Two means business. I respect that boundary."
+            "Yes! Very committed leaves."
           ]
         },
         {
           "id": "C",
-          "label": "It only closes at night",
+          "label": "Petals",
           "reply": [
-            "Nope, it's open for business all day.",
-            "It needs two touches on its trigger hairs within seconds.",
-            "A plant with trust issues. Same, flytrap. Same."
+            "Leaves. You’ll know when it flowers."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Venus flytraps typically require two trigger-hair stimulations within ~20–30 seconds to close.",
+      "factBasis": "仙人掌的刺通常为特化的叶。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V03",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles flinches dramatically at a pinecone on your shelf.",
+      "scene": "Miss Hedgehog tips an empty pot toward you.",
       "lines": [
-        "I thought that was a porcupine. Long day."
+        "I requested a hole in the bottom. On purpose."
       ],
-      "question": "Can a porcupine shoot its quills at you?",
+      "question": "What’s a drainage hole for?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "No, quills come off on contact",
+          "label": "Letting excess water out",
           "reply": [
-            "Correct. No sniper porcupines.",
-            "Quills pop off when touched, and tiny barbs make them stick.",
-            "Mine stay on. I'm the safe spiky friend. Mostly."
+            "Yes. No swamp feet in my nursery."
           ]
         },
         {
           "id": "B",
-          "label": "Yes, like darts",
+          "label": "Keeping all the water in",
           "reply": [
-            "Nope. Myth. Movies lied to you.",
-            "Porcupines can't shoot quills. They just detach easily on contact.",
-            "Back into one and you'll learn. Painfully."
+            "The opposite! Extra water goes out."
           ]
         },
         {
           "id": "C",
-          "label": "Only when it's really mad",
+          "label": "Measuring sunlight",
           "reply": [
-            "Mad or not, no shooting.",
-            "Quills detach on contact. Barbs make them hard to pull out.",
-            "Rule one: don't hug a porcupine. Rule two: see rule one."
+            "It lets excess water drain away."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Porcupines can't shoot quills; barbed quills detach on contact.",
+      "factBasis": "排水孔让多余的水流出。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V04",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles grabs your hand, holds it for a second, then lets go and crosses her arms.",
+      "scene": "Miss Hedgehog points at a bright green stem.",
       "lines": [
-        "That was a test. For science. Don't make it a thing."
+        "This cactus has practically no ordinary leaves. Still doing just fine."
       ],
-      "question": "What did a famous study find about holding a partner's hand during stress?",
+      "question": "Which part does most of the photosynthesis in a typical leafless cactus?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It made people sweat more",
+          "label": "The roots",
           "reply": [
-            "Rude to sweaty hands everywhere. No.",
-            "Holding a partner's hand reduced brain responses to threat.",
-            "Hand-holding is basically a chill pill. Free. No prescription."
+            "The green stem handles the light."
           ]
         },
         {
           "id": "B",
-          "label": "It did nothing at all",
+          "label": "The spines",
           "reply": [
-            "It did SOMETHING. Don't be a cactus.",
-            "Holding a partner's hand calmed brain responses to stress.",
-            "Even more than holding a stranger's hand. Basil is very smug about this."
+            "They’re on guard duty. The green stem does it."
           ]
         },
         {
           "id": "C",
-          "label": "It calmed the brain's threat response",
+          "label": "The green stem",
           "reply": [
-            "YES. Science says holding hands helps.",
-            "In the study, holding a partner's hand reduced brain activity linked to threat.",
-            "So when Basil grabs my hand, it's medical. Not cute. Medical."
+            "The stem. Multitasking beautifully."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Coan et al. (2006): spousal hand-holding attenuated neural threat responses.",
+      "factBasis": "典型无叶仙人掌主要靠绿色茎进行光合作用。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V05",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles pokes a cactus on your windowsill and gasps.",
+      "scene": "Miss Hedgehog curls up for a moment, then peeks out.",
       "lines": [
-        "A fellow spiky queen."
+        "I was demonstrating. I’m FINE."
       ],
-      "question": "What are cactus spines, technically?",
+      "question": "How does a hedgehog often protect itself when startled?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Hardened hairs",
+          "label": "Sheds its tail",
           "reply": [
-            "Close in vibe, wrong in biology.",
-            "Cactus spines are modified leaves.",
-            "No big leaves means less water lost in the desert. Smart."
+            "Absolutely keeping that. We curl up."
           ]
         },
         {
           "id": "B",
-          "label": "Tiny bones",
+          "label": "Changes color",
           "reply": [
-            "Bones?? In a plant?? Spooky.",
-            "They're modified leaves.",
-            "Tiny spines lose less water and say 'back off' to hungry animals."
+            "I do blush. But I curl up for protection."
           ]
         },
         {
           "id": "C",
-          "label": "Modified leaves",
+          "label": "Curls into a ball",
           "reply": [
-            "Correct. Leaves that chose violence.",
-            "Spines lose less water than leaves and guard the plant from snackers.",
-            "Honestly? Relatable. Protect yourself, queen."
+            "Correct. Demonstration over."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Cactus spines are modified leaves.",
+      "factBasis": "刺猬受惊时常蜷缩成球。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V06",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles shows you a photo of a tiny hedgehog wearing a sock, then hides her face.",
+      "scene": "Miss Hedgehog examines a loose spine.",
       "lines": [
-        "It's not cute. It's SO cute. Ugh."
+        "Found this on my cushion. I know the culprit."
       ],
-      "question": "What's a baby hedgehog called?",
+      "question": "What are hedgehog spines made of, like your hair?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A hedgie",
+          "label": "Glass",
           "reply": [
-            "Close. Cute. Not official.",
-            "It's a hoglet. Yes, really.",
-            "Hoglets are born with soft spines under their skin, so mom doesn't get poked."
+            "Keratin. Much less breakable."
           ]
         },
         {
           "id": "B",
-          "label": "A hoglet",
+          "label": "Keratin",
           "reply": [
-            "YES. Hoglet. Say it again. Hoglet.",
-            "Their spines are tucked under a fluid-filled skin at birth.",
-            "Then they pop through within hours. Spiky from day one."
+            "Right. Mine just has opinions."
           ]
         },
         {
           "id": "C",
-          "label": "A spikelet",
+          "label": "Calcium carbonate",
           "reply": [
-            "That's a grass part. But I love it.",
-            "Baby hedgehogs are hoglets.",
-            "Their spines are soft and covered at birth. Nature's bubble wrap."
+            "That’s common in shells. Mine are keratin."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Baby hedgehogs are hoglets; spines emerge shortly after birth.",
+      "factBasis": "刺猬的刺与毛发一样主要由角蛋白构成。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V07",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles stares at a deep-sea documentary on your TV in horror.",
+      "scene": "Miss Hedgehog arranges six pots on a tray.",
       "lines": [
-        "That's not romantic. That's a hostage situation."
+        "Four trays like this. I can stop collecting anytime."
       ],
-      "question": "What do males of some anglerfish species do after finding a mate?",
+      "question": "How many pots are there altogether?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Fuse permanently to her body",
+          "label": "24",
           "reply": [
-            "Correct. Permanently attached. Forever. Literally.",
-            "The tiny male bites on and their bodies fuse, sharing her bloodstream.",
-            "And Basil thinks I'M clingy. HA."
+            "Correct. A perfectly reasonable number."
           ]
         },
         {
           "id": "B",
-          "label": "Write her a love song",
+          "label": "18",
           "reply": [
-            "In the deep sea? With what pen?",
-            "The tiny male latches on and fuses to her body permanently.",
-            "Commitment level: absolutely unhinged."
+            "That’s three trays. Four makes twenty-four."
           ]
         },
         {
           "id": "C",
-          "label": "Swim away immediately",
+          "label": "30",
           "reply": [
-            "The opposite. Terrifyingly opposite.",
-            "He bites on and fuses with her, forever.",
-            "Some females carry several males. Nobody talks about this enough."
+            "I haven’t bought tray five. Twenty-four."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "In some anglerfish (e.g., Ceratiidae), males permanently fuse to females (sexual parasitism).",
+      "factBasis": "四盘各六盆，共 24 盆。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V08",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles holds up a rose and looks at you very seriously.",
+      "scene": "Miss Hedgehog checks the label on a little green sprout.",
       "lines": [
-        "Rose question. Do NOT make a pun about my name."
+        "I spotted the first root this morning. I didn’t squeal."
       ],
-      "question": "Botanists say roses don't have true thorns. What do they have?",
+      "question": "What’s it called when a seed starts growing?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Spikes",
+          "label": "Pollination",
           "reply": [
-            "Close. Botanists are pickier.",
-            "Roses technically have prickles, from the outer skin layer.",
-            "Yes. Prickles. Basil laughed for ten minutes."
+            "Pollen comes into that one. This is germination."
           ]
         },
         {
           "id": "B",
-          "label": "Prickles",
+          "label": "Germination",
           "reply": [
-            "Yes. Roses have PRICKLES. I'm in this question.",
-            "Thorns grow from deeper stem tissue. Rose prickles come from the outer skin layer.",
-            "So technically, roses are named after me. Kidding. Unless?"
+            "Yes. Fine, I squealed a little."
           ]
         },
         {
           "id": "C",
-          "label": "Splinters",
+          "label": "Pruning",
           "reply": [
-            "Ow. No.",
-            "Roses technically have prickles, not thorns.",
-            "Prickles grow from the outer layer, so they snap off easily."
+            "Pruning cuts things back. This is germination."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Rose 'thorns' are botanically prickles (epidermal outgrowths).",
+      "factBasis": "种子开始生长的过程叫萌发。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V09",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles bites into a chili pepper, turns red, and fans her mouth furiously.",
+      "scene": "Miss Hedgehog ties a ribbon around a tiny pot.",
       "lines": [
-        "I'm FINE. It's FINE. Birds don't even feel this. Unfair."
+        "My neighbor left a card that says “You’re growing on me.”"
       ],
-      "question": "Why can birds eat spicy chili peppers without feeling the burn?",
+      "question": "What’s the plant joke playing on?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Their bodies don't react to capsaicin, the spicy chemical",
+          "label": "Liking someone more",
           "reply": [
-            "Correct! Spice-proof!",
-            "Birds lack the receptor response that makes chili feel hot to mammals.",
-            "So they eat peppers and spread the seeds. Smart pepper. Evil pepper."
+            "Yes. I may need a minute."
           ]
         },
         {
           "id": "B",
-          "label": "They drink milk afterward",
+          "label": "Getting taller",
           "reply": [
-            "Birds with milk mustaches? No.",
-            "Birds simply don't feel capsaicin's burn the way mammals do.",
-            "They spread chili seeds far away. Nature's delivery service."
+            "He means liking someone more over time."
           ]
         },
         {
           "id": "C",
-          "label": "They swallow without tasting",
+          "label": "Buying a bigger pot",
           "reply": [
-            "Not the reason, though they do gulp.",
-            "Their bodies don't respond to capsaicin, so no burn.",
-            "Peppers might have evolved spice to keep mammals away. Rude. Effective."
+            "He means getting fonder. The pot’s fine."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Birds' TRPV1 receptors are insensitive to capsaicin; birds disperse chili seeds.",
+      "factBasis": "Grow on someone 指逐渐得到某人的喜爱。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V10",
       "friendId": "adventure_friend_pk",
       "type": "Trivia",
-      "scene": "Pickles looks into a mirror, then at you, then back at the mirror, eyes wide.",
+      "scene": "Miss Hedgehog fans out two handmade cards.",
       "lines": [
-        "My pupils are huge right now. It's the lighting. Not the snacks. Not Basil."
+        "My neighbor drew half a heart on each. Ridiculous. Look."
       ],
-      "question": "What can make your pupils get bigger, besides darkness?",
+      "question": "If two equal halves make one heart, how many halves make three?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Eating something sour",
+          "label": "Three",
           "reply": [
-            "Sour makes you squint, not dilate.",
-            "Interest and emotional arousal can make pupils widen.",
-            "Your eyes are snitches. Remember that."
+            "Double it. Six halves."
           ]
         },
         {
           "id": "B",
-          "label": "Blinking really fast",
+          "label": "Nine",
           "reply": [
-            "Just makes you look suspicious.",
-            "Pupils can widen when you see something exciting or attractive.",
-            "Eyes: the worst at keeping secrets."
+            "Two per heart. Six. Stop smiling."
           ]
         },
         {
           "id": "C",
-          "label": "Looking at something or someone you find really interesting",
+          "label": "Six",
           "reply": [
-            "Correct. Interest makes pupils widen.",
-            "Emotional arousal, like attraction or excitement, can dilate pupils.",
-            "Basil says my pupils go huge around him. Lies. Probably. Ugh."
+            "Right. I’ll need four more cards."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Pupil dilation reflects emotional/cognitive arousal, including interest and attraction.",
+      "factBasis": "每颗心两半，三颗心共六半。",
       "coupleReplies": {}
     },
     {
       "id": "PK-V11",
       "friendId": "adventure_friend_pk",
       "type": "Preference",
-      "scene": "Pickles hides her hands in her sleeves when you mention Basil.",
+      "scene": "Miss Hedgehog offers you a tiny cactus.",
       "lines": [
-        "Hypothetical question. NOT about me and Basil."
+        "My neighbor asked before he hugged me. I liked that. A normal amount."
       ],
-      "question": "PDA: hold hands in public, or keep it subtle?",
+      "question": "How do you like someone to ask for a hug?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Hold hands in public",
+          "label": "Say it out loud",
           "reply": [
-            "Hold hands? Bold. Cute. Ugh.",
-            "Basil tried once. I rolled into a ball. Progress."
+            "“Can I?” works beautifully."
           ]
         },
         {
           "id": "B",
-          "label": "Keep it subtle",
+          "label": "Open arms and wait",
           "reply": [
-            "Subtle. Respect. That's me.",
-            "Cool on the outside, screaming on the inside."
+            "Then I get to choose."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both hold hands in public. Disgusting. I love it.",
-          "So you and {partner} are a walking rom-com.",
-          "Sigh. I'm FINE."
+          "Fine, you agree. “Say it out loud.”",
+          "Two people who like a clear yes. Excellent."
         ],
         "A:B": [
-          "Subtle for you. {partner} wants to hold hands.",
-          "Their hand will keep drifting toward yours.",
-          "Hold it for three seconds. Then act casual. Trust me."
+          "“Say it out loud” for {partner}. “Open arms and wait” for you.",
+          "Open arms and a question. Wait for the yes."
         ],
         "B:A": [
-          "You want to hold hands. {partner} likes subtle.",
-          "Try pinky fingers. Barely counts as PDA.",
-          "Basil and I started there. Now it's full palm."
+          "“Open arms and wait” for {partner}. “Say it out loud” for you.",
+          "Open arms and a question. Wait for the yes."
         ],
         "B:B": [
-          "You both keep it subtle. Secret agents of love.",
-          "Just one eyebrow wiggle between you and {partner}. Everyone else misses it.",
-          "Super cute. Super sneaky."
+          "Fine, you agree. “Open arms and wait.”",
+          "You both know how to leave room for an answer."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "PK-V12",
       "friendId": "adventure_friend_pk",
       "type": "Preference",
-      "scene": "Pickles mutters 'pumpkin' under her breath, then looks horrified.",
+      "scene": "Miss Hedgehog hides a smile behind a flowerpot.",
       "lines": [
-        "I didn't say anything."
+        "My neighbor called me “little sprout.” I almost dropped this."
       ],
-      "question": "Pet names: cute nicknames, or just real names?",
+      "question": "How do you feel about pet names?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Cute nicknames",
+          "label": "Love them",
           "reply": [
-            "Nicknames? Sweet pea, honey bun, everything.",
-            "Basil calls me 'Pickle.' I pretend to hate it."
+            "Okay, little sprout. No, that one’s taken."
           ]
         },
         {
           "id": "B",
-          "label": "Just real names",
+          "label": "Prefer my name",
           "reply": [
-            "Real names. Classy.",
-            "Your name is a name. That's romance."
+            "A good name deserves use."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Both nickname people. Prepare for 'sugar plum.'",
-          "Honestly, you and {partner} will invent ten new ones a month.",
-          "The weirder, the cuter. Rules."
+          "Fine, you agree. “Love them.”",
+          "I predict a whole garden of silly names."
         ],
         "A:B": [
-          "Real names for you. {partner} loves nicknames.",
-          "They'll call you 'bean' at some point. Brace.",
-          "Smile through it. It's love. Sticky, sticky love."
+          "You chose “Prefer my name.” {partner} went with “Love them.”",
+          "Ask which name makes each of you smile."
         ],
         "B:A": [
-          "Nicknames for you. {partner} likes real names.",
-          "Start small. 'Babe.' Watch their face.",
-          "If they blush, upgrade to 'honey bun.'"
+          "You chose “Love them.” {partner} went with “Prefer my name.”",
+          "Ask which name makes each of you smile."
         ],
         "B:B": [
-          "Both real names. Straight shooters.",
-          "When {partner} says your name, it lands. Simple.",
-          "Respect. No 'snookums' crisis here."
+          "You and {partner} both picked “Prefer my name.”",
+          "Two perfectly good names it is."
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "PK-V13",
       "friendId": "adventure_friend_pk",
       "type": "Preference",
-      "scene": "Pickles holds her phone, thumb hovering over 'send', for a very long time.",
+      "scene": "Miss Hedgehog reveals a new leaf.",
       "lines": [
-        "This is a theoretical fight. I'm FINE."
+        "I’ve had a rotten day. This helped a bit."
       ],
-      "question": "After a fight, who should text first?",
+      "question": "What cheers you up fastest?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Whoever was wrong",
+          "label": "A small surprise",
           "reply": [
-            "Whoever was wrong. Fair. Rare.",
-            "But who admits it? Not me."
+            "I know a very small plant."
           ]
         },
         {
           "id": "B",
-          "label": "Whoever's less stubborn",
+          "label": "Someone making me laugh",
           "reply": [
-            "Less stubborn. Smart. Mature.",
-            "Being stubborn is my cardio though."
+            "I have an excellent snail impression."
           ]
         },
         {
           "id": "C",
-          "label": "Whoever gets hungry first",
+          "label": "Time alone",
           "reply": [
-            "Hungry first. Honestly genius.",
-            "Hunger ends wars. Snacks are diplomacy."
+            "Good. I’ll guard the door."
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Whoever was wrong. You both agree.",
-          "Now you and {partner} just have to agree on who was wrong.",
-          "Good luck. Get snacks."
+          "You and {partner} both picked “A small surprise.”",
+          "Two surprises. No peeking."
         ],
         "A:B": [
-          "You say less stubborn. {partner} says whoever's wrong.",
-          "So you're saying THEY'RE stubborn. Bold.",
-          "Text first. Prove you're the chill one."
+          "“A small surprise” for {partner}. “Someone making me laugh” for you.",
+          "A surprise snail impression? I’m available."
         ],
         "A:C": [
-          "Hunger rule for you. {partner} wants whoever was wrong.",
-          "They want an apology. You want snacks.",
-          "Apologize WITH snacks. Unstoppable."
+          "“A small surprise” for {partner}. “Time alone” for you.",
+          "Leave the surprise by the door."
         ],
         "B:A": [
-          "You say whoever's wrong. {partner} says whoever's less stubborn.",
-          "Plot twist: that might be the same person.",
-          "Text first and call it 'being the bigger hedgehog.'"
+          "“Someone making me laugh” for {partner}. “A small surprise” for you.",
+          "A surprise snail impression? I’m available."
         ],
         "B:B": [
-          "Less stubborn first. You both agree.",
-          "So you and {partner} just have to admit who's stubborn.",
-          "Ha. Ha. Ha. Good luck."
+          "Fine, you agree. “Someone making me laugh.”",
+          "I’ll book a comedy night for two."
         ],
         "B:C": [
-          "Hunger rule for you. {partner} picks less stubborn.",
-          "Snack-powered peace vs principle. Classic.",
-          "Bring fries to the negotiation. Win-win."
+          "“Someone making me laugh” for {partner}. “Time alone” for you.",
+          "Save the joke for when company sounds good."
         ],
         "C:A": [
-          "You say whoever's wrong. {partner} says whoever's hungry.",
-          "They just want snacks. Let them win this one.",
-          "Text 'want pizza?' Done. Fight over."
+          "“Time alone” for {partner}. “A small surprise” for you.",
+          "Leave the surprise by the door."
         ],
         "C:B": [
-          "Less stubborn for you. {partner} picks hunger.",
-          "Stubborn people still get hungry. That's just science.",
-          "Wait an hour. They'll text 'want food?' That's their sorry."
+          "“Time alone” for {partner}. “Someone making me laugh” for you.",
+          "Save the joke for when company sounds good."
         ],
         "C:C": [
-          "Hunger rule for both of you. Brilliant.",
-          "I can picture it: you and {partner} will make up over pizza every time.",
-          "Best fight resolution system. I'm stealing it."
+          "Fine, you agree. “Time alone.”",
+          "Two quiet corners coming up."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "PK-V14",
       "friendId": "adventure_friend_pk",
       "type": "Preference",
-      "scene": "Pickles stares at her phone screen. Three dots appear. Disappear. Appear.",
+      "scene": "Miss Hedgehog puts two pots a little farther apart.",
       "lines": [
-        "WHY does Basil type so slow. Unrelated. Totally unrelated."
+        "They need room to grow. They still get the same sun."
       ],
-      "question": "Texting: instant replies, or reply whenever?",
+      "question": "What’s your ideal evening together?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Instant replies",
+          "label": "Do the same thing",
           "reply": [
-            "Instant. A hero.",
-            "Read receipts on, nerves of steel."
+            "I’ll show you how to repot these."
           ]
         },
         {
           "id": "B",
-          "label": "Reply whenever",
+          "label": "Do our own things nearby",
           "reply": [
-            "Whenever. A free spirit.",
-            "I wish I was this chill."
+            "That’s my kind of quiet."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Instant replies from both of you. A speedrun couple.",
-          "Pretty sure you and {partner} text faster than you talk.",
-          "Your phones must be tired."
+          "Fine, you agree. “Do the same thing.”",
+          "One project, two pairs of hands."
         ],
         "A:B": [
-          "You reply whenever. {partner} replies instantly.",
-          "They're refreshing the chat. Be kind.",
-          "Send a quick 'busy, love you.' Instant peace."
+          "“Do the same thing” for {partner}. “Do our own things nearby” for you.",
+          "Start together and keep a little space for later."
         ],
         "B:A": [
-          "You reply instantly. {partner} replies whenever.",
-          "You'll stare at the screen. Don't spiral.",
-          "Put the phone down. They'll text. Probably with a meme."
+          "“Do our own things nearby” for {partner}. “Do the same thing” for you.",
+          "Start together and keep a little space for later."
         ],
         "B:B": [
-          "Both reply whenever. Calm, collected icons.",
-          "Lowkey, you and {partner} trust the silence. Amazing.",
-          "I could never. Teach me."
+          "Fine, you agree. “Do our own things nearby.”",
+          "Two hobbies on one couch. Cozy."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "PK-V15",
       "friendId": "adventure_friend_pk",
       "type": "Preference",
-      "scene": "Pickles hugs a pillow, then rolls up around it.",
+      "scene": "Miss Hedgehog shuffles toward the sunny end of the room.",
       "lines": [
-        "Cuddle question. This is NOT personal research."
+        "The neighbor offered his hand. I checked for dirt on mine. Twice."
       ],
-      "question": "Cuddling: big spoon or little spoon?",
+      "question": "How do you show affection in public?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Big spoon",
+          "label": "Hold hands",
           "reply": [
-            "Big spoon. Protector energy.",
-            "Careful. Some of us are spiky."
+            "Even with a little soil?"
           ]
         },
         {
           "id": "B",
-          "label": "Little spoon",
+          "label": "Trade little looks",
           "reply": [
-            "Little spoon. Cozy legend.",
-            "Being held is a whole vibe."
+            "Those count. A lot."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Both big spoons. Uh oh.",
-          "You and {partner} will fight for the back position forever.",
-          "Take turns. Or invent a spork."
+          "Fine, you agree. “Hold hands.”",
+          "I hope you’ve got a free hand each."
         ],
         "A:B": [
-          "Little spoon for you. {partner} wants to be big spoon.",
-          "Perfect fit. You get held, they get to feel heroic.",
-          "Ugh. Too cute. I'm leaving. I'm not leaving. Tell me more."
+          "“Hold hands” for {partner}. “Trade little looks” for you.",
+          "A look can ask if a hand is welcome."
         ],
         "B:A": [
-          "Big spoon for you. {partner} wants to be little spoon.",
-          "Perfect fit. Like two puzzle pieces, but cuddlier.",
-          "Basil and I are the same combo. Except my spikes. He wears a hoodie."
+          "“Trade little looks” for {partner}. “Hold hands” for you.",
+          "A look can ask if a hand is welcome."
         ],
         "B:B": [
-          "Both little spoons. Chaos.",
-          "Nobody's holding anybody. You and {partner} are just two spoons, sad.",
-          "Flip a coin. Winner gets held."
+          "You and {partner} both picked “Trade little looks.”",
+          "You two have a whole secret language."
         ]
       }
     },
@@ -769,27 +673,25 @@
       "id": "PK-V16",
       "friendId": "adventure_friend_pk",
       "type": "Guess",
-      "scene": "Pickles' cheeks go pink when you compliment her quills.",
+      "scene": "Miss Hedgehog guards a tray of baby succulents.",
       "lines": [
-        "Stop. I'm not blushing."
+        "I’m giving one away. I’ve prepared a care sheet. It’s short. Mostly."
       ],
-      "question": "When your partner gets embarrassed, what happens?",
-      "selfQuestion": "When you get embarrassed, what happens?",
+      "question": "What would your partner do with a new plant?",
+      "selfQuestion": "What would you do with a new plant?",
       "choices": [
         {
           "id": "A",
-          "label": "Turns red instantly",
+          "label": "Give it a name",
           "reply": [
-            "Red instantly. Tomato mode.",
-            "Can't hide it. It's beautiful."
+            "Ask it nicely."
           ]
         },
         {
           "id": "B",
-          "label": "Gets extra sassy",
+          "label": "Look up its care",
           "reply": [
-            "Extra sassy. Defense mechanism.",
-            "Sass is armor. I would know."
+            "I approve of research."
           ]
         }
       ],
@@ -799,24 +701,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You go red, and {partner} knew. Tomato twins.",
-          "They've seen your face switch colors. They live for it.",
-          "Accept it. It's adorable."
+          "“Give it a name” was exactly what {partner} guessed!",
+          "The plant expects a proper introduction."
         ],
         "A:B": [
-          "Extra sassy. {partner} thought you'd just blush.",
-          "Oops. They'll get the attitude now.",
-          "Tell them it means you're flustered. Save yourself."
+          "You chose “Look up its care.” {partner} guessed “Give it a name.”",
+          "A name at the top of a care sheet. Sorted."
         ],
         "B:A": [
-          "You go red. {partner} expected sass.",
-          "They're waiting for attitude. Your cheeks already confessed.",
-          "Now they know the blush. They'll be chasing it forever. Sorry."
+          "You chose “Give it a name.” {partner} guessed “Look up its care.”",
+          "A name at the top of a care sheet. Sorted."
         ],
         "B:B": [
-          "Extra sass, and {partner} knew.",
-          "They know the attitude means you're flustered.",
-          "Sass equals blushing, but louder. They speak fluent you."
+          "{partner} got “Look up its care” right. I’m impressed.",
+          "Good. I packed the care sheet just in case."
         ]
       }
     },
@@ -824,35 +722,32 @@
       "id": "PK-V17",
       "friendId": "adventure_friend_pk",
       "type": "Guess",
-      "scene": "Pickles snips a thread with scissors, then yelps. She examines a tiny scratch.",
+      "scene": "Miss Hedgehog touches a leaf to her cheek.",
       "lines": [
-        "I'm FINE. It's barely a scratch. Totally FINE."
+        "I’m not blushing. This room is basically a greenhouse."
       ],
-      "question": "Your partner gets a tiny paper cut. How do they react?",
-      "selfQuestion": "You get a tiny paper cut. How do you react?",
+      "question": "What would your partner do when flustered?",
+      "selfQuestion": "What would you do when flustered?",
       "choices": [
         {
           "id": "A",
-          "label": "Shrugs it off",
+          "label": "Go quiet",
           "reply": [
-            "Shrugs it off. A legend.",
-            "Tiny cut, zero drama."
+            "Words do tend to vanish."
           ]
         },
         {
           "id": "B",
-          "label": "Full drama, needs a bandage",
+          "label": "Start talking faster",
           "reply": [
-            "Full drama. Respect the performance.",
-            "Paper cuts DO hurt. I said what I said."
+            "I do that too. Sometimes. A lot."
           ]
         },
         {
           "id": "C",
-          "label": "Requests a kiss to make it better",
+          "label": "Laugh it off",
           "reply": [
-            "Kiss it better? Stop. That's adorable.",
-            "Cuts heal faster with love. Fact. Probably."
+            "Perfectly sensible. Ha."
           ]
         }
       ],
@@ -862,49 +757,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You shrug it off, and {partner} knew.",
-          "Low drama, high tolerance.",
-          "Still, let them fuss. It's their love language."
+          "{partner} got “Go quiet” right. I’m impressed.",
+          "I’ll give the words a second."
         ],
         "A:B": [
-          "Full drama for you. {partner} thought you'd shrug.",
-          "They expected a shrug. You gave them a three-act tragedy.",
-          "Demand the cartoon bandage. You've earned it."
+          "{partner} guessed “Go quiet.” You picked “Start talking faster.”",
+          "Different speeds. Give the quiet one a turn."
         ],
         "A:C": [
-          "Kiss it better for you. {partner} thought you'd shrug.",
-          "They didn't know you're a softie.",
-          "Hold up the finger and pout. They'll get it."
+          "{partner} guessed “Go quiet.” You picked “Laugh it off.”",
+          "A laugh can fill a shy pause."
         ],
         "B:A": [
-          "You shrug it off. {partner} expected full drama.",
-          "You surprised them with how chill you are.",
-          "Fake one dramatic gasp. For fun."
+          "{partner} guessed “Start talking faster.” You picked “Go quiet.”",
+          "Different speeds. Give the quiet one a turn."
         ],
         "B:B": [
-          "Full drama, and {partner} knew.",
-          "They already have the bandages ready. The cartoon ones.",
-          "Oscar-worthy performance. Over a paper cut. I'd clap."
+          "{partner} got “Start talking faster” right. I’m impressed.",
+          "Breathe. I say that to myself mostly."
         ],
         "B:C": [
-          "Kiss it better for you. {partner} expected drama.",
-          "Different kind of drama. Romantic drama.",
-          "Tell them. Watch them pucker up instantly."
+          "{partner} guessed “Start talking faster.” You picked “Laugh it off.”",
+          "All those words might tumble into a giggle."
         ],
         "C:A": [
-          "You shrug it off. {partner} expected a kiss request.",
-          "They were puckered up and everything. You just said 'it's fine.'",
-          "Accept the kiss anyway. Free kiss. Never refuse a free kiss."
+          "{partner} guessed “Laugh it off.” You picked “Go quiet.”",
+          "A laugh can fill a shy pause."
         ],
         "C:B": [
-          "Full drama for you. {partner} expected a kiss request.",
-          "Close. You want the drama AND the kiss.",
-          "Collapse on the couch. Hold out the finger. Wait."
+          "{partner} guessed “Laugh it off.” You picked “Start talking faster.”",
+          "All those words might tumble into a giggle."
         ],
         "C:C": [
-          "Kiss it better, and {partner} knew.",
-          "They're already puckering up.",
-          "Gross. Cute. Okay, mostly cute. I'm blushing for you."
+          "“Laugh it off” was exactly what {partner} guessed!",
+          "That laugh gave you away."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "PK-V18",
       "friendId": "adventure_friend_pk",
       "type": "Guess",
-      "scene": "Pickles pokes you with one quill, playfully, then pretends she didn't.",
+      "scene": "Miss Hedgehog pokes a tiny flag into a pot.",
       "lines": [
-        "That wasn't me."
+        "It says “rough day.” Saves explaining."
       ],
-      "question": "How does your partner react when you tease them?",
-      "selfQuestion": "How do you react when your partner teases you?",
+      "question": "After a rough day, what would your partner want from a partner?",
+      "selfQuestion": "After a rough day, what would you want from a partner?",
       "choices": [
         {
           "id": "A",
-          "label": "Teases back harder",
+          "label": "Ask what happened",
           "reply": [
-            "Teases back harder? Love is war.",
-            "Nobody wins. Everybody giggles. Basil still owes me a rematch."
+            "I might tell you."
           ]
         },
         {
           "id": "B",
-          "label": "Pretends to be mad, secretly loves it",
+          "label": "Sit close without asking",
           "reply": [
-            "Fake mad, secretly loving it? Classic.",
-            "Arms crossed. Smile absolutely visible. Fooling no one."
+            "I saved a cushion."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You tease back harder, and {partner} knew exactly what they were starting.",
-          "They poke you on purpose. They WANT the war.",
-          "Keep score on the fridge. Loser buys snacks."
+          "{partner} got “Ask what happened” right. I’m impressed.",
+          "One gentle question, coming up."
         ],
         "A:B": [
-          "You pretend to be mad. {partner} braced for a counterattack.",
-          "They're ready for war, and you just... pout adorably?",
-          "Let one tiny grin slip. Watch them realize they won."
+          "{partner} guessed “Ask what happened.” You picked “Sit close without asking.”",
+          "A little company can come before the question."
         ],
         "B:A": [
-          "You tease back harder. {partner} expected a cute fake pout.",
-          "Plot twist. They poked the wrong hedgehog.",
-          "Go easy on them. Or don't. I'm not your mom."
+          "{partner} guessed “Sit close without asking.” You picked “Ask what happened.”",
+          "A little company can come before the question."
         ],
         "B:B": [
-          "You fake-pout, and {partner} saw right through it.",
-          "They can see the smile fighting its way out behind your crossed arms.",
-          "The mad act was never convincing. Not once. Sorry."
+          "“Sit close without asking” was exactly what {partner} guessed!",
+          "There’s a cushion here if you want it."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "PK-V19",
       "friendId": "adventure_friend_pk",
       "type": "Guess",
-      "scene": "Pickles rolls into a ball when you get close, then peeks out.",
+      "scene": "Miss Hedgehog pulls a paper heart from under a pot.",
       "lines": [
-        "Sorry. Reflex. My walls are, um, physical."
+        "I found this after complaining about romance for eleven minutes."
       ],
-      "question": "What gets through your partner's walls fastest?",
-      "selfQuestion": "What gets through your walls fastest?",
+      "question": "How would your partner react to a cheesy note?",
+      "selfQuestion": "How would you react to a cheesy note?",
       "choices": [
         {
           "id": "A",
-          "label": "A silly joke",
+          "label": "Keep it forever",
           "reply": [
-            "A silly joke. Laugh first, open up later.",
-            "Humor is the key. I know."
+            "I keep mine for evidence."
           ]
         },
         {
           "id": "B",
-          "label": "A long hug",
+          "label": "Tease me affectionately",
           "reply": [
-            "A long hug. Even spiky ones need it.",
-            "Hold on. Ouch. Worth it."
+            "Someone has to keep standards up."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Silly jokes work on you, and {partner} knew.",
-          "They know your walls are made of giggles and bad puns.",
-          "One knock-knock joke and the drawbridge just drops. Embarrassing. Cute."
+          "“Keep it forever” was exactly what {partner} guessed!",
+          "I have a very private drawer for that."
         ],
         "A:B": [
-          "Hugs get through your walls. {partner} guessed jokes.",
-          "They're doing stand-up when you need arms.",
-          "Tell them: less comedy, more cuddles."
+          "{partner} guessed “Keep it forever.” You picked “Tease me affectionately.”",
+          "You can roll your eyes while carefully saving a note."
         ],
         "B:A": [
-          "Jokes get through your walls. {partner} guessed hugs.",
-          "They're hugging when they should be joking.",
-          "Hug AND joke. Double defense breach."
+          "{partner} guessed “Tease me affectionately.” You picked “Keep it forever.”",
+          "You can roll your eyes while carefully saving a note."
         ],
         "B:B": [
-          "Long hugs work on you, and {partner} knew.",
-          "They know you melt in hug number two.",
-          "Spiky outside, marshmallow inside."
+          "{partner} got “Tease me affectionately” right. I’m impressed.",
+          "I can practically see the eye roll."
         ]
       }
     },
@@ -1022,35 +896,32 @@
       "id": "PK-V20",
       "friendId": "adventure_friend_pk",
       "type": "Guess",
-      "scene": "Pickles stomps in grumpy, then instantly softens when she sees your snacks.",
+      "scene": "Miss Hedgehog checks a bent plant marker.",
       "lines": [
-        "Grumpy question. I'm not grumpy. I'm FINE."
+        "A little mishap. Everyone’s fine. I checked."
       ],
-      "question": "When your partner is grumpy, what fixes it?",
-      "selfQuestion": "When you're grumpy, what fixes it?",
+      "question": "What would your partner do after knocking over a pot?",
+      "selfQuestion": "What would you do after knocking over a pot?",
       "choices": [
         {
           "id": "A",
-          "label": "Food",
+          "label": "Grab a broom",
           "reply": [
-            "Food. Hangry is a real condition. I've had it since birth.",
-            "Feed first, feelings later."
+            "There’s soil under the couch too."
           ]
         },
         {
           "id": "B",
-          "label": "Ten minutes alone",
+          "label": "Check the plant",
           "reply": [
-            "Ten minutes alone. A reset button.",
-            "Do not disturb. Do not even breathe loudly."
+            "I’ve counted every leaf."
           ]
         },
         {
           "id": "C",
-          "label": "Being annoyingly cute at them",
+          "label": "Apologize to the plant",
           "reply": [
-            "Annoyingly cute? High risk, high reward.",
-            "Could fix everything. Could start a war."
+            "It accepts."
           ]
         }
       ],
@@ -1060,49 +931,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Food fixes you, and {partner} knew.",
-          "There's probably an emergency granola bar in their bag right now. For you.",
-          "That's not a snack. That's a love letter."
+          "{partner} got “Grab a broom” right. I’m impressed.",
+          "Broom’s behind the door."
         ],
         "A:B": [
-          "Alone time fixes you. {partner} guessed food.",
-          "They keep feeding you when you need quiet.",
-          "Take the snack. Then leave."
+          "You chose “Check the plant.” {partner} guessed “Grab a broom.”",
+          "One checks leaves, one sweeps. Good team."
         ],
         "A:C": [
-          "Annoying cuteness fixes you. {partner} guessed food.",
-          "They're bringing snacks. You secretly want them to be obnoxiously adorable at you.",
-          "Next grumpy day, just say: 'Do the cute thing.' Watch them deliver."
+          "{partner} guessed “Grab a broom.” You picked “Apologize to the plant.”",
+          "A sincere apology and a broom. Lovely."
         ],
         "B:A": [
-          "Food fixes you. {partner} guessed alone time.",
-          "They leave you alone when you need a sandwich.",
-          "Tell them: snacks first, space second."
+          "You chose “Grab a broom.” {partner} guessed “Check the plant.”",
+          "One checks leaves, one sweeps. Good team."
         ],
         "B:B": [
-          "Ten minutes alone, and {partner} knew.",
-          "They know to back away slowly when your eyebrows do the thing.",
-          "Healthy. It's not rejection, it's maintenance."
+          "{partner} got “Check the plant” right. I’m impressed.",
+          "Leaf inspection first. Correct priorities."
         ],
         "B:C": [
-          "Annoying cuteness fixes you. {partner} guessed alone time.",
-          "They keep leaving when they should stay.",
-          "Grab them. Say 'be cute at me.'"
+          "{partner} guessed “Check the plant.” You picked “Apologize to the plant.”",
+          "A health check with a few kind words."
         ],
         "C:A": [
-          "Food fixes you. {partner} guessed cuteness.",
-          "They're being adorable at a hungry person. Dangerous.",
-          "Rule of the house: feed first, cute second. Write it on the fridge."
+          "{partner} guessed “Apologize to the plant.” You picked “Grab a broom.”",
+          "A sincere apology and a broom. Lovely."
         ],
         "C:B": [
-          "Alone time fixes you. {partner} guessed cuteness.",
-          "They're being cute too close. Too soon.",
-          "Ten minutes, THEN the cuteness."
+          "{partner} guessed “Apologize to the plant.” You picked “Check the plant.”",
+          "A health check with a few kind words."
         ],
         "C:C": [
-          "Annoyingly cute works on you, and {partner} knew.",
-          "One silly face from them and your grump just collapses.",
-          "You're a total softie. I'm the same. Don't tell anyone."
+          "“Apologize to the plant” was exactly what {partner} guessed!",
+          "The plant forgives you."
         ]
       }
     }

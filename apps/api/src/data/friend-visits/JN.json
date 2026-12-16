@@ -1,487 +1,425 @@
 {
   "code": "JN",
-  "name": "Juniper",
+  "name": "Miss Fox",
   "friendId": "adventure_friend_jn",
   "waitingLines": [
-    "I’m fine. Just chilling on your couch till {partner} shows up. Don’t mind me.",
-    "Not leaving till I’ve said hi to {partner}. Also your snacks are good. Mostly that."
+    "I’ll wait for {partner}. Your mirror has excellent lighting, by the way.",
+    "I ordered enough fries for {partner}. Well, I did. I’ll get another portion."
   ],
   "questions": [
     {
       "id": "JN-V01",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper strolls in wearing sunglasses indoors, holding a family-size bag of chips.",
+      "scene": "Miss Fox runs a paw over a swatch.",
       "lines": [
-        "I'm fine. Totally fine. Anyway, I brought trivia. And these chips are mine."
+        "I’m choosing fabric for my first solo window display."
       ],
-      "question": "When a red fox pounces on prey under snow, what helps it aim?",
+      "question": "Which fiber comes from a plant?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Smelling the snow's vibes",
+          "label": "Wool",
           "reply": [
-            "Vibes are real, but no.",
-            "Scientists think foxes use Earth's magnetic field to aim their pounce.",
-            "They land better facing northeast. Nature's cheat code."
+            "That’s from an animal. Cotton grows on a plant."
           ]
         },
         {
           "id": "B",
-          "label": "Closing their eyes and hoping",
+          "label": "Silk",
           "reply": [
-            "That's literally how I date. Didn't work either.",
-            "Foxes likely use Earth's magnetic field to aim pounces.",
-            "Northeast-facing jumps hit way more often. Wild, right?"
+            "Silkworms make that. Cotton’s the plant fiber."
           ]
         },
         {
           "id": "C",
-          "label": "Earth's magnetic field",
+          "label": "Cotton",
           "reply": [
-            "Okay, you're smart. Annoyingly smart.",
-            "Red foxes pounce more accurately facing roughly northeast, likely using Earth's magnetism.",
-            "Built-in GPS. Wish it worked for my love life."
+            "Exactly. Crisp, clean, ready for my close-up."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Red foxes' pounces are more successful when aligned roughly NE; magnetoreception hypothesized.",
+      "factBasis": "棉是植物纤维。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V02",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper chops an onion on your counter. Her eyes are watering. She glares at the onion.",
+      "scene": "Miss Fox unwinds a glossy thread.",
       "lines": [
-        "This is onion. Not feelings. Onion."
+        "My ex once called this “fancy string.” I have since recovered."
       ],
-      "question": "Why does cutting onions make you cry?",
+      "question": "Where does natural silk thread traditionally come from?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Onions are just sad vegetables",
+          "label": "Cotton bolls",
           "reply": [
-            "Relatable. Not science.",
-            "Cutting them releases a sulfur gas that irritates your eyes.",
-            "Tip: chill the onion first. Fewer tears. Unlike breakups."
+            "Those give us cotton. Silk comes from cocoons."
           ]
         },
         {
           "id": "B",
-          "label": "Onions release a gas that irritates your eyes",
+          "label": "Silkworm cocoons",
           "reply": [
-            "Correct. It's chemical warfare, not heartbreak.",
-            "Cutting releases a sulfur compound that turns into an eye-stinging gas.",
-            "So these tears are scientifically NOT about him. Thank you."
+            "Good. You can stay for the fitting."
           ]
         },
         {
           "id": "C",
-          "label": "You're allergic to all vegetables",
+          "label": "Sheep fleece",
           "reply": [
-            "Then I'd only eat chips. Wait. Hm.",
-            "Onions release an eye-irritating sulfur gas when cut.",
-            "A cold onion or a sharp knife helps. Emotional tips not included."
+            "That’s wool. Silk comes from silkworm cocoons."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Cutting onions releases syn-propanethial-S-oxide, a lachrymatory factor.",
+      "factBasis": "蚕丝取自蚕茧。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V03",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper peels a banana with suspicious focus.",
+      "scene": "Miss Fox lays two colors side by side.",
       "lines": [
-        "Eating fruit. Healthy coping. My therapist would be so proud."
+        "I want the orange in my window to stand out."
       ],
-      "question": "Which of these is technically a berry?",
+      "question": "What sits opposite orange on a traditional red-yellow-blue color wheel?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Strawberry",
+          "label": "Yellow",
           "reply": [
-            "Plot twist: strawberries aren't true berries.",
-            "Bananas are, botanically. Strawberries are a whole other thing.",
-            "Their seeds are on the outside. Trust issues, much?"
+            "Too close. Blue sits opposite orange."
           ]
         },
         {
           "id": "B",
-          "label": "Banana",
+          "label": "Blue",
           "reply": [
-            "Correct. Bananas are berries. Feel betrayed yet?",
-            "Botanically, bananas fit the berry definition. Strawberries don't.",
-            "Things aren't always what they're called. Like 'talking stage.'"
+            "Orange and blue. A little drama I actually asked for."
           ]
         },
         {
           "id": "C",
-          "label": "Raspberry",
+          "label": "Red",
           "reply": [
-            "Nope, betrayed by the name.",
-            "It's the banana. Botanically, bananas count as berries.",
-            "Raspberries are something else entirely. Labels lie."
+            "Practically next door. I want blue."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Botanically, bananas are berries; strawberries and raspberries are not.",
+      "factBasis": "传统红黄蓝色环中，橙色的互补色为蓝色。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V04",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper breaks a chocolate bar in half, eats both halves.",
+      "scene": "Miss Fox pins a scrap of fabric in place.",
       "lines": [
-        "Chocolate question. Very relevant to my current lifestyle."
+        "The edge keeps fraying. A tragedy in three threads."
       ],
-      "question": "Where do cacao pods, the source of chocolate, grow?",
+      "question": "What do you call a folded and sewn fabric edge?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Directly on the trunk of the cacao tree",
+          "label": "A hem",
           "reply": [
-            "Correct. Pods sprout straight off the trunk.",
-            "Each pod holds seeds that become chocolate after fermenting and roasting.",
-            "A tree that grows dessert on its body. Goals."
+            "Precisely. Crisis contained."
           ]
         },
         {
           "id": "B",
-          "label": "Underground, like potatoes",
+          "label": "A pleat",
           "reply": [
-            "Underground chocolate would be a dream. No.",
-            "Cacao pods grow right off the trunk and big branches of the tree.",
-            "Imagine a tree just... sprouting chocolate pods from its body. Iconic."
+            "A pleat adds a fold. A hem finishes the edge."
           ]
         },
         {
           "id": "C",
-          "label": "On tiny bushes in the desert",
+          "label": "A pocket",
           "reply": [
-            "Too dry. Cacao loves the tropics.",
-            "The pods grow right on the trunk and thick branches.",
-            "The beans inside become chocolate. Long process. Worth it."
+            "I’d love another pocket. This needs a hem."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Cacao is cauliflorous; pods grow directly from trunk and main branches.",
+      "factBasis": "Hem 指把布边折回并固定形成的边。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V05",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper rips open a bag of peanuts with dramatic force.",
+      "scene": "Miss Fox fans her tail with a magazine.",
       "lines": [
-        "Snack question. Underground edition. My two favorite things."
+        "The photographer asked me to move my brush. I wasn’t holding one."
       ],
-      "question": "Where do peanuts grow?",
+      "question": "What can a fox’s brush mean?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "On tall trees",
+          "label": "Its nose",
           "reply": [
-            "Nope. No peanut trees.",
-            "Peanuts grow underground. The flower stalk pushes into the soil.",
-            "Basically a plant that buries its own snacks. Relatable."
+            "That’s the close-up. The brush is the tail."
           ]
         },
         {
           "id": "B",
-          "label": "Inside little pods on vines",
+          "label": "Its ears",
           "reply": [
-            "Close-ish. They are pods.",
-            "But they grow underground. The flower stalk dives into the dirt.",
-            "Peanuts are actually legumes. Like beans in disguise."
+            "Those heard him. He meant my tail."
           ]
         },
         {
           "id": "C",
-          "label": "Underground",
+          "label": "Its tail",
           "reply": [
-            "Correct. Underground snacks. My people.",
-            "The plant flowers above ground, then pushes its pods into the soil.",
-            "Peanuts are legumes, not nuts. Identity crisis. Same."
+            "Obviously. Best part of the portrait."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Peanuts develop underground after the flower stalk (peg) pushes into soil; they are legumes.",
+      "factBasis": "Brush 也可指狐狸蓬松的尾巴。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V06",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper changes her phone wallpaper to a snowy mountain, then back again.",
+      "scene": "Miss Fox shows you a photo of three tiny foxes.",
       "lines": [
-        "I'm fine. New season, new me. Speaking of glow-ups."
+        "Yes, the one with jam on her face is me."
       ],
-      "question": "What does an Arctic fox's coat do through the year?",
+      "question": "What’s a young fox called?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Stays white all year",
+          "label": "A foal",
           "reply": [
-            "Basic. The Arctic fox would never.",
-            "It changes color: snowy white in winter, brownish in summer.",
-            "A full seasonal rebrand. Iconic."
+            "That’s a young horse. I was a cub."
           ]
         },
         {
           "id": "B",
-          "label": "Turns pink in summer",
+          "label": "A calf",
           "reply": [
-            "Okay, I'd watch that reality show.",
-            "It switches from white in winter to brown-gray in summer.",
-            "Camouflage, not Barbiecore. Sadly."
+            "Other nursery. Foxes have cubs."
           ]
         },
         {
           "id": "C",
-          "label": "Changes color with the seasons",
+          "label": "A cub",
           "reply": [
-            "Correct. The ultimate seasonal glow-up.",
-            "White in winter for snow, brownish-gray in summer to blend in.",
-            "She switches her look and nobody asks questions. Goals."
+            "Cub is acceptable. Jam thief is private."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Arctic foxes molt from white winter coats to brown/gray summer coats.",
+      "factBasis": "Cub 是幼狐的一种英文称呼。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V07",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper holds up a tomato like she's in a courtroom.",
+      "scene": "Miss Fox checks her reflection in a spoon.",
       "lines": [
-        "Is it a fruit? Is it a vegetable? Is anything what it seems? Anyway."
+        "I ordered dessert for one. Somehow there are two spoons."
       ],
-      "question": "In 1893, the U.S. Supreme Court ruled that tomatoes were legally what?",
+      "question": "Which side of a spoon curves outward like a convex mirror?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A fruit",
+          "label": "The bowl’s inside",
           "reply": [
-            "Botanically, yes. Legally? Plot twist.",
-            "The court ruled tomatoes a vegetable, for tax reasons.",
-            "Science said fruit. The law said vegetable. Complicated relationship."
+            "That curves inward. The back curves out."
           ]
         },
         {
           "id": "B",
-          "label": "A vegetable",
+          "label": "The back",
           "reply": [
-            "Correct. Legally a vegetable.",
-            "Botanically it's a fruit, but the court went with how people cook it.",
-            "Labels are complicated. I'm 'single' but also 'it's complicated.'"
+            "Yes. The one giving me the world’s smallest nose."
           ]
         },
         {
           "id": "C",
-          "label": "A berry",
+          "label": "The rim",
           "reply": [
-            "Botanically it IS a berry. The law didn't care.",
-            "The court called it a vegetable, mostly about import taxes.",
-            "Two identities. Relatable tomato."
+            "Try the back. That’s the outward curve."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Nix v. Hedden (1893) classified tomatoes as vegetables for tariff purposes.",
+      "factBasis": "勺背向外凸，勺内向里凹。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V08",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper drizzles honey on toast and doesn't make eye contact.",
+      "scene": "Miss Fox tucks a receipt into her bag.",
       "lines": [
-        "I'm fine. This one's about something that lasts. Unlike some people."
+        "The scarf was $40. I got 25% off. Please admire my restraint."
       ],
-      "question": "What's special about honey?",
+      "question": "How much did I pay before tax?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It can basically never spoil",
+          "label": "$30",
           "reply": [
-            "Yep. Honey is forever. Unlike some boyfriends.",
-            "Edible honey has been found in ancient Egyptian tombs.",
-            "Low water, high sugar, no germs. Main character food."
+            "Ten dollars left for pie. Elegant."
           ]
         },
         {
           "id": "B",
-          "label": "It's made from bee tears",
+          "label": "$10",
           "reply": [
-            "Bees cry? Okay, now I'm sad.",
-            "No, it's nectar. And properly stored, honey basically never spoils.",
-            "Archaeologists found edible honey in ancient tombs."
+            "That’s what I saved. I paid thirty."
           ]
         },
         {
           "id": "C",
-          "label": "It glows in the dark",
+          "label": "$35",
           "reply": [
-            "That would be iconic for midnight toast.",
-            "Real fact: stored right, honey basically never spoils.",
-            "Edible honey turned up in ancient Egyptian tombs."
+            "Take off a quarter, ten dollars. I paid thirty."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Properly stored honey is extremely resistant to spoiling; edible honey reported in ancient Egyptian tombs.",
+      "factBasis": "40 美元减去四分之一为 30 美元。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V09",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper puts a hand on her chest, then quickly pretends she's adjusting her scarf.",
+      "scene": "Miss Fox waves two theater tickets.",
       "lines": [
-        "Heart question. Medical. Not personal. Completely unrelated to anything."
+        "I’m going alone. The second ticket is for my handbag. Kidding."
       ],
-      "question": "Can intense emotional stress actually affect your heart?",
+      "question": "What do you call a daytime performance?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "No, that's just a metaphor",
+          "label": "An encore",
           "reply": [
-            "Turns out it's more than a metaphor.",
-            "'Broken heart syndrome' is a real, usually temporary heart condition from intense stress.",
-            "Most people recover fully. Note to self. I mean, note to everyone."
+            "That’s an extra performance at the end. I booked a matinee."
           ]
         },
         {
           "id": "B",
-          "label": "Yes, there's a real condition called 'broken heart syndrome'",
+          "label": "A matinee",
           "reply": [
-            "Yes. It's real. Doctors call it takotsubo.",
-            "Sudden intense stress can temporarily weaken the heart muscle.",
-            "Usually it recovers. Which is good news. For everyone. Hypothetically."
+            "Exactly. Home by dinner, all the popcorn mine."
           ]
         },
         {
           "id": "C",
-          "label": "Only in movies",
+          "label": "A rehearsal",
           "reply": [
-            "Movies got this one right, weirdly.",
-            "Broken heart syndrome is real and triggered by intense stress.",
-            "It usually heals. Hearts are tougher than they look."
+            "That’s practice. A daytime show is a matinee."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Takotsubo cardiomyopathy ('broken heart syndrome') is a usually reversible stress-induced heart condition.",
+      "factBasis": "Matinee 指白天演出的场次。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V10",
       "friendId": "adventure_friend_jn",
       "type": "Trivia",
-      "scene": "Juniper scrolls through photos of pink birds standing on one leg.",
+      "scene": "Miss Fox opens a blank page in her sketchbook.",
       "lines": [
-        "They're so dramatic. I love them. Unrelated: I'm also dramatic."
+        "I promised myself one tiny drawing a day for two weeks."
       ],
-      "question": "Why are flamingos pink?",
+      "question": "How many drawings will that be?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "From pigments in the food they eat",
+          "label": "Fourteen",
           "reply": [
-            "Correct. Diet-based glow-up.",
-            "Pigments called carotenoids in algae and shrimp tint their feathers pink.",
-            "No pink snacks, no pink bird. Respect the commitment."
+            "Fourteen. None of my ex. Look at me go."
           ]
         },
         {
           "id": "B",
-          "label": "They're born pink and stay that way",
+          "label": "Twelve",
           "reply": [
-            "Nope. Baby flamingos are gray-white.",
-            "They turn pink from pigments in the algae and shrimp they eat.",
-            "You are what you eat. I'm currently 40% chips."
+            "Weekends count. Fourteen."
           ]
         },
         {
           "id": "C",
-          "label": "Sunburn from standing in the sun all day",
+          "label": "Twenty-one",
           "reply": [
-            "Ouch. No.",
-            "Their pink comes from pigments in their algae and shrimp diet.",
-            "Chicks start gray. The pink is earned."
+            "That’s three weeks. I signed up for fourteen drawings."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Flamingo coloration comes from dietary carotenoids.",
+      "factBasis": "两周共 14 天。",
       "coupleReplies": {}
     },
     {
       "id": "JN-V11",
       "friendId": "adventure_friend_jn",
       "type": "Preference",
-      "scene": "Juniper opens your fridge without asking and stands there thinking.",
+      "scene": "Miss Fox examines two window displays on her phone.",
       "lines": [
-        "Don't mind me. Doing research. On comfort food. For science."
+        "I told myself I was over pink. Then I saw this pink."
       ],
-      "question": "Bad day comfort food: sweet or salty?",
+      "question": "How do you choose a look for a night out?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Sweet",
+          "label": "One bold detail",
           "reply": [
-            "Sweet. Ice cream therapy.",
-            "Free, cold, and never cancels plans."
+            "A statement. I approve."
           ]
         },
         {
           "id": "B",
-          "label": "Salty",
+          "label": "Whatever feels comfortable",
           "reply": [
-            "Salty. Chips first, questions later.",
-            "Crunch is emotional support."
+            "Confidence starts there."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both go sweet. A two-spoon household.",
-          "Get a pint for you and a pint for {partner}. No sharing drama.",
-          "I'm fine. I just want ice cream now."
+          "Unanimous. “One bold detail.”",
+          "Two entrances worth watching."
         ],
         "A:B": [
-          "Salty for you, sweet for {partner}.",
-          "Honestly ideal. Zero snack competition.",
-          "Fries dipped in a milkshake. Try it. Life-changing."
+          "{partner} went with “One bold detail.” You chose “Whatever feels comfortable.”",
+          "One striking detail can feel wonderfully easy."
         ],
         "B:A": [
-          "Sweet for you, salty for {partner}.",
-          "Perfect. Nobody steals anybody's snack.",
-          "Chocolate-covered pretzels. Peace treaty."
+          "{partner} went with “Whatever feels comfortable.” You chose “One bold detail.”",
+          "One striking detail can feel wonderfully easy."
         ],
         "B:B": [
-          "Salty for both of you. Crunch squad.",
-          "So you and {partner} probably fight over the last chip.",
-          "Buy two bags. Love is logistics."
+          "Unanimous. “Whatever feels comfortable.”",
+          "You two can actually enjoy the evening."
         ]
       }
     },
@@ -516,27 +450,25 @@
       "id": "JN-V12",
       "friendId": "adventure_friend_jn",
       "type": "Preference",
-      "scene": "Juniper glances at your phone lock screen, then pretends she didn't.",
+      "scene": "Miss Fox taps a table for one on a floor plan.",
       "lines": [
-        "I'm fine. Totally not looking. Okay I looked."
+        "First solo lunch in ages. I got the good seat."
       ],
-      "question": "Your phone wallpaper: a photo of you two, or literally anything else?",
+      "question": "What would you bring on a solo café date?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A photo of us",
+          "label": "A good book",
           "reply": [
-            "A couple photo? Cute. Disgusting. Cute.",
-            "Your lock screen is a soft launch."
+            "Excellent company."
           ]
         },
         {
           "id": "B",
-          "label": "Anything else",
+          "label": "Absolutely nothing",
           "reply": [
-            "Anything else? Mysterious.",
-            "A sunset, a cat, a meme. Respect."
+            "People-watching. Free theater."
           ]
         }
       ],
@@ -546,24 +478,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Both of you use a couple photo. Okay, adorable.",
-          "Honestly, you and {partner} are a hard launch couple.",
-          "I'm fine. My wallpaper is a croissant."
+          "Unanimous. “A good book.”",
+          "Two separate books and a shared pastry someday."
         ],
         "A:B": [
-          "You keep it random. {partner} uses a photo of you two.",
-          "They're down bad, in a sweet way.",
-          "Maybe match them. Just for a week. See what happens."
+          "You chose “Absolutely nothing.” {partner} went with “A good book.”",
+          "A book is handy when the people-watching gets obvious."
         ],
         "B:A": [
-          "Couple photo for you. {partner} keeps it mysterious.",
-          "Their lock screen might be a sandwich. Don't take it personally.",
-          "Send them your favorite pic. Just as a suggestion."
+          "You chose “A good book.” {partner} went with “Absolutely nothing.”",
+          "A book is handy when the people-watching gets obvious."
         ],
         "B:B": [
-          "Neither of you uses a couple photo. Low-key love.",
-          "I can picture it: you and {partner} keep it private. Mature.",
-          "Croissant wallpaper gang. Welcome."
+          "You and {partner} both picked “Absolutely nothing.”",
+          "You both know how to let a moment breathe."
         ]
       }
     },
@@ -571,35 +499,32 @@
       "id": "JN-V13",
       "friendId": "adventure_friend_jn",
       "type": "Preference",
-      "scene": "Juniper steals a fry from your plate and looks you dead in the eye.",
+      "scene": "Miss Fox slides a menu toward you.",
       "lines": [
-        "This fry looked lonely. I rescued it."
+        "I’m fine. I’d just like to see the dessert page first."
       ],
-      "question": "Food-sharing rule?",
+      "question": "Which treat would improve your day?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Order two, share both",
+          "label": "Something chocolate",
           "reply": [
-            "Share both. Diplomatic.",
-            "Two dishes, double the joy."
+            "Finally, serious advice."
           ]
         },
         {
           "id": "B",
-          "label": "Hands off my plate",
+          "label": "Something salty",
           "reply": [
-            "Hands off. A boundary. Healthy.",
-            "Some fries are not for sharing."
+            "I’ll order fries for the table."
           ]
         },
         {
           "id": "C",
-          "label": "Say 'not hungry,' then eat theirs",
+          "label": "Something fruity",
           "reply": [
-            "Ah, the classic fry thief.",
-            "Not hungry, but hungry for theirs."
+            "Peaches. Trust me."
           ]
         }
       ],
@@ -609,49 +534,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Order two and share. You and {partner} are a buffet couple.",
-          "Every dinner is a tasting menu with a side of forks crossing.",
-          "Rowan never shared his fries. Not that I think about it. Next."
+          "You and {partner} both picked “Something chocolate.”",
+          "I’ll order the darkest cake for two."
         ],
         "A:B": [
-          "Hands off your plate. {partner} wants to share.",
-          "They'll keep offering bites. You'll keep saying no.",
-          "Give them one fry. Just one. It's love."
+          "{partner} went with “Something chocolate.” You chose “Something salty.”",
+          "Dip a fry in a milkshake. I’ll look away."
         ],
         "A:C": [
-          "You steal food. {partner} likes sharing. Easy.",
-          "They're basically an open buffet for you.",
-          "Lucky you. Don't push it."
+          "{partner} went with “Something chocolate.” You chose “Something fruity.”",
+          "Chocolate strawberries. Almost too pretty."
         ],
         "B:A": [
-          "You share both dishes. {partner} guards their plate.",
-          "Rough. Your fork will get rejected.",
-          "Ask first. Or order extra fries for the middle."
+          "{partner} went with “Something salty.” You chose “Something chocolate.”",
+          "Dip a fry in a milkshake. I’ll look away."
         ],
         "B:B": [
-          "Hands off for both of you. Respect.",
-          "Pretty sure you and {partner} each guard your plates like treasure.",
-          "No tension. Separate fries, happy hearts."
+          "Unanimous. “Something salty.”",
+          "A double order of the crisp ones."
         ],
         "B:C": [
-          "Fry thief, meet plate guard.",
-          "{partner} will catch you. They always do.",
-          "Ask nicely. Or bribe them with dessert."
+          "{partner} went with “Something salty.” You chose “Something fruity.”",
+          "A pinch of salt on watermelon. Surprisingly good."
         ],
         "C:A": [
-          "You love sharing. {partner} pretends they're not hungry.",
-          "Then eats half your plate while saying 'I'm good.'",
-          "Order an extra side just for them. Label it 'not hungry fries.'"
+          "{partner} went with “Something fruity.” You chose “Something chocolate.”",
+          "Chocolate strawberries. Almost too pretty."
         ],
         "C:B": [
-          "Hands off your plate. {partner} is a fry thief.",
-          "Oof. You'll need a fork shield.",
-          "Or order one extra fries just for them."
+          "{partner} went with “Something fruity.” You chose “Something salty.”",
+          "A pinch of salt on watermelon. Surprisingly good."
         ],
         "C:C": [
-          "You're both fry thieves. Absolute chaos.",
-          "Lowkey, you and {partner} will reach for the same fry at the same time.",
-          "Order extra fries for the middle. Or fight. Your call."
+          "Unanimous. “Something fruity.”",
+          "Two spoons for the peach cobbler."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "JN-V14",
       "friendId": "adventure_friend_jn",
       "type": "Preference",
-      "scene": "Juniper grabs your remote and scrolls past every rom-com, very fast.",
+      "scene": "Miss Fox puts her phone face down.",
       "lines": [
-        "Nope. Skip. Skip. Not that one. Okay, movie question."
+        "Some pictures are just mine. Even the flattering ones."
       ],
-      "question": "Movie night: rom-com, or something with explosions?",
+      "question": "How do you like to keep date photos?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Rom-com",
+          "label": "A private album",
           "reply": [
-            "Rom-com. Brave choice around me.",
-            "I won't cry. Okay, I might."
+            "Curated. Intimate."
           ]
         },
         {
           "id": "B",
-          "label": "Explosions",
+          "label": "Share a favorite together",
           "reply": [
-            "Explosions. Loud. Safe. Emotionally.",
-            "No kissing scenes. Just cars flipping."
+            "One good shot is plenty."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Both rom-com. Tissues on standby.",
-          "You and {partner} probably mouth the lines together.",
-          "I'm fine. I'm not crying. You're crying."
+          "Unanimous. “A private album.”",
+          "Your private collection stays private."
         ],
         "A:B": [
-          "Explosions for you. {partner} wants a rom-com.",
-          "Watch theirs first. Hold their hand at the sad part.",
-          "Then blow stuff up. Balance."
+          "{partner} went with “A private album.” You chose “Share a favorite together.”",
+          "Pick a favorite together. Keep it private unless you both agree."
         ],
         "B:A": [
-          "Rom-com for you. {partner} wants explosions.",
-          "Plot twist: some rom-coms have car chases.",
-          "Or alternate nights. Fair is fair."
+          "{partner} went with “Share a favorite together.” You chose “A private album.”",
+          "Pick a favorite together. Keep it private unless you both agree."
         ],
         "B:B": [
-          "Both explosions. Volume up.",
-          "So you and {partner} prefer feelings in the form of car chases.",
-          "Popcorn plus fire. Iconic."
+          "Unanimous. “Share a favorite together.”",
+          "You can agree on the shot before posting."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "JN-V15",
       "friendId": "adventure_friend_jn",
       "type": "Preference",
-      "scene": "Juniper unlocks her phone, then deletes a photo with zero hesitation.",
+      "scene": "Miss Fox pulls a ridiculous sketch from her bag.",
       "lines": [
-        "That photo didn't exist. You saw nothing."
+        "I drew this on a terrible day. I laughed halfway through."
       ],
-      "question": "Phone passwords: share everything, or some things stay private?",
+      "question": "What helps you reset after a rough day?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Share everything",
+          "label": "Laugh with a friend",
           "reply": [
-            "Open phone policy. Bold.",
-            "Nothing to hide but your search history."
+            "I have worse sketches."
           ]
         },
         {
           "id": "B",
-          "label": "Some things stay private",
+          "label": "Take a solo walk",
           "reply": [
-            "Privacy. Healthy and valid.",
-            "Trust doesn't need passwords."
+            "Good air. No audience."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Full password sharing for both of you. Trust era.",
-          "Honestly, you and {partner} could swap phones and survive.",
-          "I'm fine. I'd delete my notes app first."
+          "Unanimous. “Laugh with a friend.”",
+          "I’ll send the outtakes to both of you."
         ],
         "A:B": [
-          "You like privacy. {partner} shares everything.",
-          "Tell them it's not about secrets. It's about you.",
-          "Then maybe share one thing. Like your favorite meme folder."
+          "{partner} went with “Laugh with a friend.” You chose “Take a solo walk.”",
+          "A walk first, a funny call later. That’s my trick."
         ],
         "B:A": [
-          "You'd share everything. {partner} likes some privacy.",
-          "That's okay. Trust isn't a password.",
-          "Give them space. They'll share when they're ready."
+          "{partner} went with “Take a solo walk.” You chose “Laugh with a friend.”",
+          "A walk first, a funny call later. That’s my trick."
         ],
         "B:B": [
-          "You both keep some things private. Respect.",
-          "Trust without passwords. You and {partner} are mature.",
-          "Very healthy. Juniper approves."
+          "You and {partner} both picked “Take a solo walk.”",
+          "A little space suits you both."
         ]
       }
     },
@@ -769,35 +673,32 @@
       "id": "JN-V16",
       "friendId": "adventure_friend_jn",
       "type": "Guess",
-      "scene": "Juniper opens three snack bags at once, side by side.",
+      "scene": "Miss Fox angles her phone toward the light.",
       "lines": [
-        "Before you ask, this is a normal amount of snacks."
+        "My good side? I have several."
       ],
-      "question": "On a bad day, what's your partner's go-to snack?",
-      "selfQuestion": "On a bad day, what's your go-to snack?",
+      "question": "What would your partner do in a photo booth?",
+      "selfQuestion": "What would you do in a photo booth?",
       "choices": [
         {
           "id": "A",
-          "label": "Ice cream",
+          "label": "Strike a pose",
           "reply": [
-            "Ice cream. Classic heartbreak food.",
-            "I'm fine. I'm not eating ice cream. Shut up."
+            "I can work with that."
           ]
         },
         {
           "id": "B",
-          "label": "Chips",
+          "label": "Make a silly face",
           "reply": [
-            "Chips. Crunch therapy.",
-            "Can't cry when you're crunching."
+            "Better than half my portfolio."
           ]
         },
         {
           "id": "C",
-          "label": "Midnight instant noodles",
+          "label": "Sneak a kiss",
           "reply": [
-            "Midnight noodles. Unhinged. Respect.",
-            "Comfort in a cup at 2 a.m."
+            "With permission, adorable."
           ]
         }
       ],
@@ -807,49 +708,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Ice cream, and {partner} called it.",
-          "They've seen you with a spoon and a sad face before.",
-          "Keep a pint in the freezer. Emergency use only."
+          "“Strike a pose” was exactly what {partner} guessed!",
+          "I’ll put you on the cover."
         ],
         "A:B": [
-          "Chips for you. {partner} guessed ice cream.",
-          "They're showing up with a pint while you want crunch.",
-          "Tell them. Or take both."
+          "You chose “Make a silly face.” {partner} guessed “Strike a pose.”",
+          "A runway shot and a blooper belong on the same strip."
         ],
         "A:C": [
-          "Midnight noodles for you. {partner} guessed ice cream.",
-          "Cold vs hot. Opposite ends of the freezer.",
-          "Time to tell them your 2 a.m. secret."
+          "{partner} guessed “Strike a pose.” Your actual pick? “Sneak a kiss.”",
+          "A little romance between poses, perhaps?"
         ],
         "B:A": [
-          "Ice cream for you. {partner} guessed chips.",
-          "They've been bringing the wrong snack. Gently correct them.",
-          "Or do sweet and salty together. Peak bad-day combo."
+          "You chose “Strike a pose.” {partner} guessed “Make a silly face.”",
+          "A runway shot and a blooper belong on the same strip."
         ],
         "B:B": [
-          "Chips, and {partner} called it.",
-          "They know the crunch means you're struggling.",
-          "Hide a bag somewhere. For emergencies."
+          "{partner} called it. “Make a silly face.”",
+          "That’s the shot I’d frame."
         ],
         "B:C": [
-          "Midnight noodles for you. {partner} guessed chips.",
-          "They show up with a bag while you're boiling water.",
-          "Tell them your 2 a.m. kettle is a cry for help."
+          "{partner} guessed “Make a silly face.” Your actual pick? “Sneak a kiss.”",
+          "A kiss after laughing makes a good last frame."
         ],
         "C:A": [
-          "Ice cream for you. {partner} guessed midnight noodles.",
-          "Same timing, different temperature.",
-          "Ice cream at midnight still counts."
+          "{partner} guessed “Sneak a kiss.” Your actual pick? “Strike a pose.”",
+          "A little romance between poses, perhaps?"
         ],
         "C:B": [
-          "Chips for you. {partner} guessed midnight noodles.",
-          "Right salt level, wrong format.",
-          "Crush chips on top of noodles. Trust me. Life-changing."
+          "{partner} guessed “Sneak a kiss.” Your actual pick? “Make a silly face.”",
+          "A kiss after laughing makes a good last frame."
         ],
         "C:C": [
-          "Midnight noodles, and {partner} called it.",
-          "They've heard the kettle at 2 a.m. They know.",
-          "Iconic. Make extra for them."
+          "{partner} called it. “Sneak a kiss.”",
+          "A little romance in frame three. Cute."
         ]
       }
     },
@@ -857,27 +749,25 @@
       "id": "JN-V17",
       "friendId": "adventure_friend_jn",
       "type": "Guess",
-      "scene": "Juniper smiles a little too wide.",
+      "scene": "Miss Fox hides a smile behind a napkin.",
       "lines": [
-        "I'm fine. Totally fine. Why do you ask?"
+        "Somebody remembered my coffee order. Annoyingly charming."
       ],
-      "question": "When your partner says 'I'm fine,' what does it actually mean?",
-      "selfQuestion": "When you say 'I'm fine,' what does it actually mean?",
+      "question": "What would your partner remember after one date?",
+      "selfQuestion": "What would you remember after one date?",
       "choices": [
         {
           "id": "A",
-          "label": "Actually fine",
+          "label": "An exact order",
           "reply": [
-            "Actually fine? Rare. Lucky you.",
-            "Some people mean it. Not me, but some people."
+            "I like attention to detail."
           ]
         },
         {
           "id": "B",
-          "label": "Absolutely not fine",
+          "label": "A throwaway joke",
           "reply": [
-            "Not fine. Classic.",
-            "The 'I'm fine' that hits like thunder."
+            "Those are my best material."
           ]
         }
       ],
@@ -887,24 +777,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Actually fine, and {partner} trusts it.",
-          "When you say it, you mean it. Good communication.",
-          "I'm fine. Okay, I'm jealous."
+          "{partner} called it. “An exact order.”",
+          "Remembering the order is very attractive, actually."
         ],
         "A:B": [
-          "You're not fine. {partner} thought you meant it.",
-          "Oof. Time for a new code word.",
-          "Try 'I'm fine-ish.' That's a cry for snacks."
+          "{partner} guessed “An exact order.” Your actual pick? “A throwaway joke.”",
+          "A coffee order and a running joke. Now you have a tradition."
         ],
         "B:A": [
-          "You're actually fine. {partner} thinks you're secretly not.",
-          "They'll keep checking on you. Kind of cute.",
-          "Say 'really fine' with a smile. Then they'll relax."
+          "{partner} guessed “A throwaway joke.” Your actual pick? “An exact order.”",
+          "A coffee order and a running joke. Now you have a tradition."
         ],
         "B:B": [
-          "Not fine, and {partner} knows it.",
-          "They can tell the 'I'm fine' that means 'please hug me.'",
-          "Real ones know. Keep them close."
+          "{partner} called it. “A throwaway joke.”",
+          "A joke with a second date built in."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "JN-V18",
       "friendId": "adventure_friend_jn",
       "type": "Guess",
-      "scene": "Juniper casually checks someone's social media, then closes it fast.",
+      "scene": "Miss Fox turns a shopping bag inside out.",
       "lines": [
-        "Not jealous. Just checking. Who even posts that much? Anyway."
+        "My ex used to guess my gifts. I’ve improved my disguises."
       ],
-      "question": "How does your partner act when they're a little jealous?",
-      "selfQuestion": "How do you act when you're a little jealous?",
+      "question": "What would your partner do with a mystery gift?",
+      "selfQuestion": "What would you do with a mystery gift?",
       "choices": [
         {
           "id": "A",
-          "label": "Goes quiet",
+          "label": "Guess immediately",
           "reply": [
-            "Quiet jealous. Silent but deadly.",
-            "One sigh. Seven meanings. All of them about that one coworker."
+            "I respect the curiosity."
           ]
         },
         {
           "id": "B",
-          "label": "Makes a joke about it",
+          "label": "Wait for the big reveal",
           "reply": [
-            "Joke jealous. Hides it in a meme.",
-            "'Haha who's THAT' is never just a joke."
+            "Excellent timing."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You go quiet, and {partner} knew.",
-          "They've learned your silence has a volume. A loud one.",
-          "Say one honest sentence next time. Saves you both an hour."
+          "{partner} called it. “Guess immediately.”",
+          "Good luck wrapping anything in secret."
         ],
         "A:B": [
-          "You joke about it. {partner} expected silence.",
-          "They'll laugh at the joke and completely miss the feeling under it.",
-          "Say it once, straight. Then go back to joking. Balance."
+          "{partner} guessed “Guess immediately.” Your actual pick? “Wait for the big reveal.”",
+          "A wild guess can make the reveal even better."
         ],
         "B:A": [
-          "You go quiet. {partner} expected a joke.",
-          "So they're waiting for a meme while you're doing a full silent movie.",
-          "Try one tiny joke, then one tiny truth. Works on foxes."
+          "{partner} guessed “Wait for the big reveal.” Your actual pick? “Guess immediately.”",
+          "A wild guess can make the reveal even better."
         ],
         "B:B": [
-          "You joke about it, and {partner} knew.",
-          "They can hear the jealousy hiding inside your 'lol.'",
-          "Funny is fine. Add one real line after. I'm working on that too."
+          "“Wait for the big reveal” was exactly what {partner} guessed!",
+          "Some mysteries deserve a little time."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "JN-V19",
       "friendId": "adventure_friend_jn",
       "type": "Guess",
-      "scene": "Juniper hums a breakup ballad, then switches to a pop song fast.",
+      "scene": "Miss Fox flicks through a playlist.",
       "lines": [
-        "I wasn't singing about him. Songs are songs."
+        "I took one sad song off repeat. Applause, please."
       ],
-      "question": "What's your partner's karaoke energy?",
-      "selfQuestion": "What's your karaoke energy?",
+      "question": "What would your partner put on after a bad day?",
+      "selfQuestion": "What would you put on after a bad day?",
       "choices": [
         {
           "id": "A",
-          "label": "Main character, full choreography",
+          "label": "A power anthem",
           "reply": [
-            "Full choreography. Star behavior.",
-            "Grabs the mic and doesn't let go."
+            "Yes. Windows down."
           ]
         },
         {
           "id": "B",
-          "label": "Hides behind the snack menu",
+          "label": "A soft, sad song",
           "reply": [
-            "Snack menu hider. Shy legend.",
-            "Present, supportive, eating fries."
+            "A private little rainstorm."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Main character, and {partner} knew it.",
-          "They've seen your shower concerts. They've been warned.",
-          "Next time, duet. Make it a moment."
+          "“A power anthem” was exactly what {partner} guessed!",
+          "Go on, take the high note."
         ],
         "A:B": [
-          "You hide behind the menu. {partner} expected a performance.",
-          "Sorry, they're waiting for a show you won't give.",
-          "Tell them you'll clap. Loudly. That's your role."
+          "{partner} guessed “A power anthem.” Your actual pick? “A soft, sad song.”",
+          "I’d play the soft song first and come back loud."
         ],
         "B:A": [
-          "You're a karaoke star. {partner} thought you'd hide.",
-          "Surprise! Drag them up for a duet.",
-          "Watching them see your full choreography? Priceless."
+          "{partner} guessed “A soft, sad song.” Your actual pick? “A power anthem.”",
+          "I’d play the soft song first and come back loud."
         ],
         "B:B": [
-          "Snack menu hider, and {partner} knew.",
-          "They know you'd rather eat fries than sing.",
-          "Fair. Someone has to hold the snacks."
+          "{partner} called it. “A soft, sad song.”",
+          "I have just the song for a quiet night."
         ]
       }
     },
@@ -1022,35 +896,32 @@
       "id": "JN-V20",
       "friendId": "adventure_friend_jn",
       "type": "Guess",
-      "scene": "Juniper pulls out an old ticket stub and stares at it, then puts it away quickly.",
+      "scene": "Miss Fox rests her chin on one paw.",
       "lines": [
-        "First dates. I'm fine. Don't ask why I'm fine."
+        "One friend said “you look good.” Another brought noodles. Both worked."
       ],
-      "question": "How would your partner describe your first date?",
-      "selfQuestion": "How would you describe your first date?",
+      "question": "What would your partner want when feeling insecure?",
+      "selfQuestion": "What would you want when feeling insecure?",
       "choices": [
         {
           "id": "A",
-          "label": "Magical",
+          "label": "A sincere compliment",
           "reply": [
-            "Magical. Okay, movie scene.",
-            "Sparkles, slow motion, everything."
+            "Make it specific."
           ]
         },
         {
           "id": "B",
-          "label": "Chaotic",
+          "label": "A quiet cuddle",
           "reply": [
-            "Chaotic. The best kind of story.",
-            "Something went wrong, and it was perfect."
+            "Ask, then get cozy."
           ]
         },
         {
           "id": "C",
-          "label": "Awkward but cute",
+          "label": "A fun distraction",
           "reply": [
-            "Awkward but cute. The realest kind.",
-            "Weird pauses, cute smiles."
+            "I know a dramatic bakery."
           ]
         }
       ],
@@ -1060,49 +931,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Magical for both of you. Disgusting. Cute.",
-          "{partner} remembers the sparkle too. Same movie, same soundtrack.",
-          "I'm fine. Not crying. It's allergies. To happiness."
+          "{partner} called it. “A sincere compliment.”",
+          "Specific compliments only, please."
         ],
         "A:B": [
-          "Chaos for you. {partner} remembers magic.",
-          "They saw sparkles through all the chaos.",
-          "That's love goggles. Keep them."
+          "You chose “A quiet cuddle.” {partner} guessed “A sincere compliment.”",
+          "Say the kind thing and offer a hug."
         ],
         "A:C": [
-          "Awkward but cute for you. {partner} remembers pure magic.",
-          "They completely missed the weird pauses. Lucky you.",
-          "Never tell them. Let them keep the movie version."
+          "{partner} guessed “A sincere compliment.” Your actual pick? “A fun distraction.”",
+          "A compliment on the way out might do wonders."
         ],
         "B:A": [
-          "Magical for you. {partner} remembers chaos.",
-          "Same date, different movie genres.",
-          "Rewatch it together. Who's right?"
+          "You chose “A sincere compliment.” {partner} guessed “A quiet cuddle.”",
+          "Say the kind thing and offer a hug."
         ],
         "B:B": [
-          "Chaotic, and {partner} agrees.",
-          "Spilled drinks? Wrong restaurant? Rain? That's the lore.",
-          "Retell it every anniversary. Add one fake detail each year."
+          "{partner} called it. “A quiet cuddle.”",
+          "Some days I’d choose that too."
         ],
         "B:C": [
-          "Awkward but cute for you. {partner} remembers chaos.",
-          "You remember the pauses. They remember the disasters.",
-          "Either way, look at you two now. Rude. Cute."
+          "{partner} guessed “A quiet cuddle.” Your actual pick? “A fun distraction.”",
+          "A cozy movie makes room for both."
         ],
         "C:A": [
-          "Magical for you. {partner} remembers awkward but cute.",
-          "They were sweating through the whole thing. You saw fireworks.",
-          "Tell them their nerves were invisible. Even if they weren't."
+          "{partner} guessed “A fun distraction.” Your actual pick? “A sincere compliment.”",
+          "A compliment on the way out might do wonders."
         ],
         "C:B": [
-          "Chaos for you. {partner} remembers awkward but cute.",
-          "So something went wrong AND nobody knew what to say?",
-          "And you still came back for date two. That's love."
+          "{partner} guessed “A fun distraction.” Your actual pick? “A quiet cuddle.”",
+          "A cozy movie makes room for both."
         ],
         "C:C": [
-          "Awkward but cute, and {partner} agrees.",
-          "Weird pauses, nervous laughs, and somehow, a second date.",
-          "That's the realest kind. Movies lie. Awkward is honest."
+          "“A fun distraction” was exactly what {partner} guessed!",
+          "There’s a bakery down the street with scandalous eclairs."
         ]
       }
     }

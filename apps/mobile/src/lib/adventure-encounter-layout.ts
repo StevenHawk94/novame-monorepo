@@ -28,8 +28,8 @@ export function guestRoomStage(width:number,height:number,insets:{top:number;bot
   };
 }
 
-/** Equal alpha-visible height, equal baseline, torso centred (not the canvas or
- * the extended arm). Independent pose scales preserve aspect ratio. */
+/** Equal alpha-visible height, equal baseline, centred on each character's
+ * agreed anchor (midway between dress and left foot for Miss Fox, torso for others). Independent pose scales preserve aspect ratio. */
 export function adventureEncounterLayout(width: number, height: number, geometry = FALLBACK_GEOMETRY, answered = false,
   stage:'dialogue'|ReturnType<typeof guestRoomStage>='dialogue', measuredPanelHeight?:number) {
   const budget=friendPanelBudget(height),panelHeight = measuredPanelHeight??budget.base;

@@ -633,5 +633,6 @@ export const kStudioGiftDevice=defineKey('studio_gift_device_v1','device');
 /** Private Gallery manifests and recoverable batch intents, keyed by the signed-in account. */
 export const kGallery = definePrefixKey('burrow_gallery:v1:', 'user');
 
+export const kTameTogether = definePrefixKey('burrow_tame_together:v1:', 'user');
 export const kPressPass = defineKey('burrow_press_pass:v1', 'user');
 export const kPressPassHistory = defineKey('burrow_press_pass_history:v1', 'user');

@@ -3,7 +3,7 @@ import { getBurrowSnapshot } from './burrow-store';
 import { sessionEpoch } from './session-lifecycle';
 import { stageSpeculativeJobs } from './speculative-preload';
 import { warmBurrowGameOverview } from './burrow-page-entry';
-import { fetchReleaseRoom, releaseRoomScope } from './release-room-api';
+import { releaseRoomScope } from './release-room-api';
 import { warmBurrowPageArt, type PreparedPage } from './burrow-page-art';
 import { burrowRouteModuleJobs } from './burrow-route-modules';
 import { momentsCache } from './moments-cache';
@@ -34,7 +34,7 @@ export function prewarmBurrowMoments() {
 export function prewarmBurrowPages() {
   const initial=getBurrowSnapshot().data;if(!initial?.catalogComplete)return()=>{};
   const epoch=sessionEpoch(),scope=releaseRoomScope(initial);
-  const jobs:PreparedPage[]=['affection','adventure','shop','game','surprise','release'];
+  const jobs:PreparedPage[]=['affection','adventure','shop','game','surprise','together'];
   const current=()=>{const data=getBurrowSnapshot().data;return AppState.currentState==='active'&&epoch===sessionEpoch()&&!!data&&releaseRoomScope(data)===scope;};
   const modules=stageSpeculativeJobs(burrowRouteModuleJobs(current));
   const artwork=stageSpeculativeJobs(jobs.map((kind,index)=>({delayMs:1200+index*500,run:()=>{
@@ -43,7 +43,7 @@ export function prewarmBurrowPages() {
     // Notification preparation/realtime invalidation own freshness. Optional
     // catalogue warming must not force another read of an already-ready lobby.
     if(kind==='game')void warmBurrowGameOverview().catch(()=>{});
-    if(kind==='release')void fetchReleaseRoom(data).catch(()=>{});
+    if(kind==='together')void import('./press-pass-font').then(m=>m.preparePressFont()).catch(()=>{});
     return warmBurrowPageArt(kind,data,{retain:false});
   }})));
   return()=>{modules();artwork();};

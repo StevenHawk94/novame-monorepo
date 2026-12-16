@@ -1,487 +1,425 @@
 {
   "code": "BC",
-  "name": "Biscuit",
+  "name": "Miss Groundhog",
   "friendId": "adventure_friend_bc",
   "waitingLines": [
-    "What time does {partner} get back? I’ll wait. I’m really good at waiting.",
-    "I’ll just keep checking the clock till {partner} gets here. Old habit."
+    "I’ll listen for {partner} between ticks. That’s my favorite bit of silence.",
+    "There’s time for {partner} to get here. I brought a little extra."
   ],
   "questions": [
     {
       "id": "BC-V01",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit pops up through your floor wearing two watches, one on each wrist.",
+      "scene": "Miss Groundhog taps a watch against her ear.",
       "lines": [
-        "Hi! One's my time, one's Pip's time. What time is it there? Oh, right, here. Quiz!"
+        "My smallest customer thinks the long hand looks tired."
       ],
-      "question": "What's Groundhog Day all about?",
+      "question": "Which hand makes a full turn every hour on a standard clock?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Groundhogs get the day off work",
+          "label": "Hour hand",
           "reply": [
-            "I wish! Pip says I deserve it.",
-            "The legend says if a groundhog sees its shadow, six more weeks of winter.",
-            "Every February 2. Very dramatic. Mostly inaccurate."
+            "That one takes twelve hours. The minute hand takes one."
           ]
         },
         {
           "id": "B",
-          "label": "Everyone has to dig a hole",
+          "label": "Second hand",
           "reply": [
-            "That would be my favorite holiday.",
-            "It's actually about the groundhog's shadow predicting winter's length.",
-            "Sees shadow, six more weeks of winter. Doesn't, early spring."
+            "That speedy one takes a minute. Try the minute hand."
           ]
         },
         {
           "id": "C",
-          "label": "If a groundhog sees its shadow, six more weeks of winter",
+          "label": "Minute hand",
           "reply": [
-            "Yes! That's the legend. Every February 2.",
-            "No shadow means an early spring. Shadow means more winter.",
-            "Spoiler: groundhogs are not great forecasters. We try, though."
+            "Sixty little steps. I’d be tired too."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Groundhog Day (Feb 2): shadow means six more weeks of winter per folklore.",
+      "factBasis": "分针每小时走一圈。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V02",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit holds up a photo of a salmon leaping up a waterfall, and sniffles.",
+      "scene": "Miss Groundhog swings a spoon from a string.",
       "lines": [
-        "They go home no matter what. I relate. Pip's home is very far."
+        "My workshop assistant is usually much less shiny."
       ],
-      "question": "How do salmon find their way back to the stream where they were born?",
+      "question": "What swings back and forth in a grandfather clock?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "By reading river signs",
+          "label": "A dial",
           "reply": [
-            "Ha! Cute! No signs underwater.",
-            "They mainly follow the unique smell of their home stream.",
-            "Years later, across an ocean. Still remember. Wow."
+            "The dial shows the time. The pendulum swings."
           ]
         },
         {
           "id": "B",
-          "label": "They just follow the biggest fish",
+          "label": "A winding key",
           "reply": [
-            "Ha! Follow the leader? Not quite.",
-            "Salmon use smell to recognize their birth stream.",
-            "They likely use magnetic cues out at sea, then smell near home."
+            "The key winds it. The pendulum swings."
           ]
         },
         {
           "id": "C",
-          "label": "Mostly by smell",
+          "label": "A pendulum",
           "reply": [
-            "Yes! They sniff their way home!",
-            "Each stream has its own scent, and salmon remember it from when they were tiny.",
-            "Pip's hoodie smells like home to me. Same principle."
+            "Yes. This spoon’s due back at lunch."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Salmon use olfactory imprinting (and likely geomagnetic cues) to return to natal streams.",
+      "factBasis": "摆钟的钟摆来回摆动。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V03",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit traces a long line across a map, from one pole to the other.",
+      "scene": "Miss Groundhog polishes a brass clock face.",
       "lines": [
-        "This bird does more long distance than me and Pip."
+        "Someone’s rubbed the number twelve right off."
       ],
-      "question": "Which bird has the longest migration of any animal?",
+      "question": "How do you write twelve in Roman numerals?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "The bald eagle",
+          "label": "VII",
           "reply": [
-            "Majestic, but not the champion.",
-            "The Arctic tern wins. Pole to pole every year.",
-            "Over 40,000 miles a year. Respect."
+            "That’s seven. Twelve is XII."
           ]
         },
         {
           "id": "B",
-          "label": "The Arctic tern",
+          "label": "XII",
           "reply": [
-            "Yes! Pole to pole!",
-            "It flies between the Arctic and Antarctic, tens of thousands of miles a year.",
-            "And I thought my flights to see Pip were long."
+            "There it is. Ten and two little ticks."
           ]
         },
         {
           "id": "C",
-          "label": "The penguin",
+          "label": "IX",
           "reply": [
-            "Penguins can't fly!",
-            "It's the Arctic tern. It flies pole to pole every year.",
-            "Endless summer. Endless travel."
+            "That’s nine. I’ll engrave XII at the top."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Arctic terns migrate between Arctic and Antarctic, ~70,000 km/year.",
+      "factBasis": "XII 由十和两个一组成。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V04",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit hugs her knees, looking at her phone. No new messages. Time zones.",
+      "scene": "Miss Groundhog shows you a pair of toothed wheels.",
       "lines": [
-        "Missing someone hurts. Like, actually. Science agrees."
+        "I call these two my dancing partners."
       ],
-      "question": "What did researchers find about the pain of feeling left out or lonely?",
+      "question": "Two spur gears mesh side by side. If one turns clockwise, which way does the other turn?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It activates brain areas linked to physical pain",
+          "label": "Counterclockwise",
           "reply": [
-            "Yes. Social pain overlaps with physical pain in the brain.",
-            "Feeling excluded lit up some of the same regions as physical hurt.",
-            "So missing Pip is basically a stubbed toe of the heart. Real."
+            "Exactly. They meet in the middle."
           ]
         },
         {
           "id": "B",
-          "label": "It only affects your mood, not your brain",
+          "label": "Clockwise",
           "reply": [
-            "It goes deeper than mood.",
-            "Studies found overlap with brain areas involved in physical pain.",
-            "Being left out really hurts. Literally."
+            "Directly meshed gears turn opposite ways. Counterclockwise."
           ]
         },
         {
           "id": "C",
-          "label": "It makes you better at math",
+          "label": "It stays still",
           "reply": [
-            "Ha! I wish. Then I'd be a genius.",
-            "It activates brain regions also involved in physical pain.",
-            "Be gentle with lonely hearts. Including yours."
+            "Their teeth catch. The other turns counterclockwise."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Eisenberger et al. (2003): social exclusion engaged regions associated with physical pain (dACC).",
+      "factBasis": "两个直接外啮合的正齿轮转向相反。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V05",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit holds an orange butterfly sticker against the window.",
+      "scene": "Miss Groundhog gives a surprisingly sharp whistle.",
       "lines": [
-        "This one makes me cry a little."
+        "My partner heard that through two closed doors."
       ],
-      "question": "How do monarch butterflies complete their long migration?",
+      "question": "Which of these is a nickname for a groundhog?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "One butterfly makes the whole round trip",
+          "label": "Songbird",
           "reply": [
-            "Not quite!",
-            "It takes several generations to make the full round trip.",
-            "The great-grandkids finish the journey. Love that."
+            "I wish! They call us whistle-pigs."
           ]
         },
         {
           "id": "B",
-          "label": "It takes several generations",
+          "label": "Whistle-pig",
           "reply": [
-            "Yes! Family relay!",
-            "The return trip is a relay across several generations.",
-            "Great-grandkids finish the journey. Legacy love."
+            "That’s us. Delightful at a distance."
           ]
         },
         {
           "id": "C",
-          "label": "They hitch a ride on birds",
+          "label": "Drummer",
           "reply": [
-            "Ha! Cute. No.",
-            "The migration takes several generations to complete.",
-            "A relay race, butterfly-style."
+            "No drum here. Whistle-pig is the name."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Monarch migration spans multiple generations.",
+      "factBasis": "Whistle-pig 是土拨鼠的别称。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V06",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit puts her paw on her chest, feeling her heartbeat, then counts slowly.",
+      "scene": "Miss Groundhog folds a calendar back to winter.",
       "lines": [
-        "Long-distance hearts beat slower when we're apart. Kidding."
+        "I’ve been known to miss a few alarms."
       ],
-      "question": "What happens to a groundhog's heartbeat during hibernation?",
+      "question": "What do wild groundhogs usually do through winter?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "It slows way down",
+          "label": "Hibernate",
           "reply": [
-            "Yes! Like, way down.",
-            "From around 80 beats per minute to about 5.",
-            "Imagine sleeping through the whole winter. Pip would miss me so much."
+            "A long sleep. A very long apology to my clocks."
           ]
         },
         {
           "id": "B",
-          "label": "It speeds up to stay warm",
+          "label": "Fly south",
           "reply": [
-            "Nope, the opposite!",
-            "It drops from around 80 beats a minute to about 5.",
-            "Body temp drops too. Super deep sleep mode."
+            "I travel underground. We hibernate."
           ]
         },
         {
           "id": "C",
-          "label": "It stops completely",
+          "label": "Grow antlers",
           "reply": [
-            "That would be scary! No.",
-            "It slows from around 80 to about 5 beats per minute.",
-            "Barely ticking. Energy-saving queen."
+            "I’d need a bigger doorway. We hibernate."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Hibernating groundhogs' heart rate drops from ~80 to ~5 bpm.",
+      "factBasis": "土拨鼠会冬眠。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V07",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit hums a little tune, pauses, then hums the next part like a reply.",
+      "scene": "Miss Groundhog slips a tiny card beneath a clock.",
       "lines": [
-        "Pip and I do this on voice notes. It's our duet. Gibbons do it too!"
+        "It says “quarter past.” My apprentice drew a pie."
       ],
-      "question": "What do many gibbon couples do every morning?",
+      "question": "How many minutes is a quarter of an hour?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Groom each other's feet",
+          "label": "25",
           "reply": [
-            "Close in affection! Not it.",
-            "Gibbon couples sing loud, coordinated duets.",
-            "Their songs travel far through the trees. Couple goals."
+            "A quarter of sixty is fifteen. Lovely pie, though."
           ]
         },
         {
           "id": "B",
-          "label": "Hide from each other",
+          "label": "30",
           "reply": [
-            "Aww, no! The opposite!",
-            "Many gibbon pairs sing morning duets together.",
-            "The duet tells the forest: we're a team."
+            "That’s half. A quarter is fifteen."
           ]
         },
         {
           "id": "C",
-          "label": "Sing duets together",
+          "label": "15",
           "reply": [
-            "Yes! Morning love songs!",
-            "Gibbon pairs sing coordinated duets that can be heard far through the forest.",
-            "Long-distance love language. I'm emotional."
+            "A perfect little slice."
           ]
         }
       ],
       "correctOption": "C",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Many gibbon species' mated pairs sing coordinated duets.",
+      "factBasis": "60 ÷ 4 ＝ 15 分钟。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V08",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit cups her paws around her mouth and makes a low humming sound.",
+      "scene": "Miss Groundhog checks her appointment book twice.",
       "lines": [
-        "Long-distance calls, ocean edition!"
+        "One extra day to finish my repairs this year!"
       ],
-      "question": "How far can some blue whale calls travel underwater?",
+      "question": "How many days are in February in a leap year?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "About one mile",
+          "label": "28",
           "reply": [
-            "Way farther!",
-            "Blue whale calls can travel hundreds of miles underwater.",
-            "Deep, low sounds go really far."
+            "Usually! A leap year gives February twenty-nine."
           ]
         },
         {
           "id": "B",
-          "label": "Hundreds of miles",
+          "label": "29",
           "reply": [
-            "Yes! Hundreds of miles!",
-            "Low-frequency whale calls can carry hundreds of miles underwater.",
-            "The original long-distance call. No roaming fees."
+            "A whole extra twenty-four hours."
           ]
         },
         {
           "id": "C",
-          "label": "Only across one pond",
+          "label": "30",
           "reply": [
-            "Ha! Whales don't live in ponds.",
-            "Their calls travel hundreds of miles underwater.",
-            "The ocean is their phone line."
+            "I’d love two extra days. We get twenty-nine."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Low-frequency blue whale calls can travel hundreds of km underwater.",
+      "factBasis": "公历闰年二月有 29 天。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V09",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit points at a pale flower in a photo, then checks both her watches.",
+      "scene": "Miss Groundhog balances two watches in one paw.",
       "lines": [
-        "This flower is only open for one day. Talk about timing."
+        "It’s 8 a.m. here. My partner’s three hours ahead."
       ],
-      "question": "How long does a vanilla orchid flower usually stay open?",
+      "question": "What time is it there?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "About one month",
+          "label": "5 a.m.",
           "reply": [
-            "Way shorter!",
-            "Each flower opens for about a day.",
-            "Farmers hand-pollinate them fast. Vanilla is a labor of love."
+            "He’s ahead, so we add three. Eleven in the morning."
           ]
         },
         {
           "id": "B",
-          "label": "About one day",
+          "label": "11 a.m.",
           "reply": [
-            "Yes. Just one day!",
-            "Outside its native Mexico, it usually has to be pollinated by hand.",
-            "One-day chance. Like catching Pip when he's awake. Precious."
+            "Just in time for his tea break."
           ]
         },
         {
           "id": "C",
-          "label": "Forever",
+          "label": "11 p.m.",
           "reply": [
-            "Aww, I wish!",
-            "Each flower usually lasts about a day.",
-            "That's why vanilla is so expensive. Precious timing."
+            "Same numbers, earlier half of the day. Eleven a.m."
           ]
         }
       ],
       "correctOption": "B",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "Vanilla orchid flowers typically open for ~1 day; outside Mexico they're hand-pollinated.",
+      "factBasis": "上午 8 点加 3 小时为上午 11 点。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V10",
       "friendId": "adventure_friend_bc",
       "type": "Trivia",
-      "scene": "Biscuit waves at a crow outside your window. It caws back.",
+      "scene": "Miss Groundhog traces a heart on a train ticket.",
       "lines": [
-        "That one knows me. Seriously. Crows remember faces!"
+        "My partner’s train arrives at 6:12. I’ll be there at 5:55."
       ],
-      "question": "What can crows remember about humans?",
+      "question": "How long will I wait at the station?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Faces, especially of people who treated them badly",
+          "label": "17 minutes",
           "reply": [
-            "Yes! They remember faces for years!",
-            "Crows can even teach other crows which humans to avoid.",
-            "Be nice to crows. They have a group chat about you."
+            "Five till six, then twelve more. I can do that."
           ]
         },
         {
           "id": "B",
-          "label": "Only their names",
+          "label": "7 minutes",
           "reply": [
-            "Crows don't do names. They do faces.",
-            "They recognize individual human faces for years.",
-            "And share warnings with other crows. Wild."
+            "Add the five before six to twelve. Seventeen minutes."
           ]
         },
         {
           "id": "C",
-          "label": "Nothing, they forget instantly",
+          "label": "27 minutes",
           "reply": [
-            "Oh no, they remember everything!",
-            "Crows recognize individual faces and remember for years.",
-            "Their friends learn your face too. Be kind."
+            "Seventeen, luckily. The last ten feel long enough."
           ]
         }
       ],
       "correctOption": "A",
       "coinsIfCorrect": 10,
       "coinsIfWrong": 5,
-      "factBasis": "American crows remember threatening human faces and transmit this socially (Marzluff et al.).",
+      "factBasis": "5 点 55 分到 6 点 12 分共 17 分钟。",
       "coupleReplies": {}
     },
     {
       "id": "BC-V11",
       "friendId": "adventure_friend_bc",
       "type": "Preference",
-      "scene": "Biscuit holds her phone at arm's length, practicing her video-call smile.",
+      "scene": "Miss Groundhog sets two clocks beside each other.",
       "lines": [
-        "Call with Pip in an hour. It's 6 a.m. for him. What time is it there? Oh. Here."
+        "My partner’s breakfast lands right in the middle of my lunch."
       ],
-      "question": "Missing each other: video call, or voice note?",
+      "question": "Which meal would you share on a video call?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Video call",
+          "label": "Breakfast",
           "reply": [
-            "Video call! Seeing their face is everything.",
-            "Even when the Wi-Fi freezes them mid-sneeze."
+            "I’ll set the early alarm."
           ]
         },
         {
           "id": "B",
-          "label": "Voice note",
+          "label": "Dinner",
           "reply": [
-            "Voice note. Cozy, personal, replayable.",
-            "Listening to one 14 times is totally normal. I checked."
+            "I like a long slow call."
           ]
         }
       ],
@@ -491,24 +429,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Video calls for both of you. Face-to-face people.",
-          "I bet you and {partner} have fallen asleep on a call at least once.",
-          "Pip and I do that. He snores. I keep the call on anyway."
+          "You’re in sync on “Breakfast.”",
+          "Two sleepy faces over toast. Lovely."
         ],
         "A:B": [
-          "Voice notes for you. {partner} wants a video call.",
-          "They miss your face. Like, your actual face. That's sweet.",
-          "Pick a 'face day' each week. The rest can be voice notes."
+          "“Breakfast” for {partner}, “Dinner” for you.",
+          "Breakfast at one end, dinner at the other. I know that table."
         ],
         "B:A": [
-          "Video for you. {partner} prefers voice notes.",
-          "So you want their face and they want your voice on repeat.",
-          "Trade: one call for every three voice notes. Very fair. Very cute."
+          "“Dinner” for {partner}, “Breakfast” for you.",
+          "Breakfast at one end, dinner at the other. I know that table."
         ],
         "B:B": [
-          "Voice notes for both of you. Little audio love letters.",
-          "So you and {partner} basically have a private podcast about each other.",
-          "Save the best ones in a folder. Future you will thank you."
+          "You’re in sync on “Dinner.”",
+          "You’d both save a seat at supper."
         ]
       }
     },
@@ -516,35 +450,32 @@
       "id": "BC-V12",
       "friendId": "adventure_friend_bc",
       "type": "Preference",
-      "scene": "Biscuit checks both watches, then softly hums a lullaby.",
+      "scene": "Miss Groundhog winds a tiny travel clock.",
       "lines": [
-        "It's bedtime for Pip right now. My bedtime is in four hours."
+        "My partner asked what to send when he misses me."
       ],
-      "question": "Goodnight ritual: a call, a song, or a 'sleep well' text?",
+      "question": "What would you most like to receive?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "A call",
+          "label": "A voice note",
           "reply": [
-            "A call. Their voice is the best lullaby.",
-            "Even if it's 2 a.m. for one of you."
+            "The little laugh at the end gets me."
           ]
         },
         {
           "id": "B",
-          "label": "A song",
+          "label": "A photo",
           "reply": [
-            "A song. Romantic AND sleepy.",
-            "Pip sings off-key on purpose. I think it's on purpose."
+            "Even a blurry one."
           ]
         },
         {
           "id": "C",
-          "label": "A 'sleep well' text",
+          "label": "A handwritten card",
           "reply": [
-            "A 'sleep well' text. Short, steady, sweet.",
-            "Every night, no matter what. That's devotion."
+            "I like seeing where the pen paused."
           ]
         }
       ],
@@ -554,49 +485,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Calls for both of you. Voice-before-sleep people.",
-          "Honestly, you and {partner} definitely do the 'no, you hang up first' thing.",
-          "Never stop. It's annoying to everyone else, which is the point."
+          "You’re in sync on “A voice note.”",
+          "Two voices to keep for quiet mornings."
         ],
         "A:B": [
-          "A song for you. {partner} wants a call.",
-          "Sing it on the call. Combo achieved.",
-          "Pip would cry. Happy tears. Then fall asleep mid-tear."
+          "You chose “A photo.” {partner} went with “A voice note.”",
+          "A photo with a little audio tour, perhaps?"
         ],
         "A:C": [
-          "A text for you. {partner} wants a call.",
-          "They want your voice. You want your pillow. Fair.",
-          "Call on Fridays. Text the other nights. Everyone's happy."
+          "“A voice note” for {partner}, “A handwritten card” for you.",
+          "Read the card aloud before you post it."
         ],
         "B:A": [
-          "A call for you. {partner} would rather get a song.",
-          "So call, and halfway through, ask them to sing.",
-          "Or you sing. Badly. They'll fall asleep laughing."
+          "You chose “A voice note.” {partner} went with “A photo.”",
+          "A photo with a little audio tour, perhaps?"
         ],
         "B:B": [
-          "Songs for both of you. A lullaby couple.",
-          "I can picture it: you and {partner} should build a shared goodnight playlist.",
-          "Add one song each per week. In a year, it's your love story."
+          "You and {partner} both picked “A photo.”",
+          "A pair of windows into each other’s day."
         ],
         "B:C": [
-          "A text for you. {partner} wants a song.",
-          "Text them one line of a song lyric.",
-          "Sneaky romance. They'll hum it all night."
+          "“A photo” for {partner}, “A handwritten card” for you.",
+          "Tuck a print inside the envelope."
         ],
         "C:A": [
-          "A call for you. {partner} likes a simple 'sleep well' text.",
-          "They text, you call. Double goodnight.",
-          "Extra love never hurt anyone. Except my phone bill."
+          "“A handwritten card” for {partner}, “A voice note” for you.",
+          "Read the card aloud before you post it."
         ],
         "C:B": [
-          "A song for you. {partner} prefers a quick text.",
-          "Text them one song link before bed.",
-          "Romantic, low effort, zero voice cracks. Perfect."
+          "“A handwritten card” for {partner}, “A photo” for you.",
+          "Tuck a print inside the envelope."
         ],
         "C:C": [
-          "Texts for both of you. Low-key and lovely.",
-          "Pretty sure you and {partner} have never once missed a 'sleep well.'",
-          "Consistency is so underrated. It's basically a love language."
+          "You’re in sync on “A handwritten card.”",
+          "Your letters could cross in the mail."
         ]
       }
     },
@@ -604,27 +526,25 @@
       "id": "BC-V13",
       "friendId": "adventure_friend_bc",
       "type": "Preference",
-      "scene": "Biscuit tapes a box shut with an alarming amount of tape.",
+      "scene": "Miss Groundhog pockets a train ticket.",
       "lines": [
-        "Care package for Pip! Eleven kinds of crackers. He's going to cry."
+        "Last time I counted the nights. It made some of them longer."
       ],
-      "question": "Care package: hometown snacks, or something handmade?",
+      "question": "How do you handle a long countdown?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Hometown snacks",
+          "label": "Mark every day",
           "reply": [
-            "Hometown snacks. A taste of home in a box.",
-            "Love you can literally eat."
+            "One little square closer."
           ]
         },
         {
           "id": "B",
-          "label": "Something handmade",
+          "label": "Hide the calendar",
           "reply": [
-            "Something handmade. Heart in a box.",
-            "Every crooked stitch says 'I miss you.'"
+            "I sometimes turn mine around."
           ]
         }
       ],
@@ -634,24 +554,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Snacks for both of you. A delicious couple.",
-          "Lowkey, you and {partner} probably trade snacks like rare treasure.",
-          "Add a ranking list. 'Eat this one when you miss me most.'"
+          "You and {partner} both picked “Mark every day.”",
+          "Two calendars get a happy cross tonight."
         ],
         "A:B": [
-          "Handmade for you. {partner} wants snacks.",
-          "Knit them a little snack pouch. Then fill it.",
-          "Craft plus crunch. They'll love both, but mostly the crunch."
+          "“Mark every day” for {partner}, “Hide the calendar” for you.",
+          "The one counting can save the other a lovely surprise."
         ],
         "B:A": [
-          "Snacks for you. {partner} prefers handmade.",
-          "Bake something. Now it's a snack AND handmade.",
-          "Homemade cookies: the long-distance cheat code."
+          "“Hide the calendar” for {partner}, “Mark every day” for you.",
+          "The one counting can save the other a lovely surprise."
         ],
         "B:B": [
-          "Handmade for both of you. Crafty hearts.",
-          "I bet you and {partner} have a whole drawer of each other's creations.",
-          "Never throw any of it away. Even the lumpy ones. Especially those."
+          "You’re in sync on “Hide the calendar.”",
+          "You’d both let the reunion sneak up on you."
         ]
       }
     },
@@ -659,27 +575,25 @@
       "id": "BC-V14",
       "friendId": "adventure_friend_bc",
       "type": "Preference",
-      "scene": "Biscuit draws an X on a paper calendar. Then another. Then a heart.",
+      "scene": "Miss Groundhog listens to an old clock chime.",
       "lines": [
-        "Twelve days till I see Pip. Not that I'm counting. I'm counting."
+        "My partner likes the brass bell. I like hearing him hum with it."
       ],
-      "question": "Time apart: count down the days, or try not to look?",
+      "question": "Which sound would wake you more gently?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Count down",
+          "label": "A favorite song",
           "reply": [
-            "Count down. Every X is a tiny party.",
-            "The calendar becomes your best friend."
+            "I might sing along half asleep."
           ]
         },
         {
           "id": "B",
-          "label": "Try not to look",
+          "label": "A soft chime",
           "reply": [
-            "Don't look. Time moves faster when you're not staring.",
-            "Very zen. I could never."
+            "One clear little note."
           ]
         }
       ],
@@ -689,24 +603,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "A countdown couple. You both love the calendar.",
-          "You and {partner} probably text 'one less day!' every single morning.",
-          "That's the cutest kind of math."
+          "You’re in sync on “A favorite song.”",
+          "A duet before breakfast!"
         ],
         "A:B": [
-          "You don't look. {partner} counts every day.",
-          "They'll send updates. 'Nine days!' 'Eight days!'",
-          "Reply with a heart each time. That's their whole morning."
+          "“A favorite song” for {partner}, “A soft chime” for you.",
+          "A chime to start the song. I could build that."
         ],
         "B:A": [
-          "You count down. {partner} tries not to look.",
-          "So when they ask 'how long?', you'll answer before they finish.",
-          "Be their calendar. Send a countdown sticker each day."
+          "“A soft chime” for {partner}, “A favorite song” for you.",
+          "A chime to start the song. I could build that."
         ],
         "B:B": [
-          "You both avoid the calendar. Calm, collected.",
-          "So you and {partner} just let the days pass. Then suddenly, reunion!",
-          "Honestly, that sounds peaceful. Teach me."
+          "You’re in sync on “A soft chime.”",
+          "I know just the bell for you two."
         ]
       }
     },
@@ -714,27 +624,25 @@
       "id": "BC-V15",
       "friendId": "adventure_friend_bc",
       "type": "Preference",
-      "scene": "Biscuit backs up to your doorway and runs at a couch cushion, arms open.",
+      "scene": "Miss Groundhog holds two mugs very close.",
       "lines": [
-        "Reunion practice! I'm getting good."
+        "I rehearse our reunions. Then my partner arrives and I forget my lines."
       ],
-      "question": "Airport reunion: run and jump into their arms, or play it cool?",
+      "question": "What comes first at a reunion?",
       "selfQuestion": null,
       "choices": [
         {
           "id": "A",
-          "label": "Run and jump",
+          "label": "A long hug",
           "reply": [
-            "Run and jump! Slow motion! Strangers clap!",
-            "Movie scene. You're the main character."
+            "My clocks can wait."
           ]
         },
         {
           "id": "B",
-          "label": "Play it cool",
+          "label": "A flood of stories",
           "reply": [
-            "Play it cool. Then cry in the car.",
-            "Classic. Composed outside, puddle inside."
+            "Start with the journey."
           ]
         }
       ],
@@ -744,24 +652,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "You both run and jump. Crash landing incoming.",
-          "Honestly, you and {partner} will collide in the middle of arrivals. Gloriously.",
-          "Stretch first. Romance is a contact sport."
+          "You’re in sync on “A long hug.”",
+          "I’ll give you two an extra minute."
         ],
         "A:B": [
-          "You play it cool. {partner} runs and jumps.",
-          "Brace yourself. They're coming in at full speed.",
-          "Catch them. Your cool act ends right there anyway."
+          "“A long hug” for {partner}, “A flood of stories” for you.",
+          "You can tell a whole story with your arms still around someone."
         ],
         "B:A": [
-          "You run and jump. {partner} plays it cool.",
-          "They'll try to look calm. Then you'll knock them over.",
-          "Their cool act lasts about half a second. Worth it."
+          "“A flood of stories” for {partner}, “A long hug” for you.",
+          "You can tell a whole story with your arms still around someone."
         ],
         "B:B": [
-          "You both play it cool. Until the car door closes.",
-          "I can picture it: you and {partner} nod politely, then sob in the parking lot.",
-          "Very real. Very cute. Bring tissues."
+          "You and {partner} both picked “A flood of stories.”",
+          "Save a little breath for the other storyteller."
         ]
       }
     },
@@ -769,27 +673,25 @@
       "id": "BC-V16",
       "friendId": "adventure_friend_bc",
       "type": "Guess",
-      "scene": "Biscuit's phone buzzes: a photo of a cloud. Then a cat. Then a sandwich. No caption.",
+      "scene": "Miss Groundhog turns a dial back a minute.",
       "lines": [
-        "Pip sends me everything when he misses me. Even sandwiches."
+        "I miss the ordinary sounds of my partner’s mornings."
       ],
-      "question": "When your partner misses you, what do they do?",
-      "selfQuestion": "When you miss your partner, what do you do?",
+      "question": "What would your partner want to hear on a sleepy call?",
+      "selfQuestion": "What would you want to hear on a sleepy call?",
       "choices": [
         {
           "id": "A",
-          "label": "Sends photos of random things",
+          "label": "A quiet good morning",
           "reply": [
-            "Random photos. Love in sandwich form.",
-            "Every pic secretly means 'wish you were here.'"
+            "Soft as a ticking watch."
           ]
         },
         {
           "id": "B",
-          "label": "Goes quiet and a little mopey",
+          "label": "All the day’s plans",
           "reply": [
-            "Quiet and mopey. Aww, soft heart.",
-            "Missing someone is heavy. That's okay."
+            "I’ll bring a pencil."
           ]
         }
       ],
@@ -799,24 +701,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Random photo spam, and {partner} knew it.",
-          "They've received at least 47 pictures of clouds from you.",
-          "Each cloud is an 'I miss you.' They know. They save them."
+          "“A quiet good morning” was exactly what {partner} guessed!",
+          "There’s a lot of love in a sleepy hello."
         ],
         "A:B": [
-          "You go quiet. {partner} expected a flood of photos.",
-          "They're refreshing the chat waiting for a random cat pic.",
-          "Send one. Even a blurry one. It'll make their day."
+          "You chose “All the day’s plans.” {partner} guessed “A quiet good morning.”",
+          "A soft hello makes a fine start to a busy plan."
         ],
         "B:A": [
-          "You send random photos. {partner} expected you to go quiet.",
-          "They didn't realize the sandwich pics were love letters.",
-          "Tell them. 'Every sandwich means I miss you.' Life-changing."
+          "You chose “A quiet good morning.” {partner} guessed “All the day’s plans.”",
+          "A soft hello makes a fine start to a busy plan."
         ],
         "B:B": [
-          "Quiet and mopey, and {partner} knew it.",
-          "They notice when your texts suddenly get shorter.",
-          "Next time, send one hug emoji. It says everything."
+          "Right on time. {partner} guessed “All the day’s plans.”",
+          "There’s time to hear every plan."
         ]
       }
     },
@@ -824,35 +722,32 @@
       "id": "BC-V17",
       "friendId": "adventure_friend_bc",
       "type": "Guess",
-      "scene": "Biscuit wraps her arms around herself, eyes closed, imagining a very long hug.",
+      "scene": "Miss Groundhog unwraps a parcel tied with twine.",
       "lines": [
-        "First thing after being apart. I've planned mine for weeks."
+        "My partner always packs one thing that smells like home."
       ],
-      "question": "After time apart, what's the first thing your partner wants to do?",
-      "selfQuestion": "After time apart, what's the first thing you want to do?",
+      "question": "What would your partner unpack first?",
+      "selfQuestion": "What would you unpack first?",
       "choices": [
         {
           "id": "A",
-          "label": "Hug for five full minutes",
+          "label": "A familiar snack",
           "reply": [
-            "A five-minute hug. No talking. Just squeezing.",
-            "Time stops. Luggage gets forgotten."
+            "Crumbs all over the clock bench."
           ]
         },
         {
           "id": "B",
-          "label": "Eat a favorite meal together",
+          "label": "A warm sweater",
           "reply": [
-            "Favorite meal. Love tastes like that one dish.",
-            "Comfort food reunion. Perfect."
+            "A hug that travels."
           ]
         },
         {
           "id": "C",
-          "label": "Nap together immediately",
+          "label": "The little letter",
           "reply": [
-            "Nap together. Travel is exhausting.",
-            "Reunite, then recharge."
+            "I read mine twice."
           ]
         }
       ],
@@ -862,49 +757,40 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "A five-minute hug, and {partner} knew it.",
-          "They'll be waiting with open arms and zero plans to let go.",
-          "Set a timer. Then ignore the timer."
+          "Right on time. {partner} guessed “A familiar snack.”",
+          "The first bite must taste like home."
         ],
         "A:B": [
-          "Meal for you. {partner} guessed a hug.",
-          "They're coming in with open arms. You're coming in hungry.",
-          "Hug first, then eat. Just let the hug happen."
+          "{partner} thought “A familiar snack.” Your answer was “A warm sweater.”",
+          "A cozy snack break is in order."
         ],
         "A:C": [
-          "Nap for you. {partner} guessed a hug.",
-          "They want five minutes of squeezing. You want five hours of sleep.",
-          "Hug while napping. Efficient love."
+          "{partner} thought “A familiar snack.” Your answer was “The little letter.”",
+          "A few crumbs on a letter won’t hurt."
         ],
         "B:A": [
-          "Hug for you. {partner} guessed a meal.",
-          "They're thinking with their stomach. You're thinking with your arms.",
-          "Hug in the restaurant doorway. Then eat. Everyone wins."
+          "{partner} thought “A warm sweater.” Your answer was “A familiar snack.”",
+          "A cozy snack break is in order."
         ],
         "B:B": [
-          "Favorite meal, and {partner} knew it.",
-          "They've probably already booked the table. Or the takeout.",
-          "Reunion dinner. Eat slowly. Stare a lot."
+          "Right on time. {partner} guessed “A warm sweater.”",
+          "That sweater has a standing invitation."
         ],
         "B:C": [
-          "Nap for you. {partner} guessed a meal.",
-          "They booked dinner. You booked the pillow.",
-          "Nap first, then dinner. Rested and fed. Perfect."
+          "{partner} thought “A warm sweater.” Your answer was “The little letter.”",
+          "A letter in the pocket would be perfect."
         ],
         "C:A": [
-          "Hug for you. {partner} guessed a nap.",
-          "Close! A nap is basically a horizontal hug.",
-          "Cuddle nap. Problem solved. You're welcome."
+          "{partner} thought “The little letter.” Your answer was “A familiar snack.”",
+          "A few crumbs on a letter won’t hurt."
         ],
         "C:B": [
-          "Meal for you. {partner} guessed a nap.",
-          "Eat first, then nap. The perfect food coma.",
-          "Honestly, best reunion plan I've ever heard."
+          "{partner} thought “The little letter.” Your answer was “A warm sweater.”",
+          "A letter in the pocket would be perfect."
         ],
         "C:C": [
-          "A nap together, and {partner} knew it.",
-          "They're already fluffing the pillows. Romance.",
-          "Sleepy reunion. The most honest kind of love."
+          "“The little letter” was exactly what {partner} guessed!",
+          "A little envelope can cross a lot of time zones."
         ]
       }
     },
@@ -912,27 +798,25 @@
       "id": "BC-V18",
       "friendId": "adventure_friend_bc",
       "type": "Guess",
-      "scene": "Biscuit holds her phone too close to her face, then too far, then at a weird upward angle.",
+      "scene": "Miss Groundhog taps a train timetable.",
       "lines": [
-        "Pip always gets my ceiling fan in the shot."
+        "I get to the platform before the station cat."
       ],
-      "question": "What does your partner look like on video calls?",
-      "selfQuestion": "What do you look like on video calls?",
+      "question": "When would your partner arrive for a train?",
+      "selfQuestion": "When would you arrive for a train?",
       "choices": [
         {
           "id": "A",
-          "label": "Perfect lighting, cute angle",
+          "label": "Very early",
           "reply": [
-            "Perfect lighting. A professional.",
-            "Ring light energy. Very glam."
+            "I’ll introduce you to the cat."
           ]
         },
         {
           "id": "B",
-          "label": "Chin cam, ceiling fan in view",
+          "label": "Just in time",
           "reply": [
-            "Chin cam. Iconic.",
-            "The ceiling fan is basically part of the relationship now."
+            "That whistle makes my heart race."
           ]
         }
       ],
@@ -942,24 +826,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Perfect lighting, and {partner} knew it.",
-          "You're a video call pro. They're very lucky.",
-          "Teach them your angles. Or don't. Keep the advantage."
+          "Right on time. {partner} guessed “Very early.”",
+          "Shall I tell the station cat to expect you?"
         ],
         "A:B": [
-          "Chin cam for you. {partner} expected perfect lighting.",
-          "They had such high hopes. Then the fan appeared.",
-          "Wave at the fan together. It's a tradition now."
+          "{partner} thought “Very early.” Your answer was “Just in time.”",
+          "One can hold a spot while the other hurries over."
         ],
         "B:A": [
-          "You've got perfect lighting. {partner} expected chin cam.",
-          "They're shocked. They thought they'd see your ceiling again.",
-          "Next call, flip the camera on them. Show them the light."
+          "{partner} thought “Just in time.” Your answer was “Very early.”",
+          "One can hold a spot while the other hurries over."
         ],
         "B:B": [
-          "Chin cam, and {partner} knew it.",
-          "They know your ceiling fan better than your face at this point.",
-          "Love truly is blind. And looking straight up your nose."
+          "“Just in time” was exactly what {partner} guessed!",
+          "I’ll keep one eye on the minute hand."
         ]
       }
     },
@@ -967,27 +847,25 @@
       "id": "BC-V19",
       "friendId": "adventure_friend_bc",
       "type": "Guess",
-      "scene": "Biscuit's phone plays a little song notification. She smiles at it like it's a person.",
+      "scene": "Miss Groundhog mends a watch strap.",
       "lines": [
-        "Pip sends me songs at weird hours. Because time zones."
+        "I keep our best calls for the quiet hours."
       ],
-      "question": "What's your partner's 'thinking of you' move?",
-      "selfQuestion": "What's your 'thinking of you' move?",
+      "question": "When would your partner plan a long call?",
+      "selfQuestion": "When would you plan a long call?",
       "choices": [
         {
           "id": "A",
-          "label": "Sends a song",
+          "label": "At sunrise",
           "reply": [
-            "A song. Romantic. Every lyric is a hint.",
-            "Wake up to a love song. Best alarm."
+            "First voice of the day."
           ]
         },
         {
           "id": "B",
-          "label": "Sends a meme",
+          "label": "Before bed",
           "reply": [
-            "A meme. Funny love.",
-            "Laughing together from far away still counts."
+            "The day ends a little softer."
           ]
         }
       ],
@@ -997,24 +875,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Songs, and {partner} knew it.",
-          "Your shared playlist is basically one long love letter.",
-          "Keep sending them. Even the dramatic ballads."
+          "“At sunrise” was exactly what {partner} guessed!",
+          "I bet the sky’s still pink when you call."
         ],
         "A:B": [
-          "Memes from you. {partner} expected songs.",
-          "They're waiting for lyrics. You send a cat falling off a couch.",
-          "Send one song next time. Watch them panic, happily."
+          "{partner} thought “At sunrise.” Your answer was “Before bed.”",
+          "A small hello at each end of the day works too."
         ],
         "B:A": [
-          "Songs from you. {partner} expected memes.",
-          "They're ready for a joke. You hit them with feelings.",
-          "Surprise romance attack. Very effective."
+          "{partner} thought “Before bed.” Your answer was “At sunrise.”",
+          "A small hello at each end of the day works too."
         ],
         "B:B": [
-          "Memes, and {partner} knew it.",
-          "Their camera roll is half your humor at this point.",
-          "Laughter is love with better timing."
+          "Right on time. {partner} guessed “Before bed.”",
+          "A familiar voice at bedtime. Lovely."
         ]
       }
     },
@@ -1022,27 +896,25 @@
       "id": "BC-V20",
       "friendId": "adventure_friend_bc",
       "type": "Guess",
-      "scene": "Biscuit closes her eyes, spins in a circle, and opens them. Still in your living room.",
+      "scene": "Miss Groundhog studies an empty page in her diary.",
       "lines": [
-        "Didn't work. Still in your living room. Teleport question!"
+        "We found a whole day together between two trains."
       ],
-      "question": "If your partner could teleport you both anywhere once, where would they pick?",
-      "selfQuestion": "If you could teleport you both anywhere once, where would you pick?",
+      "question": "What would your partner want to do with a free day?",
+      "selfQuestion": "What would you want to do with a free day?",
       "choices": [
         {
           "id": "A",
-          "label": "Somewhere totally new",
+          "label": "Plan a little trip",
           "reply": [
-            "Somewhere new. Adventure mode.",
-            "New memories, new snacks."
+            "I have spare timetables."
           ]
         },
         {
           "id": "B",
-          "label": "Back to where you met",
+          "label": "Stay home together",
           "reply": [
-            "Where you met. Sentimental.",
-            "Full-circle romance."
+            "I’ll take the batteries out of the alarm."
           ]
         }
       ],
@@ -1052,24 +924,20 @@
       "factBasis": null,
       "coupleReplies": {
         "A:A": [
-          "Somewhere new, and {partner} knew it.",
-          "They know you're always chasing the next adventure.",
-          "Pack light. Bring snacks. Text me."
+          "Right on time. {partner} guessed “Plan a little trip.”",
+          "I’ll have the timetable ready."
         ],
         "A:B": [
-          "Where you met for you. {partner} expected somewhere new.",
-          "They thought you'd want adventure. You want the beginning.",
-          "That's so sweet. Tell them why. They'll melt."
+          "You chose “Stay home together.” {partner} guessed “Plan a little trip.”",
+          "A tiny outing can still leave a long afternoon at home."
         ],
         "B:A": [
-          "Somewhere new for you. {partner} expected the place you met.",
-          "They thought you'd be nostalgic. You're thinking passports.",
-          "Do both. Start where you met, end somewhere new."
+          "You chose “Plan a little trip.” {partner} guessed “Stay home together.”",
+          "A tiny outing can still leave a long afternoon at home."
         ],
         "B:B": [
-          "Where you met, and {partner} knew it.",
-          "They know you're a sentimental soul.",
-          "Recreate the moment. Same spot. Same outfit if you dare."
+          "Right on time. {partner} guessed “Stay home together.”",
+          "A whole day together with no alarms."
         ]
       }
     }

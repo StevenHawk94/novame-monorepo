@@ -82,9 +82,9 @@
         },
         {
           "id": "c",
-          "label": "What’s the outfit?",
+          "label": "What’s the plan?",
           "reaction": [
-            "Silk scarf, little bag, emotional stability. Still looking for the last one."
+            "Buy peaches. Smile. Stay calm. Still working on the last one."
           ]
         }
       ],
@@ -147,7 +147,7 @@
           "id": "a",
           "label": "Where is it now?",
           "reaction": [
-            "On me. Under the coat. Don’t make a face."
+            "On the chair beside my bed. Don’t make a face."
           ]
         },
         {
@@ -371,16 +371,16 @@
       "type": "Milestone",
       "scene": null,
       "lines": [
-        "I went out in my favorite scarf today. Didn’t check if my ex would be there.",
+        "I went to the market today. Didn’t check if my ex would be there.",
         "Didn’t even take a picture. I just really wanted milk."
       ],
       "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "In silk?",
+          "label": "Just milk?",
           "reaction": [
-            "Of course. It was whole milk."
+            "And peaches. I do have a reputation."
           ]
         },
         {
@@ -410,7 +410,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "A breeze took my beret clean off.",
+        "A breeze snatched my shopping list.",
         "A stranger caught it and bowed. I think I’m in a movie."
       ],
       "question": "What would you say?",
@@ -426,7 +426,7 @@
           "id": "b",
           "label": "Did you bow back?",
           "reaction": [
-            "Naturally. Lost the hat again."
+            "Naturally. Lost the list again."
           ]
         }
       ],
@@ -473,15 +473,15 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I wore a chef’s hat to a potluck and everyone handed me things to chop."
+        "I said “Yes, chef” at a potluck and everyone handed me things to chop."
       ],
       "question": "What would you say?",
       "choices": [
         {
           "id": "a",
-          "label": "You did dress for the job.",
+          "label": "You sounded qualified.",
           "reaction": [
-            "I brought a store-bought pie. The hat was aspirational."
+            "I brought a store-bought pie. I was quoting television."
           ]
         },
         {
@@ -566,7 +566,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "My scarf got caught in a revolving door. I made the full turn with it."
+        "My bag got caught in a revolving door. I made the full turn with it."
       ],
       "question": "What would you say?",
       "choices": [
@@ -581,7 +581,7 @@
           "id": "b",
           "label": "Are you okay?",
           "reaction": [
-            "My pride needs steaming. The rest of me is fine."
+            "My pride’s a little dizzy. The rest of me is fine."
           ]
         }
       ],
@@ -629,7 +629,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I tried dressing in all beige. Nobody recognized me until I sneezed."
+        "I tried leaving a party quietly. Nobody noticed until I sneezed."
       ],
       "question": "What would you say?",
       "choices": [
@@ -642,9 +642,9 @@
         },
         {
           "id": "b",
-          "label": "Did you like going incognito?",
+          "label": "Did you get away?",
           "reaction": [
-            "Loved it. Returned something without getting talked into a belt."
+            "Eventually. I had to say goodbye to the host three more times."
           ]
         }
       ],
@@ -753,7 +753,7 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I wore my ex’s old hoodie out today. Someone asked where I got it."
+        "Someone asked where I got that old hoodie of my ex’s."
       ],
       "question": "What would you say?",
       "choices": [
@@ -862,7 +862,7 @@
           "id": "b",
           "label": "Do a spin on the way out.",
           "reaction": [
-            "Exactly. Give the back of the dress a storyline."
+            "Exactly. Give the audience one last surprise."
           ]
         }
       ],
@@ -1033,7 +1033,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I put on a wizard hat and three people asked me to fix their love lives."
+        "I put a wizard hat in my shop window and three people asked me to fix their love lives."
       ],
       "question": "What would you say?",
       "choices": [
@@ -1092,7 +1092,7 @@
       "id": "adventure_gift_33",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G01",
-      "name": "Magician",
+      "name": "Magician Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 33,
@@ -1114,7 +1114,7 @@
       "id": "adventure_gift_34",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G02",
-      "name": "Quilted",
+      "name": "Quilted Handbag",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 34,
@@ -1158,7 +1158,7 @@
       "id": "adventure_gift_36",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G04",
-      "name": "Snow Knit",
+      "name": "Snowflake Beanie",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 36,
@@ -1180,7 +1180,7 @@
       "id": "adventure_gift_37",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G05",
-      "name": "Cherry Hobo",
+      "name": "Cherry Hobo Bag",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 37,
@@ -1202,7 +1202,7 @@
       "id": "adventure_gift_38",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G06",
-      "name": "Party",
+      "name": "Party Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 38,
@@ -1246,7 +1246,7 @@
       "id": "adventure_gift_40",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G08",
-      "name": "Fan",
+      "name": "Folding Fan",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 40,
@@ -1268,7 +1268,7 @@
       "id": "adventure_gift_41",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G09",
-      "name": "Ballet Bow",
+      "name": "Pink Bow Bag",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 41,
@@ -1290,7 +1290,7 @@
       "id": "adventure_gift_42",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G10",
-      "name": "Butter Scarf",
+      "name": "Butter Yellow Handbag",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 42,
@@ -1312,7 +1312,7 @@
       "id": "adventure_gift_43",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G11",
-      "name": "Princess",
+      "name": "Princess Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 43,
@@ -1356,7 +1356,7 @@
       "id": "adventure_gift_45",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G13",
-      "name": "Chef",
+      "name": "Chef Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 45,
@@ -1378,7 +1378,7 @@
       "id": "adventure_gift_46",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G14",
-      "name": "Tulip Tote",
+      "name": "Tulip Tote Bag",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 46,
@@ -1400,7 +1400,7 @@
       "id": "adventure_gift_47",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G15",
-      "name": "Shell Studs",
+      "name": "Shell Earrings",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 47,
@@ -1422,7 +1422,7 @@
       "id": "adventure_gift_48",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G16",
-      "name": "Postcards",
+      "name": "Postcard Suitcase",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 48,
@@ -1466,7 +1466,7 @@
       "id": "adventure_gift_50",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G18",
-      "name": "Turquoise",
+      "name": "Turquoise Necklace",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 50,
@@ -1510,7 +1510,7 @@
       "id": "adventure_gift_52",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G20",
-      "name": "Candy Pail",
+      "name": "Pumpkin Candy Pail",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 52,
@@ -1532,7 +1532,7 @@
       "id": "adventure_gift_53",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G21",
-      "name": "Ruby",
+      "name": "Ruby Heart Necklace",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 53,
@@ -1554,7 +1554,7 @@
       "id": "adventure_gift_54",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G22",
-      "name": "High Top",
+      "name": "High-Top Sneaker",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 54,
@@ -1598,7 +1598,7 @@
       "id": "adventure_gift_56",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G24",
-      "name": "Elf",
+      "name": "Elf Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 56,
@@ -1620,7 +1620,7 @@
       "id": "adventure_gift_57",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G25",
-      "name": "Marching Band",
+      "name": "Marching Band Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 57,
@@ -1642,7 +1642,7 @@
       "id": "adventure_gift_58",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G26",
-      "name": "Pearl",
+      "name": "Pearl Necklace",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 58,
@@ -1686,7 +1686,7 @@
       "id": "adventure_gift_60",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G28",
-      "name": "Guard",
+      "name": "Guard Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 60,
@@ -1708,7 +1708,7 @@
       "id": "adventure_gift_61",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G29",
-      "name": "Diamond",
+      "name": "Diamond Ring",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 61,
@@ -1730,7 +1730,7 @@
       "id": "adventure_gift_62",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G30",
-      "name": "Santa",
+      "name": "Santa Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 62,
@@ -1752,7 +1752,7 @@
       "id": "adventure_gift_63",
       "friendId": "adventure_friend_jn",
       "giftId": "JN-G31",
-      "name": "Wizard",
+      "name": "Wizard Hat",
       "category": "Fashion Accessories",
       "categoryCode": "C02",
       "sourceId": 63,

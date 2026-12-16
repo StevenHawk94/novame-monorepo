@@ -1,6 +1,9 @@
 # R2-only adventure collectibles
 /apps/mobile/assets/burrow-webp/Gift Collection Webp/
 
+# Tame Together uses the transparent WebP exports in this directory.
+/apps/mobile/assets/tame-together/*.png
+
 # Dependencies
 node_modules/
 .pnpm-store/

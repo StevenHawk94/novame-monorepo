@@ -60,7 +60,7 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
       const found=model.owned.has(item.stable_id),active=chosen===item.stable_id;
       return <Pressable accessibilityRole="button" accessibilityLabel={found?`Select ${item.title}`:'Undiscovered gift'} accessibilityState={{disabled:!found||!onSelect||saving,selected:active}} disabled={!found||!onSelect||saving} onPress={()=>{setChosen(item.stable_id);setError('');}} style={{width:cellWidth}}>
        <View style={[s.tile,{height:cellWidth*1.1},active&&s.selected]}>{art(found?item:null)}{active&&<View style={s.check}><Text style={s.checkText}>✓</Text></View>}</View>
-       <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={[s.label,found&&s.foundLabel]}>{found?item.title:'???'}</Text>
+       <Text maxFontSizeMultiplier={1.2} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={.85} style={[s.label,found&&s.foundLabel]}>{found?item.title:'???'}</Text>
       </Pressable>;
      }}/>:<FlatList key="categories" data={model.categories} numColumns={3} keyExtractor={row=>row.name} initialNumToRender={15} windowSize={5} showsVerticalScrollIndicator={false} contentContainerStyle={s.grid} columnWrapperStyle={s.row} renderItem={({item})=>
       <Pressable accessibilityRole="button" disabled={!item.count} accessibilityState={{disabled:!item.count}} accessibilityLabel={item.historical?item.name:item.count?`Open ${item.name}, ${item.count} of ${item.total} collected`:`Undiscovered category, 0 of ${item.total} collected`} onPress={()=>{if(item.count)onOpenCategory(item.name);}} style={{width:cellWidth}}>

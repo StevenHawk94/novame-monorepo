@@ -30,6 +30,32 @@ function harness(){
  const press=label=>{const button=nodes(render()).find(n=>n.type==='Button'&&(n.props.accessibilityLabel===label||copy(n).includes(label)));assert.ok(button,label);return button.props.onPress();};
  return {data,commands,render,press,h,time,row:()=>row,focus:value=>{focused=value;render();}};
 }
+test('Guest Room uses Adventure identities and two stable greetings per visitor even with legacy names',()=>{
+ const cast=require('../apps/mobile/src/lib/adventure-friend-identities.json');
+ const greetings=require('../apps/mobile/src/lib/friend-visit-welcome.json');
+ const {friendVisitWelcome}=load('apps/mobile/src/lib/friend-visit-presentation.ts');
+ const lines=new Set();
+ for(const {name,id,gender} of cast){
+  const doc=require('../apps/api/src/data/friend-visits/'+id.split('_').at(-1).toUpperCase()+'.json');
+  assert.equal(doc.name,name);
+  assert.equal(doc.waitingLines.length,2);
+  for(const line of doc.waitingLines)assert.equal(line.split('{partner}').length,2);
+  for(const i of [0,1]){
+   const line=friendVisitWelcome(id,'example-'+i);
+   assert.equal(line,greetings[id][i]);
+   assert.match(line,gender==='he'?/^He\b/:/^She\b/);
+   lines.add(line);
+  }
+  const h=harness();h.row().candidate.friendId=id;h.data.friendVisit.friend_id=id;
+  h.data.friends=[{stable_id:id,name:'Legacy'}];
+  const tree=h.render(),text=copy(tree);
+  assert.ok(text.includes(name+' is here '+friendVisitWelcome(id,'visit')+' Talk to '+name),text);
+  assert.equal(nodes(tree).find(n=>n.type==='EncounterLayout').props.friendName,name);
+  assert.equal(copy(h.render()),text);
+  h.h.unmount();
+ }
+ assert.equal(lines.size,30);
+});
 test('prepared visitor advances one line at a time, answers instantly, survives sync and exits without a receipt',async()=>{
  const h=harness();assert.match(copy(h.render()),/Talk to Mr Mole/);assert.equal(h.commands.length,0);
  h.press('Talk to');assert.match(copy(h.render()),/Scene/);assert.ok(!copy(h.render()).includes('Hello'));

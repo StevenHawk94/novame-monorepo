@@ -123,6 +123,7 @@ test('optional lobby warmup reuses its prepared revision but refreshes for catal
 });
 test('prepared stack entry retains route params and chooses Game or Release readiness',async()=>{
   const h=harness();const path={pathname:'/(main)/game-room',params:{sessionId:'round',source:'history'}};h.api.openPreparedBurrow(path);await flush();assert.equal(h.opens[0],path);assert.deepEqual(h.calls,['game','session']);
+  const together=harness();together.api.openPreparedBurrow('/(main)/tame-enemy');await flush();assert.deepEqual(together.calls,[]);assert.equal(together.opens.length,1);
   const q=harness();q.api.openPreparedBurrow('/(main)/tame-enemy?monsterId=anxiety');await flush();assert.deepEqual(q.calls,['release']);assert.equal(q.opens.length,1);
 });
 test('rules-only game entry preloads an unfinished round without turning it into a direct session route',async()=>{

@@ -252,7 +252,7 @@
       "seq": 7,
       "familiarity": "Close Friend",
       "type": "Confide",
-      "scene": "Mr Frog flattens the collar of his bright shirt.",
+      "scene": "Mr Frog takes a deep breath. For once, he starts in a whisper.",
       "lines": [
         "You know how I get really loud when I’m excited?",
         "Sometimes I see people take a tiny step back. I don’t want my date to do that."
@@ -378,7 +378,7 @@
           "id": "a",
           "label": "You remembered.",
           "reaction": [
-            "Even put a slice of lime in my pocket in case we felt fancy."
+            "Even brought a slice of lime in case we felt fancy."
           ]
         },
         {
@@ -441,7 +441,7 @@
       "scene": null,
       "lines": [
         "I invented a drink that changes color when you shake it.",
-        "My shirt changes color too, apparently."
+        "The ceiling changes color too, apparently."
       ],
       "question": "What would you say?",
       "choices": [
@@ -454,7 +454,7 @@
         },
         {
           "id": "b",
-          "label": "Looks good on you.",
+          "label": "Nice ceiling.",
           "reaction": [
             "Thanks! It used to be white. Last Tuesday."
           ]
@@ -542,7 +542,7 @@
           "id": "a",
           "label": "Time for a break.",
           "reaction": [
-            "You’re right. I just tried to put a straw in my hat."
+            "You’re right. I just tried to put a straw in the cash register."
           ]
         },
         {
@@ -580,7 +580,7 @@
           "id": "b",
           "label": "Flip it upside down.",
           "reaction": [
-            "You first. I like these shoes."
+            "You first. I just mopped."
           ]
         }
       ],
@@ -792,7 +792,7 @@
           "id": "a",
           "label": "Two ends, two holes.",
           "reaction": [
-            "So my pants have three? Oh no. I need a diagram."
+            "Then how many does a fork have? Oh no. I need a diagram."
           ]
         },
         {
@@ -1092,7 +1092,7 @@
       "id": "adventure_gift_369",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G01",
-      "name": "Ice Pop",
+      "name": "Ice Pop Drink",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 369,
@@ -1136,7 +1136,7 @@
       "id": "adventure_gift_371",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G03",
-      "name": "Blue Raspberry",
+      "name": "Blue Raspberry Drink",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 371,
@@ -1202,7 +1202,7 @@
       "id": "adventure_gift_374",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G06",
-      "name": "Berry Protein",
+      "name": "Berry Protein Shake",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 374,
@@ -1268,7 +1268,7 @@
       "id": "adventure_gift_377",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G09",
-      "name": "Watermelon",
+      "name": "Watermelon Juice",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 377,
@@ -1334,7 +1334,7 @@
       "id": "adventure_gift_380",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G12",
-      "name": "Grapefruit",
+      "name": "Grapefruit Juice",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 380,
@@ -1356,7 +1356,7 @@
       "id": "adventure_gift_381",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G13",
-      "name": "Coconut",
+      "name": "Coconut Water",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 381,
@@ -1444,7 +1444,7 @@
       "id": "adventure_gift_385",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G17",
-      "name": "Cold Brew",
+      "name": "Cold Brew Coffee",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 385,
@@ -1466,7 +1466,7 @@
       "id": "adventure_gift_386",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G18",
-      "name": "Cranberry",
+      "name": "Cranberry Juice",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 386,
@@ -1554,7 +1554,7 @@
       "id": "adventure_gift_390",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G22",
-      "name": "Pineapple",
+      "name": "Pineapple Juice",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 390,
@@ -1598,7 +1598,7 @@
       "id": "adventure_gift_392",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G24",
-      "name": "Orange Sport",
+      "name": "Orange Sports Drink",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 392,
@@ -1774,7 +1774,7 @@
       "id": "adventure_gift_400",
       "friendId": "adventure_friend_fn",
       "giftId": "FN-G32",
-      "name": "Cocoa",
+      "name": "Chocolate Milk",
       "category": "Beverage Bottles",
       "categoryCode": "C12",
       "sourceId": 400,

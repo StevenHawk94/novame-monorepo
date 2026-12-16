@@ -20,7 +20,7 @@
       "seq": 1,
       "familiarity": "Stranger",
       "type": "Statement",
-      "scene": "An apple rolls out of Miss Squirrel’s straw hat.",
+      "scene": "Miss Squirrel holds out a shiny red apple and peers behind you.",
       "lines": [
         "Hi! I’m Miss Squirrel. I run the orchard.",
         "Could you hold this apple? I need both paws to look for the apple I just lost."
@@ -36,7 +36,7 @@
         },
         {
           "id": "b",
-          "label": "What’s in the hat now?",
+          "label": "What else have you got?",
           "reaction": [
             "Just my emergency pear. Why, are we having a pear emergency?"
           ]
@@ -45,7 +45,7 @@
           "id": "c",
           "label": "Keep a very straight face.",
           "reaction": [
-            "You’re good. My partner always loses it at the hat part."
+            "You’re good. My partner always cracks up when I start checking the trees."
           ]
         }
       ],
@@ -410,7 +410,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "I put up a “Pick Your Own” sign. First customer picked my hat."
+        "I put up a “Pick Your Own” sign. First customer picked the sign."
       ],
       "question": "What would you say?",
       "choices": [
@@ -418,7 +418,7 @@
           "id": "a",
           "label": "Great taste.",
           "reaction": [
-            "Handwoven! I almost charged extra."
+            "Hand-painted! I almost charged extra."
           ]
         },
         {
@@ -568,7 +568,7 @@
       "type": "Update",
       "scene": null,
       "lines": [
-        "My straw hat sprouted. There’s a little green shoot poking out of the brim."
+        "A seed sprouted in my picnic basket. There’s a tiny green shoot peeking out."
       ],
       "question": "What would you say?",
       "choices": [
@@ -576,7 +576,7 @@
           "id": "a",
           "label": "Water it!",
           "reaction": [
-            "I did. My left ear’s still wet."
+            "I did. Lunch is a little soggy now."
           ]
         },
         {
@@ -663,7 +663,7 @@
       "type": "Callback",
       "scene": null,
       "lines": [
-        "I keep an emergency pear in my straw hat. Someone’s put a little seat belt on it."
+        "I keep an emergency pear in my bike basket. Someone’s put a little seat belt on it."
       ],
       "question": "What would you say?",
       "choices": [
@@ -1359,7 +1359,7 @@
       "id": "adventure_gift_477",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G13",
-      "name": "Dragonfruit",
+      "name": "Dragon Fruit",
       "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 477,
@@ -1711,7 +1711,7 @@
       "id": "adventure_gift_493",
       "friendId": "adventure_friend_hz",
       "giftId": "HZ-G29",
-      "name": "Kiwano",
+      "name": "Kiwano Melon",
       "category": "Fruits",
       "categoryCode": "C15",
       "sourceId": 493,

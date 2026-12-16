@@ -1,6 +1,7 @@
-export const SYSTEM_NOTIFICATION_TYPES=['press_pass_nudge','game_ready','game_invite','affection_received','surprise_received','adventure_reminder','adventure_invite','plushie_touch','gift_received','adventure_completed','partner_daily_moment','date_ideas_invite','date_ideas_result']
+export const SYSTEM_NOTIFICATION_TYPES=['tame_update','press_pass_nudge','game_ready','game_invite','affection_received','surprise_received','adventure_reminder','adventure_invite','plushie_touch','gift_received','adventure_completed','partner_daily_moment','date_ideas_invite','date_ideas_result']
 export function systemNotificationCopy(type,payload={},name){
  const partner=typeof name==='string'&&name.trim()?name.replace(/[\r\n\t]/g,' ').trim().slice(0,80):'Your partner'
+ if(type==='tame_update')return{title:'Tame Together',body:['start','more'].includes(payload.kind)?partner+' could use a little comfort.':partner+' sent you a message.',data:{type,sessionId:payload.sessionId,pairVersion:payload.pairVersion}}
  if(type==='press_pass_nudge')return{title:'Press or Pass',body:`${partner} made a choice. Will you press the button?`,data:{type,roundId:payload.roundId,pairVersion:payload.pairVersion}}
  if(type==='game_ready')return{title:'Game Room',body:'Your results are ready to see!',data:{type,route:'game_room',sessionId:payload.sessionId}}
  if(type==='date_ideas_invite'||type==='date_ideas_result')return{title:'Date Ideas',

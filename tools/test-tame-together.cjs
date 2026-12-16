@@ -1,0 +1,794 @@
+const { test } = require('node:test'),
+  assert = require('node:assert/strict');
+const { load, deferred, flush } = require('./lifecycle-test-utils.cjs');
+const model = load('apps/mobile/src/lib/tame-model.ts');
+const palette = load('apps/mobile/src/lib/tame-theme.ts');
+const copy = require('../apps/mobile/src/lib/tame-copy.json'),
+  topics = require('../apps/mobile/src/lib/tame-topics.json');
+const pair = 'a'.repeat(32),
+  id = '11000000-0000-4000-8000-000000000001';
+const pending = {
+  id,
+  scene: 'OT-01',
+  rev: 1,
+  round: 1,
+  phase: 'waiting',
+  ended: null,
+  initiator: false,
+  unread: 1,
+  messages: [],
+};
+const sync = (sessions = []) => ({ day: '2026-12-15', limit: 1, used: 0, sessions, pair });
+const { device, ApiError } = require('./tame-test-device.cjs');
+const tones = ['Soft', 'Playful', 'Sincere'];
+test('V3 preserves all legacy scene ids and rotates ten endings independently per initiator and topic', () => {
+  assert.equal(topics.length, 6);
+  assert.equal(Object.keys(copy).length, 6);
+  for (const t of topics) {
+    const catalog = copy[t.code];
+    assert.equal(t.name, catalog.topic);
+    for (const field of ['question', 'name', 'monster', 'feeling', 'action', 'tip'])
+      assert.ok(t[field].trim());
+    for (const pose of ['Calm', 'Monster']) {
+      const art = require('fs').readFileSync(
+        'apps/mobile/assets/tame-together/' + t.key + '-' + pose + '.webp',
+      );
+      assert.equal(art.toString('ascii', 8, 12), 'WEBP');
+      assert.ok(art.length >= 30000 && art.length <= 50000);
+    }
+    const history = [];
+    assert.equal(new Set(Object.values(catalog.endings)).size, 10);
+    for (let i = 1; i <= 10; i++) {
+      const scene = t.code + '-' + String(i).padStart(2, '0');
+      assert.equal(model.nextScene(t.code, history), scene);
+      const a = { scene, initiator: true };
+      assert.ok(catalog.endings[scene].trim());
+      assert.equal(model.endingMessage(a, 'Sam', catalog), catalog.endings[scene]);
+      assert.equal(
+        model.endingMessage({ ...a, initiator: false }, 'Sam', catalog),
+        'Sam feels better right now with your love.',
+      );
+      history.unshift({ scene: 'XX-02', initiator: true }, { scene: t.code + '-08', initiator: false }, a);
+    }
+    assert.equal(model.nextScene(t.code, history), t.code + '-01');
+  }
+});
+test('V3 draws one per tone without replacement, avoids repeats across refills and skips previously sent lines', () => {
+  for (const t of topics) {
+    const topic = copy[t.code];
+    const all = tones.flatMap((tone) => topic[tone]);
+    assert.equal(new Set(all).size, 300);
+    assert.ok(all.every((text) => text.trim() && text.length <= 180));
+    const draw = model.createReplyDeck(topic, []);
+    let last = [];
+    for (let cycle = 0; cycle < 2; cycle++) {
+      const seen = new Set();
+      for (let i = 0; i < 100; i++) {
+        const next = draw();
+        assert.equal(next.length, 3);
+        next.forEach((line, i) => {
+          assert.ok(topic[tones[i]].includes(line));
+          assert.ok(!last.includes(line));
+          assert.ok(!seen.has(line));
+          seen.add(line);
+        });
+        last = next;
+      }
+      assert.equal(seen.size, 300);
+    }
+    const messages = tones.flatMap((tone) => topic[tone].slice(1).map((text) => ({ byA: false, text })));
+    messages.push({ byA: true, text: topic.Soft[0] }, { byA: false, text: 'Custom' });
+    assert.deepEqual(
+      [...model.createReplyDeck(topic, messages)()],
+      tones.map((tone) => topic[tone][0]),
+    );
+  }
+});
+test('comfort uses the original attack thresholds and accepts repeated passes without lifting', () => {
+  const swipe = load('apps/mobile/src/lib/monster-swipe-model.ts');
+  for (const [w, h] of [
+    [288, 170],
+    [358, 270],
+    [396, 360],
+  ]) {
+    const target = model.tameTarget(w, h);
+    const pass = (x, y, dx, dy, time = 140) =>
+      swipe.moveMonsterSwipe(swipe.beginMonsterSwipe(x, y, 0), x + dx, y + dy, 0, 0, time, target).hit;
+    assert.equal(pass(w / 2, h / 2, 10, 10), false);
+    assert.equal(pass(0, 0, w, 0), false);
+    assert.equal(pass(0, h / 2, w, 0), true);
+    assert.equal(pass(w / 2, h, 0, -h), true);
+    assert.equal(pass(w / 2, h / 2, 49, 0), false);
+    assert.equal(pass(w / 2, h / 2, 55, 0, 400), false);
+    let state = swipe.beginMonsterSwipe(0, h / 2, 0);
+    for (let i = 0; i < 20; i++) {
+      const result = swipe.moveMonsterSwipe(state, i % 2 ? 0 : w, h / 2, 0, 0, 140 * (i + 1), target);
+      assert.ok(result.hit);
+      state = result.state;
+    }
+    assert.match(swipe.monsterTrailPath(state.points), / Q /);
+  }
+});
+test('comfort field restarts directional squash and rebound on hits, with no input when blurred', () => {
+  const h = require('./lifecycle-test-utils.cjs').hooks();
+  const jsx = (type, props) => ({ type, props });
+  const animation = () => ({ start: (done) => done?.({ finished: true }), stop() {} });
+  let focused = true,
+    pulses = 0,
+    hits = 0;
+  const { Field } = load('apps/mobile/src/components/burrow/tame-art.tsx', {
+    react: h.react,
+    'react/jsx-runtime': { jsx, jsxs: jsx },
+    'react-native': {
+      View: 'View',
+      StyleSheet: {},
+      AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
+      Animated: {
+        Value: class {
+          interpolate() {}
+          setValue() {}
+        },
+        timing: animation,
+        parallel: animation,
+        sequence: animation,
+      },
+    },
+    'react-native-svg': { Path: 'Path', Ellipse: 'Ellipse', Circle: 'Circle' },
+    './burrow-image': {},
+    '@react-navigation/native': { useIsFocused: () => focused },
+    '@/components/tame-enemy/swipe-attack-layer': { SwipeAttackLayer: 'Swipe' },
+    '@/lib/tame-model': model,
+    '@/lib/tame-theme': palette,
+    '@/lib/tame-artwork': { sprites: { Tin: [1, 2] } },
+    'react-native-reanimated': {
+      useReducedMotion: () => false,
+      useAnimatedStyle: (fn) => fn,
+      useSharedValue: (value) => h.react.useRef({ value }).current,
+      cancelAnimation() {},
+      withTiming: (value) => value,
+      withSequence: (...values) => {
+        assert.deepEqual(values, [1, -0.36, 0]);
+        pulses++;
+        return values[0];
+      },
+    },
+  });
+  const render = () =>
+    h.render(() => Field({ name: 'Tin', enabled: true, done: false, onHit: () => ++hits <= 20 }));
+  render().props.onLayout({ nativeEvent: { layout: { width: 358, height: 230 } } });
+  const field = render().props.children;
+  const stage = field[0];
+  for (const weak of [false, true]) {
+    const shapes = stage.type({ ...stage.props, weak }).props.children.props.children;
+    assert.equal(shapes[0].props.fill, palette.berry.moon);
+    assert.ok(shapes.some((shape) => shape.props.fill === palette.berry.floor));
+    assert.ok(!shapes.some((shape) => shape.type === 'Circle'));
+  }
+  const layer = field.find((node) => node.type === 'Swipe').props;
+  assert.equal(layer.variant, 'comfort');
+  for (let i = 0; i < 20; i++) {
+    const dx = i % 2 ? 1 : -1;
+    layer.onHit(dx, 0);
+    const t = Object.assign({}, ...field[1].props.style[1]().transform);
+    assert.equal(Math.sign(t.translateX), dx);
+    assert.ok(t.scaleX < 1 && t.scaleY > 1);
+  }
+  layer.onHit(1, 0);
+  assert.equal(pulses, 20);
+  focused = false;
+  const blurred = render().props.children.find((node) => node.type === 'Swipe').props;
+  assert.equal(blurred.enabled, false);
+  blurred.onHit(1, 0);
+  assert.equal(hits, 21);
+  h.unmount();
+});
+function chatHarness({ sendTame, alert } = {}) {
+  const h = require('./lifecycle-test-utils.cjs').hooks();
+  const jsx = (type, props) => ({ type, props });
+  const { Chat, ChatHistory, Avatar, Action, styles } = load('apps/mobile/src/components/burrow/tame-chat.tsx', {
+    react: h.react,
+    'react/jsx-runtime': { jsx, jsxs: jsx },
+    'react-native': {
+      StyleSheet: { create: (s) => s },
+      View: 'View',
+      ScrollView: 'ScrollView',
+      Text: 'Text',
+      TextInput: 'TextInput',
+    },
+    '@expo/vector-icons': { Ionicons: 'Icon' },
+    'react-native-safe-area-context': {},
+    '@/components/ui/feedback-pressable': { Alert: { alert } },
+    '@/components/layout/app-modal': {},
+    '@/components/ui/user-avatar': {},
+    '@/lib/burrow-store': {},
+    '@/lib/press-pass-font': { PRESS_PASS_FONT: 'PressPassNunito' },
+    '@/lib/tame-together': { sendTame },
+    '@/lib/tame-theme': palette,
+    '@/lib/app-viewport': { useAppViewport: () => ({ height: 844 }) },
+  });
+  return { h, Chat, ChatHistory, Avatar, Action, styles };
+}
+test('Monster headings stand apart from body copy and the action shadow stays outside on press', () => {
+  const { Action, styles } = chatHarness();
+  for (const [heading, body, gap] of [
+    [styles.title, styles.body, 8],
+    [styles.status, styles.detail, 6],
+    [styles.section, styles.body, 3],
+  ]) {
+    assert.ok(heading.fontSize - body.fontSize >= gap);
+    assert.notEqual(heading.fontFamily, body.fontFamily);
+    assert.ok(body.lineHeight >= body.fontSize * 1.3);
+  }
+  const button = Action({ label: 'Send Love', sendIcon: true, onPress() {} });
+  for (const pressed of [false, true]) {
+    const style = Object.assign({}, ...button.props.style({ pressed }));
+    assert.equal(style.borderBottomWidth, undefined);
+    assert.ok(style.minHeight >= 48);
+    assert.equal(style.justifyContent, 'center');
+    const offset = style.transform?.[0].translateY ?? 0;
+    const depth = Number(style.boxShadow.match(/^0 (\d+)px 0 /)[1]);
+    assert.equal(depth, pressed ? 1 : 4);
+    assert.equal(offset + depth, style.marginBottom);
+  }
+});
+test('Write a reply focuses a native inline input, retains the draft on sync and keeps history read-only', () => {
+  const { h, Chat, ChatHistory } = chatHarness();
+  const s = { ...pending, phase: 'chat', messages: [{ key: 'a', byA: false, text: 'Hello' }] };
+  const render = () => h.render(() => Chat({ s })).props;
+  const inline = render();
+  assert.equal(inline.children[0].props.onPress, undefined);
+  assert.doesNotMatch(JSON.stringify(inline), /View all|Team chat/);
+  const input = inline.children[2].props.children[0];
+  assert.equal(input.type, 'TextInput');
+  assert.equal(input.props.accessibilityLabel, 'Write a reply');
+  assert.ok(!input.props.autoFocus);
+  input.props.onChangeText('Hi there');
+  s.messages.push({ key: 'b', byA: true, text: 'Hello again' });
+  assert.equal(render().children[2].props.children[0].props.value, 'Hi there');
+  s.phase = 'done';
+  assert.equal(render().children[2], false);
+  const sheet = ChatHistory({ s, close() {} }).props;
+  assert.equal(sheet.title, 'Our chat');
+  assert.equal(sheet.chatHeight, 844 * 0.7);
+  assert.equal(sheet.children.props.full, true);
+  h.unmount();
+});
+test('history opens at the top for short and long transcripts, only live chat follows new messages', () => {
+  for (const count of [1, 80]) {
+    for (const history of [true, false]) {
+      const { h, ChatHistory, Chat } = chatHarness();
+      const messages = Array.from({ length: count }, (_, i) => ({
+        key: String(i), byA: i % 2 === 0, text: 'Message ' + i,
+      }));
+      const s = { ...pending, phase: history ? 'done' : 'chat', messages };
+      const render = () => h.render(() => {
+        const lines = history ? ChatHistory({ s }).props.children : Chat({ s }).props.children[1];
+        return lines.type(lines.props);
+      }).props.children;
+      const scroll = render()[0].props;
+      assert.equal(scroll.children[0].props.children[1].props.children.props.children, 'Message 0');
+      assert.notEqual(scroll.contentContainerStyle.justifyContent, 'flex-end');
+      let jumps = 0;
+      scroll.ref.current = { scrollToEnd() { jumps++; } };
+      scroll.onLayout?.();
+      scroll.onContentSizeChange?.();
+      assert.equal(jumps, history ? 0 : 2);
+      scroll.onScroll?.({ nativeEvent: { contentOffset: { y: 20 }, layoutMeasurement: { height: 300 }, contentSize: { height: 950 } } });
+      scroll.onContentSizeChange?.();
+      assert.equal(jumps, history ? 0 : 2);
+      assert.equal(Boolean(render()[1]), !history);
+      h.unmount();
+    }
+  }
+});
+test('inline chat and history use avatars and unprefixed message bodies', () => {
+  const { Chat, ChatHistory, Avatar } = chatHarness();
+  const messages = [
+    { key: 'a', byA: true, text: 'Hello' },
+    { key: 'b', byA: false, text: 'Hi!' },
+  ];
+  for (const [full, phase] of [
+    [false, 'chat'],
+    [false, 'done'],
+    [true, 'done'],
+  ]) {
+    const chat = (full ? ChatHistory : Chat)({ s: { ...pending, phase, messages } });
+    const lines = full ? chat.props.children : chat.props.children[1];
+    const rows = lines.type(lines.props).props.children[0].props.children;
+    assert.equal(rows.length, 2);
+    rows.forEach(({ props }, i) => {
+      const [avatar, bubble] = props.children;
+      assert.equal(avatar.type, Avatar);
+      assert.equal(avatar.props.me, !messages[i].byA);
+      assert.equal(bubble.props.children.props.children, messages[i].text);
+    });
+  }
+});
+test('a suggestion immediately before Send wins, only saved messages reset native text and selection', () => {
+  const events = [];
+  let saved = true;
+  const { h, Chat } = chatHarness({
+    sendTame(job) {
+      events.push(job.text);
+      return saved;
+    },
+    alert() {
+      events.push('retry');
+    },
+  });
+  const s = { ...pending, phase: 'chat', messages: [{ key: 'a', byA: false, text: 'Hi' }] };
+  const render = () => h.render(() => Chat({ s })).props;
+  const sheet = render();
+  const [input, send] = sheet.children[2].props.children;
+  input.props.ref.current = {
+    clear() {
+      events.push('clear');
+    },
+  };
+  input.props.onChangeText('Ki');
+  const press = render().children[2].props.children[1].props.onPress;
+  input.props.onChangeText('Kid ');
+  press();
+  press();
+  assert.deepEqual(events, ['Kid', 'clear']);
+  assert.equal(render().children[2].props.children[0].props.value, '');
+  assert.equal(send.props.disabled, true);
+  s.messages.push({ key: 'b', text: 'Kid', byA: true });
+  assert.equal(sheet.chatHeight, undefined);
+  assert.deepEqual(render().style, sheet.style);
+  saved = false;
+  input.props.onChangeText('Next');
+  press();
+  assert.equal(render().children[2].props.children[0].props.value, 'Next');
+  assert.deepEqual(events, ['Kid', 'clear', 'Next', 'retry']);
+  h.unmount();
+});
+test('only the initiator resolves and only the receiver can cycle suggestions without requesting another round', () => {
+  const { hooks, clock } = require('./lifecycle-test-utils.cjs');
+  const [width, height] = [390, 844];
+  const jsx = (type, props) => ({ type, props });
+  const walk = (x) => (!x ? [] : Array.isArray(x) ? x.flatMap(walk) : [x, ...walk(x.props?.children)]);
+  const find = (tree, name) => walk(tree).find((x) => (x.type?.name || x.type) === name);
+  const action = (tree, label) =>
+    walk(tree)
+      .find((x) => x.props?.label === label)
+      .props.onPress();
+  let h, state;
+  const actions = [];
+  const timer = clock();
+  const mod = load(
+    'apps/mobile/src/components/burrow/tame-together-screen.tsx',
+    {
+      react: new Proxy({}, { get: (_, k) => h.react[k] }),
+      'react/jsx-runtime': { jsx, jsxs: jsx },
+      'react-native': {
+        Keyboard: { dismiss() {} },
+        View: 'View',
+        Text: 'Text',
+        ScrollView: 'Scroll',
+        TextInput: 'Input',
+      },
+      'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 44, bottom: 34 }) },
+      '@react-navigation/native': { useIsFocused: () => false },
+      'expo-router': {},
+      '@expo/vector-icons': {},
+      'expo-crypto': { randomUUID: () => 'session' },
+      'expo-font': { isLoaded: () => true },
+      '@/components/ui/feedback-pressable': { Pressable: 'Pressable' },
+      '@/lib/app-viewport': { useAppViewport: () => ({ width, height }) },
+      '@/lib/partner-pairing': { requirePartner: () => false },
+      '@/lib/use-page-back-gesture': { usePageBackGesture() {} },
+      '@/lib/burrow-store': {
+        useBurrowSelector: (f) => f({ data: { partner: { display_name: 'Sam' } } }),
+        getBurrowSnapshot: () => ({}),
+      },
+      '@/lib/burrow-local-day': {},
+      '@/lib/use-monster-attack-sound': { useMonsterAttackSound: () => () => {} },
+      '@/lib/haptics': { haptics: { light() {}, heavy() {}, success() {} } },
+      '@/lib/press-pass-font': {},
+      '@/lib/tame-together': {
+        useTamePair: () => 'p',
+        useTame: () => state,
+        syncTame() {},
+        transcript: (id) => state.history.find((item) => item.id === id),
+        sendTame: (j) => actions.push(j),
+      },
+      '@/lib/tame-model': model,
+      '@/lib/tame-theme': palette,
+      '@/lib/tame-topics.json': topics,
+      '@/lib/tame-copy.json': copy,
+      './tame-art': { Field: 'Field', Creature: 'Creature', LobbyMonster: 'LobbyMonster' },
+      './tame-chat': {
+        styles: {},
+        Action: 'Action',
+        Chat: 'Chat',
+        ChatHistory: 'ChatHistory',
+        Sheet: 'Sheet',
+      },
+    },
+    timer.globals,
+  );
+
+  const topic = topics[0];
+  state = {
+    day: 'today',
+    history: [],
+    jobs: [],
+    hits: 0,
+    active: {
+      ...pending,
+      scene: topic.code + '-01',
+      phase: 'chat',
+      messages: [{ key: 'first', byA: false, text: copy[topic.code].Soft[0] }],
+    },
+  };
+  const root = hooks(),
+    room = hooks(),
+    team = hooks();
+  const render = (host, el) => {
+    h = host;
+    return host.settle(() => el.type(el.props));
+  };
+  const page = () => render(room, render(root, { type: mod.TameTogetherScreen, props: {} }));
+  const play = () => render(team, find(page(), 'Team'));
+  const buttons = () =>
+    walk(play())
+      .filter((x) => x.type === 'Action')
+      .map((x) => x.props.label);
+  const firstTeam = hooks(),
+    firstSheet = hooks();
+  const firstEntry = () =>
+    render(firstTeam, {
+      ...find(page(), 'Team'),
+      props: {
+        ...find(page(), 'Team').props,
+        s: pending,
+        hits: 20,
+      },
+    });
+  firstEntry();
+  timer.advance(950);
+  const almost = render(firstSheet, find(firstEntry(), 'Offer'));
+  assert.equal(almost.props.title, 'Almost Tamed!');
+  assert.ok(walk(almost).includes('Send Sam a little love.'));
+  assert.equal(find(almost, 'Input').props.placeholder, 'Or write your own…');
+  firstSheet.unmount();
+  firstTeam.unmount();
+  let previous = [];
+  for (const phase of ['chat', 'more']) {
+    state.active.phase = phase;
+    assert.deepEqual(buttons(), ['Send More Love']);
+    assert.ok(walk(play()).includes('Chat at their pace until they feel better.'));
+    for (let i = 0; i < 2; i++) {
+      action(play(), 'Send More Love');
+      const popup = find(play(), 'Offer');
+      assert.ok(
+        popup.props.options.every(
+          (text, index) => !previous.includes(text) && copy[topic.code][tones[index]].includes(text),
+        ),
+      );
+      previous = popup.props.options;
+      assert.deepEqual(find(play(), 'Offer').props.options, previous);
+      popup.props.close();
+    }
+    assert.equal(actions.length, 0);
+  }
+  action(play(), 'Send More Love');
+  const picker = hooks();
+  const selected = find(play(), 'Offer').props.options[0];
+  const more = render(picker, find(play(), 'Offer'));
+  assert.equal(find(more, 'Input'), undefined);
+  assert.doesNotMatch(JSON.stringify(more), /write your own/i);
+  assert.equal(walk(more).filter((el) => el.props?.accessibilityRole === 'radio').length, 3);
+  action(more, 'Send Love');
+  assert.equal(actions[0].op, 'chat');
+  assert.equal(actions[0].text, selected);
+  state.active = { ...state.active, initiator: true, phase: 'chat' };
+  assert.deepEqual(buttons(), ['I Feel Better']);
+  action(play(), 'I Feel Better');
+  assert.equal(actions.at(-1).op, 'resolve');
+  state.active = model.project(state.active, actions.at(-1));
+  play();
+  timer.advance(1350);
+  assert.ok(walk(play()).includes(copy[topic.code].endings[state.active.scene]));
+  assert.deepEqual(buttons(), ['Back to Burrow']);
+  assert.ok(!walk(play()).includes('View Our Chat'));
+  state.active = { ...state.active, initiator: false };
+  assert.ok(walk(play()).includes('Sam feels better right now with your love.'));
+  const past = { ...state.active, ended: '2026-12-15T01:00:00Z', unread: 1 };
+  state = { ...state, active: null, history: [past] };
+  // An unread ending takes priority over the lobby. Return after it has been read.
+  assert.equal(find(page(), 'Team').props.s, past);
+  past.unread = 0;
+  const lobby = hooks();
+  const choose = () => render(lobby, find(page(), 'Lobby'));
+  const header = walk(page()).filter((el) => el.props?.accessibilityLabel);
+  assert.deepEqual(
+    header.map((el) => el.props.accessibilityLabel),
+    ['Back', 'How to play', 'History'],
+  );
+  assert.equal(header[2].props.accessibilityHint, undefined);
+  assert.equal(walk(choose()).filter((el) => el.type === 'LobbyMonster').length, 6);
+  header[1].props.onPress();
+  const help = find(choose(), 'Sheet');
+  assert.equal(help.props.title, 'How to play');
+  for (const step of ['Ask for some love', 'Send the monster', 'Sweet chat', 'Feel better'])
+    assert.ok(walk(help).includes(step));
+  help.props.close();
+  header[2].props.onPress();
+  const history = find(choose(), 'Sheet');
+  assert.equal(history.props.title, 'History');
+  assert.equal(actions.at(-1).op, 'resolve');
+  find(history, 'Pressable').props.onPress();
+  assert.equal(find(choose(), 'ChatHistory').props.s, past);
+  assert.equal(actions.at(-1).op, 'resolve');
+  for (const host of [root, room, team, picker, lobby]) host.unmount();
+});
+test('one breathing clock per scene, staggered doors, no animation while hidden or reduced', () => {
+  const h = require('./lifecycle-test-utils.cjs').hooks();
+  const jsx = (type, props) => ({ type, props });
+  let focused = true,
+    reduced = false,
+    change,
+    clock;
+  const app = {
+    currentState: 'active',
+    addEventListener(_, fn) {
+      change = fn;
+      return {
+        remove() {
+          change = null;
+        },
+      };
+    },
+  };
+  const { Creature, BreathCycle } = load('apps/mobile/src/components/burrow/tame-art.tsx', {
+    react: { ...h.react, useContext: () => clock },
+    'react/jsx-runtime': { jsx, jsxs: jsx },
+    'react-native': { StyleSheet: {}, AppState: app },
+    'react-native-svg': {},
+    './burrow-image': {},
+    '@react-navigation/native': { useIsFocused: () => focused },
+    '@/components/tame-enemy/swipe-attack-layer': {},
+    '@/lib/tame-model': model,
+    '@/lib/tame-theme': palette,
+    '@/lib/tame-artwork': { sprites: { Tin: [1, 2] } },
+    'react-native-reanimated': {
+      Easing: { linear: (x) => x },
+      useReducedMotion: () => reduced,
+      useAnimatedStyle: (fn) => fn,
+      useSharedValue: (value) => h.react.useRef({ value }).current,
+      withTiming: (_, opts) => opts.duration,
+      withRepeat: (ms, count) => [ms, count],
+      cancelAnimation() {},
+    },
+  });
+  const render = (inRoom, weak = false) => h.render(() => BreathCycle({ inRoom, weak })).props.value;
+  clock = render(false);
+  assert.deepEqual(clock.value, [3800, -1]);
+  const pose = (door) => {
+    const el = Creature({ name: 'Tin', size: 96, door });
+    return Object.assign({}, ...el.type(el.props).props.style[1]().transform);
+  };
+  clock.value = 0;
+  assert.notEqual(pose(0).rotate, pose(1).rotate);
+  assert.equal(Math.abs(pose(0).translateY), 0);
+  clock.value = 0.5;
+  assert.equal(pose(0).translateY, -4);
+  clock = render(true);
+  assert.deepEqual(clock.value, [2400, -1]);
+  clock.value = 0.5;
+  assert.deepEqual(pose(), { scaleX: 1.014, scaleY: 0.976, rotate: '1.4deg' });
+  app.currentState = 'background';
+  change();
+  assert.equal(clock.value, 0);
+  app.currentState = 'active';
+  change();
+  assert.deepEqual(clock.value, [2400, -1]);
+  assert.deepEqual(render(true, true).value, [5000, -1]);
+  focused = false;
+  assert.equal(render(true), null);
+  assert.equal(change, null);
+  focused = true;
+  reduced = true;
+  assert.equal(render(true), null);
+  h.unmount();
+});
+test('valid comfort hits use Menu audio preferences without a separate mute switch', () => {
+  const screen = require('fs').readFileSync(
+    'apps/mobile/src/components/burrow/tame-together-screen.tsx',
+    'utf8',
+  );
+  assert.doesNotMatch(screen, /Mute sound|Enable sound|volume-mute|volume-high|\bmuted\b/);
+  assert.match(screen, /const attack = useMonsterAttackSound\(\)/);
+  assert.match(screen, /if \(!count\) return false;\s*attack\(\);/);
+  const settings = load('apps/mobile/src/lib/interaction-preferences.ts', {
+    './storage': { storage: { getString: () => undefined, set() {} } },
+    '../shared/storage/keys': { kInteractionPreferences: { name: 'prefs' } },
+  });
+  const { monsterSlaps } = load('apps/mobile/src/lib/monster-sounds.ts', {
+    'react-native': { AppState: { currentState: 'active' } },
+    expo: { requireOptionalNativeModule: () => null },
+    'expo-asset': {},
+    'expo-crypto': {},
+    'expo-audio': {},
+    './foreground-audio-mode': {},
+    './interaction-preferences': settings,
+    './burrow-audio-focus': { privateAudioFocused: () => false },
+    './monster-sound-controller': { createMonsterSound: (options) => options },
+  });
+  assert.equal(monsterSlaps.allowed(), true);
+  settings.setInteractionPreference('sound', false);
+  assert.equal(monsterSlaps.allowed(), false);
+  settings.setInteractionPreference('sound', true);
+  assert.equal(monsterSlaps.allowed(), true);
+});
+test('both roles remain locked until Resolve, free dialogue after first comfort, no duplicate comfort', () => {
+  const start = { op: 'start', id: 'next', scene: 'FB-01' };
+  for (const initiator of [true, false]) {
+    const s = { ...pending, initiator };
+    assert.equal(model.project(s, start), s);
+    assert.equal(model.project(s, { op: 'resolve', id }), s);
+    assert.equal(model.project(s, { op: 'chat', id, text: 'No' }), s);
+  }
+  const response = { op: 'comfort', id, key: 'a', round: 1, text: 'Hi', hits: 20 };
+  const chat = model.project(pending, response);
+  assert.equal(model.project(chat, response), chat);
+  assert.equal(model.project(chat, { op: 'resolve', id }), chat);
+  const more = model.project({ ...chat, initiator: true }, { op: 'more', round: 1, id });
+  assert.equal(more.round, 2);
+  assert.equal(model.project(more, start), more);
+  for (const initiator of [true, false])
+    assert.equal(
+      model.project({ ...more, initiator }, { op: 'chat', key: 'b', text: 'Hey', id }).messages.length,
+      2,
+    );
+  const receiver = { ...more, initiator: false };
+  assert.equal(model.offering(receiver), false);
+  const reply = { op: 'chat', key: 'c', id, text: 'Always', round: 2 };
+  assert.equal(model.project(more, reply).phase, 'more');
+  assert.equal(model.project(receiver, { ...reply, round: 1 }).phase, 'more');
+  assert.equal(model.project(receiver, reply).phase, 'chat');
+  const done = model.project(more, { op: 'resolve', id });
+  assert.equal(done.phase, 'done');
+  assert.equal(model.project(done, start), done);
+});
+test('losing a simultaneous start adopts the winning invitation. Loading is not reading. Progress survives re-entry', async () => {
+  const h = device(async (body) => {
+    if (body.op === 'start') throw new ApiError('active_session');
+    return sync([{ ...pending }]);
+  });
+  h.fail(true);
+  assert.equal(h.sendTame({ op: 'start', id, scene: 'OT-01' }), false);
+  assert.equal(h.calls.length, 0);
+  h.fail(false);
+  assert.ok(h.sendTame({ op: 'start', id: 'mine', scene: 'OT-02' }));
+  await flush();
+  assert.equal(h.useTame().active.id, id);
+  assert.ok(h.useTameBadge());
+  assert.equal(h.sendTame({ op: 'start', id: 'other', scene: 'OT-02' }), false);
+  assert.equal(h.sendTame({ op: 'seen', id, rev: 0 }), false);
+  for (let i = 0; i < 19; i++) assert.equal(h.hitMonster(id, 1), i + 1);
+  const reopened = device(async () => ({ accepted: true }), h.disk);
+  const job = { op: 'comfort', id, hits: 20, round: 1, text: 'Love you' };
+  assert.equal(reopened.sendTame(job), false);
+  assert.equal(reopened.hitMonster(id, 1), 20);
+  assert.equal(reopened.hitMonster(id, 1), 0, 'a queued swipe cannot retrigger the picker after hit 20');
+  assert.ok(reopened.sendTame(job));
+  assert.equal(reopened.sendTame(job), false);
+  reopened.pauseTame();
+  h.invalidate();
+  assert.equal(h.useTame(), null);
+  assert.equal(h.useTameBadge(), false);
+});
+test('ambiguous start replays identical intent after restart and a late reply cannot cross accounts', async () => {
+  const h = device(async () => {
+    throw Error('timeout');
+  });
+  h.sendTame({ op: 'start', id, scene: 'OT-01' });
+  await flush();
+  h.pauseTame();
+  const result = deferred();
+  const second = device(
+    async (b) => (b.op === 'start' ? { accepted: true, replay: true } : result.promise),
+    h.disk,
+  );
+  second.syncTame();
+  await flush();
+  assert.deepEqual(h.calls[0], second.calls[0]);
+  second.logout();
+  result.resolve(sync([pending]));
+  await flush();
+  assert.equal(second.useTame().active, null);
+  assert.equal(second.useTameBadge(), false);
+});
+test('a durable archive is required before delivery ACK and never acknowledges reading', async () => {
+  const row = {
+    ...pending,
+    phase: 'done',
+    rev: 3,
+    ended: '2026-12-15T10:00:00Z',
+    messages: [{ text: 'hello', byA: false, key: 'a' }],
+  };
+  const h = device(async (b) => sync(b.saved.length ? [] : [row]));
+  h.fail(true);
+  h.syncTame();
+  await flush();
+  assert.equal(h.calls.length, 1);
+  h.fail(false);
+  h.syncTame();
+  await flush();
+  assert.deepEqual(h.calls.at(-1).saved, [id]);
+  assert.equal(h.transcript(id).messages[0].text, 'hello');
+  assert.ok(h.useTameBadge());
+  assert.ok(h.calls.every((b) => b.op === 'sync'));
+  h.pauseTame();
+});
+test('only authenticated bounded API messages, no private fields in notification copy', async () => {
+  let user = 'me';
+  const calls = [],
+    after = [];
+  const api = load(
+    'apps/api/src/app/api/vnext/tame-together/route.js',
+    {
+      'next/server': {
+        NextResponse: { json: (body, options) => ({ body, ...options }) },
+        after: (fn) => after.push(fn),
+      },
+      '@/lib/app-major-update': {
+        authenticatedUserId: async () => user,
+        majorUpdateEnabled: async () => true,
+        appMajorUpdateServiceClient: () => ({
+          rpc: async (name, args) => {
+            calls.push(args);
+            return { data: { accepted: true } };
+          },
+        }),
+      },
+      '@/lib/push-notifications': { drainPushNotificationOutbox: async () => {} },
+    },
+    { TextDecoder },
+  );
+  const send = (changes) =>
+    api.POST({
+      body: new ReadableStream({
+        start(c) {
+          c.enqueue(
+            new TextEncoder().encode(
+              JSON.stringify({ op: 'chat', key: id, pair, id, text: 'Hello', ...changes }),
+            ),
+          );
+          c.close();
+        },
+      }),
+    });
+  for (const body of [
+    { text: ' ' },
+    { text: 'x'.repeat(181) },
+    { op: 'comfort', hits: 19, round: 1 },
+    { op: 'chat', round: 0 },
+    { op: 'sync', saved: [], backup: false, weakened: true },
+    { op: 'sync', saved: [], backup: false, current: id, rev: 1, weakened: 'yes' },
+    { op: 'cancel' },
+    { op: 'expire' },
+    { id: 'bad' },
+  ])
+    assert.equal((await send(body)).status, 400);
+  assert.equal((await send({ u: 'someone' })).status, 200);
+  assert.equal(calls[0].u, 'me');
+  assert.equal(after.length, 1);
+  user = null;
+  assert.equal((await send({})).status, 401);
+  const notification = load('apps/api/src/lib/system-notification-copy.mjs').systemNotificationCopy(
+    'tame_update',
+    { kind: 'chat', pairVersion: pair, sessionId: id, text: 'private', scene: 'OT-01' },
+    'Sam',
+  );
+  assert.doesNotMatch(JSON.stringify(notification), /private|OT-01/);
+  assert.equal(
+    load('apps/mobile/src/lib/system-notification-routing.ts').systemNotificationDestination(
+      notification.data,
+    ).params.sessionId,
+    id,
+  );
+});

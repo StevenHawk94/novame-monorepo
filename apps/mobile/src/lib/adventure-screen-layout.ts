@@ -25,10 +25,17 @@ export function adventureTreasureLayout(width: number, height: number) {
     footerBottom:8, buttonHeight:Math.max(50,Math.min(58,w*.14)),
   };
 }
-export function adventureRewardArtLayout(art:{width:number;height:number;bounds:readonly number[]},size:number) {
-  // Fit the supplied canvas, not each gift's silhouette. Its transparent
-  // margins and relative artwork sizes are part of the original design.
+export function adventureRewardArtLayout(art:{width:number;height:number;bounds:readonly number[]},size:number,anchor:'canvas'|'gift'='canvas') {
+  // Preserve scale. Friend gifts have asymmetric transparent margins, so
+  // align their visible bounds with the burst's rotation axis.
   const scale=size/Math.max(1,art.width,art.height);
+  if(anchor==='gift'){
+    const [left,top,right,bottom]=art.bounds;
+    if(left>=0 && top>=0 && right>left && bottom>top && right<=art.width && bottom<=art.height){
+      return {left:(size-(left+right)*scale)/2,top:(size-(top+bottom)*scale)/2,
+        width:art.width*scale,height:art.height*scale};
+    }
+  }
   return {left:(size-art.width*scale)/2,top:(size-art.height*scale)/2,
     width:art.width*scale,height:art.height*scale};
 }
