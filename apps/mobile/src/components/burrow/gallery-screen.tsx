@@ -14,12 +14,12 @@ import {AppModal as Modal} from '@/components/layout/app-modal';
 import { router,useFocusEffect } from 'expo-router';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {useBurrowSelector} from '@/lib/burrow-store';
-import {useGalleryScope,useGalleryDisplayScope} from '@/lib/gallery-scope';
+import {useGalleryScope,useGalleryDisplayScope,subscribeGalleryChanges} from '@/lib/gallery-scope';
 import {sessionEpoch,sessionUserId} from '@/lib/session-lifecycle';
 import {FramedPhoto,GalleryPhoto} from './gallery-photo';
 import {galleryPresentation,saveGalleryLayout,editGalleryPhoto,refreshGalleryAfterSource,setGalleryTheme,galleryVisitorSeed,deliverBatch,localPhoto,pickGalleryBatch,readArchive,recoverExhibit,setDates,subscribeGalleryArchive,syncGallery,type Scope} from '@/lib/gallery';
 import {compareExhibits,galleryAudience,galleryRows,galleryAspect,galleryScene,type GalleryStyle,occasion,validDay,validLabel,type Exhibit,type GalleryDates} from '@/lib/gallery-model';
-import {GalleryScenery,GalleryVisitors,visitorViewport} from './gallery-scenery';
+import {GalleryScenery,GalleryVisitors,useVisitorViewport} from './gallery-scenery';
 import {useGallerySourcePhotos,type LocalPiece} from '@/lib/gallery-source-photos';
 import * as art from '@/lib/gallery-art';
 
@@ -52,7 +52,7 @@ function GalleryPlaque({children,special=false}:{children:string;special?:boolea
   </View>
  </View>;
 }
-function GalleryWall({pieces,dates,scope,previous,width,height,open,repair,working}:{working:boolean;scope:Scope;previous?:string[][];pieces:Piece[];dates:Record<string,GalleryDates>;width:number;height:number;open:(p:Piece)=>void;repair:(p:Piece)=>void}){
+function GalleryWall({pieces,dates,scope,previous,width,height,open,repair,working,paused}:{paused:boolean;working:boolean;scope:Scope;previous?:string[][];pieces:Piece[];dates:Record<string,GalleryDates>;width:number;height:number;open:(p:Piece)=>void;repair:(p:Piece)=>void}){
  const owner=scope.owner;
  const [roster,setRoster]=useState(()=>galleryVisitorSeed(owner));
  useEffect(()=>{
@@ -83,14 +83,16 @@ function GalleryWall({pieces,dates,scope,previous,width,height,open,repair,worki
   const timer=setTimeout(()=>{try{saveGalleryLayout(scope,layout);}catch{/* An obsolete room cannot publish. */}},150);
   return ()=>clearTimeout(timer);
  },[layout,wall,scope,previous,working]);
- const viewport=React.useMemo(visitorViewport,[]);
+ const viewport=useVisitorViewport(width,scale,paused||working);
  const pageWidth=(i:number)=>Math.min(width,length-i*width);
  return <><GalleryScenery width={width} wallHeight={wallHeight} floorHeight={floorHeight} scale={scale}/><FlatList bounces={false} overScrollMode="never" horizontal showsHorizontalScrollIndicator={false} initialNumToRender={2} windowSize={5}
+  onScrollBeginDrag={()=>viewport.scrolling(true)} onScrollEndDrag={()=>viewport.scrolling(false)}
+  onMomentumScrollBegin={()=>viewport.scrolling(true)} onMomentumScrollEnd={()=>viewport.scrolling(false)}
   onScroll={event=>viewport.scroll(event.nativeEvent.contentOffset.x)} scrollEventThrottle={16}
   data={pages} keyExtractor={(_,i)=>String(i)}
   getItemLayout={(_,i)=>({length:pageWidth(i),offset:width*i,index:i})}
   renderItem={({item:photos,index:page})=>{
-    const {bench,cast:rosterForPage,walkEvery}=galleryAudience(page,pieces.length,seed);
+    const {bench,cast:rosterForPage}=galleryAudience(page,pieces.length,seed);
     const span=pageWidth(page);
     const benchEnd=width*.04+83*scale;
     const left=bench?benchEnd:0;
@@ -117,7 +119,7 @@ function GalleryWall({pieces,dates,scope,previous,width,height,open,repair,worki
       {Array.from({length:spans},(_,i)=><Image key={'post'+i} source={art.post} contentFit="fill" style={{position:'absolute',top:0,left:(i+.5)*pitch-13*scale,width:27*scale,height:67*scale}}/>)}
      </View>
      {bench&&span>=benchEnd&&<Image source={art.bench} style={{position:'absolute',left:width*.04,bottom:floorHeight*.24,width:83*scale,height:54*scale}}/>}
-     {!!cast.length&&<GalleryVisitors page={page} screenWidth={width} viewport={viewport} cast={cast} walkEvery={walkEvery} left={left} width={span-left} floorHeight={floorHeight} scale={scale}/>}
+     {!!cast.length&&<GalleryVisitors page={page} screenWidth={width} viewport={viewport} cast={cast} left={left} width={span-left} floorHeight={floorHeight} scale={scale}/>}
     </View>;
   }}/></>;
 }
@@ -140,7 +142,7 @@ export function GalleryScreen(){
 function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:string|null;plus:boolean;offlineArchive:boolean}){
  const insets=useSafeAreaInsets();
  const [archive,setArchive]=useState(()=>readArchive(s.owner));
- const [panel,setPanel]=useState<Panel>(null),[selected,select]=useState<Piece|null>(null);
+ const [panel,setPanel]=useState<Panel>(null),[selection,select]=useState<Piece|null>(null);
  const [fields,setFields]=useState(['','','']),[error,setError]=useState('');
  // Keep typing native; a keystroke must not reconcile the entire photo wall.
  const nameDraft=useRef('');
@@ -150,8 +152,6 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
   if(!selected)return;
   if(value!==selected.taken){
    if(!savePhoto({day:value}))return;
-   select({...selected,taken:value});
-   if(!offlineArchive)void Promise.resolve().then(()=>refreshGalleryAfterSource(s)).catch(()=>{});
   }
   editDate(null);setPanel('photo');setError('');
  };
@@ -196,12 +196,19 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
   if(offlineArchive)return;
   let active=true;
   void sync();
+  let wake:ReturnType<typeof setTimeout>|undefined;
+  const unsubscribe=subscribeGalleryChanges(owner=>{
+   if(owner!==s.owner||AppState.currentState!=='active'||wake)return;
+   wake=setTimeout(()=>{
+    wake=undefined;
+    if(active&&AppState.currentState==='active')void Promise.resolve().then(()=>refreshGalleryAfterSource(s)).catch(()=>{});
+   },120);
+  });
   const timer=setInterval(()=>{if(active&&AppState.currentState==='active')void sync();},30000);
   const listener=AppState.addEventListener('change',state=>{if(active&&state==='active')void sync();});
-  return()=>{active=false;clearInterval(timer);listener.remove();};
+  return()=>{active=false;unsubscribe();clearTimeout(wake);clearInterval(timer);listener.remove();};
  },[sync,offlineArchive,changed]));
  const setup=!!s.generation&&!archive.dates[s.generation]&&(!peer||checkedDates)&&!offlineArchive&&!panel;
- const shown=setup?'setup':panel;
  const sources=useGallerySourcePhotos(s,peer,archive.openedAt?.[s.generation]);
  const wall:Piece[]=[...Object.values(archive.items),...Object.values(archive.personalRecaps??{}).map(p=>({...p,uri:localPhoto(s.owner,p)}))];
  for(const source of sources){
@@ -215,9 +222,22 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
  const pieces=wall.map(p=>galleryPresentation(archive,p)).filter(p=>p.local&&!p.hidden&&!archive.hiddenSources?.[p.generation+':'+p.id]&&
    !(p.source==='frame'&&archive.hiddenSources?.[p.generation+':frame-time:'+Date.parse(p.published)])).sort((a,b)=>a.taken===b.taken?
    Number(!!occasion(b.taken,archive.dates[b.generation]))-Number(!!occasion(a.taken,archive.dates[a.generation]))||compareExhibits(a,b):compareExhibits(a,b));
+ const selected=selection&&pieces.find(p=>p.generation===selection.generation&&(p.id===selection.id||
+  p.source==='frame'&&selection.source==='frame'&&Date.parse(p.published)===Date.parse(selection.published)));
+ const shown=setup?'setup':!selected&&(panel==='photo'||panel==='photoDate')?null:panel;
+ const shared=!!selected&&!!peer&&selected.generation===s.generation&&!archive.personalRecaps?.[selected.id];
+ useEffect(()=>{
+  if(selection&&!selected&&(panel==='photo'||panel==='photoDate')){
+   editDate(null);select(null);setPanel(null);setError('');
+  }
+ },[selection,!!selected,panel]);
  function savePhoto(patch:GalleryStyle & {day?:string}){
   if(!selected)return false;
-  try{editGalleryPhoto(s,selected,patch);changed();setError('');return true;}
+  try{
+   editGalleryPhoto(s,selected,patch);changed();setError('');
+   if(!offlineArchive&&(shared||patch.day))void Promise.resolve().then(()=>refreshGalleryAfterSource(s)).catch(()=>{});
+   return true;
+  }
   catch{setError('Couldn’t save this change. Please try again.');editDate(null);return false;}
  }
  const remaining=Math.max(0,(archive.remaining[s.generation]??50)-archive.jobs.filter(j=>j.generation===s.generation).length);
@@ -246,6 +266,8 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
  const builtIn=editingSaved&&['anniversary','birthdayLow','birthdayHigh'].includes(customKey.current!);
  const coreForm=shown==='setup'||shown==='core';
  const popover=shown==='themes'||shown==='menu';
+ const titleWidth=Math.min(144,size.width*.36)*.85;
+ const panelWidth=shown==='menu'?Math.min(Math.round(size.width*.58),237):size.width-24;
  useFocusEffect(useCallback(()=>{if(!popover)return;const back=BackHandler.addEventListener('hardwareBackPress',()=>{setPanel(null);return true;});return()=>back.remove();},[popover]));
  const startSpecialDate=()=>{addDraft.current={fields:['','',''],label:''};setFields(['','','']);setLabel('');customKey.current=null;setError('');setPanel('date');};
  const backDates=()=>{setError('');if(shown==='dates'){setFields(addDraft.current.fields);setLabel(addDraft.current.label);customKey.current=null;setPanel('date');}else setPanel('dates');};
@@ -281,14 +303,16 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
  return <GalleryThemeContext.Provider value={theme}><View style={[styles.root,{backgroundColor:theme.wall}]}>
   <View onLayout={e=>setHeaderHeight(e.nativeEvent.layout.height)} style={[styles.header,{backgroundColor:theme.panel,borderBottomColor:theme.metal,paddingTop:insets.top+4}]}>
    <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={()=>router.back()} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]}><Image source={art.back} style={styles.icon}/></Pressable>
-   <Image accessibilityLabel="Gallery" source={art.title} contentFit="contain" style={{position:'absolute',left:'50%',top:insets.top+8,width:Math.min(144,(size.width||390)*.36),height:36,transform:[{translateX:-Math.min(144,(size.width||390)*.36)/2}]}}/>
+   <View pointerEvents="none" style={{position:'absolute',left:0,right:0,top:insets.top+4,height:44,alignItems:'center',justifyContent:'center'}}>
+    <Image accessibilityLabel="Museum" source={art.title} contentFit="contain" style={{width:titleWidth,height:titleWidth/4}}/>
+   </View>
    <View style={{flexDirection:'row',gap:(size.width||390)*.015}}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Gallery colors" accessibilityState={{expanded:shown==='themes'}} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]} onPress={()=>setPanel(panel==='themes'?null:'themes')}><PaletteIcon/></Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel="Gallery options" accessibilityState={{expanded:shown==='menu'}} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]} disabled={offlineArchive||setup} onPress={()=>setPanel(panel==='menu'?null:'menu')}><Image source={art.add} style={styles.icon}/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Gallery colors" accessibilityState={{expanded:shown==='themes'}} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]} onPress={()=>setPanel(current=>current==='themes'?null:'themes')}><PaletteIcon/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Gallery options" accessibilityState={{expanded:shown==='menu'}} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]} disabled={offlineArchive||setup} onPress={()=>setPanel(current=>current==='menu'?null:'menu')}><Image source={art.add} style={styles.icon}/></Pressable>
    </View>
   </View>
   <View style={{flex:1}} onLayout={e=>{const {width,height}=e.nativeEvent.layout;resize({width,height});}}>
-  {!setup&&size.width>0&&size.height>0&&<GalleryWall key={revision} repair={p=>{
+  {!setup&&size.width>0&&size.height>0&&<GalleryWall paused={!!shown} key={revision} repair={p=>{
     if(p.uri||repairs.current.has(p.id))return;repairs.current.add(p.id);
     void recoverExhibit(s,p).then(ok=>{if(ok&&mounted.current)bump(v=>v+1);}).catch(()=>{});
   }} pieces={pieces} dates={archive.dates} scope={s} working={working} previous={archive.layouts?.[s.generation]} {...size} open={p=>{select(p);setPanel('photo');}}/>}
@@ -296,8 +320,8 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
   </View>
   {!!error&&!shown&&<Pressable accessibilityRole="alert" onPress={()=>setError('')} style={styles.button}><Text style={styles.formText}>{error}</Text></Pressable>}
   {popover&&<><Pressable accessibilityRole="button" accessibilityLabel="Dismiss panel" style={[StyleSheet.absoluteFill,{top:headerHeight,zIndex:10}]} onPress={()=>setPanel(null)}/>
-   <View style={[styles.popover,{top:headerHeight+9,backgroundColor:theme.panel,borderColor:theme.metal},shown==='menu'&&{left:undefined,width:Math.min((size.width||390)*.58,237)}]}>
-    {shown==='menu'&&<View pointerEvents="none" style={{position:'absolute',right:14,top:-7,width:10,height:10,backgroundColor:theme.panel,borderLeftWidth:2,borderTopWidth:2,borderColor:theme.metal,transform:[{rotate:'45deg'}]}}/>}
+   <View key={shown} style={[styles.popover,{top:headerHeight+9,width:panelWidth,backgroundColor:theme.panel,borderColor:theme.metal}]}>
+    {shown==='menu'&&<View pointerEvents="none" style={{position:'absolute',right:15,top:-7,width:10,height:10,backgroundColor:theme.panel,borderLeftWidth:2,borderTopWidth:2,borderColor:theme.metal,transform:[{rotate:'45deg'}]}}/>}
     {shown==='themes'?<GalleryPalette selected={theme.name} choose={id=>{if(!plus){setPanel(null);router.push('/(main)/(modals)/subscription-paywall');return;}setGalleryTheme(s,id);changed();}}/>:<>
      <MenuButton label="Add Special Date" onPress={startSpecialDate}/>
      <MenuButton label="Bulk upload photos" plus disabled={working} onPress={()=>{
@@ -331,7 +355,7 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
     </>:shown==='dates'?<><Text style={[styles.heading,{textAlign:'left'}]}>Saved Dates</Text><Text style={styles.formText}>Pick a date to edit.</Text>
      {dateRows(archive.dates[s.generation],false)}
      <Pressable accessibilityRole="button" onPress={()=>{const d=archive.dates[s.generation]??{},day=(key:string)=>typeof d[key]==='string'?d[key] as string:(d[key] as {day:string}|undefined)?.day??'';const low=!peer||s.owner<peer;setFields([day('anniversary'),day(low?'birthdayLow':'birthdayHigh'),day(low?'birthdayHigh':'birthdayLow')]);setPanel('core');}}><Text style={styles.editLink}>Set birthdays &amp; anniversary</Text></Pressable>
-    </>:shown==='photo'&&selected?<GalleryPhoto photo={selected} uri={selected.uri??localPhoto(s.owner,selected)}
+    </>:shown==='photo'&&selected?<GalleryPhoto photo={selected} shared={shared} uri={selected.uri??localPhoto(s.owner,selected)}
       caption={occasion(selected.taken,archive.dates[selected.generation])} size={size} onClose={close}
       onDate={hasPhotoDates?()=>setPanel('photoDate'):manualPhotoDate}
       onSave={patch=>{if(savePhoto(patch))close();}}/>:
@@ -354,7 +378,7 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
  </View></GalleryThemeContext.Provider>;
 }
 const styles=StyleSheet.create({
- popover:{position:'absolute',left:12,right:12,zIndex:11,padding:4,gap:3,borderWidth:2,shadowColor:'#2c1520',shadowOffset:{width:3,height:3},shadowOpacity:.7,shadowRadius:0},
+ popover:{position:'absolute',right:12,zIndex:11,padding:4,gap:3,borderWidth:2,shadowColor:'#2c1520',shadowOffset:{width:3,height:3},shadowOpacity:.7,shadowRadius:0},
  savedDate:{minHeight:44,padding:8,borderWidth:1,flexDirection:'row',alignItems:'center',gap:8},editLink:{fontSize:12,color:'#f1bd86',textDecorationLine:'underline',paddingVertical:8},modalIcon:{width:35,height:35,borderWidth:1,borderColor:'#d29966',alignItems:'center',justifyContent:'center'},
  root:{flex:1,backgroundColor:'#781332'},header:{backgroundColor:'#68132e',borderBottomWidth:3,borderBottomColor:'#eab770',flexDirection:'row',justifyContent:'space-between',alignItems:'center',paddingHorizontal:12,paddingBottom:7},
  square:{width:44,height:44,borderWidth:2,borderColor:'#f2be77',backgroundColor:'#742335',alignItems:'center',justifyContent:'center'},icon:{width:20,height:20},title:{fontSize:26,fontWeight:'900',color:'#ffe5ab'},button:{minHeight:44,justifyContent:'center',backgroundColor:'#713e38',borderWidth:2,borderColor:'#e6b277',paddingHorizontal:12,paddingVertical:8},

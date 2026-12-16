@@ -33,7 +33,7 @@ test('fallback uses explicit device region, not the language to guess a hemisphe
 
 test('four paired rows retain all eight destinations and extend with added rooms', () => {
   assert.equal(model.BURROW_SOIL_COLOR, '#572b1a');
-  assert.equal(model.BURROW_MAP_ROOMS.map(room => room.id).join(','), 'my_room,partner_room,surprise_room,press_pass,game_room,doodle_room,gallery,memories_room,date_ideas,friends_room,rage_room,collection_room');
+  assert.equal(model.BURROW_MAP_ROOMS.map(room => room.id).join(','), 'my_room,partner_room,surprise_room,rage_room,gallery,game_room,press_pass,doodle_room,memories_room,date_ideas,friends_room,collection_room');
   const layout = model.burrowMapLayout(8);
   assert.equal(layout.rooms.length, 8);
   assert.equal(layout.lights.length, 4);
@@ -180,11 +180,11 @@ test('map UI places labels inside pills, uses seasonal banner, and every room is
   }
   const expectedRows = [
     ['My Room', 'Partner’s Room'],
-    ['Gift Room', 'Press or Pass'],
-    ['Game Room', 'Doodle Room'],
-    ['Our Gallery', 'Our Memories'],
-    ['Date Ideas', 'Guest Room'],
-    ['Pouty Monsters', 'Collection Room'],
+    ['Gift Room', 'Pouty Monsters'],
+    ['Love Museum', 'Game Room'],
+    ['Press or Pass', 'Doodle Room'],
+    ['Our Memories', 'Date Ideas'],
+    ['Guest Room', 'Collection Room'],
   ];
   let previousTop = -Infinity;
   for (const [index, names] of expectedRows.entries()) {

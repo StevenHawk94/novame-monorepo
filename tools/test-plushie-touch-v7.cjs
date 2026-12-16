@@ -280,14 +280,14 @@ test('both plans show the same first-use guide without an allowance footer',()=>
 test('record header centers Tap to start and mirrors the clock against Back across widths',()=>{
  const {hooks,clock}=require('./lifecycle-test-utils.cjs'),h=hooks(),time=clock(),scope='a:b:p';
  const jsx=(type,props)=>({type,props}),shared=value=>h.react.useRef({value}).current;
- let width=320;
+ let width=320,leave,alert;
  const state={scope,delta:0,meta:{plus:true,enabled:true,reset:'2050-12-01',ticket:'t'},rows:[],queue:[],failed:[]};
  const {NoteScene}=load('apps/mobile/src/components/burrow/touch-note-scene.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
   'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',Text:'Text',StyleSheet:{create:s=>s}},
-  '@/components/ui/feedback-pressable':{Pressable:'Button'},
+  '@/components/ui/feedback-pressable':{Pressable:'Button',Alert:{alert:(...args)=>alert=args}},
   'react-native-reanimated':{useSharedValue:shared,useReducedMotion:()=>true},
-  '@react-navigation/native':{useIsFocused:()=>true,useNavigation:()=>({}),usePreventRemove(){}},
+  '@react-navigation/native':{useIsFocused:()=>true,useNavigation:()=>({}),usePreventRemove:(enabled,fn)=>leave=enabled?fn:null},
   'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
   'expo-router':{router:{},useLocalSearchParams:()=>({mode:'record7',mood:0,pairVersion:'p'})},
   '@expo/vector-icons':{Feather:'Icon'},'@novame/domain':{rubTouchPoints:()=>0},
@@ -316,7 +316,12 @@ test('record header centers Tap to start and mirrors the clock against Back acro
  nodes(render()).find(n=>n.type==='Toy').props.onInput([[0,0,0,0]]);
  time.advance(200);
  const tap=label=>nodes(render()).find(n=>n.props.accessibilityLabel===label).props.onPress();
- tap('Pause');tap('Send Touch Note');time.advance(200);
+ tap('Pause');render();
+ leave({data:{action:{type:'GO_BACK'}}});
+ assert.equal(alert[0],'Discard Touch Note?');
+ assert.deepEqual(Array.from(alert[2],button=>button.text),['Continue','Discard']);
+ assert.equal(alert[2][0].style,'cancel');
+ tap('Send Touch Note');time.advance(200);
  const messages=()=>nodes(render()).map(n=>n.props.children).filter(t=>typeof t==='string');
  const sent=messages();assert.equal(sent.filter(t=>t==='Touch Note Sent').length,1);
  assert.ok(sent.includes('Your partner can feel your touch on their device.'));

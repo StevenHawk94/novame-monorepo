@@ -26,14 +26,14 @@ export const BURROW_MAP_ROOMS = [
   { id: 'my_room', title: 'My Room' },
   { id: 'partner_room', title: 'Partner’s Room' },
   { id: 'surprise_room', title: 'Gift Room' },
-  { id: 'press_pass', title: 'Press or Pass' },
+  { id: 'rage_room', title: 'Pouty Monsters' },
+  { id: 'gallery', title: 'Love Museum' },
   { id: 'game_room', title: 'Game Room' },
+  { id: 'press_pass', title: 'Press or Pass' },
   { id: 'doodle_room', title: 'Doodle Room' },
-  { id: 'gallery', title: 'Our Gallery' },
   { id: 'memories_room', title: 'Our Memories' },
   { id: 'date_ideas', title: 'Date Ideas' },
   { id: 'friends_room', title: 'Guest Room' },
-  { id: 'rage_room', title: 'Pouty Monsters' },
   { id: 'collection_room', title: 'Collection Room' },
 ] as const;
 export type BurrowMapRoom = typeof BURROW_MAP_ROOMS[number]['id'];

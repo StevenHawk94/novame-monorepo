@@ -19,6 +19,11 @@ export function CarrotShop({ balance, hasPlus, onClose, onTryPlus, canStartPurch
 }) {
   const { width, height } = useWindowDimensions();
   const compact = height < 700;
+  // Keep the viewport square for both eager ImageRef and cold URI loads.
+  const heroSize = compact ? 68 : 84;
+  const paddingTop = compact ? 24 : 28;
+  // 1000.webp has 46 transparent rows above the coins on a 300px canvas.
+  const plusSpacing = hasPlus && { paddingBottom: paddingTop + Math.round(heroSize * 46 / 300) };
   const purchase = useCarrotPurchase();
   const sales = useCoinSalesStatus();
   const mounted = useRef(false);
@@ -128,8 +133,9 @@ export function CarrotShop({ balance, hasPlus, onClose, onTryPlus, canStartPurch
   return <View style={[s.card, { width: Math.min(width - 32, 520), maxHeight: '100%' }]} accessibilityViewIsModal>
     <Pressable accessibilityRole="button" accessibilityLabel="Close coin shop" hitSlop={8}
       onPress={() => { mounted.current = false; onClose(); }} style={s.close}><Feather name="x" size={28} color="#432A1B" /></Pressable>
-    <ScrollView style={s.scroll} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={[s.content, compact && s.compactContent]}>
-      <View style={[s.hero, compact && { width: 68, height: 68 }]}><CoinPackArt amount={1000} /></View>
+    <ScrollView style={s.scroll} bounces={false} showsVerticalScrollIndicator={false}
+      contentContainerStyle={[s.content, compact && s.compactContent, { paddingTop }, plusSpacing]}>
+      <View style={{ width: heroSize, height: heroSize }}><CoinPackArt amount={1000} /></View>
       <Text style={[s.title, compact && { fontSize: 26 }]}>Burrow Coins</Text>
       <Text style={s.subtitle}>Complete quests to earn coins and unlock new items, gifts and games!</Text>
       <View style={s.packs}>
@@ -177,12 +183,8 @@ const s = StyleSheet.create({
   card: { backgroundColor: '#FFF7EC', borderRadius: 24, overflow: 'hidden', borderWidth: 1, borderColor: '#FFFCF6',
     shadowColor: '#1B0D06', shadowOpacity: .24, shadowRadius: 24, shadowOffset: { width: 0, height: 12 }, elevation: 12 },
   scroll: { flexGrow: 0, flexShrink: 1 },
-  content: { padding: 20, paddingTop: 28, alignItems: 'center', gap: 12 }, compactContent: { padding: 16, paddingTop: 24, gap: 10 },
+  content: { padding: 20, alignItems: 'center', gap: 12 }, compactContent: { padding: 16, gap: 10 },
   close: { position: 'absolute', top: 10, left: 10, zIndex: 2, width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
-  // All supplied pack files are square. ImageRef's eager native source setter
-  // can render before contentFit is applied; a square viewport also makes the
-  // warm/ref and cold/URI paths geometrically identical without global changes.
-  hero: { width: 84, height: 84 },
   title: { color: '#432A1B', fontSize: 28, lineHeight: 34, fontWeight: '800', textAlign: 'center' },
   subtitle: { color: '#4E3626', fontSize: 14, lineHeight: 20, textAlign: 'center', marginBottom: 8 },
   packs: { flexDirection: 'row', gap: 8, alignSelf: 'stretch' },

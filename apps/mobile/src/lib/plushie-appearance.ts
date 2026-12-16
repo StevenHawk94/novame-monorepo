@@ -92,12 +92,14 @@ export function useLivePlushieCostume(asset: BurrowArtAsset, toyId: string | und
   useEffect(() => {
     // Normal play uses the same predecoded outfit as Home. Only start a
     // renderer for editing, then keep it through the asynchronous file save.
-    if (!enabled || !editing || !mask?.exposed) return;
+    // Limited outfits can resolve to a new asset object on every render.
+    // Their revision identifies the actual body and mask bytes.
+    if (!enabled || !editing || !mask?.exposed || ready?.revision === mask.revision) return;
     let current = true;
     void import('./plushie-costume').then(module => module.plushieCostumeRenderer(asset, mask))
       .then(render => { if (current) setReady({ revision:mask.revision, render }); }).catch(() => {});
     return () => { current = false; };
-  }, [asset, enabled, editing, mask]);
+  }, [asset, enabled, editing, mask, ready]);
   return useMemo(() => {
     if (!enabled || tone === null || !mask || !ready || ready.revision !== mask.revision) return;
     try { return { revision:mask.revision + ':' + tone, image:ready.render(PLUSHIE_SKIN_TONES[tone]) }; }

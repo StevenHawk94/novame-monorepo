@@ -21,7 +21,7 @@ import { SquishyToyControls } from './squishy-toy-controls';
 import {PLUSHIE_FACE_EDGE_COLOR,PLUSHIE_FACE_FEATHER,plushieFaceMask} from '@/lib/plushie-face-mask';
 
 type DollPhoto=MajorUpdateBootstrap['roomPhotos'][number]|undefined;
-type Texture={key:string;target:string;image:SkImage};
+type Texture={key:string;target:string;faceToken:string;image:SkImage};
 /** Each decoder instance owns one immutable source. Skia useImage deliberately
  * retains its prior result while loading; a keyed resource cannot label that
  * old image as a new photo revision. No second visual/interactive tree. */
@@ -104,17 +104,18 @@ function ToyHeart({state,index,scale}:{state:SharedValue<ToyMotion>;index:number
   return heartPath?<Group opacity={opacity} transform={transform}><Path path={heartPath} color="#F16A82"/></Group>:null;
 }
 
-function ToyCanvas({state,texture,left,top,width,height,scale,onPainted,painted}:{
+function ToyCanvas({state,texture,left,top,width,height,scale,onPainted,painted,previewing}:{
   state:SharedValue<ToyMotion>;texture:SkImage;
   left:number;top:number;width:number;height:number;scale:number;
-  onPainted:()=>void;painted:boolean;
+  onPainted:()=>void;painted:boolean;previewing:boolean;
 }) {
   const uniforms=useDerivedValue(()=>toyShaderUniforms(state.value,scale));
   const canvas=useCanvasRef(),focused=useIsFocused();
   const [foreground,setForeground]=useState(AppState.currentState==='active');
   useEffect(()=>{const sub=AppState.addEventListener('change',value=>setForeground(value==='active'));return()=>sub.remove();},[]);
   useEffect(()=>{
-    if(painted||!focused||!foreground||width<=0||height<=0)return;
+    // While previewing, the retained canvas still contains the old shade.
+    if(previewing||painted||!focused||!foreground||width<=0||height<=0)return;
     let live=true,frame=0,attempts=0;
     // Same bounded native readiness protocol as the room bunny. Layout and
     // JS RAF alone do not prove Skia submitted a frame. No RN child snapshot,
@@ -132,7 +133,7 @@ function ToyCanvas({state,texture,left,top,width,height,scale,onPainted,painted}
       }catch{if(++attempts<30)verify();}
     });};
     verify();return()=>{live=false;cancelAnimationFrame(frame);};
-  },[painted,focused,foreground,width,height,texture,onPainted,canvas]);
+  },[previewing,painted,focused,foreground,width,height,texture,onPainted,canvas]);
   // The native underlay stays visible until the frame is confirmed. Showing
   // both layers at once doubles the soft outline and moving face for a frame.
   return <View pointerEvents="none" collapsable={false} style={{position:'absolute',left,top,width,height,opacity:painted?1:0}}>
@@ -162,7 +163,7 @@ export function CostumeLayer({costume,width,height}:{costume:import('@/lib/plush
   return <Canvas pointerEvents="none" style={{width,height}}><CanvasImage image={costume.image} x={0} y={0} width={width} height={height} fit="fill"/></Canvas>;
 }
 
-export function LocalizedToy({asset,liveCostume,photo,room=false,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,textureScope,costumeIdentity,fillStage=false,onStageLayout,
+export function LocalizedToy({asset,liveCostume,editingCostume=false,photo,room=false,size,artStyle,action,onInteract,onControllerReady,showActions=false,interactionScope,textureScope,costumeIdentity,fillStage=false,onStageLayout,
  quality='full',onInput,inputStart,inputOffset,inputDuration,onFrame,frameEnabled,readOnly=false,hideHearts=false,suppressTouchParticles=false,retainTexture=true,actionsStyle,containerStyle,heartMode,heartViewport,heartResume,inputVersion,customTouchHaptics,anchorPulls=true}:{
   asset:BurrowArtAsset & {costumeRevision?:string};liveCostume?:import('@/lib/plushie-appearance').LivePlushieCostume;photo?:DollPhoto;size:number;artStyle:StyleProp<ViewStyle>;action?:DollAction;
   onInteract:()=>void;onControllerReady?:(handle:ToyMotionHandle|null)=>void;
@@ -171,7 +172,7 @@ export function LocalizedToy({asset,liveCostume,photo,room=false,size,artStyle,a
   onStageLayout?:(height:number)=>void;
   interactionScope?:string;
   textureScope?:string;room?:boolean;
-  costumeIdentity?:string;
+  costumeIdentity?:string;editingCostume?:boolean;
   anchorPulls?:boolean;inputVersion?:TouchVersion;customTouchHaptics?:boolean;quality?:TouchQuality;onInput?:(batch:TouchEvent[],requestedAt?:number)=>void;inputStart?:SharedValue<number>;inputDuration?:number;
   inputOffset?:SharedValue<number>;actionsStyle?:StyleProp<ViewStyle>;containerStyle?:StyleProp<ViewStyle>;
   onFrame?:(motion:ToyMotion,frame:FrameInfo)=>void|boolean;readOnly?:boolean;hideHearts?:boolean;retainTexture?:boolean;
@@ -196,7 +197,7 @@ export function LocalizedToy({asset,liveCostume,photo,room=false,size,artStyle,a
   const appearance=liveCostume?.revision??asset.costumeRevision??costumeToken;
   const key=`squishy-v5-face-mask:${target}:${asset.width}:${asset.height}:${faceBounds.join(',')}:${padding}:${faceToken}${costumeIdentity?`:${appearance}`:''}`;
   const [texture,setTexture]=useState<Texture|null>(()=>{
-    const image=retainTexture?textureCache.get(key):null;return image?{key,target,image}:null;
+    const image=retainTexture?textureCache.get(key):null;return image?{key,target,faceToken,image}:null;
   });
   const readyTexture=texture?.key===key?texture.image:retainTexture?textureCache.get(key)??null:null;
   const retainedTexture=!readyTexture&&photo&&texture?.target===target?texture:null;
@@ -211,6 +212,10 @@ export function LocalizedToy({asset,liveCostume,photo,room=false,size,artStyle,a
   const canvasLeft=artLeft-padding*scale,canvasTop=artTop-padding*scale;
   const canvasWidth=(asset.width+padding*2)*scale,canvasHeight=(asset.height+padding*2)*scale;
   const paintKey=`${renderKey}:${canvasLeft}:${canvasTop}:${canvasWidth}:${canvasHeight}`;
+  // A warm canvas can still hold the previous shade. Show the in-memory
+  // preview immediately, but never mix it with another photo's retained art.
+  const previewing=!!liveCostume&&retainedTexture?.faceToken===faceToken;
+  const canvasVisible=paintedKey===paintKey&&!previewing;
   const onPainted=useCallback(()=>setPaintedKey(paintKey),[paintKey]);
   const geometry=useMemo(()=>({baseX:padding+(asset.bounds[0]+asset.bounds[2])/2,baseY:padding+asset.bounds[3],
     headX:padding+(faceBounds[0]+faceBounds[2])/2,headTop:padding+asset.bounds[1],
@@ -222,7 +227,7 @@ export function LocalizedToy({asset,liveCostume,photo,room=false,size,artStyle,a
   useEffect(()=>{
     if(quality!=='full'){setTexture(null);return;}
     if(readyTexture){
-      setTexture(current=>current?.key===key&&current.image===readyTexture?current:{key,target,image:readyTexture});
+      setTexture(current=>current?.key===key&&current.image===readyTexture?current:{key,target,faceToken,image:readyTexture});
       return;
     }
     if(!costume||(photo&&(!photoUri||!face)))return;
@@ -230,21 +235,21 @@ export function LocalizedToy({asset,liveCostume,photo,room=false,size,artStyle,a
     if(!composite){setUnavailableKey(key);return;}
     if(retainTexture)textureCache.set(key,composite);
     if(textureCache.size>4){const old=textureCache.keys().next().value!;textureCache.delete(old);}
-    setTexture({key,target,image:composite});
-  },[key,target,costume,face,photoUri,asset,padding,!!photo,quality,retainTexture,readyTexture]);
+    setTexture({key,target,faceToken,image:composite});
+  },[key,target,faceToken,costume,face,photoUri,asset,padding,!!photo,quality,retainTexture,readyTexture]);
 
   const stage=<GestureDetector gesture={gesture}><View collapsable={false} style={{width:size,height:size,alignSelf:'center',overflow:'visible'}}>
     {/* A warm remount needs neither decoder. Keep already mounted resources
         stable across local-to-server receipts that adopt the same file. */}
     {quality==='full'&&!liveCostume&&source!=null&&(!readyTexture||decoded.costume?.token===costumeToken)&&<ToyImageResource key={`costume:${costumeToken}`} source={source} token={costumeToken} kind="costume" onReady={acceptImage}/>}
-    {quality==='full'&&photoUri&&(!readyTexture||decoded.face?.token===faceToken)&&<ToyImageResource key={`face:${faceToken}`} source={photoUri} token={faceToken} kind="face" onReady={acceptImage}/>}
-    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{opacity:warpUnavailable||!renderTexture||paintedKey!==paintKey?1:0}]}>
+    {quality==='full'&&photoUri&&(editingCostume||!readyTexture||decoded.face?.token===faceToken)&&<ToyImageResource key={`face:${faceToken}`} source={photoUri} token={faceToken} kind="face" onReady={acceptImage}/>}
+    <View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{opacity:warpUnavailable||!renderTexture||!canvasVisible?1:0}]}>
       {/* Cold ordinary play uses the same fixed anchor as the local shader.
           A whole-body pull here would snap back when the canvas is painted. */}
       <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} room={room} costumeLayer={liveCostume&&<CostumeLayer costume={liveCostume} width={artWidth} height={asset.height*scale}/>} padding={padding} anchorPulls={anchorPulls}/>
     </View>
     {!warpUnavailable&&renderTexture&&<ToyCanvas state={state} texture={renderTexture}
-      left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale} onPainted={onPainted} painted={paintedKey===paintKey}/>}
+      left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale} onPainted={onPainted} painted={canvasVisible} previewing={previewing}/>}
     {mode&&!suppressTouchParticles&&<PlushieHeartEffects motion={hearts} clock={heartClock} size={size} reduced={reduced} full={mode==='touch'} viewport={heartViewport}
       box={{left:artLeft+asset.bounds[0]*scale,top:artTop+asset.bounds[1]*scale,width:(asset.bounds[2]-asset.bounds[0])*scale,height:(asset.bounds[3]-asset.bounds[1])*scale}}/>}
     {!hideHearts&&!mode&&<ToyHeartLayer state={state} left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale}/>}

@@ -333,7 +333,7 @@ for(const localized of [false,true])test(`empty Plushie is a camera preview, not
  const preview=all.find(n=>n.type==='PhotoPreview');assert.ok(preview);assert.equal(preview.props.photo,undefined);
  assert.equal(preview.props.label,'Add plushie photo');assert.equal(preview.props.onInteract,undefined);
  const stage=all.find(n=>n.props?.testID==='plushie-play-area');
- const copy=all.find(n=>n.props?.children==='Add your babe’s face and give them a squeeze.');
+ const copy=all.find(n=>n.props?.children==='Add a photo of your partner.');
  const page=all.find(n=>Array.isArray(n.props?.children)&&n.props.children.includes(stage));
  assert.ok(page.props.children.indexOf(copy)>page.props.children.indexOf(stage),'copy sits below the character stage');
  assert.equal(copy.props.style.at(-1).color,'#FFFFFF');
@@ -414,7 +414,7 @@ test('Plushie creation and play use the brown/white header, soft copy, yellow ph
   const title=all.find(n=>n.props?.children==='Make a Plushie');assert.equal(title.props.style.at(-1).color,'#FFFFFF');
   assert.ok(all.some(n=>n.type==='BackButton'&&n.props.light===true));
   assert.ok(all.some(n=>n.type==='Feather'&&n.props.name===(partner?'clock':'more-vertical')&&n.props.color==='#FFFFFF'));
-  const copy=all.find(n=>n.props?.children===(partner?'Add your face so Alex can give you a squeeze.':'Add your babe’s face and give them a squeeze.'));
+  const copy=all.find(n=>n.props?.children===(partner?'Add your face so Alex can give you a squeeze.':'Add a photo of your partner.'));
   assert.equal(copy.props.style[0].fontWeight,'400');assert.equal(copy.props.style[0].fontSize,16);
   assert.equal(copy.props.style[1].color,'#FFFFFF');
   assert.equal(all.some(n=>n.props?.children==='Align face inside Plushie.'),false);
@@ -424,6 +424,33 @@ test('Plushie creation and play use the brown/white header, soft copy, yellow ph
   assert.ok(all.some(n=>n.props?.children===(partner?'Alex’s Plushie':'Your Plushie')));
   assert.equal(all.some(n=>n.props?.children==='Touch to rub · Drag to pull'),false,'approved default page has no extra gesture banner');
   assert.equal(all.some(n=>n.props?.accessibilityLabel==='显示影响范围'),false);h.unmount();
+ }
+});
+
+test('empty Add Photo opens the library once for the displayed owner, respecting quota and cancellation',()=>{
+ for(const partner of [false,true]){
+  const h=screenHarness('toy');
+  if(partner){
+   h.data.partner={id:'partner',display_name:'Alex'};
+   Object.assign(h.params,{ownerId:'partner',actorId:'me'});
+  }
+  const add=()=>nodes(h.render()).find(n=>n.props?.label==='Add Photo').props.onPress();
+  h.render();add();add();
+  const tree=nodes(h.render()),editors=tree.filter(n=>n.type==='PhotoEditor');
+  assert.equal(editors.length,1);
+  assert.equal(editors[0].props.ownerId,partner?'partner':'me');
+  assert.equal(editors[0].props.initialSource,'library');
+  assert.equal(editors[0].props.captureOnly,true);
+  assert.equal(tree.find(n=>n.type==='ScreenOverlay').props.visible,false);
+  editors[0].props.onClose();
+  assert.ok(!nodes(h.render()).some(n=>n.type==='PhotoEditor'));
+  assert.equal(h.requests(),0);
+  if(!partner){
+   h.data.dollPhotoChangesUsed=['default'];add();
+   assert.deepEqual(h.alerts,[['Daily limit','Try tomorrow']]);
+   assert.ok(!nodes(h.render()).some(n=>n.type==='PhotoEditor'));
+  }
+  h.unmount();
  }
 });
 
@@ -498,7 +525,7 @@ test('Plushie preserves the approved play placement and separates the photo foot
  const body=844-68,size=Math.min(390*.94,body*.43,420);
  assert.equal(style.position,'absolute');assert.equal(style.top,body*.27);
  assert.equal(style.left,(390-size)/2);assert.equal(style.width,size);
- const copy=tree.find(n=>n.props?.children==='Add your babe’s face and give them a squeeze.');
+ const copy=tree.find(n=>n.props?.children==='Add a photo of your partner.');
  assert.equal(copy.props.style.at(-1).marginTop,'auto');
  assert.equal(tree.some(n=>n.type==='ScreenOptions'),false);
  h.data.roomPhotos=[{id:'face',ownerId:'me',kind:'doll',toyId:'default'}];

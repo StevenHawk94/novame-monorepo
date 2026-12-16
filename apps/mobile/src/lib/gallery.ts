@@ -16,27 +16,51 @@ import {supabase} from './supabase';
 import {validDay,type GalleryStyle,photoDay,type Exhibit,type GalleryDates} from './gallery-model';
 
 export type Scope={owner:string;generation:string;epoch:number};
-type Stored=Exhibit & {generation:string;local?:boolean;hidden?:boolean};
+type Presentation={crop?:GalleryStyle['crop'];ratio?:number|null;hidden?:true};
+type Stored=Exhibit & {generation:string;local?:boolean;hidden?:boolean;presentation?:Presentation};
 type Job={id:string;generation:string;taken:string;width:number;height:number;fingerprint:string};
 type DateIntent={action:'setup'|'date';input:Record<string,unknown>};
 type Archive={layouts?:Record<string,string[][]>;edits?:Record<string,PhotoEdit>;theme?:string;personalRecaps?:Record<string,Stored>;openedAt?:Record<string,string>;hiddenSources?:Record<string,boolean>;items:Record<string,Stored>;dates:Record<string,GalleryDates>;jobs:Job[];intent?:Record<string,DateIntent|DateIntent[]>;remaining:Record<string,number>};
-type Picture=Exhibit & {generation:string};
-type PhotoEdit=GalleryStyle & {day?:string;pending?:{generation:string;key:string;taken:string}};
+type Picture=Exhibit & {generation:string;presentation?:Presentation;hidden?:boolean};
+type StyleIntent={generation:string;key:string;patch:Presentation};
+type PhotoEdit=GalleryStyle & {day?:string;pending?:{generation:string;key:string;taken:string};styles?:StyleIntent[];
+ archived?:{generation:string;style:Presentation;day?:string}};
 export function photoKey(p:Picture){
  return p.source==='frame'?p.generation+':frame:'+Date.parse(p.published):p.id;
 }
 export function galleryPresentation<T extends Picture>(a:Archive,p:T){
  const edit=a.edits?.[photoKey(p)];
- return {...p,...edit,taken:edit?.pending?.taken??edit?.day??p.taken};
+ // Old device-only choices remain private until a shared edit supersedes them.
+ const style:Presentation={...p.presentation};
+ for(const intent of edit?.styles??[])if(intent.generation===p.generation)Object.assign(style,intent.patch);
+ const archived=edit?.archived?.generation===p.generation?edit.archived:undefined;
+ if(archived)Object.assign(style,archived.style);
+ return {...p,hidden:!!(p.hidden||edit?.hidden||style.hidden),
+  ratio:'ratio' in style?style.ratio??undefined:edit?.ratio,crop:style.crop??edit?.crop,
+  taken:archived?.day??(edit?.pending?.generation===p.generation?edit.pending.taken:undefined)??edit?.day??p.taken};
 }
 export function editGalleryPhoto(s:Scope,p:Picture,patch:GalleryStyle & {day?:string}){
  if(patch.day&&!validDay(patch.day))throw Error('invalid_date');
  update(s,a=>{
   const edits=a.edits??={},key=photoKey(p),edit=edits[key]??={};
   const {day,...style}=patch;
-  Object.assign(edit,style);
+  const local=a.personalRecaps?.[p.id];
+  const presentation:Presentation=style.hidden?{hidden:true}:{
+    ...('ratio' in style?{ratio:style.ratio??null}:{}),...(style.crop?{crop:style.crop}:{})
+  };
+  // A retained copy can still be adjusted over its last shared framing.
+  if(!local&&p.generation!==s.generation){
+   const copy=edit.archived??={generation:p.generation,style:{}};
+   Object.assign(copy.style,presentation);
+   if(day)copy.day=day;
+   return;
+  }
+  if(local||s.generation.startsWith('solo:'))Object.assign(edit,style);
+  else if(Object.keys(presentation).length){
+   (edit.styles??=[]).push({generation:s.generation,key:randomUUID(),patch:presentation});
+  }
   if(day){
-   if(a.personalRecaps?.[p.id]||p.generation!==s.generation)edit.day=day;
+   if(local)edit.day=day;
    else edit.pending={generation:s.generation,key:randomUUID(),taken:day};
   }
  },true);
@@ -54,13 +78,42 @@ export function saveGalleryLayout(s:Scope,groups:string[][]){
  update(s,a=>{(a.layouts??={})[s.generation]=groups;},true);
 }
 
-async function flushPhotoDates(s:Scope){
+function withdraw(a:Archive,item:Picture){
+ const hidden=a.hiddenSources??={};
+ hidden[item.generation+':'+item.id]=true;
+ if(item.source==='frame')hidden[item.generation+':frame-time:'+Date.parse(item.published)]=true;
+ // A lost upload response may leave a job for a published, now withdrawn photo.
+ if(item.source==='import'&&a.jobs.length)a.jobs=a.jobs.filter(j=>j.id!==item.id||j.generation!==item.generation);
+ delete a.items[item.id];
+ delete a.personalRecaps?.[item.id];
+ delete a.edits?.[photoKey(item)];
+}
+async function flushPhotoEdits(s:Scope){
  const a=readArchive(s.owner);
  if(!a.edits)return;
  const items=new Map(Object.values(a.items).map(p=>[photoKey(p),p]));
  for(const [key,edit] of Object.entries(a.edits)){
   const pending=edit.pending,item=items.get(key);
-  if(!pending||pending.generation!==s.generation||item?.generation!==s.generation||a.jobs.some(j=>j.id===item.id))continue;
+  if(item?.generation!==s.generation||a.jobs.some(j=>j.id===item.id))continue;
+  for(const intent of edit.styles??[]){
+   if(intent.generation!==s.generation)continue;
+   try{
+    const receipt=await call<{presentation:Presentation}>(s,'photoStyle',{id:item.id,key:intent.key,patch:intent.patch});
+    if(!receipt.presentation)break;
+    update(s,data=>{
+     const target=data.items[item.id],saved=data.edits?.[key];
+     if(target&&receipt.presentation.hidden){withdraw(data,target);return;}
+     if(target)target.presentation=receipt.presentation;
+     if(saved)saved.styles=saved.styles?.filter(i=>i.key!==intent.key);
+    });
+    if(receipt.presentation.hidden){
+     // Only the Gallery copy. Recap originals use the separate journal directory.
+     await FS.deleteAsync(localPhoto(s.owner,{source:'import',id:item.id}),{idempotent:true});
+     break;
+    }
+   }catch{current(s);break;} // Never let a later gesture overtake an uncertain write.
+  }
+  if(!pending||pending.generation!==s.generation||edit.styles?.some(i=>i.patch.hidden))continue;
   try{
    const receipt=await call<{taken:string}>(s,'photoDate',{id:item.id,key:pending.key,taken:pending.taken});
    if(!validDay(receipt.taken))continue;
@@ -220,21 +273,18 @@ export async function syncGallery(s:Scope,changed:()=>void=()=>{}) {
     const local=readArchive(s.owner);
     const ids=Object.keys(local.items).filter(id=>!local.jobs.some(j=>j.id===id));
     for(let i=0;i<ids.length;i+=100){
-      const removed=await call<{ids:string[];datesById?:Record<string,string>}>(s,'removed',{ids:ids.slice(i,i+100)});
-      if(removed.ids.length||removed.datesById){
+      const removed=await call<{ids:string[];datesById?:Record<string,string>;stylesById?:Record<string,Presentation>}>(s,'removed',{ids:ids.slice(i,i+100)});
+      if(removed.ids.length||removed.datesById||removed.stylesById){
         update(s,a=>{
+          for(const [id,style] of Object.entries(removed.stylesById??{})){
+            if(a.items[id]?.generation===s.generation)a.items[id].presentation=style;
+          }
           for(const [id,day] of Object.entries(removed.datesById??{})){
             if(a.items[id]?.generation===s.generation&&validDay(day))a.items[id].taken=day;
           }
           for(const id of removed.ids){
             const item=a.items[id];
-            if(item){
-              const hidden=a.hiddenSources??={};
-              hidden[item.generation+':'+id]=true;
-              if(item.source==='frame')hidden[item.generation+':frame-time:'+Date.parse(item.published)]=true;
-              if(a.edits)delete a.edits[photoKey(item)];
-              delete a.items[id];
-            }
+            if(item)withdraw(a,item);
           }
         });
         for(const id of removed.ids)await FS.deleteAsync(localPhoto(s.owner,{source:'import',id}),{idempotent:true});
@@ -248,7 +298,7 @@ export async function syncGallery(s:Scope,changed:()=>void=()=>{}) {
     let newest:Exhibit|undefined;
     let cursor:Record<string,unknown>={};
     do{
-      const page=await call<{firstPair?:boolean;items:Exhibit[];dates:GalleryDates|null;remaining:number}>(s,'list',{...since,...cursor});
+      const page=await call<{firstPair?:boolean;items:(Exhibit&{presentation?:Presentation})[];dates:GalleryDates|null;remaining:number}>(s,'list',{...since,...cursor,includeWithdrawn:true});
       firstPair=page.firstPair===true;
       newest??=page.items[0];
       update(s,a=>{
@@ -257,6 +307,10 @@ export async function syncGallery(s:Scope,changed:()=>void=()=>{}) {
         if(dates)a.dates[s.generation]=dates;
         // An older list response must not erase a locally completed setup.
         for(const item of page.items){
+          if(item.presentation?.hidden){
+            withdraw(a,{...item,generation:s.generation});
+            continue;
+          }
           const prev=a.items[item.id];
           if(item.source==='handoff'&&a.personalRecaps?.[item.id]){
             if(a.personalRecaps[item.id].hidden)(a.edits??={})[item.id]={...a.edits[item.id],hidden:true};
@@ -273,10 +327,10 @@ export async function syncGallery(s:Scope,changed:()=>void=()=>{}) {
       cursor={before:last.published,beforeId:last.id};
     }while(true);
     if(newest){if(checkpoints.size>8)checkpoints.clear();checkpoints.set(token,{after:newest.published,afterId:newest.id});}
-    await flushPhotoDates(s);
+    await flushPhotoEdits(s);
     const refreshed=readArchive(s.owner);
     const saved=Object.values(refreshed.items);
-    const needsFiles=saved.filter(p=>p.generation===s.generation&&!p.hidden&&!refreshed.edits?.[photoKey(p)]?.hidden&&(!p.local||!since)
+    const needsFiles=saved.filter(p=>p.generation===s.generation&&!galleryPresentation(refreshed,p).hidden&&(!p.local||!since)
       && (retryAfter.get(token+p.id)??0)<=Date.now());
     if(retryAfter.size>2000)retryAfter.clear();
     // Keep download concurrency bounded, but publish small bursts as one wall revision.
@@ -289,6 +343,13 @@ export async function syncGallery(s:Scope,changed:()=>void=()=>{}) {
     };
     let lastPublish=Date.now();
     for(let i=0;i<needsFiles.length;i+=2){
+      // Reconcile a live edit before waiting for the rest of a large download.
+      // The queued pass resumes missing files, including cold-start checks.
+      if(dirty.has(token)){
+        flush();
+        if(!since)checkpoints.delete(token);
+        return;
+      }
       const changes=await Promise.all(needsFiles.slice(i,i+2).map(async item=>{
         const retryKey=token+item.id;
         try{
@@ -368,7 +429,8 @@ export async function deliverBatch(s:Scope) {
       if(job.id!==reservation.id){
         a.items[reservation.id]={...a.items[job.id],...a.items[reservation.id],id:reservation.id,local:true};
         if(a.edits?.[job.id]){
-          a.edits[reservation.id]={...a.edits[reservation.id],...a.edits[job.id]};
+          const prior=a.edits[reservation.id],incoming=a.edits[job.id];
+          a.edits[reservation.id]={...prior,...incoming,styles:[...prior?.styles??[],...incoming.styles??[]]};
           delete a.edits[job.id];
         }
         delete a.items[job.id];

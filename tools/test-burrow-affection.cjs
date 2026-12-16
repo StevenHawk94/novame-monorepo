@@ -445,6 +445,35 @@ function draw(h,points){
  h.handlers().onPanResponderGrant(finger(points[0]));
  for(const p of points.slice(1))h.handlers().onPanResponderMove(finger(p),{dx:0});
 }
+test('Miss You has no drawable corner heart before drawing, after reset or during hidden replay phases',()=>{
+ const h=harness('miss_you');
+ const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t&&typeof t==='object'?[t,...nodes(t.props?.children)]:[];
+ const stage=nodes(h.render()).find(n=>n.type?.name==='GestureArt');
+ const art=nodes(stage.type(stage.props)).find(n=>n.type?.name==='MissYouArt');
+ function check(tip,pop){
+  const tree=nodes(art.type(art.props));
+  const hearts=tree.filter(n=>n.type==='G');
+  assert.equal(hearts.length,2);
+  for(const [i,visible] of [tip,pop].entries()){
+   const {animatedProps,children}=hearts[i].props;
+   const path=children.props.animatedProps.d;
+   assert.equal(animatedProps.opacity>0,visible);
+   assert.ok(animatedProps.matrix[0]>0,'no singular matrix');
+   if(visible)assert.match(path,/C.*Z$/);
+   else assert.match(path,/^M[0-9. ]+$/,'no painted segments even without opacity');
+  }
+ }
+ check(false,false);
+ draw(h,freeHeart.slice(0,1));check(false,false);
+ h.handlers().onPanResponderRelease();check(false,false);
+ draw(h,freeHeart.slice(0,3));check(true,false);
+ h.handlers().onPanResponderTerminate();check(false,false);
+ draw(h,freeHeart);check(true,false);
+ h.handlers().onPanResponderRelease();check(true,false);
+ stage.props.progress.value=0.96;check(false,true);
+ h.background();check(false,false);
+ h.unmount();
+});
 test('Miss You sends only after a one-stroke heart is finished and lifted', () => {
  for (const points of [freeHeart,[...freeHeart].reverse(),freeHeart.slice(7).concat(freeHeart.slice(0,7)).map(([x,y])=>[x*.5+6,y*.4+60])]){
   const h=harness('miss_you');h.render();

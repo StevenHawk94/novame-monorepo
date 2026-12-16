@@ -96,12 +96,20 @@ function MissYouArt({ink, progress}: {ink: SharedValue<HeartInk>; progress: Shar
     d: ink.value.d, opacity: ink.value.trail.length ? 1-pose.value.pop : 0,
     strokeDashoffset: 10000 - ink.value.length * pose.value.replay,
   }));
+  // A native SVG group can paint before its animated opacity is applied.
+  // Keep inactive paths empty, including after a cancelled or rejected stroke.
+  const showTip = useDerivedValue(() => ink.value.length > 0 && pose.value.pop < .25);
+  const showPop = useDerivedValue(() => pose.value.pop > 0);
+  const tipPath = useAnimatedProps(() => ({d: showTip.value ? HEART_D : 'M150 135'}));
+  const popPath = useAnimatedProps(() => ({d: showPop.value ? HEART_D : 'M150 135'}));
   const tip = useAnimatedProps(() => {
+    if (!showTip.value) return {opacity:0, matrix:[1,0,0,1,0,0]};
     const {x,y,pop} = pose.value;
     const s = ink.value.trail.length ? .21 : .15;
-    return {opacity: ink.value.length ? Math.max(0, 1-pop*4) : 0, matrix:[s,0,0,s,x-150*s,y-135*s]};
+    return {opacity: 1-pop*4, matrix:[s,0,0,s,x-150*s,y-135*s]};
   });
   const pop = useAnimatedProps(() => {
+    if (!showPop.value) return {opacity:0, matrix:[1,0,0,1,0,0]};
     const s = pose.value.scale;
     return {opacity: Math.min(1, pose.value.pop*6), matrix:[s,0,0,s,150*(1-s),135*(1-s)]};
   });
@@ -109,8 +117,8 @@ function MissYouArt({ink, progress}: {ink: SharedValue<HeartInk>; progress: Shar
     <NativePath d={HEART_D} fill="none" stroke="#F9AEB9" strokeWidth="4" strokeDasharray="3 11" strokeLinecap="round" animatedProps={guide}/>
     <NativePath fill="none" stroke="#F05A75" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" animatedProps={line}/>
     <NativePath fill="none" stroke="#F05A75" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="10000 10000" animatedProps={highlight}/>
-    <NativeG animatedProps={tip}><Path d={HEART_D} fill="url(#love)" stroke="#FFF6EF" strokeWidth="8"/></NativeG>
-    <NativeG animatedProps={pop}><Path d={HEART_D} fill="url(#love)" stroke="#F05A75" strokeWidth="7" strokeLinejoin="round"/></NativeG>
+    <NativeG animatedProps={tip}><NativePath animatedProps={tipPath} fill="url(#love)" stroke="#FFF6EF" strokeWidth="8"/></NativeG>
+    <NativeG animatedProps={pop}><NativePath animatedProps={popPath} fill="url(#love)" stroke="#F05A75" strokeWidth="7" strokeLinejoin="round"/></NativeG>
   </>;
 }
 

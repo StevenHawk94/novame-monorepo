@@ -61,12 +61,16 @@ function questionHeading(text:string){
 }
 function Check({correct=true,compact=false}:{correct?:boolean;compact?:boolean}){return <View accessibilityLabel={correct?'Correct':'Incorrect'} style={[st.check,compact&&st.resultCheck,compact&&correct&&st.resultCorrect,!correct&&st.miss]}><Feather name={correct?'check':'x'} size={compact?13:24} color={correct?cream:ink}/></View>;}
 function ScoreDots({count,color=orange}:{count:number;color?:string}){return <View style={st.scoreDots}>{Array.from({length:6},(_,i)=><View key={i} style={[st.scoreDot,{backgroundColor:i<count?color:'#EBDACA'}]}/>)}</View>;}
+function gameIconStyle(tileWidth:number,scale=1){
+  const size=tileWidth*.39*scale;
+  return {width:size,height:size};
+}
 const GameTile=memo(function GameTile({game,width,state,onSelect}:{game:GameSummary;width:number;state:GameCardState;onSelect:(game:GameSummary)=>void}){
   const status=state.kind==='plus'?'Plus exclusive':state.kind==='locked'?state.price+' coins to unlock':
     `Unlocked. You ${state.mineFinished?'finished':'not finished'}. Partner ${state.partnerFinished?'finished':'not finished'}.`;
   return <Pressable accessibilityRole="button" accessibilityLabel={game.title+'. '+status} onPress={()=>onSelect(game)}
     style={({pressed})=>[st.tile,{width,height:Math.max(118,width*1.24)},pressed&&{opacity:.8}]}>
-    <Image source={gameRoomIcons[game.id]} contentFit="contain" style={{width:width*.39,height:width*.39}}/>
+    <Image source={gameRoomIcons[game.id]} contentFit="contain" style={gameIconStyle(width)}/>
     <Text style={st.tileTitle} numberOfLines={2} adjustsFontSizeToFit>{game.title}</Text>
     <View style={st.tileStatus}>
       {state.kind==='plus'?<View style={st.tilePlus}><MaterialCommunityIcons name="crown" color="#FFD46A" size={19}/><Text style={st.tilePlusText}>PLUS</Text></View>
@@ -298,7 +302,8 @@ export function GameRoomScreen({initialGameId,initialSessionId,fromHistory=false
           // Open the same Shop confirmation immediately; authoritative price,
           // ownership and wallet checks still happen before any charge.
           if(price>0&&!await checkout.confirm({name:next.title,price,
-            artwork:<Image source={gameRoomIcons[next.id]} contentFit="contain" style={{width:145,height:145}}/>,
+            compactArtwork:true,
+            artwork:<Image source={gameRoomIcons[next.id]} contentFit="contain" style={gameIconStyle(tileWidth,1.5)}/>,
             description:'Unlock once, play anytime.'}))return;
           if(!current()||!checkout.isCurrent())return;
           if(price>0){

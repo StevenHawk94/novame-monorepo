@@ -133,6 +133,8 @@ test('Canvas handoff waits for a registered native surface and completed first p
   const visibleNative=(node,hidden=false)=>Array.isArray(node)?node.some(n=>visibleNative(n,hidden)):!!node&&typeof node==='object'&&(node.type==='Native'&&!hidden||visibleNative(node.props?.children,hidden||Array.isArray(node.props?.style)&&node.props.style.some(s=>s?.opacity===0)));
   let resourceHooks=hooks();let resources=nodes(render()).filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource');
   activeHooks=resourceHooks;resourceHooks.render(()=>resources[0].type(resources[0].props));activeHooks=h;render();let tree=render();const surface=nodes(tree).find(n=>typeof n.type==='function'&&n.type.name==='ToyCanvas');assert.ok(surface);
+  renderCanvas({...surface,props:{...surface.props,previewing:true}});
+  assert.equal(frames.size,0,'no snapshot is scheduled for a retained canvas behind a live skin preview');
   const shaderTree=renderCanvas(surface),nativeCanvas=nodes(shaderTree).find(n=>n.type==='Canvas');
   assert.equal(shaderTree.props.style.opacity,0,'the pending canvas cannot darken the native outline');
   assert.ok(nativeCanvas);assert.equal(nativeCanvas.props.onSize,undefined);assert.equal(nativeCanvas.props.ref,canvasRef);
@@ -300,7 +302,8 @@ test('photo revision decode cannot poison a new texture key with an old face; cu
  '@react-navigation/native':{useIsFocused:()=>true},'@shopify/react-native-skia':{Skia:{RuntimeEffect:{Make:()=>({})},Path:{MakeFromSVGString:()=>null},Color:x=>x,Paint:()=>({}),Surface:{Make:()=>({getCanvas:()=>canvas,flush(){},makeImageSnapshot:()=>{const v={tag:lastFace,makeNonTextureImage(){return this;}};compositions.push(v);return v;}})}},useImage:()=>null},
  'react-native-gesture-handler':{GestureDetector:'Gesture'},'react-native-reanimated':{},'./burrow-image':{resolveBurrowImageSource:x=>x},'@/lib/burrow-doll-face':{dollFaceBounds:a=>a.photoBounds},'@/lib/plushie-face-mask':{plushieFaceMask:()=>null},
  '@/lib/session-lifecycle':{sessionEpoch:()=>1,subscribeSessionIdentity(){}},'@/lib/burrow-toy-warp':warp,'@/lib/squishy-toy-motion':m,'@/lib/use-squishy-toy':{useSquishyToy:()=>({})},'@/lib/use-room-photo-uri':{useRoomPhotoUri:()=>uri},'./interactive-doll':{NativeDollSurface:'Native'},'./squishy-toy-controls':{SquishyToyControls:'Controls'}});
- const render=()=>nodes(h.render(()=>api.LocalizedToy({asset,photo,size:300,artStyle:{width:300},textureScope:'same-target',interactionScope:'same-target:'+photo.id,onInteract(){}})));
+ let liveCostume,editingCostume=false;
+ const render=()=>nodes(h.render(()=>api.LocalizedToy({asset,photo,liveCostume,editingCostume,costumeIdentity:'bunny',size:300,artStyle:{width:300},textureScope:'same-target',interactionScope:'same-target:'+photo.id,onInteract(){}})));
  let tree=render(),resources=tree.filter(n=>typeof n.type==='function'&&n.type.name==='ToyImageResource'),old=resources.find(n=>n.props.kind==='face');
  for(const r of resources)r.props.onReady(r.props.kind,r.props.token,r.props.kind==='face'?faceA:costume);
  render();tree=render();assert.equal(compositions.length,1);assert.equal(compositions[0].tag,'A');
@@ -322,5 +325,25 @@ test('photo revision decode cannot poison a new texture key with an old face; cu
    assert.equal(tree.some(n=>n.type?.name==='ToyImageResource'),false,'warm entry does not start any Skia decoders');
    render();assert.equal(compositions.length,2);
  }
+ const painted=()=>render().find(n=>n.type?.name==='ToyCanvas').props;
+ painted().onPainted();assert.equal(painted().painted,true);
+ editingCostume=true;
+ tree=render();
+ const pending=tree.find(n=>n.props?.kind==='face');
+ assert.ok(pending,'opening the picker prepares the immutable face before a color is tapped');
+ assert.equal(painted().painted,true,'opening alone does not hide the cached toy');
+ for(const shade of [1,4,6]){
+  liveCostume={revision:'tone-'+shade,image:{tag:shade}};
+  tree=render();
+  assert.equal(tree.find(n=>n.type==='Native').props.costumeLayer.props.costume,liveCostume);
+  assert.equal(painted().painted,false,'the previous color cannot cover the live preview');
+  assert.equal(compositions.length,2,'preview does not wait for a face decode or a new composite');
+ }
+ pending.props.onReady('face',pending.props.token,faceB);
+ render();assert.equal(compositions.length,3);
+ assert.equal(painted().texture,compositions[2]);
+ painted().onPainted();assert.equal(painted().painted,true);
+ uri='file:///C.jpg';liveCostume={revision:'tone-2',image:{tag:2}};
+ assert.equal(painted().painted,true,'a new face still retains the previous complete toy until decoded');
  h.unmount();
 });

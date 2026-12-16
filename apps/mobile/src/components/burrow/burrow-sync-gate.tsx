@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo } from 'react';
 import { AppState } from 'react-native';
 import { supabase } from '@/lib/supabase';
+import {notifyGalleryChanged} from '@/lib/gallery-scope';
 import { useMajorUpdateEnabled } from '@/lib/use-major-update';
 import { createBurrowSync } from '@/lib/burrow-sync-controller';
 import { burrowClock,burrowPairGeneration,confirmBurrowPair, invalidateBurrowPair, getBurrowSnapshot, refreshBurrowAfterCurrent, useBurrowSnapshot } from '@/lib/burrow-store';
@@ -125,6 +126,7 @@ export function BurrowSyncGate() {
         await supabase.realtime.setAuth(session.token);
         const channel=supabase.channel(`burrow:${session.userId}`,{config:{private:true}})
           .on('broadcast',{event:'burrow_changed'},()=>{notifyGameRoomChanged(session.userId);onChange(false);})
+          .on('broadcast',{event:'gallery_changed'},()=>{if(live)notifyGalleryChanged(session.userId);})
           .on('broadcast',{event:'pair_changed'},()=>{
             const before=getBurrowSnapshot();
             onChange(true);

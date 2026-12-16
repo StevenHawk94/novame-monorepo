@@ -70,6 +70,24 @@ function host(os='ios'){
  },time.globals);
  return {...h,r,time,render:()=>r.render(CoinPurchaseHost)};
 }
+test('compact purchase artwork fits its icon while standard offers keep the original minimum height',async()=>{
+ const h=host('ios');h.render();
+ for(const compactArtwork of [true,undefined]){
+  const pending=h.api.requestCoinPurchase({},{...offer,compactArtwork},()=>true);
+  const all=nodes(h.render());
+  const art=all.find(n=>n.props?.children===offer.artwork);
+  const style=Object.assign({},...[art.props.style].flat());
+  assert.equal(style.minHeight,compactArtwork?undefined:155);
+  assert.equal(style.paddingVertical,10);
+  if(compactArtwork){
+   const scroll=all.find(n=>n.type==='ScrollView');
+   assert.equal(scroll.props.style.flexGrow,0);assert.equal(scroll.props.style.flexShrink,1);
+  }
+  all.find(n=>n.props?.accessibilityLabel==='Close purchase confirmation').props.onPress();
+  assert.equal(await pending,false);
+ }
+ h.r.unmount();
+});
 for(const action of ['Purchase','Cancel purchase','Close purchase confirmation','android-back'])test(`shared popup shows name, art, exact price and handles ${action}`,async()=>{
  const h=host(action==='android-back'?'android':'ios');h.render();
  const pending=h.api.requestCoinPurchase({},offer,()=>true),tree=h.render(),all=nodes(tree);

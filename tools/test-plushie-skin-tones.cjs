@@ -75,7 +75,7 @@ test('the redrawn Cheerleader and Pink Bunny separate exposed skin from pale tri
 });
 
 function costumeFixture(sourceUri = id => `file:///fixture-assets/${id}.webp`) {
-  const writes = new Map(), events = [], decoded = [];
+  const writes = new Map(), events = [], decoded = [], draws = [];
   let encodes=0;
   const imports = {
     'expo-asset': { Asset: { fromModule(id) {
@@ -104,15 +104,22 @@ function costumeFixture(sourceUri = id => `file:///fixture-assets/${id}.webp`) {
       Skia:{
         RuntimeEffect:{Make:()=>({makeShaderWithChildren:(uniforms)=>{events.push([...uniforms]);return {dispose(){}};}})},
         Data:{fromURI:async uri=>{decoded.push(uri);return {dispose(){}};}},
-        Image:{MakeImageFromEncoded:()=>({makeShaderOptions:()=>({}),dispose(){}})},
-        Surface:{Make:()=>({getCanvas:()=>({clear(){},drawRect(){}}),makeImageSnapshot:()=>({encodeToBase64:()=>{encodes++;return 'bytes';},dispose(){}}),dispose(){}})},
-        XYWHRect(){},Color(){},Paint:()=>({setShader(){},setBlendMode(){},dispose(){}}),
+        Image:{MakeImageFromEncoded:()=>({width:()=>248,height:()=>201,makeShaderOptions:()=>({}),dispose(){}})},
+        Surface:{Make:()=>({getCanvas:()=>({drawRect(rect,paint){draws.push([rect,paint.mode]);}}),makeImageSnapshot:()=>({encodeToBase64:()=>{encodes++;return 'bytes';},dispose(){}}),dispose(){}})},
+        XYWHRect:(...rect)=>rect,Paint:()=>({setShader(){},setBlendMode(mode){this.mode=mode;},dispose(){}}),
       },
     },
   };
   const start=()=>load('apps/mobile/src/lib/plushie-costume.ts',imports);
-  return { start, writes, events, decoded, get encodes(){return encodes;} };
+  return { start, writes, events, decoded, draws, get encodes(){return encodes;} };
 }
+
+test('skin tone rendering replaces just the cropped mask after drawing the untouched body', async () => {
+  const { start, draws } = costumeFixture();
+  const render = await start().plushieCostumeRenderer(art, gymMask);
+  render(tones[0]).dispose();
+  assert.deepEqual(draws, [[[0,0,art.width,art.height],1],[[...gymMask.origin,248,201],1]]);
+});
 
 test('Metro Plushie composition normalizes both the HD body and the local skin mask before fetching bytes', async () => {
   const root = 'http://device-host:8081';
@@ -258,5 +265,26 @@ test('reopening a saved shade uses the file immediately and only the picker star
   const changed=draw(true,5);
   assert.equal(changed.live.image.color,tones[5]);
   const saved=draw(false,5);assert.equal(saved.costume.costumeRevision,changed.live.revision);
+  h.unmount();
+});
+
+test('limited outfits with equivalent regenerated metadata keep one live renderer throughout editing',async()=>{
+  const {hooks,flush}=require('./lifecycle-test-utils.cjs');
+  const h=hooks();
+  let loads=0,draws=0;
+  const api=load('apps/mobile/src/lib/plushie-appearance.ts',{
+    react:h.react,'react-native':{},'./plushie-skin-tones.json':tones,'./generated/plushie-skin-masks':{},
+    './session-lifecycle':{},'./storage':{},'@/shared/storage/keys':{},
+    './limited-shop-bundles/holiday-plushie-art':{holidayPlushieMask:()=>({...gymMask})},
+    './plushie-costume':{plushieCostumeRenderer:async()=>{loads++;return color=>{draws++;return {color};};}},
+  });
+  const render=tone=>h.settle(()=>api.useLivePlushieCostume({...art},'limited:test',tone,true,true));
+  render(null);await flush();
+  for(const tone of [0,3,6,3,3]){
+    assert.equal(render(tone).image.color,tones[tone]);
+    await flush();
+  }
+  assert.equal(loads,1);assert.equal(draws,4);
+  assert.equal(render(null),undefined);
   h.unmount();
 });

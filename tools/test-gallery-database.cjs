@@ -31,6 +31,7 @@ test('Gallery upload, dates, per-account rolling limits, relay, source deletion,
  await db.exec(fs.readFileSync('supabase/migrations/20261208000380_solo_gallery.sql','utf8'));
  await db.exec(fs.readFileSync('supabase/migrations/20261212000384_gallery_photo_dates.sql','utf8'));
  await db.exec(fs.readFileSync('supabase/migrations/20261212000385_gallery_first_recaps.sql','utf8'));
+ await db.exec(fs.readFileSync('supabase/migrations/20261216000395_gallery_presentation.sql','utf8'));
  await sql('insert into profiles(id) values ($1),($2),($3)',[a,b,c]);
  await sql('insert into pairings values ($1,$2,$3),($2,$1,$3)',[a,b,gen]);
  const source=randomUUID(),recap=randomUUID(),record=randomUUID();
@@ -236,6 +237,45 @@ test('Gallery upload, dates, per-account rolling limits, relay, source deletion,
    await db.exec(backfill);
    const list=await rpc(x,{action:'list',generation:'current'});
    assert.deepEqual(list.items.map(p=>[p.id,p.taken]),[[id,'2026-01-01']]);
+   await db.exec(`create schema realtime;
+    create table realtime.events(payload jsonb,event text,topic text,private boolean);
+    create function realtime.send(jsonb,text,text,boolean) returns void language sql as
+     $$insert into realtime.events values($1,$2,$3,$4)$$;`);
+   const pair={generation:'current'};
+   const crop={x:.25,y:0,zoom:2};
+   const edit={...pair,action:'photoStyle',id,key:randomUUID(),patch:{crop,ratio:.75}};
+   assert.equal((await post(c,edit)).error,'pair_changed');
+   assert.equal((await post(x,{...edit,generation:'old'})).error,'pair_changed');
+   for(const patch of [{crop:{...crop,zoom:8}},{ratio:0},{hidden:false},{hidden:true,ratio:1},{path:'other'},{}])
+    assert.equal((await post(x,{...edit,patch})).error,'invalid_request');
+   assert.deepEqual((await post(y,edit)).presentation,edit.patch);
+   assert.deepEqual((await post(x,{...pair,action:'list'})).items[0].presentation,edit.patch);
+   const read=()=>post(y,{...pair,action:'removed',ids:[id]});
+   assert.deepEqual((await read()).stylesById[id],edit.patch);
+   await post(x,{...edit,key:randomUUID(),patch:{ratio:null}});
+   assert.deepEqual((await post(y,edit)).presentation,{ratio:null,crop},'retry cannot revert a newer edit');
+   assert.equal((await post(y,{...edit,patch:{ratio:1}})).error,'conflict');
+   await post(y,{...pair,action:'photoDate',id,key:randomUUID(),taken:'2019-09-10'});
+   assert.equal((await read()).datesById[id],'2019-09-10');
+   const remove={...edit,key:randomUUID(),patch:{hidden:true}};
+   assert.equal((await post(x,remove)).presentation.hidden,true);
+   assert.equal((await post(x,remove)).presentation.hidden,true);
+   assert.deepEqual((await read()).ids,[id]);
+   assert.equal((await post(y,edit)).error,'unavailable');
+   assert.equal((await post(y,{...pair,action:'list'})).items.length,0);
+   assert.equal((await post(y,{...pair,action:'list',includeWithdrawn:true})).items[0].presentation.hidden,true);
+   assert.equal((await sql('select id from burrow_frame_photo_history where id=$1 and retired_at is null',[id])).length,1);
+   const events=await sql('select * from realtime.events');
+   assert.equal(events.length,8);
+   assert.ok(events.every(e=>e.event==='gallery_changed'&&e.private&&Object.keys(e.payload).length===0));
+   for(const uid of [x,y])assert.equal(events.filter(e=>e.topic==='burrow:'+uid).length,4);
+   const journal=randomUUID(),recordId=randomUUID();
+   await sql("insert into adventure_journal_details values($1,$2,$3,$4,'current')",[recordId,y,x,journal]);
+   await sql('insert into burrow_record_sharing values($1,true)',[recordId]);
+   assert.equal((await post(x,{...remove,id:journal,key:randomUUID()})).presentation.hidden,true);
+   assert.deepEqual((await post(y,{...pair,action:'removed',ids:[journal]})).ids,[journal]);
+   assert.equal((await sql('select photo_id from adventure_journal_details join burrow_record_sharing using(record_id) where record_id=$1 and shared',[recordId]))[0].photo_id,journal);
+   assert.equal((await post(y,{...pair,action:'photoDate',id:journal,key:randomUUID(),taken:'2026-01-02'})).error,'unavailable');
   });
  } finally {await db.close();}
 });

@@ -25,18 +25,23 @@ import {SurpriseGiftbox} from '../burrow/surprise-composer-ui';
 
 const introGiftSize=170;
 
-function Screen({title,copy,children,footer,profileHeader=false,celebrate=false,interactiveToy=false,toyPage=false,alternateHeading}:{title:string;copy?:string;children:ReactNode;footer:ReactNode;profileHeader?:boolean;celebrate?:boolean;interactiveToy?:boolean;toyPage?:boolean;alternateHeading?:{title:string;copy:string}}){
+function Screen({title,copy,children,footer,profileHeader=false,celebrate=false,interactiveToy=false,toyPage=false,alternateHeading}:{title:string;copy?:string;children:ReactNode;footer:ReactNode;profileHeader?:boolean;celebrate?:boolean;interactiveToy?:boolean;toyPage?:boolean;alternateHeading?:{title:string}}){
   const insets=useSafeAreaInsets();
   const {width,height}=useAppViewport();
   const [touchingToy,setTouchingToy]=useState(false);
   const header=onboardingProfileHeader(width,insets.top);
-  const renderHeading=(title:string,copy?:string)=><><Text accessibilityRole="header" style={[s.title,profileHeader&&{fontSize:header.title}]}>{title}</Text>
+  const renderHeading=(title:string,copy?:string)=>{
+    // The longer Inter ExtraBold line needs just under 14 em, including pixel rounding.
+    const twoLines=toyPage&&title.includes('\n');
+    return <><Text accessibilityRole="header" numberOfLines={twoLines?2:undefined} adjustsFontSizeToFit={twoLines}
+      style={[s.title,profileHeader&&{fontSize:header.title},twoLines&&{fontSize:Math.min(27,(width-48)/14)}]}>{title}</Text>
     {copy&&<Text style={[s.copy,profileHeader&&{fontSize:header.body,lineHeight:26,marginTop:header.gap,color:'#17110C'}]}>{copy}</Text>}</>;
+  };
   const heading=renderHeading(title,copy);
   return <View style={[s.screen,{paddingTop:insets.top+12,paddingBottom:insets.bottom+12}]}>
     <ScrollView scrollEnabled={!touchingToy} contentContainerStyle={[s.content,profileHeader&&{justifyContent:'flex-start',paddingTop:header.top-insets.top-12,gap:0}]}>
     {toyPage?<View style={s.toyHeading}><View style={s.headingColumn}>{heading}</View>
-      {alternateHeading&&<View style={[s.headingColumn,s.headingMeasure]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{renderHeading(alternateHeading.title,alternateHeading.copy)}</View>}</View>:profileHeader?<View style={{minHeight:Math.max(0,(height-introGiftSize)/2-header.top),paddingBottom:24}}>{heading}</View>:heading}
+      {alternateHeading&&<View style={[s.headingColumn,s.headingMeasure]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{renderHeading(alternateHeading.title)}</View>}</View>:profileHeader?<View style={{minHeight:Math.max(0,(height-introGiftSize)/2-header.top),paddingBottom:24}}>{heading}</View>:heading}
     {toyPage?<View style={s.readyToy} onTouchStart={()=>setTouchingToy(interactiveToy)}
       onTouchEnd={()=>setTouchingToy(false)} onTouchCancel={()=>setTouchingToy(false)}>{children}</View>:children}</ScrollView><View style={[s.footer,toyPage&&{minHeight:Math.max(50,width*125/900)*2+10,justifyContent:'flex-end'}]}>{footer}</View>{celebrate&&<ReflectCelebration active/>}</View>;
 }
@@ -99,9 +104,9 @@ export function StarterExperience({owner,identity,done}:{owner:string|null;ident
     <Pressable accessibilityRole="button" onPress={()=>select(group===0?4:0)} style={s.switch}><Text style={s.label}>⇄  Switch</Text></Pressable>
   </Screen>;
   const ready=stage==='ready';
-  const readyHeading={title:'Your plushie is ready!',copy:'You’ve made a little version of your partner.'};
+  const readyHeading={title:'Your plushie is ready!'};
   return <Screen toyPage interactiveToy={ready&&!!photo} celebrate={ready&&celebrate}
-    title={ready?readyHeading.title:item.title} copy={ready?readyHeading.copy:item.copy}
+    title={ready?readyHeading.title:item.title}
     alternateHeading={ready?item:readyHeading}
     footer={ready?<OnboardingButton label="Continue" onPress={done}/>:<>
       <OnboardingButton yellow label="Skip for Now" disabled={busy} onPress={()=>void finish()}/>
@@ -118,7 +123,7 @@ export function StarterExperience({owner,identity,done}:{owner:string|null;ident
     <View style={[s.tones,ready&&s.hidden]} pointerEvents={ready?'none':'auto'} accessibilityElementsHidden={ready} importantForAccessibility={ready?'no-hide-descendants':'auto'}>
       {PLUSHIE_SKIN_TONES.map((color,i)=><Pressable key={color} accessibilityRole="radio" accessibilityLabel={'Skin tone '+(i+1)} accessibilityState={{selected:(tone??defaultTone)===i}} onPress={()=>setTone(i)} style={[s.swatch,{backgroundColor:color},(tone??defaultTone)===i&&s.selected]}/>)}
     </View>
-    <Text style={s.label}>{ready?'Give me a little touch':'Add Your Partner’s Face'}</Text>
+    <Text style={ready?s.touchHint:s.label}>{ready?'Try to touch your plushie':'Choose skin tone.'}</Text>
     {picked&&<PlushiePhotoCropper asset={picked} toy={art} onCancel={()=>setPicked(null)} onConfirm={async crop=>{const result=await renderPhotoAdjustment(picked,crop,{width:512,height:512},.8,false);await finish(result.uri);}}/>}
   </Screen>;
 }
@@ -151,9 +156,10 @@ export function IntroSurprise({owner,done,active=true}:{owner:string|null;done:(
 }
 const s=StyleSheet.create({
   screen:{flex:1,paddingHorizontal:24,backgroundColor:ONBOARDING_CREAM},content:{flexGrow:1,justifyContent:'center',alignItems:'center',gap:16,paddingVertical:22},
-  toyHeading:{width:'100%',minHeight:106,flexDirection:'row',alignItems:'center'},headingColumn:{width:'100%',alignItems:'center'},headingMeasure:{marginLeft:'-100%',opacity:0},hidden:{opacity:0},readyToy:{minHeight:310,alignItems:'center',gap:16},gift:{alignItems:'center',gap:8},footer:{gap:10},title:{fontFamily:'Inter_800ExtraBold',fontSize:27,color:ONBOARDING_INK,textAlign:'center'},
+  toyHeading:{width:'100%',minHeight:106,flexDirection:'row',alignItems:'center'},headingColumn:{width:'100%',alignItems:'center'},headingMeasure:{marginLeft:'-100%',opacity:0},hidden:{display:'none'},readyToy:{minHeight:310,alignItems:'center',gap:16},gift:{alignItems:'center',gap:8},footer:{gap:10},title:{fontFamily:'Inter_800ExtraBold',fontSize:27,color:ONBOARDING_INK,textAlign:'center'},
   copy:{fontFamily:'Inter_400Regular',fontSize:17,lineHeight:24,textAlign:'center',color:ONBOARDING_INK},label:{fontFamily:'Inter_700Bold',fontSize:16,color:ONBOARDING_INK,textAlign:'center'},
   firstChoice:{marginTop:16},choice:{width:'100%',minHeight:54,borderRadius:18,backgroundColor:'white',alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'transparent'},
   selected:{borderColor:ONBOARDING_INK,borderWidth:2},switch:{borderRadius:28,paddingVertical:10,paddingHorizontal:24,backgroundColor:'#FFC548'},
+  touchHint:{fontFamily:'Inter_400Regular',fontSize:16,lineHeight:22,color:ONBOARDING_INK,textAlign:'center'},
   tones:{flexDirection:'row',justifyContent:'center',gap:9},swatch:{width:29,height:29,borderRadius:16}
 });

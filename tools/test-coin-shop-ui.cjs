@@ -129,6 +129,22 @@ test('effective Plus hides the upgrade footer while coin packs stay available', 
   assert.equal(hasBonusCopy(), false);
   h.unmount();
 });
+test('Plus balances the visible coin artwork and pack row without changing Free spacing',()=>{
+ for(const height of [568,699,700,844,1024]){
+  const h=harness({height,hasPlus:true});
+  const content=()=>Object.assign({},...h.all().find(n=>n.type==='ScrollView').props.contentContainerStyle);
+  const hero=h.all().find(n=>n.type==='View'&&n.props.children?.type==='CoinPackArt');
+  const size=Object.assign({},...[hero.props.style].flat()).height;
+  const plus=content();
+  assert.ok(Math.abs(plus.paddingBottom-(plus.paddingTop+size*46/300))<=.5);
+  h.setHasPlus(false);
+  const free=content();
+  assert.equal(free.paddingBottom??free.padding,height<700?16:20);
+  assert.equal(free.paddingTop,plus.paddingTop);
+  h.setHasPlus(true);assert.equal(content().paddingBottom,plus.paddingBottom);
+  h.unmount();
+ }
+});
 test('cold URI and warm ImageRef pack art have identical square viewports on all supported sizes',()=>{
  const flatten=s=>Object.assign({},...(Array.isArray(s)?s:[s]).filter(Boolean));
  for(const height of [568,844,1024]){
@@ -306,18 +322,27 @@ test('small screen stays scrollable, refunded balances are explained and close w
 test('transparent route preserves underlying page and replaces itself with subscription paywall', () => {
   const calls = [],h=hooks();let overlays=0;
   const snapshot = { data: null };
+  let insets={top:44,bottom:34};
   const route = load('apps/mobile/app/(main)/coin-shop.tsx', {
     react:h.react,'@react-navigation/native':{useIsFocused:()=>true,useNavigation:()=>({isFocused:()=>true})},'@/lib/overlay-presence':{registerOverlay:()=>{overlays++;return()=>overlays--;}},
     'react/jsx-runtime': { jsx, jsxs: jsx }, 'expo-router': { router: { canGoBack: () => true, back: () => calls.push('back'), replace: x => calls.push(x) } },
     'react-native': { Pressable: 'Pressable', View: 'View', StyleSheet: { create: x => x, absoluteFill: {} } },
-    'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 44, bottom: 34 }) },
+    'react-native-safe-area-context': { useSafeAreaInsets: () => insets },
     '@/components/burrow/carrot-shop': { CarrotShop: 'CarrotShop' }, '@/lib/burrow-store': { useBurrowSelector: select => select(snapshot) },
   });
   const tree = nodes(h.render(route.default)); const card = tree.find(n => n.type === 'CarrotShop');assert.equal(overlays,1,'incoming pairing waits until the native shop window closes');
   assert.equal(card.props.balance, 0); assert.equal(card.props.canStartPurchase(),true);
   assert.equal(card.props.hasPlus, false);
+  const free=Object.assign({},...tree[0].props.style);
+  assert.equal(free.paddingTop,60);assert.equal(free.paddingBottom,50);
   snapshot.data = { wallet: { balance: 15 }, hasPlus: true };
   assert.equal(nodes(h.render(route.default)).find(n => n.type === 'CarrotShop').props.hasPlus, true);
+  for(insets of [{top:59,bottom:34},{top:20,bottom:0},{top:0,bottom:48}]){
+    const overlay=Object.assign({},...h.render(route.default).props.style);
+    assert.equal(overlay.justifyContent,'center');assert.equal(overlay.alignItems,'center');
+    assert.equal(overlay.paddingTop??overlay.paddingVertical,Math.max(insets.top,insets.bottom)+16);
+    assert.equal(overlay.paddingBottom??overlay.paddingVertical,Math.max(insets.top,insets.bottom)+16);
+  }
   card.props.onTryPlus(); card.props.onClose(); assert.equal(card.props.canStartPurchase(),false);
   assert.deepEqual(calls, ['/(main)/(modals)/subscription-paywall', 'back']);
   assert.match(fs.readFileSync('apps/mobile/app/(main)/_layout.tsx', 'utf8'), /name="coin-shop" options=\{\{ presentation: 'transparentModal'/);

@@ -373,7 +373,12 @@ function Room({scope,owner}:{scope:DoodleScope|null;owner:string|null|undefined}
   function dismissSheet(){
     if(busy)return;
     const current=currentDraft.current;
-    if(sheet==='confirm'&&current.confirmElapsedMs!==undefined){
+    if(sheet==='confirm'&&current.ended&&!current.strokes.length&&!retainedLayer?.length){
+      // A recording can expire after the last stroke was undone. Closing
+      // this sheet must leave an editable board even without a Start over row.
+      changeDraft({mode:'doodle',startedAt:0,ended:false},true);
+      restartCanvas();
+    }else if(sheet==='confirm'&&current.confirmElapsedMs!==undefined){
       const elapsed=current.confirmElapsedMs;
       changeDraft({confirmElapsedMs:undefined,startedAt:Date.now()-elapsed,ended:elapsed>=duration},true);
       // The gesture recorder reads its timeline origin when the canvas mounts.
@@ -839,19 +844,12 @@ function Room({scope,owner}:{scope:DoodleScope|null;owner:string|null|undefined}
             <DoodleButton label="Cancel" kind="plain" onPress={()=>setSheet(null)}/>
           </>}
           {sheet==='confirm'&&<>
-            <View style={styles.sheetArt}><MaterialCommunityIcons name="heart-outline" size={34} color="#f07564"/></View>
-            <Text style={styles.confirmCopy}>{timed?'They can replay the strokes you recorded.':'They’ll see your finished drawing.'}</Text>
             {(quoteV3||timed)&&unavailable&&<Text style={styles.confirmCopy}>{quoteV3?errorCopy.doodle_limit_reached:errorCopy.live_limit_reached}</Text>}
             {!!notice&&<Text accessibilityLiveRegion="polite" style={styles.confirmCopy}>{notice}</Text>}
-            <DoodleButton label={!quoteV3&&mode==='doodle'&&quote?.price===100?'Yes, send · 100 coins':'Yes, send'}
+            <DoodleButton label={!quoteV3&&mode==='doodle'&&quote?.price===100?'Send · 100 coins':'Send'}
               disabled={!!busy||((!!quoteV3||timed)&&unavailable)} onPress={()=>void submit('send')}/>
-            <DoodleButton label={busy==='save'?'Saving…':'Save only'} kind="plain" disabled={!!busy||!owner}
+            <DoodleButton label={busy==='save'?'Saving…':'Save Only'} kind="plain" disabled={!!busy||!owner}
               onPress={()=>void submit('save')}/>
-            <DoodleButton label={ended&&strokes.length===0?'Start over':ended?'Close':'Keep drawing'}
-              kind="dark" disabled={!!busy} onPress={()=>{
-                dismissSheet();
-                if(ended&&!strokes.length){changeDraft({mode:'doodle',startedAt:0,ended:false});restartCanvas();}
-              }}/>
           </>}
           {sheet==='received'&&<>
             <View style={{alignSelf:'center',width:110,marginVertical:12}}>
@@ -903,7 +901,6 @@ const styles=StyleSheet.create({
   toast:{...doodleFloatingSurface,position:'absolute',left:14,right:14,borderRadius:16,padding:10,gap:7},
   toastText:{color:DOODLE_FLOATING_INK,fontSize:13,textAlign:'center'},
   confirmCopy:{color:'#6e5449',textAlign:'center',fontSize:15,lineHeight:20,marginBottom:4},
-  sheetArt:{alignSelf:'center',padding:7},
   templateRow:{flexDirection:'row',gap:templateGap},
   template:{borderRadius:12,overflow:'hidden'},
   templateSelected:{...StyleSheet.absoluteFillObject,borderRadius:12,borderColor:'#ffbf43',borderWidth:2},

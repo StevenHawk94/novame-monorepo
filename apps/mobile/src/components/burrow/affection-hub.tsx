@@ -107,7 +107,7 @@ export function ReceiveModal({ visible, messages, partnerName, onClose, onReceiv
         <UIAnimated.View style={[styles.receiveButtonMotion,buttonStyle]} onLayout={e=>setButton(e.nativeEvent.layout)}>
           <Pressable accessibilityRole="button" disabled={receiving} onPress={receive} style={[styles.receiveButton, receiving && { opacity: .7 }]}><Text style={styles.receiveButtonText}>{receiving ? 'Receiving…' : 'Receive'}</Text></Pressable>
         </UIAnimated.View>
-        {queueCount > 1 && <Text style={styles.queueCount}>{queueCount} little moments waiting</Text>}
+        {queueCount > 1 && <Text style={styles.queueCount}>{queueCount - 1} more waiting.</Text>}
       </View>
       <ReceiveHeartMotion active={visible&&foreground} receiving={receiving} collectionId={collectionId} presentation={presentation}
         source={source} target={target} clock={clock} onComplete={finish}/>

@@ -124,6 +124,15 @@ function starterFixture(saved=null,imports={}) {
   const props={owner:'A',identity:async()=>'A',done(){continued++;}};
   return {saved:()=>saved,continued:()=>continued,render:()=>h.render(()=>steps.StarterExperience(props)),intro:()=>h.render(()=>steps.IntroSurprise(props))};
 }
+test('all eight starter options use a two-line photo prompt without a subtitle',()=>{
+  const {onboardingPlushies}=load('apps/mobile/src/lib/onboarding-plushies.ts');
+  assert.equal(onboardingPlushies.length,8);
+  for(const item of onboardingPlushies){
+    const first=item.option.endsWith('Guy')?'Add his photo to make him':'Add her photo to make her';
+    assert.equal(item.title,first+'\na plushie in the little world.');
+    assert.equal(item.copy,undefined);
+  }
+});
 test('only a newly saved face celebrates; restored faces use the same local warp and daily hearts',async()=>{
   const f=starterFixture(),choice=f.render();choice.props.footer.props.onPress();
   const edit=f.render(),buttons=nodes(edit.props.footer);
@@ -141,6 +150,13 @@ test('only a newly saved face celebrates; restored faces use the same local warp
   assert.deepEqual(portrait(edit).props.artStyle,portrait(ready).props.artStyle);
   assert.equal(ready.props.children[1].props.accessibilityElementsHidden,true);
   assert.equal(edit.props.alternateHeading.title,ready.props.title);
+  assert.equal(edit.props.copy,undefined);
+  assert.equal(edit.props.children[2].props.children,'Choose skin tone.');
+  assert.equal(ready.props.title,'Your plushie is ready!');
+  assert.equal(ready.props.copy,undefined);
+  assert.equal(ready.props.children[1].props.style[1].display,'none');
+  assert.equal(ready.props.children[2].props.children,'Try to touch your plushie');
+  assert.equal(ready.props.children[2].props.style.fontFamily,'Inter_400Regular');
   stage(ready).props.onTouchStart();
   const playing=f.render();
   assert.equal(portrait(playing),undefined);assert.ok(nodes(stage(playing)).some(n=>n.type==='WarpedToy'));

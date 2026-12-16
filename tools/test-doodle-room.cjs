@@ -300,7 +300,9 @@ function editorHarness({drafts=draftHarness(),savePrivateDoodle,editorScope=null
     try{return timerHooks.render(()=>timer.type(timer.props));}
     finally{activeHooks=hooks;}
   }
-  return {find,control,press,canvas:()=>find('Canvas',p=>!!p.editor),board:()=>find('Board').props,findTimer,runDeadline,
+  const confirmationRows=()=>Array.from(nodes(find('Sheet',p=>p.title.startsWith('Send this doodle'))?.props.children))
+    .filter(node=>node.type).map(node=>node.props.label??node.type);
+  return {find,control,press,confirmationRows,canvas:()=>find('Canvas',p=>!!p.editor),board:()=>find('Board').props,findTimer,runDeadline,
     get visitsBack(){return visitsBack;},dispose(){timerHooks.dispose();hooks.dispose();}};
 }
 
@@ -463,10 +465,12 @@ test('Confirm freezes Live Message across a restart and resumes both the countdo
     assert.equal(editor.canvas().props.active,false);
     editor.dispose();
     editor=open();
-    assert.ok(editor.control('Keep drawing','Button'));
+    const confirmation=editor.find('Sheet',p=>p.title==='Send this doodle to your partner?');
+    assert.ok(confirmation);
+    assert.deepEqual(editor.confirmationRows(),['Send','Save Only']);
     assert.equal(timer().confirmElapsedMs,6_200);
     const previousCanvas=editor.canvas().key;
-    editor.press('Keep drawing','Button');
+    confirmation.props.onClose();
     assert.notEqual(editor.canvas().key,previousCanvas);
     assert.equal(editor.canvas().props.active,true);
     assert.equal(timer().startedAt,now()-6_200);
@@ -483,7 +487,7 @@ test('Confirm freezes Live Message across a restart and resumes both the countdo
     editor.canvas().props.editor.onStroke({...stroke,points:[[50,50,nextTime]]});
     confirm();
     time.advance(150_000);
-    editor.press('Save only','Button');
+    editor.press('Save Only','Button');
     await new Promise(resolve=>setImmediate(resolve));
     assert.equal(saved.drawing.strokes.at(-1).points.at(-1)[2],7_000);
     assert.equal(drafts.readDoodleDraft(profile.id),null);
@@ -531,7 +535,7 @@ test('Live Message starts on a restored draft, preserves redo and only times new
   assert.ok(editor.canvas().props.strokes.every(s=>s.points.every(p=>p[2]===0)));
   editor.canvas().props.editor.onStroke({...stroke,seed:567});
   editor.find('Pressable',p=>p.accessibilityLabel==='Confirm').props.onPress();
-  editor.press('Yes, send','Button');
+  editor.press('Send','Button');
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(sent.drawing.staticPrefix,2);
   assert.ok(domain.isDoodleV3(sent.drawing));
@@ -593,6 +597,27 @@ test('Reopening restores strokes, undo history and photo, and a confirmed Clear 
   cleared.dispose();
 });
 
+test('Confirm shows only Send and Save Only while preserving the legacy paid quote',()=>{
+  for(const price of [0,100]){
+    const editor=editorHarness({editorScope:scope,history:{items:[],ready:[],quote:{...quote,price}}});
+    editor.canvas().props.editor.onStroke(stroke);
+    editor.find('Pressable',p=>p.accessibilityLabel==='Confirm').props.onPress();
+    assert.deepEqual(editor.confirmationRows(),[price?'Send · 100 coins':'Send','Save Only']);
+    editor.dispose();
+  }
+});
+
+test('closing an expired empty recording returns to an editable canvas',()=>{
+  const drafts=draftHarness();
+  drafts.writeDoodleDraft(profile.id,{...editorDraft,mode:'replay',startedAt:100,strokes:[],redo:[stroke]});
+  const editor=editorHarness({drafts,editorScope:scope,history:{items:[],ready:[],quote}});
+  editor.findTimer().props.onExpired(100);
+  editor.find('Sheet',p=>p.title.startsWith('Send this doodle')).props.onClose();
+  assert.equal(editor.canvas().props.active,true);
+  assert.equal(editor.canvas().props.live,false);
+  editor.dispose();
+});
+
 test('Save only keeps failures visible and dismisses a successful local save after 1.5 seconds',async()=>{
   const drafts=draftHarness();
   const {globals,advance,timers}=clock();
@@ -601,14 +626,14 @@ test('Save only keeps failures visible and dismisses a successful local save aft
   const notice=message=>editor.find('Text',props=>props.children===message);
   editor.canvas().props.editor.onStroke(stroke);
   editor.find('Pressable',props=>props.accessibilityLabel==='Confirm').props.onPress();
-  editor.press('Save only','Button');
+  editor.press('Save Only','Button');
   await new Promise(resolve=>setImmediate(resolve));
   assert.deepEqual(JSON.parse(JSON.stringify(drafts.readDoodleDraft(profile.id).strokes)),[stroke]);
   assert.ok(notice('Couldn’t save this doodle. Try again.'));
   advance(2_000);
   assert.ok(notice('Couldn’t save this doodle. Try again.'));
   shouldFail=false;
-  editor.press('Save only','Button');
+  editor.press('Save Only','Button');
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(drafts.readDoodleDraft(profile.id),null);
   assert.equal(editor.canvas().props.strokes.length,0);
@@ -1539,7 +1564,7 @@ test('recording cap opens send confirmation, while an exhausted quote allows one
    if(++attempts===1)throw Error('full');stored=work;
  }});
  editor.findTimer().props.onExpired(100);
- assert.ok(editor.control('Yes, send','Button'));assert.equal(editor.control('Save Doodle','Button'),undefined);
+ assert.ok(editor.control('Send','Button'));assert.equal(editor.control('Save Doodle','Button'),undefined);
  history.v3.replayMillis=history.v3.replayRemaining=0;
  assert.equal(editor.canvas().props.active,false);
  editor.press('Save Doodle','Button');await flushSave();assert.equal(editor.visitsBack,0);

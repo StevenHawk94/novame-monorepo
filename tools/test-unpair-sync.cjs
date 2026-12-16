@@ -1,5 +1,13 @@
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs');
 const {load,hooks,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
+const gateDeps={
+  '@/lib/download-queue':{},'@/lib/burrow-local-day':{},
+  '@/lib/economic-day-refresh':{createEconomicDayRefresh:()=>({start(){},stop(){}})},
+  '@/lib/avatar':{configureAvatarPairRole(){}},
+  '@/lib/burrow-foreground-prewarm':{prewarmBurrowMoments:()=>()=>{},prewarmBurrowPages:()=>()=>{}},
+  '@/lib/burrow-notification-preparation':{prepareBurrowNotifications(){}},
+  '@/lib/notification-content-version':{notificationScope:d=>d.profile.id,notificationContentVersion:()=>''},
+};
 function friendsHarness(id='a'){
   const values=new Map(),gets=[],deletes=[],widgets=[],identities=[];let epoch=1,owner=id;
   const lifecycle={sessionEpoch:()=>epoch,sessionUserId:()=>owner,subscribeSessionIdentity:fn=>{identities.push(fn);return()=>{};}};
@@ -51,51 +59,58 @@ test('latest global state gates stale callbacks from all shared features; only c
   const gate=load('apps/mobile/src/lib/partner-pairing.ts',{'expo-router':{router:{navigate:path=>paths.push(path)}},'./burrow-store':{getBurrowSnapshot:()=>snapshot},'./session-lifecycle':{sessionEpoch:()=>1,sessionUserId:()=> 'a',subscribeSessionIdentity(){}}});
   assert.equal(gate.requirePartner(captured),false);snapshot={data:null,pairInvalidated:true};
   for(const feature of ['Affection','Partner Room','Surprise','Memories','Games','Moments','Home envelope'])assert.equal(gate.requirePartner(captured),true,feature);
-  assert.equal(paths.length,7);snapshot={data:{profile:{id:'a'},partner:null},pairInvalidated:false};assert.equal(gate.requirePartner(captured),true);
+  assert.equal(paths.length,0,'while invalidated, block actions without assuming a confirmed Solo account');
+  snapshot={data:{profile:{id:'a'},partner:null},pairInvalidated:false};
+  for(const feature of ['Affection','Partner Room','Surprise','Memories','Games','Moments','Home envelope'])assert.equal(gate.requirePartner(captured),true,feature);
+  assert.equal(paths.length,7);assert.ok(paths.every(path=>path==='/(main)/pair-partner'));
   snapshot={data:{profile:{id:'a'},partner:{id:'c'}},pairInvalidated:false};assert.equal(gate.requirePartner(captured),false);
 });
 test('both foreground devices invalidate synchronously on pair_changed, without waiting for an offline refresh',async()=>{
   const fixtures=[];
   for(const id of ['a','b']){
-    const h=hooks(),time=clock(),f=friendsHarness(id),channels=[];let data={profile:{id},partner:{id:id==='a'?'b':'a'}},invalidated=false;
+    const h=hooks(),time=clock(),f=friendsHarness(id),channels=[];let data={inventory:[],profile:{id},partner:{id:id==='a'?'b':'a'}},invalidated=false;
     f.values.set('kPairingStatus',JSON.stringify({paired:true,partner:{userId:data.partner.id},fetchedAt:Date.now()}));
     const supabase={auth:{getSession:async()=>({data:{session:{user:{id},access_token:'test'}}}),onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})},realtime:{setAuth:async()=>{}},removeChannel:async()=>{},channel(){const handlers={};const channel={on(_kind,{event},fn){handlers[event]=fn;return channel;},subscribe(){return channel;}};channels.push(handlers);return channel;}};
+    const changes=[];
     const {BurrowSyncGate}=load('apps/mobile/src/components/burrow/burrow-sync-gate.tsx',{
+      '@/lib/gallery-scope':{notifyGalleryChanged:owner=>changes.push(owner)},
       '@/lib/bunny-identity':{syncBunnyIdentity:async()=>{}},
       '@/lib/adventure-nudge':{resumeAdventureNudges:async()=>{},pauseAdventureNudges(){}},
       '@/lib/surprise-inbox':{notifySurpriseChanged(){}},
       '@/lib/friend-visit-local':{warmFriendVisit:async()=>{},friendVisitLocal:{resume:async()=>{},pause(){}}},
-      '@/lib/burrow-foreground-prewarm':{prewarmBurrowPages:()=>()=>{}},'@/lib/use-home-entry':{useHomeEntry:()=>({pending:false})},
+      ...gateDeps,'@/lib/use-home-entry':{useHomeEntry:()=>({pending:false})},
       '@/lib/burrow-game-room-cache': { notifyGameRoomChanged() {} },
       '@/lib/burrow-page-entry':{warmBurrowGameOverview:async()=>{}},
       '@/lib/release-room-api':{releaseRoomScope:()=>id,cachedReleaseRoom:()=>null},'@/lib/ui-idle':{afterUiSettles:()=>()=>{}},
       '@/lib/moments-cache':{momentsCache:{prepare:async()=>{},read:()=>({error:false})}},
       react:h.react,'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},'@/lib/supabase':{supabase},'@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},
       '@/lib/burrow-sync-controller':load('apps/mobile/src/lib/burrow-sync-controller.ts',{},time.globals),
-      '@/lib/burrow-store':{useBurrowSnapshot:()=>({data}),burrowClock:()=>0,getBurrowSnapshot:()=>({data,syncError:'offline'}),invalidateBurrowPair(){data=null;invalidated=true;},refreshBurrowAfterCurrent:async()=>{}},
+      '@/lib/burrow-store':{useBurrowSnapshot:()=>({data}),burrowPairGeneration:()=>1,burrowClock:()=>0,getBurrowSnapshot:()=>({data,syncError:'offline'}),invalidateBurrowPair(){data=null;invalidated=true;},refreshBurrowAfterCurrent:async()=>{}},
       '@/lib/burrow-memory-local':{subscribeMemoryLocal:()=>()=>{},subscribeMemoryRetry:()=>()=>{}},'@/lib/session-lifecycle':f.lifecycle,'@/lib/friends-api':f.api,
     },time.globals);
     h.render(BurrowSyncGate);await flush();fixtures.push({h,f,channels,invalidated:()=>invalidated});
+    channels[0].gallery_changed();assert.deepEqual(changes,[id]);
   }
   for(const fixture of fixtures){fixture.channels[0].pair_changed();assert.equal(fixture.invalidated(),true);assert.equal(fixture.f.api.getCachedPairing().paired,false);fixture.h.unmount();}
 });
 test('a peer that missed the notification in background clears its Menu cache on the first foreground read',async()=>{
-  const h=hooks(),f=friendsHarness('b');let deps,foreground,data={profile:{id:'b'},partner:{id:'a'}},next=data;
+  const h=hooks(),f=friendsHarness('b');let deps,foreground,data={inventory:[],profile:{id:'b'},partner:{id:'a'}},next=data;
   f.values.set('kPairingStatus',JSON.stringify({paired:true,partner:{userId:'a'},fetchedAt:Date.now()}));
   const app={currentState:'active',addEventListener:(_event,fn)=>{foreground=fn;return {remove(){}};}};
   const {BurrowSyncGate}=load('apps/mobile/src/components/burrow/burrow-sync-gate.tsx',{
+    '@/lib/gallery-scope':{notifyGalleryChanged(){}},
     '@/lib/bunny-identity':{syncBunnyIdentity:async()=>{}},
     '@/lib/adventure-nudge':{resumeAdventureNudges:async()=>{},pauseAdventureNudges(){}},
     '@/lib/surprise-inbox':{notifySurpriseChanged(){}},
     '@/lib/friend-visit-local':{warmFriendVisit:async()=>{},friendVisitLocal:{resume:async()=>{},pause(){}}},
-    '@/lib/burrow-foreground-prewarm':{prewarmBurrowPages:()=>()=>{}},'@/lib/use-home-entry':{useHomeEntry:()=>({pending:false})},
+    ...gateDeps,'@/lib/use-home-entry':{useHomeEntry:()=>({pending:false})},
     '@/lib/burrow-game-room-cache': { notifyGameRoomChanged() {} },
       '@/lib/burrow-page-entry':{warmBurrowGameOverview:async()=>{}},
     '@/lib/release-room-api':{releaseRoomScope:()=> 'b',cachedReleaseRoom:()=>null},'@/lib/ui-idle':{afterUiSettles:()=>()=>{}},
     '@/lib/moments-cache':{momentsCache:{prepare:async()=>{},read:()=>({error:false})}},
     react:h.react,'react-native':{AppState:app},'@/lib/supabase':{supabase:{auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}}},
     '@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},'@/lib/burrow-sync-controller':{createBurrowSync:options=>{deps=options;return {start(){void deps.refresh();},stop(){},request(){}};}},
-    '@/lib/burrow-store':{useBurrowSnapshot:()=>({data}),burrowClock:()=>0,getBurrowSnapshot:()=>({data}),invalidateBurrowPair:()=>{data=null;},refreshBurrowAfterCurrent:async()=>{data=next;}},
+    '@/lib/burrow-store':{useBurrowSnapshot:()=>({data}),burrowPairGeneration:()=>1,burrowClock:()=>0,getBurrowSnapshot:()=>({data}),invalidateBurrowPair:()=>{data=null;},refreshBurrowAfterCurrent:async()=>{data=next;}},
     '@/lib/burrow-memory-local':{readMemoryLocal:()=>({jobs:[]}),recoverMemoryJobs:async()=>true,subscribeMemoryLocal:()=>()=>{},subscribeMemoryRetry:()=>()=>{}},
     '@/lib/session-lifecycle':f.lifecycle,'@/lib/friends-api':f.api,
   });

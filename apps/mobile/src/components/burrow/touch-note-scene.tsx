@@ -128,7 +128,7 @@ function Stage({scope,mood}:{scope:string;mood:number}){
  },[running,clock,focused,budget,scope]);
  usePreventRemove(!job&&(running||!!elapsed),({data:leave})=>{
   pause();Alert.alert('Discard Touch Note?','Your sending time won’t be used.',[
-   {text:'Keep editing',style:'cancel'},{text:'Discard',style:'destructive',onPress:()=>navigation.dispatch(leave.action)}
+   {text:'Continue',style:'cancel'},{text:'Discard',style:'destructive',onPress:()=>navigation.dispatch(leave.action)}
   ]);
  });
  function send(){

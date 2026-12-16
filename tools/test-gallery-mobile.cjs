@@ -87,7 +87,8 @@ test('real compressed images, interrupted upload, idempotent retry, two account 
  const src=path.join(root,'source.jpg');
  await sharp({create:{width:2800,height:1900,channels:3,background:'#315a83'}}).jpeg().toFile(src);
  let chosen=[{uri:src,width:2800,height:1900,exif},{uri:src,width:2800,height:1900,exif}];
- let firstPair=false;
+ let firstPair=false,loseEdit=false;
+ const styleKeys=[];
  let loseResponse=true,uploads=0,offline=false,serverDates={anniversary:'2009-08-19'};
  function phone(owner,device){
   const storage=new Map();let gen='ab',epoch=2;
@@ -123,9 +124,19 @@ test('real compressed images, interrupted upload, idempotent retry, two account 
     if(msg.action==='photoDate'){
      const item=published.get(msg.id);assert.ok(item);item.taken=msg.taken;return {taken:msg.taken};
     }
+    if(msg.action==='photoStyle'){
+     const item=published.get(msg.id);assert.equal(item.generation,gen);
+     styleKeys.push(msg.key);
+     item.presentation={...item.presentation,...msg.patch};
+     if(msg.patch.hidden)dead.add(msg.id);
+     if(loseEdit){loseEdit=false;throw Error('timeout');}
+     return {presentation:item.presentation};
+    }
     if(msg.action==='removed')return {ids:msg.ids.filter(id=>dead.has(id)),
+      stylesById:Object.fromEntries(msg.ids.filter(id=>published.get(id)?.presentation).map(id=>[id,published.get(id).presentation])),
       datesById:Object.fromEntries(msg.ids.filter(id=>published.has(id)).map(id=>[id,published.get(id).taken]))};
-    if(msg.action==='list')return {firstPair,items:[...published.values()].filter(p=>p.generation===gen&&!dead.has(p.id)),remaining:49,dates:serverDates};
+    if(msg.action==='list')return {firstPair,items:[...published.values()].filter(p=>p.generation===gen&&
+     (!dead.has(p.id)||msg.includeWithdrawn&&p.presentation?.hidden)&&!msg.after),remaining:49,dates:serverDates};
     if(msg.action==='handoff'){
      if(published.has(msg.id))return {done:true,id:msg.id};
      reserved.set(msg.id,msg);return {id:msg.id,path:msg.id,token:'fixture'};
@@ -190,6 +201,7 @@ test('real compressed images, interrupted upload, idempotent retry, two account 
   dead.add(recapId);await client.syncGallery(A.scope());
   await client.rememberGalleryRecap(a,'ab',recapId,stamp,day);
   assert.equal(client.readArchive(a).items[recapId],undefined);
+  assert.deepEqual(await fs.readFile(recapFile),await fs.readFile(src),'journal original retained');
   published.delete(cachedFrameId);published.delete(recapId);
   await client.pickGalleryBatch(A.scope(),50);
   assert.equal(client.readArchive(a).jobs.length,1);
@@ -228,20 +240,44 @@ test('real compressed images, interrupted upload, idempotent retry, two account 
   await assert.rejects(client.syncGallery(A.scope()),/offline/);
   client=A.open();
   assert.equal(client.galleryPresentation(client.readArchive(a),current).taken,'2019-03-10');
-  offline=false;await client.syncGallery(A.scope());
+  assert.equal(client.galleryPresentation(client.readArchive(a),current).crop.zoom,2);
+  offline=false;loseEdit=true;await client.syncGallery(A.scope());
+  client=A.open();await client.syncGallery(A.scope());
+  assert.equal(styleKeys.length,2);assert.equal(styleKeys[0],styleKeys[1]);
   assert.equal(published.get(job.id).taken,'2019-03-10');
   assert.equal(client.readArchive(a).edits[job.id].pending,undefined);
   await newPhone.syncGallery({owner:b,generation:'ab',epoch:2});
   assert.equal(newPhone.readArchive(b).items[job.id].taken,'2019-03-10');
-  assert.equal(client.galleryPresentation(client.readArchive(a),current).crop.zoom,2);
+  const view=(app,owner)=>{const data=app.readArchive(owner);return app.galleryPresentation(data,data.items[job.id]);};
+  assert.equal(view(client,a).crop.zoom,2);
+  assert.equal(view(newPhone,b).crop.zoom,2);
+  assert.equal(view(newPhone,b).ratio,.75);
   assert.equal(receiver.galleryPresentation(receiver.readArchive(b),item).crop,undefined);
-  client.editGalleryPhoto(A.scope(),current,{hidden:true});
-  await client.syncGallery(A.scope());
-  assert.ok(client.galleryPresentation(client.readArchive(a),current).hidden);
-  assert.ok(!receiver.galleryPresentation(receiver.readArchive(b),item).hidden);
-  assert.ok(objects.has(job.id));
+  // A retained wall gets a local overlay even if the last shared copy was framed.
+  const saved=phone(b,'retained');
+  const retained=saved.open();
+  await retained.syncGallery(saved.scope());
+  saved.change('bc');
+  retained.editGalleryPhoto(saved.scope(),view(retained,b),{ratio:undefined,crop:{x:0,y:0,zoom:3}});
+  await retained.syncGallery(saved.scope());
+  assert.equal(view(retained,b).ratio,undefined);
+  assert.equal(view(retained,b).crop.zoom,3);
+  assert.equal(published.get(job.id).presentation.ratio,.75);
+  assert.equal(styleKeys.length,2);
+  const otherScope={owner:b,generation:'ab',epoch:2};
+  newPhone.editGalleryPhoto(otherScope,view(newPhone,b),{ratio:undefined});
+  await newPhone.syncGallery(otherScope);await client.syncGallery(A.scope());
+  assert.equal(view(client,a).ratio,undefined);assert.equal(view(client,a).crop.zoom,2);
   receiver.hideExhibit(B.scope(),job.id);assert.equal(receiver.readArchive(b).items[job.id].hidden,true);
   assert.equal(client.readArchive(a).items[job.id].hidden,undefined);
+  offline=true;
+  client.editGalleryPhoto(A.scope(),current,{hidden:true});
+  assert.ok(view(A.open(),a).hidden);assert.ok(!view(newPhone,b).hidden);
+  offline=false;await client.syncGallery(A.scope());await newPhone.syncGallery(otherScope);
+  assert.equal(client.readArchive(a).items[job.id],undefined);
+  assert.equal(newPhone.readArchive(b).items[job.id],undefined);
+  assert.ok(newPhone.readArchive(b).hiddenSources['ab:'+job.id]);
+  assert.ok(objects.has(job.id));
   dead.add(job.id);await receiver.syncGallery(B.scope());assert.equal(receiver.readArchive(b).items[job.id],undefined);
   A.change('full-batch');B.change('full-batch');chosen=[];
   for(let i=0;i<51;i++){
@@ -272,6 +308,20 @@ test('real compressed images, interrupted upload, idempotent retry, two account 
   assert.equal(receiver.readArchive(b).items[privateId].local,true);
   assert.ok(!receiver.readArchive(b).items[hiddenId]);
   assert.equal(uploads,52);
+  receiver.editGalleryPhoto(B.scope(),receiver.readArchive(b).items[privateId],{hidden:true});
+  await receiver.syncGallery(B.scope());await client.syncGallery(A.scope());
+  await client.rememberSoloGalleryRecap(A.scope(),privateId,stamp,day);
+  assert.equal(client.readArchive(a).personalRecaps[privateId],undefined);
+  assert.equal(client.readArchive(a).items[privateId],undefined);
+  assert.deepEqual(await fs.readFile(privateFile),await fs.readFile(src));
+  published.set(cachedFrameId,{id:cachedFrameId,generation:'ab',source:'frame',published:stamp,taken:day,presentation:{hidden:true}});
+  dead.add(cachedFrameId);
+  const replacement=phone(b,'new-device'),fresh=replacement.open();
+  await fresh.syncGallery(replacement.scope());
+  const restored=fresh.readArchive(b);
+  assert.equal(restored.items[cachedFrameId],undefined);
+  assert.ok(restored.hiddenSources['ab:frame-time:'+Date.parse(stamp)],'Home preview stays withdrawn after reinstall');
+  assert.ok(restored.hiddenSources['ab:'+privateId]);
  }finally{await fs.rm(root,{recursive:true,force:true});}
 });
 
@@ -363,11 +413,10 @@ test('short and extra-tall gallery scenes keep captions above the rail and props
  }
 });
 
-test('Gallery benches start at page two, visitors repeat every 11 pages and the entrance walks every ten seconds',()=>{
+test('Gallery benches start at page two, visitors repeat every 11 pages and keep their daily order',()=>{
  for(const photos of [0,1,2,3,4,100]){
   const first=model.galleryAudience(0,photos,0);
   assert.equal(first.bench,false);
-  assert.equal(first.walkEvery,10000);
   assert.equal(first.cast.length,!photos?0:photos<=3?1:2);
  }
  for(let seed=0;seed<120;seed++){
@@ -376,7 +425,7 @@ test('Gallery benches start at page two, visitors repeat every 11 pages and the 
   assert.equal(new Set(pages.flatMap(p=>p.cast)).size,15);
   for(let i=1;i<34;i++){
    const page=model.galleryAudience(i,100,seed);
-   assert.ok(page.bench);assert.equal(page.walkEvery,10000);
+   assert.ok(page.bench);
    assert.deepEqual(page.cast,pages[i%11].cast);
   }
  }
@@ -395,16 +444,155 @@ test('visitor phrases shuffle all 40 lines and avoid a repeat across refills',()
  assert.notEqual(lines[39],lines[40]);
 });
 
-test('entrance walks at 2s then every ten seconds with a one-second speech gap, pauses with reduced motion, cleans up on blur',async()=>{
- let now=0,reduce,hook=0,appState,running=0;
- const phrases=[],steps=[],speakers=[],visible=[],layoutUpdates=[],timers=new Set(),cleanup=[];
+test('Museum uses the supplied title and all 15 single-frame visitors',async()=>{
+ const dir='apps/mobile/assets/gallery/';
+ const names=(await fs.readdir(dir+'Characters')).filter(n=>n.endsWith('-Back.png'));
+ assert.equal(names.length,15);
+ const art=await fs.readFile('apps/mobile/src/lib/gallery-art.ts','utf8');
+ for(const file of ['Museum-Title.png',...names.map(n=>'Characters/'+n)]){
+  assert.ok(art.includes('gallery/'+file+"'"));
+  const {width,height}=await sharp(dir+file).metadata();
+  assert.deepEqual([width,height],file.startsWith('Museum')?[144,36]:[192,160]);
+ }
+ assert.doesNotMatch(art,/-idle|-step-|gallery-title/);
+});
+
+test('Museum draws distinct left and right pixel shoes for every visitor without flipping the back',async()=>{
  const jsx=(type,props)=>({type,props});
- const {GalleryVisitors,visitorViewport}=load('apps/mobile/src/components/burrow/gallery-scenery.tsx',{
+ const visitors=Array.from({length:15},(_,i)=>i);
+ const {GalleryVisitorSprite}=load('apps/mobile/src/components/burrow/gallery-visitor-sprite.tsx',{
+  react:{},'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View'},
+  'react-native-svg':{Path:'Path'},'@/lib/gallery-art':{visitors},'./burrow-image':{Image:'Image'},
+ });
+ for(const index of visitors){
+  const frame=pose=>GalleryVisitorSprite({index,pose,scale:1}).props.children;
+  assert.ok(!frame(0)[1]);
+  for(const pose of [1,2]){
+   const [back,shoes]=frame(pose);
+   assert.equal(back.props.source,index);
+   const paths=shoes.props.children.map(({props})=>`<path d="${props.d}" fill="${props.fill}"/>`).join('');
+   const pixels=await sharp(Buffer.from(`<svg width="48" height="40" xmlns="http://www.w3.org/2000/svg">${paths}</svg>`)).ensureAlpha().raw().toBuffer();
+   const alpha=(x,y)=>pixels[(48*y+x)*4+3];
+   const raised=pose===1?14:32,planted=pose===1?32:14;
+   assert.deepEqual([alpha(raised,33),alpha(raised,38)],[255,0]);
+   assert.deepEqual([alpha(planted,33),alpha(planted,38)],[0,255]);
+  }
+ }
+});
+
+function audience(){
+ let now=100,timer;
+ const visitors=load('apps/mobile/src/lib/gallery-visitors.ts',{'./gallery-model':model},{
+  Date:{now:()=>now},setTimeout:(fn,delay)=>{assert.ok(!timer);return timer={fn,at:now+delay};},
+  clearTimeout:t=>{if(t===timer)timer=undefined;}
+ });
+ const advance=ms=>{
+  const end=now+ms;
+  while(timer&&timer.at<=end){
+   now=timer.at;const {fn}=timer;timer=undefined;fn();
+  }
+  now=end;
+ };
+ return {...visitors,advance,pending:()=>!!timer};
+}
+
+test('2–4 steps in either direction stay within 14 design pixels and speech never repeats',()=>{
+ const {visitorWalk,visitorSpeech}=audience();
+ let seed=735;
+ const random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
+ const say=visitorSpeech(random);
+ let last='',eligible=0,hearts=0,offset=0;
+ const counts=new Set(),phrases=new Set();
+ for(let i=0;i<30000;i++){
+  const w=visitorWalk(offset,random);
+  assert.ok(Math.abs(w.to)<=14&&w.to!==offset);
+  assert.equal(Math.abs(w.to-offset),5*w.steps);
+  assert.ok(w.stepMs>=155&&w.stepMs<=210);
+  counts.add(w.steps);offset=w.to;
+  const line=say();
+  assert.notEqual(last,line);
+  if(last!=='♥')eligible++;
+  if(line==='♥')hearts++;
+  else{
+   assert.ok(model.compliments.includes(line)&&!phrases.has(line));
+   phrases.add(line);if(phrases.size===40)phrases.clear();
+  }
+  last=line;
+ }
+ assert.deepEqual(counts,new Set([2,3,4]));
+ assert.ok(Math.abs(hearts/eligible-.15)<.01);
+});
+
+test('one clock pauses strides during drag, selects one centered speaker across pages, releases after speech and stops on blur',()=>{
+ const {visitorViewport,advance,pending}=audience();
+ const viewport=visitorViewport(390,1,()=>0,()=>'Cute!');
+ const frames=[],poses=[];
+ const add=(page,slot,x,i)=>viewport.register(page,slot,x,f=>{
+  frames[i]=f;
+  if(i===0&&poses.at(-1)!==f.pose)poses.push(f.pose);
+ });
+ const remove=[add(0,0,96,0),add(0,1,294,1),add(1,0,600,2)];
+ viewport.motion(false);viewport.active(true);
+ assert.deepEqual(frames.map(a=>a.breathing),[false,false,false]);
+ advance(349);assert.equal(frames[0].pose,0);
+ advance(1);assert.equal(frames[0].pose,1);
+ advance(62);assert.equal(frames[0].lift,1);
+ viewport.scrolling(true);
+ const frozen=frames.slice();
+ viewport.scroll(90);advance(5000);assert.deepEqual(frames,frozen);
+ viewport.scrolling(false);
+ advance(248);assert.deepEqual(poses,[0,1,2,0]);
+ assert.equal(frames[0].offset,-10);
+ advance(640);assert.equal(frames[1].phrase,'Cute!');
+ assert.deepEqual(frames.map(a=>a.breathing),[false,true,false]);
+ viewport.scrolling(true);assert.ok(frames.every(a=>!a.breathing));
+ viewport.scrolling(false);assert.equal(frames[1].breathing,true);
+ for(let i=0;i<499;i++){
+  advance(10);
+  assert.equal(frames[1].pose,0);assert.equal(frames[1].phrase,'Cute!');
+  assert.ok(frames.filter(f=>f.pose).length<=1);
+ }
+ advance(10);assert.equal(frames[1].phrase,'');
+ assert.ok(frames.every(a=>!a.breathing));
+ advance(549);assert.equal(frames[1].pose,0);
+ advance(1);assert.ok(frames[0].pose);assert.equal(frames[1].pose,0); // Still waiting for its neighbor.
+ advance(111);assert.ok(frames[1].pose);
+ viewport.motion(true);assert.ok(frames.every(a=>!a.pose&&!a.breathing));
+ viewport.scrolling(true);viewport.scroll(300);viewport.scrolling(false);
+ advance(1339);
+ assert.deepEqual(frames.map(a=>a.phrase),['','','Cute!']);
+ viewport.active(false);assert.equal(pending(),false);
+ viewport.motion(false);viewport.active(true);assert.equal(frames[2].breathing,true);
+ viewport.scroll(1200);assert.equal(pending(),false);
+ assert.ok(frames.every(f=>!f.breathing&&!f.phrase));
+ remove.forEach(fn=>fn());assert.equal(pending(),false);
+});
+
+test('short drags preserve the remaining speech time on a stationary screen',()=>{
+ const {visitorViewport,advance}=audience();
+ const viewport=visitorViewport(390,1,()=>0,()=>'Lovely!');
+ let current;
+ const leave=viewport.register(0,0,195,f=>{current=f;});
+ viewport.active(true);
+ advance(1300);
+ assert.equal(current.phrase,'Lovely!');
+ for(let i=0;i<4;i++){
+  advance(1000);viewport.scrolling(true);
+  advance(2000);viewport.scrolling(false);
+ }
+ advance(999);assert.equal(current.phrase,'Lovely!');
+ advance(1);assert.equal(current.phrase,'');
+ leave();
+});
+
+test('bubble stays above native breathing transform and reduced motion and focus clean up the loop',async()=>{
+ const visitors=audience(),cleanup=[];
+ let running=0,appState,reduce;
+ const jsx=(type,props)=>({type,props});
+ const {GalleryVisitors,useVisitorViewport}=load('apps/mobile/src/components/burrow/gallery-scenery.tsx',{
   'react/jsx-runtime':{jsx,jsxs:jsx},
-  react:{useContext:()=>({}),useMemo:f=>f(),useCallback:f=>f,useState:value=>{
-   const index=hook++;
-   return [typeof value==="function"?value():value,x=>{if(index===3)phrases.push(x);if(index>4)layoutUpdates.push(x);if(index===4)visible.push(x);if(index===2)speakers.push([now,x]);if(!index&&x.some(Boolean))steps.push([now,x.findIndex(Boolean)]);}];
-  }},
+  react:{useContext:()=>({}),useMemo:f=>f(),useCallback:f=>f,useEffect:fn=>cleanup.push(fn()),
+   useState:value=>[{...value,breathing:true,phrase:'Lovely!'},()=>{}]},
   'expo-router':{useFocusEffect:f=>cleanup.push(f())},
   'react-native':{AppState:{currentState:'active',addEventListener:(_,fn)=>{appState=fn;return {remove(){}};}},
    Easing:{linear:x=>x},Animated:{View:'AnimatedView',
@@ -414,67 +602,27 @@ test('entrance walks at 2s then every ten seconds with a one-second speech gap, 
      return {start(){running++;},stop(){running--;}};
     }},
    AccessibilityInfo:{isReduceMotionEnabled:async()=>false,addEventListener:(_,fn)=>{reduce=fn;return {remove(){}};}}},
-  'react-native-svg':{},'@/lib/gallery-floor':{},'@/lib/gallery-wall':{},'@/lib/gallery-theme':{},'./burrow-image':{},
-  './gallery-visitor-sprite':{GalleryVisitorSprite:'Sprite'},'@/lib/gallery-model':model
- },{setTimeout:(fn,delay)=>{const t={fn,at:now+delay};timers.add(t);return t;},clearTimeout:t=>timers.delete(t)});
- const advance=end=>{
-  while(timers.size){
-   const t=[...timers].sort((a,b)=>a.at-b.at)[0];
-   if(t.at>end)break;
-   now=t.at;timers.delete(t);t.fn();
-  }
-  now=end;
- };
- const viewport=visitorViewport();
- const enter=()=>GalleryVisitors({viewport,page:0,screenWidth:370,cast:[0,1],walkEvery:10000,left:0,width:370,scale:1,floorHeight:100});
- const tree=enter();
- const actor=tree.props.children[0],bubble=actor.props.children[0];
- await Promise.resolve();
+  'react-native-svg':{},'@/lib/gallery-floor':{},'@/lib/gallery-wall':{},'@/lib/gallery-theme':{},
+  './gallery-visitor-sprite':{GalleryVisitorSprite:'Sprite'},'@/lib/gallery-visitors':visitors
+ });
+ const viewport=useVisitorViewport(370,1,false);
+ const node=GalleryVisitors({viewport,page:0,screenWidth:370,cast:[0,1],left:0,width:370,scale:1,floorHeight:100}).props.children[0];
+ const actor=node.type(node.props),[bubble,sprite]=actor.props.children;
  const [label,arrow]=bubble.props.children;
- const sprite=actor.props.children[1];
+ await Promise.resolve();
  assert.equal(actor.props.style.transform,undefined);
  assert.equal(sprite.type,'AnimatedView');assert.equal(sprite.props.children.type,'Sprite');
  assert.equal(sprite.props.style.transformOrigin,'center bottom');
- const pulse=sprite.props.style.transform[1].scaleY;
- assert.deepEqual([...pulse.outputRange],[1,1,.94,.94,1]);
+ assert.deepEqual([...sprite.props.style.transform[1].scaleY.outputRange],[1,1,.94,.94,1]);
  assert.equal(running,1);
- appState('background');assert.equal(running,0);appState('active');assert.equal(running,1);
  assert.equal(actor.props.style.alignItems,'center');
  assert.equal(bubble.props.style.alignItems,'center');
  assert.equal(bubble.props.style.width,90);
  assert.equal(bubble.props.style.transform,undefined);
  assert.equal(label.props.style.minWidth,undefined);
  assert.equal(arrow.props.style.transform,undefined);
- // Drag through both edges and reverse. No layout or speaker update while
- // the bubble can still be on screen, even during a walking stride.
- for(const x of [0,50,92.5,100,140,149,90,0,-50,-149,0])viewport.scroll(x);
- assert.deepEqual(layoutUpdates,[]);assert.deepEqual(visible,[null]);
- viewport.scroll(150);viewport.scroll(151);viewport.scroll(0);
- viewport.scroll(-150);viewport.scroll(0);
- assert.deepEqual(visible,[null,1,null,0,null]);
- advance(1999);assert.equal(steps.length,0);
- advance(2000);assert.deepEqual(steps,[[2000,1]]);
- viewport.scroll(150);
- advance(2999);assert.equal(phrases.length,0);assert.equal(speakers.at(-1)[1],-1);
- viewport.scroll(0);
- advance(3000);assert.equal(phrases.length,1);assert.equal(speakers.at(-1)[1],1);
- advance(13000);assert.deepEqual(steps.filter(([ms])=>ms%10000===2000),[[2000,1],[12000,0]]);
- viewport.scroll(370);assert.equal(running,0);viewport.scroll(0);assert.equal(running,1);
- const before=steps.length;reduce(true);assert.equal(running,0);advance(23000);assert.equal(steps.length,before);
- assert.equal(phrases.length,3);
- assert.equal(new Set([label.props.children,...phrases]).size,4);
- assert.deepEqual(speakers,[[0,0],[2000,-1],[3000,1],[12000,-1],[13000,0],[22000,-1],[23000,1]]);
- viewport.scroll(370);advance(33000);assert.equal(phrases.length,3);viewport.scroll(0);
- reduce(false);assert.equal(running,1);cleanup.splice(0).forEach(f=>f());assert.equal(timers.size,0);assert.equal(running,0);
- const seen=new Set([label.props.children,...phrases]);
- for(let i=0;i<36;i++){
-  hook=0;
-  const first=enter().props.children[0].props.children[0].props.children[0].props.children;
-  assert.ok(model.compliments.includes(first));assert.ok(!seen.has(first));seen.add(first);
-  advance(now+2000); // Blur during the gap must cancel the pending phrase.
-  cleanup.splice(0).forEach(f=>f());
- }
- assert.equal(seen.size,40);assert.equal(timers.size,0);
+ appState('background');assert.ok(!visitors.pending());appState('active');assert.ok(visitors.pending());
+ reduce(true);cleanup.forEach(fn=>fn());assert.equal(running,0);assert.ok(!visitors.pending());
 });
 
 test('every theme gives special plaques a darker, readable face independent of the date',()=>{
@@ -488,4 +636,134 @@ test('every theme gives special plaques a darker, readable face independent of t
   assert.ok(light(theme.plaque)-light(theme.occasionPlaque)>.1,theme.name);
   assert.ok((light(theme.occasionPlaque)+.05)/(light(theme.ink)+.05)>=4.5,theme.name);
  }
+});
+
+test('Museum header stays centered and both popovers keep their own geometry when switching directly',()=>{
+ const {hooks}=require('./lifecycle-test-utils.cjs');
+ const jsx=(type,props,key)=>({type,props,key});
+ const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t?.props?[t,...nodes(t.props.children)]:[];
+ for(const width of [320,375,390,430,512]){
+  const h=hooks();
+  const {GalleryScreen}=load('apps/mobile/src/components/burrow/gallery-screen.tsx',{
+   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+   'react-native':{View:'View',StyleSheet:{create:v=>v}},
+   'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47})},
+   '@/lib/app-viewport':{useAppViewport:()=>({width,height:844})},
+   '@/lib/burrow-store':{useBurrowSelector:f=>f({data:{profile:{id:'user'}}})},
+   '@/lib/session-lifecycle':{sessionUserId:()=>'user',sessionEpoch:()=>1},
+   '@/lib/gallery-scope':{useGalleryScope:()=>1,useGalleryDisplayScope:()=>'pair'},
+   '@/lib/gallery':{readArchive:()=>({dates:{pair:{}},remaining:{},jobs:[],items:{}}),subscribeGalleryArchive:()=>()=>{}},
+   '@/lib/gallery-theme':{galleryThemes:{ruby:{}},GalleryThemeContext:{Provider:'Theme'}},
+   '@/lib/gallery-model':model,'@/lib/gallery-art':{},'@/lib/gallery-source-photos':{useGallerySourcePhotos:()=>[]},
+   'expo-router':{useFocusEffect(){}},'@react-navigation/native':{},'react-native-gesture-handler':{},
+   '@react-native-community/datetimepicker':{},'@/components/layout/app-modal':{},'@/components/ui/feedback-pressable':{},
+   './gallery-photo':{},'./gallery-palette':{GalleryPalette:'Palette'},'./gallery-scenery':{},
+   './burrow-image':{},'./frame-photo-flow':{},'./shop-item-price':{},
+  });
+  const room=GalleryScreen();
+  const render=()=>nodes(h.render(()=>room.type(room.props)));
+  const button=label=>render().find(n=>n.props.accessibilityLabel===label);
+  const options='Gallery options',colors='Gallery colors';
+  for(const label of [options,colors,options,options,colors,options,colors,colors]){
+   const before=button(label).props;
+   before.onPress();
+   const tree=render(),menu=label===options;
+   const title=tree.find(n=>n.props.children?.props?.accessibilityLabel==='Museum');
+   assert.equal(title.props.style.left,0);assert.equal(title.props.style.right,0);
+   assert.equal(title.props.style.alignItems,'center');
+   const size=title.props.children.props.style;
+   assert.equal(size.width,Math.min(144,width*.36)*.85);
+   assert.equal(size.height,size.width/4);
+   assert.ok((width-size.width)/2>=12+88+width*.015);
+   const panels=tree.filter(n=>['themes','menu'].includes(n.key));
+   if(before.accessibilityState.expanded){assert.equal(panels.length,0);continue;}
+   assert.equal(panels.length,1);
+   assert.equal(panels[0].key,menu?'menu':'themes');
+   const style=Object.assign({},...panels[0].props.style);
+   assert.equal(style.right,12);assert.equal(style.left,undefined);
+   assert.equal(style.top,114);
+   assert.equal(style.width,menu?Math.min(Math.round(width*.58),237):width-24);
+   assert.equal(tree.some(n=>n.type==='Palette'),!menu);
+  }
+  h.unmount();
+ }
+});
+
+test('Museum keeps open details live, coalesces private signals and dismisses a withdrawn photo',async()=>{
+ const {hooks,clock,flush}=require('./lifecycle-test-utils.cjs');
+ const jsx=(type,props,key)=>({type,props,key});
+ const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t?.props?[t,...nodes(t.props.children)]:[];
+ const width=390,time=clock();
+ let changed,wake,refreshes=0;
+ const photo={id:'p',generation:'pair',source:'import',local:true,width:90,height:90,taken:'2026-01-01'};
+ let archive={dates:{pair:{anniversary:'2020-01-02'}},remaining:{},jobs:[],items:{p:photo}};
+ {
+  const h=hooks();
+  const {GalleryScreen}=load('apps/mobile/src/components/burrow/gallery-screen.tsx',{
+   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+   'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',StyleSheet:{create:v=>v}},
+   'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47})},
+   '@/lib/app-viewport':{useAppViewport:()=>({width,height:844})},
+   '@/lib/burrow-store':{useBurrowSelector:f=>f({data:{profile:{id:'user'},partner:{id:'other'}}})},
+   '@/lib/session-lifecycle':{sessionUserId:()=>'user',sessionEpoch:()=>1},
+   '@/lib/gallery-scope':{useGalleryScope:()=>1,useGalleryDisplayScope:()=>'pair',subscribeGalleryChanges:f=>{wake=f;return()=>{wake=null;}}},
+   '@/lib/gallery':{readArchive:()=>archive,subscribeGalleryArchive:(_,f)=>{changed=f;return()=>{}},
+    galleryPresentation:(_,p)=>p,localPhoto:()=>'local',syncGallery:async()=>{},refreshGalleryAfterSource:()=>{refreshes++;changed();}},
+   '@/lib/gallery-theme':{galleryThemes:{ruby:{}},GalleryThemeContext:{Provider:'Theme'}},
+   '@/lib/gallery-model':model,'@/lib/gallery-art':{},'@/lib/gallery-source-photos':{useGallerySourcePhotos:()=>[]},
+   'expo-router':{useFocusEffect:fn=>h.react.useEffect(fn,[fn])},'@react-navigation/native':{},'react-native-gesture-handler':{},
+   '@react-native-community/datetimepicker':{},'@/components/layout/app-modal':{AppModal:'Modal'},'@/components/ui/feedback-pressable':{},
+   './gallery-photo':{GalleryPhoto:'Detail'},'./gallery-palette':{GalleryPalette:'Palette'},'./gallery-scenery':{},
+   './burrow-image':{},'./frame-photo-flow':{},'./shop-item-price':{},
+  },{...time.globals,setInterval:()=>1,clearInterval(){}});
+  const room=GalleryScreen();
+  const render=()=>nodes(h.render(()=>room.type(room.props)));
+  const wall=render().find(n=>typeof n.props.open==='function');
+  wall.props.open(wall.props.pieces[0]);await flush();
+  const detail=()=>render().find(n=>n.type==='Detail').props;
+  assert.ok(detail().shared);
+  assert.equal(detail().photo.taken,'2026-01-01');
+  const notify=async()=>{wake('user');wake('user');time.advance(120);await flush();};
+  wake('other');time.advance(120);await flush();assert.equal(refreshes,0);
+  archive={...archive,items:{p:{...photo,taken:'2026-01-02',ratio:1.5,crop:{zoom:2,x:3,y:5}}}};
+  await notify();assert.equal(refreshes,1);
+  assert.equal(detail().photo.ratio,1.5);assert.equal(detail().photo.crop.zoom,2);
+  assert.equal(detail().caption,'Anniversary');
+  detail().onDate();assert.ok(render().some(n=>n.props.children==='Edit Date'));
+  archive={...archive,items:{}};await notify();
+  assert.equal(render().some(n=>n.type==='Modal'&&n.props.visible),false);
+  assert.equal(render().find(n=>n.props.pieces).props.pieces.length,0);
+  h.unmount();assert.equal(wake,null);
+ }
+});
+
+test('open Museum photo redraws the image itself, preserves active framing drafts, and distinguishes shared deletion',()=>{
+ const h=require('./lifecycle-test-utils.cjs').hooks();
+ const jsx=(type,props,key)=>({type,props,key});
+ const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t?.props?[t,...nodes(t.props.children)]:[];
+ const gesture=()=>({maxPointers(){return this;},onStart(){return this;},onUpdate(){return this;}});
+ const {GalleryPhoto,FramedPhoto}=load('apps/mobile/src/components/burrow/gallery-photo.tsx',{
+  react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+  'react-native':{View:'View',Text:'Text',StyleSheet:{create:v=>v},Platform:{OS:'ios'}},
+  'react-native-gesture-handler':{Gesture:{Pan:gesture,Pinch:gesture,Simultaneous(){}},GestureDetector:'Gesture'},
+  'react-native-reanimated':{useSharedValue:v=>h.react.useRef({value:v}).current,useAnimatedStyle:f=>f(),default:{View:'Animated'}},
+  '@/lib/gallery-model':model,'@/lib/gallery-theme':{GalleryThemeContext:{value:{}}},
+  '@/lib/gallery-art':{},'@/components/ui/feedback-pressable':{Pressable:'Pressable'},'./burrow-image':{Image:'Image'},
+ });
+ let photo={width:400,height:400,ratio:1,taken:'2026-12-13'},saved,shared=true;
+ const render=()=>nodes(h.render(()=>GalleryPhoto({photo,shared,uri:'cached',size:{width:390,height:800},onSave:v=>{saved=v;}})));
+ const press=label=>render().find(n=>n.props.accessibilityLabel===label).props.onPress();
+ const frame=()=>render().find(n=>n.type===FramedPhoto).props;
+ const image=()=>nodes(FramedPhoto(frame())).find(n=>n.type==='Image').props.style;
+ assert.equal(image().width,290);
+ photo={...photo,ratio:4/3,crop:{zoom:2,x:.25,y:0}};
+ assert.equal(frame().windowSize.height,217.5);assert.equal(image().width,580);assert.equal(image().left,-72.5);
+ press('Change Frame');press('1:1');
+ photo={...photo,ratio:16/9,crop:{x:0,y:0,zoom:1}};
+ assert.equal(frame().windowSize.height,290);
+ press('Cancel');assert.equal(frame().windowSize.height,290*9/16);
+ press('Adjust Photo');press('Save');assert.equal('ratio' in saved,false);
+ press('Cancel');press('Delete');assert.ok(render().some(n=>String(n.props.children).includes('both of you')));
+ shared=false;assert.ok(render().some(n=>n.props.children==='This photo will be removed from your Museum.'));
+ h.unmount();
 });

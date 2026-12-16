@@ -820,3 +820,40 @@ test('only authenticated bounded API messages, no private fields in notification
     id,
   );
 });
+
+test('Pouty Monsters foreground chat banner shows the room icon and partner name, without message content', () => {
+  let partner = ' Kim ', path = '/home', banner = '', opened, timeout;
+  const inbox = { owner:'a', pair, day:'today', active:{id:'test',phase:'chat',unread:0,initiator:false} };
+  const ref = {current:null},jsx = (type,props)=>({type,props});
+  const {TameGate}=load('apps/mobile/src/components/burrow/tame-gate.tsx',{
+    react:{useRef:()=>ref,useState:()=>[banner,value=>{banner=value;}],useEffect:fn=>fn()},
+    'react/jsx-runtime':{jsx,jsxs:jsx},
+    'react-native':{Text:'Text',View:'View',AppState:{addEventListener(){}}},
+    'expo-router':{usePathname:()=>path,router:{push:route=>{opened=route;}}},
+    'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0})},
+    '@/lib/burrow-store':{useBurrowSelector:f=>f({data:{partner:{display_name:partner}}})},
+    '@/lib/tame-together':{useTameInbox:()=>inbox},
+    '@/lib/ui-idle':{afterUiSettles(){}},
+    '@/components/ui/feedback-pressable':{Pressable:'Button'},
+    '@/lib/burrow-ui-assets':{BURROW_ROOM_ICONS:{rage_room:77}},
+    './burrow-image':{Image:'Image'},'./live-touch-banner':{touchBannerStyles:{}},
+  },{setTimeout:(fn,ms)=>{timeout={fn,ms};}});
+  assert.equal(TameGate(),null);
+  const receive=()=>{
+    inbox.active.unread++;
+    TameGate();
+    return TameGate()?.props.children.props;
+  };
+  const row=receive();
+  assert.equal(row.children[0].props.source,77);
+  assert.equal(row.children[1].props.children,'Kim sent you a message in Pouty Monsters.');
+  assert.equal(timeout.ms,5000);
+  row.onPress();
+  assert.equal(opened,'/(main)/tame-enemy');
+  partner=' ';
+  assert.equal(receive().children[1].props.children,'Your partner sent you a message in Pouty Monsters.');
+  timeout.fn();assert.equal(TameGate(),null);
+  inbox.active.phase='waiting';
+  assert.equal(receive().children[1].props.children,'Your partner could use a little comfort.');
+  path='/(main)/tame-enemy';assert.equal(receive(),undefined);
+});

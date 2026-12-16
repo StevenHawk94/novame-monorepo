@@ -30,14 +30,16 @@ export function FramedPhoto({uri,special,windowSize,scale,edge,onError,photo,chi
 }
 
 const ratios=[['Original',undefined],['9:16',9/16],['3:4',3/4],['4:5',4/5],['1:1',1],['4:3',4/3],['16:9',16/9]] as const;
-export function GalleryPhoto({photo,uri,caption,size,onSave,onDate,onClose}:{
+export function GalleryPhoto({photo,uri,caption,size,shared,onSave,onDate,onClose}:{
+ shared:boolean;
  photo:Exhibit & GalleryStyle;uri:string;caption:string;size:{width:number;height:number};
  onSave:(style:GalleryStyle)=>void;onDate:()=>void;onClose:()=>void;
 }){
  const theme=useContext(GalleryThemeContext);
  const [mode,setMode]=useState<'view'|'adjust'|'frame'|'delete'>('view');
- const [ratio,setRatio]=useState(photo.ratio);
+ const [draftRatio,setRatio]=useState(photo.ratio);
  const editing=mode==='adjust'||mode==='frame';
+ const ratio=editing?draftRatio:photo.ratio;
  const aspect=galleryAspect({...photo,ratio}),source=photo.width/photo.height;
  const width=Math.min(size.width-100,340,Math.max(110,size.height*(.49))*aspect);
  const height=width/aspect;
@@ -69,7 +71,10 @@ export function GalleryPhoto({photo,uri,caption,size,onSave,onDate,onClose}:{
    <Text style={{color:active?theme.ink:'#fff2d7',textAlign:'center',fontWeight:'700'}}>{label}</Text>
   </Pressable>;
  }
- function cancel(){setRatio(photo.ratio);crop.value=photo.crop??center;setMode('view');}
+ function begin(next:'adjust'|'frame'){
+  setRatio(photo.ratio);crop.value=photo.crop??center;setMode(next);
+ }
+ function cancel(){setMode('view');}
  return <View style={{alignItems:'center',gap:10,paddingTop:9}}>
   <FramedPhoto photo={photo} uri={uri} scale={1} edge={2} special={!!caption} windowSize={{width,height}}>
    {editing?<GestureDetector gesture={Gesture.Simultaneous(drag,pinch)}>
@@ -81,12 +86,12 @@ export function GalleryPhoto({photo,uri,caption,size,onSave,onDate,onClose}:{
   {mode==='view'?<>
    {!!caption&&<Text style={styles.heading}>{caption}</Text>}
    <Text style={{color:'#fff2d7'}}>{photo.taken}</Text>
-   <View style={styles.row}>{action('Adjust Photo',()=>setMode('adjust'))}{action('Change Frame',()=>setMode('frame'))}</View>
+   <View style={styles.row}>{action('Adjust Photo',()=>begin('adjust'))}{action('Change Frame',()=>begin('frame'))}</View>
    <View style={styles.row}>{action('Edit Date',onDate)}{action('Delete',()=>setMode('delete'))}</View>
    <Pressable accessibilityRole="button" onPress={onClose} style={{padding:10}}><Text style={styles.heading}>Close</Text></Pressable>
   </>:mode==='delete'?<>
    <Text style={styles.heading}>Delete this photo?</Text>
-   <Text style={{color:'#fff2d7',textAlign:'center'}}>This photo will be removed from your Gallery.</Text>
+   <Text style={{color:'#fff2d7',textAlign:'center'}}>{shared?'This photo will be removed from the Museum for both of you. The original will stay.':'This photo will be removed from your Museum.'}</Text>
    <View style={styles.row}>{action('Cancel',cancel)}{action('Delete',()=>onSave({hidden:true}),true)}</View>
   </>:<>
    {mode==='frame'&&<ScrollView horizontal style={{maxWidth:'100%'}} contentContainerStyle={{gap:5}}>
@@ -101,7 +106,7 @@ export function GalleryPhoto({photo,uri,caption,size,onSave,onDate,onClose}:{
    </ScrollView>}
    <Text style={{color:'#fff2d7'}}>Drag to move · Pinch to zoom</Text>
    <View style={styles.row}>{action('Cancel',cancel)}{action('Reset',()=>{crop.value=center;})}
-    {action('Save',()=>onSave({ratio,crop:limit(crop.value)}),true)}</View>
+    {action('Save',()=>onSave(mode==='frame'?{ratio,crop:limit(crop.value)}:{crop:limit(crop.value)}),true)}</View>
   </>}
  </View>;
 }

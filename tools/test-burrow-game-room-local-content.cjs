@@ -217,6 +217,22 @@ test('rules page prefetches missing old-round answers before Start; cached progr
  nodes(h.render()).find(n=>n.props?.label==='Start Game').props.onPress();const tree=nodes(h.render());
  assert.ok(tree.some(n=>n.props?.children===game.questions[2].self));assert.ok(!tree.some(n=>n.props?.children==='Your saved round will appear here.'));h.unmount();
 });
+test('purchase artwork uses the selected game icon at 150% of its rail size',async()=>{
+ for(const width of [320,375,390,430,768]){
+  const overview=content.localGameOverview({paired:true,availableIds:[]});
+  const h=screenHarness(undefined,{manual:true,overview,width});
+  const tile=nodes(h.render()).find(n=>n.type?.name==='GameTile'&&n.props.game.id===game.id);
+  const icon=nodes(tile.type(tile.props)).find(n=>n.type==='Image').props;
+  tile.props.onSelect(tile.props.game);
+  const offer=h.checkout.offers[0],preview=offer.artwork.props;
+  assert.equal(offer.compactArtwork,true);
+  assert.equal(preview.source,icon.source);
+  assert.equal(preview.contentFit,'contain');
+  assert.equal(preview.style.width,icon.style.width*1.5);
+  assert.equal(preview.style.height,icon.style.height*1.5);
+  h.checkout.approval.resolve(false);await flush();h.unmount();
+ }
+});
 test('locked catalogue game confirms in place, never opens or creates a round before the verified unlock',async()=>{
  for(const approve of [false,true]){
   let charges=0;const overview=content.localGameOverview({paired:true,availableIds:[]});

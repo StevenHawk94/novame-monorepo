@@ -41,6 +41,7 @@ function receiver(){
  };
 }
 const group=(type,...ids)=>({affection_type:type,completed_at:'2026-11-05',ids});
+const waiting=t=>nodes(t.render()).find(n=>Array.isArray(n.props?.children)&&n.props.children[1]===' more waiting.')?.props.children.join('');
 test('live count updates, click freezes IDs/name/card geometry, each later arrival receives its own animation and sound tail',()=>{
  const t=receiver();t.messages=[group('cuddle','a')];assert.ok(nodes(t.render()).some(n=>n.props?.children==='Alex sent you a cuddle'));
  t.messages=[group('cuddle','a','b','c','d','e','f'),group('kiss','k')];
@@ -49,7 +50,7 @@ test('live count updates, click freezes IDs/name/card geometry, each later arriv
  oldPress();oldPress();assert.deepEqual(t.received,[['a','b','c','d','e','f']]);
  const old=t.node('HeartMotion').props;t.name='Changed';t.messages=[group('cuddle','new'),group('kiss','k')];
  assert.ok(nodes(t.render()).some(n=>n.props?.children==='Alex sent you 6 cuddles'));
- assert.ok(nodes(t.render()).some(n=>Array.isArray(n.props?.children)&&n.props.children[0]===2),'queue count stays frozen until landing');
+ assert.equal(waiting(t),'1 more waiting.','freeze the remaining group count until landing');
  t.complete();oldPress();assert.equal(t.received.length,1,'old button closure cannot reaccept IDs');
  t.press();assert.deepEqual(t.received[1],['new']);const second=t.node('HeartMotion').props;assert.notEqual(second.collectionId,old.collectionId);
  old.onComplete(old.collectionId);assert.equal(t.closed,0);assert.equal(t.node('HeartMotion').props.receiving,true);
@@ -58,7 +59,10 @@ test('live count updates, click freezes IDs/name/card geometry, each later arriv
 });
 test('all six groups each collect exactly once and only the last closes',()=>{
  const t=receiver();t.messages=['cuddle','kiss','miss_you','hug','spicy','gratitude'].map(type=>group(type,type));
- let previous=0;for(let i=0;i<6;i++){t.press();const p=t.node('HeartMotion').props;assert.ok(p.collectionId>previous);previous=p.collectionId;assert.equal(p.receiving,true);assert.equal(t.closed,0);t.complete();assert.equal(t.closed,i===5?1:0);}
+ let previous=0;for(let i=0;i<6;i++){
+  assert.equal(waiting(t),i===5?undefined:`${5-i} more waiting.`);
+  t.press();const p=t.node('HeartMotion').props;assert.ok(p.collectionId>previous);previous=p.collectionId;assert.equal(p.receiving,true);assert.equal(t.closed,0);t.complete();assert.equal(t.closed,i===5?1:0);
+ }
  assert.equal(t.received.length,6);assert.equal(t.sounds.length,6);t.h.unmount();assert.equal(t.time.timers.size,0);
 });
 test('manual dismiss, hidden and unmounted callbacks cannot advance a new modal or receive again',()=>{

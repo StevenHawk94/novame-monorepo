@@ -16,11 +16,13 @@ export default function CoinShopModal() {
   const insets = useSafeAreaInsets();
   const balance = useBurrowSelector(({ data }) => data?.wallet.balance ?? 0);
   const hasPlus = useBurrowSelector(({ data }) => data?.hasPlus ?? false);
+  const centeredInset = Math.max(insets.top, insets.bottom);
   const close = () => {
     dismissed.current = true;
     if (router.canGoBack()) router.back(); else router.replace('/(main)/(tabs)');
   };
-  return <View style={[s.overlay, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
+  return <View style={[s.overlay, hasPlus ? { paddingVertical: centeredInset + 16 }
+    : { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 16 }]}>
     <Pressable style={StyleSheet.absoluteFill} accessibilityRole="button" accessibilityLabel="Dismiss coin shop" onPress={close} />
     <CarrotShop balance={balance} hasPlus={hasPlus} onClose={close}
       canStartPurchase={() => !dismissed.current && navigation.isFocused()}

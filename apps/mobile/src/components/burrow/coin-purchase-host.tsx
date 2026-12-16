@@ -31,9 +31,9 @@ export function CoinPurchaseHost() {
         <View accessibilityViewIsModal style={s.card}>
           <Pressable accessibilityRole="button" accessibilityLabel="Close purchase confirmation" hitSlop={10}
             onPress={() => settleCoinPurchase(offer.id, false)} style={s.close}><Text style={s.closeText}>×</Text></Pressable>
-          <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={s.body}>
+          <ScrollView style={offer.compactArtwork && s.compactScroll} bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={s.body}>
             <Text accessibilityRole="header" style={s.title}>{offer.title??`Purchase ${offer.name} for ${offer.price.toLocaleString()} coins?`}</Text>
-            <View pointerEvents="none" style={s.artwork}>{offer.artwork}</View>
+            <View pointerEvents="none" style={[s.artwork, !offer.compactArtwork && s.fullArtwork]}>{offer.artwork}</View>
             {!!offer.description && <Text style={s.description}>{offer.description}</Text>}
           </ScrollView>
           <Pressable accessibilityRole="button" accessibilityLabel={offer.confirmLabel??'Purchase'} onPress={() => settleCoinPurchase(offer.id, true)}
@@ -52,7 +52,9 @@ const s = StyleSheet.create({
   closeText: { color: '#673019', fontSize: 28, lineHeight: 30 },
   body: { alignItems: 'center', paddingBottom: 20, gap: 16 },
   title: { color: '#17110D', fontSize: 21, lineHeight: 29, fontWeight: '800', textAlign: 'center' },
-  artwork: { minHeight: 155, width: '100%', alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
+  compactScroll: { flexGrow: 0, flexShrink: 1 },
+  artwork: { width: '100%', alignItems: 'center', justifyContent: 'center', paddingVertical: 10 },
+  fullArtwork: { minHeight: 155 },
   description: { color: '#80604F', fontSize: 14, lineHeight: 20, textAlign: 'center' },
   purchase: { minHeight: 54, borderRadius: 12, backgroundColor: '#673019', alignItems: 'center', justifyContent: 'center', padding: 12 },
   purchaseText: { color: '#FFFFFF', fontSize: 21, fontWeight: '800' },

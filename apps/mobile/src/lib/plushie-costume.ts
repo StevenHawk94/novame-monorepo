@@ -43,7 +43,7 @@ const renderers = new Map<string, ReturnType<typeof createRenderer>>();
 let effect: ReturnType<typeof import('@shopify/react-native-skia').Skia.RuntimeEffect.Make> | undefined;
 
 async function createRenderer(asset: BurrowArtAsset, mask: CostumeMask) {
-  const { Skia, TileMode, FilterMode, MipmapMode } = await import('@shopify/react-native-skia');
+  const { Skia, TileMode, FilterMode, MipmapMode, BlendMode } = await import('@shopify/react-native-skia');
   effect ??= Skia.RuntimeEffect.Make(effectSource);
   if (!effect) throw Error('costume_filter_unavailable');
   const costumeUri = async (moduleId: number | string) => {
@@ -66,7 +66,11 @@ async function createRenderer(asset: BurrowArtAsset, mask: CostumeMask) {
       const image = Skia.Image.MakeImageFromEncoded(data);
       if (!image) throw Error('costume_asset_unavailable');
       try {
-        return image.makeShaderOptions(tile, tile, FilterMode.Nearest, MipmapMode.None);
+        return {
+          shader: image.makeShaderOptions(tile, tile, FilterMode.Nearest, MipmapMode.None),
+          width: image.width(),
+          height: image.height(),
+        };
       } finally {
         image.dispose();
       }
@@ -77,20 +81,26 @@ async function createRenderer(asset: BurrowArtAsset, mask: CostumeMask) {
   const source = typeof asset.source === 'number' ? asset.source : asset.source?.uri;
   if (source == null || !asset.photoBounds) throw Error('costume_source_unavailable');
   const runtime = effect;
-  const [artShader, maskShader] = await Promise.all([shaderFor(source, TileMode.Clamp), shaderFor(mask.source, TileMode.Decal)]);
+  const [art, skin] = await Promise.all([shaderFor(source, TileMode.Clamp), shaderFor(mask.source, TileMode.Decal)]);
   const { width, height } = asset;
+  const bodyRect = Skia.XYWHRect(0, 0, width, height);
+  const skinRect = Skia.XYWHRect(mask.origin[0], mask.origin[1], skin.width, skin.height);
   return (color: string) => {
     const surface = Skia.Surface.Make(width, height);
     if (!surface) throw Error('costume_surface_unavailable');
     const paint = Skia.Paint();
     const toneDelta = PLUSHIE_DEFAULT_LAYER_TONE.map((base, channel) =>
       (parseInt(color.slice(1 + channel * 2, 3 + channel * 2), 16) - base) / 255);
-    const shader = runtime.makeShaderWithChildren([...toneDelta, ...mask.origin], [artShader, maskShader]);
+    const shader = runtime.makeShaderWithChildren([...toneDelta, ...mask.origin], [art.shader, skin.shader]);
     try {
       const canvas = surface.getCanvas();
-      canvas.clear(Skia.Color('transparent'));
+      // Only evaluate the tone shader over the cropped mask. Its output already
+      // contains the base pixels, so replace them even at translucent edges.
+      paint.setBlendMode(BlendMode.Src);
+      paint.setShader(art.shader);
+      canvas.drawRect(bodyRect, paint);
       paint.setShader(shader);
-      canvas.drawRect(Skia.XYWHRect(0, 0, width, height), paint);
+      canvas.drawRect(skinRect, paint);
       return surface.makeImageSnapshot();
     } finally {
       shader.dispose();

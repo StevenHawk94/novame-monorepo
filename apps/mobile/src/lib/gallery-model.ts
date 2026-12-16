@@ -30,7 +30,7 @@ export function galleryAudience(page:number,photos:number,seed:number){
  const count=!photos?0:page===0&&photos<=3?1:visitorCounts[slot];
  const start=slot+Math.ceil(slot/3);
  const stride=[1,4,7,2,8,11,13,14][seed%8];
- return {bench:page>0,walkEvery:10000,
+ return {bench:page>0,
   cast:Array.from({length:count},(_,i)=>(seed+(start+i)*stride)%15)};
 }
 export function captureDay(exif:Record<string,unknown>|null|undefined) {

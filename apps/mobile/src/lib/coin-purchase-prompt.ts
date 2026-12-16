@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { registerOverlay } from './overlay-presence';
 import { sessionEpoch, subscribeSessionIdentity } from './session-lifecycle';
 
-export type CoinPurchaseOffer = { name: string; price: number; artwork: ReactNode; description?: string; title?: string; confirmLabel?: string };
+export type CoinPurchaseOffer = { name: string; price: number; artwork: ReactNode; compactArtwork?: boolean; description?: string; title?: string; confirmLabel?: string };
 type Prompt = CoinPurchaseOffer & { id: number };
 type State = { prompt: Prompt | null; toast: string | null; toastId: number };
 let state: State = { prompt: null, toast: null, toastId: 0 };

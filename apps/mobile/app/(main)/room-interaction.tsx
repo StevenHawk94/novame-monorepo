@@ -173,6 +173,7 @@ export default function RoomInteractionScreen(){
     setPhotoChoiceOpen(true);
   }
   function selectPhoto(source:'camera'|'library'){
+    if(!focused||!targetAllowed||photoMode)return;
     setPhotoChoiceOpen(false);
     if(toyPhoto?.id.startsWith('local-plushie-')){showBurrowToast('Your photo is syncing. Please try again shortly.');return;}
     if(toyPhotoChangeUsed){Alert.alert(TOY_PHOTO_DAILY_LIMIT_TITLE,TOY_PHOTO_DAILY_LIMIT_MESSAGE);return;}
@@ -209,15 +210,15 @@ export default function RoomInteractionScreen(){
           particles, haptics or task/rating recording before a local photo. */}
       {!ownToy||!toyPhoto?<DollPhotoPreview asset={toy} photo={toyPhoto} room style={toyViewport} artStyle={artStyle}
         costumeLayer={liveCostume&&CostumeLayer&&<CostumeLayer costume={liveCostume} width={artStyle.width} height={artStyle.height}/>}
-        onEditPhoto={openToyPhotoChoice} label={ownToy?'Add plushie photo':`Change ${partnerName}'s plushie photo`}/>:LocalizedToy?<LocalizedToy room liveCostume={liveCostume} asset={toy} photo={toyPhoto} size={size} artStyle={artStyle}
+        onEditPhoto={openToyPhotoChoice} label={ownToy?'Add plushie photo':`Change ${partnerName}'s plushie photo`}/>:LocalizedToy?<LocalizedToy room editingCostume={skinToneOpen&&!!styleOwner&&plushieHasExposedSkin(toyId)} liveCostume={liveCostume} asset={toy} photo={toyPhoto} size={size} artStyle={artStyle}
         containerStyle={controlsContainer} actionsStyle={actionsStyle} costumeIdentity={styleOwner?toyId:undefined}
         onInteract={()=>recordToy()} showActions={!!toyPhoto} heartMode="daily" textureScope={`room-photo:${toyPhoto?.ownerId}:${toyPhoto?.toyId}`} interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>
         :<InteractiveDoll room asset={toy} photo={toyPhoto} style={toyViewport} artStyle={artStyle}
          containerStyle={controlsContainer} actionsStyle={actionsStyle}
          onInteract={()=>recordToy()} showActions={!!toyPhoto} heartEffects anchorPulls interactionScope={`${careScope}:${slots.couple_doll?.stable_id}:${toyPhoto?.id??'empty'}`}/>}
       </View>
-      {!toyPhoto&&<Text style={[styles.toySubtitle,styles.toyEmptySubtitle]}>{ownToy?'Add your babe’s face and give them a squeeze.':`Add your face so ${partnerName} can give you a squeeze.`}</Text>}
-      {(!ownToy||!toyPhoto)&&<View style={[styles.toyButtons,toyPhoto&&{position:'absolute',bottom:24,left:28,right:28}]}><Button label={toyPhoto?'Change Photo':'Add Photo'} onPress={openToyPhotoChoice}/></View>}
+      {!toyPhoto&&<Text style={[styles.toySubtitle,styles.toyEmptySubtitle]}>{ownToy?'Add a photo of your partner.':`Add your face so ${partnerName} can give you a squeeze.`}</Text>}
+      {(!ownToy||!toyPhoto)&&<View style={[styles.toyButtons,toyPhoto&&{position:'absolute',bottom:24,left:28,right:28}]}><Button label={toyPhoto?'Change Photo':'Add Photo'} onPress={toyPhoto?openToyPhotoChoice:()=>selectPhoto('library')}/></View>}
       {ownToy&&!LocalizedToy&&<Text style={styles.caption}>Oops, something went wrong. Please try again.</Text>}
     </View>:<View style={styles.careBody}>
       {!currentRoomCare(data)?<View style={styles.center}><Text style={[styles.caption,styles.careSync]}>Care is syncing. Please return to your room and try again shortly.</Text></View>

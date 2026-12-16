@@ -6,6 +6,8 @@ import { useBurrowSelector } from '@/lib/burrow-store';
 import { pauseTame, syncTame, useTameInbox } from '@/lib/tame-together';
 import { afterUiSettles } from '@/lib/ui-idle';
 import { Pressable } from '@/components/ui/feedback-pressable';
+import { BURROW_ROOM_ICONS } from '@/lib/burrow-ui-assets';
+import { Image } from './burrow-image';
 import { touchBannerStyles as styles } from './live-touch-banner';
 
 export function TameGate() {
@@ -13,6 +15,7 @@ export function TameGate() {
     pair = s?.pair,
     owner = s?.owner,
     session = s?.active;
+  const name = useBurrowSelector((b) => b.data?.partner?.display_name?.trim() || 'Your partner');
   const day = useBurrowSelector((b) => b.data?.localDate),
     plus = useBurrowSelector((b) => b.data?.hasPlus);
   const pathname = usePathname(),
@@ -60,10 +63,11 @@ export function TameGate() {
           router.push('/(main)/tame-enemy');
         }}
       >
+        <Image source={BURROW_ROOM_ICONS.rage_room} contentFit="contain" style={{ width: 44, height: 44 }} />
         <Text style={styles.copy}>
-          {!session?.initiator && session?.phase !== 'chat'
+          {!session?.initiator && session?.phase === 'waiting'
             ? 'Your partner could use a little comfort.'
-            : 'Your partner sent a message in Tame Together.'}
+            : `${name} sent you a message in Pouty Monsters.`}
         </Text>
         <View style={styles.button}>
           <Text style={styles.buttonText}>Open</Text>
