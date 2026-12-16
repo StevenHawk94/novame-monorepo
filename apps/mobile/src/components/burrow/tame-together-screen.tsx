@@ -35,7 +35,7 @@ import {
   type TameState,
 } from '@/lib/tame-model';
 import topics from '@/lib/tame-topics.json';
-import { berry, tameBodyAsset, tameBodyFont } from '@/lib/tame-theme';
+import { berry, tameBodyAsset, tameBodyFont, tameLayout } from '@/lib/tame-theme';
 import copy from '@/lib/tame-copy.json';
 import {
   BreathCycle,
@@ -118,7 +118,7 @@ function Lobby({
   const { width } = useAppViewport();
   const [prompt, setPrompt] = useState<Topic | null>(null);
   const [review, setReview] = useState<TameSession | null>(null);
-  const size = Math.min(163, (width - 50) / 2, Math.max(116, (available - 145) / 3));
+  const { size, columnGap, rowGap, headingGap, titleSize } = tameLayout(width, available);
   function choose(topic: Topic) {
     if (requirePartner()) return;
     if (!s) {
@@ -149,17 +149,17 @@ function Lobby({
   }
   return (
     <>
-      <ScrollView contentContainerStyle={[st.center, { flexGrow: 1, paddingVertical: 8, gap: 18 }]}>
+      <ScrollView contentContainerStyle={[st.center, { flexGrow: 1, paddingVertical: 8, gap: headingGap }]}>
         <View style={st.center}>
           <View style={st.center}>
-            <Lights width={Math.min(362, width - 18)} />
+            <Lights width={Math.min(466, width - 32)} />
             <Text
               accessibilityRole="header"
               adjustsFontSizeToFit
               numberOfLines={1}
               style={[
                 st.light,
-                { fontSize: Math.min(29, width * 0.075), maxWidth: Math.min(302, width - 76) },
+                { fontSize: titleSize, maxWidth: Math.min(406, width - 92) },
               ]}
             >
               What’s bothering you?
@@ -168,7 +168,7 @@ function Lobby({
           <Text style={[st.body, { color: cream, marginTop: 6 }]}>Pick a monster for your partner to tame.</Text>
         </View>
         <View
-          style={{ width: 2 * size + 16, flexDirection: 'row', flexWrap: 'wrap', columnGap: 16, rowGap: 17 }}
+          style={{ width: 2 * size + columnGap, flexDirection: 'row', flexWrap: 'wrap', columnGap, rowGap }}
         >
           {topics.map((t, i) => (
             <Pressable
@@ -195,7 +195,7 @@ function Lobby({
                 style={[
                   st.label,
                   {
-                    fontSize: Math.min(16, size * 0.101),
+                    fontSize: Math.min(20, size * 0.101),
                     letterSpacing: -0.35,
                     maxWidth: '96%',
                     color: '#513344',
@@ -417,6 +417,8 @@ function Team({
   const [choice, change] = useState({ pick: 0, draft: '' });
   const attack = useMonsterAttackSound();
   const short = available < 590;
+  const { width } = useAppViewport();
+  const { hero, avatar, chatHeight, stageGap, dockGap } = tameLayout(width, available);
   usePageBackGesture(!swipe || hits === 20 || !!picker || invite);
   useEffect(() => {
     setInvite(false);
@@ -462,7 +464,6 @@ function Team({
     return true;
   }
   const title = partner + ' ' + topic.feeling + '.';
-  const hero = Math.min(222, available * 0.36);
   const hint = done
     ? 'All settled'
     : waiting
@@ -493,7 +494,7 @@ function Team({
           <Text style={[st.status, short && { fontSize: 20, lineHeight: 25 }]}>
             {waiting ? (s.joined ? 'Your partner is here.' : 'Request sent!') : title}
           </Text>
-          <Text style={[st.detail, { maxWidth: 280, textAlign: 'center', color: cream }]}>
+          <Text style={[st.detail, { maxWidth: Math.max(280, width - 90), textAlign: 'center', color: cream }]}>
             {waiting
               ? s.joined
                 ? 'Take a breath. You’re in this together.'
@@ -509,7 +510,7 @@ function Team({
       <ScrollView
         contentContainerStyle={[
           st.center,
-          { flexGrow: 1, gap: 22, paddingHorizontal: 10, paddingVertical: 20 },
+          { flexGrow: 1, gap: 2 * stageGap + 6, paddingHorizontal: 10, paddingVertical: 20 },
         ]}
       >
         <View
@@ -540,10 +541,9 @@ function Team({
         </View>
       </ScrollView>
     );
-  const avatar = short ? 37 : 49;
   return (
-    <View style={{ flex: 1, gap: short ? 4 : 9, paddingVertical: 6 }}>
-      <View style={{ height: Math.min(215, Math.max(152, available * 0.31)) }}>{chat}</View>
+    <View style={{ flex: 1, gap: stageGap, paddingVertical: 6 }}>
+      <View style={{ height: chatHeight }}>{chat}</View>
       <View style={{ flex: 1 }} onTouchStart={swipe ? undefined : Keyboard.dismiss}>
         <Field
           name={topic.key}
@@ -594,7 +594,7 @@ function Team({
           paddingTop: short ? 8 : 12,
           paddingHorizontal: 16,
           marginHorizontal: -16,
-          gap: short ? 6 : 10,
+          gap: dockGap,
         }}
       >
         <View style={[st.row, st.center, { gap: 14 }]}>

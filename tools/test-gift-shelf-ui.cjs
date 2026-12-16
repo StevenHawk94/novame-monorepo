@@ -3,7 +3,33 @@ const{load,hooks,deferred,flush}=require('./lifecycle-test-utils.cjs');
 const model=load('apps/mobile/src/lib/adventure-gift-collection-model.ts');
 const docs=fs.readdirSync('apps/api/src/data/adventure-friends').map(f=>JSON.parse(fs.readFileSync('apps/api/src/data/adventure-friends/'+f)));
 const catalog=docs.flatMap(doc=>doc.gifts.map(g=>({stable_id:g.id,title:g.name,tags:['adventure_v2_gift'],metadata:{giftCategory:g.category,giftCategoryCode:g.categoryCode,friendId:g.friendId}})));
+const giftsById=new Map(docs.flatMap(d=>d.gifts.map(g=>[g.id,g])));
+test('both gift grids center the visible art and keep all 480 gifts inside the tile',()=>{
+ assert.equal(giftsById.size,480);
+ for(const screen of [320,375,390,428,430,520])for(const inset of [26,42])for(const ratio of [.94,1.1]){
+  const cell=(Math.min(screen,430)-inset-52)/3,w=cell-4,h=cell*ratio-4;
+  for(const gift of giftsById.values()){
+   const style=model.giftTileArtStyle(gift,w,h);
+   const [l,t,r,b]=gift.bounds,scale=style.width/gift.width;
+   const x=(w-style.width)/2+style.transform[0].translateX;
+   const y=(h-style.height)/2+style.transform[1].translateY;
+   assert.ok(Math.abs(style.height/gift.height-scale)<1e-6);
+   assert.ok(Math.abs(2*x+(l+r)*scale-w)<1e-6 && Math.abs(2*y+(t+b)*scale-h)<1e-6,gift.name);
+   assert.ok(Math.abs(Math.max((r-l)*scale/w,(b-t)*scale/h)-.8*.85)<1e-6,gift.name);
+   assert.ok(x+l*scale>=w*.159 && y+t*scale>=h*.159 && x+r*scale<=w*.841 && y+b*scale<=h*.841,gift.name);
+  }
+ }
+});
 const cats=catalog.filter(g=>g.metadata.giftCategory==='Souvenirs');
+test('retired insect displays use their original R2 bounds only for those revisions',()=>{
+ const asset={width:600,height:600,bounds:[0,0,600,600]};
+ const legacy=require('../apps/api/src/data/adventure-legacy-gifts.json');
+ for(const gift of legacy){
+  const style=model.giftTileArtStyle(asset,100,100,'https://media.novameapp.com/'+gift.key);
+  assert.ok(Math.abs(style.transform[1].translateY+28*style.height/600)<1e-6);
+ }
+ assert.equal(model.giftTileArtStyle(asset,100,100,'new.webp').transform[1].translateY,0);
+});
 test('Fruits replaces all 32 Hazel gifts without changing their durable IDs, source order or category code',()=>{
  const hz=docs.find(d=>d.code==='HZ');assert.equal(hz.gifts.length,32);
  for(const [i,gift] of hz.gifts.entries()){
@@ -37,7 +63,7 @@ function harness(options={}){
   'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},'react-native-svg':{__esModule:true,default:'Svg',Path:'Path'},
   '@react-navigation/native':{usePreventRemove(){}},'@/lib/use-page-back-gesture':{usePageBackGesture:enabled=>gestures.push(enabled)},
   './burrow-back-button':{BurrowBackButton:'BackButton'},
-  '@/lib/adventure-gift-collection-model':model,'@/lib/burrow-art-assets':{burrowArtForItem:item=>{resolved.push(item.stable_id);return{source:item.stable_id};}},'./burrow-image':{Image:'Image'},
+  '@/lib/adventure-gift-collection-model':model,'@/lib/burrow-art-assets':{burrowArtForItem:item=>{resolved.push(item.stable_id);return{...giftsById.get(item.stable_id),source:item.stable_id};}},'./burrow-image':{Image:'Image'},
  });
  const render=()=>h.render(()=>m.AdventureGiftCollection({data,ownerId:data.profile.id,category,onOpenCategory:name=>{category=name;},onBack:()=>{if(category)category=undefined;else closed++;},onClose:()=>closed++,onPreview:item=>previewed.push(item),onSelect:item=>{calls.push(item);return options.select?options.select(item):post.promise;}}));
  render();
@@ -69,6 +95,22 @@ test('real gift library remains 15 categories / 480 items with actual donor name
  assert.equal(model.giftCollectionModel(base(),'other').categories.every(c=>c.count===0&&c.found===null),true);
  const duplicate=base();duplicate.inventory.push({id:'102',owner_id:'a',item_id:cats[0].stable_id});assert.equal(model.giftCollectionModel(duplicate,'a').categories[0].count,2);
  const dated=base();dated.inventory=[{id:'00000000-0000-4000-8000-000000000001',owner_id:'a',item_id:cats[0].stable_id,acquired_at:'2026-10-16T12:00:00Z'},{id:'ffffffff-ffff-4fff-8fff-ffffffffffff',owner_id:'a',item_id:cats[1].stable_id,acquired_at:'2026-10-15T12:00:00Z'}];assert.equal(model.giftCollectionModel(dated,'a').categories[0].found.stable_id,cats[1].stable_id,'UUID is not an acquisition timestamp');
+});
+test('Lemon is centered in the cover and detail even when selected',()=>{
+ const h=harness(),value=base();
+ value.inventory=[{id:'1',owner_id:'a',item_id:'adventure_gift_479'}];
+ h.setData(value);
+ const cover=h.tile(14);
+ cover.props.onPress();h.render();
+ const detail=h.tile(0);
+ detail.props.onPress();h.render();
+ for(const tile of [cover,detail,h.tile(0)]){
+  const image=nodes(tile).find(n=>n.type==='Image');
+  assert.equal(image.props.source,'adventure_gift_479');
+  const {transform,height}=image.props.style;
+  assert.ok(Math.abs(transform[1].translateY+69.5*height/320)<1e-6);
+ }
+ h.h.unmount();
 });
 test('category overview is 3 by 5; unlocked uses first gift, unknowns use ? and ??? without resolving art',()=>{
  const h=harness();assert.equal(h.list().props.data.length,15);assert.equal(h.list().props.numColumns,3);

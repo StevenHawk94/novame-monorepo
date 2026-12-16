@@ -61,7 +61,7 @@ function screenHarness(options={}){
   './monster-artwork':{MonsterArtwork:'MonsterArtwork'},
   '@/lib/monster-impact':load('apps/mobile/src/lib/monster-impact.ts',{'react-native-reanimated':impactMotion}),
   '@/components/ui/screen-overlay':{ScreenOverlay:'Overlay'},'./burrow-image':{Image:'Image'},
-  '../../../assets/burrow-webp/monster-bg.webp':100,'../../../assets/monsters/swipe-icon.webp':101,'../../../assets/monsters/pop-up.webp':102,'../../../assets/animations/exploding-heart.json':{fr:30,ip:0,op:90},
+  '../../../assets/burrow-webp/monster-bg.webp':100,'../../../assets/Icons/pop-up.webp':102,'../../../assets/animations/exploding-heart.json':{fr:30,ip:0,op:90},
  },time.globals);
  const render=()=>{
   let tree=h.render(()=>module.ReleaseRoom({data}));

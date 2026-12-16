@@ -184,7 +184,7 @@ test('map UI places labels inside pills, uses seasonal banner, and every room is
     ['Game Room', 'Doodle Room'],
     ['Our Gallery', 'Our Memories'],
     ['Date Ideas', 'Guest Room'],
-    ['Monster Room', 'Collection Room'],
+    ['Pouty Monsters', 'Collection Room'],
   ];
   let previousTop = -Infinity;
   for (const [index, names] of expectedRows.entries()) {

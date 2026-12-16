@@ -35,8 +35,7 @@ import { Image } from './burrow-image';
 import { TAME_HEART_SOURCE as HEART, TAME_HEART_SPEED as HEART_SPEED, TAME_HEART_FALLBACK_SOURCE } from '@/lib/tame-heart-animation';
 
 const BACKGROUND=require('../../../assets/burrow-webp/monster-bg.webp');
-const SWIPE=require('../../../assets/monsters/swipe-icon.webp');
-const PARTY=require('../../../assets/monsters/pop-up.webp');
+const PARTY=require('../../../assets/Icons/pop-up.webp');
 const ATTACKS=20;
 const STATS_REFRESH_MS=5000;
 // Keep stage proportions separate from the page-specific artwork sizing.
@@ -326,7 +325,9 @@ export function ReleaseRoom({data}:{data:MajorUpdateBootstrap}){
     <SwipeAttackLayer enabled={isBattle&&focused&&foreground} target={target} onHit={landSwipe}/>
    </View>
    {isBattle?<View style={[s.panel,s.instructions,{height:layout.instructionHeight+insets.bottom,paddingBottom:16+insets.bottom}]}>
-    <Image source={SWIPE} contentFit="contain" style={{width:layout.instructionIcon,height:layout.instructionIcon}}/>
+    <Svg width={layout.instructionIcon} height={layout.instructionIcon} viewBox="0 0 24 24">
+     <Path d="M3 12h18M9 6l-6 6 6 6m6-12 6 6-6 6" fill="none" stroke="#fff" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round"/>
+    </Svg>
     <Text style={[s.rule,{fontSize:layout.instructionFont,lineHeight:layout.instructionFont*1.35}]}>Swipe to attack the monster{`\n`}with your finger</Text>
    </View>:<View style={[s.panel,s.options,{height:layout.panelHeight+insets.bottom,paddingBottom:12+insets.bottom,paddingHorizontal:10,gap:layout.optionGap}]}>
     <Text style={s.optionsHeading}>Your monster is ready to listen</Text>

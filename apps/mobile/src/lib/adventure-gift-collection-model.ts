@@ -1,5 +1,32 @@
 import {adventureFriendName} from './adventure-friend-identity';
 import type { MajorUpdateBootstrap, MajorUpdateCatalogItem } from './app-major-update-api';
+// These retired 600px canvases predate catalog bounds. Match only the original R2 revisions.
+const legacyBounds=new Map<string,readonly [number,number,number,number]>([
+  ['237-d7f8bc2713d63bcf.webp',[29,58,571,598]],
+  ['239-8bcbdd95984b8944.webp',[30,58,570,598]],
+  ['240-96b9e742dee41066.webp',[28,58,572,598]],
+]);
+
+/** Shelf artwork sits on a baseline. Center its visible pixels in collection tiles instead. */
+export function giftTileArtStyle(
+  asset: {width:number; height:number; bounds:readonly [number,number,number,number]},
+  width:number, height:number, url?:unknown,
+) {
+  const legacy=typeof url==='string' && asset.width===600 && asset.height===600
+    ? legacyBounds.get(url.slice(url.lastIndexOf('/')+1)) : undefined;
+  const [left,top,right,bottom]=legacy??asset.bounds;
+  const scale=0.68*Math.min(width/(right-left),height/(bottom-top));
+  return {
+    width:asset.width*scale,
+    height:asset.height*scale,
+    flexShrink:0,
+    transform:[
+      {translateX:(asset.width-left-right)*scale/2},
+      {translateY:(asset.height-top-bottom)*scale/2},
+    ],
+  };
+}
+
 /** Display-only grouping; UUIDs/catalogue order are never acquisition dates.
  * Older caches without timestamps keep their stable order until silent sync. */
 export function giftCollectionModel(data:MajorUpdateBootstrap,ownerId:string){

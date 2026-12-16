@@ -21,6 +21,34 @@ const pending = {
 const sync = (sessions = []) => ({ day: '2026-12-15', limit: 1, used: 0, sessions, pair });
 const { device, ApiError } = require('./tame-test-device.cjs');
 const tones = ['Soft', 'Playful', 'Sincere'];
+test('Pouty Monsters scales the two-column lobby, chat and ending within the safe canvas', () => {
+  const screens = [
+    [320, 568, 20, 0],
+    [375, 667, 20, 0],
+    [390, 844, 47, 34],
+    [430, 932, 59, 34],
+    [440, 956, 62, 34],
+    [520, 1155, 24, 20],
+  ];
+  let previous;
+  for (const [width, height, top, bottom] of screens) {
+    const available = height - top - bottom - 56;
+    const layout = palette.tameLayout(width, available);
+    const { size, columnGap, rowGap, headingGap, chatHeight, hero, stageGap, avatar, dockGap } = layout;
+    assert.ok(2 * size + columnGap <= width - 32);
+    assert.ok(3 * size + 2 * rowGap + headingGap + (width < 360 ? 108 : 92) <= available);
+    assert.ok(hero + 28 <= width - 52);
+    // Reserve the avatar, caption, action, hint and dock padding before the play field.
+    assert.ok(available - chatHeight - avatar - 3 * stageGap - dockGap - 155 >= 100);
+    if (previous) {
+      assert.ok(size > previous.size && chatHeight > previous.chatHeight && hero > previous.hero);
+      assert.ok(rowGap >= previous.rowGap && columnGap >= previous.columnGap);
+    }
+    previous = layout;
+  }
+  assert.ok(palette.tameLayout(430, 783).rowGap > palette.tameLayout(390, 707).rowGap);
+});
+
 test('V3 preserves all legacy scene ids and rotates ten endings independently per initiator and topic', () => {
   assert.equal(topics.length, 6);
   assert.equal(Object.keys(copy).length, 6);

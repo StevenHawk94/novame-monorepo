@@ -1,15 +1,15 @@
-/** Largest connected alpha silhouette (alpha >=16), in original 800px art.
+/** Largest connected alpha silhouette (alpha >=16), in original 1024px art.
  * Excludes transparent padding, detached impact marks and stray export pixels.
  * Pose normalization preserves aspect ratio; page-specific sizing is separate. */
 export const MONSTER_GEOMETRY: Record<string, {normal:readonly [number,number,number,number];hit:readonly [number,number,number,number]}> = {
- overthinking:{normal:[241,121,378,598],hit:[232,121,387,599]},
- procrastination:{normal:[167,191,535,539],hit:[146,189,555,543]},
- the_spiral:{normal:[237,97,313,659],hit:[235,98,313,662]},
- the_comparer:{normal:[181,112,465,606],hit:[206,102,415,617]},
- the_wall:{normal:[184,112,420,615],hit:[176,106,434,622]},
- the_fog:{normal:[118,95,575,668],hit:[229,98,316,664]},
- the_hollow:{normal:[256,103,311,613],hit:[257,108,311,607]},
- the_swallower:{normal:[184,113,487,641],hit:[184,107,437,646]},
+ overthinking:{normal:[206, 62, 612, 900],hit:[208, 62, 607, 900]},
+ procrastination:{normal:[260, 282, 503, 680],hit:[119, 62, 786, 900]},
+ the_spiral:{normal:[201, 62, 621, 900],hit:[123, 63, 777, 899]},
+ the_comparer:{normal:[96, 63, 832, 899],hit:[63, 75, 899, 886]},
+ the_wall:{normal:[243, 282, 537, 680],hit:[62, 189, 900, 773]},
+ the_fog:{normal:[228, 62, 568, 899],hit:[157, 62, 709, 900]},
+ the_hollow:{normal:[201, 62, 621, 900],hit:[123, 63, 777, 899]},
+ the_swallower:{normal:[96, 63, 832, 899],hit:[63, 75, 899, 886]},
 };
 export type MonsterArtSurface='selection'|'preparation'|'battle';
 /** Relative to the stage slots before the previous blanket 30% reduction.
@@ -26,5 +26,5 @@ export function monsterDisplayScale(id:string,surface:MonsterArtSurface){
  * No hidden global multiplier: each surface explicitly selects its own size. */
 export function monsterArtFrame(id:string,pose:'normal'|'hit',width:number,height:number){
  const [x,y,w,h]=MONSTER_GEOMETRY[id][pose],scale=Math.min(height/h,width/w);
- return {position:'absolute' as const,left:(width-w*scale)/2-x*scale,top:(height-h*scale)/2-y*scale,width:800*scale,height:800*scale};
+ return {position:'absolute' as const,left:(width-w*scale)/2-x*scale,top:(height-h*scale)/2-y*scale,width:1024*scale,height:1024*scale};
 }

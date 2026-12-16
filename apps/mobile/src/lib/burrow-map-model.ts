@@ -33,7 +33,7 @@ export const BURROW_MAP_ROOMS = [
   { id: 'memories_room', title: 'Our Memories' },
   { id: 'date_ideas', title: 'Date Ideas' },
   { id: 'friends_room', title: 'Guest Room' },
-  { id: 'rage_room', title: 'Monster Room' },
+  { id: 'rage_room', title: 'Pouty Monsters' },
   { id: 'collection_room', title: 'Collection Room' },
 ] as const;
 export type BurrowMapRoom = typeof BURROW_MAP_ROOMS[number]['id'];

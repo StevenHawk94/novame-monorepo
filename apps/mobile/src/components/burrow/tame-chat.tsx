@@ -48,7 +48,7 @@ export const styles = StyleSheet.create({
     borderColor: '#ffffff39',
   },
   panel: {
-    maxWidth: 356,
+    maxWidth: 456,
     width: '100%',
     maxHeight: '100%',
     borderRadius: 26,
@@ -138,7 +138,7 @@ export function Sheet({
           <View
             style={[
               styles.panel,
-              chatHeight != null && { maxWidth: 430, flex: 1, maxHeight: chatHeight },
+              chatHeight != null && { maxWidth: 488, flex: 1, maxHeight: chatHeight },
               dark && { backgroundColor: berry.panel, borderColor: berry.deep },
             ]}
           >

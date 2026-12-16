@@ -8,7 +8,7 @@ import { usePreventRemove } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Path } from 'react-native-svg';
 import type { MajorUpdateBootstrap, MajorUpdateCatalogItem } from '@/lib/app-major-update-api';
-import { giftCollectionModel } from '@/lib/adventure-gift-collection-model';
+import { giftCollectionModel, giftTileArtStyle } from '@/lib/adventure-gift-collection-model';
 import { burrowArtForItem } from '@/lib/burrow-art-assets';
 import { Image } from './burrow-image';
 import { BurrowBackButton } from './burrow-back-button';
@@ -32,6 +32,7 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
  const group=model.categories.find(row=>row.name===category);
  const selected=group?.items.find(item=>item.stable_id===chosen&&model.owned.has(item.stable_id));
  const cardWidth=Math.min(430,width)-(embedded?42:26),cellWidth=(cardWidth-28-24)/3;
+ const detailHeight=cellWidth*1.1,coverHeight=cellWidth*.94;
  const back=()=>{if(!saving)onBack();};
  async function place(){
   if(!selected||!onSelect||locked.current||confirmed)return;
@@ -41,9 +42,9 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
   }catch{if(alive.current&&scopeRef.current===token)setError('Could not update your shelf. Please try again.');}
   finally{if(alive.current&&scopeRef.current===token){locked.current=false;setSaving(false);}}
  }
- function art(item:MajorUpdateCatalogItem|null){
+ function art(item:MajorUpdateCatalogItem|null,height:number){
   const asset=item?burrowArtForItem(item):null;
-  return asset?<Image source={asset.source} contentFit="contain" allowDownscaling style={{width:'88%',height:'88%'}}/>:<Text maxFontSizeMultiplier={1.2} style={[s.question,{fontSize:cellWidth*.62}]}>?</Text>;
+  return asset?<Image source={asset.source} contentFit="contain" allowDownscaling style={giftTileArtStyle(asset,cellWidth-4,height-4,item?.asset?.url)}/>:<Text maxFontSizeMultiplier={1.2} style={[s.question,{fontSize:cellWidth*.62}]}>?</Text>;
  }
  return <View style={[s.root,embedded&&{backgroundColor:'transparent'}]}>
    {!embedded&&<BurrowBackButton accessibilityLabel={group?'Back to gift categories':'Back to Home'} disabled={saving} onPress={back} style={[s.back,{top:insets.top+8}]}/>}
@@ -59,12 +60,12 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
      showsVerticalScrollIndicator={false} contentContainerStyle={s.grid} columnWrapperStyle={s.row} renderItem={({item})=>{
       const found=model.owned.has(item.stable_id),active=chosen===item.stable_id;
       return <Pressable accessibilityRole="button" accessibilityLabel={found?`Select ${item.title}`:'Undiscovered gift'} accessibilityState={{disabled:!found||!onSelect||saving,selected:active}} disabled={!found||!onSelect||saving} onPress={()=>{setChosen(item.stable_id);setError('');}} style={{width:cellWidth}}>
-       <View style={[s.tile,{height:cellWidth*1.1},active&&s.selected]}>{art(found?item:null)}{active&&<View style={s.check}><Text style={s.checkText}>✓</Text></View>}</View>
+       <View style={[s.tile,{height:detailHeight},active&&s.selected]}>{art(found?item:null,detailHeight)}{active&&<View style={s.check}><Text style={s.checkText}>✓</Text></View>}</View>
        <Text maxFontSizeMultiplier={1.2} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={.85} style={[s.label,found&&s.foundLabel]}>{found?item.title:'???'}</Text>
       </Pressable>;
      }}/>:<FlatList key="categories" data={model.categories} numColumns={3} keyExtractor={row=>row.name} initialNumToRender={15} windowSize={5} showsVerticalScrollIndicator={false} contentContainerStyle={s.grid} columnWrapperStyle={s.row} renderItem={({item})=>
       <Pressable accessibilityRole="button" disabled={!item.count} accessibilityState={{disabled:!item.count}} accessibilityLabel={item.historical?item.name:item.count?`Open ${item.name}, ${item.count} of ${item.total} collected`:`Undiscovered category, 0 of ${item.total} collected`} onPress={()=>{if(item.count)onOpenCategory(item.name);}} style={{width:cellWidth}}>
-       <View style={[s.tile,{height:cellWidth*.94}]}>{art(item.found)}</View>
+       <View style={[s.tile,{height:coverHeight}]}>{art(item.found,coverHeight)}</View>
        <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={[s.label,s.foundLabel]}>{item.count?item.name:'???'}</Text><Text maxFontSizeMultiplier={1.2} style={s.count}>{item.historical?'Legacy':`${item.count} / ${item.total}`}</Text>
       </Pressable>}/>
     }

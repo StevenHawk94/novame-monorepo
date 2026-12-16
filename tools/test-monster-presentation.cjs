@@ -4,19 +4,23 @@ const {screenHarness,domain,nodes,layout}=require('./release-room-test-utils.cjs
 const geometry=load('apps/mobile/src/lib/monster-art-geometry.ts');
 test('geometry has no implicit global reduction; all idle/hit poses preserve aspect ratio and centre',()=>{
  for(const height of [60,100,175,230])for(const [id,poses] of Object.entries(geometry.MONSTER_GEOMETRY))for(const pose of ['normal','hit']){
-  const [x,y,w,h]=poses[pose],f=geometry.monsterArtFrame(id,pose,height*1.06,height),scale=f.height/800;
-  assert.ok(Math.abs(h*scale-height)<1e-8);assert.equal(f.width,f.height);
+  const [x,y,w,h]=poses[pose],f=geometry.monsterArtFrame(id,pose,height*1.06,height),scale=f.height/1024;
+  assert.ok(Math.abs(scale-Math.min(height/h,height*1.06/w))<1e-8);assert.equal(f.width,f.height);
   assert.ok(Math.abs(f.top+(y+h/2)*scale-height/2)<1e-8);
   assert.ok(Math.abs(f.left+(x+w/2)*scale-height*1.06/2)<1e-8);
-  assert.ok(w*scale<=height*1.06);
+  assert.ok(w*scale<=height*1.06+1e-8 && h*scale<=height+1e-8);
  }
 });
 test('geometry matches the actual largest alpha body, including export dust and differing hit-frame margins',async()=>{
  const r=createRequire(path.resolve('apps/api/package.json')),sharp=createRequire(r.resolve('next/package.json'))('sharp');
- const themes={overthinking:'Overthinking',procrastination:'Procrastination',the_spiral:'Anxiety',the_comparer:'Comparison',the_wall:'Isolation',the_fog:'Lost',the_hollow:'Self-Doubt',the_swallower:'People-Pleasing'};
- for(const[id,theme]of Object.entries(themes))for(const pose of ['normal','hit']){
-  const file=`apps/mobile/assets/monsters/${theme}${pose==='hit'?'-Hit':''}.webp`;
-  const{data,info}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});assert.equal(info.width,800);assert.equal(info.height,800);
+ const dir='apps/mobile/assets/tame-together/';
+ const assets=Object.fromEntries(fs.readdirSync(dir).filter(f=>f.endsWith('.webp')).map(f=>['../../assets/tame-together/'+f,dir+f]));
+ const artwork=load('apps/mobile/src/lib/tame-artwork.ts',assets);
+ const {MONSTER_ART}=load('apps/mobile/src/lib/monster-images.ts',{'./tame-artwork':artwork});
+ assert.deepEqual(Object.keys(MONSTER_ART),Object.keys(geometry.MONSTER_GEOMETRY));
+ for(const[id,art]of Object.entries(MONSTER_ART))for(const pose of ['normal','hit']){
+  const file=art[pose];
+  const{data,info}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});assert.equal(info.width,1024);assert.equal(info.height,1024);
   const W=info.width,H=info.height,seen=new Uint8Array(W*H),queue=new Int32Array(W*H);let largest=0,bounds;
   for(let k=0;k<W*H;k++){
    if(seen[k]||data[k*4+3]<16)continue;
@@ -31,7 +35,7 @@ test('geometry matches the actual largest alpha body, including export dust and 
 });
 test('a narrow artwork viewport still preserves the original square canvas and never clips the visible body',()=>{
  for(const [id,poses] of Object.entries(geometry.MONSTER_GEOMETRY))for(const pose of ['normal','hit']){
-  const [x,y,w,h]=poses[pose],f=geometry.monsterArtFrame(id,pose,30,200),scale=f.width/800;
+  const [x,y,w,h]=poses[pose],f=geometry.monsterArtFrame(id,pose,30,200),scale=f.width/1024;
   assert.equal(f.width,f.height);assert.ok(w*scale<=30+1e-8);assert.ok(h*scale<=200+1e-8);
   assert.ok(f.left+x*scale>=-1e-8);assert.ok(f.top+y*scale>=-1e-8);
   assert.ok(f.left+(x+w)*scale<=30+1e-8);assert.ok(f.top+(y+h)*scale<=200+1e-8);
@@ -58,7 +62,7 @@ test('every monster keeps decoded idle, hit and white-hit layers mounted with ma
    const tree=h.render(()=>m.MonsterArtwork({id,width:212,height:200,surface})),multiplier=geometry.monsterDisplayScale(id,surface);
    assert.equal(tree.props.style.width,212*multiplier);assert.equal(tree.props.style.height,200*multiplier);
    const frame=nodes(tree).find(n=>n.type==='Image').props.style;
-   assert.ok(Math.abs(frame.height/800*geometry.MONSTER_GEOMETRY[id].normal[3]-200*multiplier)<1e-8);
+   assert.ok(Math.abs(frame.height/1024*geometry.MONSTER_GEOMETRY[id].normal[3]-200*multiplier)<1e-8);
   }
   const idle=h.render(()=>m.MonsterArtwork({id,width:212,height:200,flash:{value:0}}));
   const hit=h.render(()=>m.MonsterArtwork({id,width:212,height:200,flash:{value:1}}));

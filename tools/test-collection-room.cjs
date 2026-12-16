@@ -92,12 +92,43 @@ test('Collection keeps the shared circular back button at its full size and clea
  const header=tree.find(n=>n.props?.style?.paddingTop===54);
  assert.ok(header.props.style.paddingTop>=44,'the title clears the full-sized back button');
 });
-test('Collection Toy art preserves the full source canvas instead of applying a silhouette fit',()=>{
+test('Collection Toy thumbnails preserve square canvases and fit portrait headwear and feet',()=>{
+ const calls=[],prepared={uri:'file:///prepared-plushie.webp'};
+ const {PlushieThumbnail}=load('apps/mobile/src/components/burrow/plushie-thumbnail.tsx',{
+  react:{memo:fn=>fn},'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View'},
+  './burrow-image':{Image:'Image'},'@/lib/plushie-room-layout':load('apps/mobile/src/lib/plushie-room-layout.ts'),
+  '@/lib/plushie-appearance':{useOwnerPlushieAppearance:(asset,ownerId,toyId,preview,active)=>{
+   calls.push({ownerId,toyId,preview,active});return {...asset,source:prepared};
+  }},
+ });
  const h=harness(),toy=item('toy','decor','couple_dolls',{slot:'couple_doll'});
  const card=h.card('items',{id:'toy',title:'Toy',found:true,item:toy});
- const node=nodes(card).find(n=>n.type?.name==='CollectionArt'),image=nodes(node.type(node.props)).find(n=>n.type==='Image');
- assert.equal(image.props.contentFit,'contain');assert.equal(image.props.style.width,image.props.style.height);
- assert.equal(image.props.style.position,undefined);
+ const node=nodes(card).find(n=>n.type?.name==='CollectionArt');
+ const thumbnail=nodes(node.type(node.props)).find(n=>n.type==='PlushieThumbnail');
+ assert.ok(thumbnail,'Collection routes toys through the shared thumbnail');
+ const {size}=thumbnail.props;
+ assert.ok(size>0);
+ function render(asset){
+  const frame=PlushieThumbnail({...thumbnail.props,asset});
+  assert.deepEqual({...frame.props.style},{width:size,height:size,overflow:'hidden'});
+  const image=frame.props.children;
+  assert.equal(image.type,'Image');
+  assert.equal(image.props.source,prepared);
+  assert.deepEqual(calls.at(-1),{ownerId:'me',toyId:'toy',preview:true,active:true});
+  const style=image.props.style;
+  assert.ok(Math.abs(style.width/asset.width-style.height/asset.height)<1e-8,'no stretch');
+  return style;
+ }
+ // Absolute placement with equal scaling preserves the whole square, even for narrow art.
+ const square=render({...thumbnail.props.asset,bounds:[175,100,325,480]});
+ assert.equal(square.width,size);assert.equal(square.height,size);
+ assert.equal(square.left,0);assert.equal(square.top,0);
+ for(const {afterArt:asset,title} of require('../catalog/approvals/plushie-portrait-2026-11-08.json').rows){
+  const style=render(asset),scale=style.width/asset.width;
+  assert.ok(scale>0 && style.left>=-0.01 && style.left+style.width<=size+0.01,title);
+  assert.ok(style.top+asset.bounds[1]*scale>=-0.01,title+' head');
+  assert.ok(style.top+asset.bounds[3]*scale<=size+0.01,title+' feet');
+ }
 });
 test('removed retired Collection art remains an empty slot, not a category or mystery icon',()=>{
  const h=harness(data,true),retired={...item('removed','decor','wallpapers'),status:'active'};
