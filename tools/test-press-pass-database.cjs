@@ -63,6 +63,8 @@ test('381 cross-day frozen tickets, aborted starts, daily entry, nudges and DST'
 test('381 all 480 texts rotate without repeats, next cycle keeps unique real votes and fixed seeds',async()=>{
  const {db,rpc,plan,vote}=await fixture();try{
  await db.query('update profiles set plus=true where id=$1',[b]);
+ await db.exec(fs.readFileSync('supabase/migrations/20261213000387_press_pass_seed_ratios.sql','utf8'));
+ await db.exec(fs.readFileSync('supabase/migrations/20261216000396_press_pass_v3.sql','utf8'));
  const baseline=(await db.query('select id,seed_press,seed_pass,content from press_pass_questions order by id')).rows;
  const catalog=require('../apps/mobile/src/lib/press-pass-catalog.json');for(const r of baseline)assert.deepEqual(r.content,catalog.find(q=>q.id===r.id));
  const seen=new Set();
@@ -154,5 +156,50 @@ test('387 changes only the reviewed seed split, preserves real votes and is repe
   assert.deepEqual((await rpc(a,'history')).items[0].votes,{press:q.seed_press+1,pass:q.seed_pass+1,simulated:true});
   await db.exec("update press_pass_questions set content=content-'cost' where id='1-01'");
   await assert.rejects(db.exec(migration),/Expected reviewed/);
+ }finally{await db.close();}
+});
+
+test('396 freezes issued V2 polls and starts independent V3 polls only on rewritten cards',async()=>{
+ const {db,plan,vote,rpc}=await fixture();
+ try{
+  await db.exec(fs.readFileSync('supabase/migrations/20261213000387_press_pass_seed_ratios.sql','utf8'));
+  const migration=fs.readFileSync('supabase/migrations/20261216000396_press_pass_v3.sql','utf8');
+  const targets=new Map([...migration.matchAll(/\('([\d-]+)', (\d+), '/g)].map(([,id,pct])=>[id,Number(pct)]));
+  assert.equal(targets.size,235);
+  const rows=async()=> (await db.query('select * from press_pass_questions order by id')).rows;
+  const before=await rows();
+  const first=await plan(a);
+  await db.query("update press_pass_rounds set question_id='1-01' where id=$1",[first.round.id]);
+  const issued=await plan(a);
+  await vote(a,issued,true);
+  await db.exec(migration);
+  const after=await rows();
+  for(const [i,q] of before.entries()){
+   const total=q.seed_press+q.seed_pass,pct=targets.get(q.id);
+   const {old_seed_press,old_seed_pass,...card}=after[i];
+   if(pct===undefined){
+    assert.deepEqual(card,q);assert.equal(old_seed_press,null);assert.equal(old_seed_pass,null);
+   }else{
+    assert.deepEqual([old_seed_press,old_seed_pass],[q.seed_press,q.seed_pass]);
+    assert.notDeepEqual(card.content,q.content);
+    assert.equal(card.category,q.category);
+    assert.equal(card.seed_press,Math.round(total*pct/100));
+    assert.equal(card.seed_press+card.seed_pass,total);
+   }
+  }
+  assert.deepEqual((await plan(b)).round.question,issued.round.question);
+  await vote(b,issued,false);
+  const old=before.find(q=>q.id==='1-01');
+  const prior=(await rpc(a,'history')).items[0];
+  assert.deepEqual(prior.votes,{press:old.seed_press+1,pass:old.seed_pass+1,simulated:true});
+  // Force the same card to be the only candidate at the next cycle boundary.
+  await db.exec("update profiles set plus=true; update press_pass_pairs set cycle=2,next_category=1; update press_pass_questions set category=2 where category=1 and id<>'1-01'");
+  const next=await plan(a);
+  const fresh=after.find(q=>q.id==='1-01');
+  assert.deepEqual(next.round.question,fresh.content);
+  await vote(a,next,false);await vote(b,next,false);
+  const history=(await rpc(a,'history')).items;
+  assert.deepEqual(history[0].votes,{press:fresh.seed_press,pass:fresh.seed_pass+2,simulated:true});
+  assert.deepEqual(history[1],prior);
  }finally{await db.close();}
 });

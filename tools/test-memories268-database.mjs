@@ -89,5 +89,36 @@ try{
  const answered=await rpc('couple_journal_entry_v3',[E]);check(answered.attention.length===1&&answered.attention[0].kind==='answer','answer reminder supersedes new-page reminder for this page');
  check(answered.page.answers.length===0&&!JSON.stringify(answered).includes('My private answer'),'bootstrap topic metadata never leaks answer bodies');
  for(const role of ['anon','authenticated'])check(!(await q("select has_function_privilege($1,'couple_journal_entry_v3(uuid)','execute') allowed",[role]))[0].allowed,'new topic preparation is service-only');
+ // Exercise the legacy page adoption path, including Moment text on a late answer.
+ const F=uuid(),G=uuid();
+ await q("insert into profiles values($1,'UTC'),($2,'UTC')",[F,G]);
+ await q('insert into pairings values($1,$2),($2,$1)',[F,G]);
+ const oldPage=(await rpc('couple_journal_snapshot_v1',[F,null])).today;
+ await q("update couple_journal_pages set question_id='cj_02' where id=$1",[oldPage.id]);
+ const oldText=(await rpc('couple_journal_snapshot_v1',[G,null])).today.question;
+ await db.exec('create table moment_events(pair_low uuid,pair_high uuid,actor_id uuid,target_id uuid,event_type text,reference_type text,reference_id text,payload jsonb,idempotency_key text,unique(actor_id,idempotency_key))');
+ await db.exec(history.slice(history.indexOf('create or replace function public.couple_journal_moment_v1'),history.indexOf('create or replace function public.burrow_moment_detail_v1')));
+ const saved=await q('select * from couple_journal_answers order by page_id,author_id');
+ await db.exec(migration('20261216000397_memories_180'));
+ assert.deepEqual(await q('select * from couple_journal_answers order by page_id,author_id'),saved);
+ assert.deepEqual((await rpc('couple_journal_snapshot_v2',[C,null])).today,solo.today);
+ const current=async()=>(await rpc('couple_journal_snapshot_v2',[F,null])).today;
+ const adopted=await current();
+ check(adopted.id===oldPage.id&&adopted.question===oldText,'legacy snapshot kept on adoption');
+ const catalog=await q('select * from couple_journal_questions order by position');
+ check(catalog.length===180&&catalog[5].id==='cj_02'&&catalog[5].prompt!==oldText,'180 ordered topics with stable IDs');
+ await save(F,oldPage.id,'Before midnight',null);
+ check((await current()).id===oldPage.id,'incomplete page stays open');
+ await save(G,oldPage.id,'Other half',null);
+ check((await current()).id===oldPage.id,'completed page waits for midnight');
+ assert.deepEqual((await q('select payload from moment_events')).map(r=>r.payload.question),[oldText,oldText]);
+ await q("update couple_journal_pages set local_date=local_date-1,next_available_at=now()-interval '1 second' where id=$1",[oldPage.id]);
+ const advanced=await current();
+ check(advanced.questionId==='cj_117'&&advanced.question===catalog[6].prompt&&advanced.pageNumber===2,'position 6 advances to 7');
+ check((await rpc('couple_journal_snapshot_v2',[G,null])).history.some(p=>p.id===oldPage.id&&p.question===oldText),'partner history keeps wording');
+ await q("update couple_journal_pages set question_id='cj_50',question_snapshot=$2 where id=$1",[entry.page.id,catalog[179].prompt]);
+ await save(E,entry.page.id,'Finish last topic',null);
+ await q("update couple_journal_pages set local_date=local_date-1,next_available_at=now()-interval '1 second' where id=$1",[entry.page.id]);
+ check((await rpc('couple_journal_entry_v3',[D])).page.questionId==='cj_01','position 180 wraps to 1');
  console.log(JSON.stringify({assertions:n,isolated:true,productionWrites:false}));
 }finally{await db.close();}

@@ -470,9 +470,9 @@ test('first entry requires a deliberate choice and the Date List switch reopens 
   for (const instance of [entry, list, edit]) instance.view.unmount();
 });
 
-test('bundled cards match every assigned track, group, position and body from migration 358', () => {
+test('bundled cards match every assigned track, group, position and body from migration 398', () => {
   const decks = require('../apps/mobile/src/lib/date-ideas-decks.json');
-  const sql = require('node:fs').readFileSync('supabase/migrations/20261126000358_date_ideas_tracks.sql', 'utf8');
+  const sql = require('node:fs').readFileSync('supabase/migrations/20261216000398_date_ideas_v6.sql', 'utf8');
   const rows = [...sql.matchAll(/\('(often|ldr)',(\d+),(\d+),'((?:''|[^'])*)'\)/g)];
   assert.equal(rows.length, 600);
   for (const [, mode, group, pos, body] of rows)
@@ -489,7 +489,7 @@ test('cold first entry and all three picks work before any network reply, restar
   assert.equal(picker.props.editing, false);
   assert.ok(h.api.saveDateMode(pair, 'often', 0));
   const local = h.api.preparedDateRound(h.state());
-  assert.equal(local.cards[0].id, 'often-1-1');
+  assert.equal(local.cards[0].id, 'v6-often-1-1');
   for (const [i, vote] of [true, false, true].entries()) assert.ok(h.api.pickDateIdea(pair, local, i, vote));
   assert.equal(h.calls.filter(job => job.action === 'submit').length, 0);
   assert.equal(h.api.dateListPickingStatus(h.state()), 'sending');
@@ -519,8 +519,13 @@ test('a settled round exposes its prepared track at turnover offline, and never 
   await h.api.refreshDateIdeas(pair);
   assert.equal(h.api.preparedDateRound(h.state()), null);
   h.time.advance(60001);
-  assert.equal(h.api.preparedDateRound(h.state()).cards[0].id, 'often-1-1');
-  assert.equal(h.api.preparedDateRound({ ...h.state(), mode: 'ldr' }).cards[0].id, 'ldr-17-1');
+  assert.equal(h.api.preparedDateRound(h.state()).cards[0].id, 'v6-often-1-1');
+  for (const prefix of ['', 'v6-']) {
+    const previous = { ...base, cards: [{ id: prefix + 'often-42-1', body: 'old' }] };
+    const offline = { ...h.state(), nextGroups: undefined, rounds: { [id]: previous } };
+    assert.equal(h.api.preparedDateRound(offline).cards[0].id, 'v6-often-43-1');
+  }
+  assert.equal(h.api.preparedDateRound({ ...h.state(), mode: 'ldr' }).cards[0].id, 'v6-ldr-17-1');
   assert.equal(h.api.preparedDateRound({ ...h.state(), rounds: { [id]: { ...base, settled: false } } }), null);
   h.read(async () => { throw Error('offline'); });
   const local = h.api.preparedDateRound(h.state());
@@ -682,7 +687,7 @@ test('an unacknowledged match yields to the next deck offline and after refresh 
   h.time.advance(60000);
   assert.equal(h.api.dateIdeasAttention(h.state()),false);
   assert.equal(h.api.enterDateIdeas(),false);
-  assert.equal(current().cards[0].id,'often-2-1');
+  assert.equal(current().cards[0].id,'v6-often-2-1');
   const next={...h.round,id:'00000000-0000-4000-8000-000000000888',cards:current().cards};
   h.read(async()=>({...reply,round:next,earlier:[match],serverNow:new Date(now+60000).toISOString()}));
   await h.api.refreshDateIdeas(pair);

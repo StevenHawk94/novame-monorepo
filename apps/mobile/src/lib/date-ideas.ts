@@ -146,7 +146,7 @@ function mergeRound(state: State, incoming: DateRound) {
 
 // A local deck is scoped to the preceding assignment. Only a server UUID may enter the submit queue.
 function nextGroup(round?: DateRound) {
-  const match = /^(often|ldr)-(\d+)-1$/.exec(round?.cards[0]?.id ?? '');
+  const match = /^(?:v6-)?(often|ldr)-(\d+)-1$/.exec(round?.cards[0]?.id ?? '');
   return match ? { [match[1]]: Number(match[2]) % 100 + 1 } : {};
 }
 
@@ -157,9 +157,9 @@ function planDeck(state: State) {
   const group = state.nextGroups?.[mode] ?? nextGroup(current)[mode] ?? 1;
   const bodies = bundledDecks[mode][group - 1];
   if (!bodies) return null;
-  const id = `local:${current?.id ?? 'first'}:${mode}:${group}`;
+  const id = `local:${current?.id ?? 'first'}:v6:${mode}:${group}`;
   if (preparedDeck?.id === id) return preparedDeck;
-  preparedDeck = { id, cards: bodies.map((body, i) => ({ id: `${mode}-${group}-${i + 1}`, body })) };
+  preparedDeck = { id, cards: bodies.map((body, i) => ({ id: `v6-${mode}-${group}-${i + 1}`, body })) };
   return preparedDeck;
 }
 

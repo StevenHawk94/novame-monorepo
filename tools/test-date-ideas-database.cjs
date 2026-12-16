@@ -281,6 +281,39 @@ test('358 scopes settings and both workbook cursors to one pairing and preserves
   } finally { await db.close(); }
 });
 
+test('398 preserves the old assignment, list and cursors, then deduplicates by V6 ID', async()=>{
+  const db=new PGlite();
+  try{
+    await loadFixture(db);
+    for(const migration of ['20261120000340_date_ideas_carry_over.sql','20261126000358_date_ideas_tracks.sql','20261202000369_date_ideas_shared_choice.sql'])await db.exec(read(migration));
+    const rpc=async(user,action,input)=>(await db.query('select burrow_date_ideas_v1($1,$2,$3,$4) value',[user,pair,action,JSON.stringify(input)])).rows[0].value;
+    const today=async owner=>(await rpc(owner,'today',{deckVersion:2})).round;
+    const submit=(owner,round)=>rpc(owner,'submit',{id:round.id,votes:[true,false,false]});
+    const repeatGroup=async round=>{
+      await db.query("update date_ideas_rounds set day=(select min(day)-1 from date_ideas_rounds),settled_at=now()-interval '30 hours' where id=$1",[round.id]);
+      await db.exec('update date_ideas_tracks set next_often=1');
+      return today(a);
+    };
+    await rpc(a,'mode',{id:uid(510),mode:'often',version:0});
+    const old=await today(a);
+    await submit(a,old);
+    const tracks=async()=>(await db.query('select * from date_ideas_tracks')).rows;
+    const before=await tracks();
+    await db.exec(read('20261216000398_date_ideas_v6.sql'));
+    assert.deepEqual(await tracks(),before);
+    assert.deepEqual((await today(b)).cards,old.cards);
+    assert.equal((await submit(b,old)).settled,true);
+    const next=await repeatGroup(old);
+    assert.equal(next.cards[0].id,'v6-often-1-1');
+    assert.notEqual(next.cards[0].body,old.cards[0].body);
+    await submit(a,next);await submit(b,next);
+    const duplicate=await repeatGroup(next);
+    await submit(a,duplicate);await submit(b,duplicate);
+    const list=(await db.query('select idea_id,body from date_ideas_list order by idea_id')).rows;
+    assert.deepEqual(list,[old,next].map(r=>({idea_id:r.cards[0].id,body:r.cards[0].body})));
+  }finally{await db.close();}
+});
+
 test('369 converges two partners, delayed writes and retries without replacing the open deck', async()=>{
   const db=new PGlite();
   try{

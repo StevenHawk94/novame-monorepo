@@ -55,18 +55,21 @@ test('cached page is immediate on the same day and invalid at pair or date chang
 });
 
 
-test('bundled questions match all fifty server seeds, including cycle wrap and negative dates', () => {
-  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261001000151_couple_journal.sql'), 'utf8');
-  const seeds = [...sql.matchAll(/\('cj_(\d{2})',(\d+),'([^']+)'\)/g)];
-  assert.equal(questions.COUPLE_JOURNAL_QUESTIONS.length, 50);
+test('bundled questions match all 180 ordered server seeds, including cycle wrap and negative dates', () => {
+  const sql = fs.readFileSync(path.join(root, 'supabase/migrations/20261216000397_memories_180.sql'), 'utf8');
+  const seeds = [...sql.matchAll(/\('(cj_\d{2,3})',(\d+),'((?:''|[^'])*)'\)/g)];
+  assert.equal(seeds.length, 180);
+  assert.equal(new Set(seeds.map(m => m[1])).size, 180);
+  assert.equal(questions.COUPLE_JOURNAL_QUESTIONS.length, 180);
   for (const [index, match] of seeds.entries()) {
     const date = new Date(Date.UTC(2026, 9, 1 + index)).toISOString().slice(0, 10);
     const question = questions.coupleJournalQuestion(date);
-    assert.equal(question.id, `cj_${match[1]}`);
-    assert.equal(question.question, match[3]);
+    assert.equal(Number(match[2]), index + 1);
+    assert.equal(question.id, match[1]);
+    assert.equal(question.question, match[3].replaceAll("''", "'"));
   }
   assert.equal(questions.coupleJournalQuestion('2026-09-30').id, 'cj_50');
-  assert.equal(questions.coupleJournalQuestion('2026-11-20').id, 'cj_01');
+  assert.equal(questions.coupleJournalQuestion('2027-03-30').id, 'cj_01');
   const boundary = Date.parse('2026-10-01T00:30:00Z');
   assert.equal(questions.coupleJournalDate('America/Los_Angeles', boundary), '2026-09-30');
   assert.equal(questions.coupleJournalDate('Asia/Shanghai', boundary), '2026-10-01');
