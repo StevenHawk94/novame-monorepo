@@ -23,6 +23,7 @@ function harness({ v2 = false, pending = false, hasFriend = true, resumed = fals
     '@/lib/adventure-paywall':{recordAdventurePaywallCompletion:input=>promotions.push(input)},
     '@/lib/rating-navigation':{markNavigationTransitionPending:key=>transitions.push(key)},
     '@/lib/use-adventure-completion-guard':{useAdventureCompletionGuard:(_data,done)=>focused&&!done},
+    '@/lib/prepared-burrow-images':{preparedBurrowImage:()=>undefined,prepareBurrowImage:async()=>undefined},
     './burrow-image': { Image: 'Image' }, './burrow-back-button': { BurrowBackButton: 'Back' },
     './adventure-treasure': { AdventureTreasure: 'Treasure' }, './adventure-encounter-card': { AdventureEncounterCard: 'Encounter' },
     './adventure-friend-card': { AdventureFriendCard: 'LegacyFriend' },
@@ -60,6 +61,18 @@ test('treasure and friends keep their opaque background but normal completion ha
     }
     page('finish-bg');await x.render().find(n=>n.type==='Treasure').props.onClaim();page('friends-bg');x.h.unmount();
   }
+});
+test('resuming a friend encounter retries failed prepared art from the bundled file without reclaiming',()=>{
+ const x=harness({v2:true,resumed:true});
+ const image=()=>x.render().find(n=>n.type==='Image').props;
+ assert.equal(image().skipPrepared,false);
+ image().onError();
+ assert.equal(image().skipPrepared,true);
+ assert.equal(image().source,'friends-bg');
+ image().onError();
+ assert.equal(image().onError,undefined);
+ assert.deepEqual(x.calls,[]);
+ x.h.unmount();
 });
 test('retryable and terminal errors never add an exit control to the reward flow',async()=>{
  const x=harness({fail:true});await x.render().find(n=>n.type==='Treasure').props.onClaim();

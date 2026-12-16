@@ -63,6 +63,31 @@ test('switching room artwork keeps a whole costume and face until decode and ign
  assert.equal(render('D',tinted)[0].props.asset,tinted,'a later swap keeps the latest skin on the outgoing toy');
  h.unmount();
 });
+test('Touch Note native fallback deforms for tap, drag, squeeze and bonk without drifting or overriding reduced motion',()=>{
+ const {h,render}=localized(),fallback=render({heartMode:'touch',onInput(){}});
+ assert.equal(fallback.props.recordingMotion,true);
+ const pad=fallback.props.padding,geometry={baseX:pad+255,baseY:pad+740,headWidth:190,scale:200/512,bounds:[pad+60,pad+20,pad+450,pad+740]};
+ const {NativeDollSurface}=nativeSurface();
+ for(const reduced of [false,true])for(const kind of ['tap','drag','squeeze','punch']){
+  const state=motion.createToyMotion(geometry,reduced);
+  const style=NativeDollSurface({...fallback.props,state:{value:state}}).props.style[1];
+  if(kind==='tap'||kind==='drag'){
+   motion.beginToyTouch(state,1,pad+255,pad+300,false);
+   if(kind==='drag'){
+    motion.moveToyTouch(state,1,pad+290,pad+300);
+    motion.moveToyTouch(state,1,pad+370,pad+300);
+   }
+  }else motion.hitToy(state,kind,false);
+  for(let i=0;i<(kind==='drag'?90:4);i++)motion.advanceToyMotion(state,16);
+  const [x,y,sx,sy]=style.read().transform;
+  assert.equal(Math.max(Math.abs(1-sx.scaleX),Math.abs(1-sy.scaleY))>.035,!reduced,kind);
+  assert.ok(Math.abs(y.translateY-(1-sy.scaleY)*(740*geometry.scale-150))<1e-8);
+  motion.endToyTouch(state,1);
+  for(let i=0;i<240;i++)motion.advanceToyMotion(state,16);
+  assert.ok(Math.abs(style.read().transform[3].scaleY-1)<.001);
+ }
+ h.unmount();
+});
 test('cold ordinary Plushie anchors fallback while photo/canvas is pending; first pull cannot translate the body',()=>{
  const {h,render}=localized(),fallback=render();assert.equal(fallback.props.anchorPulls,true);
  const pad=fallback.props.padding,scale=200/512,state=motion.createToyMotion({baseX:pad+255,baseY:pad+740,headWidth:190,scale,bounds:[pad+60,pad+20,pad+450,pad+740]});

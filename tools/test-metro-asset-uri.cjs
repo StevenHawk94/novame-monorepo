@@ -76,6 +76,28 @@ test('Game Room uses the shared WebP decoder and normalizes its dev asset source
   react.unmount();
 });
 
+test('a failed Meet Friends image retries the bundled WebP without flushing other prepared images',()=>{
+  const h=hooks(),jsx=(type,props)=>({type,props}),cached={width:540,height:1200};
+  const uri='http://device-host:8081/assets/?unstable_path=.%252Fassets%252Fburrow-webp/friend-met.webp?platform=ios';
+  const {Image}=load('apps/mobile/src/components/burrow/burrow-image.tsx',{
+    '@/lib/prepared-burrow-images':{preparedBurrowImage:()=>cached},
+    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+    'expo-image':{Image:'ExpoImage'},
+    'react-native':{Image:{resolveAssetSource:()=>({uri})}},
+    '@/lib/use-r2-asset-revision':{useR2AssetRevision(){}},
+    '@/lib/android-r2-file-cache':{getAndroidR2CachedUri:()=>null},
+    '@/lib/download-queue':{enqueueR2Image(){assert.fail('not an R2 asset');}},
+    '@/lib/metro-asset-uri':{normalizeMetroAssetUri},
+  },{__DEV__:false});
+  let failed=false;
+  const render=()=>h.render(()=>Image({source:11,skipPrepared:failed,onError:()=>{failed=true;}}));
+  assert.equal(render().props.source,cached);
+  render().props.onError({error:'decode failed'});
+  assert.equal(render().props.source.uri,'http://device-host:8081/assets/assets/burrow-webp/friend-met.webp?platform=ios');
+  assert.equal(h.render(()=>Image({source:12})).props.source,cached);
+  h.unmount();
+});
+
 test('production, user photos, and unrelated URLs are untouched', () => {
   for (const uri of ['file:///documents/photo.webp', 'asset:/art.webp', 'https://storage.example.com/photo.webp?token=private', 'http://localhost:8081/assets/art.webp?platform=ios']) {
     assert.equal(normalizeMetroAssetUri(uri), uri);

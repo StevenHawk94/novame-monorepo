@@ -266,9 +266,22 @@ function BreathingArt({ children, door }: { children: ReactNode; door?: number }
 }
 // The scarf and candle sprites have 680px of artwork on a 1024px canvas.
 // The other four have 900px. Each pair shares the same 62px bottom inset.
-export function LobbyMonster({ name, size, index }: { name: string; size: number; index: number }) {
+function calmSide(name: string, height: number) {
   const visible = name === 'Reed' || name === 'Root' ? 680 : 900;
-  const side = (size * 0.59 * 1024) / visible;
+  return (height * 1024) / visible;
+}
+export function PromptMonster({ name }: { name: string }) {
+  const side = calmSide(name, 96);
+  return (
+    <View pointerEvents="none" style={{ width: 112, height: 112, alignItems: 'center' }}>
+      <View style={{ position: 'absolute', bottom: 8 - (side * 62) / 1024 }}>
+        <Creature name={name} size={side} />
+      </View>
+    </View>
+  );
+}
+export function LobbyMonster({ name, size, index }: { name: string; size: number; index: number }) {
+  const side = calmSide(name, size * 0.59);
   const shadow = size * 0.306;
   return (
     <>

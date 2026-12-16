@@ -313,7 +313,9 @@ test('record header centers Tap to start and mirrors the clock against Back acro
   time.props.onPress();assert.ok(nodes(render()).some(n=>n.props.children==='Sending time'));
   nodes(render()).find(n=>n.props.accessibilityLabel==='Close sending time').props.onPress();
  }
- nodes(render()).find(n=>n.type==='Toy').props.onInput([[0,0,0,0]]);
+ const input=nodes(render()).find(n=>n.type==='Toy').props.onInput;
+ input([[0,0,0,0]]);
+ assert.equal(nodes(render()).find(n=>n.type==='Toy').props.onInput,input);
  time.advance(200);
  const tap=label=>nodes(render()).find(n=>n.props.accessibilityLabel===label).props.onPress();
  tap('Pause');render();

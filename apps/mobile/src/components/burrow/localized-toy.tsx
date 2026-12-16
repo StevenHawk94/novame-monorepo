@@ -246,7 +246,7 @@ export function LocalizedToy({asset,liveCostume,editingCostume=false,photo,room=
     <View pointerEvents="none" style={[StyleSheet.absoluteFillObject,{opacity:warpUnavailable||!renderTexture||!canvasVisible?1:0}]}>
       {/* Cold ordinary play uses the same fixed anchor as the local shader.
           A whole-body pull here would snap back when the canvas is painted. */}
-      <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} room={room} costumeLayer={liveCostume&&<CostumeLayer costume={liveCostume} width={artWidth} height={asset.height*scale}/>} padding={padding} anchorPulls={anchorPulls}/>
+      <NativeDollSurface asset={asset} photo={photo} artStyle={artStyle} state={state} room={room} costumeLayer={liveCostume&&<CostumeLayer costume={liveCostume} width={artWidth} height={asset.height*scale}/>} padding={padding} anchorPulls={anchorPulls} recordingMotion={!readOnly&&mode==='touch'&&!!onInput}/>
     </View>
     {!warpUnavailable&&renderTexture&&<ToyCanvas state={state} texture={renderTexture}
       left={canvasLeft} top={canvasTop} width={canvasWidth} height={canvasHeight} scale={scale} onPainted={onPainted} painted={canvasVisible} previewing={previewing}/>}

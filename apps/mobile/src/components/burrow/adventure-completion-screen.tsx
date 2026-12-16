@@ -4,6 +4,7 @@ import { Pressable } from '@/components/ui/feedback-pressable';
 import { useIsFocused, useRoute } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Image } from './burrow-image';
+import { prepareBurrowImage, preparedBurrowImage } from '@/lib/prepared-burrow-images';
 import { AdventureTreasure } from './adventure-treasure';
 import { AdventureEncounterCard } from './adventure-encounter-card';
 import { AdventureFriendCard } from './adventure-friend-card';
@@ -33,6 +34,17 @@ export function AdventureCompletionScreen({ data }: { data: MajorUpdateBootstrap
   const finishedOnEntry = useRef(!!pending?.finish && !pending.failed);
   const [exitRequested,setExitRequested]=useState(finishedOnEntry.current);
   const [encounter, setEncounter] = useState(!!pending?.treasure || v2 && !meta?.treasureReserved || !!meta?.treasureClaimed || !!meta?.dialogueCompleted || adventure.status === 'interaction_required' || result.claim_status === 'interaction_required');
+  // A resumed encounter can skip the Home warmer. Hold the decoded image
+  // through the stage change even if the shared cache is trimmed.
+  const friendArt=BURROW_BACKGROUNDS.adventureFriends;
+  const [backdrop,setBackdrop]=useState(()=>preparedBurrowImage(friendArt));
+  const [retry,setRetry]=useState(0);
+  useEffect(()=>{
+    if((!hasFriend&&!encounter)||backdrop||retry)return;
+    let live=true;
+    void prepareBurrowImage(friendArt,1200).then(image=>{if(live)setBackdrop(image);}).catch(()=>{});
+    return ()=>{live=false;};
+  },[hasFriend,encounter,friendArt,backdrop,retry]);
   // Freeze before the chest claim (legacy claims can add a discovery), not on each dialogue tap.
   const [meeting] = useState(() => adventureFriendPresentation(data));
   const [legacyInvited, setLegacyInvited] = useState(!meeting.isNewFriend), [finished, setFinished] = useState<string | null>(null);
@@ -98,7 +110,10 @@ export function AdventureCompletionScreen({ data }: { data: MajorUpdateBootstrap
   return <View style={s.root}>
     <AdventureStageTransition stageKey={encounter ? 'friend' : 'treasure'}>
     <View style={[s.root, encounter && s.friendRoot]}>
-    <Image source={encounter ? BURROW_BACKGROUNDS.adventureFriends : BURROW_BACKGROUNDS.adventureFinish}
+    <Image key={encounter?'friend-'+retry:'treasure'}
+      source={encounter ? (retry ? friendArt : backdrop??friendArt) : BURROW_BACKGROUNDS.adventureFinish}
+      skipPrepared={encounter&&retry>0}
+      onError={encounter&&retry<2?()=>setRetry(retry+1):undefined}
       contentFit="cover" contentPosition={encounter ? 'top' : 'center'} style={StyleSheet.absoluteFillObject} pointerEvents="none"/>
     <View style={[s.page, !(encounter && v2) && { paddingTop: insets.top + (encounter ? 42 : 12), paddingBottom: encounter ? insets.bottom + 16 : Math.max(16, insets.bottom) }]}>
       {!encounter ? <AdventureTreasure title={title} item={item} coins={coins} hasFriend={hasFriend} busy={busy} onClaim={claimTreasure} onOpen={()=>sounds.play('sparkle')}/>

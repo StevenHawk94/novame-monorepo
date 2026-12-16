@@ -382,6 +382,8 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
       .find((x) => x.props?.label === label)
       .props.onPress();
   let h, state;
+  let plus = false, day = 'today';
+  const routes = [];
   const actions = [];
   const timer = clock();
   const mod = load(
@@ -398,7 +400,7 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
       },
       'react-native-safe-area-context': { useSafeAreaInsets: () => ({ top: 44, bottom: 34 }) },
       '@react-navigation/native': { useIsFocused: () => false },
-      'expo-router': {},
+      'expo-router': { router: { canGoBack: () => true, back: () => routes.push('back'), push: path => routes.push(path) } },
       '@expo/vector-icons': {},
       'expo-crypto': { randomUUID: () => 'session' },
       'expo-font': { isLoaded: () => true },
@@ -407,10 +409,10 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
       '@/lib/partner-pairing': { requirePartner: () => false },
       '@/lib/use-page-back-gesture': { usePageBackGesture() {} },
       '@/lib/burrow-store': {
-        useBurrowSelector: (f) => f({ data: { partner: { display_name: 'Sam' } } }),
-        getBurrowSnapshot: () => ({}),
+        useBurrowSelector: (f) => f({ data: { partner: { display_name: 'Sam' }, hasPlus: plus, serverNow: '2026-12-16T00:00:00Z' }, receivedAt: 0 }),
+        burrowClock: () => 0,
       },
-      '@/lib/burrow-local-day': {},
+      '@/lib/burrow-local-day': { burrowEconomicDay: () => day },
       '@/lib/use-monster-attack-sound': { useMonsterAttackSound: () => () => {} },
       '@/lib/haptics': { haptics: { light() {}, heavy() {}, success() {} } },
       '@/lib/press-pass-font': {},
@@ -425,7 +427,7 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
       '@/lib/tame-theme': palette,
       '@/lib/tame-topics.json': topics,
       '@/lib/tame-copy.json': copy,
-      './tame-art': { Field: 'Field', Creature: 'Creature', LobbyMonster: 'LobbyMonster' },
+      './tame-art': { Field: 'Field', Creature: 'Creature', LobbyMonster: 'LobbyMonster', PromptMonster: 'PromptMonster' },
       './tame-chat': {
         styles: {},
         Action: 'Action',
@@ -440,6 +442,7 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
   const topic = topics[0];
   state = {
     day: 'today',
+    used: 0,
     history: [],
     jobs: [],
     hits: 0,
@@ -537,6 +540,43 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
   );
   assert.equal(header[2].props.accessibilityHint, undefined);
   assert.equal(walk(choose()).filter((el) => el.type === 'LobbyMonster').length, 6);
+  for (const [i, topic] of topics.entries()) {
+    walk(choose()).filter((el) => el.type === 'Pressable')[i].props.onPress();
+    const prompt = find(choose(), 'Choose');
+    const sheet = prompt.type(prompt.props);
+    assert.equal(sheet.props.art.type, 'PromptMonster');
+    assert.equal(sheet.props.art.props.name, topic.key);
+    sheet.props.close();
+  }
+  state.used = 1;
+  past.unread = 1;
+  state.active = { ...past, phase: 'chat', initiator: true, ended: null };
+  assert.equal(find(page(), 'Team').props.s, state.active);
+  state.jobs = [{ op: 'resolve', id: past.id, key: 'offline' }];
+  assert.ok(walk(choose()).includes("You've tamed your monster today!"));
+  state.jobs = [];
+  state.active = null;
+  const free = choose();
+  assert.ok(walk(free).includes("You've tamed your monster today!"));
+  assert.ok(walk(free).includes('Join Plus to tame more monsters.'));
+  assert.ok(!find(free, 'LobbyMonster'));
+  action(free, 'Join Plus');
+  past.unread = 0;
+  plus = true;
+  state.used = 2;
+  assert.equal(walk(choose()).filter((el) => el.type === 'LobbyMonster').length, 6);
+  state.used = 3;
+  const capped = choose();
+  assert.ok(walk(capped).includes("You've tamed three monsters today!"));
+  assert.ok(walk(capped).includes('Take a little break and come back tomorrow.'));
+  assert.ok(!find(capped, 'LobbyMonster'));
+  action(capped, 'Back to Burrow');
+  assert.deepEqual(routes, ['/(main)/(modals)/subscription-paywall', 'back']);
+  day = 'tomorrow';
+  assert.equal(walk(choose()).filter((el) => el.type === 'LobbyMonster').length, 6);
+  day = 'today';
+  assert.deepEqual(walk(page()).filter((el) => el.props?.accessibilityLabel).map(el => el.props.accessibilityLabel),
+    ['Back', 'How to play', 'History']);
   header[1].props.onPress();
   const help = find(choose(), 'Sheet');
   assert.equal(help.props.title, 'How to play');
@@ -570,7 +610,7 @@ test('one breathing clock per scene, staggered doors, no animation while hidden 
       };
     },
   };
-  const { Creature, BreathCycle } = load('apps/mobile/src/components/burrow/tame-art.tsx', {
+  const { Creature, BreathCycle, PromptMonster } = load('apps/mobile/src/components/burrow/tame-art.tsx', {
     react: { ...h.react, useContext: () => clock },
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': { StyleSheet: {}, AppState: app },
@@ -591,6 +631,17 @@ test('one breathing clock per scene, staggered doors, no animation while hidden 
       cancelAnimation() {},
     },
   });
+  for (const { key } of topics) {
+    const frame = PromptMonster({ name: key }).props;
+    const layer = frame.children.props;
+    const { name, size } = layer.children.props;
+    const height = ['Root', 'Reed'].includes(key) ? 680 : key === 'Teacup' ? 899 : 900;
+    assert.equal(name, key);
+    assert.equal(frame.style.backgroundColor, undefined);
+    assert.equal(frame.style.alignItems, 'center');
+    assert.ok(Math.abs(size * height / 1024 - 96) < 0.2);
+    assert.ok(Math.abs(layer.style.bottom + size * 62 / 1024 - 8) < 0.2);
+  }
   const render = (inRoom, weak = false) => h.render(() => BreathCycle({ inRoom, weak })).props.value;
   clock = render(false);
   assert.deepEqual(clock.value, [3800, -1]);

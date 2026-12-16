@@ -10,7 +10,7 @@ import { Pressable, Alert } from '@/components/ui/feedback-pressable';
 import { useAppViewport } from '@/lib/app-viewport';
 import { requirePartner } from '@/lib/partner-pairing';
 import { usePageBackGesture } from '@/lib/use-page-back-gesture';
-import { getBurrowSnapshot, useBurrowSelector, burrowClock } from '@/lib/burrow-store';
+import { useBurrowSelector, burrowClock } from '@/lib/burrow-store';
 import { burrowEconomicDay } from '@/lib/burrow-local-day';
 import { useMonsterAttackSound } from '@/lib/use-monster-attack-sound';
 import { haptics } from '@/lib/haptics';
@@ -41,6 +41,7 @@ import {
   BreathCycle,
   Creature,
   LobbyMonster,
+  PromptMonster,
   EnergyFill,
   Field,
   Lights,
@@ -78,13 +79,7 @@ function Choose({
     <Sheet
       title={topic.name}
       close={onClose}
-      art={
-        <View
-          style={[st.center, { height: 112, width: 112, borderRadius: 56, backgroundColor: topic.color }]}
-        >
-          <Creature name={topic.key} size={98} />
-        </View>
-      }
+      art={<PromptMonster name={topic.key} />}
     >
       <ScrollView contentContainerStyle={{ gap: 16, padding: 6 }}>
         <Text style={st.body}>{topic.question}</Text>
@@ -102,6 +97,7 @@ function Choose({
 }
 function Lobby({
   s,
+  exhausted,
   available,
   help,
   setHelp,
@@ -109,6 +105,7 @@ function Lobby({
   closeHistory,
 }: {
   s: TameState | null;
+  exhausted: 'free' | 'plus' | null;
   available: number;
   help: boolean;
   setHelp: (v: boolean) => void;
@@ -119,98 +116,101 @@ function Lobby({
   const [prompt, setPrompt] = useState<Topic | null>(null);
   const [review, setReview] = useState<TameSession | null>(null);
   const { size, columnGap, rowGap, headingGap, titleSize } = tameLayout(width, available);
+  useEffect(() => {
+    if (exhausted) setPrompt(null);
+  }, [exhausted]);
   function choose(topic: Topic) {
     if (requirePartner()) return;
     if (!s) {
       syncTame();
       return;
     }
-    const { data, receivedAt } = getBurrowSnapshot();
-    if (
-      data &&
-      s.day ===
-        burrowEconomicDay(data, Date.parse(data.serverNow) + Math.max(0, burrowClock() - receivedAt)) &&
-      s.used >= (data.hasPlus ? 2 : 1)
-    ) {
-      syncTame();
-      Alert.alert(
-        'All set for today',
-        'You can still comfort your partner. Start another check-in tomorrow.',
-        data.hasPlus
-          ? [{ text: 'OK' }]
-          : [
-              { text: 'Close' },
-              { text: 'Join PLUS', onPress: () => router.push('/(main)/(modals)/subscription-paywall') },
-            ],
-      );
-      return;
-    }
     setPrompt(topic);
   }
   return (
     <>
-      <ScrollView contentContainerStyle={[st.center, { flexGrow: 1, paddingVertical: 8, gap: headingGap }]}>
-        <View style={st.center}>
-          <View style={st.center}>
-            <Lights width={Math.min(466, width - 32)} />
-            <Text
-              accessibilityRole="header"
-              adjustsFontSizeToFit
-              numberOfLines={1}
-              style={[
-                st.light,
-                { fontSize: titleSize, maxWidth: Math.min(406, width - 92) },
-              ]}
-            >
-              What’s bothering you?
-            </Text>
+      {exhausted ? (
+        <ScrollView contentContainerStyle={[st.center, { flexGrow: 1, paddingHorizontal: 12, paddingVertical: 24 }]}>
+          <Text accessibilityRole="header" style={[st.light, { fontSize: width < 360 ? 26 : 30, lineHeight: 37 }]}>
+            {exhausted === 'plus' ? "You've tamed three monsters today!" : "You've tamed your monster today!"}
+          </Text>
+          <Text style={[st.body, { color: cream, marginTop: 12, marginBottom: 28 }]}>
+            {exhausted === 'plus'
+              ? 'Take a little break and come back tomorrow.'
+              : 'Join Plus to tame more monsters.'}
+          </Text>
+          <View style={{ width: '100%', maxWidth: 320 }}>
+            {exhausted === 'plus' ? (
+              <Action label="Back to Burrow" onPress={back} />
+            ) : (
+              <Action label="Join Plus" onPress={() => router.push('/(main)/(modals)/subscription-paywall')} />
+            )}
           </View>
-          <Text style={[st.body, { color: cream, marginTop: 6 }]}>Pick a monster for your partner to tame.</Text>
-        </View>
-        <View
-          style={{ width: 2 * size + columnGap, flexDirection: 'row', flexWrap: 'wrap', columnGap, rowGap }}
-        >
-          {topics.map((t, i) => (
-            <Pressable
-              key={t.code}
-              onPress={() => choose(t)}
-              accessibilityRole="button"
-              style={({ pressed }) => ({
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: size,
-                height: size,
-                borderRadius: 29,
-                backgroundColor: '#fffaf1e8',
-                borderWidth: 1.5,
-                borderColor: '#ffffff99',
-                boxShadow: pressed ? '0 1px #873f501e' : '0 4px 0 #873f501e, 0 8px 16px #903f4710',
-                transform: [{ translateY: pressed ? 3 : 0 }],
-              })}
-            >
-              <LobbyMonster name={t.key} size={size} index={i} />
+        </ScrollView>
+      ) : (
+        <ScrollView contentContainerStyle={[st.center, { flexGrow: 1, paddingVertical: 8, gap: headingGap }]}>
+          <View style={st.center}>
+            <View style={st.center}>
+              <Lights width={Math.min(466, width - 32)} />
               <Text
+                accessibilityRole="header"
                 adjustsFontSizeToFit
                 numberOfLines={1}
                 style={[
-                  st.label,
-                  {
-                    fontSize: Math.min(20, size * 0.101),
-                    letterSpacing: -0.35,
-                    maxWidth: '96%',
-                    color: '#513344',
-                    position: 'absolute',
-                    bottom: '10%',
-                  },
+                  st.light,
+                  { fontSize: titleSize, maxWidth: Math.min(406, width - 92) },
                 ]}
               >
-                {t.name}
+                What’s bothering you?
               </Text>
-            </Pressable>
-          ))}
-        </View>
-      </ScrollView>
-      {prompt && <Choose history={s?.history ?? []} topic={prompt} onClose={() => setPrompt(null)} />}
+            </View>
+            <Text style={[st.body, { color: cream, marginTop: 6 }]}>Pick a monster for your partner to tame.</Text>
+          </View>
+          <View
+            style={{ width: 2 * size + columnGap, flexDirection: 'row', flexWrap: 'wrap', columnGap, rowGap }}
+          >
+            {topics.map((t, i) => (
+              <Pressable
+                key={t.code}
+                onPress={() => choose(t)}
+                accessibilityRole="button"
+                style={({ pressed }) => ({
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: size,
+                  height: size,
+                  borderRadius: 29,
+                  backgroundColor: '#fffaf1e8',
+                  borderWidth: 1.5,
+                  borderColor: '#ffffff99',
+                  boxShadow: pressed ? '0 1px #873f501e' : '0 4px 0 #873f501e, 0 8px 16px #903f4710',
+                  transform: [{ translateY: pressed ? 3 : 0 }],
+                })}
+              >
+                <LobbyMonster name={t.key} size={size} index={i} />
+                <Text
+                  adjustsFontSizeToFit
+                  numberOfLines={1}
+                  style={[
+                    st.label,
+                    {
+                      fontSize: Math.min(20, size * 0.101),
+                      letterSpacing: -0.35,
+                      maxWidth: '96%',
+                      color: '#513344',
+                      position: 'absolute',
+                      bottom: '10%',
+                    },
+                  ]}
+                >
+                  {t.name}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+        </ScrollView>
+      )}
+      {!exhausted && prompt && <Choose history={s?.history ?? []} topic={prompt} onClose={() => setPrompt(null)} />}
       {help && (
         <Sheet title="How to play" close={() => setHelp(false)}>
           <ScrollView contentContainerStyle={{ gap: 20 }}>
@@ -718,14 +718,24 @@ function Room({ requested }: { requested?: string }) {
     focused = useIsFocused(),
     safe = useSafeAreaInsets(),
     { height } = useAppViewport();
-  const current = state?.jobs.reduce(project, state.active);
+  const projected = state?.jobs.reduce(project, state.active);
   const [last, setLast] = useState(requested);
   const [ready, setReady] = useState(() => isLoaded(PRESS_PASS_FONT) && isLoaded(tameBodyFont));
   const [rules, showRules] = useState(false);
   const [history, showHistory] = useState(false);
   const available = height - safe.top - safe.bottom - 56;
   const pending = state?.history.find((r) => r.unread);
-  const previous = last ?? pending?.id;
+  const exhausted = useBurrowSelector<'free' | 'plus' | null>(({ data, receivedAt }) => {
+    if (!data || !state?.day || state.used < (data.hasPlus ? 3 : 1)) return null;
+    const now = Date.parse(data.serverNow) + Math.max(0, burrowClock() - receivedAt);
+    if (state.day !== burrowEconomicDay(data, now)) return null;
+    return data.hasPlus ? 'plus' : 'free';
+  });
+  // Reopening while resolve is still queued must not replay the completion screen.
+  const current = exhausted && projected?.phase === 'done' && last !== projected.id ? null : projected;
+  // Keep an explicit notification or the ending just reached in this room.
+  // A normal exhausted entry leaves older unread endings available in History.
+  const previous = last ?? (exhausted ? undefined : pending?.id);
   const review =
     !current && previous && state?.history.some((r) => r.id === previous) ? transcript(previous) : null;
   const s = current ?? review;
@@ -773,6 +783,10 @@ function Room({ requested }: { requested?: string }) {
   }, [focused, ready, blocked, s?.id, s?.rev, s?.unread]);
   useEffect(() => {
     if (!focused || !state?.error || blocked) return;
+    if (state.error === 'daily_limit' && exhausted) {
+      dismissTameError();
+      return;
+    }
     Alert.alert(
       'Tame Together',
       state.error === 'daily_limit'
@@ -780,7 +794,7 @@ function Room({ requested }: { requested?: string }) {
         : 'This check-in has changed. Please try again.',
     );
     dismissTameError();
-  }, [focused, state?.error, blocked]);
+  }, [focused, state?.error, blocked, exhausted]);
   return (
     <View
       style={{
@@ -882,6 +896,7 @@ function Room({ requested }: { requested?: string }) {
             <BreathCycle inRoom={false}>
               <Lobby
                 s={state}
+                exhausted={exhausted}
                 available={available}
                 help={rules}
                 setHelp={showRules}

@@ -92,6 +92,11 @@ function Stage({scope,mood}:{scope:string;mood:number}){
   }
   tactile.prepare();setPanel(false);clock.resume(performance.now());setRunning(true);
  }
+ // Timer and flying hearts re-render frequently. Keep the UI-thread gesture
+ // and frame callback registered while forwarding to the latest recording.
+ const handleInput=useRef(input);
+ handleInput.current=input;
+ const recordInput=useMemo(()=>(events:TouchEvent[],at?:number)=>handleInput.current(events,at),[]);
  function input(events:TouchEvent[],requestedAt?:number){
   if(locked.current||!focused||scope!==noteScope()||AppState.currentState!=='active')return;
   if(!clock.running()&&events.some(e=>[0,4,5].includes(e[1])))begin();
@@ -150,7 +155,7 @@ function Stage({scope,mood}:{scope:string;mood:number}){
 
    <View style={{position:'absolute',top:h*.4,width:w,height:h*.6,alignItems:'center'}} pointerEvents={complete?'none':'box-none'}>
     {toy&&<PlushieTouchToy asset={toy} photo={photo} scope={scope} size={size} recording={canRecord} heartMode="touch" suppressTouchParticles quality={quality}
-     inputStart={start} inputOffset={offset} inputDuration={budget} onInput={input} customTouchHaptics={tactile.custom}
+     inputStart={start} inputOffset={offset} inputDuration={budget} onInput={recordInput} customTouchHaptics={tactile.custom}
      containerStyle={{width:w,height:h*.6,alignItems:'center'}} actionsStyle={{position:'absolute',top:h*.6-bottom-78,width:w*.88}}/>}
    </View>
    <Pressable accessibilityRole="button" accessibilityLabel="Send Touch Note" disabled={!paused||!beats.current.length}

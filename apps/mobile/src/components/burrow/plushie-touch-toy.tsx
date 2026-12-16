@@ -40,7 +40,7 @@ function NativeTouchToy(p:TouchToyProps&{artStyle:{left:number;top:number;width:
   interactionScope:p.scope,readOnly:!p.recording,heartMode:p.heartMode,heartResume:p.heartResume});
  return <View pointerEvents={p.suppressTouchParticles?'box-none':'auto'} style={p.containerStyle}><GestureDetector gesture={c.gesture}><View collapsable={false} style={{width:p.size,height:p.size,alignSelf:'center'}}>
   {p.quality==='light'?<DollPhotoPreview asset={p.asset} photo={p.photo} artStyle={p.artStyle} style={{width:p.size,height:p.size}}/>
-   :<NativeDollSurface asset={p.asset} photo={p.photo} artStyle={p.artStyle} state={c.state} anchorPulls/>}
+   :<NativeDollSurface asset={p.asset} photo={p.photo} artStyle={p.artStyle} state={c.state} anchorPulls recordingMotion={p.recording&&p.heartMode==='touch'}/>}
   {p.heartMode&&!p.suppressTouchParticles&&<PlushieHeartEffects motion={c.hearts} clock={c.heartClock} size={p.size} reduced={c.reduced} full viewport={p.heartViewport}
     box={{left:p.artStyle.left+p.asset.bounds[0]*scale,top:p.artStyle.top+p.asset.bounds[1]*scale,width:(p.asset.bounds[2]-p.asset.bounds[0])*scale,height:(p.asset.bounds[3]-p.asset.bounds[1])*scale}}/>}
  </View></GestureDetector>

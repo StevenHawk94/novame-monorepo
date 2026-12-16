@@ -20,7 +20,7 @@ export function resolveBurrowImageSource(source: ImageProps['source']): ImagePro
 /** Decode supplied transparent artwork consistently with libwebp on iOS,
  * avoiding platform-codec differences. Keep the originals as WebP, not PNG
  * duplicates. Shared by Home, previews, item cards and other Burrow pages. */
-export function Image({thumbnailSize,...props}: ImageProps&{thumbnailSize?:number}) {
+export function Image({thumbnailSize,skipPrepared=false,...props}: ImageProps&{thumbnailSize?:number;skipPrepared?:boolean}) {
   const raw = props.source;
   const url = raw && typeof raw === 'object' && !Array.isArray(raw) && 'uri' in raw && typeof raw.uri === 'string'
     && (raw.uri.startsWith('https://media.novameapp.com/burrow/adventure-gifts/') || raw.uri.startsWith('https://media.novameapp.com/burrow/limited-shop/')) ? raw.uri : null;
@@ -34,7 +34,7 @@ export function Image({thumbnailSize,...props}: ImageProps&{thumbnailSize?:numbe
     }
     return getAndroidR2CachedUri(url);
   }, [url, revision]);
-  return <ExpoImage cachePolicy="memory-disk" transition={0} enforceEarlyResizing={!!thumbnailSize} {...props} source={preparedBurrowImage(props.source,thumbnailSize) ?? (cached ? { uri: cached } : resolveBurrowImageSource(props.source))} useAppleWebpCodec={false}
+  return <ExpoImage cachePolicy="memory-disk" transition={0} enforceEarlyResizing={!!thumbnailSize} {...props} source={(skipPrepared?undefined:preparedBurrowImage(props.source,thumbnailSize)) ?? (cached ? { uri: cached } : resolveBurrowImageSource(props.source))} useAppleWebpCodec={false}
     onError={event => {
       if (__DEV__ && typeof props.source === 'number') console.warn('[Burrow bundled art]', event.error);
       props.onError?.(event);

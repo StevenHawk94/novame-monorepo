@@ -68,6 +68,7 @@ before(async () => {
  create function notification_event_since_v1(uuid,text) returns timestamptz language sql as $$select '-infinity'::timestamptz$$;`);
   await db.exec(sql('20261215000393_tame_together'));
   await db.exec(sql('20261215000394_tame_reply_ideas'));
+  await db.exec(sql('20261216000399_pouty_monsters_start_limit'));
   await query('insert into profiles(id)values($1),($2),($3)', [A, B, C]);
   await query('insert into pairings(user_id,partner_user_id)values($1,$2),($2,$1)', [A, B]);
 });
@@ -210,6 +211,25 @@ test('legacy shares cap, wrong pair rejected, unpair removes messages', async ()
   await query('insert into burrow_pair_versions values($1,gen_random_uuid())', [B]);
   await query('update burrow_pair_versions set version=gen_random_uuid()');
   assert.equal((await query('select * from tame_messages')).length, 0);
+});
+test('PLUS allows three starts, two rewards and replies after exhaustion', async () => {
+  await query("update profiles set subscription_tier='plus'");
+  assert.equal((await call(A, 'sync', {})).limit, 3);
+  for (let i = 0; i < 3; i++) {
+    const x = start();
+    assert.ok((await call(A, 'start', x)).accepted);
+    assert.ok((await call(B, 'comfort', hit(x.id))).accepted);
+    assert.equal((await call(A, 'resolve', hit(x.id))).granted, i < 2);
+  }
+  assert.equal((await call(A, 'sync', {})).used, 3);
+  assert.equal((await call(A, 'start', start())).error, 'daily_limit');
+  assert.equal((await call(B, 'sync', {})).used, 0);
+  const x = start();
+  assert.ok((await call(B, 'start', x)).accepted);
+  assert.ok((await call(A, 'comfort', hit(x.id))).accepted);
+  assert.equal((await call(B, 'resolve', hit(x.id))).granted, false);
+  for (const actor of [A, B])
+    assert.equal((await query('select actor from tame_rewards where actor=$1', [actor])).length, 2);
 });
 test('PLUS restores only latest ten after durable delivery', async () => {
   await query("update profiles set subscription_tier='plus'");

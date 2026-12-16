@@ -18,14 +18,28 @@ type DollPhoto=MajorUpdateBootstrap['roomPhotos'][number]|undefined;
 export type DollAction={kind:'squeeze'|'punch';token:number};
 
 /** Same controller on binaries without Skia; only local warping is degraded. */
-export function NativeDollSurface({asset,photo,artStyle,state,padding=0,room=false,showEmptyPhotoDecoration=false,anchorPulls=false,costumeLayer}:{
+export function NativeDollSurface({asset,photo,artStyle,state,padding=0,room=false,showEmptyPhotoDecoration=false,anchorPulls=false,recordingMotion=false,costumeLayer}:{
   asset:BurrowArtAsset;photo?:DollPhoto;artStyle:StyleProp<ViewStyle>;state:SharedValue<ToyMotion>;
-  costumeLayer?:import('react').ReactNode;padding?:number;room?:boolean;showEmptyPhotoDecoration?:boolean;anchorPulls?:boolean;
+  costumeLayer?:import('react').ReactNode;padding?:number;room?:boolean;showEmptyPhotoDecoration?:boolean;anchorPulls?:boolean;recordingMotion?:boolean;
 }) {
   const flat=StyleSheet.flatten(artStyle),width=typeof flat?.width==='number'?flat.width:300;
   const height=typeof flat?.height==='number'?flat.height:width*asset.height/asset.width,scale=width/asset.width;
   const motion=useAnimatedStyle(()=>{
     const value=state.value,axes=toyAxes(value);
+    // The native fallback has no mesh. Map the same tap and pull springs
+    // to a squash/stretch around the feet, without moving the hit area.
+    if(recordingMotion&&!value.reduced){
+      const head=Math.max(1,value.geometry.headWidth);
+      let horizontal=0,vertical=0,tap=0;
+      for(const p of value.pulls){
+        horizontal+=Math.abs(p.dx.x)/head;
+        vertical-=p.dy.x/head;
+      }
+      for(const r of value.rubs)tap+=r.spring.x;
+      const stretch=Math.max(-.12,Math.min(.12,.4*vertical-.25*horizontal-.13*tap));
+      axes.x=Math.max(.7,Math.min(1.18,axes.x-.65*stretch));
+      axes.y=Math.max(.7,Math.min(1.18,axes.y+stretch));
+    }
     const dx=anchorPulls?0:value.pulls.reduce((sum,p)=>sum+p.dx.x,0)*scale*.25;
     const dy=anchorPulls?0:value.pulls.reduce((sum,p)=>sum+p.dy.x,0)*scale*.25;
     return {transform:[{translateX:dx+(1-axes.x)*((value.geometry.baseX-padding)*scale-width/2)},
