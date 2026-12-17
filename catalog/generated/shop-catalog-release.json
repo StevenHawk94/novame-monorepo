@@ -1,7 +1,7 @@
 {
   "schema": 1,
-  "release": "018d39561eab8b1eaf728deada85ca48b1121ff580c9e78aacde0d57f9d177e4",
-  "appVersion": "1.0.37",
+  "release": "05c2400abae68f53ad4db5ae33ea1bef4bc6cffe5b84ca9edf3cdcc10c06bb4a",
+  "appVersion": "1.0.38",
   "legacyRelease": "d7a0c135ed640eb565b0aad9433e75e76b5f7cb4463c68b06c5ca2d26add4fff",
   "categories": [
     "outfits",
@@ -14597,7 +14597,7 @@
       "window_frame_f735a2c7-e800-4fc9-a2d4-06d8e91cb459",
       "window_frame_fc59fe98-0f97-499c-a86e-29bc5fc9be3f"
     ],
-    "018d39561eab8b1eaf728deada85ca48b1121ff580c9e78aacde0d57f9d177e4": [
+    "05c2400abae68f53ad4db5ae33ea1bef4bc6cffe5b84ca9edf3cdcc10c06bb4a": [
       "burrow_art_cabinets_03",
       "burrow_art_cabinets_10",
       "burrow_art_cabinets_17",

@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Svg, { Path, Rect } from 'react-native-svg';
 import { useIsFocused } from '@react-navigation/native';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
-import { AppState, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { Easing, interpolate, runOnJS, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -163,10 +163,11 @@ function Stage({ front, preview, direction, finish, swipe }: {
   </View>;
 }
 
-function Page({ list, onSwitch, onOpenList, title, above, children, footer, paged, overlay }: {
-  list?: boolean; onSwitch?: () => void; onOpenList?: () => void; title?: string; above?: ReactNode; children: ReactNode; footer?: ReactNode; paged?: boolean; overlay?: ReactNode;
+function Page({ list, onSwitch, onOpenList, title, above, children, footer, paged, overlay, result = false }: {
+  list?: boolean; onSwitch?: () => void; onOpenList?: () => void; title?: string; above?: ReactNode; children: ReactNode; footer?: ReactNode; paged?: boolean; overlay?: ReactNode; result?: boolean;
 }) {
   const { height } = useAppViewport();
+  const behindCards = result && Platform?.OS === 'android';
   const leadHeight = Math.round(Math.max(96, Math.min(112, height * .105)));
   const padding = usePageInsets();
   return <View style={[styles.screen, padding]}>
@@ -177,10 +178,14 @@ function Page({ list, onSwitch, onOpenList, title, above, children, footer, page
         adjustsFontSizeToFit minimumFontScale={.65}>{title}</Text> : null}
     </View>
     <View style={[styles.page, styles.pageScroll]}>
-      {children}
+      {behindCards ? <View style={{ flex: 1 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', top: 0, bottom: paged ? listCardGap : 0,
+          left: -24, right: -24, overflow: 'hidden' }}>{overlay}</View>
+        {children}
+      </View> : children}
       {!!footer && <View style={[styles.footer, paged && styles.pagedFooter]}>{footer}</View>}
     </View>
-    {overlay}
+    {!behindCards && overlay}
   </View>;
 }
 
@@ -436,7 +441,7 @@ function Round({ pair, round, partner, picked, problem, expired, focused, holdWa
       try { seeDateResult(pair, round.id); } catch { /* Preserve the unread result if local storage fails. */ }
       openDateList();
     };
-    return <Page title={title} onOpenList={leaveResultForList} paged={gallery.length > 1} overlay={confetti && <RoomCelebration theme="date-result" onComplete={() => setConfetti(false)}/>} footer={<>
+    return <Page result title={title} onOpenList={leaveResultForList} paged={gallery.length > 1} overlay={confetti && <RoomCelebration theme="date-result" onComplete={() => setConfetti(false)}/>} footer={<>
       {showPartner ? <Button label="Back to results" onPress={() => setShowPartner(false)}/> :
         common.length ? <><Button label="Now make it a date!" onPress={leaveResultForList}/><Text style={styles.note}>Ideas saved to your date list!</Text></>
           : <Button label={other.length ? `Check ${partner}’s picks` : 'Back to Burrow'}

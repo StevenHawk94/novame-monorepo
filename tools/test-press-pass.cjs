@@ -178,3 +178,29 @@ test('personal reveal and status do not infer partner inactivity from a conceale
  assert.deepEqual(render(false,true).labels,['Passed','Pressed']);
  h.unmount();
 });
+
+test('Android plunger leaves room for the waiting control and expands the question without changing iOS',()=>{
+ const jsx=(type,props)=>({type,props});
+ for(const OS of ['ios','android']){
+  let metrics;
+  const {PressStage,PressQuestion}=load('apps/mobile/src/components/burrow/press-pass-presentation.tsx',{
+   react:{createContext:()=>({Provider:'Provider'}),useContext:()=>metrics},'react/jsx-runtime':{jsx,jsxs:jsx},
+   'react-native':{Platform:{OS},StyleSheet:{create:s=>s}},'react-native-svg':{},'@react-navigation/native':{},
+   '@/components/ui/feedback-pressable':{},'@/components/ui/user-avatar':{},'@/lib/burrow-store':{},'@/lib/press-pass-font':{},
+   '@/lib/press-pass-fit-text':{pressFitText:()=>15},'@/lib/press-pass-motion':{},'@/lib/press-pass':model,
+  });
+  for(const height of [520,640,780,820,930]){
+   metrics=PressStage({width:390,height,fontScale:1.1}).props.value;
+   const box=PressQuestion({round:round()}).props;
+   if(OS==='ios'){
+    assert.equal(metrics.plungerDrop,0);
+    assert.equal(box.h,245);
+    continue;
+   }
+   assert.ok(box.h>=282);
+   assert.ok(box.y+box.h+16<=550+metrics.plungerDrop);
+   assert.ok((86-metrics.plungerDrop)*metrics.y>=48);
+   if(height>=780)assert.ok(metrics.plungerDrop>=20);
+  }
+ }
+});

@@ -8,7 +8,7 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import React,{useCallback,useEffect,useRef,useState} from 'react';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {useAppViewport} from '@/lib/app-viewport';
-import {PixelRatio,ActivityIndicator,AppState,BackHandler,KeyboardAvoidingView,Platform,FlatList,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
+import {PixelRatio,ActivityIndicator,AppState,BackHandler,KeyboardAvoidingView,Platform,StatusBar,FlatList,ScrollView,StyleSheet,Text,TextInput,View} from 'react-native';
 import { Image } from './burrow-image';
 import {AppModal as Modal} from '@/components/layout/app-modal';
 import { router,useFocusEffect } from 'expo-router';
@@ -65,7 +65,10 @@ function GalleryWall({pieces,dates,scope,previous,width,height,open,repair,worki
   return ()=>{clearTimeout(timer);listener.remove();};
  },[owner,roster]);
  const seed=roster.seed;
- const {scale,wallHeight,floorHeight,lamps}=galleryScene(width,height);
+ const safe=useSafeAreaInsets();
+ const bottomInset=Platform?.OS==='android'?safe.bottom??0:0;
+ const {scale,wallHeight,floorHeight:usableFloor,lamps}=galleryScene(width,Math.max(1,height-bottomInset));
+ const floorHeight=usableFloor+bottomInset;
  const edge=Math.max(1,PixelRatio.roundToNearestPixel(2*scale));
  const spans=Math.max(1,Math.round(width/(137*scale)));
  const pitch=width/spans;
@@ -118,8 +121,8 @@ function GalleryWall({pieces,dates,scope,previous,width,height,open,repair,worki
       {Array.from({length:spans+1},(_,i)=><Image key={'swag'+i} source={art.swag} contentFit="fill" style={{position:'absolute',top:0,left:(i-.5)*pitch,width:pitch+scale,height:40*scale}}/>)}
       {Array.from({length:spans},(_,i)=><Image key={'post'+i} source={art.post} contentFit="fill" style={{position:'absolute',top:0,left:(i+.5)*pitch-13*scale,width:27*scale,height:67*scale}}/>)}
      </View>
-     {bench&&span>=benchEnd&&<Image source={art.bench} style={{position:'absolute',left:width*.04,bottom:floorHeight*.24,width:83*scale,height:54*scale}}/>}
-     {!!cast.length&&<GalleryVisitors page={page} screenWidth={width} viewport={viewport} cast={cast} left={left} width={span-left} floorHeight={floorHeight} scale={scale}/>}
+     {bench&&span>=benchEnd&&<Image source={art.bench} style={{position:'absolute',left:width*.04,bottom:bottomInset+usableFloor*.24,width:83*scale,height:54*scale}}/>}
+     {!!cast.length&&<GalleryVisitors page={page} screenWidth={width} viewport={viewport} cast={cast} left={left} width={span-left} floorHeight={usableFloor} bottomInset={bottomInset} scale={scale}/>}
     </View>;
   }}/></>;
 }
@@ -177,20 +180,27 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
   finally{busy.current=false;if(mounted.current){changed();work(false);}}
  },[changed]);
  // No local dates means unknown until this relationship's list has arrived.
+ const focused=useIsFocused();
+ const android=Platform?.OS==='android';
  const [checkedDates,setCheckedDates]=useState(false);
+ const [datesUnavailable,setDatesUnavailable]=useState(false);
  const sync=useCallback(async()=>{
   try{
    await syncGallery(s);
    const latest=readArchive(s.owner);
    if(mounted.current){
      // MMKV notifications may arrive after the list promise resolves.
+     setDatesUnavailable(false);
      setArchive(latest);
      setCheckedDates(!latest.dates[s.generation]);
    }
    if(s.generation&&latest.jobs.some(j=>j.generation===s.generation)){
     await deliverBatch(s);await syncGallery(s);
    }
-  }catch{/* Keep the local wall interactive; foreground and periodic refresh retry. */}
+  }catch{
+   // A failed lookup is not confirmation that this pair needs to enter dates.
+   if(android&&mounted.current)setDatesUnavailable(true);
+  }
  },[s.owner,s.generation,s.epoch]);
  useFocusEffect(useCallback(()=>{
   if(offlineArchive)return;
@@ -222,6 +232,7 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
  const pieces=wall.map(p=>galleryPresentation(archive,p)).filter(p=>p.local&&!p.hidden&&!archive.hiddenSources?.[p.generation+':'+p.id]&&
    !(p.source==='frame'&&archive.hiddenSources?.[p.generation+':frame-time:'+Date.parse(p.published)])).sort((a,b)=>a.taken===b.taken?
    Number(!!occasion(b.taken,archive.dates[b.generation]))-Number(!!occasion(a.taken,archive.dates[a.generation]))||compareExhibits(a,b):compareExhibits(a,b));
+ const checkingDates=android&&!!peer&&!!s.generation&&!archive.dates[s.generation]&&!checkedDates&&!offlineArchive&&!pieces.length&&!panel;
  const selected=selection&&pieces.find(p=>p.generation===selection.generation&&(p.id===selection.id||
   p.source==='frame'&&selection.source==='frame'&&Date.parse(p.published)===Date.parse(selection.published)));
  const shown=setup?'setup':!selected&&(panel==='photo'||panel==='photoDate')?null:panel;
@@ -301,14 +312,15 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
   setDraftDay(new Date(selected.taken+'T12:00:00'));editDate(-1);
  };
  return <GalleryThemeContext.Provider value={theme}><View style={[styles.root,{backgroundColor:theme.wall}]}>
+  {android&&focused&&<StatusBar barStyle="light-content"/>}
   <View onLayout={e=>setHeaderHeight(e.nativeEvent.layout.height)} style={[styles.header,{backgroundColor:theme.panel,borderBottomColor:theme.metal,paddingTop:insets.top+4}]}>
    <Pressable accessibilityRole="button" accessibilityLabel="Back" onPress={()=>router.back()} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]}><Image source={art.back} style={styles.icon}/></Pressable>
    <View pointerEvents="none" style={{position:'absolute',left:0,right:0,top:insets.top+4,height:44,alignItems:'center',justifyContent:'center'}}>
     <Image accessibilityLabel="Museum" source={art.title} contentFit="contain" style={{width:titleWidth,height:titleWidth/4}}/>
    </View>
    <View style={{flexDirection:'row',gap:(size.width||390)*.015}}>
-    <Pressable accessibilityRole="button" accessibilityLabel="Gallery colors" accessibilityState={{expanded:shown==='themes'}} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]} onPress={()=>setPanel(current=>current==='themes'?null:'themes')}><PaletteIcon/></Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel="Gallery options" accessibilityState={{expanded:shown==='menu'}} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]} disabled={offlineArchive||setup} onPress={()=>setPanel(current=>current==='menu'?null:'menu')}><Image source={art.add} style={styles.icon}/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Gallery colors" disabled={checkingDates} accessibilityState={{expanded:shown==='themes'}} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]} onPress={()=>setPanel(current=>current==='themes'?null:'themes')}><PaletteIcon/></Pressable>
+    <Pressable accessibilityRole="button" accessibilityLabel="Gallery options" accessibilityState={{expanded:shown==='menu'}} style={[styles.square,{backgroundColor:theme.control,borderColor:theme.metal}]} disabled={offlineArchive||setup||checkingDates} onPress={()=>setPanel(current=>current==='menu'?null:'menu')}><Image source={art.add} style={styles.icon}/></Pressable>
    </View>
   </View>
   <View style={{flex:1}} onLayout={e=>{const {width,height}=e.nativeEvent.layout;resize({width,height});}}>
@@ -316,7 +328,13 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
     if(p.uri||repairs.current.has(p.id))return;repairs.current.add(p.id);
     void recoverExhibit(s,p).then(ok=>{if(ok&&mounted.current)bump(v=>v+1);}).catch(()=>{});
   }} pieces={pieces} dates={archive.dates} scope={s} working={working} previous={archive.layouts?.[s.generation]} {...size} open={p=>{select(p);setPanel('photo');}}/>}
-  {!setup&&!!s.generation&&<FirstPhoto empty={!pieces.length}/>}
+  {checkingDates?<View style={styles.empty}>
+    {datesUnavailable?<Button label="Retry loading special dates" onPress={()=>{setDatesUnavailable(false);void sync();}}/>:
+      <View style={{flexDirection:'row',alignItems:'center',padding:6,gap:10}}>
+       <ActivityIndicator color="#603c30" accessibilityLabel="Checking special dates"/>
+       <Text style={{color:'#603c30',flexShrink:1}}>Checking special dates…</Text>
+      </View>}
+  </View>:!setup&&!!s.generation&&<FirstPhoto empty={!pieces.length}/>}
   </View>
   {!!error&&!shown&&<Pressable accessibilityRole="alert" onPress={()=>setError('')} style={styles.button}><Text style={styles.formText}>{error}</Text></Pressable>}
   {popover&&<><Pressable accessibilityRole="button" accessibilityLabel="Dismiss panel" style={[StyleSheet.absoluteFill,{top:headerHeight,zIndex:10}]} onPress={()=>setPanel(null)}/>
@@ -331,7 +349,7 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
     </>}
    </View></>}
   <Modal visible={!!shown&&!popover} transparent animationType="fade" onRequestClose={()=>editingDate!==null?editDate(null):close()}>
-   <GestureHandlerRootView style={{flex:1}}><KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.scrim}><Pressable accessibilityRole="button" accessibilityLabel="Dismiss panel" style={StyleSheet.absoluteFill} onPress={()=>{if(editingDate!==null)editDate(null);else close();}}/>
+   <GestureHandlerRootView style={{flex:1}}><KeyboardAvoidingView behavior={Platform.OS==='ios'?'padding':undefined} style={styles.scrim}><Pressable accessibilityRole="button" accessibilityLabel="Dismiss panel" disabled={android&&shown==='setup'&&editingDate===null} style={StyleSheet.absoluteFill} onPress={()=>{if(editingDate!==null)editDate(null);else close();}}/>
    {editingDate!==null?<View style={[styles.card,styles.sheet,{width:'100%',maxWidth:390,alignSelf:'center',backgroundColor:theme.panel,borderColor:theme.metal}]}><Text style={styles.heading}>{draftDay.toLocaleDateString()}</Text>
     <DateTimePicker mode="date" value={draftDay} display="spinner" themeVariant="dark" textColor="#ffe0a6"
       onChange={(event,date)=>{if(event.type==='dismissed')editDate(null);else if(date){if(Platform.OS==='ios')setDraftDay(date);else applyDay(editingDate,date);}}}/>
@@ -371,6 +389,7 @@ function GalleryRoom({scope:s,peer,plus,offlineArchive}:{scope:Scope;peer?:strin
          }}><Text style={styles.formText}>{fields[i]?new Date(fields[i]+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'Select date'}</Text><View style={styles.chevron}/></Pressable></View>;
        })}
        <Button primary label={coreForm?'Save Dates':editingSaved?'Save Changes':'Add Special Date'} onPress={submit} disabled={working}/>
+       {android&&shown==='setup'&&<Button label="Back to Burrow" onPress={close}/>}
        {shown==='date'&&!editingSaved&&<Pressable accessibilityRole="button" accessibilityLabel="Edit Saved Dates" onPress={()=>{addDraft.current={fields:[...fields],label:nameDraft.current};setError('');setPanel('dates');}}><Text style={styles.editLink}>Edit Saved Dates</Text></Pressable>}</>}
     {working&&<ActivityIndicator/>}{!!error&&<Text accessibilityRole="alert" style={styles.formText}>{error}</Text>}
    </ScrollView>}</KeyboardAvoidingView></GestureHandlerRootView>

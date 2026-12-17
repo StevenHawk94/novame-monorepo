@@ -1,5 +1,5 @@
 import { memo, useRef } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
@@ -33,8 +33,21 @@ export function MoodFace({mood,size}:{mood?:Emotion;size:number}){
   </Svg>;
 }
 
+const defaultLiquid = ['#a68591','#716086'] as const;
+
+// The heading sits near the first stop of the full-screen mood gradient.
+function questionInk(mood?: Emotion) {
+  const [top] = mood?.liquid ?? defaultLiquid;
+  const channel = (start: number) => {
+    const value = parseInt(top.slice(start,start+2),16)/255;
+    return value <= .04045 ? value/12.92 : ((value+.055)/1.055)**2.4;
+  };
+  const luminance = .2126*channel(1) + .7152*channel(3) + .0722*channel(5);
+  return luminance < .2 ? '#ffffff' : '#21120c';
+}
+
 export function MoodGradient({mood}:{mood?:Emotion}){
-  const colors=mood?.liquid ?? ['#a68591','#716086'];
+  const colors=mood?.liquid ?? defaultLiquid;
   return <View pointerEvents="none" style={StyleSheet.absoluteFill}><Svg width="100%" height="100%">
     <Defs><LinearGradient id="journal-bg" x2="70%" y2="100%"><Stop offset="0" stopColor={colors[0]}/><Stop offset="1" stopColor={colors[1]}/></LinearGradient></Defs>
     <Rect width="100%" height="100%" fill="url(#journal-bg)"/></Svg></View>;
@@ -42,6 +55,7 @@ export function MoodGradient({mood}:{mood?:Emotion}){
 
 export const MoodPicker = memo(function MoodPicker({initial,onSave,onBack,adventure = false}:{adventure?:boolean;initial?:Emotion;onSave:(m:Emotion)=>void;onBack:()=>void}){
   const advancing = useRef(false);
+  const questionOnly = !adventure && Platform?.OS === 'android';
   const insets=useSafeAreaInsets();
   const {width} = useAppViewport();
   const cellHeight = Math.round(1.2 * Math.max(64, Math.round((width - 44) * 0.24 / 1.19)));
@@ -57,8 +71,8 @@ export const MoodPicker = memo(function MoodPicker({initial,onSave,onBack,advent
   }
   return <View style={[s.page, adventure && s.adventurePage, {paddingTop:insets.top+4,paddingBottom:insets.bottom+(adventure ? 12 : 10)}]}>
     {!adventure && <MoodGradient mood={initial}/>}
-    <View style={s.header}><BurrowBackButton onPress={onBack}/>{!adventure && <><Text style={s.title}>Update mood</Text><View style={{width:44}}/></>}</View>
-    <Text accessibilityRole="header" style={[s.question, !adventure && s.updateQuestion]}>How are you feeling right now?</Text>
+    <View style={s.header}><BurrowBackButton onPress={onBack}/>{!adventure && !questionOnly && <><Text style={s.title}>Update mood</Text><View style={{width:44}}/></>}</View>
+    <Text accessibilityRole="header" style={[s.question, !adventure && s.updateQuestion, questionOnly && s.androidQuestion, questionOnly && {color:questionInk(initial)}]}>How are you feeling right now?</Text>
     <ScrollView style={s.scroll}>
       <View style={s.grid} shouldRasterizeIOS renderToHardwareTextureAndroid>
         {pickerEmotions.map(m=><Pressable key={m.name}
@@ -75,6 +89,7 @@ const s=StyleSheet.create({page:{flex:1,paddingHorizontal:14,backgroundColor:'#7
   header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},title:{fontSize:22,fontWeight:'800',color:'white'},
   question:{textAlign:'center',fontSize:25,fontWeight:'800',color:'white',marginVertical:12,textShadowColor:'#664951',textShadowRadius:3},
   updateQuestion:{fontSize:14},
+  androidQuestion:{fontSize:21,textShadowRadius:0,textShadowColor:'transparent'},
   scroll:{flex:1,backgroundColor:'#fff8ed',borderRadius:19},grid:{padding:8,flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:6},
   cell:{width:'24%',gap:4,alignItems:'center',justifyContent:'center',backgroundColor:'#fcfaf6',borderRadius:12,borderWidth:1,borderColor:'#eadacb'},
   label:{fontSize:12,color:'#4d342b',fontWeight:'700'}});

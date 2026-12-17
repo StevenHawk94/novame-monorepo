@@ -9,7 +9,7 @@ import { useBurrowDestinationPreload } from '@/lib/burrow-destination-preload';
 import { beginInteractionTiming, markInteractionTiming } from '@/lib/interaction-timing';
 import { BunnyActor } from './bunny-actor';
 import {OutfitThumbnail} from './outfit-thumbnail';
-import { ActivityIndicator, AppState, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Platform, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import {AppModal as Modal} from '@/components/layout/app-modal';
@@ -579,7 +579,7 @@ export function BurrowScreen({section,roomType='home',initialCategory,asTab=fals
     <Modal visible={letterOpen&&!!data} transparent animationType="slide" onRequestClose={()=>setLetterOpen(false)}>
       <View style={s.scrim}><View style={s.sheet} accessibilityViewIsModal>
         <Text accessibilityRole="header" style={s.cardTitle}>A letter for your person 💌</Text>
-        <Text style={s.body}>{data?.partner?'Write one little thing you want them to remember. It will appear in your shared Memories Room.':'Write one little thing worth remembering. Your letter will be saved in Memories Room.'}</Text>
+        <Text style={s.body}>{Platform?.OS==='android'?(data?.partner?'Write one little thing you want them to remember. It will appear in Our Memories.':'Write one little thing worth remembering. Your letter will be saved in Our Memories.'):data?.partner?'Write one little thing you want them to remember. It will appear in your shared Memories Room.':'Write one little thing worth remembering. Your letter will be saved in Memories Room.'}</Text>
         <TextInput accessibilityLabel="Love letter" multiline maxLength={4800} autoFocus value={letterText} onChangeText={setLetterText} placeholder="Dear you…" placeholderTextColor="#927560" style={s.letterInput}/>
         <Text style={s.body}>{letterText.length} / 4800</Text>
         <Action label={data?.partner?'Send my letter':'Save my letter'} disabled={busy||!letterText.trim()} onPress={()=>{

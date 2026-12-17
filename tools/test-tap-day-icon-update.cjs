@@ -88,3 +88,19 @@ for(const OS of ['ios','android'])test(OS+' Recap decodes only bundled art, reus
   assert.equal(TapDayIcon({itemId:'a'}).props.source,ref);
   assert.equal(TapDayIcon({itemId:'b'}).props.source,2);
 });
+
+test('Android activity grid reserves whole-word space with scaled text, iOS retains its five-column grid', () => {
+  for (const OS of ['android', 'ios']) {
+    const { tapItemGridMetrics } = load('apps/mobile/src/components/main/tap-your-day-item.tsx', {
+      'react/jsx-runtime': { jsx, jsxs: jsx },
+      'react-native': { Platform: { OS }, StyleSheet: { create: v => v } },
+      '@expo/vector-icons': {}, '@/components/ui/tap-day-icon': {}, '@/lib/tap-day-icon-layout': layout,
+    });
+    if (OS === 'ios') { assert.equal(tapItemGridMetrics(375, 1.1).columns, 5); continue; }
+    for (const width of [284, 375, 394, 484]) for (const scale of [1, 1.1, 1.3, 1.75]) {
+      const { columns, cellWidth } = tapItemGridMetrics(width, scale);
+      assert.ok(cellWidth >= Math.floor(94 * scale));
+      assert.ok(columns * cellWidth + (columns - 1) * 5 <= width - 20);
+    }
+  }
+});

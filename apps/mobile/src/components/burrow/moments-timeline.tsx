@@ -1,6 +1,6 @@
 import { BurrowBackButton } from './burrow-back-button';
 import { memo, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { AppState, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
+import { AppState, Platform, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
 import { ScreenOverlay } from '@/components/ui/screen-overlay';
 import { storage } from '@/lib/storage';
@@ -84,7 +84,7 @@ const MomentCard = memo(function MomentCard({ row, data, timezone, photoUri }: {
   // Record bodies are already permission-filtered by bootstrap/history. Never
   // fetch a private record or message just to expand an informational event.
   const description = row.event_type === 'adventure_record_saved' && row.record
-    ? row.record.body : momentDescription(row, data.profile.id, data.partner?.display_name?.trim() || 'Your person',data.catalog);
+    ? row.record.body : momentDescription(row, data.profile.id, data.partner?.display_name?.trim() || 'Your person',data.catalog,Platform?.OS === 'android' ? 'Our Memories' : undefined);
   const journal=row.event_type==='adventure_record_saved';
   // Photo recaps carry their selections on the authorized record. Older event
   // summaries may omit the subtype even when the full record is available.

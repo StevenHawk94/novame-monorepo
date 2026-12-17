@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, AppState, Keyboard, ScrollView, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, AppState, Keyboard, Platform, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
 import { router } from 'expo-router';
@@ -804,6 +804,7 @@ function Room({ requested }: { requested?: string }) {
         paddingBottom: safe.bottom + 4,
       }}
     >
+      {focused && Platform?.OS === 'android' && <StatusBar barStyle="light-content" />}
       <Night scene={!s ? 'choose' : s.phase === 'done' ? 'ending' : 'fight'} />
       <View style={{ flex: 1, width: '100%', maxWidth: 530, paddingHorizontal: 16, alignSelf: 'center' }}>
         <View style={[st.row, { height: 48 }]}>

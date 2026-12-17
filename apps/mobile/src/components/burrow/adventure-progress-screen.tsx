@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { useSceneSounds } from '@/lib/use-scene-sounds';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import {useAppViewport as useWindowDimensions} from '@/lib/app-viewport';
 import { NativeVerticalGradient } from './native-vertical-gradient';
@@ -21,7 +21,10 @@ import {identityIsCurrent} from '@/lib/bunny-identity-model';
 export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBootstrap;now:number;onHome:()=>void}) {
   const {width,height}=useWindowDimensions(),insets=useSafeAreaInsets();
   const journal=useAdventureJournalJob();
-  const layout=adventureProgressLayout(width,height,insets.top,insets.bottom,64+(journal?.error?30:0)),scale=layout.scale;
+  const android=Platform?.OS==='android';
+  // Keep room for two retry lines on Android without resizing a running route on sync errors.
+  const syncReserve=android?40:64+(journal?.error?30:0);
+  const layout=adventureProgressLayout(width,height,insets.top,insets.bottom,syncReserve,android),scale=layout.scale;
   const journey=data.activeAdventure!;
   const pending=journey.id.startsWith('pending:')||journey.localStartPending===true;
   const scope=`${data.profile.id}:${data.partner?.id??'solo'}:${data.pairVersion??''}`;
@@ -61,11 +64,11 @@ export function AdventureProgressScreen({data,now,onHome}:{data:MajorUpdateBoots
         followerVariant={team?.followerId?(followerVariant??(team.followerId!==data.profile.id?team.followerVariant:undefined)):undefined}/>
     </View>
     <View style={[s.status,{top:layout.statusTop,height:layout.statusHeight}]}>
-      <Text style={[s.digging,{height:layout.diggingHeight,fontSize:Math.max(22,30*scale),lineHeight:layout.diggingHeight}]}>Digging...</Text>
-      <Text style={[s.time,{marginTop:20*scale,height:layout.timeHeight,fontSize:Math.max(40,58*scale),lineHeight:layout.timeHeight}]}>{adventureCountdown(remaining).padStart(8,'0')}</Text>
-      <Text style={[s.caption,{marginTop:10*scale,height:layout.captionHeight,fontSize:Math.max(15,23*scale),lineHeight:layout.captionHeight}]}>Until your bunny returns</Text>
+      <Text style={[s.digging,{height:layout.diggingHeight,fontSize:layout.diggingSize,lineHeight:layout.diggingHeight}]}>Digging...</Text>
+      <Text style={[s.time,{marginTop:layout.timeGap,height:layout.timeHeight,fontSize:layout.timeSize,lineHeight:layout.timeHeight}]}>{adventureCountdown(remaining).padStart(8,'0')}</Text>
+      <Text style={[s.caption,{marginTop:layout.captionGap,height:layout.captionHeight,fontSize:layout.captionSize,lineHeight:layout.captionHeight}]}>Until your bunny returns</Text>
     </View>
-    {journal?.error&&<Pressable accessibilityRole="button" accessibilityLabel="Retry syncing adventure record" style={[s.sync,{bottom:layout.footerBottom+layout.buttonHeight+70}]} onPress={()=>retryAdventureJournalJob(journal.id)}>
+    {journal?.error&&<Pressable accessibilityRole="button" accessibilityLabel="Retry syncing adventure record" style={[s.sync,{bottom:layout.footerBottom+layout.buttonHeight+(android?12:70)}]} onPress={()=>retryAdventureJournalJob(journal.id)}>
       <Text numberOfLines={2} style={s.syncNote}>Your day is saved on this device. {journal.blocked?'Tap to retry syncing.':'We’ll sync when connected.'}</Text>
     </Pressable>}
     <View style={{position:'absolute',left:28*scale,right:28*scale,bottom:layout.footerBottom,width:undefined}}>

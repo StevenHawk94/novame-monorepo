@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { useAppViewport } from '@/lib/app-viewport';
 import { QUEST_BACKGROUND } from '@/lib/burrow-surface';
@@ -25,10 +25,12 @@ const dailyCopy: Record<DailyId, string> = {
   interact_with_toy: 'Play with your plushie',
 };
 const specialCopy: Record<string, { title: string; subtitle: string }> = {
-  adventures_completed: { title: 'Recap Completed', subtitle: 'Keep exploring and make more memories' },
+  adventures_completed: Platform?.OS === 'android'
+    ? { title: 'Adventures Completed', subtitle: 'Each adventure counts when your bunny returns.' }
+    : { title: 'Recap Completed', subtitle: 'Keep exploring and make more memories' },
   items_collected: { title: 'Collect Items', subtitle: 'Treasures found or added to your burrow' },
   friends_met: { title: 'Meet New Friends', subtitle: 'Say hello to friends along the trail' },
-  memories_pages_written: { title: 'Memories Pages Written', subtitle: 'Write about your day in Memories Room' },
+  memories_pages_written: { title: 'Memories Pages Written', subtitle: Platform?.OS === 'android' ? 'Answer a question in Our Memories' : 'Write about your day in Memories Room' },
   dates_done: { title: 'Date Done', subtitle: 'Mark dates as done in your Date List' },
   games_played: { title: 'Games Played', subtitle: 'Discover how well you know each other' },
 };

@@ -50,14 +50,14 @@ export function useVisitorViewport(width:number,scale:number,paused:boolean){
 }
 
 type AudienceProps={
- floorHeight:number;cast:number[];left:number;width:number;scale:number;
+ bottomInset?:number;floorHeight:number;cast:number[];left:number;width:number;scale:number;
  viewport:ReturnType<typeof visitorViewport>;page:number;screenWidth:number;
 };
 export function GalleryVisitors(props:AudienceProps){
  return <>{props.cast.map((index,slot)=><Visitor key={index} {...props} slot={slot}/>)}</>;
 }
 
-function Visitor({cast,left,width,scale,floorHeight,viewport,page,screenWidth,slot}:AudienceProps&{slot:number}){
+function Visitor({cast,left,width,scale,bottomInset=0,floorHeight,viewport,page,screenWidth,slot}:AudienceProps&{slot:number}){
  const theme=useContext(GalleryThemeContext);
  const [frame,paint]=useState(standing);
  const center=left+width*(slot+.5)/cast.length;
@@ -73,7 +73,7 @@ function Visitor({cast,left,width,scale,floorHeight,viewport,page,screenWidth,sl
   loop.start();
   return ()=>{loop.stop();breath.setValue(0);};
  },[frame.breathing,breath]);
- return <View pointerEvents="none" style={{position:'absolute',left:center+(frame.offset-31)*scale,bottom:floorHeight*.2,width:62*scale,alignItems:'center'}}>
+ return <View pointerEvents="none" style={{position:'absolute',left:center+(frame.offset-31)*scale,bottom:bottomInset+floorHeight*.2,width:62*scale,alignItems:'center'}}>
   {!!frame.phrase&&<View style={{width:90*scale,alignItems:'center',marginBottom:2*scale}}>
    <Text numberOfLines={1} adjustsFontSizeToFit style={{textAlign:'center',backgroundColor:'#fff',borderWidth:2*scale,borderColor:theme.edge,color:frame.phrase==='♥'?'#bb3253':theme.ink,fontSize:(frame.phrase==='♥'?14:10)*scale,lineHeight:14*scale,fontWeight:'bold',paddingHorizontal:6*scale,paddingVertical:2*scale}}>{frame.phrase}</Text>
    <Svg width={14*scale} height={8*scale} viewBox="0 0 14 8" style={{marginTop:-2*scale}}>

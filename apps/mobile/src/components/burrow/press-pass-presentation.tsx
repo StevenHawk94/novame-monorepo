@@ -1,5 +1,5 @@
 import {createContext,useContext,useEffect,useMemo,useRef,useState,type ReactNode} from 'react';
-import {AccessibilityInfo,AppState,Animated,Easing,StyleSheet,ScrollView,Text,View,type NativeSyntheticEvent,type NativeScrollEvent,type ViewStyle,type TextStyle,type StyleProp} from 'react-native';
+import {AccessibilityInfo,AppState,Animated,Easing,Platform,StyleSheet,ScrollView,Text,View,type NativeSyntheticEvent,type NativeScrollEvent,type ViewStyle,type TextStyle,type StyleProp} from 'react-native';
 import Svg,{Path,Ellipse,Circle} from 'react-native-svg';
 import {useIsFocused} from '@react-navigation/native';
 import {Pressable} from '@/components/ui/feedback-pressable';
@@ -12,10 +12,12 @@ import {pressReaction,pressResultCopy,type PressRound} from '@/lib/press-pass';
 
 export const pressColors={ink:'#252420',paper:'#fdf8ef',card:'#fff7e5',red:'#eb5a61',green:'#3c7730',pass:'#b2342c'};
 const {ink,paper,card,red,green,pass}=pressColors;
-const Metrics=createContext({x:1,y:1,font:1,fontScale:1});
-export function PressStage({width,height,fontScale=1,children}:{width:number;height:number;fontScale?:number;children:ReactNode}){
+const Metrics=createContext({x:1,y:1,font:1,fontScale:1,bottomBleed:0,plungerDrop:0});
+export function PressStage({width,height,fontScale=1,bottomBleed=0,children}:{width:number;height:number;fontScale?:number;bottomBleed?:number;children:ReactNode}){
  const x=width/360,y=height/780;
- return <Metrics.Provider value={{x,y,font:Math.min(x,y*1.12),fontScale}}><View style={{width,height,backgroundColor:paper}}>{children}</View></Metrics.Provider>;
+ // Use the spare pedestal height for the question, leaving the Nudge control 48dp plus margins.
+ const plungerDrop=Platform?.OS==='android'?Math.max(0,Math.min(24,86-66/y)):0;
+ return <Metrics.Provider value={{x,y,font:Math.min(x,y*1.12),fontScale,bottomBleed,plungerDrop}}><View style={{width,height,backgroundColor:paper}}>{children}</View></Metrics.Provider>;
 }
 function useAnimationActive(){
  const focused=useIsFocused(),[active,setActive]=useState(AppState.currentState==='active');
@@ -78,9 +80,16 @@ export function PressStart({onStart,disabled}:{onStart:()=>void;disabled:boolean
 function RoughCard({children}:{children:ReactNode}){
  return <View style={{flex:1}}><Svg pointerEvents="none" width="100%" height="100%" viewBox="-3 -3 276 247" preserveAspectRatio="none" style={StyleSheet.absoluteFill}><Path d="M24 1 Q130 -2 246 0 Q271 1 270 24 L271 217 Q270 243 246 241 Q130 243 24 241 Q-1 240 0 217 L1 24 Q1 2 24 1 Z" fill={card} stroke={ink} strokeWidth={4.4} strokeLinejoin="round"/></Svg>{children}</View>;
 }
-export function PressQuestion({round,y=250,h=245,compact=false}:{round:PressRound;y?:number;h?:number;compact?:boolean}){
+export function PressQuestion({round,y=250,h:requestedHeight,compact=false}:{round:PressRound;y?:number;h?:number;compact?:boolean}){
  const m=useContext(Metrics);
- const text=(value:string)=>{const size=pressFitText(value,265*m.x,(h-100)*m.y/2,(compact?12:15)*m.font*m.fontScale)/m.fontScale;return <PressCopy style={{fontSize:size,lineHeight:size*1.15}}>{value}</PressCopy>;};
+ const expanded=Platform?.OS==='android'&&!compact;
+ const h=requestedHeight??(expanded?282+m.plungerDrop:245);
+ const leading=expanded?1.22:1.15;
+ const text=(value:string)=>{
+  const budget=(h-100)*m.y/2;
+  const size=pressFitText(value,265*m.x,expanded?budget*1.15/leading:budget,(compact?12:expanded?16:15)*m.font*m.fontScale)/m.fontScale;
+  return <PressCopy style={{fontSize:size,lineHeight:size*leading}}>{value}</PressCopy>;
+ };
  return <Slot x={22} y={y} w={316} h={h}><RoughCard><View style={{flex:1,paddingHorizontal:22.5*m.x,paddingVertical:30*m.y}}>
   <View style={{flex:1,justifyContent:'center'}}>{text(round.question.benefit)}</View>
   <View style={{height:40*m.y,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:12*m.x}}><View style={[styles.line,{width:92*m.x}]}/><PressCopy size={13}>BUT</PressCopy><View style={[styles.line,{width:92*m.x}]}/></View>
@@ -91,17 +100,19 @@ export function PressQuestion({round,y=250,h=245,compact=false}:{round:PressRoun
 /** Only the cap/body move. The pedestal and body's lower rim stay planted. */
 function Plunger({disabled,onPress,accepted,nudge,depth}:{disabled:boolean;onPress:()=>void;accepted?:boolean;nudge?:ReactNode;depth:Animated.Value}){
  const m=useContext(Metrics),reduced=usePressReducedMotion(),active=useAnimationActive();
+ // Extend only the front face under the system bar. The cap and its hit target stay in safe space.
+ const baseEnd=818+Math.ceil(m.bottomBleed/m.y);
  const release=()=>Animated.spring(depth,{toValue:0,stiffness:461,damping:20,mass:1,useNativeDriver:true}).start();
  useEffect(()=>{if(accepted===undefined)return;if(!active||reduced){depth.setValue(0);return;}const bounce=Animated.spring(depth,{toValue:0,stiffness:461,damping:20,mass:1,useNativeDriver:true});const a=accepted?Animated.sequence([Animated.timing(depth,{toValue:1,duration:140,easing:Easing.inOut(Easing.ease),useNativeDriver:true}),bounce]):bounce;a.start();return()=>a.stop();},[accepted,depth,reduced,active]);
  useEffect(()=>()=>depth.stopAnimation(),[depth]);
  return <>
-  <Slot y={557} h={261}><View pointerEvents="none" style={StyleSheet.absoluteFill}>
-   <Svg width="100%" height="100%" viewBox="0 557 360 261" preserveAspectRatio="none"><Path d="M66 626 L292 626 L322 694 L38 694Z" fill="#666364" stroke={ink} strokeWidth={5.8} strokeLinejoin="round"/><Path d="M38 694 Q180 698 322 694 L321 818 L39 818Z" fill="#595657" stroke={ink} strokeWidth={5.8} strokeLinejoin="round"/></Svg>
+  <Slot y={557+m.plungerDrop} h={baseEnd-557}><View pointerEvents="none" style={StyleSheet.absoluteFill}>
+   <Svg width="100%" height="100%" viewBox={`0 557 360 ${baseEnd-557}`} preserveAspectRatio="none"><Path d="M66 626 L292 626 L322 694 L38 694Z" fill="#666364" stroke={ink} strokeWidth={5.8} strokeLinejoin="round"/><Path d={`M38 694 Q180 698 322 694 L321 ${baseEnd} L39 ${baseEnd}Z`} fill="#595657" stroke={ink} strokeWidth={5.8} strokeLinejoin="round"/></Svg>
    <Animated.View style={{position:'absolute',left:79*m.x,top:31*m.y,width:202*m.x,height:84*m.y,transform:[{translateY:depth.interpolate({inputRange:[0,1],outputRange:[0,21*m.y]})},{scaleY:depth.interpolate({inputRange:[0,1],outputRange:[1,.5]})}]}}><Svg width="100%" height="100%" viewBox="79 588 202 84" preserveAspectRatio="none"><Path d="M82 588 L82 643 C82 678 278 678 278 643 L278 588Z" fill={red} stroke={ink} strokeWidth={5.6}/></Svg></Animated.View>
    <Animated.View style={{position:'absolute',left:79*m.x,top:0,width:202*m.x,height:65*m.y,justifyContent:'center',transform:[{translateY:depth.interpolate({inputRange:[0,1],outputRange:[0,42*m.y]})}]}}><Svg width="100%" height="100%" viewBox="79 554 202 68" preserveAspectRatio="none" style={StyleSheet.absoluteFill}><Ellipse cx={180} cy={588} rx={98} ry={31} fill="#ef6268" stroke={ink} strokeWidth={5.8}/></Svg><View style={{transform:[{skewX:'-8deg'},{rotate:'-1.4deg'}]}}><PressCopy fixed size={44}>Press</PressCopy></View></Animated.View>
   </View></Slot>
-  {!disabled&&<Slot x={72} y={550} w={216} h={126}><Pressable accessibilityRole="button" accessibilityLabel="Press" onPressIn={()=>Animated.timing(depth,{toValue:1,duration:120,easing:Easing.inOut(Easing.ease),useNativeDriver:true}).start()} onPressOut={release} onPress={onPress} style={{flex:1}}/></Slot>}
-  {nudge&&<Slot x={115} y={722} w={130} h={40}>{nudge}</Slot>}
+  {!disabled&&<Slot x={72} y={550+m.plungerDrop} w={216} h={126}><Pressable accessibilityRole="button" accessibilityLabel="Press" onPressIn={()=>Animated.timing(depth,{toValue:1,duration:120,easing:Easing.inOut(Easing.ease),useNativeDriver:true}).start()} onPressOut={release} onPress={onPress} style={{flex:1}}/></Slot>}
+  {nudge&&(Platform?.OS==='android'?<Slot x={68} y={694+m.plungerDrop} w={224} h={86-m.plungerDrop}>{nudge}</Slot>:<Slot x={115} y={722} w={130} h={40}>{nudge}</Slot>)}
  </>;
 }
 export function PressPlaying({round,seconds,onPress,accepted,depth}:{round:PressRound;seconds:number;onPress:()=>void;accepted?:boolean;depth:Animated.Value}){

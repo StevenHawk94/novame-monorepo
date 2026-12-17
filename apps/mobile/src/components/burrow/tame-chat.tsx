@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { KeyboardAvoidingView, Platform, ScrollView, type NativeScrollEvent, type NativeSyntheticEvent, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Pressable, Alert } from '@/components/ui/feedback-pressable';
 import { Ionicons } from '@expo/vector-icons';
@@ -198,6 +198,34 @@ function Lines({ s, full }: { s: TameSession; full: boolean }) {
   const ref = useRef<ScrollView>(null),
     bottom = useRef(true);
   const [latest, setLatest] = useState(false);
+  const androidLive = !full && Platform?.OS === 'android';
+  const frame = useRef<number | null>(null);
+  const last = s.messages[s.messages.length - 1];
+  const lastKey = useRef(last?.key);
+  // A keyboard resize or an appended bubble can emit onScroll before the new layout.
+  // Only an explicit drag should opt out of following incoming messages.
+  const follow = () => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = requestAnimationFrame(() => {
+      frame.current = null;
+      if (bottom.current) ref.current?.scrollToEnd({ animated: false });
+    });
+  };
+  useEffect(() => {
+    if (!androidLive) return;
+    if (last && last.key !== lastKey.current) {
+      if (last.byA === s.initiator) bottom.current = true;
+      setLatest(!bottom.current);
+      if (bottom.current) follow();
+    }
+    lastKey.current = last?.key;
+    return () => { if (frame.current !== null) cancelAnimationFrame(frame.current); };
+  }, [androidLive, last?.key, last?.byA, s.initiator]);
+  const trackPosition = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const n = e.nativeEvent;
+    bottom.current = n.contentOffset.y + n.layoutMeasurement.height >= n.contentSize.height - 18;
+    if (bottom.current) setLatest(false);
+  };
   const jump = () => {
     bottom.current = true;
     setLatest(false);
@@ -213,17 +241,16 @@ function Lines({ s, full }: { s: TameSession; full: boolean }) {
         scrollEventThrottle={80}
         // History starts at the first message and never takes over the reader's scroll position.
         onLayout={full ? undefined : () => {
-          if (bottom.current) jump();
+          if (bottom.current) androidLive ? follow() : jump();
         }}
         onContentSizeChange={full ? undefined : () => {
-          if (bottom.current) jump();
-          else setLatest(true);
+          if (bottom.current) androidLive ? follow() : jump();
+          else if (!androidLive) setLatest(true);
         }}
-        onScroll={full ? undefined : (e) => {
-          const n = e.nativeEvent;
-          bottom.current = n.contentOffset.y + n.layoutMeasurement.height >= n.contentSize.height - 18;
-          if (bottom.current) setLatest(false);
-        }}
+        onScrollBeginDrag={androidLive ? () => { bottom.current = false; } : undefined}
+        onScrollEndDrag={androidLive ? trackPosition : undefined}
+        onMomentumScrollEnd={androidLive ? trackPosition : undefined}
+        onScroll={full || androidLive ? undefined : trackPosition}
       >
         {s.messages.map((m) => {
           const me = s.initiator === m.byA;

@@ -655,7 +655,7 @@ test('Museum header stays centered and both popovers keep their own geometry whe
    '@/lib/gallery':{readArchive:()=>({dates:{pair:{}},remaining:{},jobs:[],items:{}}),subscribeGalleryArchive:()=>()=>{}},
    '@/lib/gallery-theme':{galleryThemes:{ruby:{}},GalleryThemeContext:{Provider:'Theme'}},
    '@/lib/gallery-model':model,'@/lib/gallery-art':{},'@/lib/gallery-source-photos':{useGallerySourcePhotos:()=>[]},
-   'expo-router':{useFocusEffect(){}},'@react-navigation/native':{},'react-native-gesture-handler':{},
+   'expo-router':{useFocusEffect(){}},'@react-navigation/native':{useIsFocused:()=>true},'react-native-gesture-handler':{},
    '@react-native-community/datetimepicker':{},'@/components/layout/app-modal':{},'@/components/ui/feedback-pressable':{},
    './gallery-photo':{},'./gallery-palette':{GalleryPalette:'Palette'},'./gallery-scenery':{},
    './burrow-image':{},'./frame-photo-flow':{},'./shop-item-price':{},
@@ -690,34 +690,53 @@ test('Museum header stays centered and both popovers keep their own geometry whe
 });
 
 test('Museum keeps open details live, coalesces private signals and dismisses a withdrawn photo',async()=>{
- const {hooks,clock,flush}=require('./lifecycle-test-utils.cjs');
+ const {hooks,clock,flush,deferred}=require('./lifecycle-test-utils.cjs');
  const jsx=(type,props,key)=>({type,props,key});
  const nodes=t=>Array.isArray(t)?t.flatMap(nodes):t?.props?[t,...nodes(t.props.children)]:[];
  const width=390,time=clock();
+ for(const scenario of ['live','missing','partner']){
+ const initial=deferred();
  let changed,wake,refreshes=0;
  const photo={id:'p',generation:'pair',source:'import',local:true,width:90,height:90,taken:'2026-01-01'};
  let archive={dates:{pair:{anniversary:'2020-01-02'}},remaining:{},jobs:[],items:{p:photo}};
- {
+ if(scenario!=='live')archive={...archive,dates:{},items:{}};
   const h=hooks();
   const {GalleryScreen}=load('apps/mobile/src/components/burrow/gallery-screen.tsx',{
    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
-   'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',StyleSheet:{create:v=>v}},
+   'react-native':{Platform:{OS:scenario==='live'?'ios':'android'},AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',StyleSheet:{create:v=>v}},
    'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47})},
    '@/lib/app-viewport':{useAppViewport:()=>({width,height:844})},
    '@/lib/burrow-store':{useBurrowSelector:f=>f({data:{profile:{id:'user'},partner:{id:'other'}}})},
    '@/lib/session-lifecycle':{sessionUserId:()=>'user',sessionEpoch:()=>1},
    '@/lib/gallery-scope':{useGalleryScope:()=>1,useGalleryDisplayScope:()=>'pair',subscribeGalleryChanges:f=>{wake=f;return()=>{wake=null;}}},
    '@/lib/gallery':{readArchive:()=>archive,subscribeGalleryArchive:(_,f)=>{changed=f;return()=>{}},
-    galleryPresentation:(_,p)=>p,localPhoto:()=>'local',syncGallery:async()=>{},refreshGalleryAfterSource:()=>{refreshes++;changed();}},
+    galleryPresentation:(_,p)=>p,localPhoto:()=>'local',syncGallery:async()=>scenario==='live'?undefined:initial.promise,refreshGalleryAfterSource:()=>{refreshes++;changed();}},
    '@/lib/gallery-theme':{galleryThemes:{ruby:{}},GalleryThemeContext:{Provider:'Theme'}},
    '@/lib/gallery-model':model,'@/lib/gallery-art':{},'@/lib/gallery-source-photos':{useGallerySourcePhotos:()=>[]},
-   'expo-router':{useFocusEffect:fn=>h.react.useEffect(fn,[fn])},'@react-navigation/native':{},'react-native-gesture-handler':{},
+   'expo-router':{useFocusEffect:fn=>h.react.useEffect(fn,[fn])},'@react-navigation/native':{useIsFocused:()=>true},'react-native-gesture-handler':{},
    '@react-native-community/datetimepicker':{},'@/components/layout/app-modal':{AppModal:'Modal'},'@/components/ui/feedback-pressable':{},
    './gallery-photo':{GalleryPhoto:'Detail'},'./gallery-palette':{GalleryPalette:'Palette'},'./gallery-scenery':{},
    './burrow-image':{},'./frame-photo-flow':{},'./shop-item-price':{},
   },{...time.globals,setInterval:()=>1,clearInterval(){}});
   const room=GalleryScreen();
   const render=()=>nodes(h.render(()=>room.type(room.props)));
+  if(scenario!=='live'){
+   const control=label=>render().find(n=>n.props.accessibilityLabel===label);
+   assert.ok(control('Checking special dates'));
+   for(const label of ['Gallery colors','Gallery options'])assert.ok(control(label).props.disabled);
+   assert.ok(!render().some(n=>n.props.empty===true));
+   if(scenario==='partner')archive={...archive,dates:{pair:{anniversary:'2022-01-01'}}};
+   initial.resolve();await flush();
+   assert.equal(render().some(n=>n.type==='Modal'&&n.props.visible),scenario==='missing');
+   if(scenario==='missing'){
+    assert.equal(control('Dismiss panel').props.disabled,true);
+    assert.ok(render().some(n=>n.props.label==='Back to Burrow'));
+   }else{
+    assert.ok(!control('Gallery options').props.disabled);
+    assert.ok(render().some(n=>n.props.empty===true));
+   }
+   h.unmount();continue;
+  }
   const wall=render().find(n=>typeof n.props.open==='function');
   wall.props.open(wall.props.pieces[0]);await flush();
   const detail=()=>render().find(n=>n.type==='Detail').props;

@@ -148,3 +148,35 @@ test('recipient stores and decodes before acknowledgment, recovers a lost receip
   mode='ok';client=start();await client.syncJournalPhotos();assert.equal(ack,2);assert.equal(reads,3);
   mode='offline';assert.ok(await start().readJournalPhoto(owner,id));assert.equal(reads,3);
 });
+
+test('Android Update mood uses a single unboxed question across every gradient',()=>{
+  const h=hooks();
+  const {MoodPicker}=load('apps/mobile/src/components/burrow/mood-picker.tsx',{
+    react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
+    'react-native':{Platform:{OS:'android'},Text:'Text',View:'View',ScrollView:'Scroll',StyleSheet:{create:s=>s}},
+    'react-native-svg':{},'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:0,bottom:0})},
+    '@/lib/app-viewport':{useAppViewport:()=>({width:390,height:844})},
+    './burrow-back-button':{BurrowBackButton:'Back'},'@/lib/emotion-palettes':palettes,
+  });
+  const rgb=hex=>hex.slice(1).match(/../g).map(c=>parseInt(c,16));
+  const light=channels=>channels.reduce((sum,c,i)=>sum+[.2126,.7152,.0722][i]*
+    (c<=10?c/3294.6:((c/255+.055)/1.055)**2.4),.05);
+  for(const initial of [...palettes.emotions,undefined]){
+    const root=h.render(()=>MoodPicker({initial,onSave(){},onBack(){}}));
+    const tree=nodes(root);
+    const questions=tree.filter(n=>n.props.accessibilityRole==='header');
+    assert.equal(questions.length,1);
+    assert.equal(questions[0].props.children,'How are you feeling right now?');
+    assert.ok(!tree.some(n=>n.props.children==='Update mood'));
+    const style=Object.assign({},...questions[0].props.style);
+    assert.equal(style.backgroundColor,undefined);
+    const header=root.props.children.find(n=>n?.type==='View');
+    assert.equal([header.props.style].flat().some(s=>s?.backgroundColor),false);
+    const [start,end]=(initial?.liquid??['#a68591','#716086']).map(rgb);
+    for(const t of [0,.15,.3,.45,.6]){
+      const ratio=light(start.map((v,i)=>v*(1-t)+end[i]*t))/light(rgb(style.color));
+      assert.ok(Math.max(ratio,1/ratio)>=3,initial?.name);
+    }
+  }
+  h.unmount();
+});

@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Pressable } from '@/components/ui/feedback-pressable';
 import { MaterialIcons } from '@expo/vector-icons';
 import type { TapYourDayChoice } from '@novame/engine';
@@ -12,7 +12,9 @@ export const TAP_GRID_PADDING = 10;
 export function tapItemGridMetrics(width: number, fontScale = 1) {
   const available = Math.max(1, width - TAP_GRID_PADDING * 2);
   const scale = Math.max(1, fontScale);
-  const readableColumns = Math.floor((available + TAP_ITEM_GAP) / (44 * scale + TAP_ITEM_GAP));
+  // Reserve the longest built-in word (including optional "Paddleboarding") at the current text scale.
+  const labelWidth = Platform?.OS === 'android' ? 94 : 44;
+  const readableColumns = Math.floor((available + TAP_ITEM_GAP) / (labelWidth * scale + TAP_ITEM_GAP));
   const columns = Math.max(1, Math.min(Math.round(5 / scale), readableColumns));
   return { columns, cellWidth: Math.floor((available - (columns - 1) * TAP_ITEM_GAP) / columns) };
 }
@@ -33,7 +35,7 @@ export function TapYourDayItem({ choice, width, iconSize = 58, selected = false,
       <TapDayIcon itemId={choice.itemId} size={requestedSize} radius={11} />
       {selected && <View style={styles.check}><MaterialIcons name="check" size={12} color="#FFFFFF" /></View>}
     </View>
-    {showLabel && <Text style={styles.label}>{choice.label}</Text>}
+    {showLabel && <Text textBreakStrategy="balanced" android_hyphenationFrequency="none" style={styles.label}>{choice.label}</Text>}
   </>;
   return onPress ? (
     <Pressable style={[styles.item, { width }]} accessibilityRole="checkbox"

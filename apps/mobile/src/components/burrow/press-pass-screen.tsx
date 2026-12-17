@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react';
-import {ActivityIndicator,Animated,AppState,ScrollView,View} from 'react-native';
+import {ActivityIndicator,Animated,AppState,Platform,ScrollView,Text,View} from 'react-native';
 import {useIsFocused} from '@react-navigation/native';
 import {router} from 'expo-router';
 import {isLoaded} from 'expo-font';
@@ -41,7 +41,9 @@ export function PressPassScreen(){
  const round=(requestedPhase==='playing'||requestedPhase==='personal')&&activeId.current?state?.rounds[activeId.current]??null:visiblePressRound(state),vote=round?(round.mine??(state?pendingPressVote(state,round.id):undefined)):undefined;
  const phase=pressScreenPhase(requestedPhase,vote);
  const emptyHistory=phase==='history'&&!state?.history.length;
- const viewportHeight=height-insets.top-insets.bottom;
+ const android=Platform?.OS==='android';
+ const [scrollHeight,setScrollHeight]=useState(0);
+ const viewportHeight=(android&&scrollHeight||height-insets.top)-insets.bottom;
  const stageHeight=emptyHistory?viewportHeight:Math.max(520,viewportHeight)*Math.max(1,fontScale/1.2);
  const partnerName=useBurrowSelector(s=>s.data?.partner?.display_name??'your partner');
  useEffect(()=>{let live=true;void preparePressFont().then(()=>{if(live)setFont(true);}).catch(()=>{if(live)setFont(true);});return()=>{live=false;};},[]);
@@ -109,14 +111,16 @@ export function PressPassScreen(){
    try{if(nudgePress(round.id)){setSending(nudgeKey);setSent(nudgeKey);setNotice('');}
     else void refreshPress();
    }catch{setNotice('Couldn’t send a reminder yet. Please try again.');}
-  }} style={{backgroundColor:'#fff7e5',borderRadius:10,padding:8,alignItems:'center'}}>
-  <Copy size={15} lines={1} style={{opacity:spinning?0:1}}>{nudgeLabel}</Copy>
+  }} style={{backgroundColor:'#fff7e5',borderRadius:10,padding:8,alignItems:'center',...(android?{minHeight:48,justifyContent:'center'}:{})}}>
+  {android?<Text numberOfLines={1} ellipsizeMode="tail" style={{fontFamily:face,fontSize:16,color:ink,opacity:spinning?0:1}}>{nudgeLabel}</Text>
+   :<Copy size={15} lines={1} style={{opacity:spinning?0:1}}>{nudgeLabel}</Copy>}
   {spinning&&<ActivityIndicator pointerEvents="none" color={ink} size="small" style={{position:'absolute',top:0,bottom:0,left:0,right:0}}/>}
  </Pressable>;
  const status=(animate=true,hideOwnLabel=false)=>round?<PressStatus round={round} pending={vote??undefined} nudge={nudge} footer={footer} animate={animate} hideOwnLabel={hideOwnLabel}/>:null;
  return <View style={{flex:1,backgroundColor:paper,paddingTop:insets.top}}>
-  <ScrollView bounces={false} scrollEnabled={phase==='history'||stageHeight>height-insets.top-insets.bottom} contentContainerStyle={{flexGrow:1}}>
-  <PressStage width={width} height={stageHeight} fontScale={fontScale}>
+  <ScrollView bounces={false} onLayout={android?e=>setScrollHeight(e.nativeEvent.layout.height):undefined}
+   scrollEnabled={phase==='history'||stageHeight>viewportHeight} contentContainerStyle={{flexGrow:1,paddingBottom:android?insets.bottom:0}}>
+  <PressStage width={width} height={stageHeight} bottomBleed={android?insets.bottom:0} fontScale={fontScale}>
    {emptyHistory?<View style={{flex:1,justifyContent:'center',paddingHorizontal:width*.06,paddingBottom:viewportHeight*.05}}>
     <Copy size={21} lines={2}>{'Your completed rounds will\nappear here.'}</Copy>
    </View>:phase==='history'?<ScrollView bounces={false} style={{marginTop:52}} contentContainerStyle={{paddingTop:10,paddingHorizontal:width*.06,paddingBottom:24,gap:8}}>

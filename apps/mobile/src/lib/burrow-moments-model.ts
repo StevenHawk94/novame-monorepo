@@ -37,7 +37,7 @@ function gameName(value: string | undefined) {
   return value.replace(/[_-]+/g, ' ').replace(/\b\w/g, character => character.toUpperCase());
 }
 
-export function momentDescription(row: HistoryRow, selfId: string, partnerName: string, catalog:readonly MajorUpdateCatalogItem[]=[]): string {
+export function momentDescription(row: HistoryRow, selfId: string, partnerName: string, catalog:readonly MajorUpdateCatalogItem[]=[], memoriesLabel = 'memories room'): string {
   if (!('event_type' in row)) return '';
   const self = row.actor_id === selfId;
   const actor = self ? 'You' : partnerName;
@@ -49,7 +49,7 @@ export function momentDescription(row: HistoryRow, selfId: string, partnerName: 
     case 'feed': return !row.target_id?(self?'You fed your bunny':`${actor} fed their bunny`)
       : `${actor} fed ${row.target_id===selfId?'your':self?`${partnerName}'s`:'their'} bunny`;
     case 'journal': return row.event_type === 'adventure_record_saved'
-      ? `${actor} wrote a journal entry` : `${actor} answered a question in memories room`;
+      ? `${actor} wrote a journal entry` : `${actor} answered a question in ${memoriesLabel}`;
     case 'affection': return row.payload.affectionType==='spicy'
       ? `${actor} sent ${self ? partnerName : 'you'} some heat 🔥`
       : `${actor} sent ${self ? partnerName : 'you'} a ${affectionNames[row.payload.affectionType] ?? 'little love'}`;

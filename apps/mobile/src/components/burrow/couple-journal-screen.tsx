@@ -75,6 +75,12 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
   useSyncExternalStore(subscribeAttention,attentionRevision,attentionRevision);
   const [view,setView]=useState<'today'|'history'|'detail'>(historyPage?'history':'today');
   const [selected,setSelected]=useState<string|null>(initialPageId??null);
+  const [saved,setSaved]=useState<{page:string}|null>(null);
+  useEffect(()=>{
+    if(!saved)return;
+    const timer=setTimeout(()=>setSaved(null),2000);
+    return ()=>clearTimeout(timer);
+  },[saved]);
   const [editor,setEditor]=useState<{pageId:string;body:string;expected:string|null}|null>(null);
   const [storedFull,setFull]=useState<CoupleJournalAnswer|null>(null),fullScope=useRef(scope);
   const full=fullScope.current===scope&&!!data&&data.profile.id===sessionUserId()
@@ -167,12 +173,15 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
       setError('Review your draft before replacing the latest answer.');
     }catch{setError('Could not load the latest answer. Your draft is safe.');return;}}
     const draft=readBurrowTextDraft(scope,page.id)??readBurrowTextDraft(scope,localJournalPageId(page.date));
+    if(Platform.OS==='android')setSaved(null);
     setEditor({pageId:page.id,body:draft?.body??answer?.body??'',expected:draft?.expectedUpdatedAt??answer?.updatedAt??null});
   };
   const save=()=>{if(!editor||!chosen||editor.pageId!==chosen.id||!editor.body.trim()||!data)return;
     try{configureJournal(data);const draft=keepBurrowTextDraft(scope,chosen.id,editor.body,editor.expected);
       enqueueJournal(scope,chosen,editor.body,draft.expectedUpdatedAt,draft.key);
-      Keyboard.dismiss();setEditor(null);setError('');showBurrowToast('Saved');
+      Keyboard.dismiss();setEditor(null);setError('');
+      if(Platform.OS==='android')setSaved({page:chosen.id});
+      else showBurrowToast('Saved');
     }catch{setError('Could not keep this save. Your draft is still available; please try again.');}};
   const unread=new Set(data?unreadBurrowUpdateIds(data,'journal'):[]);
   const unreadPage=(page:CoupleJournalPage)=>!!data&&data.pairAccessVerified===true&&(
@@ -192,6 +201,8 @@ export function CoupleJournalScreen({initialPageId,historyPage=false}:{initialPa
       setPartnerCard({id:page.id,y,height});
     }}>
       <View style={styles.cardHeading}><UserAvatar userId={person.id} name={name} avatarUrl={person.avatar_url} size={32}/><Text numberOfLines={1} style={styles.name}>{name}</Text>
+        {view==='today'&&mine&&saved?.page===page.id&&!editing&&!pending?.error&&
+          <Text accessibilityLiveRegion="polite" style={styles.saved}>Saved</Text>}
         {view!=='detail'&&mine&&!!answer&&!editing&&<Pressable accessibilityRole="button" accessibilityLabel="Edit your answer" onPress={()=>void edit(page)} hitSlop={12}><Feather name="edit-2" size={19} color="#8B735B"/></Pressable>}</View>
       <View style={styles.rule}/>
       {editing?<TextInput accessibilityLabel="Your journal answer" multiline autoFocus maxLength={1500} scrollEnabled textAlignVertical="top"
@@ -275,6 +286,7 @@ function roomStyles(width:number){
   heart:{color:'#A64E65',fontSize:pt(27),textAlign:'center',marginVertical:8},
   question:{fontFamily:serif,fontStyle:'italic',fontSize:pt(28),lineHeight:pt(35),color:'#58343C',textAlign:'center',marginBottom:14},
   card:{borderWidth:1,borderColor:'#E6C8C4',borderRadius:12,padding:13,marginTop:14,backgroundColor:'#FFFAF5'},
+  saved:{color:'#386048',fontSize:pt(14),fontWeight:'700'},
   cardHeading:{flexDirection:'row',alignItems:'center',gap:10},name:{flex:1,color:'#52303A',fontSize:pt(15),fontWeight:'700'},
   rule:{height:1,backgroundColor:'#E9D5D0',marginTop:8,marginBottom:10},
   bodyArea:{minHeight:74},body:{fontSize:pt(16),lineHeight:pt(22),color:'#55363B'},

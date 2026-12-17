@@ -13,6 +13,7 @@ type Photo = { id: string; updatedAt: string };
 export function PhotoFrameSheet({visible=true,photo,onClose,onChoose,onHistory,remaining,busy=false,editor,skipDismissAnimation=false}:{visible?:boolean;photo?:Photo;onClose:()=>void;onChoose:(source:'camera'|'library')=>void;onHistory?:()=>void;remaining?:number;limit?:number;busy?:boolean;editor?:ReactNode;skipDismissAnimation?:boolean}){
   const {height}=useWindowDimensions();
   const insets=useSafeAreaInsets();
+  const museumLabel=Platform.OS==='android'?'Love Museum':'Gallery';
   const frameSize=Math.min(252,Math.max(142,height*.27));
   const uploadDisabled=busy||remaining===0;
   const uploadLabel=remaining===0?'Today’s limit reached':photo?'Change Photo':'Upload Photo';
@@ -37,9 +38,9 @@ export function PhotoFrameSheet({visible=true,photo,onClose,onChoose,onHistory,r
             <Feather name={photo?'camera':'upload'} size={23} color="#FFF9F2" accessible={false}/>
             <Text style={[styles.actionText,styles.primaryText]}>{uploadLabel}</Text>
           </Pressable>
-          {onHistory&&<Pressable accessibilityRole="button" accessibilityLabel="Gallery" accessibilityState={{disabled:busy}} disabled={busy} onPress={onHistory}
+          {onHistory&&<Pressable accessibilityRole="button" accessibilityLabel={museumLabel} accessibilityState={{disabled:busy}} disabled={busy} onPress={onHistory}
             style={({pressed})=>[styles.action,styles.secondary,busy&&styles.disabled,pressed&&styles.pressed]}>
-            <Feather name="image" size={23} color="#5B2F19" accessible={false}/><Text style={[styles.actionText,styles.secondaryText]}>Gallery</Text>
+            <Feather name="image" size={23} color="#5B2F19" accessible={false}/><Text style={[styles.actionText,styles.secondaryText]}>{museumLabel}</Text>
           </Pressable>}
         </View>
       </ScrollView>

@@ -28,20 +28,45 @@ test('server-time countdown and ordinal suffixes; reward preserves the full sour
   assert.equal(wide.width,120);assert.equal(wide.height,60);assert.equal(wide.top,30);
 });
 // Shared treasure/gift motion coverage: test-adventure-reward-motion.cjs.
-function progressHarness({width=390,height=844}={}) {
+function progressHarness({width=390,height=844,platform='ios',journal}={}) {
   const h=hooks();
   const {AdventureProgressScreen}=load('apps/mobile/src/components/burrow/adventure-progress-screen.tsx',{
-    ...presentationImports(h),react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{View:'View',Text:'Text',Pressable:'Button',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width,height})},
+    ...presentationImports(h),react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},'react-native':{Platform:{OS:platform},View:'View',Text:'Text',Pressable:'Button',StyleSheet:{create:x=>x,absoluteFillObject:{}},useWindowDimensions:()=>({width,height})},
     'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
     './burrow-image':{Image:'Image'},'./burrow-back-button':{BurrowBackButton:'Back'},
     '@/lib/adventure-progress-assets':{ADVENTURE_PROGRESS_ART:{start:'start',current:'current',end:'end'}},
     '@/lib/adventure-screen-layout':model,'@/lib/adventure-trail':load('apps/mobile/src/lib/adventure-trail.ts'),
     './adventure-digging-route':{AdventureDiggingRoute:'DiggingRoute'},'expo-linear-gradient':{LinearGradient:'Gradient'},
-    '@/lib/adventure-journal-jobs':{useAdventureJournalJob:()=>undefined,retryAdventureJournalJob(){}},
+    '@/lib/adventure-journal-jobs':{useAdventureJournalJob:()=>journal,retryAdventureJournalJob(){}},
     '@/lib/burrow-store':{burrowClock:()=>0},
   });
   return {h,screen:props=>nodes(h.render(()=>AdventureProgressScreen(props)))};
 }
+test('Android gives the route the saved text space, even with a retry prompt, and preserves iOS sizes',()=>{
+  for(const [width,height] of [[320,568],[360,760],[390,844],[430,932],[412,1000]]){
+    const render=(platform,journal)=>{
+      const x=progressHarness({width,height,platform,journal});
+      const tree=x.screen({data:{profile:{id:'me'},hasPlus:false,specialQuests:[],activeAdventure:{id:'a',started_at:'2026-10-12T00:00:00Z',ends_at:'2026-10-12T04:00:00Z'}},now:Date.parse('2026-10-12T02:00:00Z'),onHome(){}});
+      const sizes=['Digging...','02:00:00','Until your bunny returns'].map(label=>tree.find(n=>n.props.children===label).props.style[1].fontSize);
+      const scale=tree.find(n=>n.type==='DiggingRoute').props.scale;
+      const retry=tree.find(n=>n.props.accessibilityLabel==='Retry syncing adventure record');
+      x.h.unmount();
+      return {sizes,scale,retry};
+    };
+    const ios=render('ios'),android=render('android'),error=render('android',{id:'record',error:true});
+    const l=model.adventureProgressLayout(width,height,47,34,40,true);
+    assert.deepEqual(ios.sizes,[Math.max(22,30*l.scale),Math.max(40,58*l.scale),Math.max(15,23*l.scale)]);
+    assert.equal(ios.scale,model.adventureProgressLayout(width,height,47,34,64).routeScale);
+    assert.ok(android.sizes.every((size,i)=>size<ios.sizes[i]));
+    assert.equal(android.scale,l.routeScale);
+    assert.equal(error.scale,android.scale);
+    assert.ok(android.scale>=ios.scale && (android.scale>ios.scale || l.routeLeft<.001));
+    assert.ok(l.routeLeft>=-.001 && l.routeTop>=l.headerTop+l.headerHeight);
+    assert.ok(l.routeTop+l.routeHeight+10<l.statusTop);
+    const retryBottom=height-error.retry.props.style[1].bottom;
+    assert.ok(l.statusTop+l.statusHeight<retryBottom-24 && retryBottom<l.footerTop);
+  }
+});
 test('progress uses the curved digging route and fixed Home button; no fabricated rewards or old video',()=>{
   const x=progressHarness(),home=[];
   const tree=x.screen({data:{profile:{id:'me'},hasPlus:true,specialQuests:[{questId:'adventures_completed',progress:4}],activeAdventure:{id:'a',started_at:'2026-10-12T00:00:00Z',ends_at:'2026-10-12T04:00:00Z'}},now:Date.parse('2026-10-12T02:00:00Z'),onHome:()=>home.push(true)});

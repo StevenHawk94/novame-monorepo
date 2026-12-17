@@ -210,7 +210,7 @@ test('comfort field restarts directional squash and rebound on hits, with no inp
   assert.equal(hits, 21);
   h.unmount();
 });
-function chatHarness({ sendTame, alert } = {}) {
+function chatHarness({ sendTame, alert, android = false } = {}) {
   const h = require('./lifecycle-test-utils.cjs').hooks();
   const jsx = (type, props) => ({ type, props });
   const { Chat, ChatHistory, Avatar, Action, styles } = load('apps/mobile/src/components/burrow/tame-chat.tsx', {
@@ -218,6 +218,7 @@ function chatHarness({ sendTame, alert } = {}) {
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': {
       StyleSheet: { create: (s) => s },
+      Platform: { OS: android ? 'android' : 'ios' },
       View: 'View',
       ScrollView: 'ScrollView',
       Text: 'Text',
@@ -233,7 +234,7 @@ function chatHarness({ sendTame, alert } = {}) {
     '@/lib/tame-together': { sendTame },
     '@/lib/tame-theme': palette,
     '@/lib/app-viewport': { useAppViewport: () => ({ height: 844 }) },
-  });
+  }, {requestAnimationFrame: fn => { fn(); return 1; }, cancelAnimationFrame() {}});
   return { h, Chat, ChatHistory, Avatar, Action, styles };
 }
 test('Monster headings stand apart from body copy and the action shadow stays outside on press', () => {
@@ -907,4 +908,34 @@ test('Pouty Monsters foreground chat banner shows the room icon and partner name
   inbox.active.phase='waiting';
   assert.equal(receive().children[1].props.children,'Your partner could use a little comfort.');
   path='/(main)/tame-enemy';assert.equal(receive(),undefined);
+});
+
+test('Android live chat follows own replies after keyboard resize and leaves partner replies pending while reading', () => {
+  const { h, Chat } = chatHarness({ android: true });
+  const s = { ...pending, phase: 'chat', messages: [{ key: '1', byA: true, text: 'Hello' }] };
+  const render = () => h.render(() => {
+    const lines = Chat({ s }).props.children[1];
+    return lines.type(lines.props);
+  }).props.children;
+  const scroll = render()[0].props;
+  let jumps = 0;
+  scroll.ref.current = { scrollToEnd() { jumps++; } };
+  const away = { nativeEvent: { contentOffset: { y: 20 }, layoutMeasurement: { height: 300 }, contentSize: { height: 950 } } };
+  scroll.onScroll?.(away);
+  scroll.onLayout();
+  assert.equal(jumps, 1);
+  scroll.onScrollBeginDrag();
+  scroll.onScrollEndDrag(away);
+  s.messages.push({ key: '2', byA: true, text: 'From partner' });
+  render();
+  scroll.onContentSizeChange();
+  assert.equal(jumps, 1);
+  assert.ok(render()[1]);
+  s.messages.push({ key: '3', byA: false, text: 'My reply' });
+  render();
+  scroll.onContentSizeChange();
+  scroll.onLayout();
+  assert.ok(jumps > 2);
+  assert.ok(!render()[1]);
+  h.unmount();
 });

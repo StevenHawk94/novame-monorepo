@@ -92,12 +92,12 @@ export const Night = memo(function Night({ scene }: { scene: Scene }) {
         <Defs>
           <LinearGradient id="sky" x1="0%" y1="0%" x2="0%" y2="100%">
             <Stop offset="0" stopColor={berry.sky} />
-            <Stop offset=".54" stopColor={fight ? berry.arena : berry.mid} />
+            <Stop offset={0.54} stopColor={fight ? berry.arena : berry.mid} />
             <Stop offset="1" stopColor={berry.horizon} />
           </LinearGradient>
           <LinearGradient id="mist" gradientUnits="userSpaceOnUse" x1={0} x2={0} y1={-56} y2={19}>
             <Stop offset="0" stopColor="#ffecd9" />
-            <Stop offset=".56" stopColor="#ffdbd2" stopOpacity={0.66} />
+            <Stop offset={0.56} stopColor="#ffdbd2" stopOpacity={0.66} />
             <Stop offset="1" stopColor="#ffe4da" stopOpacity={0} />
           </LinearGradient>
         </Defs>

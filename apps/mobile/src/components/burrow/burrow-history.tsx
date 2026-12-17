@@ -1,6 +1,6 @@
 import {UserAvatar} from '@/components/ui/user-avatar';
 import { useEffect, useRef, useState } from 'react';
-import { AppState, StyleSheet, Text, TextInput, View } from 'react-native';
+import { AppState, Platform, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Alert, Pressable } from '@/components/ui/feedback-pressable';
 import { Image } from './burrow-image';
 import { router, type Href } from 'expo-router';
@@ -25,7 +25,7 @@ function eventAction(eventType:string):{label:string;href:Href}{
   if(eventType==='affection_sent')return {label:'Send affection',href:'/(main)/burrow-detail?section=affection' as Href};
   if(eventType==='game_played')return {label:'Open Game Room',href:'/(main)/game-room' as Href};
   if(eventType==='adventure_completed'||eventType==='friend_discovered')return {label:'Open Adventure',href:'/(main)/burrow-detail?section=adventure' as Href};
-  if(eventType==='memory_created')return {label:'Open Memories Room',href:'/(main)/burrow-detail?section=memories_room' as Href};
+  if(eventType==='memory_created')return {label:Platform?.OS==='android'?'Open Our Memories':'Open Memories Room',href:'/(main)/burrow-detail?section=memories_room' as Href};
   if(eventType==='gift_sent'||eventType==='gift_claimed')return {label:'Open Collection',href:'/(main)/burrow-detail?section=collection' as Href};
   return {label:'Go to Our Room',href:'/(main)/(tabs)' as Href};
 }

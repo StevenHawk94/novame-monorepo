@@ -39,20 +39,27 @@ export function adventureRewardArtLayout(art:{width:number;height:number;bounds:
   return {left:(size-art.width*scale)/2,top:(size-art.height*scale)/2,
     width:art.width*scale,height:art.height*scale};
 }
-export function adventureProgressLayout(width:number,height:number,top:number,bottom:number,syncReserve=0) {
+export function adventureProgressLayout(width:number,height:number,top:number,bottom:number,syncReserve=0,android=false) {
   const scale=Math.min(width/486,1.15);
   const buttonHeight=Math.max(50,78*scale),footerBottom=Math.max(24,bottom+12,52*scale);
   const footerTop=height-footerBottom-buttonHeight;
   const headerTop=Math.max(top+8,56*scale),headerHeight=Math.max(68,88*scale);
   const routeTop=headerTop+118*scale;
-  const diggingHeight=Math.max(30,40*scale),timeHeight=Math.max(52,78*scale),captionHeight=Math.max(24,32*scale);
-  const statusHeight=diggingHeight+20*scale+timeHeight+10*scale+captionHeight;
+  const diggingSize=android?Math.max(17,24*scale):Math.max(22,30*scale);
+  const timeSize=android?Math.max(32,46*scale):Math.max(40,58*scale);
+  const captionSize=android?Math.max(14,18*scale):Math.max(15,23*scale);
+  const diggingHeight=android?Math.ceil(diggingSize*1.35):Math.max(30,40*scale);
+  const timeHeight=android?Math.ceil(timeSize*1.3):Math.max(52,78*scale);
+  const captionHeight=android?Math.ceil(captionSize*1.4):Math.max(24,32*scale);
+  const timeGap=(android?10:20)*scale,captionGap=(android?5:10)*scale;
+  const statusHeight=diggingHeight+timeGap+timeHeight+captionGap+captionHeight;
   const statusTop=footerTop-20*scale-syncReserve-statusHeight;
   // Compact phones shrink only the route uniformly, never stretch its arcs.
   const routeScale=Math.max(.1,Math.min(scale,(statusTop-routeTop-20*scale)/440));
   return {scale,buttonHeight,footerBottom,footerTop,headerTop,headerHeight,routeTop,routeScale,
     routeLeft:(width-486*routeScale)/2,routeHeight:440*routeScale,
     statusTop,statusHeight,diggingHeight,timeHeight,captionHeight,
+    diggingSize,timeSize,captionSize,timeGap,captionGap,
   };
 }
 export function adventureOrdinal(count:number|null) {
