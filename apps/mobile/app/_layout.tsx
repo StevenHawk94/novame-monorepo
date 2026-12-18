@@ -1,6 +1,7 @@
 import {cancelBurrowPageEntry} from '@/lib/burrow-page-entry';
 import {prioritizeSystemNotification} from '@/lib/system-notification-open';
 
+import { watchGrowthOpens } from '@/lib/growth-opens';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform, View,StyleSheet,type AppStateStatus } from 'react-native';
 import { Stack, router } from 'expo-router';
@@ -190,6 +191,7 @@ function RootLayout() {
     setLaunchNotices(value=>value?{...value,announcement:null}:value);
     requestAnimationFrame(()=>{launchOverlay.current?.();launchOverlay.current=null;});
   }
+  useEffect(watchGrowthOpens, []);
   useEffect(() => {
     let active = true;
     // Reserve before Main mounts: bonus/connection popups cannot overtake the

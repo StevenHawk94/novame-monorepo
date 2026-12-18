@@ -2,9 +2,9 @@ const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {load,deferred,flush,clock}=require('./lifecycle-test-utils.cjs');
 class ApiError extends Error{constructor(body){super('HTTP 409');this.status=409;this.body=body;}}
-const subscription={id:'sub-1',productId:'novame.plus.yearly',purchaseToken:'subscription',purchaseState:'purchased',appAccountToken:'user-a'};
+const subscription={id:'sub-1',productId:'novame.plus.yearly',purchaseToken:'header.subscription.signature',purchaseState:'purchased',appAccountToken:'user-a'};
 const coin={id:'coin-1',productId:'burrow.coin.200',purchaseToken:'coin',purchaseState:'purchased'};
-function harness({conflict=false,slow=false,coinsBusy=false,coinsBusyAfterSession=false,storeOffline=false,emptyPurchases=false,platform='ios',coinOnlyInLedger=false,storeReadFails=false,coinReceipt=coin,verifyCoin=true, nativeRequest}={}){
+function harness({recoveryStatus,conflict=false,slow=false,coinsBusy=false,coinsBusyAfterSession=false,storeOffline=false,emptyPurchases=false,platform='ios',coinOnlyInLedger=false,storeReadFails=false,coinReceipt=coin,verifyCoin=true, nativeRequest}={}){
  const time=clock(),gate=deferred(),calls=[],errors=[],complete=[];let update,error,epoch=1,coinBusy=coinsBusy;
  const api=load('apps/mobile/src/lib/iap.ts',{
   'react-native':{Platform:{OS:platform}},'./paywall-presentation':{},
@@ -19,7 +19,9 @@ function harness({conflict=false,slow=false,coinsBusy=false,coinsBusyAfterSessio
     return emptyPurchases?[]:[subscription,...(!coinOnlyInLedger||options?.onlyIncludeActiveItemsIOS===false?[coinReceipt]:[])];
    },finishTransaction:async()=>calls.push('finish'),createPurchaseError:x=>x,ErrorCode:{UserCancelled:'cancelled',PurchaseVerificationFailed:'verify',Pending:'pending',DeferredPayment:'deferred',AlreadyOwned:'already-owned'},endConnection:async()=>{},
    isEligibleForIntroOfferIOS:async()=>false,fetchProducts:async()=>[],requestPurchase:async()=>{calls.push('request-subscription');return nativeRequest?nativeRequest():{...subscription,id:'new-active'};}},
-  './api':{apiClient:{post:async()=>{calls.push('verify');if(slow)return gate.promise;if(conflict)throw new ApiError({code:'PURCHASE_ACCOUNT_CONFLICT',storeEnvironment:'sandbox'});return{success:true,tier:'plus'};}}},
+  './api':{apiClient:{post:async(path,body)=>{
+    if(path==='/api/subscriptions/recovery'&&recoveryStatus){calls.push('recovery:'+body.action);return recoveryStatus(body);}
+    calls.push('verify');if(slow)return gate.promise;if(conflict)throw new ApiError({code:'PURCHASE_ACCOUNT_CONFLICT',storeEnvironment:'sandbox'});return{success:true,tier:'plus'};}}},
   '@novame/api-client':{ApiError},'./quota-flag':{clearQuotaExhausted(){}},'./me-stats':{refreshMeStats:async()=>{}},'./auth':{ensureSession:async()=>{if(coinsBusyAfterSession)coinBusy=true;return true;}},
   './supabase':{supabase:{auth:{getSession:async()=>({data:{session:{user:{id:'user-a'}}}})}}},
   './subscription':{clearCachedSubscription(){},fetchSubscriptionTier:async()=>calls.push('tier-refresh'),setCachedSubscription:()=>calls.push('tier-confirmed')},
@@ -140,4 +142,52 @@ test('coin recovery distinguishes empty, unresolved and unavailable, and skips a
  const android=harness({platform:'android'});
  assert.equal(await android.api.checkPendingCoinPurchases(),'recovered');
  assert.equal(android.calls.includes('coin-ledger'),false);
+});
+
+const statusFree={own:false,plus:false,domainConflict:false};
+for(const platform of ['ios','android']){
+ test(platform+': a verified current purchase is restored before checkout without a new payment or celebration',async()=>{
+  const h=harness({platform,recoveryStatus:()=>statusFree});
+  const result=await h.api.checkoutSubscription(subscription.productId,()=>true);
+  assert.equal(result.kind,'recovery');assert.equal(result.result.restored,true);
+  assert.equal(h.complete.length,0);
+  assert.equal(h.calls.includes('request-subscription'),false);
+  assert.equal(h.calls.includes('restore'),false);
+ });
+ test(platform+': shared, cross-domain, unresolved and unavailable checks never open billing',async()=>{
+  for(const patch of [{plus:true},{domainConflict:true},{review:{id:'case',state:'review'}},null]){
+   const h=harness({platform,emptyPurchases:true,recoveryStatus:()=>patch?{...statusFree,...patch}:null});
+   const result=await h.api.checkoutSubscription(subscription.productId,()=>true);
+   assert.equal(result.kind,'recovery');assert.equal(result.result.restored,false);
+   assert.equal(h.calls.includes('request-subscription'),false);
+  }
+ });
+ test(platform+': manual restore and preflight share one operation, ownership evidence stays scoped',async()=>{
+  const h=harness({platform,conflict:true,recoveryStatus:()=>statusFree});
+  const one=h.api.recoverSubscription(),two=h.api.recoverSubscription(false);
+  assert.equal(one,two);
+  const result=await one;
+  assert.equal(h.calls.filter(x=>x==='restore').length,1);
+  assert.ok(result.ownershipConflict.requestReview);
+  assert.equal(h.calls.includes('recovery:review'),false);
+  if(platform==='android')assert.equal(h.calls.includes('finish'),false);
+  h.switchAccount();
+  await assert.rejects(result.ownershipConflict.requestReview(),/Session changed/);
+  assert.equal(h.calls.includes('recovery:review'),false);
+ });
+}
+test('preflight cancelled by departure or account change never calls StoreKit',async()=>{
+ for(const leave of [true,false]){
+  const gate=deferred(),h=harness({emptyPurchases:true,recoveryStatus:()=>gate.promise});
+  const task=h.api.checkoutSubscription(subscription.productId,()=>!leave);
+  await flush();if(!leave)h.switchAccount();gate.resolve(statusFree);
+  assert.equal((await task).kind,'cancelled');assert.ok(!h.calls.includes('request-subscription'));
+ }
+});
+test('StoreKit already-owned after an empty preflight is pending, never a new purchase',async()=>{
+ const h=harness({emptyPurchases:true,recoveryStatus:()=>statusFree,nativeRequest:async()=>{throw {code:'already-owned'};}});
+ await h.api.checkoutSubscription(subscription.productId,()=>true);
+ assert.equal(h.calls.filter(x=>x==='request-subscription').length,1);
+ assert.equal(h.errors[0].recovery.pending,true);assert.equal(h.complete.length,0);
+ assert.equal(h.api.isSubscriptionPurchaseBusy(),false);
 });

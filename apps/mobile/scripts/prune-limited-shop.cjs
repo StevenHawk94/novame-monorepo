@@ -2,7 +2,7 @@
 const { readFileSync, writeFileSync, renameSync } = require('node:fs');
 const { join } = require('node:path');
 const { createHash } = require('node:crypto');
-const campaigns = [{slug:'holiday-2026', lastDeadline:'2026-12-29T00:00:00Z'}]; // Dec 28 noon in UTC−12.
+const campaigns = [{slug:'holiday-2026', lastDeadline:'2027-01-05T00:00:00Z'}]; // Jan 4 noon in UTC−12.
 async function prune(root, now, download) {
   for (const {slug,lastDeadline} of campaigns) {
     if (now < Date.parse(lastDeadline)) continue;

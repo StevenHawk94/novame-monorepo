@@ -435,6 +435,7 @@ function screenHarness(h, options = {}) {
       './session-lifecycle':life,'./burrow-store':{burrowPairGeneration:()=>0,getBurrowSnapshot:()=>({receivedAt:0})},
     }),
     '@/lib/home-art-preparation':{prepareHomeArt:async()=>{}},
+    '@/components/paywall/subscription-recovery':{showRecoveryIssue:()=>{}},
     '@/components/paywall/plus-welcome':{PlusWelcome:'Welcome'},
     '@/lib/plus-welcome-flow':{verifiedWelcome:()=>({owner:life.sessionUserId(),epoch:life.sessionEpoch()}),welcomeCurrent:w=>life.sessionUserId()===w.owner&&life.sessionEpoch()===w.epoch},
     '@/lib/burrow-store':{burrowClock:()=>0,getBurrowSnapshot:()=>({data:{profile:{id:'owner'}}}),refreshBurrow:async()=>{},refreshBurrowAfterCurrent:async()=>{}},
@@ -483,8 +484,8 @@ function screenHarness(h, options = {}) {
       onPurchaseComplete(fn) { completed = fn; return () => {}; },
       onPurchaseError(fn) { failed = fn; return () => {}; },
       async initIAP() {},
-      async purchaseSubscription() { purchases++; return options.purchaseOutcome ?? { kind: 'cancelled' }; },
-      restoreSubscriptions: async () => ({ restored: !!options.restored, tier: 'plus' }),
+      recoveryFromError:e=>e.recovery,async checkoutSubscription() { purchases++; return options.purchaseOutcome ?? { kind: 'cancelled' }; },
+      recoverSubscription: async () => ({ restored: !!options.restored, tier: 'plus' }),
     },
     '../../src/lib/notification-settings': {},
     '../../src/hooks/use-store-subscription-pricing': {

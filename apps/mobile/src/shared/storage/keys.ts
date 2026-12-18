@@ -2,6 +2,7 @@ import { deleteBurrowRoomPhotos, deleteOnboardingAvatar, deleteRecordDraftAudio,
 import { defineKey, definePrefixKey } from './registry';
 /** Confirmed visual identity + immutable onboarding selection intent; no economy. */
 export const kBunnyIdentity=defineKey('burrow_bunny_identity_v1','user');
+export const kGrowthOpens = defineKey('burrow_growth_opens_v1', 'user');
 export const kAdventureRulesSeen = defineKey('burrow_adventure_rules_seen_v1', 'user');
 export const kAdventureNudges=defineKey('burrow_adventure_nudges_v1','user');
 export const kTouchNotes=definePrefixKey('burrow_touch7:v1:','user');

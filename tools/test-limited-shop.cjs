@@ -8,7 +8,7 @@ const manifest=require('../catalog/holiday-limited-2026-red-gold-gingerbread.jso
 const artwork=manifest.flatMap(row=>row.skinMask?[row,row.skinMask]:[row]);
 
 test('star visibility and timers transition at local noon, including the next theme or a gap',()=>{
-  const dates=['2026-11-28T20:00:00Z','2026-12-28T20:00:00Z','2027-01-01T20:00:00Z'];
+  const dates=['2026-11-28T20:00:00Z','2027-01-04T20:00:00Z','2027-02-01T20:00:00Z'];
   const events=dates.slice(0,2).map((startsAt,id)=>({id,startsAt,endsAt:dates[id+1],items:[]}));
   const [start,end]=dates.map(Date.parse);
   assert.equal(limitedShopClock(events,start-1).event,undefined);
@@ -86,9 +86,9 @@ test('next release removes every static require only after all 32 archived files
   const read=()=>fs.readFileSync(path.join(root,file),'utf8');
   const initial=read();
   assert.match(initial,/holidayShopBanner[^\n]+require\([^\n]+Christmas-Banner\.webp/);
-  await prune(root,Date.parse('2026-12-28T23:59:59Z'),()=>assert.fail('still active in UTC−12'));
+  await prune(root,Date.parse('2027-01-04T23:59:59Z'),()=>assert.fail('still active in UTC−12'));
   assert.equal(read(),initial);
-  const now=Date.parse('2026-12-29T00:00:00Z');
+  const now=Date.parse('2027-01-05T00:00:00Z');
   await assert.rejects(prune(root,now,async()=>new Response('wrong bytes')),/Cannot verify/);
   assert.equal(read(),initial);
   const requested=[];

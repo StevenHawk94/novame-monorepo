@@ -79,6 +79,7 @@ export async function assertAppleOwner(db,transaction,user){
  if(binding.data&&binding.data.user_id!==user)storeFailure('purchase_account_conflict',409)
  if(!binding.data&&!transaction.appAccountToken)storeFailure('purchase_account_conflict',409)
  if(transaction.appAccountToken?.toLowerCase()!==user.toLowerCase()&&!binding.data)storeFailure('purchase_account_conflict',409)
+ return !!binding.data
 }
 /** A valid historic JWS is only a lookup credential, never current entitlement. */
 export async function currentAppleSubscription(initial,expectedUser,client=appleClient(initial.environment)){
@@ -100,7 +101,20 @@ async function lookupSubscriptionRows(client,id,credential,environment){
 }
 
 // Callers supply a verified StoreKit transaction or a previously bound database credential.
-export async function readAppleSubscription({credential,environment,transactionId,expectedUser},client=appleClient(environment)){
+// Only a trusted existing binding may use an old JWS to look up the current
+// signed owner. Never let a stale token grant access on a new account.
+export async function readAppleSubscription(input,client=appleClient(input.environment)){
+ const {snapshot,transaction}=await inspectAppleSubscription(input,client)
+ const token=transaction.appAccountToken?.toLowerCase()
+ if(!input.expectedUser || (input.requireToken&&!token) || (token&&token!==input.expectedUser.toLowerCase())){
+  // A trusted reconciliation worker may still revoke a mismatched chain.
+  if(!input.boundWorker||!['expired','revoked','on_hold'].includes(snapshot.state))storeFailure('purchase_account_conflict',409)
+ }
+ return snapshot
+}
+
+// Internal support evidence only. Never serialize the transaction to mobile.
+export async function inspectAppleSubscription({credential,environment,transactionId},client=appleClient(environment)){
  if(!/^\d+$/.test(credential??''))storeFailure('invalid_store_transaction',400)
  const observedAt=new Date().toISOString()
  const hasAlternate=transactionId!==credential&&/^\d+$/.test(transactionId??'')
@@ -117,8 +131,8 @@ export async function readAppleSubscription({credential,environment,transactionI
  if(![Status.ACTIVE,Status.EXPIRED,Status.BILLING_RETRY,Status.BILLING_GRACE_PERIOD,Status.REVOKED].includes(row.status))storeFailure('incomplete_store_response')
  const v=verifier(environment)
  const tx=await v.verifyAndDecodeTransaction(row.signedTransactionInfo)
- if(tx.originalTransactionId!==credential||!STORE_PRODUCTS[tx.productId]||tx.type!=='Auto-Renewable Subscription')storeFailure('invalid_store_transaction',400)
- if(tx.appAccountToken&&tx.appAccountToken.toLowerCase()!==expectedUser.toLowerCase())storeFailure('purchase_account_conflict',409)
+ if(tx.originalTransactionId!==credential||!/^\d+$/.test(tx.transactionId??'')||tx.environment!==environment||
+   tx.bundleId!==APPLE_BUNDLE||!STORE_PRODUCTS[tx.productId]||tx.type!=='Auto-Renewable Subscription')storeFailure('invalid_store_transaction',400)
  const renewal=row.signedRenewalInfo?await v.verifyAndDecodeRenewalInfo(row.signedRenewalInfo):null
  if(renewal&&renewal.originalTransactionId!==credential)storeFailure('invalid_renewal',401)
  if(!Number.isFinite(tx.expiresDate)||!Number.isFinite(tx.signedDate))storeFailure('incomplete_store_response')
@@ -130,7 +144,10 @@ export async function readAppleSubscription({credential,environment,transactionI
   state=grace!==null?'grace_period':renewal?.autoRenewStatus===AutoRenewStatus.OFF?'cancelled':'active'
  }else if(row.status===Status.BILLING_RETRY)state='on_hold'
  const eventTime=Number.isFinite(renewal?.signedDate)?Math.max(tx.signedDate,renewal.signedDate):tx.signedDate
- return {store:'apple',environment:environment===Environment.SANDBOX?'sandbox':'production',credential,
+ return {transaction:tx,snapshot:{store:'apple',environment:environment===Environment.SANDBOX?'sandbox':'production',credential,
+  ...(environment===Environment.PRODUCTION && tx.inAppOwnershipType!=='FAMILY_SHARED' && ['active','cancelled'].includes(state)
+    ? tx.offerDiscountType==='FREE_TRIAL' ? {growthPhase:'trial'} : Number.isFinite(tx.price)&&tx.price>0 ? {growthPhase:'paid'} : {}
+    : {}),
   transactionId:String(tx.transactionId),productId:tx.productId,periodEnd:new Date(until).toISOString(),state,
-  observedAt,eventAt:new Date(eventTime).toISOString(),...STORE_PRODUCTS[tx.productId]}
+  observedAt,eventAt:new Date(eventTime).toISOString(),...STORE_PRODUCTS[tx.productId]}}
 }

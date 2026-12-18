@@ -17,6 +17,13 @@ function apple(patch={}){
   {originalTransactionId:'123',status,signedTransactionInfo:'verified',signedRenewalInfo:'renewal'}]}]})};
  return {m,tx,renewal,client,status:v=>status=v,grace:v=>expiry=v,read:()=>m.currentAppleSubscription({...tx},a,client)};
 }
+test('verified Apple phases exclude unknown prices, revoked and shared access',async()=>{
+ assert.equal((await apple({offerDiscountType:'FREE_TRIAL',price:0}).read()).growthPhase,'trial')
+ assert.equal((await apple({price:9900}).read()).growthPhase,'paid')
+ assert.equal((await apple({price:9900,inAppOwnershipType:'FAMILY_SHARED'}).read()).growthPhase,undefined)
+ assert.equal((await apple({price:9900,revocationDate:Date.now()}).read()).growthPhase,undefined)
+ assert.equal((await apple().read()).growthPhase,undefined)
+})
 test('current Apple API state, not a historic signed expiration, decides Plus',async()=>{
  const h=apple();assert.equal((await h.read()).state,'active');h.status(2);assert.equal((await h.read()).state,'expired');
  h.status(5);assert.equal((await h.read()).state,'revoked');h.status(3);assert.equal((await h.read()).state,'on_hold');
@@ -110,6 +117,11 @@ test('Google pending, unknown, on-hold and expired cannot be interpreted as purc
  });
  const sub={lineItems:[{productId:'novame.plus.monthly',expiryTime:new Date(Date.now()+86400000).toISOString()}],subscriptionState:'SUBSCRIPTION_STATE_ACTIVE'};
  assert.equal(read(sub,a,'token','now').state,'active');
+ const phase=(offerPhase,patch={})=>read({...sub,lineItems:[{...sub.lineItems[0],latestSuccessfulOrderId:'ok',offerPhase}],...patch},a,'token','now').growthPhase;
+ assert.equal(phase({freeTrial:{}}),'trial');
+ assert.equal(phase({basePrice:{}}),'paid');
+ assert.equal(phase({basePrice:{}},{testPurchase:{}}),undefined);
+ assert.equal(phase({}),undefined);
  for(const state of ['SUBSCRIPTION_STATE_PENDING','SUBSCRIPTION_STATE_PENDING_PURCHASE_CANCELED','invented'])assert.throws(()=>read({...sub,subscriptionState:state},a,'token','now'));
  assert.equal(read({...sub,subscriptionState:'SUBSCRIPTION_STATE_ON_HOLD'},a,'token','now').state,'on_hold');
  assert.equal(read({...sub,lineItems:[{...sub.lineItems[0],expiryTime:new Date(Date.now()-1000).toISOString()}]},a,'token','now').state,'expired');
@@ -137,4 +149,12 @@ test('retired Airwallex endpoints are inert for every legacy verb and body',asyn
    const result=await route[verb]({json(){throw Error('must not reach payment body')}});assert.equal(result.status,410);
   }
  }
+});
+test('400: bound Apple check follows the latest token, and still revokes on a mismatched historical owner',async()=>{
+ const h=apple(),old='22222222-2222-4222-8222-222222222222';
+ const read=user=>h.m.readAppleSubscription({credential:'123',environment:'Production',expectedUser:user,boundWorker:true},h.client);
+ await assert.rejects(read(old),/purchase_account_conflict/);
+ assert.equal((await read(a)).state,'active');
+ h.status(5);
+ assert.equal((await read(old)).state,'revoked');
 });

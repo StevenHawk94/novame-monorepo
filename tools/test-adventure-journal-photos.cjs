@@ -169,6 +169,7 @@ test('Android Update mood uses a single unboxed question across every gradient',
     assert.equal(questions[0].props.children,'How are you feeling right now?');
     assert.ok(!tree.some(n=>n.props.children==='Update mood'));
     const style=Object.assign({},...questions[0].props.style);
+    assert.equal(style.fontSize,20);
     assert.equal(style.backgroundColor,undefined);
     const header=root.props.children.find(n=>n?.type==='View');
     assert.equal([header.props.style].flat().some(s=>s?.backgroundColor),false);

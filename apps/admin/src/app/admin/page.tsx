@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import GrowthTab from './_components/GrowthTab';
 import OverviewTab from './_components/OverviewTab';
 import RealUsersTab from './_components/RealUsersTab';
 import MarketingTab from './_components/MarketingTab';
@@ -8,9 +9,12 @@ import BurrowContentTab from './_components/BurrowContentTab';
 import ShopPricingTab from './_components/ShopPricingTab';
 import ShopEventsTab from './_components/ShopEventsTab';
 import ShopSalesTab from './_components/ShopSalesTab';
+import SubscriptionRecoveryTab from './_components/SubscriptionRecoveryTab';
 
 type TabId =
+  | 'subscription-recovery'
   | 'overview'
+  | 'growth'
   | 'real-users'
   | 'marketing'
   | 'burrow-content'
@@ -20,12 +24,14 @@ type TabId =
 
 const TABS: { id: TabId; icon: string; label: string }[] = [
   { id: 'overview', icon: '📊', label: 'Overview' },
+  { id: 'growth', icon: '📈', label: 'Growth' },
   { id: 'real-users', icon: '👥', label: 'Real Users' },
   { id: 'marketing', icon: '📣', label: 'Marketing' },
   { id: 'burrow-content', icon: '🐰', label: 'Burrow Content' },
   { id: 'shop-pricing', icon: '🥕', label: 'Shop, Games & Gifts' },
   { id: 'shop-events', icon: '⭐', label: 'Limited Shop Events' },
   { id: 'shop-sales', icon: '🛍️', label: 'Shop Sales' },
+  { id: 'subscription-recovery', icon: '🔐', label: 'Subscription recovery' },
 ];
 
 /**
@@ -61,12 +67,14 @@ export default function AdminDashboard() {
       </div>
 
       {tab === 'overview' && <OverviewTab />}
+      {tab === 'growth' && <GrowthTab />}
       {tab === 'real-users' && <RealUsersTab />}
       {tab === 'marketing' && <MarketingTab />}
       {tab === 'burrow-content' && <BurrowContentTab />}
       {tab === 'shop-pricing' && <ShopPricingTab />}
       {tab === 'shop-events' && <ShopEventsTab />}
       {tab === 'shop-sales' && <ShopSalesTab />}
+      {tab === 'subscription-recovery' && <SubscriptionRecoveryTab />}
     </>
   );
 }

@@ -4,7 +4,8 @@ import { useEffect, useState, useRef } from 'react';
 import { userErrorMessage } from '@/lib/user-error-message';
 import { Platform, Linking } from 'react-native';
 import { promptPlusAccountSafety } from '@/components/paywall/plus-account-safety';
-import { sessionUserId } from '@/lib/session-lifecycle';
+import {showRecoveryIssue} from '@/components/paywall/subscription-recovery';
+import { sessionEpoch,sessionUserId } from '@/lib/session-lifecycle';
 import { appAlert } from '@/components/ui/app-dialog';
 import {useNavigation} from '@react-navigation/native';
 import { router } from 'expo-router';
@@ -12,8 +13,8 @@ import { showManageSubscriptionsIOS } from 'expo-iap';
 
 import { haptics } from '@/lib/haptics';
 import {
-  purchaseSubscription,
-  restoreSubscriptions,
+  checkoutSubscription, recoveryFromError, type RecoveryResult,
+  recoverSubscription,
   onPurchaseComplete,
   onPurchaseError,
 } from '@/lib/iap';
@@ -56,6 +57,10 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
 
   const [welcome,setWelcome]=useState<ReturnType<typeof verifiedWelcome>>(null);
   const leaving=useRef(false);
+  const mounted=useRef(true);
+  const action=useRef(false);
+  const planVisit=useRef(0);
+  useEffect(()=>{mounted.current=true;return ()=>{mounted.current=false;};},[]);
   const navigation=useNavigation();
   function finishWelcome(popping=false){
     if(!welcome||!welcomeCurrent(welcome)||leaving.current)return;
@@ -75,6 +80,8 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
     });
     const offError = onPurchaseError((err) => {
       setBusy('idle');
+      const recovery=recoveryFromError(err);
+      if(recovery){presentRecovery(recovery);return;}
       appAlert(
         err.code === 'pending' ? 'Payment Pending' : 'Purchase Failed',
         userErrorMessage(err,'Couldn’t finish the purchase. Please try again.'),
@@ -87,6 +94,7 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
   }, []);
 
   const handleClose = () => {
+    leaving.current=true;
     onClose?.();
     void haptics.light();
     emitHomeRefresh();
@@ -100,56 +108,38 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
     if(!pricing)void loadPrices();
   };
 
-  const handleRestore = async () => {
-    if (busy !== 'idle') return;
+  function presentRecovery(result:RecoveryResult){
+    if(!mounted.current||leaving.current)return;
+    if(result.restored&&result.tier==='plus'){
+      verifiedWelcome();
+      emitHomeRefresh();
+      const epoch=sessionEpoch();
+      appAlert(isPaid?'Subscription Verified':'Restored',
+        isPaid?'Your Plus subscription is active.':'Your Plus subscription is now active.',
+        [{text:'OK',onPress:()=>{if(epoch===sessionEpoch()&&mounted.current&&router.canGoBack())router.back();}}]);
+    }else showRecoveryIssue(result,()=>void handleRestore(false));
+  }
+  async function handleRestore(sync=true){
+    if(action.current||!mounted.current||leaving.current)return;
+    action.current=true;
+    const epoch=sessionEpoch();
     void haptics.light();
     setBusy('restoring');
     try {
-      const result = await restoreSubscriptions();
+      const result=await recoverSubscription(sync);
+      if(epoch!==sessionEpoch())return;
       void retryPrices();
-      setBusy('idle');
-      if (result.restored && result.tier) {
-        if(result.tier==='plus')verifiedWelcome();
-        appAlert(
-          isPaid ? 'Subscription Verified' : 'Restored',
-          isPaid ? 'Your Plus subscription is active.' : 'Your Plus subscription is now active.',
-          [
-            {
-              text: 'OK',
-              onPress: () => {
-                emitHomeRefresh();
-                if (router.canGoBack()) router.back();
-              },
-            },
-          ],
-        );
-      } else if (result.ownershipConflict) {
-        appAlert('Purchase Linked to Another Account', result.ownershipConflict.message);
-      } else if (result.pending) {
-        appAlert(
-          'Payment Pending',
-          Platform.OS === 'ios'
-            ? result.error ?? 'Burrow is still confirming your Apple purchase.'
-            : 'Google Play is still processing your payment. Plus will activate automatically after Google confirms it.',
-        );
-      } else if (result.error) {
-        appAlert('Restore Not Finished', result.error);
-      } else {
-        appAlert(
-          'Nothing to Restore',
-          Platform.OS === 'android'
-            ? 'We did not find any prior subscription on this Google Play account.'
-            : 'Apple did not return an active subscription or an unfinished purchase to restore.',
-        );
-      }
-    } catch (e) {
-      setBusy('idle');
-      appAlert('Restore Failed', e instanceof Error ? e.message : 'Please try again.');
+      presentRecovery(result);
+    } catch {
+      if(epoch===sessionEpoch())presentRecovery({restored:false,error:'Check your connection and try again.'});
+    } finally {
+      action.current=false;
+      if(mounted.current)setBusy('idle');
     }
-  };
+  }
 
   const handleSubscribe = async () => {
-    if (busy !== 'idle') return;
+    if (busy !== 'idle'||action.current) return;
     if (isPaid) {
       void haptics.pageOpen();
       if (Platform.OS === 'android') {
@@ -172,11 +162,21 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
       return;
     }
     void haptics.medium();
+    action.current=true;
+    const epoch=sessionEpoch();
+    const visit=planVisit.current;
     setBusy('purchasing');
     try {
-      const outcome = await purchaseSubscription(
+      const outcome = await checkoutSubscription(
         plan === 'yearly' ? 'novame.plus.yearly' : 'novame.plus.monthly',
+        ()=>mounted.current&&!leaving.current&&visit===planVisit.current&&(!pricingIsCurrent||pricingIsCurrent()),
       );
+      if(epoch!==sessionEpoch()||!mounted.current)return;
+      if(outcome.kind==='recovery'){
+        setBusy('idle');
+        presentRecovery(outcome.result);
+        return;
+      }
       if (outcome.kind === 'cancelled') {
         setBusy('idle');
         return;
@@ -192,15 +192,18 @@ export default function SubscriptionPaywallModal({ onContinue, onClose }: { onCo
       }
       // 'completed' resolves through the global listener above.
     } catch (e) {
+      if(epoch!==sessionEpoch()||!mounted.current)return;
       setBusy('idle');
+      const recovery=recoveryFromError(e);
+      if(recovery){presentRecovery(recovery);return;}
       appAlert('Purchase Failed', e instanceof Error ? e.message : 'Please try again.');
-    }
+    }finally{action.current=false;}
   };
 
   if(welcome&&welcomeCurrent(welcome))return <PlusWelcome onDone={finishWelcome}/>;
   return <BurrowPaywallPage phase={phase} partnerName={partnerName} pricing={pricing} priceError={priceStatus === 'error'}
     plan={plan} onSelectPlan={value => { void haptics.light(); setPlan(value); }}
-    onClose={handleClose} onBack={() => setPhase('benefits')}
+    onClose={handleClose} onBack={() => {planVisit.current++;setPhase('benefits');}}
     onContinue={() => void handleOpenPlans()} onPurchase={() => void handleSubscribe()}
     onRestore={() => void handleRestore()} onRetry={() => void retryPrices()}
     openingPlans={openingPlans} purchasing={busy === 'purchasing'} restoring={busy === 'restoring'} isPaid={isPaid}/>;

@@ -30,31 +30,26 @@ test('purchase and receipt handling preserve StoreKit correlation, ownership and
   const before={isIOSIntroTrialEligible:'2f8e8c2dec594884e8ed848023910c156e242e1256288f41233d1c2eff83539d',isAndroidIntroTrialEligible:'c3b64c33721987089381290570017fae7e35f502ffe632cf94a647fb346165de',
     selectAndroidOffer:'3a0fd7e34bfcbc6e7144d238a5397d76dd3cdb9fc8238ccb87b639cfe74d6070',getSubscriptionPlanPricing:'c8fafcce75b1f3abe62239d56d1fb73dfb2f95aa76087fdb875295db4cb08fd4',
     // User approved the fast purchase path and StoreKit result correlation on 2026-11-09.
-    purchaseSubscription:'59e2a4c87d3a63806371023cefa1ebd79b56d1c9230c17c5c03a4b3bd50020dd',
-    // Restore now reads current and unfinished StoreKit receipts within the same account epoch.
-    restoreSubscriptions:'3058cdb504991a30846dc1ed8261cba3ec9fe08cdecf82ac94b9de21b68a5f01',
+    purchaseSubscription:'80e037e86c840ee99b57e8ff91b07adc3e67e37281ce22c70033b6276e23f632',
+    // Pending StoreKit IDs require the exact signed ledger transaction in the same account epoch.
+    restoreSubscriptions:'80730b9fced34f9ad3fccacce242721059e485210e5ce9e992b8eb550f3cf86b',
     // StoreKit result, cancellation and background recovery executable cases
     // live in test-coin-iap-isolation.cjs rather than hiding this body change.
-    handlePurchaseUpdate:'b2c1782f72d62af11ea25b86b9a93a90f54b9300e90f9c12e5ab76abfd2de293'};
+    handlePurchaseUpdate:'d0ecc6bed078f5df8bb4157c4713002cde351db958e8bf17f42fc5dfb3f0ca36'};
   for(const [name,hash] of Object.entries(before)){
     // Approved strict display-only probe; reversing exactly this guard must
     // recover the original purchase helper. Default purchase behavior is frozen.
     let body=functionNode(name).body.getText(iapAst);
     if(name==='isIOSIntroTrialEligible')body=body.replace('    if(requireKnown)throw error;\n','');
-    // 2026-11-02: only distinguish store connection failure from an empty
-    // restore result. Reversing those two guards preserves receipt handling.
-    if(name==='restoreSubscriptions')body=body
-      .replace("return { restored: false, error: 'The app store is temporarily unavailable. Please try again.' };",'return { restored: false };')
-      .replace("if (isPurchaseVerificationPending(e)) {\n          sawPending = true;\n          if (Platform.OS === 'ios') firstError = purchaseFailureMessage(e);\n        }",'if (e instanceof PurchasePendingError) sawPending = true;')
-      .replace("  // initializeIAP logs a connection failure and returns without installing\n  // listeners. That is unknown store state, not an authoritative empty list.\n  if (!initialized) return { restored: false, error: 'The app store is temporarily unavailable. Please try again.' };\n\n",'');
-    if(name==='handlePurchaseUpdate')body=body.replace('code: isPurchaseVerificationPending(e) ? ErrorCode.Pending : ErrorCode.PurchaseVerificationFailed,','code: ErrorCode.PurchaseVerificationFailed,');
+    // Freeze the complete 2026-12-17 recovery bodies, including ownership
+    // rejection, native result correlation, and verification-pending guards.
     assert.equal(crypto.createHash('sha256').update(body).digest('hex'),hash,name);
   }
   const purchaseBody=functionNode('purchaseSubscription').body.getText(iapAst);
   assert.equal(purchaseBody.split('Please finish your coin purchase first.').length-1,2);
   // Freeze the approved payment revision while retaining both shared coin guards.
   assert.equal(crypto.createHash('sha256').update(purchaseBody.replaceAll('Please finish your coin purchase first.','Please finish your carrot purchase first.')).digest('hex'),
-    'd5503c266fe51dba0a44689c58d03a9359759516ec38ff0b973082807177a3bb');
+    '986526d8eabbf073b157cc50b4994f2c7b9549c55309f55f00c59e533aab0715');
 });
 test('only a retryable Apple verification failure after a store result counts as pending',()=>{
   class ApiError extends Error{constructor(kind,status){super('API request');this.kind=kind;this.status=status;}}
@@ -68,7 +63,7 @@ test('only a retryable Apple verification failure after a store result counts as
   for(const status of [400,401,403,409,422])assert.equal(classify('ios')(new ApiError('http',status)),false);
   assert.equal(classify('android')(new PurchasePendingError()),true);
 });
-function restoreModel({active=[],unfinished=[],platform='ios',upload=async()=>({tier:'plus'})}={}){
+function restoreModel({active=[],unfinished=[],history=[],platform='ios',upload=async()=>({tier:'plus'})}={}){
  const exports={},calls=[];
  let epoch=0;
  const run=ts.transpileModule(functionNode('restoreSubscriptions').getText(iapAst),{
@@ -76,26 +71,61 @@ function restoreModel({active=[],unfinished=[],platform='ios',upload=async()=>({
  }).outputText;
  const query=value=>value instanceof Error?Promise.reject(value):Promise.resolve(value);
  vm.runInNewContext(run,{exports,initialized:true,Platform:{OS:platform},sessionEpoch:()=>epoch,sessionUserId:()=> 'original-account',
-  restorePurchases:async()=>{},getAvailablePurchases:()=>query(active),
+  restorePurchases:async()=>{},getAvailablePurchases:options=>{
+   if(options?.onlyIncludeActiveItemsIOS!==false)return query(active);
+   assert.equal(options.alsoPublishToEventListenerIOS,false);
+   calls.push('ledger');return query(history);
+  },
   getPendingTransactionsIOS:()=>{calls.push('unfinished');return query(unfinished);},
   getPurchaseEntitlement:purchase=>purchase.productId==='plus'?{tier:'plus',cycle:'yearly'}:null,
   isAndroidPurchasePending:()=>false,
   uploadPurchaseToServer:(purchase,account)=>{calls.push(['verify',purchase.id,account]);return upload(purchase);},
   purchaseOwnershipConflict:()=>null,isPurchaseVerificationPending:()=>true,purchaseFailureMessage:()=> 'Still confirming',
   finishTransaction:async ({purchase})=>calls.push(['finish',purchase.id]),
-  pickHigherTier:(a,b)=>b,refreshSubscriptionCache:async()=>{calls.push('refresh');},console:{warn(){}},
+  pickHigherTier:(a,b)=>b,setCachedSubscription:()=>{},refreshSubscriptionCache:async()=>{calls.push('refresh');},console:{warn(){}},
  });
  return {restore:exports.restoreSubscriptions,calls,changeAccount:()=>{epoch++;}};
 }
 test('Apple Restore retries a verified unfinished subscription, deduplicates it and leaves coins alone',async()=>{
- const entitlement={id:'one',productId:'plus'};
- const h=restoreModel({active:[entitlement],unfinished:[entitlement,{id:'two',productId:'coins'},{id:'three',productId:'plus'}]});
+ const entitlement={id:'one',productId:'plus',purchaseToken:'header.one.signature'};
+ const h=restoreModel({active:[entitlement],unfinished:[{...entitlement,purchaseToken:'one'},{id:'two',productId:'coins'},{id:'three',productId:'plus',purchaseToken:'header.three.signature'}]});
  assert.equal((await h.restore()).restored,true);
  assert.deepEqual(h.calls,['unfinished',['verify','one','original-account'],['finish','one'],
   ['verify','three','original-account'],['finish','three'],'refresh']);
 });
+test('Apple pending IDs resolve to their own signed transactions without publishing or uploading history',async()=>{
+ const p={id:'123',productId:'plus',purchaseToken:'123'};
+ const exact={...p,purchaseToken:'header.match.signature'};
+ const unrelated=[{...exact,id:'124'},{...exact,productId:'coins'},p];
+ const sent=[];
+ const h=restoreModel({unfinished:[p,{...p,id:'125',productId:'coins'}],history:[...unrelated,exact],
+  upload:async item=>{sent.push(item);return {tier:'plus'};}});
+ assert.equal((await h.restore()).restored,true);
+ assert.deepEqual(sent,[exact]);
+ assert.deepEqual(h.calls,['unfinished','ledger',['verify','123','original-account'],['finish','123'],'refresh']);
+ for(const history of [unrelated,Error('offline')]){
+  const blocked=restoreModel({unfinished:[p],history});
+  assert.equal((await blocked.restore()).pending,true);
+  assert.deepEqual(blocked.calls,['unfinished','ledger']);
+ }
+ const wait=deferred(),stale=restoreModel({unfinished:[p],history:wait.promise});
+ const result=stale.restore();
+ await new Promise(resolve=>setImmediate(resolve));
+ stale.changeAccount();wait.resolve([exact]);
+ assert.equal((await result).restored,false);
+ assert.deepEqual(stale.calls,['unfinished','ledger']);
+});
+test('Apple checks a definitively expired chain once and still verifies other chains',async()=>{
+ const p={id:'one',originalTransactionIdentifierIOS:'chain-a',productId:'plus',purchaseToken:'a.b.c'};
+ const h=restoreModel({unfinished:[p,{...p,id:'two'},{...p,id:'three',originalTransactionIdentifierIOS:'chain-b'}],
+  upload:async()=>{throw {status:409,body:{error:'SUBSCRIPTION_NOT_ENTITLED'}};}});
+ const r=await h.restore();
+ assert.equal(r.expired,true);
+ assert.equal(r.pending,false);
+ assert.deepEqual(h.calls,['unfinished',['verify','one','original-account'],['verify','three','original-account']]);
+});
 test('Apple Restore distinguishes unavailable and in-flight transactions from empty results, and ignores old accounts',async()=>{
- const purchase={id:'one',productId:'plus'};
+ const purchase={id:'one',productId:'plus',purchaseToken:'header.one.signature'};
  assert.equal((await restoreModel({unfinished:Error('offline')}).restore()).error,'The app store is temporarily unavailable. Please try again.');
  const retry=restoreModel({unfinished:[purchase],upload:async()=>{throw Error('retry');}});
  assert.equal((await retry.restore()).pending,true);
@@ -271,13 +301,14 @@ function controller(options={}){
     '@/lib/burrow-store':{useBurrowSelector:select=>select(options.room??{data:null})},
     '@/components/ui/app-dialog':{appAlert:(...a)=>alerts.push(a)},'expo-router':{router:{back:()=>calls.push('back'),canGoBack:()=>true,push:path=>calls.push(path)}},
     '@/lib/haptics':{haptics:{light(){},medium(){},pageOpen(){}}},'@/lib/iap':{onPurchaseComplete:fn=>{completed=fn;return()=>calls.push('offComplete');},onPurchaseError:fn=>{failed=fn;return()=>calls.push('offError');},
-      purchaseSubscription:async sku=>{calls.push(sku);return options.outcome??{kind:'cancelled'};},restoreSubscriptions:async()=>options.restore??{restored:false}},
+      recoveryFromError:e=>e.recovery,checkoutSubscription:async sku=>{calls.push(sku);return options.outcome??{kind:'cancelled'};},recoverSubscription:async()=>options.restore??{restored:false}},
     '@/lib/use-subscription-tier':{useSubscriptionTier:()=>options.paid?'plus':'free'},'@/lib/supabase':{supabase:{auth:{getUser:async()=>({data:{user:{id:'owner',is_anonymous:Boolean(options.anonymous)}}})}}},
     '@/lib/home-refresh-signal':{emitHomeRefresh:()=>calls.push('refresh')},'@/lib/notification-settings':{shouldPromptNotifAfterPurchase:()=>true,markNotifPromptedAfterPurchase(){throw Error('Post-purchase notification must not be queued');}},
     '@/components/paywall/burrow-paywall-page':{BurrowPaywallPage:'Page'},'@/hooks/use-store-subscription-pricing':{useStoreSubscriptionPricing:()=>({pricing:options.pricing===null?null:pricing,status:'ready',load:()=>options.load??Promise.resolve(null),retry:async()=>calls.push('retry')})},
   };
   const module=load('apps/mobile/app/(main)/(modals)/subscription-paywall.tsx',{
-    ...imports,'@/components/paywall/plus-account-safety':load('apps/mobile/src/components/paywall/plus-account-safety.ts',imports,time.globals),
+    ...imports,'@/components/paywall/subscription-recovery':load('apps/mobile/src/components/paywall/subscription-recovery.ts',imports,time.globals),
+    '@/components/paywall/plus-account-safety':load('apps/mobile/src/components/paywall/plus-account-safety.ts',imports,time.globals),
   },time.globals);
   const render=()=>h.render(()=>module.default({onContinue:()=>calls.push('analytics'),onClose:()=>calls.push('close')})).props;
   return {render,calls,alerts,h,time,complete:()=>completed({tier:'plus'}),fail:()=>failed({code:'pending',message:'Wait for store'})};
@@ -421,4 +452,27 @@ test('Plus welcome embeds the original horn composition without a separate asset
   const src=fs.readFileSync('apps/mobile/src/components/paywall/plus-welcome.tsx','utf8');
   assert.match(src,/const horn=require\('[^']*plus-welcome-horn\.json'\)/);
   assert.match(src,/source=\{horn\}/);
+});
+
+test('400: a confirmed existing plan at checkout never opens the new purchase celebration',async()=>{
+ const h=controller({outcome:{kind:'recovery',result:{restored:true,tier:'plus'}}});
+ h.render().onPurchase();await flush();
+ assert.equal(h.alerts[0][0],'Restored');
+ assert.equal(h.render().purchasing,false);assert.ok(!h.render().onDone);
+ h.h.unmount();
+});
+test('400: guest prior account offers review, never a dead login path, and needs explicit consent',async()=>{
+ let requested=0;
+ const h=controller({restore:{restored:false,ownershipConflict:{
+  diagnose:async()=>({login:false,guest:false,own:false,destination:'TEST01',periodEnd:'2027-01-01'}),
+  requestReview:async()=>{requested++;return {id:'reference'};}
+ }}});
+ const press=label=>h.alerts.at(-1)[2].find(b=>b.text===label).onPress();
+ h.render().onRestore();await flush();
+ await press('Review options');
+ assert.match(h.alerts.at(-1)[1],/TEST01/);
+ assert.ok(!h.alerts.at(-1)[2].some(b=>b.text==='Recover original account'));
+ press('Request review');assert.equal(requested,0);
+ await press('Request review');assert.equal(requested,1);
+ assert.match(h.alerts.at(-1)[1],/reference/);h.h.unmount();
 });

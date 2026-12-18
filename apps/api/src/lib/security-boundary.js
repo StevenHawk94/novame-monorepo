@@ -13,11 +13,12 @@ export async function securityRateLimit(db, request, actor, lane, limit = 60, se
   }
 }
 
-export function securityFailure(error) {
+export function securityFailure(error,storeEnvironment) {
   const status = [400,401,403,409,410,422,429,503].includes(error?.status) ? error.status : 503
   const conflict=status===409&&['purchase_account_conflict','sandbox_account_conflict','production_account_conflict'].includes(error.message)
   return Response.json({ success:false, error:status === 503 ? 'verification_temporarily_unavailable' : error.message,
-    ...(conflict?{code:error.message==='purchase_account_conflict'?'PURCHASE_ACCOUNT_CONFLICT':'PURCHASE_ECONOMIC_DOMAIN_CONFLICT'}:{}) }, {
+    ...(conflict?{code:error.message==='purchase_account_conflict'?'PURCHASE_ACCOUNT_CONFLICT':'PURCHASE_ECONOMIC_DOMAIN_CONFLICT',
+      ...(['sandbox','production'].includes(storeEnvironment)?{storeEnvironment}:{})}:{}) }, {
     status, headers:{'Cache-Control':'no-store', ...(status===429?{'Retry-After':String(error.retryAfter||60)}:{})},
   })
 }

@@ -89,7 +89,7 @@ const s=StyleSheet.create({page:{flex:1,paddingHorizontal:14,backgroundColor:'#7
   header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between'},title:{fontSize:22,fontWeight:'800',color:'white'},
   question:{textAlign:'center',fontSize:25,fontWeight:'800',color:'white',marginVertical:12,textShadowColor:'#664951',textShadowRadius:3},
   updateQuestion:{fontSize:14},
-  androidQuestion:{fontSize:21,textShadowRadius:0,textShadowColor:'transparent'},
+  androidQuestion:{fontSize:20,textShadowRadius:0,textShadowColor:'transparent'},
   scroll:{flex:1,backgroundColor:'#fff8ed',borderRadius:19},grid:{padding:8,flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',rowGap:6},
   cell:{width:'24%',gap:4,alignItems:'center',justifyContent:'center',backgroundColor:'#fcfaf6',borderRadius:12,borderWidth:1,borderColor:'#eadacb'},
   label:{fontSize:12,color:'#4d342b',fontWeight:'700'}});

@@ -35,7 +35,8 @@ import { updateDisplayName } from '../../src/lib/account-api';
 import { queueProfileAvatar, avatarPickerPending, markAvatarPicker } from '../../src/lib/avatar-upload-queue';
 import { addFriend, fetchFriends, fetchPairing, getCachedFriends, readConfirmedPair, type FriendsStatus } from '../../src/lib/friends-api';
 import { withDeadline } from '../../src/lib/async-lifecycle';
-import { initIAP, onPurchaseComplete, onPurchaseError, purchaseSubscription, restoreSubscriptions } from '../../src/lib/iap';
+import {showRecoveryIssue} from '@/components/paywall/subscription-recovery';
+import { initIAP, onPurchaseComplete, onPurchaseError, checkoutSubscription, recoverSubscription, recoveryFromError, type RecoveryResult } from '../../src/lib/iap';
 import { useStoreSubscriptionPricing } from '../../src/hooks/use-store-subscription-pricing';
 import { prepareHomeArt } from '@/lib/home-art-preparation';
 import { burrowClock, getBurrowSnapshot, refreshBurrow, refreshBurrowAfterCurrent } from '@/lib/burrow-store';
@@ -78,6 +79,7 @@ export default function OnboardingScreen() {
   const boundAccount=useRef<{owner:string;epoch:number}|null>(null);
   const restoredExistingAccount=useRef(false);
   const purchaseExpected = useRef(false);
+  const planVisit=useRef(0);
   const restoreNavigation = useRef<(() => void) | null>(null);
   const connection = useAccountConnection((result, continueRestore) => {
     if (result.mode === 'signedIn') {
@@ -122,6 +124,8 @@ export default function OnboardingScreen() {
       if (!purchaseExpected.current) return;
       purchaseExpected.current = false;
       setPurchasing(false);
+      const recovery=recoveryFromError(error);
+      if(recovery){void presentRecovery(recovery);return;}
       appAlert(error.code === 'pending' ? 'Payment Pending' : 'Purchase didn’t go through',
         userErrorMessage(error, 'You can subscribe anytime from the app.'));
     });
@@ -230,6 +234,7 @@ export default function OnboardingScreen() {
 
   function next() { void haptics.light(); setIdx(current => current === idx ? Math.min(FLOW.length - 1, idx + 1) : current); }
   function go(target: Step) {
+    planVisit.current++;
     const targetIndex = FLOW.indexOf(target);
     if (targetIndex >= 0) { void haptics.light(); setIdx(targetIndex); }
   }
@@ -404,14 +409,30 @@ export default function OnboardingScreen() {
     go('plans');
     if(!pricing)void loadPrices();
   }
+  const recoveryBusy=useRef(false);
+  async function presentRecovery(result:RecoveryResult){
+    if(!onboardingMounted.current)return;
+    if(result.restored&&result.tier==='plus'){
+      verifiedWelcome();
+      await finishRef.current(true);
+    }else showRecoveryIssue(result,()=>void restore(false));
+  }
   async function onStartPlan() {
-    if (purchasing || restoring) return;
+    if (purchasing || restoring || recoveryBusy.current) return;
     if (!pricing || pricingIsCurrent && !pricingIsCurrent()) { void retryPrices(); return; }
+    recoveryBusy.current=true;
+    const visit=planVisit.current;
     setPurchasing(true); purchaseExpected.current = true;
     try {
       const [userId] = await Promise.all([ensureOnboardingIdentity(), initIAP()]);
       if (!userId) throw new Error('We couldn’t prepare your account for purchase.');
-      const outcome = await purchaseSubscription(plan === 'yearly' ? 'novame.plus.yearly' : 'novame.plus.monthly');
+      const epoch=sessionEpoch();
+      const outcome=await checkoutSubscription(plan === 'yearly' ? 'novame.plus.yearly' : 'novame.plus.monthly',
+        ()=>onboardingMounted.current&&purchaseExpected.current&&visit===planVisit.current&&(!pricingIsCurrent||pricingIsCurrent()));
+      if(epoch!==sessionEpoch()||!onboardingMounted.current)return;
+      if(outcome.kind==='recovery'){
+        purchaseExpected.current=false;setPurchasing(false);await presentRecovery(outcome.result);return;
+      }
       if (outcome.kind === 'cancelled' || outcome.kind === 'scheduled') {
         purchaseExpected.current = false; setPurchasing(false);
         if (outcome.kind === 'scheduled') void finishRef.current();
@@ -419,24 +440,22 @@ export default function OnboardingScreen() {
       // Only onPurchaseComplete, after server verification, grants purchased flow.
     } catch (error) {
       purchaseExpected.current = false; setPurchasing(false);
+      const recovery=recoveryFromError(error);
+      if(recovery){await presentRecovery(recovery);return;}
       appAlert('Purchase didn’t go through', userErrorMessage(error, 'Try again later.'));
-    }
+    } finally {recoveryBusy.current=false;}
   }
-  async function restore() {
-    if (restoring || purchasing) return;
+  async function restore(sync=true) {
+    if(recoveryBusy.current||purchaseExpected.current||!onboardingMounted.current)return;
+    recoveryBusy.current=true;
     setRestoring(true);
     try {
       if (!await ensureOnboardingIdentity()) throw new Error('Could not prepare your account.');
-      const result = await restoreSubscriptions();
-      if (result.restored) {
-        if(result.tier==='plus')verifiedWelcome();
-        await finishRef.current(true);
-      }
-      else appAlert(result.pending ? 'Payment Pending' : 'Restore purchases',
-        result.ownershipConflict ? 'This purchase belongs to another Burrow account. Sign in to that account to restore it.'
-          : result.error || 'No active purchases were found for this store account.');
+      const epoch=sessionEpoch();
+      const result=await recoverSubscription(sync);
+      if(epoch===sessionEpoch())await presentRecovery(result);
     } catch (error) { appAlert('Could not restore', userErrorMessage(error, 'Please try again.')); }
-    finally { setRestoring(false); }
+    finally {recoveryBusy.current=false;setRestoring(false);}
   }
   function finishPurchasedOnboarding() {
     void finishRef.current();

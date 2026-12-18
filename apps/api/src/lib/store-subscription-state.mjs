@@ -26,6 +26,9 @@ export function googleSubscriptionSnapshot(sub,user,credential,observedAt){
  const normalized=entitled?state==='SUBSCRIPTION_STATE_IN_GRACE_PERIOD'?'grace_period':state==='SUBSCRIPTION_STATE_CANCELED'?'cancelled':'active'
   :state==='SUBSCRIPTION_STATE_ON_HOLD'?'on_hold':state==='SUBSCRIPTION_STATE_PAUSED'?'paused':'expired'
  return{store:'google',environment:sub.testPurchase?'sandbox':'production',credential,productId:line.productId,
+  ...(!sub.testPurchase && line.latestSuccessfulOrderId && ['active','cancelled'].includes(normalized)
+    ? line.offerPhase?.freeTrial ? {growthPhase:'trial'} : line.offerPhase?.basePrice||line.offerPhase?.introductoryPrice ? {growthPhase:'paid'} : {}
+    : {}),
   periodEnd:new Date(expiry).toISOString(),observedAt,eventAt:observedAt,state:normalized,
   basePlanId:line.offerDetails?.basePlanId??null,autoRenewing:line.autoRenewingPlan?.autoRenewEnabled??false,
   acknowledgementPending:entitled&&sub.acknowledgementState==='ACKNOWLEDGEMENT_STATE_PENDING',
