@@ -2,6 +2,7 @@ import { createClient } from '@supabase/supabase-js'
 import { requireAdmin } from '@/lib/auth/require-admin'
 
 export const runtime = 'edge'
+export const dynamic = 'force-dynamic'
 
 function getSupabase() {
   return createClient(process.env.NEXT_PUBLIC_SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth: { autoRefreshToken: false, persistSession: false } })
@@ -14,8 +15,8 @@ export async function GET() {
   try {
     const supabase = getSupabase()
     const [{ count: users, error: usersError }, { count: activeSubs, error: subsError }] = await Promise.all([
-      supabase.from('profiles').select('*', { count: 'exact', head: true }),
-      supabase.from('profiles').select('*', { count: 'exact', head: true })
+      supabase.from('admin_real_profiles_v1').select('*', { count: 'exact', head: true }),
+      supabase.from('admin_real_profiles_v1').select('*', { count: 'exact', head: true })
         .neq('subscription_tier', 'free').not('subscription_tier', 'is', null),
     ])
     if (usersError) throw usersError
@@ -29,7 +30,7 @@ export async function GET() {
       success: true,
       dashboard: { users: users || 0, activeSubs: activeSubs || 0 },
       forceUpdateActive,
-    })
+    }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (e) {
     return Response.json({ error: e.message }, { status: 500 })
   }

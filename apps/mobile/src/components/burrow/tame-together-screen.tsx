@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, Keyboard, Platform, ScrollView, StatusBar, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useIsFocused } from '@react-navigation/native';
@@ -42,6 +42,7 @@ import {
   Creature,
   LobbyMonster,
   PromptMonster,
+  SettledMonster,
   EnergyFill,
   Field,
   Lights,
@@ -403,6 +404,9 @@ function Team({
     done = s.phase === 'done';
   const partnerTurn = s.phase === 'waiting' ? s.initiator : !s.initiator;
   const [ended, setEnded] = useState(false);
+  const showEnding = useCallback(() => setEnded(true), []);
+  // Keep the last chat stage through the crossfade and the final scroll view.
+  const [fieldSize, setFieldSize] = useState(0);
   const [invite, setInvite] = useState(false),
     [picker, setPicker] = useState<string[] | null>(null);
   const copyForTopic = copyByCode[topic.code];
@@ -443,8 +447,6 @@ function Team({
     }
     Keyboard.dismiss();
     void haptics.success();
-    const timer = setTimeout(() => setEnded(true), 1350);
-    return () => clearTimeout(timer);
   }, [done]);
   function openSuggestions() {
     Keyboard.dismiss();
@@ -513,21 +515,7 @@ function Team({
           { flexGrow: 1, gap: 2 * stageGap + 6, paddingHorizontal: 10, paddingVertical: 20 },
         ]}
       >
-        <View
-          style={[
-            st.center,
-            { width: hero + 28, height: hero + 28, borderRadius: hero, backgroundColor: '#ffffff11' },
-          ]}
-        >
-          <View
-            style={[
-              st.center,
-              { width: hero, height: hero, borderRadius: hero, backgroundColor: '#ffffff22' },
-            ]}
-          >
-            <Creature name={topic.key} size={hero * 0.98} />
-          </View>
-        </View>
+        <SettledMonster name={topic.key} size={fieldSize || hero} />
         <View style={{ gap: 13 }}>
           <Text accessibilityRole="header" style={[st.light, { fontSize: 32, lineHeight: 39 }]}>
             Monster tamed!
@@ -544,11 +532,19 @@ function Team({
   return (
     <View style={{ flex: 1, gap: stageGap, paddingVertical: 6 }}>
       <View style={{ height: chatHeight }}>{chat}</View>
-      <View style={{ flex: 1 }} onTouchStart={swipe ? undefined : Keyboard.dismiss}>
+      <View
+        style={{ flex: 1 }}
+        onLayout={({ nativeEvent: { layout } }) => {
+          if (!done || !fieldSize) setFieldSize(Math.min(layout.width, layout.height));
+        }}
+        onTouchStart={swipe ? undefined : Keyboard.dismiss}
+      >
         <Field
           name={topic.key}
-          done={done}
+          session={s}
           weak={isWeak(s, hits)}
+          settledSize={fieldSize}
+          onSettled={showEnding}
           enabled={swipe && !entering && hits < 20 && !invite && !picker}
           onHit={handleHit}
         />
@@ -623,7 +619,7 @@ function Team({
           </View>
         </View>
         {done ? (
-          <View style={{ height: 48 }} />
+          <View style={[st.button, { opacity: 0 }]} />
         ) : waiting ? (
           <View
             style={[
@@ -710,7 +706,7 @@ function Team({
 }
 
 function isWeak(s: TameSession, hits: number) {
-  return s.phase !== 'done' && (s.phase !== 'waiting' || (s.initiator ? !!s.weakened : hits === 20));
+  return s.phase !== 'waiting' || (s.initiator ? !!s.weakened : hits === 20);
 }
 
 function Room({ requested }: { requested?: string }) {
@@ -805,7 +801,7 @@ function Room({ requested }: { requested?: string }) {
       }}
     >
       {focused && Platform?.OS === 'android' && <StatusBar barStyle="light-content" />}
-      <Night scene={!s ? 'choose' : s.phase === 'done' ? 'ending' : 'fight'} />
+      <Night scene={s ? 'fight' : 'choose'} />
       <View style={{ flex: 1, width: '100%', maxWidth: 530, paddingHorizontal: 16, alignSelf: 'center' }}>
         <View style={[st.row, { height: 48 }]}>
           <Pressable style={st.circle} accessibilityLabel="Back" onPress={back}>

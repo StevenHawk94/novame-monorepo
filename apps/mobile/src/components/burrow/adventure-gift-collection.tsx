@@ -1,3 +1,4 @@
+import {listViewport} from '@/lib/page-view-state';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Feather } from '@expo/vector-icons';
@@ -30,6 +31,9 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
  usePreventRemove(saving,()=>{});
  const model=useMemo(()=>giftCollectionModel(data,ownerId),[data.catalog,data.inventory,data.friends,ownerId]);
  const group=model.categories.find(row=>row.name===category);
+ // Initial offset only. Loading a new model must never scroll an active reader.
+ const viewport=useMemo(()=>listViewport(scope,embedded?'collection-gifts':'library-'+(group?.name??'overview'),
+   JSON.stringify([width,group?group.items.map(item=>item.stable_id):model.categories.map(row=>row.name)])),[scope,embedded,group?.name,width]);
  const selected=group?.items.find(item=>item.stable_id===chosen&&model.owned.has(item.stable_id));
  const cardWidth=Math.min(430,width)-(embedded?42:26),cellWidth=(cardWidth-28-24)/3;
  const detailHeight=cellWidth*1.1,coverHeight=cellWidth*.94;
@@ -56,14 +60,14 @@ export function AdventureGiftCollection({data,ownerId,category,onOpenCategory,on
     {(!embedded||group)&&<View style={s.heading}><Text accessibilityRole="header" maxFontSizeMultiplier={1.25} style={s.title}>{group?.name??'Gifts from Burrow Friends'}</Text>
      {group&&<Text maxFontSizeMultiplier={1.25} style={s.subtitle}>From {group.friendName}</Text>}
     </View>}
-    {group?<FlatList key={group.name} data={group.items} numColumns={3} keyExtractor={item=>item.stable_id} extraData={`${chosen}:${saving}`} initialNumToRender={12} maxToRenderPerBatch={9} windowSize={5}
+    {group?<FlatList key={group.name} {...viewport} data={group.items} numColumns={3} keyExtractor={item=>item.stable_id} extraData={`${chosen}:${saving}`} initialNumToRender={12} maxToRenderPerBatch={9} windowSize={5}
      showsVerticalScrollIndicator={false} contentContainerStyle={s.grid} columnWrapperStyle={s.row} renderItem={({item})=>{
       const found=model.owned.has(item.stable_id),active=chosen===item.stable_id;
       return <Pressable accessibilityRole="button" accessibilityLabel={found?`Select ${item.title}`:'Undiscovered gift'} accessibilityState={{disabled:!found||!onSelect||saving,selected:active}} disabled={!found||!onSelect||saving} onPress={()=>{setChosen(item.stable_id);setError('');}} style={{width:cellWidth}}>
        <View style={[s.tile,{height:detailHeight},active&&s.selected]}>{art(found?item:null,detailHeight)}{active&&<View style={s.check}><Text style={s.checkText}>✓</Text></View>}</View>
        <Text maxFontSizeMultiplier={1.2} numberOfLines={3} adjustsFontSizeToFit minimumFontScale={.85} style={[s.label,found&&s.foundLabel]}>{found?item.title:'???'}</Text>
       </Pressable>;
-     }}/>:<FlatList key="categories" data={model.categories} numColumns={3} keyExtractor={row=>row.name} initialNumToRender={15} windowSize={5} showsVerticalScrollIndicator={false} contentContainerStyle={s.grid} columnWrapperStyle={s.row} renderItem={({item})=>
+     }}/>:<FlatList key="categories" {...viewport} data={model.categories} numColumns={3} keyExtractor={row=>row.name} initialNumToRender={15} windowSize={5} showsVerticalScrollIndicator={false} contentContainerStyle={s.grid} columnWrapperStyle={s.row} renderItem={({item})=>
       <Pressable accessibilityRole="button" disabled={!item.count} accessibilityState={{disabled:!item.count}} accessibilityLabel={item.historical?item.name:item.count?`Open ${item.name}, ${item.count} of ${item.total} collected`:`Undiscovered category, 0 of ${item.total} collected`} onPress={()=>{if(item.count)onOpenCategory(item.name);}} style={{width:cellWidth}}>
        <View style={[s.tile,{height:coverHeight}]}>{art(item.found,coverHeight)}</View>
        <Text maxFontSizeMultiplier={1.2} numberOfLines={2} style={[s.label,s.foundLabel]}>{item.count?item.name:'???'}</Text><Text maxFontSizeMultiplier={1.2} style={s.count}>{item.historical?'Legacy':`${item.count} / ${item.total}`}</Text>

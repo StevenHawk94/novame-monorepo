@@ -937,8 +937,15 @@ export function applyVerifiedPlus(owner:string,epoch:number) {
   }
   void refreshBurrow({silent:true});
 }
+// When the foreground sync gate is present it owns the backoff. Keep a
+// fallback for boot, standalone screens and callers preceding gate mount.
+let retryOwner:(()=>boolean)|null=null;
+export function registerBurrowReadRetry(owner:()=>boolean){
+  retryOwner=owner;
+  return ()=>{if(retryOwner===owner)retryOwner=null;};
+}
 function retryRead() {
-  if (backgrounded || retryTimer || !sessionUserId()) return;
+  if (backgrounded || retryTimer || !sessionUserId() || retryOwner?.()) return;
   const epoch = sessionEpoch(), generation = readGeneration;
   retryTimer = setTimeout(() => {
     retryTimer = null;
@@ -1240,7 +1247,8 @@ export function refreshBurrow({ silent = false }: { silent?: boolean } = {}) {
     }
   }).catch(error => {
     if (epoch === sessionEpoch() && requestRevision === revision && generation === readGeneration) {
-      const code = errorCode(error);
+      const code = error instanceof Error && error.message==='auth_refresh_failed'
+        && 'transient' in error && error.transient===true ? 'network_error' : errorCode(error);
       const fatal = ['not_paired','feature_disabled'].includes(code);
       if (fatal) clearBurrowSnapshot();
       // Cached scene stays usable. Read failures are not failed user actions.

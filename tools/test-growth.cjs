@@ -56,3 +56,39 @@ test('admin report authenticates first, validates days, returns aggregates witho
  }
  assert.equal((await request('14')).status,400)
 })
+
+test('real-only admin results use filtered sources for overview, CSV and paywall performance',async()=>{
+ let blocked=true, fail=false
+ const calls=[]
+ const db={
+  rpc:async name=>{
+   calls.push(name)
+   return fail?{error:{}}:{data:[{display_name:'Guest',paired:false}]}
+  },
+  from:name=>{
+   calls.push(name)
+   const result={
+    data:name==='marketing_paywall_variants'?[{id:'one'}]:[],
+    count:8,select(){return this},eq(k,v){if(v==='click')this.count=2;return this},
+    neq(){this.count=3;return this},not(){return this},order(){return this},limit(){return this}
+   }
+   return result
+  }
+ }
+ const route=key=>load('apps/admin/src/app/api/admin/'+key+'/route.js',{
+   '@/lib/auth/require-admin':{requireAdmin:async()=>blocked?{error:Response.json({}, {status:401})}:{}},
+   '@supabase/supabase-js':{createClient:()=>db},'@/lib/supabase/admin':{createAdminClient:()=>db}
+ },{Response,process:{env:{}}}).GET
+ const users=route('users'),stats=route('stats'),marketing=route('marketing-paywalls')
+ for(const get of [users,stats,marketing])assert.equal((await get()).status,401)
+ assert.deepEqual(calls,[])
+ blocked=false
+ assert.equal((await (await users()).json()).users.length,1)
+ assert.deepEqual((await (await stats()).json()).dashboard,{users:8,activeSubs:3})
+ assert.equal((await (await marketing()).json()).variants[0].ctr,0.25)
+ assert.deepEqual(calls,['admin_real_users_v1','admin_real_profiles_v1','admin_real_profiles_v1','force_updates',
+   'marketing_paywall_variants','admin_real_paywall_events_v1','admin_real_paywall_events_v1'])
+ fail=true
+ assert.equal((await users()).status,503)
+ assert.equal(calls.at(-1),'admin_real_users_v1')
+})

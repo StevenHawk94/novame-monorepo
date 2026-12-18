@@ -18,11 +18,46 @@
 
 2026-12-15，独立 QA 补齐 390–392，复核 389–394 的迁移摘要及 QA 测试配对例外。API 已切换到 `dpl_DkRGxzakBYfqz8WxxP5Z8hPCzb7Y`，保留四项 QA 排程。History 从第一条开始的改动随下次客户端更新生效，脚本 399 未包含该改动。
 
+2026-12-18，Monster QA 脚本 472 已在 iPhone 12、12 Pro 覆盖安装并同步到选择页。保留原专用测试配对，已回读两端的无限发起资格。首次 20 次命中后，当前会话每条新消息触发一次受击动画。未代替用户发起新会话。
+
+2026-12-18，Monster QA 脚本 477 已覆盖安装到两台手机。iPhone 12 使用 Ben，iPhone 12 Pro 使用 Kim，与 Gift QA 共用同一套头像和昵称，账号及配对保持独立。头像只随测试包提供，仅为指定测试配对版本启用。聊天收发消息时受击变形由 212 毫秒延长至 318 毫秒，火花和连续播放间隔由 285 毫秒延长至 428 毫秒。前 20 次滑动的时长和命中逻辑保持原样。这些改动仅在独立 Monster QA 生效。
+
+## Gift QA 双机互送
+
+2026-12-18，用户确认仅为两台新建的专用 QA 身份自动补足测试金币。iPhone 12 与 12 Pro 已安装独立内置脚本 473（`com.novame.qa.gift472`），使用全新配对，均已同步到 Sweet Spot。两个测试应用均不依赖 Metro。保留安装和登录数据，卸载后重新生成的匿名身份不继承配对或补币资格。
+
+同日，两台设备覆盖安装脚本 474，保留原配对。独立 Gift QA 使用 React Navigation 的 `NavigationContainer`，没有挂载 Expo Router 根节点。重新生成独立包时，礼物相机的 `useFocusEffect` 也要从 `@react-navigation/native` 导入，避免选礼物后读取未初始化的 `navigationRef.current`。正式客户端沿用原路由。回归时需从真实选择页点 Continue，确认相机可预览、返回、重进，并检查拒绝权限后的相册入口。
+
+脚本 475 沿用上述配对，iPhone 12 为 Ben，iPhone 12 Pro 为 Kim。昵称仅更新在独立 QA 的两个专用账号上。两张头像仅随独立 Gift QA 安装包提供，窗口按已验证的账号组合读取对方图片，未上传至头像存储。重新构建时需单独提供原图，勿加入正式客户端素材目录。
+
+从窗口左上角礼物图标打开 Gift Room。接收方在窗口长按礼盒或 Press to open，播放后轻点退出，按先后顺序继续打开未读礼物。沿用窗口的 24 小时展示期限和历史入口。前台约每 4 秒同步，服务端保留每账号每小时 90 次上传请求的限流。
+
+仅独立 QA 库为这两个身份各记入 1,000 测试金币。触发器 `public.studio_gifts` 上的 `qa_gift472_refill` 限定双方 ID 和本次关系版本。首次完成付费礼物、核对真实扣款流水后按原价写入 `qa_gift_refill` 流水，按礼物 ID 去重。没有调整商店、PLUS、正式钱包或其他关系。双向各两次发送、重复提交、读取、确认和打开已在 QA 数据库事务中预演并回滚，两台手机留给用户实测。
+
+停用自动补币时仅在独立 QA 执行下列脚本。保留既有余额、流水和礼物。
+
+```sql
+begin;
+do $$ begin
+  if not exists (select 1 from burrow_qa_private.environment
+    where project_ref='gutuvsmuyxspgeaqgajh' and purpose='qa') then
+    raise exception 'Independent QA required';
+  end if;
+end $$;
+drop trigger if exists qa_gift472_refill on public.studio_gifts;
+drop function if exists burrow_qa_private.refill_gift472();
+commit;
+```
+
 ## Recap 后快速冒险
 
 2026-12-14 起在已核验的独立 QA 项目运行 [adventure-20s.sql](adventure-20s.sql)。脚本校验私有环境标记，仅修改新开局的基础时长。Free 和 Plus 均为 20 秒，洛杉矶时间 2026-12-18 00:00 自动恢复。通过 `pnpm metro:qa` 加载配套的客户端预估。原每日次数和组队门槛不变，不会重置旧行程或补发奖励。
 
 如需提前恢复，在副本中将 `enable_fast_start` 设为 `false` 并在同一个 QA 库运行，同时撤掉移动端 `adventure-duration.ts` 的临时预估分支并重载。回退不会修改已提交的截止时间。不得将此脚本放入公共迁移或正式部署。
+
+## Touch QA 本地试录（2026-12-18）
+
+独立安装包 `com.novame.qa.touch478` 在每台手机上单独运行。选择任一爱心，点按或揉动玩偶，或点 Squeeze、Bonk。点 Pause 后点顶部爱心预览，播放结束可 Replay，返回选择页可再录一次。每次试录最多 60 秒，触碰节拍只暂存在内存中，不使用账号、不发送、不扣减额度。此包无需运行下方 SQL。
 
 ## Touch Note 双机 QA
 

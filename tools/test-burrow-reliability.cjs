@@ -5,7 +5,7 @@ const lib = 'apps/mobile/src/lib/';
 const { HOME_BOOTSTRAP_TIMEOUT_MS } = load(lib+'async-lifecycle.ts');
 const plain = value => JSON.parse(JSON.stringify(value));
 const {homeSyncFeedback}=load(lib+'home-sync-feedback.ts');
-const homeFeedback=s=>homeSyncFeedback({...s,hasRoom:!!s.data});
+const homeFeedback=s=>homeSyncFeedback(s);
 function identity() {
   let user = 'A', epoch = 1; const listeners = new Set();
   return { sessionUserId: () => user, sessionEpoch: () => epoch,
@@ -265,25 +265,25 @@ test('cached foreground Home read timeout stays diagnostic but has no first-fail
  const h=storeHarness({cached:true}),before=h.api.getBurrowSnapshot().data;
  let read=h.api.refreshBurrow();h.time.advance(HOME_BOOTSTRAP_TIMEOUT_MS);await read;
  let s=h.api.getBurrowSnapshot();assert.equal(s.data,before);assert.equal(s.errorOrigin,'read');assert.equal(s.syncFailures,1);
- assert.deepEqual(plain(homeFeedback(s)),{banner:null,notice:false});assert.ok(s.syncError,'diagnostic error is not deleted');
+ assert.deepEqual(plain(homeFeedback(s)),{banner:null});assert.ok(s.syncError,'diagnostic error is not deleted');
  h.time.advance(2000);await flush();assert.equal(h.requests.length,2);assert.equal(h.api.getBurrowSnapshot().loading,false);
  read=h.api.refreshBurrow({silent:true});h.requests[1].reject({body:{error:'request_timeout'}});await read;
- s=h.api.getBurrowSnapshot();assert.equal(s.syncFailures,2);assert.deepEqual(plain(homeFeedback(s)),{banner:null,notice:true});
+ s=h.api.getBurrowSnapshot();assert.equal(s.syncFailures,2);assert.deepEqual(plain(homeFeedback(s)),{banner:null});
  h.time.advance(4000);await flush();read=h.api.refreshBurrow({silent:true});h.requests[2].resolve(snapshot());await read;
  s=h.api.getBurrowSnapshot();assert.equal(s.syncFailures,0);assert.equal(s.errorOrigin,null);assert.equal(s.syncError,null);
- assert.deepEqual(plain(homeFeedback(s)),{banner:null,notice:false});
+ assert.deepEqual(plain(homeFeedback(s)),{banner:null});
 });
 test('command timeout is not hidden as a recoverable read, even when its error code matches the prior read',async()=>{
  const h=storeHarness({cached:true});let read=h.api.refreshBurrow();h.requests[0].reject({body:{error:'request_timeout'}});await read;
  assert.equal(homeFeedback(h.api.getBurrowSnapshot()).banner,null);
  const accepted=await h.api.runBurrowAction('claim',async()=>{throw {body:{error:'request_timeout'}};},{silent:true});
  assert.equal(accepted,false);const s=h.api.getBurrowSnapshot();assert.equal(s.errorOrigin,'action');assert.equal(s.error,'request_timeout');
- assert.equal(homeFeedback(s).banner,'request_timeout');assert.equal(homeFeedback(s).notice,false);
+ assert.equal(homeFeedback(s).banner,null,'the command stays available to its source, never a Home reload');
  assert.ok(h.store.values.get('commands').includes('claim'),'uncertain original command key stays recoverable');
 });
 test('no-cache and explicit authentication failures retain recovery; logout fences old recovery metadata',async()=>{
  const h=storeHarness();let read=h.api.refreshBurrow();h.requests[0].reject({body:{error:'request_timeout'}});await read;
- assert.equal(homeFeedback(h.api.getBurrowSnapshot()).banner,'request_timeout');
+ assert.equal(homeFeedback(h.api.getBurrowSnapshot()).banner,null);assert.equal(h.api.getBurrowSnapshot().error,'request_timeout');
  read=h.api.refreshBurrow();h.requests[1].resolve(snapshot());await read;
  read=h.api.refreshBurrow();h.requests[2].reject({body:{error:'auth_refresh_failed'}});await read;
  assert.equal(homeFeedback(h.api.getBurrowSnapshot()).banner,'auth_refresh_failed');
@@ -724,4 +724,27 @@ test('user-sync begun before verification cannot demote Plus or absorb the post-
  assert.equal(await stale,'session_changed');assert.equal(api.getCachedSubscriptionTier(),'plus');
  requests[1].resolve({success:true,data:{subscriptionTier:'plus'}});
  assert.equal((await fresh).tier,'plus');
+});
+
+test('trace reports a coarse stage on the next read only and has no user or exception text',()=>{
+ const t=clock(),trace=load(lib+'home-request-trace.ts',{},t.globals);
+ const begin=kind=>trace.homeTrace(kind,()=> '12345678-1234-4def-8aaa-deadbeef1234');
+ const a=begin('action');t.advance(50);a.options.onStage('fetch');t.advance(19950);
+ a.finish(Error('Operation timed out'));
+ assert.equal(begin('action').options.headers['X-Burrow-Previous'],undefined);
+ const next=begin('read');
+ assert.equal(next.options.headers['X-Burrow-Previous'],'1234567812344def.action.fetch.timeout.50.0.20000');
+ next.finish();assert.equal(begin('read').options.headers['X-Burrow-Previous'],undefined);
+ const failed=begin('read');failed.finish(Error('private text'));
+ assert.doesNotMatch(JSON.stringify(begin('read').options.headers),/private/);
+ trace.clearHomeTrace();assert.equal(begin('read').options.headers['X-Burrow-Previous'],undefined);
+ assert.doesNotThrow(()=>trace.homeTrace('action',()=>{throw Error('crypto unavailable');}).finish());
+});
+test('Home diagnostic stage callbacks cannot change transport, auth or successful receipts',async()=>{
+ const marks=[];
+ const {ApiClient}=load('packages/api-client/src/index.ts',{'./error':{ApiError:class extends Error{}}},{FormData,
+   fetch:async()=>({ok:true,text:async()=>'{"success":true}'})});
+ const api=new ApiClient({baseUrl:'',getToken:async()=>{marks.push('token');return 'test'}});
+ const data=await api.get('/test',{onStage:phase=>{marks.push(phase);throw Error('unavailable');}});
+ assert.equal(data.success,true);assert.deepEqual(marks,['token','fetch','body','decode']);
 });

@@ -42,6 +42,8 @@ export type RequestOptions = {
   /** Extra headers to merge into the request. */
   headers?: Record<string, string>
   /** AbortSignal to cancel the request. */
+  /** Optional numeric diagnostics. No body, headers or credentials are shared. */
+  onStage?: (phase: 'fetch' | 'body' | 'decode') => void
   signal?: AbortSignal
 }
 
@@ -97,6 +99,10 @@ export class ApiClient {
     assertCurrent()
     if (context?.actorId) headers['X-Burrow-Actor'] = context.actorId
 
+    const mark = (phase: 'fetch' | 'body' | 'decode') => {
+      try { options?.onStage?.(phase) } catch { /* Diagnostics are optional. */ }
+    }
+    mark('fetch')
     let res: Response
     try {
       res = await fetch(url, {
@@ -115,7 +121,9 @@ export class ApiClient {
 
     // Parse body — try JSON, fall back to text. Ignore parse failures on
     // empty bodies (some 204 responses).
+    mark('body')
     const rawText = await res.text()
+    mark('decode')
     assertCurrent()
     let parsedBody: unknown = rawText
     if (rawText.length > 0) {

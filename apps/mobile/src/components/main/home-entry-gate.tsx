@@ -155,6 +155,8 @@ export function HomeEntryGate({ children }: PropsWithChildren) {
     // Backgrounding or unmounting cancels both queued frames.
     let frame = requestAnimationFrame(() => {
       frame = requestAnimationFrame(() => {
+        // A queued second frame can race a sign-out, new badge or focus loss.
+        if (!(Platform.OS==='android'?homeEntryDataIsReady():homeEntryIsReady())) return;
         setAfter(finishHomeEntry(entry.attempt, Platform.OS === 'android'));
         markAndroidP0UiReady();
       });

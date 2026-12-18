@@ -1,4 +1,4 @@
-import { createContext, memo, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, memo, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Animated, AppState, StyleSheet, View } from 'react-native';
 import Svg, { Ellipse, G, Path, Defs, LinearGradient, Stop, Rect } from 'react-native-svg';
 import { useIsFocused } from '@react-navigation/native';
@@ -15,11 +15,11 @@ import Reanimated, {
   withTiming,
 } from 'react-native-reanimated';
 import { Image } from './burrow-image';
-import { tameTarget } from '@/lib/tame-model';
+import { tameTarget, type Line, type TameSession } from '@/lib/tame-model';
 
 import { sprites } from '@/lib/tame-artwork';
 import { berry } from '@/lib/tame-theme';
-type Scene = 'choose' | 'fight' | 'ending';
+type Scene = 'choose' | 'fight';
 const star = 'M0 -1Q.17 -.13 .78 0Q.16 .12 0 1Q-.16 .12 -.78 0Q-.17 -.13 0 -1';
 const cloud =
   'M-12 18V-30C0 -53 28 -58 42 -27C56 -35 75 -30 81 -13C94 -19 112 -14 117 -5C132 -5 148 2 155 12Q73 20 -12 19Z';
@@ -58,15 +58,6 @@ const highlights = {
     [28, 470, 5],
     [328, 294, 5],
   ],
-  ending: [
-    [59, 220, 9],
-    [43, 203, 4],
-    [348, 275, 9],
-    [362, 256, 4],
-    [278, 68, 6],
-    [38, 520, 6],
-    [330, 589, 5],
-  ],
 };
 
 // Batch the two colors of stardust into paths instead of mounting 82 native views.
@@ -76,7 +67,6 @@ function dustPaths(scene: Scene) {
     const x = (139 * i + 7 * i * i) % 396,
       y = (251 * i + 17 * i * i) % 704;
     if (scene === 'choose' && y > 53 && y < 157 && x > 24 && x < 372) continue;
-    if (scene === 'ending' && x > 49 && x < 347 && y > 314) continue;
     const r = (52 + (i % 4) * 27) / 100;
     paths[i % 3 ? 0 : 1] += `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
   }
@@ -339,69 +329,172 @@ function Sparks({ progress }: { progress: Animated.Value }) {
     </Animated.View>
   );
 }
+const impactDuration = 285;
+
+// Team remounts for each session. The initial transcript is history, and a
+// locally queued line keeps its key when the server sends it back.
+function useChatImpacts(
+  { messages, initiator, phase }: TameSession,
+  visible: boolean,
+  ready: boolean,
+  play: (dx: number, dy: number) => void,
+) {
+  const live = visible && (phase === 'chat' || phase === 'more');
+  const seen = useRef<Set<string> | null>(null);
+  const [queue, setQueue] = useState<Line[]>([]);
+  useEffect(() => {
+    if (!seen.current) {
+      seen.current = new Set(messages.map((line) => line.key));
+      return;
+    }
+    const added: Line[] = [];
+    for (const line of messages) {
+      if (seen.current.has(line.key)) continue;
+      seen.current.add(line.key);
+      if (live) added.push(line);
+    }
+    if (!live) setQueue((items) => (items.length ? [] : items));
+    else if (added.length) setQueue((items) => items.concat(added));
+  }, [messages, live]);
+
+  // A single sync can deliver several lines. Appending must not restart the
+  // current animation or interrupt the entrance morph that shares its sparks.
+  const next = queue[0];
+  useEffect(() => {
+    if (!live || !ready || !next || AppState.currentState !== 'active') return;
+    play(next.byA === initiator ? -1 : 1, 0);
+    const timer = setTimeout(() => setQueue((items) => items.slice(1)), impactDuration);
+    return () => clearTimeout(timer);
+  }, [live, ready, next, initiator, play]);
+}
+
+const weakenedScale = 0.75;
+const settleDuration = 1500;
+const settleShrink = 680;
+
+// Alpha bounds on the 1024px WebPs. Match the angry silhouette and its
+// baseline without changing the dimensions used for swipes or layout.
+const silhouettes: Record<string, [number, number, number]> = {
+  // angry height, calm height, calm bottom
+  Cork: [887, 900, 962],
+  Reed: [900, 680, 962],
+  Root: [774, 680, 962],
+  Teacup: [900, 899, 961],
+};
+function CalmArt({ name, size, aligned }: { name: string; size: number; aligned: boolean }) {
+  const [angry, calm, bottom] = silhouettes[name] ?? [900, 900, 962];
+  const side = (size * angry) / calm;
+  return (
+    <View style={{ width: size, height: size }}>
+      <Image
+        source={sprites[name][0]}
+        contentFit="contain"
+        style={aligned ? {
+          position: 'absolute', width: side, height: side,
+          left: (size - side) / 2, top: (962 * size - bottom * side) / 1024,
+        } : { width: size, height: size }}
+      />
+    </View>
+  );
+}
+
+export function SettledMonster({ name, size }: { name: string; size: number }) {
+  return (
+    <View
+      pointerEvents="none"
+      style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+    >
+      <Stage size={size} weak />
+      <View style={{ transformOrigin: '50% 93%', transform: [{ scale: weakenedScale }], opacity: 0.88 }}>
+        <BreathingArt>
+          <CalmArt name={name} size={size} aligned />
+        </BreathingArt>
+      </View>
+    </View>
+  );
+}
+
 export function Field({
   name,
   enabled,
-  done,
+  session,
   weak = false,
+  settledSize,
+  onSettled,
   onHit,
 }: {
   name: string;
   enabled: boolean;
-  done: boolean;
+  session: TameSession;
   weak?: boolean;
+  settledSize?: number;
+  onSettled: () => void;
   onHit: () => boolean;
 }) {
+  const done = session.phase === 'done';
   const reduced = useReducedMotion();
   const focused = useIsFocused();
   const [foreground, setForeground] = useState(AppState.currentState === 'active');
   const [area, setArea] = useState({ width: 0, height: 0 });
   const target = useMemo(() => tameTarget(area.width, area.height), [area.width, area.height]);
-  const [morph] = useState(() => new Animated.Value(0)),
+  const [morph] = useState(() => new Animated.Value(done ? 1 : 0)),
     [burst] = useState(() => new Animated.Value(1));
-  const shrink = useSharedValue(weak ? 0.75 : 1);
+  const shrink = useSharedValue(weak ? weakenedScale : 1);
   useEffect(() => {
-    const targetScale = weak ? 0.75 : 1;
+    const targetScale = weak ? weakenedScale : 1;
     shrink.value =
       reduced || !focused || !foreground ? targetScale : withTiming(targetScale, { duration: 420 });
     return () => cancelAnimation(shrink);
   }, [weak, shrink, reduced, focused, foreground]);
   const impact = useSharedValue(0);
   const direction = useSharedValue({ x: 0, y: 0 });
-  const locked = useRef(true);
-  const active = enabled && focused && foreground && !done && !!target;
+  const [ready, setReady] = useState(false);
+  const active = enabled && ready && focused && foreground && !done && !!target;
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => setForeground(state === 'active'));
     return () => sub.remove();
   }, []);
   useEffect(() => {
-    if (!focused || !foreground || done) {
+    if (!focused || !foreground || done || reduced) {
       cancelAnimation(impact);
       impact.value = 0;
+      if (ready && !done) burst.setValue(1);
     }
     return () => cancelAnimation(impact);
-  }, [focused, foreground, done, impact]);
+  }, [focused, foreground, done, reduced, ready, impact, burst]);
   useEffect(() => {
-    locked.current = true;
+    setReady(false);
     if (reduced) {
       morph.setValue(done ? 0 : 1);
-      locked.current = false;
+      burst.setValue(1);
+      setReady(true);
+      if (done) {
+        const timer = setTimeout(onSettled, settleDuration);
+        return () => clearTimeout(timer);
+      }
       return;
     }
+    // Switch sprites at the smallest point. The outer chat scale stays fixed.
+    if (done) morph.setValue(1);
     const animation = Animated.sequence([
-      tween(morph, 0.5, 360),
+      tween(morph, 0.5, done ? settleShrink : 360),
       Animated.parallel([
-        tween(morph, done ? 0 : 1, 430),
+        tween(morph, done ? 0 : 1, done ? settleDuration - settleShrink : 430),
         Animated.sequence([tween(burst, 0, 0), tween(burst, 1, 560)]),
       ]),
     ]);
+    let active = true;
     animation.start(({ finished }) => {
-      if (finished) locked.current = false;
+      if (!active || !finished) return;
+      if (done) onSettled();
+      else setReady(true);
     });
-    return () => animation.stop();
-  }, [done, reduced, morph, burst]);
-  function hit(dx: number, dy: number) {
-    if (!active || locked.current || AppState.currentState !== 'active' || !onHit() || reduced) return;
+    return () => {
+      active = false;
+      animation.stop();
+    };
+  }, [done, reduced, morph, burst, onSettled]);
+  const playImpact = useCallback((dx: number, dy: number) => {
     direction.value = { x: dx, y: dy };
     cancelAnimation(impact);
     impact.value = 0;
@@ -411,7 +504,12 @@ export function Field({
       withTiming(0, { duration: 92 }),
     );
     burst.setValue(0);
-    tween(burst, 1, 285).start();
+    tween(burst, 1, impactDuration).start();
+  }, [direction, impact, burst]);
+  useChatImpacts(session, focused && foreground && !reduced, ready && !!target, playImpact);
+  function hit(dx: number, dy: number) {
+    if (!active || AppState.currentState !== 'active' || !onHit() || reduced) return;
+    playImpact(dx, dy);
   }
   const reaction = useAnimatedStyle(() => {
     const k = impact.value;
@@ -428,7 +526,7 @@ export function Field({
       ],
     };
   });
-  const size = Math.min(area.width, area.height);
+  const size = done && settledSize ? settledSize : Math.min(area.width, area.height);
   const scale = morph.interpolate({
     inputRange: [0, 0.22, 0.5, 0.82, 1],
     outputRange: [1, 1.07, 0.18, 1.12, 1],
@@ -462,7 +560,11 @@ export function Field({
             }}
           >
             <BreathingArt>
-              <Image source={sprites[name][i]} contentFit="contain" style={{ width: size, height: size }} />
+              {i === 0 ? (
+                <CalmArt name={name} size={size} aligned={done} />
+              ) : (
+                <Image source={sprites[name][i]} contentFit="contain" style={{ width: size, height: size }} />
+              )}
             </BreathingArt>
           </Animated.View>
         ))}

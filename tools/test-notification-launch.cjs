@@ -62,18 +62,26 @@ test('Love Note body survives a real module restart and reuses the exact verifie
 });
 test('launch waits for current pending content but not an empty catalogue/history; obsolete subscriptions are cleaned up',()=>{
  const h=hooks(),listeners=new Set(),ready=new Set();let data={profile:{id:'me'},partner:{id:'you'},pairVersion:'pair',pairAccessVerified:true,serverNow:'2026-10-30',unread:{affection:0},affectionInbox:[]},entry={pending:true,attempt:1,target:'home'},touch=false;
- const marks=[],revoked=[],subscribe=fn=>{listeners.add(fn);return()=>listeners.delete(fn);};
+ const marks=[],revoked=[],visual=[],destinations=['letters','games'],subscribe=fn=>{listeners.add(fn);return()=>listeners.delete(fn);};
  const gate=load('apps/mobile/src/components/burrow/burrow-notification-launch-gate.tsx',{
-  react:h.react,'@/lib/use-home-entry':{useHomeEntry:()=>entry},'@/lib/home-entry-readiness':{markHomeEntryAsset:(a,n)=>marks.push([a,n]),revokeHomeEntryNotifications:n=>revoked.push(n)},
+  react:h.react,'@/lib/use-home-entry':{useHomeEntry:()=>entry},'@/lib/home-entry-readiness':{setPersonalHomeReady:(ready,n)=>visual.push([ready,n]),markHomeEntryAsset:(a,n)=>marks.push([a,n]),revokeHomeEntryNotifications:n=>revoked.push(n)},
   '@/lib/burrow-store':{getBurrowSnapshot:()=>({data,receivedAt:0}),subscribeBurrowSnapshot:subscribe,burrowClock:()=>0},
   '@/lib/session-lifecycle':{sessionUserId:()=> 'me'},'@/lib/notification-content-version':{notificationScope:()=> 'me:you:pair'},
-  '@/lib/burrow-attention':{pendingNotificationDestinations:()=>['letters','games'],notificationContentReady:(_d,k)=>ready.has(k)},
+  '@/lib/burrow-attention':{pendingNotificationDestinations:()=>destinations,notificationContentReady:(_d,k)=>ready.has(k)},
   '@/lib/notification-readiness':{notificationReadiness:{subscribe}},'@/lib/plushie-touch-store':{subscribeTouch:subscribe,plushieTouchLaunchReady:()=>touch},
  }).BurrowNotificationLaunchGate;
  h.render(gate);assert.equal(marks.length,0);ready.add('letters');ready.add('games');listeners.forEach(fn=>fn());assert.equal(marks.length,0);
  touch=true;listeners.forEach(fn=>fn());assert.equal(marks.at(-1)[1],1);
  ready.delete('letters');listeners.forEach(fn=>fn());assert.equal(revoked.at(-1),1,'a newer incomplete revision revokes the handoff');
  data={...data,pairAccessVerified:undefined};listeners.forEach(fn=>fn());assert.equal(revoked.at(-1),1);
+ const previouslyReady=marks.length;
+ data={...data,catalogComplete:true,catalog:[{}]};listeners.forEach(fn=>fn());assert.deepEqual(visual.at(-1),[false,1]);
+ destinations.length=0;listeners.forEach(fn=>fn());assert.deepEqual(visual.at(-1),[true,1]);
+ assert.equal(marks.length,previouslyReady,'own visuals never signal verified notification readiness');
+ for(const change of [{catalog:[]},{catalogComplete:false},{profile:{id:'elsewhere'}},{unread:{gifts:1}},{unread:{affection:1}},
+   ...['moments','journal','letters','games'].map(k=>({attention:{moments:[],journal:[],letters:[],games:[],[k]:[{}]}}))]){
+   const original=data;data={...data,...change};listeners.forEach(fn=>fn());assert.deepEqual(visual.at(-1),[false,1]);data=original;
+ }
  entry={pending:false,attempt:1,target:'home'};h.render(gate);assert.equal(listeners.size,0,'after timeout/completion there is no gate subscription or post-reveal input lock');h.unmount();
 });
 test('small unread journal survives a kill before deferred full room persistence, never restores authorization or private bodies',()=>{

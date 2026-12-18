@@ -43,11 +43,12 @@ export async function GET() {
     if (error) throw error
     const enriched = await Promise.all((variants || []).map(async (variant) => {
       const [impressions, clicks] = await Promise.all([
-        supabase.from('marketing_paywall_events').select('id', { count: 'exact', head: true })
+        supabase.from('admin_real_paywall_events_v1').select('id', { count: 'exact', head: true })
           .eq('variant_id', variant.id).eq('event_type', 'impression'),
-        supabase.from('marketing_paywall_events').select('id', { count: 'exact', head: true })
+        supabase.from('admin_real_paywall_events_v1').select('id', { count: 'exact', head: true })
           .eq('variant_id', variant.id).eq('event_type', 'click'),
       ])
+      if (impressions.error || clicks.error) throw Error('Paywall statistics unavailable')
       const impressionCount = impressions.count || 0
       const clickCount = clicks.count || 0
       return {
@@ -57,7 +58,7 @@ export async function GET() {
         ctr: impressionCount ? clickCount / impressionCount : 0,
       }
     }))
-    return Response.json({ success: true, variants: enriched })
+    return Response.json({ success: true, variants: enriched }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (error) {
     return Response.json({ error: error.message }, { status: 500 })
   }

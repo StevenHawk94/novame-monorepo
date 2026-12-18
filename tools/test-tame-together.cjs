@@ -137,11 +137,29 @@ test('comfort uses the original attack thresholds and accepts repeated passes wi
     assert.match(swipe.monsterTrailPath(state.points), / Q /);
   }
 });
-test('comfort field restarts directional squash and rebound on hits, with no input when blurred', () => {
-  const h = require('./lifecycle-test-utils.cjs').hooks();
+function fieldHarness(holdEntrance = false) {
+  const { hooks, clock } = require('./lifecycle-test-utils.cjs');
+  const h = hooks(), timer = clock();
+  let update;
+  const app = {
+    currentState: 'active',
+    addEventListener(_, fn) {
+      update = fn;
+      return { remove() { update = null; } };
+    },
+  };
   const jsx = (type, props) => ({ type, props });
-  const animation = () => ({ start: (done) => done?.({ finished: true }), stop() {} });
-  let focused = true,
+  let finishEntrance, endings = 0;
+  const timings = [];
+  const onSettled = () => { endings++; };
+  const animation = () => ({
+    start(done) {
+      if (holdEntrance && done) finishEntrance = () => done({ finished: true });
+      else done?.({ finished: true });
+    },
+    stop() {},
+  });
+  let focused = true, reduced = false,
     pulses = 0,
     hits = 0;
   const { Field } = load('apps/mobile/src/components/burrow/tame-art.tsx', {
@@ -150,13 +168,16 @@ test('comfort field restarts directional squash and rebound on hits, with no inp
     'react-native': {
       View: 'View',
       StyleSheet: {},
-      AppState: { currentState: 'active', addEventListener: () => ({ remove() {} }) },
+      AppState: app,
       Animated: {
         Value: class {
-          interpolate() {}
+          interpolate(spec) { return spec; }
           setValue() {}
         },
-        timing: animation,
+        timing: (_, { toValue, duration }) => {
+          timings.push([toValue, duration]);
+          return animation();
+        },
         parallel: animation,
         sequence: animation,
       },
@@ -169,7 +190,7 @@ test('comfort field restarts directional squash and rebound on hits, with no inp
     '@/lib/tame-theme': palette,
     '@/lib/tame-artwork': { sprites: { Tin: [1, 2] } },
     'react-native-reanimated': {
-      useReducedMotion: () => false,
+      useReducedMotion: () => reduced,
       useAnimatedStyle: (fn) => fn,
       useSharedValue: (value) => h.react.useRef({ value }).current,
       cancelAnimation() {},
@@ -180,11 +201,77 @@ test('comfort field restarts directional squash and rebound on hits, with no inp
         return values[0];
       },
     },
-  });
-  const render = () =>
-    h.render(() => Field({ name: 'Tin', enabled: true, done: false, onHit: () => ++hits <= 20 }));
-  render().props.onLayout({ nativeEvent: { layout: { width: 358, height: 230 } } });
-  const field = render().props.children;
+  }, timer.globals);
+  const render = (session = pending) =>
+    h.settle(() => Field({
+      name: 'Tin', session, enabled: model.offering(session), weak: session.phase !== 'waiting', settledSize: 230,
+      onSettled, onHit: () => ++hits <= 20,
+    }));
+  const mount = (session) => {
+    render(session).props.onLayout({ nativeEvent: { layout: { width: 358, height: 230 } } });
+    return render(session).props.children;
+  };
+  return {
+    mount, render, timer, timings, unmount: h.unmount,
+    get endings() { return endings; },
+    enter() { finishEntrance(); },
+    focus(value) { focused = value; },
+    reduce(value) { reduced = value; },
+    background(value) { app.currentState = value ? 'background' : 'active'; update(app.currentState); },
+    get pulses() { return pulses; },
+    get hits() { return hits; },
+  };
+}
+test('resolve shrinks then regrows over 1500ms while the weakened chat stage stays fixed', () => {
+  const f = fieldHarness(true);
+  const chat = { ...pending, phase: 'chat' };
+  const before = f.mount(chat);
+  f.enter();
+  assert.deepEqual(f.timings.slice(0, 2), [[0.5, 360], [1, 430]]);
+  f.timings.length = 0;
+  assert.equal(before[1].props.style[1]().transform[0].scale, 0.75);
+  const done = { ...chat, phase: 'done' };
+  f.render(done).props.onLayout({ nativeEvent: { layout: { width: 358, height: 252 } } });
+  const [stage, art] = f.render(done).props.children;
+  assert.equal(stage.props.size, 230);
+  assert.equal(stage.props.weak, true);
+  assert.equal(art.props.style[1]().transform[0].scale, 0.75);
+  for (const layer of art.props.children) {
+    const curve = layer.props.style.transform[0].scale;
+    assert.equal(curve.inputRange[2], 0.5);
+    assert.deepEqual([...curve.outputRange], [1, 1.07, 0.18, 1.12, 1]);
+  }
+  assert.deepEqual(f.timings.slice(0, 2), [[0.5, 680], [0, 820]]);
+  f.timer.advance(2000);
+  assert.equal(f.endings, 0);
+  f.enter();
+  assert.equal(f.endings, 1);
+  f.unmount();
+});
+
+test('reduced motion holds the calm pose for 1500ms and leaving cancels completion', () => {
+  for (const leave of [false, true]) {
+    const f = fieldHarness();
+    f.reduce(true);
+    f.mount({ ...pending, phase: 'done' });
+    assert.equal(f.timings.length, 0);
+    f.timer.advance(1499);
+    assert.equal(f.endings, 0);
+    if (leave) f.unmount();
+    f.timer.advance(1);
+    assert.equal(f.endings, leave ? 0 : 1);
+    if (!leave) f.unmount();
+  }
+  const interrupted = fieldHarness(true);
+  interrupted.mount({ ...pending, phase: 'done' });
+  interrupted.unmount();
+  interrupted.enter();
+  assert.equal(interrupted.endings, 0);
+});
+
+test('comfort field restarts directional squash and rebound on hits, with no input when blurred', () => {
+  const f = fieldHarness();
+  const field = f.mount();
   const stage = field[0];
   for (const weak of [false, true]) {
     const shapes = stage.type({ ...stage.props, weak }).props.children.props.children;
@@ -202,13 +289,96 @@ test('comfort field restarts directional squash and rebound on hits, with no inp
     assert.ok(t.scaleX < 1 && t.scaleY > 1);
   }
   layer.onHit(1, 0);
-  assert.equal(pulses, 20);
-  focused = false;
-  const blurred = render().props.children.find((node) => node.type === 'Swipe').props;
+  assert.equal(f.pulses, 20);
+  f.focus(false);
+  const blurred = f.render().props.children.find((node) => node.type === 'Swipe').props;
   assert.equal(blurred.enabled, false);
   blurred.onHit(1, 0);
-  assert.equal(hits, 21);
-  h.unmount();
+  assert.equal(f.hits, 21);
+  f.unmount();
+});
+test('the swipe layer waits for entrance and new chat messages arriving during the morph play afterwards', () => {
+  const f = fieldHarness(true);
+  const swipe = (body) => body.find((node) => node.type === 'Swipe').props;
+  assert.equal(swipe(f.mount()).enabled, false);
+  f.enter();
+  assert.equal(swipe(f.render().props.children).enabled, true);
+  f.unmount();
+  const a = fieldHarness(true);
+  a.mount({ ...pending, initiator: true });
+  const chat = { ...pending, initiator: true, phase: 'chat', messages: [{ key: 'first', byA: false }] };
+  a.render(chat);
+  assert.equal(a.pulses, 0);
+  a.enter();
+  a.render(chat);
+  assert.equal(a.pulses, 1);
+  a.unmount();
+});
+test('both partners see one hit per new comfort or chat key without another swipe, including batched sync', () => {
+  for (const initiator of [true, false]) {
+    const f = fieldHarness();
+    const waiting = { ...pending, initiator };
+    f.mount(waiting);
+    const first = model.project(pending, { id, key: '1', op: 'comfort', hits: 20, round: 1, text: 'Hi' });
+    const chat = { ...first, initiator };
+    const body = f.render(chat).props.children;
+    const direction = () => Math.sign(Object.assign({}, ...body[1].props.style[1]().transform).translateX);
+    assert.equal(body.find((n) => n.type === 'Swipe').props.enabled, false);
+    assert.equal(f.pulses, 1);
+    assert.equal(direction(), initiator ? 1 : -1);
+    f.timer.advance(300);
+    const local = model.project(chat, { id, key: '2', op: 'chat', text: 'Hi' });
+    f.render(local);
+    assert.equal(f.pulses, 2);
+    assert.equal(direction(), -1);
+    const echo = { ...local, messages: local.messages.map((line) => ({ ...line })) };
+    f.render(echo);
+    const synced = { ...echo, messages: [...echo.messages,
+      ...['3', '4'].map((key) => ({ key, byA: !initiator, text: 'Hi', comfort: false })),
+    ] };
+    f.render(synced);
+    assert.equal(f.pulses, 2);
+    for (const expected of [3, 4, 4]) {
+      f.timer.advance(300);
+      f.render(synced);
+      assert.equal(f.pulses, expected);
+      assert.equal(direction(), 1);
+    }
+    assert.equal(f.hits, 0);
+    f.unmount();
+    const reopened = fieldHarness();
+    reopened.mount(synced);
+    assert.equal(reopened.pulses, 0);
+    reopened.unmount();
+  }
+});
+test('chat drops queued hits on blur, background, reduced motion and ending without replaying hidden messages', () => {
+  for (const mode of ['focus', 'background', 'reduce', 'done']) {
+    const f = fieldHarness();
+    let session = { ...pending, phase: 'chat', messages: [{ key: 'old', byA: true }] };
+    f.mount(session);
+    const add = (key) => { session = model.project(session, { id, key, op: 'chat', text: 'Hello' }); };
+    add('now');
+    add('queued');
+    f.render(session);
+    assert.equal(f.pulses, 1);
+    if (mode === 'done') session = { ...session, phase: 'done' };
+    else f[mode](mode !== 'focus');
+    f.render(session);
+    assert.equal(f.timer.timers.size, 0);
+    add('hidden');
+    f.render(session);
+    if (mode !== 'done') f[mode](mode === 'focus');
+    f.render(session);
+    f.timer.advance(1000);
+    f.render(session);
+    assert.equal(f.pulses, 1);
+    add('back');
+    f.render(session);
+    assert.equal(f.pulses, mode === 'done' ? 1 : 2);
+    f.unmount();
+    assert.equal(f.timer.timers.size, 0);
+  }
 });
 function chatHarness({ sendTame, alert, android = false } = {}) {
   const h = require('./lifecycle-test-utils.cjs').hooks();
@@ -428,7 +598,7 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
       '@/lib/tame-theme': palette,
       '@/lib/tame-topics.json': topics,
       '@/lib/tame-copy.json': copy,
-      './tame-art': { Field: 'Field', Creature: 'Creature', LobbyMonster: 'LobbyMonster', PromptMonster: 'PromptMonster' },
+      './tame-art': { Night: 'Night', SettledMonster: 'SettledMonster', Field: 'Field', Creature: 'Creature', LobbyMonster: 'LobbyMonster', PromptMonster: 'PromptMonster' },
       './tame-chat': {
         styles: {},
         Action: 'Action',
@@ -489,6 +659,7 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
   let previous = [];
   for (const phase of ['chat', 'more']) {
     state.active.phase = phase;
+    assert.equal(find(play(), 'Field').props.session, state.active);
     assert.deepEqual(buttons(), ['Send More Love']);
     assert.ok(walk(play()).includes('Chat at their pace until they feel better.'));
     for (let i = 0; i < 2; i++) {
@@ -517,11 +688,21 @@ test('only the initiator resolves and only the receiver can cycle suggestions wi
   assert.equal(actions[0].text, selected);
   state.active = { ...state.active, initiator: true, phase: 'chat' };
   assert.deepEqual(buttons(), ['I Feel Better']);
+  const fieldWrapper = walk(play()).find((el) => el.props?.children?.type === 'Field');
+  fieldWrapper.props.onLayout({ nativeEvent: { layout: { width: 358, height: 243 } } });
+  assert.equal(find(page(), 'Night').props.scene, 'fight');
+  assert.equal(find(play(), 'Field').props.weak, true);
   action(play(), 'I Feel Better');
   assert.equal(actions.at(-1).op, 'resolve');
   state.active = model.project(state.active, actions.at(-1));
-  play();
-  timer.advance(1350);
+  assert.equal(find(play(), 'Field').props.weak, true);
+  assert.equal(find(play(), 'Field').props.settledSize, 243);
+  assert.equal(find(page(), 'Night').props.scene, 'fight');
+  timer.advance(1499);
+  assert.equal(find(play(), 'SettledMonster'), undefined);
+  find(play(), 'Field').props.onSettled();
+  assert.equal(find(page(), 'Night').props.scene, 'fight');
+  assert.equal(find(play(), 'SettledMonster').props.size, 243);
   assert.ok(walk(play()).includes(copy[topic.code].endings[state.active.scene]));
   assert.deepEqual(buttons(), ['Back to Burrow']);
   assert.ok(!walk(play()).includes('View Our Chat'));
@@ -611,7 +792,7 @@ test('one breathing clock per scene, staggered doors, no animation while hidden 
       };
     },
   };
-  const { Creature, BreathCycle, PromptMonster } = load('apps/mobile/src/components/burrow/tame-art.tsx', {
+  const { Creature, BreathCycle, PromptMonster, SettledMonster } = load('apps/mobile/src/components/burrow/tame-art.tsx', {
     react: { ...h.react, useContext: () => clock },
     'react/jsx-runtime': { jsx, jsxs: jsx },
     'react-native': { StyleSheet: {}, AppState: app },
@@ -621,7 +802,7 @@ test('one breathing clock per scene, staggered doors, no animation while hidden 
     '@/components/tame-enemy/swipe-attack-layer': {},
     '@/lib/tame-model': model,
     '@/lib/tame-theme': palette,
-    '@/lib/tame-artwork': { sprites: { Tin: [1, 2] } },
+    '@/lib/tame-artwork': { sprites: Object.fromEntries(topics.map(({ key }) => [key, [1, 2]])) },
     'react-native-reanimated': {
       Easing: { linear: (x) => x },
       useReducedMotion: () => reduced,
@@ -638,6 +819,17 @@ test('one breathing clock per scene, staggered doors, no animation while hidden 
     const { name, size } = layer.children.props;
     const height = ['Root', 'Reed'].includes(key) ? 680 : key === 'Teacup' ? 899 : 900;
     assert.equal(name, key);
+    for (const size of [137, 243, 348]) {
+      const [stage, art] = SettledMonster({ name: key, size }).props.children;
+      assert.equal(stage.props.size, size);
+      assert.equal(art.props.style.transform[0].scale, 0.75);
+      const calm = art.props.children.props.children;
+      const image = calm.type(calm.props).props.children.props.style;
+      const angryHeight = key === 'Root' ? 774 : key === 'Cork' ? 887 : 900;
+      const baseline = key === 'Teacup' ? 961 : 962;
+      assert.ok(Math.abs(image.height * height / 1024 - size * angryHeight / 1024) < 0.01);
+      assert.ok(Math.abs(image.top + image.height * baseline / 1024 - size * 962 / 1024) < 0.01);
+    }
     assert.equal(frame.style.backgroundColor, undefined);
     assert.equal(frame.style.alignItems, 'center');
     assert.ok(Math.abs(size * height / 1024 - 96) < 0.2);

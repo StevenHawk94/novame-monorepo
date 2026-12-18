@@ -175,7 +175,7 @@ export function CollectionRoomScreen({ data, loading, error, busy, onRefresh, on
               :<CollectionGrid entries={models?.[value].entries ?? emptyEntries} tab={value} width={width} ownerId={ownerId} empty={empty}/>}
           </View>)}
         </View>
-        {!!error && <Pressable accessibilityRole="button" accessibilityLabel="Retry collection refresh" onPress={onRefresh} style={s.retry}><Text style={s.origin}>Couldn’t refresh. Tap to retry.</Text></Pressable>}
+        {!data && !!error && <Pressable accessibilityRole="button" accessibilityLabel="Retry collection refresh" onPress={onRefresh} style={s.retry}><Text style={s.origin}>Couldn’t refresh. Tap to retry.</Text></Pressable>}
       </View>
     </View>
   </View>;

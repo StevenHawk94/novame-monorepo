@@ -13,16 +13,18 @@ import {notificationContentVersion} from './notification-content-version';
 type CachedNotes={scope:string;rows:LoveNote[];next:HistoryCursor;loaded:boolean};
 let cache:CachedNotes|null=null;
 const listeners=new Set<()=>void>(),reads=new Map<string,Promise<void>>();
+const authorized=(data:MajorUpdateBootstrap)=>data.profile.id===sessionUserId()&&(!data.partner||data.pairAccessVerified===true);
 const emit=()=>listeners.forEach(fn=>fn());
 export function loveNotesReady(data:MajorUpdateBootstrap){
-  return cache?.scope===attentionScope(data)&&cache.loaded&&(data.attention?.letters??[]).every(item=>cache!.rows.some(row=>loveNoteKey(row)===item.id));
+  return authorized(data)&&cache?.scope===attentionScope(data)&&cache.loaded&&(data.attention?.letters??[]).every(item=>cache!.rows.some(row=>loveNoteKey(row)===item.id));
 }
 subscribeSessionIdentity(()=>{cache=null;reads.clear();emit();});
 /** Shared foreground prefetch. Do not paginate every diary page: stop as soon
  * as the notification's exact note revisions are available. */
 export function prepareLoveNotes(data:MajorUpdateBootstrap,current:()=>boolean=()=>true,more=false):Promise<void>{
-  const scope=attentionScope(data),epoch=sessionEpoch(),key=`${epoch}:${scope}:${more?'more':'head'}`;
+  if(!authorized(data)||!current())return Promise.resolve();
   const version=notificationContentVersion(data,'letters');
+  const scope=attentionScope(data),epoch=sessionEpoch(),key=`${epoch}:${scope}:${version}:${more?'more':'head'}`;
   if(!more&&current()&&data.profile.id===sessionUserId()&&(!data.partner||data.pairAccessVerified===true)){
     if(loveNotesReady(data))return Promise.resolve();
     const saved=readNotificationContent<CachedNotes>(scope,'letters',version,true);
@@ -63,19 +65,20 @@ export function prepareLoveNotes(data:MajorUpdateBootstrap,current:()=>boolean=(
 }
 export function useLoveNotes(data:MajorUpdateBootstrap,{enabled=true}:{enabled?:boolean}={}){
   const scope=attentionScope(data),focused=useIsFocused();
+  const verified=authorized(data);
   const [history,setHistory]=useState<CachedNotes>(()=>cache?.scope===scope?cache:{scope,rows:[],next:null,loaded:false});
-  const [loading,setLoading]=useState(enabled&&focused&&data.profile.id===sessionUserId()),[failed,setFailed]=useState(false);
+  const [loading,setLoading]=useState(enabled&&focused&&verified&&cache?.scope!==scope),[failed,setFailed]=useState(false);
   const active=useRef({scope,focused,data,enabled});active.current={scope,focused,data,enabled};
   const token=useRef(0),inFlight=useRef(false);
   const load=useCallback(async(more=false)=>{
-    if(inFlight.current||!active.current.enabled||!active.current.focused||data.profile.id!==sessionUserId())return;
+    if(!authorized(active.current.data)||inFlight.current||!active.current.enabled||!active.current.focused||data.profile.id!==sessionUserId())return;
     inFlight.current=true;setLoading(true);setFailed(false);
     const operation=++token.current,epoch=sessionEpoch();
     const valid=()=>operation===token.current&&epoch===sessionEpoch()&&active.current.scope===scope&&active.current.focused&&active.current.enabled;
     try{
-      await prepareLoveNotes(active.current.data,()=>active.current.scope===scope&&epoch===sessionEpoch(),more);
+      await prepareLoveNotes(active.current.data,()=>active.current.scope===scope&&epoch===sessionEpoch()&&authorized(active.current.data),more);
       if(valid()&&cache?.scope===scope)setHistory(cache);
-    }catch{if(valid())setFailed(true);}
+    }catch{if(valid()&&(more||cache?.scope!==scope||!cache.rows.length))setFailed(true);}
     finally{if(operation===token.current){inFlight.current=false;setLoading(false);}}
   },[scope,data.partner?.id,history.next]);
   useEffect(()=>{
@@ -84,9 +87,9 @@ export function useLoveNotes(data:MajorUpdateBootstrap,{enabled=true}:{enabled?:
   },[scope]);
   useEffect(()=>{
     token.current++;inFlight.current=false;setLoading(false);setFailed(false);
-    if(enabled&&focused&&!(cache?.scope===scope&&cache.loaded))void load();
+    if(verified&&enabled&&focused&&!loveNotesReady(data))void load();
     return()=>{token.current++;inFlight.current=false;};
-  },[focused,scope,enabled]);
-  const rows=data.profile.id===sessionUserId()?mergeLoveNotes(data,history.scope===scope?history.rows:[],data.memoryEntries):[];
-  return {rows,focused,loading,failed,loaded:history.scope===scope&&history.loaded,hasMore:history.scope===scope&&!!history.next,load};
+  },[focused,scope,enabled,verified,data.attention?.letters]);
+  const rows=data.profile.id===sessionUserId()?mergeLoveNotes(data,verified&&history.scope===scope?history.rows:[],verified?data.memoryEntries:data.memoryEntries.filter(row=>row.author_id===data.profile.id)):[];
+  return {rows,focused,loading,failed,loaded:verified&&history.scope===scope&&history.loaded,hasMore:verified&&history.scope===scope&&!!history.next,load};
 }

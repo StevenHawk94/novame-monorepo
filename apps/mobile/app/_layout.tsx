@@ -4,6 +4,7 @@ import {prioritizeSystemNotification} from '@/lib/system-notification-open';
 import { watchGrowthOpens } from '@/lib/growth-opens';
 import { useEffect, useRef, useState } from 'react';
 import { AppState, Linking, Platform, View,StyleSheet,type AppStateStatus } from 'react-native';
+import {PagePerformance} from '@/components/main/page-performance';
 import { Stack, router } from 'expo-router';
 import { AppStatusBar } from '@/components/layout/app-status-bar';
 import * as Sentry from '@sentry/react-native';
@@ -58,7 +59,7 @@ import { AppDialogHost } from '@/components/ui/app-dialog';
 import { ErrorBoundary } from '@/components/main/error-boundary';
 import { hideSplashOnce } from '@/lib/splash';
 import { BURROW_LAUNCH_BACKGROUND } from '@/lib/burrow-onboarding-design';
-import { beginHomeEntry, observeHomeEntryAppState,beginColdLaunchBudget,launchBudgetRemainingMs } from '@/lib/home-entry-readiness';
+import { beginHomeEntry, observeHomeEntryAppState,recordLaunchPoint,beginColdLaunchBudget,launchBudgetRemainingMs } from '@/lib/home-entry-readiness';
 import { openPreparedBurrow } from '@/lib/burrow-page-entry';
 import { getBurrowSnapshot,observeBurrowAppState,scheduleBurrowRefresh } from '@/lib/burrow-store';
 import {notifyPlushieTouchSignal} from '@/lib/plushie-touch-signals';
@@ -199,6 +200,7 @@ function RootLayout() {
     launchOverlay.current=registerOverlay({});
     void prepareLaunchNotices(coldLaunchBudget).catch(()=>({update:{required:false,message:null},announcement:null,userId:null})).then(result=>{
       if(!active)return;
+      recordLaunchPoint('notices');
       setLaunchNotices(result);
       if(!result.announcement)requestAnimationFrame(()=>{
         if(active){launchOverlay.current?.();launchOverlay.current=null;}
@@ -240,7 +242,7 @@ function RootLayout() {
       Inter_800ExtraBold,
       Inter_900Black,
     }),launchBudgetRemainingMs(coldLaunchBudget),undefined)
-      .then(() => {if(active)setFontsLoaded(true);})
+      .then(() => {if(active){recordLaunchPoint('fonts');setFontsLoaded(true);}})
       .catch((err) => {
         // Graceful degradation: if font load fails (offline, asset
         // corrupted, etc), unblock the app so users still get a
@@ -334,6 +336,7 @@ function RootLayout() {
   useEffect(() => {
     let cancelled = false;
     let prewarmReleased = false;
+    let cancelWarmup:(()=>void)|undefined;
 
     const finish = () => {
       if (!cancelled && !prewarmReleased) {
@@ -351,14 +354,12 @@ function RootLayout() {
 
     void (async () => {
       try {
-        // Tiny R2 pointer only. Never awaited: content refresh/download is
-        // staged behind the native splash and can continue after Home paints.
-        void checkContentVersionInBackground();
         const [initialUrl,session] = await Promise.all([
           launchDeadline(Linking.getInitialURL(),Math.min(500,launchBudgetRemainingMs(coldLaunchBudget)),null),
-          getCurrentSession(),
+          getCurrentSession('launch'),
         ]);
         if(cancelled||prewarmReleased)return;
+        recordLaunchPoint('auth');
         const initialNotification = Notifications.getLastNotificationResponse();
         const initialNotificationData = initialNotification?.notification.request.content.data as { type?: unknown; reflectId?: unknown } | null;
         if (initialNotificationData?.type === 'partner_reflect') {
@@ -367,12 +368,14 @@ function RootLayout() {
           beginHomeEntry({ target: 'friends', forceHomeData: true });
         }
         const userId = session?.user?.id;
-        void fetchAppConfig();
-        if (userId) {
-          // Announcement preparation belongs exclusively to the version-first launch gate.
-          void fetchSubscriptionTier(userId).catch(() => {});
-          void fetchMeStats(userId).catch(() => {});
-        }
+        // Keep entitlement and signed launch checks immediate. Content pointers
+        // and profile statistics are optional display reads, never entry gates.
+        if(userId)void fetchSubscriptionTier(userId).catch(()=>{});
+        else void fetchAppConfig();
+        cancelWarmup=stageForegroundJobs([
+          {delayMs:450,run:()=>{void checkContentVersionInBackground();}},
+          {delayMs:800,run:()=>{if(userId && sessionUserId()===userId)void fetchMeStats(userId).catch(()=>{});}},
+        ]);
       } catch (e) {
         console.warn('[layout] cold-start prewarm error:', e);
       } finally {
@@ -383,6 +386,7 @@ function RootLayout() {
 
     return () => {
       cancelled = true;
+      cancelWarmup?.();
       clearTimeout(timeoutId);
     };
   }, []);
@@ -650,6 +654,7 @@ function RootLayout() {
               <ErrorBoundary>
                 {launchNotices?.update.required?<ForceUpdateGate message={launchNotices.update.message}/>:<MetaPrivacyProvider startupReady={!!launchNotices}>
                   <CoinWalletProvider>
+                  <PagePerformance/>
                   <Stack
                     screenOptions={{
                       // Match the launch/entry cover. Destination screens paint

@@ -85,7 +85,7 @@ test('both foreground devices invalidate synchronously on pair_changed, without 
       '@/lib/moments-cache':{momentsCache:{prepare:async()=>{},read:()=>({error:false})}},
       react:h.react,'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})}},'@/lib/supabase':{supabase},'@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},
       '@/lib/burrow-sync-controller':load('apps/mobile/src/lib/burrow-sync-controller.ts',{},time.globals),
-      '@/lib/burrow-store':{useBurrowSnapshot:()=>({data}),burrowPairGeneration:()=>1,burrowClock:()=>0,getBurrowSnapshot:()=>({data,syncError:'offline'}),invalidateBurrowPair(){data=null;invalidated=true;},refreshBurrowAfterCurrent:async()=>{}},
+      '@/lib/burrow-store':{registerBurrowReadRetry:()=>()=>{},useBurrowSnapshot:()=>({data}),burrowPairGeneration:()=>1,burrowClock:()=>0,getBurrowSnapshot:()=>({data,syncError:'offline'}),invalidateBurrowPair(){data=null;invalidated=true;},refreshBurrowAfterCurrent:async()=>{}},
       '@/lib/burrow-memory-local':{subscribeMemoryLocal:()=>()=>{},subscribeMemoryRetry:()=>()=>{}},'@/lib/session-lifecycle':f.lifecycle,'@/lib/friends-api':f.api,
     },time.globals);
     h.render(BurrowSyncGate);await flush();fixtures.push({h,f,channels,invalidated:()=>invalidated});
@@ -110,7 +110,7 @@ test('a peer that missed the notification in background clears its Menu cache on
     '@/lib/moments-cache':{momentsCache:{prepare:async()=>{},read:()=>({error:false})}},
     react:h.react,'react-native':{AppState:app},'@/lib/supabase':{supabase:{auth:{onAuthStateChange:()=>({data:{subscription:{unsubscribe(){}}}})}}},
     '@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},'@/lib/burrow-sync-controller':{createBurrowSync:options=>{deps=options;return {start(){void deps.refresh();},stop(){},request(){}};}},
-    '@/lib/burrow-store':{useBurrowSnapshot:()=>({data}),burrowPairGeneration:()=>1,burrowClock:()=>0,getBurrowSnapshot:()=>({data}),invalidateBurrowPair:()=>{data=null;},refreshBurrowAfterCurrent:async()=>{data=next;}},
+    '@/lib/burrow-store':{registerBurrowReadRetry:()=>()=>{},useBurrowSnapshot:()=>({data}),burrowPairGeneration:()=>1,burrowClock:()=>0,getBurrowSnapshot:()=>({data}),invalidateBurrowPair:()=>{data=null;},refreshBurrowAfterCurrent:async()=>{data=next;}},
     '@/lib/burrow-memory-local':{readMemoryLocal:()=>({jobs:[]}),recoverMemoryJobs:async()=>true,subscribeMemoryLocal:()=>()=>{},subscribeMemoryRetry:()=>()=>{}},
     '@/lib/session-lifecycle':f.lifecycle,'@/lib/friends-api':f.api,
   });

@@ -7,6 +7,7 @@ import { CryptoDigestAlgorithm, digestStringAsync, randomUUID } from 'expo-crypt
 import { Platform } from 'react-native';
 import type { AuthError, Session, User } from '@supabase/supabase-js';
 
+import {sessionEpoch} from './session-lifecycle';
 import { supabase } from './supabase';
 
 /**
@@ -48,9 +49,20 @@ export async function signOut(): Promise<SignOutResult> {
  * If the session token is expired, supabase-js will attempt to refresh
  * it automatically (autoRefreshToken: true is set in lib/supabase.ts).
  */
-export async function getCurrentSession(): Promise<Session | null> {
+async function readCurrentSession(): Promise<Session|null>{
   const { data } = await supabase.auth.getSession();
   return data.session;
+}
+// Share only concurrent launch reads, never reuse a settled token or a read
+// from an earlier identity. Purchases, writes and sign-in always read afresh.
+let restoring:{epoch:number;read:Promise<Session|null>}|undefined;
+export function getCurrentSession(mode?:'launch'):Promise<Session|null>{
+  if(mode!=='launch')return readCurrentSession();
+  const epoch=sessionEpoch();
+  if(restoring?.epoch===epoch)return restoring.read;
+  const read=readCurrentSession().finally(()=>{if(restoring?.read===read)restoring=undefined;});
+  restoring={epoch,read};
+  return read;
 }
 // ---- OAuth: Apple ----
 

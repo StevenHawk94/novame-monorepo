@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib';
 // Disposable PostgreSQL/WASM only. Reviewed schema functions, no live users.
 import fs from 'node:fs';
 import {randomUUID} from 'node:crypto';
@@ -24,7 +25,8 @@ async function prepareLoveLimit(){await db.exec(`do $$begin if not exists(select
  create trigger calendar291_love_limit before insert on memory_room_entries for each row execute function enforce_love_note_send_limits_v1();end if;end $$;
  alter table memory_room_entries alter column created_at set default public.calendar_test_now();`);}
 before(async()=>{
- h=await securityTestDb();({db,query:q,rpc}=h);
+ const release=JSON.parse(gunzipSync(fs.readFileSync('tools/fixtures/shop-20261030-release.json.gz')));
+ h=await securityTestDb({release});({db,query:q,rpc}=h);
  await db.exec(`create table friendships(id uuid primary key default gen_random_uuid(),user_a uuid,user_b uuid,status text,requested_by uuid,relationship text,relationship_since date,accepted_at timestamptz,created_at timestamptz default now(),unique(user_a,user_b));
  alter table pairings add column relationship text;alter table pairings add column relationship_since date;
  create function public.calendar_test_now() returns timestamptz language sql stable as $$select coalesce(nullif(current_setting('burrow.test_at',true),'' )::timestamptz,pg_catalog.now())$$;`);
@@ -71,6 +73,10 @@ before(async()=>{
  await assert.rejects(db.exec(calendar291Transaction(expected.map((f,i)=>i?f:{...f,digest:'00000000000000000000000000000000'}))),/Reviewed calendar consumer changed/);await db.exec('rollback');
  const applied=await db.exec(calendar291Transaction(expected));assert.ok(applied.some(r=>r.rows.some(row=>row.verified?.protectedDataUnchanged)));
  await assert.rejects(db.exec(calendar291Transaction(expected)),/Unexpected calendar migration baseline/);await db.exec('rollback');
+ const calendar404=fs.readFileSync(new URL('../supabase/migrations/20261218000404_home_calendar_fast_path.sql',import.meta.url),'utf8');
+ const originalCalendar=await q("select oid::text,proacl::text acl from pg_proc where oid='sync_device_economic_calendar_v2(uuid,text)'::regprocedure");
+ await db.exec(calendar404);
+ assert.deepEqual(await q("select oid::text,proacl::text acl from pg_proc where oid='sync_device_economic_calendar_v2(uuid,text)'::regprocedure"),originalCalendar);
  const clocks=await q("select pg_get_functiondef(oid) body from pg_proc where pronamespace='public'::regnamespace and prokind='f' and proname=any($1)",[[...allowed,'economic_date_at_v2','economic_calendar_state_v2','sync_device_economic_calendar_v2']]);
  for(const f of clocks)await db.exec(testClock(f.body));
 });

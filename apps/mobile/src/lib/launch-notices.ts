@@ -27,7 +27,7 @@ async function prepare(budget:LaunchVisualBudget,forUser?:string):Promise<Launch
  try{
   // Local session restoration is shared with Home; never spend a new budget
   // waiting for an expired token. Version-only checks still work without it.
-  const session=await launchDeadline(getCurrentSession(),Math.min(1200,launchBudgetRemainingMs(budget)),null);
+  const session=await launchDeadline(getCurrentSession('launch'),Math.min(1200,launchBudgetRemainingMs(budget)),null);
   const userId=session?.user?.id??null,epoch=sessionEpoch();
   current=()=>epoch===sessionEpoch()&&(!userId||sessionUserId()===userId)&&(!forUser||forUser===userId);
   eligible=!!userId&&(!forUser||forUser===userId)&&(!(session?.user as {is_anonymous?:boolean})?.is_anonymous||hasSeenIntro());

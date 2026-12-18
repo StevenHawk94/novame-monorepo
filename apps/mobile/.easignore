@@ -30,6 +30,10 @@ docs/
 supabase/
 tools/
 outputs/
+/output/
+/.tmp/
+/catalog/
+/apps/mobile/assets/tame-together/*.png
 .agents/
 .codex/
 

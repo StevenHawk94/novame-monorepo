@@ -34,7 +34,9 @@ export const apiClient = new ApiClient({
     // getSession already refreshes expiring credentials. A failed refresh is
     // not a signed-out session: stop here instead of sending a tokenless request.
     const { data, error } = await supabase.auth.getSession();
-    if (error) throw new Error('auth_refresh_failed');
+    if (error) throw Object.assign(new Error('auth_refresh_failed'),{
+      transient:error.name==='AuthRetryableFetchError',
+    });
     if(epoch!==sessionEpoch()||(owner&&data.session?.user.id!==owner))throw Error('session_changed');
     return data.session?.access_token ?? null;
   },

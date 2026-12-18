@@ -1,11 +1,10 @@
-/** Presentation only: a cached room is not new authorization or a receipt. */
-export function isRecoverableRoomRead(code:string|null){
-  return code!==null&&['request_timeout','network_error','Internal error','major_update_bootstrap_failed'].includes(code);
-}
-export function homeSyncFeedback({hasRoom,error,errorOrigin,syncError,syncFailures}:{
-  hasRoom:boolean;error:string|null;errorOrigin?:'read'|'action'|null;syncError:string|null;syncFailures?:number;
+/** Home owns only confirmed recovery needs. Transient sync failures (even
+ * before the first snapshot) retry in the store. Commands belong to the
+ * initiating feature: a Home read cannot confirm or replay a command. */
+export function homeSyncFeedback({error,errorOrigin,syncError}:{
+  error:string|null;errorOrigin?:'read'|'action'|null;syncError:string|null;
 }){
-  const hideReadBanner=hasRoom&&errorOrigin==='read'&&isRecoverableRoomRead(error);
-  const banner=hideReadBanner?null:error;
-  return{banner,notice:!banner&&hasRoom&&isRecoverableRoomRead(syncError)&&(syncFailures??0)>=2};
+  const code=errorOrigin==='read'?error:syncError;
+  const banner=code&&['Unauthorized','auth_refresh_failed','not_paired','feature_disabled'].includes(code)?code:null;
+  return {banner};
 }

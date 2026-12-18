@@ -61,7 +61,7 @@ function Results({r}:{r:Report}) {
       <Metric label="Trial to paid" value={rate(r.converted,r.trials)} note={r.trials?format(r.converted)+' of '+format(r.trials)+' users with trials ending in this period converted to date':'No observed trials ended in this period'}/>
     </dl>
     <p className="text-sm leading-6 text-slate-600">
-      Payments exclude sandbox and shared access. Trial conversion requires an observed trial followed by a verified paid period.
+      Reports exclude identified test accounts. Both partners must qualify for a pair to count. Subscriptions exclude shared access. Trial conversion requires an observed trial followed by a verified paid period.
       {partial && ' Tracking began '+date(r.since)+' UTC. Earlier dissolved pairs and unobserved trials are unavailable.'}
     </p>
     <section className="space-y-3">

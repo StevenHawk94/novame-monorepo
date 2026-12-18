@@ -1,3 +1,4 @@
+import {createDisplayRefresh} from './display-refresh';
 import type { MajorUpdateBootstrap } from './app-major-update-api';
 import type { GameSummary } from './burrow-game-room-api';
 import type { ImageProps } from 'expo-image';
@@ -9,7 +10,7 @@ import {getAppViewport} from './app-viewport';
 import { gameRoomInitialRows } from './game-room-layout';
 export type PreparedPage = 'shop' | 'game' | 'surprise' | 'together' | 'release' | 'affection' | 'adventure' | 'journal';
 const ready = new Set<string>();
-const pending = new Map<string, Promise<void>>();
+const pending=createDisplayRefresh();
 function sources(kind: PreparedPage, data: MajorUpdateBootstrap) {
   if(kind==='journal')return [];
   if(kind==='affection')return [BURROW_BACKGROUNDS.affectionSend,
@@ -50,8 +51,9 @@ export function warmBurrowPageArt(kind:PreparedPage,data:MajorUpdateBootstrap,{r
   const key=keyFor(kind,data);
   if(retain)retainPageImages(sources(kind,data));
   if(burrowPageArtReady(kind,data))return Promise.resolve();
-  const active=pending.get(key);if(active)return active;
-  const task=prepareBurrowImages(sources(kind,data),kind==='affection'||kind==='adventure'||kind==='journal'?1600:kind==='release'?1200:600).then(()=>{ready.add(key);})
-    .finally(()=>{pending.delete(key);});
-  pending.set(key,task);return task;
+  const size=kind==='affection'||kind==='adventure'||kind==='journal'?1600:kind==='release'?1200:600;
+  return pending.run(kind,key,()=>prepareBurrowImages(sources(kind,data),size),()=>true,()=>{
+    ready.delete(key);ready.add(key);
+    while(ready.size>24)ready.delete(ready.values().next().value!);
+  });
 }

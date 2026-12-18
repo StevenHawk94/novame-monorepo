@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 import {notifyGalleryChanged} from '@/lib/gallery-scope';
 import { useMajorUpdateEnabled } from '@/lib/use-major-update';
 import { createBurrowSync } from '@/lib/burrow-sync-controller';
-import { burrowClock,burrowPairGeneration,confirmBurrowPair, invalidateBurrowPair, getBurrowSnapshot, refreshBurrowAfterCurrent, useBurrowSnapshot } from '@/lib/burrow-store';
+import { registerBurrowReadRetry, burrowClock,burrowPairGeneration,confirmBurrowPair, invalidateBurrowPair, getBurrowSnapshot, refreshBurrowAfterCurrent, useBurrowSnapshot } from '@/lib/burrow-store';
 import { recoverMemoryJobs, readMemoryLocal, subscribeMemoryLocal, subscribeMemoryRetry } from '@/lib/burrow-memory-local';
 import { sessionEpoch, sessionUserId, subscribeSessionIdentity } from '@/lib/session-lifecycle';
 import { fetchFriends, fetchPairing, getCachedFriends, getCachedPairing, invalidatePairingCache, readConfirmedPair, subscribePairingStatus } from '@/lib/friends-api';
@@ -171,7 +171,7 @@ export function BurrowSyncGate() {
         await refreshBurrowAfterCurrent({after});
         if(!live||AppState.currentState!=='active'||epoch!==sessionEpoch())return true;
         const snap=getBurrowSnapshot();
-        const syncError = snap.syncError ?? snap.error;
+        const syncError = snap.syncError;
         if(syncError){
           if(previouslyPaired&&syncError==='not_paired')invalidatePairingCache();
           return ['not_paired','feature_disabled'].includes(syncError);
@@ -190,6 +190,7 @@ export function BurrowSyncGate() {
         return ok;
       },
     });
+    const unregisterRetry=registerBurrowReadRetry(controller.retryRead);
     if(AppState.currentState==='active'){controller.start();void resumeAdventureNudges();}
     const app=AppState.addEventListener('change',state=>{if(state==='active'){controller.start();void resumeAdventureNudges();}else{controller.stop();pauseAdventureNudges();}});
     // Only queue count changes request a drain; keystrokes stay local.
@@ -204,7 +205,7 @@ export function BurrowSyncGate() {
     const identity=subscribeSessionIdentity(()=>{controller.stop();setTimeout(()=>{if(live&&AppState.currentState==='active')controller.start();},0);});
     const retry=subscribeMemoryRetry(()=>controller.request(0));
     const auth=supabase.auth.onAuthStateChange(event=>{if(event==='TOKEN_REFRESHED')setTimeout(()=>{if(live&&AppState.currentState==='active')controller.start();},0);});
-    return()=>{live=false;controller.stop();app.remove();local();retry();identity();auth.data.subscription.unsubscribe();};
+    return()=>{live=false;unregisterRetry();controller.stop();app.remove();local();retry();identity();auth.data.subscription.unsubscribe();};
   },[enabled]);
   return null;
 }

@@ -7,7 +7,7 @@ const plain=value=>JSON.parse(JSON.stringify(value));
 const jsx=(type,props)=>({type,props});
 const at='2026-10-14T03:42:00Z';
 const note=(id='received',author='them',body='Hello\n\nLove you.',created=at)=>({id,author_id:author,body:`💌 ${body}`,created_at:created,updated_at:created,prompt_id:null});
-const snapshot=()=>({profile:{id:'me',timezone_name:'America/Los_Angeles'},partner:{id:'them',display_name:'Alex'},pairVersion:'one',memoryEntries:[]});
+const snapshot=()=>({pairAccessVerified:true,profile:{id:'me',timezone_name:'America/Los_Angeles'},partner:{id:'them',display_name:'Alex'},pairVersion:'one',memoryEntries:[]});
 function nodes(tree){
   if(Array.isArray(tree))return tree.flatMap(nodes);
   if(!tree||typeof tree!=='object')return [];
@@ -334,4 +334,15 @@ test('new routes inherit global edge-back policy with their own opaque moving ba
     assert.equal(policy.mainCardContentStyle('#FFFAF2').backgroundColor,platform==='android'?'transparent':'#FFFAF2');
   }
   assert.match(fs.readFileSync('apps/mobile/src/components/burrow/love-note-screen.tsx','utf8'),/root:\{flex:1,backgroundColor:'#FFFAF2'\}/);
+});
+test('revalidation keeps the owner view but masks previously verified private notes immediately',async()=>{
+ const h=hooks();let reads=0,data=snapshot();
+ const api=load('apps/mobile/src/lib/use-love-notes.ts',{
+  react:h.react,'@react-navigation/native':{useIsFocused:()=>true},'./burrow-attention':{attentionScope:()=> 'me:them:one'},
+  './burrow-history':{fetchBurrowHistory:async()=>{reads++;return{rows:[note('partner')],next:null};}},
+  './love-note-model':model,'./session-lifecycle':{sessionEpoch:()=>1,sessionUserId:()=> 'me',subscribeSessionIdentity(){}},
+ });
+ const render=()=>h.render(()=>api.useLoveNotes(data));render();await flush();assert.equal(render().rows.length,1);
+ data={...data,pairAccessVerified:undefined};assert.equal(render().rows.length,0);assert.equal(api.loveNotesReady(data),false);
+ await api.prepareLoveNotes(data);assert.equal(reads,1);h.unmount();
 });

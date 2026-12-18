@@ -93,7 +93,7 @@ function bindingFlow({ conflict = false, source = 'post-purchase', platform = 'i
  };
  const supabase = { supabase: { auth: authBackend } };
  const auth = load('apps/mobile/src/lib/auth.ts', {
-  './supabase': supabase, 'react-native': native,
+  './session-lifecycle': load('apps/mobile/src/lib/session-lifecycle.ts'),   './supabase': supabase, 'react-native': native,
   'expo-apple-authentication': {
    isAvailableAsync: async () => true, AppleAuthenticationScope: {},
    signInAsync: async () => { calls.push(['native', 'apple']); return { identityToken: 'apple-test-token' }; },

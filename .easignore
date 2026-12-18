@@ -33,6 +33,7 @@ tools/
 /catalog/
 outputs/
 /output/
+/.tmp/
 .agents/
 .codex/
 

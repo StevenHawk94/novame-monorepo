@@ -93,7 +93,7 @@ test('the foreground gate hydrates cached role metadata and propagates pairing-s
   '@/lib/gallery-scope':{},'@/lib/download-queue':{},
   react:{...h.react,useEffect(){},useMemo:()=>''},'react-native':{AppState:{}},
   '@/lib/supabase':{},'@/lib/use-major-update':{useMajorUpdateEnabled:()=>true},'@/lib/burrow-sync-controller':{},
-  '@/lib/burrow-store':{useBurrowSnapshot:()=>({data})},'@/lib/burrow-memory-local':{},'@/lib/session-lifecycle':{},
+  '@/lib/burrow-store':{registerBurrowReadRetry:()=>()=>{},useBurrowSnapshot:()=>({data})},'@/lib/burrow-memory-local':{},'@/lib/session-lifecycle':{},
   '@/lib/friends-api':{getCachedPairing:()=>{reads++;return cached;},subscribePairingStatus:fn=>{listeners.add(fn);return()=>listeners.delete(fn);}},
   '@/lib/avatar':avatar,'@/lib/release-room-api':{releaseRoomScope:d=>d.profile.id+':'+d.partner.id+':'+d.pairVersion},
   '@/lib/ui-idle':{},'@/lib/burrow-game-room-cache':{},'@/lib/burrow-foreground-prewarm':{},'@/lib/use-home-entry':{useHomeEntry:()=>({pending:false})},

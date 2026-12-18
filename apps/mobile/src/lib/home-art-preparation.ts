@@ -31,7 +31,7 @@ export function homeArtSources(slots: Record<string, MajorUpdateCatalogItem>, se
   ].filter((source): source is NonNullable<typeof source> => source != null);
 }
 let prepared: { key: string; promise: Promise<void> } | null = null;
-const readyKeys=new Set<string>();
+const readyKeys=new Map<string, {uri:string}[]>();
 function homePreparation(data?:MajorUpdateBootstrap|null) {
   const slots=data?roomSlots(data,data.profile.id):{};
   const season=burrowMapEnvironment(Date.now(),data?.profile.timezone_name??undefined,countryForVisit()).season;
@@ -42,22 +42,26 @@ function homePreparation(data?:MajorUpdateBootstrap|null) {
   // photo. Only the frame and the currently displayed costume are on Home.
   const photos=data?.roomPhotos.filter(photo=>photo.ownerId===data.profile.id
     &&(photo.kind==='frame'||photo.kind==='doll'&&photo.toyId===slots.couple_doll?.stable_id))??[];
-  const key=`${sources.map(preparedImageKey).join('|')}:${outfitKey(slots.outfit)}:${variant}:${photos.map(photo=>`${photo.id}:${photo.updatedAt}`).join('|')}`;
+  const key=`${data?.profile.id??""}:${data?.pairVersion??""}:${sources.map(preparedImageKey).join('|')}:${outfitKey(slots.outfit)}:${variant}:${photos.map(photo=>`${photo.id}:${photo.updatedAt}`).join('|')}`;
   return {slots,sources,bunny,photos,key,variant,season};
 }
 /** The returning retained Home may consume a predecoded design synchronously,
  * without revealing its old preparedHome while a focus effect catches up. */
-export function isHomeArtPrepared(data:MajorUpdateBootstrap) {
+export function isHomeArtPrepared(data?:MajorUpdateBootstrap|null) {
   const {key,sources,bunny}=homePreparation(data);
-  return readyKeys.has(key)&&[...sources,...bunny].every(source=>!!preparedBurrowImage(source));
+  const photos=readyKeys.get(key);
+  return !!photos&&[...sources,...bunny,...photos].every(source=>!!preparedBurrowImage(source));
 }
 export function prepareHomeArt(data?: MajorUpdateBootstrap | null) {
   const {slots,sources,bunny,photos,key,variant,season}=homePreparation(data);
   const environment=prepareBurrowEnvironment({owner:data?.profile.id??'',timeZone:data?.profile.timezone_name,country:countryForVisit()});
-  if (prepared?.key === key) return Promise.all([prepared.promise,environment]).then(()=>{});
+  if (prepared?.key === key && (!readyKeys.has(key) || isHomeArtPrepared(data))) return Promise.all([prepared.promise,environment]).then(()=>{});
   const entry = { key, promise: Promise.resolve() };
   entry.promise = (async () => {
-    await environment;
+    // Native work overlaps the environment flight. Keep a single bounded
+    // furniture/bunny queue, and only look up the two visible private files.
+    // Web uses the original synchronous asset adapter.
+    if (Platform.OS==='web') await environment;
     // Keep full-room backgrounds sharp, but don't upload a 1600px furniture
     // bitmap for a few-hundred-pixel Android view. Same queue/concurrency and
     // native refs; iOS keeps its exact preparation sizes and source behavior.
@@ -67,24 +71,28 @@ export function prepareHomeArt(data?: MajorUpdateBootstrap | null) {
       const backgrounds=new Set(homeBackdropSources(slots,season).map(preparedImageKey));
       sizeForSource=source=>backgrounds.has(preparedImageKey(source))?1600:decorationSize;
     }
-    await prepareBurrowImages(sources,1600,sizeForSource);
-    await prepareBurrowImages(bunny,512);
-    // Animated Skia and Expo Image have separate native image representations.
-    if (Platform.OS !== 'web' && (globalThis.SkiaApi || TurboModuleRegistry.get('RNSkiaModule'))) {
-      await require('./prepared-bunny').prepareBunny(outfitKey(slots.outfit),variant);
-    }
-    const photoSources=await Promise.all(photos.map(async photo => {
+    const furniture=prepareBurrowImages(sources,1600,sizeForSource).then(async()=>{
+      await prepareBurrowImages(bunny,512);
+      // Animated Skia and Expo Image have separate native image representations.
+      if (Platform.OS !== 'web' && (globalThis.SkiaApi || TurboModuleRegistry.get('RNSkiaModule'))) {
+        await require('./prepared-bunny').prepareBunny(outfitKey(slots.outfit),variant);
+      }
+    });
+    const photoWork=Promise.all(photos.map(async photo => {
       const uri = await loadRoomPhoto(photo);
       await prepareBurrowImages([{ uri }], 800);
       return {uri};
     }));
+    const [photoSources]=await Promise.all([photoWork,environment,furniture]);
+    if (prepared!==entry) return;
     await refreshBurrowEnvironment();
-    readyKeys.add(key);
-    while(readyKeys.size>16)readyKeys.delete(readyKeys.values().next().value!);
+    if (prepared!==entry) return;
+    readyKeys.set(key,photoSources);
+    while(readyKeys.size>16)readyKeys.delete(readyKeys.keys().next().value!);
     if(prepared===entry)retainHomeImages([...sources,...bunny,...photoSources]);
   })().catch(error => { if (prepared === entry) prepared = null; throw error; });
   prepared = entry;
-  retainHomeImages([...sources,...bunny]);
+  retainHomeImages([...sources,...bunny,...(readyKeys.get(key)??[])]);
   return entry.promise;
 }
 export async function prepareHomeBunnyVariant(data:MajorUpdateBootstrap|null,variant:BunnyVariant){

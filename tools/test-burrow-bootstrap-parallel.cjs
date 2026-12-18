@@ -97,3 +97,15 @@ test('Home runs beside the production database and timing diagnostics expose no 
  const config=JSON.parse(require('node:fs').readFileSync('apps/api/vercel.json','utf8'));
  assert.deepEqual(config.functions['src/app/api/vnext/bootstrap/route.js'].regions,['pdx1']);
 });
+test('anonymous Home diagnostics correlate slow calls, never logging arbitrary client input',async()=>{
+ const lines=[],h=harness({globals:{console:{info:(...args)=>lines.push(args),error(){}}}});
+ h.care.resolve();
+ const read=(id,sample)=>h.route.GET({headers:{get:name=>name==='x-burrow-trace'?id:name==='x-burrow-previous'?sample:null}});
+ await read('sensitive text','abcdef0123456789.action.fetch.timeout.12.0.20000\nunsafe');
+ assert.equal(lines.length,0);
+ const previous='abcdef0123456789.action.fetch.timeout.12.0.20000';
+ await read('deadbeef12345678',previous);
+ assert.deepEqual(lines[0],['[home/client]',previous]);
+ assert.equal(lines[1][1],'deadbeef12345678');assert.match(lines[1][3],/core;dur=\d+/);
+ assert.doesNotMatch(JSON.stringify(lines),/sensitive|unsafe|profile|Bearer|Shanghai/);
+});

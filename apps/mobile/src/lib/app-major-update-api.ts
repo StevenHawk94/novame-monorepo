@@ -1,3 +1,4 @@
+import {homeTrace,clearHomeTrace} from './home-request-trace';
 import { randomUUID } from 'expo-crypto';
 
 import type { AffectionType, DailyQuestId, AdventureStatus } from '@novame/domain';
@@ -197,7 +198,7 @@ type CommandResponse = CoinResponse & {
 
 import {deviceTimezone} from './burrow-local-day';
 let bootstrapInFlight: Promise<MajorUpdateBootstrap> | null = null;
-subscribeSessionIdentity(() => { bootstrapInFlight = null; });
+subscribeSessionIdentity(() => { bootstrapInFlight = null; clearHomeTrace(); });
 
 export function fetchMajorUpdateBootstrap(options?: {
   force?: boolean;
@@ -206,17 +207,23 @@ export function fetchMajorUpdateBootstrap(options?: {
   if (bootstrapInFlight && !options?.force) return bootstrapInFlight;
   const epoch = sessionEpoch();
   const timezone=deviceTimezone();
+  const trace=homeTrace('read',randomUUID);
   const request = withDeadline(
     apiClient.get<{ success: boolean } & MajorUpdateBootstrap>('/api/vnext/bootstrap?friendVisits=2', {
-      signal: options?.signal,headers:timezone?{'X-Burrow-Timezone':timezone}:undefined,
+      ...trace.options,signal:options?.signal,
+      headers:{...trace.options.headers,...(timezone?{'X-Burrow-Timezone':timezone}:{})},
     }),
     HOME_BOOTSTRAP_TIMEOUT_MS,
   ).then((response) => {
     if (epoch !== sessionEpoch()) throw new Error('session_changed');
     if (!response.success) throw new Error('major_update_bootstrap_failed');
+    trace.finish();
     return { ...response, catalogComplete: true as const, pairAccessVerified: true as const };
   });
-  const flight = request.finally(() => {
+  const flight = request.catch(error=>{
+    if(epoch===sessionEpoch()&&!options?.signal?.aborted)trace.finish(error);
+    throw error;
+  }).finally(() => {
     if (bootstrapInFlight === flight) bootstrapInFlight = null;
   });
   bootstrapInFlight = flight;
@@ -232,13 +239,18 @@ async function command<T extends CommandResponse>(
   }
   const epoch = sessionEpoch();
   const ticket = commandCoinReward(action, payload);
+  const trace=homeTrace('action',randomUUID);
   try {
-    const response = await withDeadline(apiClient.post<T>('/api/vnext/command', { action, ...payload }), 20_000);
+    const response = await withDeadline(apiClient.post<T>('/api/vnext/command', { action, ...payload },trace.options), 20_000);
     if (epoch !== sessionEpoch()) throw new Error('session_changed');
+    trace.finish();
     if (response.error) throw new Error(response.error);
     settleCoinReward(ticket, response);
     return response;
-  } catch (error) { failCoinReward(ticket,error); throw error; }
+  } catch (error) {
+    if(epoch===sessionEpoch())trace.finish(error);
+    failCoinReward(ticket,error); throw error;
+  }
 }
 
 /** The shared wallet owns the celebration; Home only supplies its modal. */

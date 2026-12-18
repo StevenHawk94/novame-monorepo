@@ -3,7 +3,7 @@ import {AppModal} from '../layout/app-modal';
 import {Pressable} from '@/components/ui/feedback-pressable';
 import {HeartArtwork,HeartIcon} from './touch-note-heart';
 import {StyleSheet,Text,View,ScrollView} from 'react-native';
-import Animated,{useDerivedValue,useAnimatedStyle,useReducedMotion,useSharedValue,withTiming,Easing,interpolate,withSequence,withDelay} from 'react-native-reanimated';
+import Animated,{useDerivedValue,useAnimatedStyle,useReducedMotion,useSharedValue,withTiming,Easing,interpolate,withSequence} from 'react-native-reanimated';
 import Svg,{Defs,RadialGradient,Rect,Stop,Circle,Path} from 'react-native-svg';
 import {Feather} from '@expo/vector-icons';
 
@@ -47,19 +47,6 @@ export function HeartPicker({close,pick}:{close:()=>void;pick:(i:number)=>void})
    </ScrollView>
   </View>
  </AppModal>;
-}
-const lanes=[[-.47,.76,.17,1080,22],[.48,.8,.23,1140,20],[-.33,.9,.31,1075,19],[.37,.67,.15,1160,21],[-.41,.72,.24,1130,20],[.44,.86,.28,1100,22]];
-export type Particle={i:number;bonk:boolean};
-export function flightTime(p:Particle){return Math.round(lanes[p.i%6][3]*(p.bonk?.94:1))+(p.bonk?68:95);}
-export function Flying({p,mood,w,gap}:{p:Particle;mood:number;w:number;gap:number}){
- const t=useSharedValue(0),[bend,entry,rise,,size]=lanes[p.i%6],width=size*1.36;
- useEffect(()=>{const delay=p.bonk?68:95;t.value=withDelay(delay,withTiming(1,{duration:flightTime(p)-delay,easing:Easing.linear}));},[p,t]);
- const style=useAnimatedStyle(()=>{
-  const v=t.value,u=.34*v+.66*v*v*(3-2*v),r=1-u;
-  const x=3*bend*w*r*u*(r+entry*u),y=gap*(r*r*r+3*r*r*u*(1-rise)+3*r*u*u*.23);
-  return {opacity:interpolate(v,[0,.11,.9,1],[0,1,1,0]),transform:[{translateX:x},{translateY:y},{rotate:`${bend*.85*Math.sin(2*Math.PI*v)}rad`},{scale:(1-.62*Math.max(0,1-v/.17)**2)*(1-.71*Math.max(0,(v-.76)/.24)**2)}]};
- });
- return <Animated.View pointerEvents="none" style={[{position:'absolute',left:-width/2,top:-width/2,width,height:width},style]}><HeartIcon mood={mood} size={width}/></Animated.View>;
 }
 export function MainHeart({mood,size,label,pulse,fly}:{mood:number;size:number;label:string;pulse:number;fly:boolean}){
  const t=useSharedValue(0),jump=useSharedValue(1),reduce=useReducedMotion(),m=moods[mood];

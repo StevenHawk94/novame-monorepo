@@ -19,7 +19,9 @@ import {noteBeat,noteClock} from '@/lib/touch-note-clock';
 import {LiveTouchHeart} from './live-touch-heart';
 import {TOUCH_EFFECT_SLOTS,type TouchAction,type TouchEffects} from './live-touch-motion';
 import {PlushieTouchToy} from './plushie-touch-toy';
-import {MoodSky,Flying,MainHeart,moods,flightTime,type Particle} from './touch-note-art';
+import {MoodSky,MainHeart,moods} from './touch-note-art';
+import {Flying,Arrival} from './touch-note-flying';
+import {flightBox,flightContact,makeFlight,type Flight} from '@/lib/touch-note-flight';
 
 export function NoteScene(){
  const {mode,messageId='',mood,pairVersion,source}=useLocalSearchParams<{mode:string;messageId?:string;mood?:string;pairVersion?:string;source?:string}>();
@@ -47,9 +49,10 @@ function Stage({scope,mood}:{scope:string;mood:number}){
  const [budget,setBudget]=useState(noteLeft(n));
  const clock=useMemo(()=>noteClock(budget),[budget]);
  const [running,setRunning]=useState(false),[elapsed,setElapsed]=useState(0),[panel,setPanel]=useState(false);
- const [particles,setParticles]=useState<Particle[]>([]),[pulse,setPulse]=useState(0),[count,setCount]=useState(0);
+ const [particles,setParticles]=useState<Flight[]>([]),[pulse,setPulse]=useState(0),[count,setCount]=useState(0);
  const [job,setJob]=useState(''),[fly,setFly]=useState(false),[done,setDone]=useState(false);
  const locked=useRef(false),arrival=useRef(0),seq=useRef(0),rub=useRef(0),beats=useRef<LiveTouchBeat[]>([]);
+ const contacts=useRef(new Map<number,{x:number;y:number}>());
  const timers=useRef(new Set<ReturnType<typeof setTimeout>>());
  const tactile=useMemo(createLiveTouchHaptics,[]);
  const [quality,setQuality]=useState<'full'|'standard'>('standard');
@@ -66,14 +69,15 @@ function Stage({scope,mood}:{scope:string;mood:number}){
   const token=setTimeout(()=>{timers.current.delete(token);fn();},Math.max(0,delay));
   timers.current.add(token);
  }
- function effect(b:LiveTouchBeat,at?:number){
+ function effect(b:LiveTouchBeat,point:ReturnType<typeof flightContact>,at?:number){
   if(tactile.custom)tactile.play(b,true,at);
   const prev=rubTouchPoints(rub.current);rub.current+=b[3];
   const amount=b[1]===1?rubTouchPoints(rub.current)-prev:1;
-  if(!amount)return;
-  setCount(c=>c+amount);
-  if(reduce)return;
-  const p={i:seq.current++,bonk:b[1]===3},duration=flightTime(p);
+  if(amount)setCount(c=>c+amount);
+  if(reduce||!toy)return;
+  // Rub turns give immediate visual feedback even between scoring thresholds.
+  const p=makeFlight(seq.current++,b[1],point,flightBox(toy,size,toyTop,targetY));
+  const {duration}=p;
   arrival.current=Math.max(arrival.current,performance.now()+duration);
   setParticles(ps=>[...ps.slice(-59),p]);
   later(()=>{setParticles(ps=>ps.filter(x=>x.i!==p.i));setPulse(x=>x+1);},duration);
@@ -81,6 +85,7 @@ function Stage({scope,mood}:{scope:string;mood:number}){
  function pause(){
   if(!clock.running())return;
   const t=clock.pause(performance.now());
+  contacts.current.clear();
   start.value=-1;offset.value=t;setElapsed(t);setRunning(false);setPanel(false);tactile.stop();
  }
  function begin(){
@@ -104,9 +109,10 @@ function Stage({scope,mood}:{scope:string;mood:number}){
   const now=clock.elapsed(performance.now()),lag=requestedAt?Math.max(0,Date.now()-requestedAt):0;
   for(const ev of events){
    const t=Math.max(beats.current.at(-1)?.[0]??0,now-lag-(events[events.length-1][0]-ev[0]));
+   const point=flightContact(contacts.current,ev);
    const beat=noteBeat(ev,Math.round(t));
    if(!beat||beats.current.length>=64000)continue;
-   beats.current.push(beat);effect(beat,requestedAt);
+   beats.current.push(beat);effect(beat,point,requestedAt);
   }
  }
  useEffect(()=>{
@@ -146,6 +152,7 @@ function Stage({scope,mood}:{scope:string;mood:number}){
   setPanel(false);later(()=>{setFly(true);later(()=>setDone(true),reduce?150:1250);},arrival.current-performance.now());
  }
  const size=Math.min(w*.94,h*.385,430),heart=Math.min(w*.26,h*.142,152),top=Math.max(h*.04,safe.top),bottom=Math.max(h*.065,safe.bottom+8);
+ const toyTop=h*.4,targetY=h*.19+heart*.45;
  const total=n.meta?.plus?1000:60,left=Math.ceil(Math.max(0,budget-elapsed)/1000);
  const failed=n.failed.some(x=>x.id===job);
  const title=paused&&beats.current.length?'Tap heart to send':running?'Recording touches':'Tap to start';
@@ -153,7 +160,7 @@ function Stage({scope,mood}:{scope:string;mood:number}){
   <MoodSky mood={mood}/>
   <View style={StyleSheet.absoluteFill} pointerEvents={job?'none':'auto'}>
 
-   <View style={{position:'absolute',top:h*.4,width:w,height:h*.6,alignItems:'center'}} pointerEvents={complete?'none':'box-none'}>
+   <View style={{position:'absolute',top:toyTop,width:w,height:h*.6,alignItems:'center'}} pointerEvents={complete?'none':'box-none'}>
     {toy&&<PlushieTouchToy asset={toy} photo={photo} scope={scope} size={size} recording={canRecord} heartMode="touch" suppressTouchParticles quality={quality}
      inputStart={start} inputOffset={offset} inputDuration={budget} onInput={recordInput} customTouchHaptics={tactile.custom}
      containerStyle={{width:w,height:h*.6,alignItems:'center'}} actionsStyle={{position:'absolute',top:h*.6-bottom-78,width:w*.88}}/>}
@@ -163,8 +170,9 @@ function Stage({scope,mood}:{scope:string;mood:number}){
     style={{position:'absolute',top:h*.19,left:(w-heart)/2}}>
     <MainHeart mood={mood} size={heart} label={String(count)} pulse={pulse} fly={fly}/>
    </Pressable>
-   <View pointerEvents="none" style={{position:'absolute',left:w/2,top:h*.19+heart*.45}}>
-    {particles.map(p=><Flying key={p.i} p={p} mood={mood} w={w} gap={h*.21+size*.58-heart*.45}/>)}
+   <View pointerEvents="none" style={{position:'absolute',left:w/2,top:targetY}}>
+    {!reduce&&<Arrival pulse={pulse} size={heart}/>}
+    {!reduce&&particles.map(p=><Flying key={p.i} flight={p} mood={mood} width={w}/>)}
    </View>
    <View style={{position:'absolute',left:w*.05,right:w*.05,top,flexDirection:'row',alignItems:'center'}}>
     <Pressable accessibilityLabel="Back" style={s.headerSide} onPress={()=>router.back()}><Feather name="chevron-left" color="#fff" size={30}/></Pressable>

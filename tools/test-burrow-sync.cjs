@@ -186,3 +186,26 @@ test('durable API binds authenticated actor, partner, key and edit version befor
   assert.equal(calls.length,0);assert.equal((await send({})).status,409);assert.equal(calls[0].name,'save_memory_room_versioned_v1');
   assert.equal(calls[0].args.p_expected_updated_at,body.expectedUpdatedAt);assert.equal(calls[0].args.p_partner_id,partner);
 });
+
+test('initial subscription shares the activation read, actual reconnect and missed changes still refresh',async()=>{
+ const h=syncHarness(),first=deferred();h.setRefresh(()=>first.promise);
+ h.sync.start();await flush();h.time.advance(0);await flush();
+ assert.equal(h.marks[0],undefined,'activation must not invalidate a resume read already in flight');
+ h.time.advance(500);h.channels[0].status(true);
+ h.setRefresh(async()=>true);first.resolve(true);await flush();h.time.advance(500);await flush();
+ assert.equal(h.calls(),1);
+ h.channels[0].status(false);h.channels[0].status(true);h.time.advance(0);await flush();assert.equal(h.calls(),2);
+ h.sync.stop();assert.equal(h.sync.retryRead(),false);
+ h.sync.start();await flush();h.time.advance(0);await flush();h.time.advance(3000);
+ h.channels.at(-1).status(true);h.time.advance(0);await flush();assert.equal(h.calls(),4);h.sync.stop();
+});
+test('gate and snapshot failure use one backoff timer, standalone retries also reconcile memory jobs',async()=>{
+ const h=syncHarness();
+ h.setRefresh(async()=>{assert.equal(h.sync.retryRead(),true);return false;});
+ h.sync.start();await flush();h.time.advance(0);await flush();
+ assert.equal(h.time.timers.size,1);h.time.advance(2000);await flush();
+ assert.equal(h.calls(),2);assert.equal(h.time.timers.size,1);h.time.advance(3999);assert.equal(h.calls(),2);
+ h.setRefresh(async()=>true);h.time.advance(1);await flush();assert.equal(h.calls(),3);
+ assert.equal(h.sync.retryRead(),true);h.time.advance(2000);await flush();assert.equal(h.calls(),4);
+ h.sync.stop();assert.equal(h.time.timers.size,0);
+});

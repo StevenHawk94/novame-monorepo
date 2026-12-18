@@ -26,12 +26,22 @@ let requestCount = 0
 // "first" means first invocation of this module, not a measured cold-start.
 function requestTiming() {
   const start = Date.now(), samples = [], first = ++requestCount === 1
+  let trace=null
   return {
+    authenticated(request) {
+      const id=request.headers?.get?.('x-burrow-trace')
+      if(typeof id==='string'&&/^[0-9a-f]{16}$/.test(id))trace=id
+      const prior=request.headers?.get?.('x-burrow-previous')
+      if(typeof prior==='string'&&prior.length<=72&&/^[a-f0-9]{16}\.(read|action)\.(auth|fetch|body|decode)\.(slow|timeout|http|failed)\.\d{1,5}\.\d{1,5}\.\d{1,5}$/.test(prior))
+        console.info?.('[home/client]',prior)
+    },
     async read(name, work) {
       const before = Date.now()
       try { return await work() } finally { samples.push(`${name};dur=${Date.now() - before}`) }
     },
     headers() {
+      const elapsed=Date.now()-start
+      if(trace||elapsed>=2000)console.info?.('[home/perf]',trace,elapsed,samples.join(','))
       return { 'Cache-Control': 'no-store', 'Server-Timing': [
         ...samples, `app;dur=${Date.now() - start}`, `invocation;desc="${first ? 'first' : 'warm'}"`,
       ].join(', ') }
@@ -66,6 +76,7 @@ export async function GET(request) {
   try {
     const userId = await timing.read('auth', () => authenticatedUserId(request))
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401, headers: timing.headers() })
+    timing.authenticated(request)
     // The core RPC owns the reciprocal pairing lock and authorization. Optional
     // reads must not substitute for that core or grant transaction permissions.
     const expandedQuests = request.headers?.get?.('x-burrow-quests') === '2'
@@ -107,6 +118,7 @@ export async function GET(request) {
     snapshot = await timing.read('settlement', () => settleBootstrapAdventure(db, userId, snapshot))
     // Run optional counters alongside the existing supplementary reads, not
     // after them. Keep one bounded supplementary window after the core read.
+    const rawCatalog = snapshot?.catalog ?? []
     const limitedSchedule = snapshot && !snapshot.error && limitedShopClient(request)
       ? supplement(signal => boundedQuery(db.rpc('limited_shop_schedule_v1',{p_user:userId}),signal))
       : Promise.resolve(null)
@@ -114,7 +126,14 @@ export async function GET(request) {
     if (snapshot && !snapshot.error) {
       // Independent supplementary reads share ONE round trip window. Care
       // used to block bonus/collection/wallet/photo reads from even starting.
-      const [bonus, collection, coinState, photoUsage, care, giftCatalog, character, roomCare, partnerGiftItems, pairEconomy] = await timing.read('supplements', () => Promise.all([
+      // Catalog projection depends on the settled core and gift metadata
+      // only. Overlap missing-item lookups with the remaining display reads.
+      const core = snapshot
+      const catalogRead = timing.read('shop_catalog', async () => {
+        const giftCatalog = await supplement(signal => readShopGiftCatalog(db, core, signal))
+        return projectShopCatalog(db, giftCatalog ? { ...core, giftCatalog } : core, request)
+      })
+      const displays = timing.read('supplements', () => Promise.all([
         supplement(signal => boundedQuery(db.rpc('daily_plus_bonus_state_v1', { p_user_id: userId }), signal)),
         supplement(signal => boundedQuery(db.rpc('adventure_collection_v2', { p_user_id: userId }), signal)),
         supplement(signal => readRewardWallet(db, userId, signal)),
@@ -125,13 +144,15 @@ export async function GET(request) {
           .select('created_at').eq('target_id', userId).eq('event_type', 'room_need_refilled')
           .contains('payload', { need }).order('created_at', { ascending: false }).limit(1), signal))).then(results =>
             results.some(result => result.error) ? undefined : results)),
-        supplement(signal => readShopGiftCatalog(db, snapshot, signal)),
         supplement(() => readCharacterState(db,userId,snapshot,request)),
         careV2Capable(request)?supplement(signal=>readRoomCare(db,userId,snapshot,signal)):Promise.resolve(null),
         supplement(signal=>readPartnerShopGiftItems(db,snapshot,userId,signal)),
         snapshot.partner?.id ? supplement(signal => boundedQuery(db.rpc('burrow_pair_economy_allowed_v1',
           { p_a: userId, p_b: snapshot.partner.id }), signal)) : null,
       ]))
+      const [catalogSnapshot, [bonus, collection, coinState, photoUsage, care, character, roomCare, partnerGiftItems, pairEconomy]] =
+        await Promise.all([catalogRead, displays])
+      snapshot = catalogSnapshot
       if (care) snapshot = { ...snapshot, lastCareAt: { food: care[0].data?.[0]?.created_at || null,
         water: care[1].data?.[0]?.created_at || null } }
       // Missing metadata stays missing, never a fabricated Free/zero/unlimited
@@ -142,7 +163,6 @@ export async function GET(request) {
       if (coinState) snapshot = { ...snapshot, wallet: coinState.wallet, coinState }
       if (photoUsage?.data && !photoUsage.data.error) snapshot = { ...snapshot, photoUsage: photoUsage.data,
         ...(photoUsage.data.doll?.unlimited === true ? { dollChangeUsed: false, dollPhotoChangesUsed: [], dollPhotoChangeTargetsUsed: [] } : {}) }
-      if (giftCatalog) snapshot = { ...snapshot, giftCatalog }
       if (typeof pairEconomy?.data === 'boolean') snapshot = { ...snapshot, pairEconomyAllowed: pairEconomy.data }
       if (partnerGiftItems) snapshot = { ...snapshot, partnerGiftItemIds: partnerGiftItems }
       if(character){
@@ -157,15 +177,13 @@ export async function GET(request) {
       const attention = await attentionRead
       if (attention) snapshot = { ...snapshot, attention }
     }
-    const rawCatalog = snapshot?.catalog ?? []
-    snapshot = await timing.read('shop_catalog', () => projectShopCatalog(db, snapshot, request))
-    snapshot = await projectLimitedShop(db,snapshot,request,(await limitedSchedule)?.data ?? [],rawCatalog)
+    snapshot = await timing.read('limited', async () => projectLimitedShop(db,snapshot,request,(await limitedSchedule)?.data ?? [],rawCatalog))
     snapshot = projectEconomicCalendar(snapshot, request)
     return NextResponse.json(snapshot?.error ? snapshot : { success: true, ...snapshot }, {
       status: commandStatus(snapshot?.error), headers: timing.headers(),
     })
   } catch (error) {
-    console.error('[vnext/bootstrap] unexpected:', error?.message || error)
+    console.error('[vnext/bootstrap]',error?.message==='invalid_timezone'?'invalid_timezone':'failed')
     return NextResponse.json({ error: error?.message==='invalid_timezone'?'invalid_timezone':'Internal error' }, { status: error?.message==='invalid_timezone'?400:500, headers: timing.headers() })
   }
 }

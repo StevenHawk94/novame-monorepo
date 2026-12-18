@@ -117,8 +117,8 @@ export default function OverviewTab() {
           <>
             {/* Dashboard Cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
-              <StatCard icon="👥" label="Users" value={dash.users} />
-              <StatCard icon="💎" label="Active Subs" value={dash.activeSubs} />
+              <StatCard icon="👥" label="Real users" value={dash.users} />
+              <StatCard icon="💎" label="PLUS users (including shared access)" value={dash.activeSubs} />
             </div>
 
             {/* Force Update Control */}

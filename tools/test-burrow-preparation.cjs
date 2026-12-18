@@ -65,6 +65,30 @@ test('onboarding Home preparation includes both local periods and cannot resolve
  assert.ok(calls.includes('photo:visible'));assert.ok(calls.includes('photo:frame'));
  assert.ok(!calls.includes('photo:unused'));assert.ok(!calls.includes('photo:private'));
 });
+test('native Home overlaps independent work but waits for the environment and re-decodes evicted frame photos',async()=>{
+ const environment=deferred(),resident=new Set(),reads=[];
+ const key=source=>source.uri??String(source);
+ const api=load('apps/mobile/src/lib/home-art-preparation.ts',{
+  'react-native':{Platform:{OS:'ios'},TurboModuleRegistry:{get:()=>null}},
+  './burrow-art-assets':{HOME_BACKGROUND_FLOOR:{source:1},BURROW_FIXED_ART:{letter:{source:2}},burrowArtFor:()=>null,burrowArtForItem:()=>null},
+  './burrow-home-layout':{HOME_ART_PLACEMENTS:[]},'./burrow-presentation':{roomSlots:()=>({})},
+  './burrow-map-model':{burrowMapEnvironment:()=>({season:'winter'})},'./use-burrow-storefront':{countryForVisit:()=> 'US'},
+  './burrow-outfit-assets':{outfitKey:()=> 'default'},'./bunny-variant-assets':{bunnyLayers:()=>({body:3})},'./bunny-identity':{bunnyVariant:()=> 'pinky'},
+  './prepared-burrow-images':{prepareBurrowImages:async sources=>sources.forEach(s=>resident.add(key(s))),preparedImageKey:key,
+    preparedBurrowImage:s=>resident.has(key(s)),retainHomeImages(){}},
+  './burrow-room-photo-cache':{loadRoomPhoto:async photo=>{reads.push(photo.id);return 'file://'+photo.id;}},
+  './coin-ui-asset':{COIN_UI_ASSET:4},'./burrow-environment-state':{prepareBurrowEnvironment:()=>environment.promise,refreshBurrowEnvironment:async()=>{}},
+ });
+ const data={profile:{id:'A'},pairVersion:'one',roomPhotos:[{id:'mine',ownerId:'A',kind:'frame'},{id:'other',ownerId:'B',kind:'frame'}]};
+ let done=false;
+ const pending=api.prepareHomeArt(data).then(()=>{done=true;});
+ await flush();assert.ok(resident.has('1')&&resident.has('3')&&resident.has('file://mine'));assert.equal(done,false);
+ environment.resolve();await pending;assert.ok(api.isHomeArtPrepared(data));
+ await api.prepareHomeArt(data);assert.deepEqual(reads,['mine']);
+ assert.equal(api.isHomeArtPrepared({...data,pairVersion:'two'}),false);
+ resident.delete('file://mine');assert.equal(api.isHomeArtPrepared(data),false);
+ await api.prepareHomeArt(data);assert.ok(api.isHomeArtPrepared(data));assert.deepEqual(reads,['mine','mine']);
+});
 for(const platform of ['android','ios'])test(`${platform} Home retains backgrounds and bounds only Android decor decode`,async()=>{
  const calls=[];
  const api=load('apps/mobile/src/lib/home-art-preparation.ts',{

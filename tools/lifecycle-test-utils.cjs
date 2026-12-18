@@ -13,6 +13,11 @@ function load(file, imports = {}, globals = {}) {
   } }).outputText;
   vm.runInNewContext(code, { module, exports: module.exports, console, AbortController, setTimeout, clearTimeout, setInterval, clearInterval,
     require(name) {
+      if(name==='@/lib/page-view-state'&&!imports[name])return load('apps/mobile/src/lib/page-view-state.ts',{
+        './session-lifecycle':imports['@/lib/session-lifecycle']??{subscribeSessionIdentity(){},sessionEpoch:()=>0,sessionUserId:()=>null}
+      });
+      if(name==='./display-refresh')return load('apps/mobile/src/lib/display-refresh.ts',{},globals);
+      if(name==='./home-request-trace')return load('apps/mobile/src/lib/home-request-trace.ts',{},globals);
       if(['./plushie-room-layout','@/lib/plushie-room-layout'].includes(name))return {...load('apps/mobile/src/lib/plushie-room-layout.ts'),...(imports[name]??{})};
       if(['./room-photo-presentation','@/lib/room-photo-presentation'].includes(name)&&!Object.hasOwn(imports,name))return load('apps/mobile/src/lib/room-photo-presentation.ts',{
         './session-lifecycle':imports['./session-lifecycle']??imports['@/lib/session-lifecycle']??{sessionUserId:()=>null},

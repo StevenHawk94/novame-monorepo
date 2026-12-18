@@ -40,10 +40,11 @@ test('only capability clients receive v2 metadata; old clients keep their origin
  const meta=[{id:'page:p',at:'2026-10-24',kind:'page',pageId:'p'}];
  const query=data=>new Proxy({}, {get:(_t,key)=>key==='then'?(resolve,reject)=>Promise.resolve({data,error:null}).then(resolve,reject):()=>query(data)});
  const db={rpc:(name,args)=>{calls.push({name,args});return query(name==='lock_burrow_pair'?'you':name==='burrow_pair_version_v1'?'one':meta);},
-  from:name=>query(name==='couple_journal_pages'?[{id:'old',couple_journal_answers:[{id:'a',author_id:'you',updated_at:'at'}]}]:[])};
+  from:name=>{calls.push({table:name});return query(name==='couple_journal_pages'?[{id:'old',couple_journal_answers:[{id:'a',author_id:'you',updated_at:'at'}]}]:[]);}};
  const data={partner:{id:'you'},pairVersion:'one',localDate:'2026-10-24'};
  const legacy=await readBurrowAttention(db,'me',data);assert.equal(legacy.journal[0].id,'a:at');assert.ok(!calls.some(c=>c.name==='couple_journal_attention_v2'));
  const capable=await readBurrowAttention(db,'me',data,undefined,true);assert.equal(capable.journal[0].kind,'page');
+ assert.equal(calls.filter(c=>c.table==='couple_journal_pages').length,1,'only the legacy client reads legacy pages');
  assert.equal(calls.find(c=>c.name==='couple_journal_entry_v3').args.p_user_id,'me');
 });
 test('canonical bootstrap topic seeds first paint and a topic-only reminder needs no history request; another scope cannot seed it',async()=>{

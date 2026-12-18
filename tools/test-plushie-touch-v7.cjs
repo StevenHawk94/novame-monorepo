@@ -1,5 +1,6 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load}=require('./lifecycle-test-utils.cjs');
+const flights=load('apps/mobile/src/lib/touch-note-flight.ts');
 const {noteClock,noteBeat}=load('apps/mobile/src/lib/touch-note-clock.ts');
 test('month allowance supports a short note, >60s, pause, duplicate start, cap and replay',()=>{
  for(const limit of [1,60000,1000000]){
@@ -151,6 +152,7 @@ test('received moods render the central heart without a toy, drive four gesture 
    '@/lib/touch-note-runtime':{createLiveTouchHaptics:()=>({prepare(){},stop(){stops++},play:b=>played.push(b[1])}),touchCapabilities:async()=>({}),touchVisualOnly:()=>false},
    '@/lib/touch-notes':{noteScope:()=>scope,useNotes:()=>({scope,meta:{},rows:[{id:'n'}]}),syncNotes:async()=>{},localNote:()=>note,markNote:id=>marked.push(id)},
    '@/lib/touch-note-clock':{noteClock},'./live-touch-motion':{TOUCH_EFFECT_SLOTS:5},'./live-touch-heart':{LiveTouchHeart:'Motion'},
+   '@/lib/touch-note-flight':flights,'./touch-note-flying':{Flying:'Flight',Arrival:'Arrival'},
    './plushie-touch-toy':{PlushieTouchToy:'Toy'},'./touch-note-art':{MainHeart:'Heart',MoodSky:'Sky',moods}
   },{...t.globals,performance:{now:t.globals.Date.now},
    requestAnimationFrame:fn=>t.globals.setTimeout(fn,16),cancelAnimationFrame:t.globals.clearTimeout});
@@ -277,32 +279,38 @@ test('both plans show the same first-use guide without an allowance footer',()=>
  }
 });
 
-test('record header centers Tap to start and mirrors the clock against Back across widths',()=>{
+function recordingHarness(reduce){
  const {hooks,clock}=require('./lifecycle-test-utils.cjs'),h=hooks(),time=clock(),scope='a:b:p';
  const jsx=(type,props)=>({type,props}),shared=value=>h.react.useRef({value}).current;
- let width=320,leave,alert;
+ let width=320,leave,alert,queued;
  const state={scope,delta:0,meta:{plus:true,enabled:true,reset:'2050-12-01',ticket:'t'},rows:[],queue:[],failed:[]};
  const {NoteScene}=load('apps/mobile/src/components/burrow/touch-note-scene.tsx',{
   react:h.react,'react/jsx-runtime':{jsx,jsxs:jsx},
   'react-native':{AppState:{currentState:'active',addEventListener:()=>({remove(){}})},View:'View',Text:'Text',StyleSheet:{create:s=>s}},
   '@/components/ui/feedback-pressable':{Pressable:'Button',Alert:{alert:(...args)=>alert=args}},
-  'react-native-reanimated':{useSharedValue:shared,useReducedMotion:()=>true},
+  'react-native-reanimated':{useSharedValue:shared,useReducedMotion:()=>reduce},
   '@react-navigation/native':{useIsFocused:()=>true,useNavigation:()=>({}),usePreventRemove:(enabled,fn)=>leave=enabled?fn:null},
   'react-native-safe-area-context':{useSafeAreaInsets:()=>({top:47,bottom:34})},
   'expo-router':{router:{},useLocalSearchParams:()=>({mode:'record7',mood:0,pairVersion:'p'})},
-  '@expo/vector-icons':{Feather:'Icon'},'@novame/domain':{rubTouchPoints:()=>0},
+  '@expo/vector-icons':{Feather:'Icon'},'@novame/domain':{rubTouchPoints:ms=>ms>0?1:0},
   '@/lib/app-viewport':{useAppViewport:()=>({width,height:844})},
   '@/lib/burrow-store':{useBurrow:()=>({data:{profile:{id:'a'}}})},'@/lib/burrow-presentation':{roomSlots:()=>({couple_doll:{stable_id:'plush'}})},
   '@/lib/burrow-art-assets':{burrowArtForItem:()=>null},'@/lib/burrow-toy-photos':{toyPhotoFor:()=>({id:'pic'})},
-  '@/lib/plushie-appearance':{useOwnerPlushieAppearance:()=>({})},
-  '@/lib/touch-note-runtime':{createLiveTouchHaptics:()=>({prepare(){},stop(){}}),touchCapabilities:async()=>({})},
-  '@/lib/touch-notes':{noteScope:()=>scope,useNotes:()=>state,noteLeft:()=>1000,queueNote:()=>{state.queue.push({id:'queued'});return 'queued';},syncNotes:async()=>{}},
+  '@/lib/plushie-appearance':{useOwnerPlushieAppearance:()=>({width:512,height:768,bounds:[90,270,415,704],surfaceAnchor:[256,672]})},
+  '@/lib/touch-note-runtime':{createLiveTouchHaptics:()=>({prepare(){},stop(){}}),touchCapabilities:async()=>({}),touchInitialQuality:()=>'standard'},
+  '@/lib/touch-notes':{noteScope:()=>scope,useNotes:()=>state,noteLeft:()=>1000,queueNote:req=>{queued=req;state.queue.push({id:'queued'});return 'queued';},syncNotes:async()=>{}},
   '@/lib/touch-note-clock':{noteClock,noteBeat},'./live-touch-motion':{touchInitialQuality:()=>'standard'},'./live-touch-heart':{},
+  '@/lib/touch-note-flight':flights,'./touch-note-flying':{Flying:'Flight',Arrival:'Arrival'},
   './plushie-touch-toy':{PlushieTouchToy:'Toy'},'./touch-note-art':{MainHeart:'Heart',MoodSky:'Sky',moods}
  },{...time.globals,performance:{now:time.globals.Date.now}});
  const render=()=>h.settle(()=>{const page=NoteScene();return page.type(page.props);});
  const nodes=x=>Array.isArray(x)?x.flatMap(nodes):x?.props?[x,...nodes(x.props.children)]:[];
- for(width of [320,390,430]){
+ return {nodes,render,h,time,state,width:w=>width=w,leave:()=>leave,alert:()=>alert,queued:()=>queued};
+}
+test('record header centers Tap to start and mirrors the clock against Back across widths',()=>{
+ const api=recordingHarness(true),{nodes,render,time,state,h}=api;
+ for(const width of [320,390,430]){
+  api.width(width);
   const header=nodes(render()).find(n=>n.props.style?.flexDirection==='row');
   const [back,title,time]=header.props.children;
   assert.equal(title.props.children,'Tap to start');
@@ -319,7 +327,8 @@ test('record header centers Tap to start and mirrors the clock against Back acro
  time.advance(200);
  const tap=label=>nodes(render()).find(n=>n.props.accessibilityLabel===label).props.onPress();
  tap('Pause');render();
- leave({data:{action:{type:'GO_BACK'}}});
+ api.leave()({data:{action:{type:'GO_BACK'}}});
+ const alert=api.alert();
  assert.equal(alert[0],'Discard Touch Note?');
  assert.deepEqual(Array.from(alert[2],button=>button.text),['Continue','Discard']);
  assert.equal(alert[2][0].style,'cancel');
@@ -332,5 +341,62 @@ test('record header centers Tap to start and mirrors the clock against Back acro
  state.failed=[{id:'queued'}];assert.ok(messages().includes('Touch Note Not Sent'));
  assert.ok(messages().includes('Open Touch Note to try again.'));
  assert.ok(!messages().includes('Your partner can feel your touch on their device.'));
+ assert.equal(nodes(render()).some(n=>n.type==='Flight'),false);
+ h.unmount();
+});
+
+test('recording flights use visible costume coordinates, preserve rub locations across batches and release contacts',()=>{
+ const {flightBox,flightContact,makeFlight}=flights;
+ const box=flightBox({width:512,height:768,bounds:[90,270,415,704],surfaceAnchor:[256,672]},256,400,240);
+ assert.deepEqual({...box},{x:-83,y:167,width:162.5,height:217});
+ const contacts=new Map(),tap=flightContact(contacts,[1,0,7,200,600]);
+ assert.deepEqual({...makeFlight(0,0,tap,box).origins[0]},{x:-50.5,y:297.2});
+ flightContact(contacts,[2,1,7,800,500]);flightContact(contacts,[2,0,1,100,400]);
+ const rub=flightContact(contacts,[3,7,7,133,0]);
+ assert.deepEqual({...makeFlight(1,1,rub,box).origins[0]},{x:47,y:275.5});
+ flightContact(contacts,[4,2,7,800,500]);flightContact(contacts,[4,3,1,100,400]);
+ assert.equal(contacts.size,0);
+});
+test('two synchronized squeeze paths and one top bonk converge on the meter, tapering and fading at arrival',()=>{
+ const {makeFlight,flightPose}=flights;
+ for(const width of [320,390,430]){
+  const box={x:-width/4,y:136,width:width/2,height:280};
+  const squeeze=makeFlight(2,2,undefined,box),bonk=makeFlight(3,3,undefined,box);
+  assert.deepEqual(Array.from(squeeze.origins,p=>p.x),[-width/4,width/4]);
+  assert.deepEqual({...bonk.origins[0]},{x:0,y:136});
+  assert.ok(bonk.duration<squeeze.duration);
+  for(const flight of [squeeze,bonk])for(const [j,p] of flight.origins.entries()){
+   const start=flightPose(flight,j,0,width),pop=flightPose(flight,j,.14,width),end=flightPose(flight,j,1,width);
+   assert.equal(start.x,p.x);assert.equal(start.y,p.y);assert.ok(pop.y<p.y);
+   if(flight===squeeze)assert.ok(Math.abs(pop.x)>Math.abs(p.x));
+   assert.ok(pop.scale>1&&end.scale<pop.scale*.5);
+   assert.ok(Math.abs(end.x)<.001&&Math.abs(end.y)<.001);assert.equal(end.opacity,0);
+  }
+ }
+});
+
+test('recording sends only beats, not visual origins or a second squeeze, and waits for the last arrival',()=>{
+ const api=recordingHarness(false),{nodes,render,time,h}=api;
+ const find=type=>nodes(render()).filter(n=>n.type===type).map(n=>n.props);
+ const input=find('Toy')[0].onInput;
+ input([[0,0,2,200,400]]);
+ time.advance(100);
+ input([[90,1,2,850,200]]);
+ input([[100,7,2,80,0],[100,2,2,850,200]]);
+ time.advance(50);
+ input([[150,4,0,0,0],[150,5,0,0,0]]);
+ const [tap,rub,squeeze,bonk]=find('Flight').map(p=>p.flight);
+ assert.ok(tap.origins[0].x<0&&rub.origins[0].x>0);
+ assert.ok(bonk.origins[0].y<rub.origins[0].y);
+ assert.equal(squeeze.origins.length,2);
+ assert.equal(find('Heart')[0].label,'4');
+ const press=label=>find('Button').find(p=>p.accessibilityLabel===label).onPress();
+ press('Pause');render();press('Send Touch Note');
+ const beats=api.queued().note.beats;
+ assert.deepEqual(Array.from(beats,b=>b[1]),[0,1,2,3]);
+ assert.ok(beats.every(b=>b.length===4));
+ time.advance(580);assert.equal(find('Heart')[0].fly,false);
+ time.advance(400);assert.equal(find('Heart')[0].fly,true);
+ assert.equal(find('Flight').length,0);assert.equal(find('Heart')[0].pulse,4);
  h.unmount();
 });

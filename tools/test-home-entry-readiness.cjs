@@ -287,7 +287,7 @@ test('entry is armed before auth redirects; first Home mounts before notificatio
   const signing = read('apps/mobile/app/(auth)/signing-in.tsx');
   assert.match(signing, /beginHomeEntry\(\{ target: 'home', forceHomeData: true \}\);[\s\S]*deferHomeEntryNotification\(\);[\s\S]*router.replace\('\/\(main\)\/\(tabs\)'\)/);
   const index = read('apps/mobile/app/index.tsx');
-  assert.match(index, /beginHomeEntry\(\{ target: 'home', forceHomeData: true \}\);\s*setRoute\('main'\)/);
+  assert.match(index, /beginHomeEntry\(\{ target: 'home', forceHomeData: true, returning: !pendingEntry\.pending \}\);\s*setRoute\('main'\)/);
   assert.match(read('apps/mobile/app/_layout.tsx'), /observeHomeEntryAppState\(state\)/);
   assert.match(read('apps/mobile/app/(main)/_layout.tsx'), /<HomeEntryGate>[\s\S]*<Stack[\s\S]*<\/HomeEntryGate>/);
   assert.doesNotMatch(read(stateFile), /storage|supabase|fetch\(/);

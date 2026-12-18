@@ -1,7 +1,7 @@
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {load,deferred,flush}=require('./lifecycle-test-utils.cjs');
 test('a late Love Note pagination response cannot erase a newly prepared head note',async()=>{
- const requests=[],data={profile:{id:'me'},partner:{id:'you'},pairVersion:'one',memoryEntries:[]};
+ const requests=[],data={profile:{id:'me'},partner:{id:'you'},pairVersion:'one',pairAccessVerified:true,memoryEntries:[]};
  const api=load('apps/mobile/src/lib/use-love-notes.ts',{
   react:{},'@react-navigation/native':{},'./burrow-attention':{attentionScope:()=> 'me:you:one'},
   './burrow-history':{fetchBurrowHistory:()=>{const read=deferred();requests.push(read);return read.promise;}},

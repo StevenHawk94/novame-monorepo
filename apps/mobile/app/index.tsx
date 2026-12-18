@@ -34,7 +34,7 @@ const SESSION_RESTORE_TIMEOUT_MS = 2000;
 async function getLaunchSession() {
   let timer:ReturnType<typeof setTimeout>|undefined;
   try{return await Promise.race([
-    getCurrentSession(),
+    getCurrentSession('launch'),
     new Promise<null>((resolve) => {timer=setTimeout(() => resolve(null), Math.min(SESSION_RESTORE_TIMEOUT_MS,coldLaunchRemainingMs()));}),
   ]);}finally{if(timer!==undefined)clearTimeout(timer);}
 }
@@ -55,7 +55,7 @@ export default function Index() {
         if (pendingEntry.pending && pendingEntry.target === 'friends') {
           setRoute('friends');
         } else {
-          beginHomeEntry({ target: 'home', forceHomeData: true });
+          beginHomeEntry({ target: 'home', forceHomeData: true, returning: !pendingEntry.pending });
           setRoute('main');
         }
       } else if (!introSeen) {

@@ -19,7 +19,6 @@
       "android": {
         "buildType": "app-bundle",
         "env": {
-          "BURROW_ANDROID_VERSION_NAME": "1.0.39",
           "npm_config_virtual_store_dir_max_length": "48"
         }
       }

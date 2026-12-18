@@ -1,3 +1,4 @@
+import {createDisplayRefresh} from './display-refresh';
 import { router, type Href } from 'expo-router';
 import type { MajorUpdateBootstrap } from './app-major-update-api';
 import { getBurrowSnapshot, refreshBurrow,burrowClock } from './burrow-store';
@@ -30,25 +31,27 @@ function publish(next: Entry) { state = next; listeners.forEach(fn => fn()); }
 export function cancelBurrowPageEntry() { generation++; retry = null; pendingIntent = null; if (state !== idle) publish(idle); }
 export function retryBurrowPageEntry() { if (state.error) retry?.(); }
 subscribeSessionIdentity(cancelBurrowPageEntry);
-let gameWarmup: { scope: string; epoch: number; promise: Promise<void> } | null = null;
+const gameWarmup=createDisplayRefresh();
+let catalogRevision=0,lastCatalog:MajorUpdateBootstrap['catalog']|undefined;
+subscribeSessionIdentity(()=>{gameWarmup.clear();gamePreparedFor=null;lastCatalog=undefined;});
 let gamePreparedFor:{scope:string;epoch:number;catalog:MajorUpdateBootstrap['catalog'];hasPlus:boolean}|null=null;
 export function warmBurrowGameOverview({force=false}:{force?:boolean}={}) {
   const data = currentData();
-  if (!data) return Promise.resolve();
+  if (!data||data.partner&&!data.pairAccessVerified) return Promise.resolve();
   const scope = releaseRoomScope(data), epoch = sessionEpoch();
   if (!force&&getCachedGameOverview(scope)?.games?.length&&gamePreparedFor?.scope===scope&&gamePreparedFor.epoch===epoch
     &&gamePreparedFor.catalog===data.catalog&&gamePreparedFor.hasPlus===data.hasPlus) return Promise.resolve();
-  if (gameWarmup?.scope === scope && gameWarmup.epoch === epoch) return gameWarmup.promise;
-  const read = { scope, epoch, promise: Promise.resolve() };
-  read.promise = gameOverview().then(value => {
-    const latest = currentData();
-    if (epoch === sessionEpoch() && latest && releaseRoomScope(latest) === scope) {
-      cacheGameOverview(value, Date.now(), scope);
-      gamePreparedFor={scope,epoch,catalog:data.catalog,hasPlus:data.hasPlus};
-    }
-  }).finally(() => { if (gameWarmup === read) gameWarmup = null; });
-  gameWarmup = read;
-  return read.promise;
+  if(lastCatalog!==data.catalog){catalogRevision++;lastCatalog=data.catalog;}
+  const version=JSON.stringify([epoch,scope,data.hasPlus,catalogRevision]);
+  return gameWarmup.run('overview',version,()=>gameOverview(),()=>{
+    const latest=currentData();
+    return epoch===sessionEpoch() && !!latest && releaseRoomScope(latest)===scope
+      && latest.hasPlus===data.hasPlus && latest.catalog===data.catalog
+      && (!latest.partner||latest.pairAccessVerified===true);
+  },value=>{
+    cacheGameOverview(value,Date.now(),scope);
+    gamePreparedFor={scope,epoch,catalog:data.catalog,hasPlus:data.hasPlus};
+  });
 }
 
 function currentData() {
@@ -98,7 +101,9 @@ export function enterBurrowPage(entry: BurrowPageEntry, open: () => void) {
     markInteractionTiming('dispatch'); open();
     const epoch=sessionEpoch(),data=currentData();
     if(data)afterUiSettles(()=>{
-      if(epoch!==sessionEpoch()||currentData()?.profile.id!==data.profile.id)return;
+      const latest=currentData();
+      if(epoch!==sessionEpoch()||!latest||releaseRoomScope(latest)!==releaseRoomScope(data)
+        ||latest.catalog!==data.catalog||latest.pairAccessVerified!==data.pairAccessVerified)return;
       if(entry.kind==='visit')void warmFriendVisit(data).catch(()=>{});
       else if(entry.kind&&entry.kind!=='page'&&entry.kind!=='private'&&entry.kind!=='journal'&&entry.kind!=='letter'&&!burrowPageArtReady(entry.kind,data))void warmBurrowPageArt(entry.kind,data).catch(()=>{});
     });
@@ -132,14 +137,15 @@ export function enterBurrowPage(entry: BurrowPageEntry, open: () => void) {
       if (initialScope && initialScope !== scope) { cancelBurrowPageEntry(); return; }
       if (entry.kind === 'release' && !burrowPageIsReady(entry)) await fetchReleaseRoom(data);
       if (entry.kind === 'game') {
+        if(data.partner&&!data.pairAccessVerified)throw Error('entry_unavailable');
         await Promise.all([
           warmBurrowGameOverview(),
           !entry.history || getCachedGameHistory(scope) ? null : gameHistory().then(value => {
-            if (valid(token)) cacheGameHistory(value, Date.now(), scope);
+            if (current() && (!data.partner||currentData()?.pairAccessVerified)) cacheGameHistory(value, Date.now(), scope);
           }),
           !entry.sessionId || (!entry.result&&(readLocalGame(entry.sessionId, scope)||getCachedGameSession(entry.sessionId, scope))) || (entry.result&&(getCachedGameSession(entry.sessionId,scope)?.result||readLocalGame(entry.sessionId,scope)?.session.result))
             ? null : gameSession(entry.sessionId).then(value => {
-              if (valid(token)) cacheGameSession(reconcileLocalGame(value,scope), Date.now(), scope);
+              if (current() && (!data.partner||currentData()?.pairAccessVerified)) cacheGameSession(reconcileLocalGame(value,scope), Date.now(), scope);
             }),
         ]);
       }

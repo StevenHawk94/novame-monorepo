@@ -18,6 +18,8 @@ export type HomeEntryTarget = 'home' | 'friends' | 'current';
 type FollowUp = 'notification-settings' | null;
 type EntryState = {
   pending: boolean;
+  returning?: boolean;
+  personalReady?: boolean;
   resumeRequired: boolean;
   forceData: boolean;
   target: HomeEntryTarget;
@@ -57,6 +59,14 @@ let state: EntryState = {
   after: null,
   startedAt: 0,
 };
+// Fixed vocabulary, last attempt only. No account or route parameters.
+type LaunchMilestone=HomeEntryAsset|'personal'|'notices'|'fonts'|'released'|'timeout'|'auth';
+let milestones:Partial<Record<LaunchMilestone,number>>={};
+export function recordLaunchPoint(stage:LaunchMilestone){
+  const start=state.pending?state.startedAt:coldLaunchBudget?.startedAt??homeBudget?.startedAt;
+  if(start!==undefined) milestones[stage]??=Math.max(0,Date.now()-start);
+}
+export function launchSamples(){return {...milestones};}
 const listeners = new Set<() => void>();
 export const HOME_RESUME_AFTER_MS = 30 * 60_000;
 export const HOME_ENTRY_TIMEOUT_MS = 5_000;
@@ -136,12 +146,17 @@ function publish(next: EntryState): void {
 }
 
 export function beginHomeEntry(options?: {
+  returning?: boolean;
   forceHomeData?: boolean;
   target?: HomeEntryTarget;
 }): void {
   const forceData = options?.forceHomeData === true;
   const target = options?.target ?? (state.pending ? state.target : 'home');
   if (state.pending) {
+    // A push/deep link must not inherit an ordinary launch's visual shortcut.
+    if (state.returning && options?.returning !== true) {
+      publish({...state, returning:false, personalReady:false});
+    }
     // A cold launch may already own the cover when an external event arrives.
     // A different explicit target starts a clean attempt; the same target is
     // simply upgraded to a forced server revalidation.
@@ -161,6 +176,7 @@ export function beginHomeEntry(options?: {
     }
     return;
   }
+  if(!coldLaunchBudget)milestones={};
   homeBudget = coldLaunchBudget ?? createLaunchVisualBudget();
   // Deep-link starts can bypass app/index. Adoption itself consumes the
   // reservation so future independent entries cannot inherit an old deadline.
@@ -168,6 +184,8 @@ export function beginHomeEntry(options?: {
   publish({
     ...state,
     pending: true,
+    returning: !!homeBudget.cold && target==='home' && options?.returning===true,
+    personalReady:false,
     resumeRequired: false,
     forceData,
     target,
@@ -192,20 +210,32 @@ function requiredAssets(target: HomeEntryTarget): readonly HomeEntryAsset[] {
   return ['entry-copy'];
 }
 
+/** Visual handoff only. This never publishes a notification, grants access
+ * or changes the notification readiness controller. */
+export function setPersonalHomeReady(ready:boolean, attempt:number) {
+  if(ready && state.pending && state.returning && state.attempt===attempt)recordLaunchPoint('personal');
+  if(state.pending && state.returning && state.attempt===attempt && state.personalReady!==ready)
+    publish({...state,personalReady:ready});
+}
+function personalHomeReady(){
+  return state.returning && state.personalReady && state.target==='home' && !state.after;
+}
 export function homeEntryIsReady(): boolean {
-  return state.pending && requiredAssets(state.target).every((asset) => state.ready.includes(asset));
+  return state.pending && requiredAssets(state.target).every(asset => state.ready.includes(asset)
+    || asset==='burrow-notifications' && !!personalHomeReady());
 }
 
 /** Android waits for JS data/layout, never for an image decoder callback. */
 export function homeEntryDataIsReady(): boolean {
   if (experience === 'burrow' && state.target !== 'current') {
-    return state.ready.includes('burrow-data') && state.ready.includes('burrow-layout') && state.ready.includes('burrow-art') && state.ready.includes('tabs-input') && state.ready.includes('burrow-notifications');
+    return state.ready.includes('burrow-data') && state.ready.includes('burrow-layout') && state.ready.includes('burrow-art') && state.ready.includes('tabs-input') && (state.ready.includes('burrow-notifications') || !!personalHomeReady());
   }
   return state.target !== 'home' || (state.ready.includes('home-data') && state.ready.includes('home-copy'));
 }
 
 export function markHomeEntryAsset(asset: HomeEntryAsset, attempt: number): void {
   if (!state.pending || attempt !== state.attempt || state.ready.includes(asset)) return;
+  recordLaunchPoint(asset);
   publish({ ...state, ready: [...state.ready, asset] });
 }
 
@@ -226,11 +256,12 @@ export function failHomeEntry(attempt: number): void {
 
 export function retryHomeEntry(): void {
   if (!state.pending) return;
-  publish({ ...state, attempt: state.attempt + 1, ready: [], failed: false });
+  publish({ ...state, attempt: state.attempt + 1, ready: [], personalReady:false, failed: false });
 }
 
 export function finishHomeEntry(attempt: number, allowUnready = false): FollowUp {
   if (attempt !== state.attempt || (!allowUnready && !homeEntryIsReady())) return null;
+  recordLaunchPoint('released');
   const after = state.after;
   publish({ ...state, pending: false, after: null });
   return after;
@@ -239,6 +270,7 @@ export function finishHomeEntry(attempt: number, allowUnready = false): FollowUp
 /** Defensive fail-open. Late callbacks are ignored after release. */
 export function timeoutHomeEntry(attempt: number): FollowUp {
   if (!state.pending || attempt !== state.attempt) return null;
+  recordLaunchPoint('timeout');
   // Home already paints cached or bundled starter visuals without inventing
   // wallet/ownership/Plus facts. Failed network readiness cannot trap entry.
   const after = state.after;

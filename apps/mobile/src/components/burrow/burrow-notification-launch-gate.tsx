@@ -5,7 +5,7 @@ import {notificationContentReady,pendingNotificationDestinations} from '@/lib/bu
 import {notificationScope} from '@/lib/notification-content-version';
 import {plushieTouchLaunchReady,subscribeTouch} from '@/lib/plushie-touch-store';
 import {useHomeEntry} from '@/lib/use-home-entry';
-import {markHomeEntryAsset,revokeHomeEntryNotifications} from '@/lib/home-entry-readiness';
+import {markHomeEntryAsset,revokeHomeEntryNotifications,setPersonalHomeReady} from '@/lib/home-entry-readiness';
 import {sessionUserId} from '@/lib/session-lifecycle';
 /** Observe existing controllers; no duplicate reads, screen mounts, polling or
  * second timeout. The parent HomeEntryGate owns the same five-second budget. */
@@ -15,10 +15,21 @@ export function BurrowNotificationLaunchGate(){
   if(!pending||target==='current')return;
   const check=()=>{
    const snap=getBurrowSnapshot(),d=snap.data;
+   // A restored owner snapshot never authorizes a partner read. Preserve
+   // priority for known pending work, even before private data is available.
+   const now=d?Date.parse(d.serverNow)+Math.max(0,burrowClock()-snap.receivedAt):0;
+   if(!d||d.profile.id!==sessionUserId()){
+     setPersonalHomeReady(false,attempt);revokeHomeEntryNotifications(attempt);return;
+   }
+   const destinations=pendingNotificationDestinations(d,now);
+   const personal=d.catalogComplete===true
+     && d.catalog.length>0 && !d.unread.affection && !d.unread.gifts && !destinations.length
+     && !d.attention?.letters.length && !d.attention?.games.length
+     && !d.attention?.journal.length && !d.attention?.moments.length;
+   setPersonalHomeReady(personal,attempt);
    const wait=()=>revokeHomeEntryNotifications(attempt);
-   if(!d||d.profile.id!==sessionUserId()||d.pairAccessVerified!==true){wait();return;}
-   const now=Date.parse(d.serverNow)+Math.max(0,burrowClock()-snap.receivedAt);
-   if(pendingNotificationDestinations(d,now).some(kind=>!notificationContentReady(d,kind))
+   if(d.pairAccessVerified!==true){wait();return;}
+   if(destinations.some(kind=>!notificationContentReady(d,kind))
       ||d.unread.affection>0&&!d.affectionInbox.length||d.partner&&!plushieTouchLaunchReady(notificationScope(d))){wait();return;}
    markHomeEntryAsset('burrow-notifications',attempt);
   };

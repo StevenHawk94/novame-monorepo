@@ -15,6 +15,8 @@ export function createBurrowSync(deps:Dependencies) {
   let timer:ReturnType<typeof setTimeout>|undefined,reconnect:ReturnType<typeof setTimeout>|undefined;
   let periodic:ReturnType<typeof setTimeout>|undefined;
   let running=false,dirty=false,retry=0,connectRetry=0,dirtyAfter=-Infinity;
+  let startedAt=0,connected=false;
+  const now=()=>deps.now?.()??Date.now();
   function request(delay=400,after=(deps.now??Date.now)()) {
     if(!active)return;
     dirty=true;dirtyAfter=Math.max(dirtyAfter,after);
@@ -26,7 +28,7 @@ export function createBurrowSync(deps:Dependencies) {
     if(!active||running)return;
     clearTimeout(periodic);periodic=undefined;
     const mine=generation,after=dirtyAfter;running=true;dirty=false;dirtyAfter=-Infinity;
-    let ok=false;try{ok=await deps.refresh(after);}catch{}
+    let ok=false;try{ok=await deps.refresh(after===-Infinity?undefined:after);}catch{}
     running=false;
     if(!active||mine!==generation){if(active&&dirty)request(0,dirtyAfter);return;}
     if(ok){
@@ -34,7 +36,17 @@ export function createBurrowSync(deps:Dependencies) {
       periodic=setTimeout(()=>{periodic=undefined;request(0);},BURROW_SYNC_INTERVAL_MS);
       if(dirty)request(400,dirtyAfter);
     }
-    else {dirty=true;request(Math.min(60_000,2_000*2**Math.min(retry++,5)));}
+    else retryRead();
+  }
+  // The gate and the store observe the same rejection. An in-flight gate
+  // read checks syncError on completion and schedules its own single retry.
+  function retryRead(){
+    if(!active)return false;
+    if(!running&&!timer){
+      clearTimeout(periodic);periodic=undefined;
+      request(Math.min(60_000,2_000*2**Math.min(retry++,5)));
+    }
+    return true;
   }
   async function connect() {
     if(!active)return;
@@ -53,7 +65,13 @@ export function createBurrowSync(deps:Dependencies) {
         request(pair?0:400);
       },healthy=>{
         if(!current())return;
-        if(healthy){connectRetry=0;clearTimeout(reconnect);reconnect=undefined;request(0);}
+        if(healthy){
+          // Initial SUBSCRIBED usually follows the foreground read by a few
+          // ms. Never suppress a real reconnect, slow join or content event.
+          const joinedOnEntry=!connected&&!connectRetry&&now()-startedAt<2000;
+          connected=true;connectRetry=0;clearTimeout(reconnect);reconnect=undefined;
+          if(!joinedOnEntry)request(0);
+        }
         else scheduleReconnect();
       });
       if(!current()){close(next);return;}
@@ -64,5 +82,9 @@ export function createBurrowSync(deps:Dependencies) {
     active=false;generation++;connectionGeneration++;dirty=false;dirtyAfter=-Infinity;clearTimeout(timer);clearTimeout(reconnect);clearTimeout(periodic);timer=reconnect=periodic=undefined;
     close(connection);connection=null;
   }
-  return {request,stop,start(){stop();active=true;retry=connectRetry=0;request(0);void connect();}};
+  return {request,retryRead,stop,start(){
+    stop();active=true;connected=false;startedAt=now();retry=connectRetry=0;
+    // Activation is a freshness check, not a new mutation watermark.
+    request(0,-Infinity);void connect();
+  }};
 }

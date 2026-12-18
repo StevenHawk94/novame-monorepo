@@ -26,9 +26,13 @@ function requiredText(value, maxLength = 200) {
 }
 
 export async function POST(request) {
+  const started=Date.now()
+  let trace=null
   try {
     const userId = await authenticatedUserId(request)
     if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    const id=request.headers?.get?.('x-burrow-trace')
+    if(typeof id==='string'&&/^[0-9a-f]{16}$/.test(id))trace=id
     const raw = await request.text()
     if (raw.length > 24000) return NextResponse.json({ error: 'invalid_request' }, { status: 400 })
     let body
@@ -499,6 +503,8 @@ export async function POST(request) {
     }
     console.error('[vnext/command] unexpected:', error?.message || error)
     return NextResponse.json({ error: 'Internal error' }, { status: 500 })
+  } finally {
+    if(trace)console.info?.('[home/action]',trace,Date.now()-started)
   }
 }
 
